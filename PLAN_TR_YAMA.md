@@ -105,7 +105,8 @@ Kurallar: her indirme kendi boş klasörüne (`C:\Tools\RE\<araç>`), yalnız re
 - [AÇIK] Gerçek `Skyrim.esm` + DLC + CC üzerinde ilk tam ölçüm. Hedef: kapsam dışı kalan her metnin nedeni listelensin.
 
 **Aşama 2 — Skyrim SE %100 metin**
-- `.pex` okuyucu/yazıcı (UESP biçimi, Champollion ile çapraz doğrulama).
+- [YAPILDI] `.pex` okuyucu/yazıcı + oyuncuya görünen metin analizi (Champollion ile çapraz doğrulandı, 7.312 gerçek dosyada bayt bayt gidiş-dönüş).
+- [AÇIK] `.pex` desteğini tarama/çeviri/kurulum hattına bağlama.
 - MCM / `Interface\Translations` desteği.
 - Oyun içi görsel doğrulama: font, menü, kitap, diyalog. Ekran görüntüsüyle.
 
