@@ -3433,6 +3433,19 @@ namespace BethesdaTrTranslator.App
                 job.PipelineTask = runTask;
                 var result = await runTask;
                 job.Cancellation.Token.ThrowIfCancellationRequested();
+                try
+                {
+                    var cov = result.Coverage.Total;
+                    string coveragePath = TranslationCoverageReport.Save(result.Coverage, _appDataRoot, profile.DisplayName);
+                    AppendTranslationJobLog(job,
+                        $"Kapsam raporu: çevrilebilir {cov.TranslatableTotal:N0} satırın %{cov.TranslatableCoveragePercent:0.##}'i Türkçe/onaylı " +
+                        $"(çevrildi {cov.Translated:N0}, değişmeden onaylı {cov.VerifiedUnchanged:N0}, korunan karakter adı {cov.ProtectedCharacterNames:N0}, " +
+                        $"teknik atlanan {cov.SkippedTechnical:N0}, Nida/yabancı {cov.SkippedDragonOrNonEnglish:N0}, etiket hatası {cov.BrokenTag:N0}, hata {cov.Failed:N0}); {coveragePath}");
+                }
+                catch (Exception coverageEx) when (coverageEx is IOException or UnauthorizedAccessException)
+                {
+                    AppendTranslationJobLog(job, $"Kapsam raporu kaydedilemedi: {coverageEx.Message}");
+                }
                 var postflight = await Task.Run(() => GameHealthService.Analyze(profile, game.InstallPath, deep: false));
                 string postflightPath = GameHealthService.SaveReport(postflight, _appDataRoot);
                 AppendTranslationJobLog(job, $"Yama sonrası salt okunur sağlık kontrolü: {postflight.Findings.Count} bulgu; {postflightPath}");

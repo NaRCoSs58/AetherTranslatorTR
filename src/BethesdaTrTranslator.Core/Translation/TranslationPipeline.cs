@@ -18,6 +18,7 @@ namespace BethesdaTrTranslator.Core.Translation
         public DeploymentResult Deployment { get; init; } = new();
         public GameCompatibilityTestReport GameTest { get; init; } = new();
         public TranslationRunMetrics Metrics { get; init; } = new();
+        public TranslationCoverageReport Coverage { get; init; } = new();
         public int UnresolvedDialogueCount { get; init; }
     }
 
@@ -176,11 +177,22 @@ namespace BethesdaTrTranslator.Core.Translation
                 (idx, _, state) =>
                 {
                     var entry = entriesList[idx];
+                    if (CharacterNameGuard.ShouldKeepOriginal(entry, options))
+                    {
+                        entry.TranslatedText = entry.OriginalText;
+                        entry.Status = TranslationEntryStatus.SkippedUntouched;
+                        entry.SkipReason = TranslationSkipReason.ProtectedCharacterName;
+                        state.ProtectedNames++;
+                        state.AddPluginSkip(entry.PluginFileName);
+                        return state;
+                    }
+
                     var disposition = ContentAnalyzer.Classify(entry, options.SkipSkyrimDragonLanguage, family);
                     if (disposition == ContentDisposition.SkipDragonOrNonEnglish)
                     {
                         entry.TranslatedText = entry.OriginalText;
                         entry.Status = TranslationEntryStatus.SkippedUntouched;
+                        entry.SkipReason = TranslationSkipReason.DragonOrNonEnglish;
                         state.SkippedDragon++;
                         state.AddPluginSkip(entry.PluginFileName);
                         return state;
@@ -189,6 +201,7 @@ namespace BethesdaTrTranslator.Core.Translation
                     {
                         entry.TranslatedText = entry.OriginalText;
                         entry.Status = TranslationEntryStatus.SkippedUntouched;
+                        entry.SkipReason = TranslationSkipReason.CodeOrTechnical;
                         state.SkippedTech++;
                         state.AddPluginSkip(entry.PluginFileName);
                         return state;
@@ -272,6 +285,7 @@ namespace BethesdaTrTranslator.Core.Translation
                     {
                         analysis.SkippedDragonCount += state.SkippedDragon;
                         analysis.SkippedTechnicalCount += state.SkippedTech;
+                        analysis.ProtectedCharacterNameCount += state.ProtectedNames;
                         analysis.GlossaryReadyCount += state.GlossaryReady;
                         analysis.ToTranslateCount += state.ToTranslate;
                         crookedDetected += state.Crooked;
@@ -310,8 +324,8 @@ namespace BethesdaTrTranslator.Core.Translation
             progress?.Report(new TranslationProgressReport
             {
                 Phase = "[1] Sistem 1 — Hızlı Analiz Tamamlandı",
-                Message = $"Taranan: {analysis.TotalScanned:N0} | Sözlük/Önbellek: {analysis.GlossaryReadyCount:N0} | Onarılacak: {crookedDetected:N0} | Çevrilecek: {pendingGroups.Count:N0} | Gereksiz/Nida/Kod Atlanan: {analysis.SkippedDragonCount + analysis.SkippedTechnicalCount:N0}",
-                Completed = analysis.GlossaryReadyCount + analysis.SkippedDragonCount + analysis.SkippedTechnicalCount,
+                Message = $"Taranan: {analysis.TotalScanned:N0} | Sözlük/Önbellek: {analysis.GlossaryReadyCount:N0} | Onarılacak: {crookedDetected:N0} | Çevrilecek: {pendingGroups.Count:N0} | Gereksiz/Nida/Kod Atlanan: {analysis.SkippedDragonCount + analysis.SkippedTechnicalCount:N0} | Korunan karakter adı: {analysis.ProtectedCharacterNameCount:N0}",
+                Completed = analysis.GlossaryReadyCount + analysis.SkippedDragonCount + analysis.SkippedTechnicalCount + analysis.ProtectedCharacterNameCount,
                 Total = analysis.TotalScanned
             });
 
@@ -336,6 +350,9 @@ namespace BethesdaTrTranslator.Core.Translation
 
             if (_translator is KeylessOnlineTranslator statsTranslator)
                 audit.EngineStatsSummary = statsTranslator.GetTelemetrySummary();
+
+            var coverage = CoverageReportBuilder.Build(workspace.Entries);
+            coverage.GameLabel = profile.DisplayName;
 
             // STAGE 3: Parallel Packaging, Deployment & Automated Game Compatibility Verification
             var deployStopwatch = System.Diagnostics.Stopwatch.StartNew();
@@ -392,6 +409,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 Deployment = deployment,
                 GameTest = gameTest,
                 Metrics = metrics,
+                Coverage = coverage,
                 UnresolvedDialogueCount = workspace.Entries.Count(e =>
                     string.Equals(e.RecordType, "INFO", StringComparison.OrdinalIgnoreCase) &&
                     !e.QualityValidated && e.Status is TranslationEntryStatus.Error or TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Pending)
@@ -402,6 +420,7 @@ namespace BethesdaTrTranslator.Core.Translation
         {
             public int SkippedDragon;
             public int SkippedTech;
+            public int ProtectedNames;
             public int GlossaryReady;
             public int Crooked;
             public int ToTranslate;

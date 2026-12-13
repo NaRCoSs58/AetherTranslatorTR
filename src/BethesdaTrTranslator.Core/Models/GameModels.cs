@@ -58,6 +58,15 @@ namespace BethesdaTrTranslator.Core.Models
         Error
     }
 
+    /// <summary>Why an entry was deliberately left in its original language.</summary>
+    public enum TranslationSkipReason
+    {
+        None,
+        ProtectedCharacterName,
+        DragonOrNonEnglish,
+        CodeOrTechnical
+    }
+
     public enum TranslationEngineMode
     {
         AutoMultiEngine = 0,
@@ -180,6 +189,9 @@ namespace BethesdaTrTranslator.Core.Models
         public TranslationEntryStatus Status { get; set; } = TranslationEntryStatus.Pending;
         public string? ErrorMessage { get; set; }
         public bool QualityValidated { get; set; }
+        /// <summary>NPC_ FULL/SHRT that belongs to a unique character (Unique ACBS flag, or single-use name on flagless games).</summary>
+        public bool IsCharacterNameCandidate { get; set; }
+        public TranslationSkipReason SkipReason { get; set; }
     }
 
     public sealed class VoiceAssetHint
@@ -212,6 +224,8 @@ namespace BethesdaTrTranslator.Core.Models
             set => SkipSkyrimDragonLanguage = value;
         }
         public bool KeepProperNounsUntouched { get; set; } = false;
+        /// <summary>Keep unique character names (e.g. "Hadvar") in the original; generic titles are still translated.</summary>
+        public bool ProtectCharacterNames { get; set; } = true;
         public int ChunkCount { get; set; } = 3;
         public int MaxConcurrency { get; set; } = 8;
         public GameFamily TargetGameFamily { get; set; } = GameFamily.Skyrim;
