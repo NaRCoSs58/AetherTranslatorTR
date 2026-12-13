@@ -67,7 +67,13 @@ Glif dizini ham bayt olduğundan Türkçe metin CP1254 yazılınca (`GameProfile
 - Oblivion Font Editor (DavidJCobb) 256 karakterli tek baytlık biçim olduğunu söylüyor; başlıktaki bir alan "TEX sayısı" olarak adlandırılmış (muhtemelen yukarıdaki `const0/const1`'den biri). Sol boşluk alanının sağdakine tercih edildiği belirtilmiş.
 - DC Font Generator "Oblivion, FO3, FNV fontları üretir" diyor. Düzen büyük olasılıkla aynı; bir Oblivion `.fnt` ile boyut (14.632) ve başlık kontrol edilmeden varsayılmayacak.
 
-## 6. Uygulama planı (kod henüz yok)
+## 6. Uygulama durumu (13.12.2026)
+
+**Yazıldı, yalnız sentetik fontlarla test edildi:** `Core/Fonts/BitmapFontCodec.cs` (`BitmapFont`, `BitmapGlyph`, `BitmapTexture`, `BitmapImage`) ve `Core/Fonts/BitmapFontTurkishPatcher.cs` (6 glif; hata durumunda girdi baytlarını değiştirmeden döndürür). Testler: `BitmapFontTests`. **Henüz kurulum hattına bağlı değil** (FO3/NV/Oblivion arşivlerinden font okuma, mod çıktısına yazma, uyumluluk testi yok) ve **gerçek bir `.fnt/.tex` ile denenmedi**.
+
+Gerçek veride en çok risk taşıyan varsayımlar: (1) `Ç/C`, `Â/A`, `i` glif ilişkileri (sedilya = Ç'nin C'den uzun satırları, aksan = Â'nın üst satırları, `i` = nokta + boşluk + gövde); (2) `bottomAlign`/`charViewHeight` alanlarının satır başına doğrusal değişmesi; (3) glif hücreleri arasında 1 piksellik boşluk; (4) dokuda yeni glifler için serbest alan. Biri tutmazsa yama başarısız olur ve girdi dokunulmadan döner; kullanıcıya hata gösterilir.
+
+Planın özeti (uygulananlar işaretli):
 
 1. `BitmapFontCodec` (okuma/yazma, `.fnt` 14.632 bayt ve `.tex` RGBA doğrulaması, gidiş-dönüş bayt eşitliği testi).
 2. `BitmapFontTurkishPatcher`: yukarıdaki 6 slot için glif üretimi. Mevcut glifleri kompozisyonla kullan: `Ş/ş` = `S/s` + `Ç/ç`'nin sedilyası; `İ` = `I` + nokta; `ı` = `i`'nin noktasız gövdesi; `Ğ/ğ` = `G/g` + üst yay (`ˆ` glifinin ters çevrilmiş hâli ya da yeniden çizim). Yerleştirme: önce vanilla `Ð Ý Þ ð ý þ` hücrelerinin yeri; sığmazsa dokunun boş bölgesi (dokuyu büyütmeden).
