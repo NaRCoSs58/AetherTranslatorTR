@@ -117,7 +117,8 @@ Kurallar: her indirme kendi boş klasörüne (`C:\Tools\RE\<araç>`), yalnız re
 - SWF sabit metin çıkarıcı.
 
 **Aşama 4 — Fallout 3 / New Vegas**
-- Bitmap `.fnt/.tex` font üreticisi (CP1254 yuvalarına Türkçe glif çizimi).
+- [YAPILDI — araştırma] `.fnt/.tex` biçim şartnamesi: `docs/FNT_TEX_FORMAT.md` (FO3/NV biçimi bir açık kaynak araçtan okundu; Oblivion doğrulanmadı; gerçek dosya yok).
+- [AÇIK] Bitmap `.fnt/.tex` font üreticisi (CP1254 yuvalarına Türkçe glif çizimi: yalnız 6 slot 0xD0 0xDD 0xDE 0xF0 0xFD 0xFE).
 - `Fallout.ini [Fonts]` yönlendirmesi, NV kayıt eksikleri, `Menus\*.xml`.
 
 **Aşama 5 — Oblivion Classic**
