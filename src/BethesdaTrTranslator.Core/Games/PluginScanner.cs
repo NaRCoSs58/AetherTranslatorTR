@@ -140,15 +140,16 @@ namespace BethesdaTrTranslator.Core.Games
             IEnumerable<DiscoveredPlugin> selectedPlugins,
             bool forceUtf8,
             IProgress<TranslationProgressReport>? progress = null,
-            bool includeScripts = true)
+            bool includeModContent = true)
         {
             var workspace = new ExtractionWorkspace();
             Encoding encoding = profile.GetStringsEncoding(forceUtf8);
             // Compiled Papyrus scripts exist in the Skyrim and Fallout 4 families only. Scripts are shipped as
             // loose files in the isolated mod output, so direct-install runs never extract them.
-            bool scanScripts = includeScripts &&
+            bool scanScripts = includeModContent &&
                 GameCatalog.GetFamily(profile.GameType) is GameFamily.Skyrim or GameFamily.Fallout4;
             var archiveScripts = new Dictionary<string, (string Archive, byte[]? Bytes)>(StringComparer.OrdinalIgnoreCase);
+            var archiveModTranslations = new Dictionary<string, (string Archive, byte[] Bytes)>(StringComparer.OrdinalIgnoreCase);
             string dataPath = Path.Combine(installPath, "Data");
             var pluginList = selectedPlugins.Where(p => p.Selected).ToList();
 
@@ -199,11 +200,16 @@ namespace BethesdaTrTranslator.Core.Games
                         var localStrings = new List<(string Path, byte[] Bytes)>();
                         var localInterface = new List<(string Path, byte[] Bytes)>();
                         var localScripts = new List<(string Path, byte[]? Bytes)>();
+                        var localModTranslations = new List<(string Path, byte[] Bytes)>();
                         byte[]? foundFont = null;
 
                         foreach (var entry in reader.Files)
                         {
-                            if (scanScripts &&
+                            if (scanScripts && IsModTranslationFile(entry.VirtualPath))
+                            {
+                                localModTranslations.Add((entry.VirtualPath, reader.ReadFile(entry.VirtualPath)));
+                            }
+                            else if (scanScripts &&
                                 entry.VirtualPath.StartsWith(@"Scripts\", StringComparison.OrdinalIgnoreCase) &&
                                 entry.VirtualPath.EndsWith(".pex", StringComparison.OrdinalIgnoreCase))
                             {
@@ -231,6 +237,12 @@ namespace BethesdaTrTranslator.Core.Games
 
                         lock (archiveGate)
                         {
+                            foreach (var (mpath, mbytes) in localModTranslations)
+                            {
+                                if (!archiveModTranslations.TryGetValue(mpath, out var existingMod) ||
+                                    string.Compare(arch, existingMod.Archive, StringComparison.OrdinalIgnoreCase) >= 0)
+                                    archiveModTranslations[mpath] = (arch, mbytes);
+                            }
                             foreach (var (spath, sbytes) in localScripts)
                             {
                                 // Later archive name wins, matching engine load order for same-named scripts.
@@ -282,7 +294,10 @@ namespace BethesdaTrTranslator.Core.Games
 
             AddEnglishInterfaceText(profile, dataPath, archiveInterfaceFiles, workspace);
             if (scanScripts)
+            {
                 AddPapyrusScriptText(dataPath, archiveScripts, encoding, workspace);
+                AddModTranslationFiles(dataPath, archiveModTranslations, workspace);
+            }
 
             int totalPlugins = pluginList.Count;
             if (totalPlugins == 0)
@@ -460,6 +475,65 @@ namespace BethesdaTrTranslator.Core.Games
                     RecordType = "INTERFACE",
                     OriginalText = line.Value
                 });
+            }
+        }
+
+        /// <summary>Interface\Translations\&lt;Mod&gt;_ENGLISH.txt (Skyrim, SkyUI MCM) or _en.txt (Fallout 4 MCM).</summary>
+        private static bool IsModTranslationFile(string virtualPath)
+        {
+            if (!virtualPath.StartsWith(@"Interface\Translations\", StringComparison.OrdinalIgnoreCase)) return false;
+            string name = Path.GetFileName(virtualPath);
+            return name.EndsWith("_ENGLISH.txt", StringComparison.OrdinalIgnoreCase) ||
+                   name.EndsWith("_en.txt", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void AddModTranslationFiles(
+            string dataPath,
+            IReadOnlyDictionary<string, (string Archive, byte[] Bytes)> archived,
+            ExtractionWorkspace workspace)
+        {
+            var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in archived)
+                files[kv.Key.Replace('/', '\\')] = kv.Value.Bytes;
+
+            // Loose files override archived ones.
+            string dir = Path.Combine(dataPath, "Interface", "Translations");
+            if (Directory.Exists(dir))
+            {
+                foreach (string file in Directory.EnumerateFiles(dir, "*.txt", SearchOption.TopDirectoryOnly))
+                {
+                    string rel = Path.Combine("Interface", "Translations", Path.GetFileName(file));
+                    if (!IsModTranslationFile(rel)) continue;
+                    try { files[rel] = File.ReadAllBytes(file); }
+                    catch (IOException) { }
+                }
+            }
+
+            foreach (var kv in files.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                InterfaceTextDocument document;
+                try { document = InterfaceTextCodec.Read(kv.Value); }
+                catch (InvalidDataException) { continue; } // not UTF-16 LE: leave the mod's file alone
+
+                bool any = false;
+                foreach (var line in document.Lines)
+                {
+                    if (line.Key == null || string.IsNullOrWhiteSpace(line.Value)) continue;
+                    any = true;
+                    workspace.Entries.Add(new TranslatableEntry
+                    {
+                        UniqueKey = $"INTERFACE::{kv.Key}::{line.Index}::{line.Key}",
+                        PluginFileName = "Interface",
+                        SourceKind = TextSourceKind.InterfaceText,
+                        StringsFilePathInOutput = kv.Key,
+                        StringId = (uint)line.Index,
+                        InterfaceKey = line.Key,
+                        RecordType = "INTERFACE",
+                        OriginalText = line.Value
+                    });
+                }
+                if (any)
+                    workspace.OriginalStringsFileBytes[kv.Key] = kv.Value;
             }
         }
 

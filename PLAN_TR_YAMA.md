@@ -107,7 +107,8 @@ Kurallar: her indirme kendi boş klasörüne (`C:\Tools\RE\<araç>`), yalnız re
 **Aşama 2 — Skyrim SE %100 metin**
 - [YAPILDI] `.pex` okuyucu/yazıcı + oyuncuya görünen metin analizi (Champollion ile çapraz doğrulandı, 7.312 gerçek dosyada bayt bayt gidiş-dönüş).
 - [YAPILDI] `.pex` desteği tarama/çeviri/kurulum/doğrulama/kapsam raporu hattına bağlandı.
-- [AÇIK] Birleştirilmiş betik cümleleri, MCM `Interface\Translations`, oyun içi Türkçe karakter testi.
+- [YAPILDI] MCM / mod `Interface\Translations\*_ENGLISH.txt` desteği.
+- [AÇIK] Birleştirilmiş betik cümleleri, FO4 MCM `config.json`, oyun içi Türkçe karakter testi.
 - MCM / `Interface\Translations` desteği.
 - Oyun içi görsel doğrulama: font, menü, kitap, diyalog. Ekran görüntüsüyle.
 

@@ -125,7 +125,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 selectedPlugins,
                 options.ForceUtf8,
                 progress,
-                includeScripts: options.InstallMode != InstallMode.DirectInstall);
+                includeModContent: options.InstallMode != InstallMode.DirectInstall);
             metrics.ArchiveScan = scanStopwatch.Elapsed;
 
             if (workspace.Entries.Count == 0)

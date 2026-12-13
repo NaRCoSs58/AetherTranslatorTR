@@ -95,7 +95,7 @@ namespace BethesdaTrTranslator.Tests
             Assert.Contains(pex, e => e.StringsFilePathInOutput.Equals(@"Scripts\ArchScript.pex", StringComparison.OrdinalIgnoreCase));
 
             var direct = PluginScanner.ExtractAllTranslatableText(detected.Profile!, detected.InstallPath, plugins, forceUtf8: true,
-                includeScripts: false);
+                includeModContent: false);
             Assert.DoesNotContain(direct.Entries, e => e.SourceKind == TextSourceKind.PapyrusScript);
         }
 
