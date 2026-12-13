@@ -99,9 +99,10 @@ Kurallar: her indirme kendi boş klasörüne (`C:\Tools\RE\<araç>`), yalnız re
 - [AÇIK] Cobb's Oblivion Font Editor (Nexus, elle).
 
 **Aşama 1 — Kapsam raporu + ad koruması (Skyrim SE)**
-- Kaynak türüne göre sayım raporu (JSON + arayüzde tablo).
-- `NPC_` Unique bayrağına dayalı ad koruma kuralı + testleri.
-- Gerçek `Skyrim.esm` + DLC + CC üzerinde ilk tam ölçüm. Hedef: kapsam dışı kalan her metnin nedeni listelensin.
+- [YAPILDI] Kaynak türüne ve kayıt türüne göre sayım raporu (JSON, günlükte özet). Arayüzde tablo: [AÇIK].
+- [YAPILDI] `NPC_` Unique bayrağına dayalı ad koruma kuralı + testleri (FO3/NV/Oblivion için tek kullanım kuralı).
+- [AÇIK] Korunan adların diyalog içinde de korunması (EKSIKLER 4c).
+- [AÇIK] Gerçek `Skyrim.esm` + DLC + CC üzerinde ilk tam ölçüm. Hedef: kapsam dışı kalan her metnin nedeni listelensin.
 
 **Aşama 2 — Skyrim SE %100 metin**
 - `.pex` okuyucu/yazıcı (UESP biçimi, Champollion ile çapraz doğrulama).

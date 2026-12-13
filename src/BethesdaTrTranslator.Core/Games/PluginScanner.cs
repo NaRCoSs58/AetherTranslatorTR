@@ -332,7 +332,8 @@ namespace BethesdaTrTranslator.Core.Games
                                         StringId = item.Id,
                                         RecordType = ctx ?? "STRINGS",
                                         SubrecordType = ext.TrimStart('.'),
-                                        OriginalText = item.Text
+                                        OriginalText = item.Text,
+                                        IsCharacterNameCandidate = extractedPlugin.ProtectedNameStringIds.Contains((textKind, item.Id))
                                     });
                                 }
                             }

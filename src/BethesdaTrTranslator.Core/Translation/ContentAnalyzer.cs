@@ -20,6 +20,7 @@ namespace BethesdaTrTranslator.Core.Translation
         public int GlossaryReadyCount { get; set; }
         public int SkippedDragonCount { get; set; }
         public int SkippedTechnicalCount { get; set; }
+        public int ProtectedCharacterNameCount { get; set; }
     }
 
     /// <summary>

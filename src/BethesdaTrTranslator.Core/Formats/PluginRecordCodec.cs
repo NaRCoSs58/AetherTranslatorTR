@@ -18,6 +18,8 @@ namespace BethesdaTrTranslator.Core.Formats
     {
         public PluginHeaderInfo Header { get; init; } = new();
         public Dictionary<(TextSourceKind Kind, uint StringId), string> LocalizedContexts { get; } = new();
+        /// <summary>Localized string IDs referenced by NPC_ FULL/SHRT of unique characters.</summary>
+        public HashSet<(TextSourceKind Kind, uint StringId)> ProtectedNameStringIds { get; } = new();
         public List<TranslatableEntry> EmbeddedEntries { get; } = new();
     }
 
@@ -109,8 +111,31 @@ namespace BethesdaTrTranslator.Core.Formats
             string pluginFileName = Path.GetFileName(pluginPath);
 
             int pos = 0;
-            WalkNodes(raw, ref pos, raw.Length, header.IsLocalized, pluginFileName, encoding, result, GetRecordHeaderSize(gameType));
+            bool useUniqueFlag = CharacterNameRules.GameHasUniqueActorFlag(gameType);
+            WalkNodes(raw, ref pos, raw.Length, header.IsLocalized, pluginFileName, encoding, result, GetRecordHeaderSize(gameType), useUniqueFlag);
+            if (!useUniqueFlag)
+                MarkSingleUseNpcNames(result.EmbeddedEntries);
             return result;
+        }
+
+        /// <summary>
+        /// Flagless games (FO3/NV/Oblivion): a NPC_ name defined by exactly one record is a unique character;
+        /// names shared by several records ("Raider", "Super Mutant") are generic and stay translatable.
+        /// </summary>
+        private static void MarkSingleUseNpcNames(List<TranslatableEntry> entries)
+        {
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var e in entries)
+            {
+                if (e.RecordType == "NPC_" && e.SubrecordType == "FULL")
+                    counts[e.OriginalText] = counts.GetValueOrDefault(e.OriginalText) + 1;
+            }
+            foreach (var e in entries)
+            {
+                if (CharacterNameRules.IsNameSubrecord(e.RecordType, e.SubrecordType) &&
+                    counts.GetValueOrDefault(e.OriginalText) == 1)
+                    e.IsCharacterNameCandidate = true;
+            }
         }
 
         /// <summary>
@@ -226,7 +251,8 @@ namespace BethesdaTrTranslator.Core.Formats
             string pluginFileName,
             Encoding encoding,
             PluginExtractionResult result,
-            int headerSize)
+            int headerSize,
+            bool useUniqueFlag)
         {
             while (pos + headerSize <= end)
             {
@@ -236,7 +262,7 @@ namespace BethesdaTrTranslator.Core.Formats
                     uint groupSize = BitConverter.ToUInt32(raw, pos + 4);
                     int groupEnd = (int)Math.Min((long)end, (long)pos + groupSize);
                     pos += headerSize;
-                    WalkNodes(raw, ref pos, groupEnd, isLocalized, pluginFileName, encoding, result, headerSize);
+                    WalkNodes(raw, ref pos, groupEnd, isLocalized, pluginFileName, encoding, result, headerSize, useUniqueFlag);
                     pos = groupEnd;
                 }
                 else
@@ -250,7 +276,7 @@ namespace BethesdaTrTranslator.Core.Formats
                     if (type != "TES4" && RecordSubrecordRules.IsRelevantRecordType(type))
                     {
                         byte[] payload = ExtractPayload(raw, payloadStart, payloadEnd - payloadStart, (flags & FlagCompressed) != 0);
-                        ExtractRecordSubrecords(type, formId, payload, isLocalized, pluginFileName, encoding, result);
+                        ExtractRecordSubrecords(type, formId, payload, isLocalized, pluginFileName, encoding, result, useUniqueFlag);
                     }
 
                     pos = payloadEnd;
@@ -265,18 +291,21 @@ namespace BethesdaTrTranslator.Core.Formats
             bool isLocalized,
             string pluginFileName,
             Encoding encoding,
-            PluginExtractionResult result)
+            PluginExtractionResult result,
+            bool useUniqueFlag)
         {
             var subrecords = ParseSubrecords(payload);
             string editorId = string.Empty;
+            byte[]? acbs = null;
             foreach (var sub in subrecords)
             {
-                if (sub.Type == "EDID")
-                {
+                if (sub.Type == "EDID" && editorId.Length == 0)
                     editorId = DecodeNullTerminated(sub.Data, Encoding.UTF8);
-                    break;
-                }
+                else if (sub.Type == "ACBS" && acbs == null)
+                    acbs = sub.Data;
             }
+            // ACBS may follow FULL inside the record, so uniqueness is resolved before the text pass.
+            bool isUniqueActor = useUniqueFlag && recordType == "NPC_" && CharacterNameRules.HasUniqueFlag(acbs);
 
             var occurrenceCounts = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var sub in subrecords)
@@ -287,6 +316,8 @@ namespace BethesdaTrTranslator.Core.Formats
                 if (!RecordSubrecordRules.TryGetTextSourceKind(recordType, sub.Type, editorId, out var sourceKind))
                     continue;
 
+                bool isProtectedName = isUniqueActor && CharacterNameRules.IsNameSubrecord(recordType, sub.Type);
+
                 if (isLocalized && sub.Data.Length == 4)
                 {
                     uint stringId = BitConverter.ToUInt32(sub.Data, 0);
@@ -294,6 +325,8 @@ namespace BethesdaTrTranslator.Core.Formats
                     {
                         result.LocalizedContexts[(sourceKind, stringId)] =
                             $"{recordType}:{sub.Type} ({editorId})";
+                        if (isProtectedName)
+                            result.ProtectedNameStringIds.Add((sourceKind, stringId));
                     }
                     continue;
                 }
@@ -317,7 +350,8 @@ namespace BethesdaTrTranslator.Core.Formats
                                 ? new VoiceAssetHint { PluginFileName = pluginFileName, FormId = formId }
                                 : null,
                             SubrecordOccurrenceIndex = occ,
-                            OriginalText = text
+                            OriginalText = text,
+                            IsCharacterNameCandidate = isProtectedName
                         });
                     }
                 }
