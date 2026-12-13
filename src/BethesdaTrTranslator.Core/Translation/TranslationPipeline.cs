@@ -124,7 +124,8 @@ namespace BethesdaTrTranslator.Core.Translation
                 gameInstallPath,
                 selectedPlugins,
                 options.ForceUtf8,
-                progress);
+                progress,
+                includeScripts: options.InstallMode != InstallMode.DirectInstall);
             metrics.ArchiveScan = scanStopwatch.Elapsed;
 
             if (workspace.Entries.Count == 0)

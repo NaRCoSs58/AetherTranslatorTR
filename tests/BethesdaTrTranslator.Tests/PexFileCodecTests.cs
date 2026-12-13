@@ -32,12 +32,17 @@ namespace BethesdaTrTranslator.Tests
             b.CmpEq("::temp2", Id("::temp1"), Lit("Shared"));                    // compared: risky
             b.CallStatic("debug", "notification", Lit("OnInit"));                // also a function name: structural
             b.CallMethod("AddTextOption", Id("self"), Lit("Enable feature"), Lit("On"), Int(0));
+            b.CallMethod("AddToggleOption", Id("self"), Lit("$MCM_Key"), Int(0));  // SkyUI translation key: untouched
 
             var script = PexFileCodec.Read(b.Build());
             var analysis = PexFileCodec.Analyze(script, Utf8);
 
             var translatable = analysis.Translatable.Select(t => t.Text).OrderBy(t => t, StringComparer.Ordinal).ToList();
-            Assert.Equal(new[] { " gold", "Enable feature", "Hello traveler", "On", "You found " }, translatable);
+            Assert.Equal(new[] { "Enable feature", "Hello traveler", "On" }, translatable);
+            // Concatenated fragments and translation keys are never auto-translated.
+            Assert.Contains(analysis.SkippedRisky, t => t.Text == "You found ");
+            Assert.Contains(analysis.SkippedRisky, t => t.Text == " gold");
+            Assert.Contains(analysis.SkippedRisky, t => t.Text == "$MCM_Key");
             Assert.Contains(analysis.SkippedRisky, t => t.Text == "MyKey");
             Assert.Contains(analysis.SkippedRisky, t => t.Text == "Shared");
             Assert.DoesNotContain(analysis.Translatable, t => t.Text == "OnInit");
@@ -174,6 +179,15 @@ namespace BethesdaTrTranslator.Tests
         }
 
         // ---------- synthetic .pex builder (one object, one state, one function) ----------
+
+        /// <summary>Script with one player-visible literal ("Hello traveler") and one data key ("MyKey").</summary>
+        internal static byte[] BuildSamplePex(bool bigEndian = true)
+        {
+            var b = new PexBuilder(bigEndian);
+            b.CallStatic("debug", "notification", Lit("Hello traveler"));
+            b.CallStatic("storageutil", "setintvalue", None(), Lit("MyKey"), Int(1));
+            return b.Build();
+        }
 
         private static PexArg None() => new(0, null, 0);
         private static PexArg Id(string name) => new(1, name, 0);

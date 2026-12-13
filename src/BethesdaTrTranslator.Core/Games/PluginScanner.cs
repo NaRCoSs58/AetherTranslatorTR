@@ -15,6 +15,8 @@ namespace BethesdaTrTranslator.Core.Games
         public List<TranslatableEntry> Entries { get; } = new();
         public Dictionary<string, byte[]> OriginalStringsFileBytes { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, VerifiedLocalizationSource> OriginalStringsSources { get; } = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Original compiled scripts (key: Scripts\name.pex) that contain player-visible text.</summary>
+        public Dictionary<string, byte[]> OriginalScriptBytes { get; } = new(StringComparer.OrdinalIgnoreCase);
         public byte[]? OriginalFontSwfBytes { get; set; }
         public string? FontSourceArchive { get; set; }
     }
@@ -137,10 +139,16 @@ namespace BethesdaTrTranslator.Core.Games
             string installPath,
             IEnumerable<DiscoveredPlugin> selectedPlugins,
             bool forceUtf8,
-            IProgress<TranslationProgressReport>? progress = null)
+            IProgress<TranslationProgressReport>? progress = null,
+            bool includeScripts = true)
         {
             var workspace = new ExtractionWorkspace();
             Encoding encoding = profile.GetStringsEncoding(forceUtf8);
+            // Compiled Papyrus scripts exist in the Skyrim and Fallout 4 families only. Scripts are shipped as
+            // loose files in the isolated mod output, so direct-install runs never extract them.
+            bool scanScripts = includeScripts &&
+                GameCatalog.GetFamily(profile.GameType) is GameFamily.Skyrim or GameFamily.Fallout4;
+            var archiveScripts = new Dictionary<string, (string Archive, byte[]? Bytes)>(StringComparer.OrdinalIgnoreCase);
             string dataPath = Path.Combine(installPath, "Data");
             var pluginList = selectedPlugins.Where(p => p.Selected).ToList();
 
@@ -190,11 +198,21 @@ namespace BethesdaTrTranslator.Core.Games
                         using var reader = ArchiveFactory.Open(arch);
                         var localStrings = new List<(string Path, byte[] Bytes)>();
                         var localInterface = new List<(string Path, byte[] Bytes)>();
+                        var localScripts = new List<(string Path, byte[]? Bytes)>();
                         byte[]? foundFont = null;
 
                         foreach (var entry in reader.Files)
                         {
-                            if (entry.VirtualPath.StartsWith(@"Strings\", StringComparison.OrdinalIgnoreCase) &&
+                            if (scanScripts &&
+                                entry.VirtualPath.StartsWith(@"Scripts\", StringComparison.OrdinalIgnoreCase) &&
+                                entry.VirtualPath.EndsWith(".pex", StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Keep bytes only when the script has player-visible text; the entry itself is still
+                                // recorded so a later archive's text-free version overrides an earlier one.
+                                byte[] pexBytes = reader.ReadFile(entry.VirtualPath);
+                                localScripts.Add((entry.VirtualPath, TryFindScriptText(pexBytes, encoding) ? pexBytes : null));
+                            }
+                            else if (entry.VirtualPath.StartsWith(@"Strings\", StringComparison.OrdinalIgnoreCase) &&
                                 StringsExtensions.Any(ext => entry.VirtualPath.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
                             {
                                 localStrings.Add((entry.VirtualPath, reader.ReadFile(entry.VirtualPath)));
@@ -213,6 +231,13 @@ namespace BethesdaTrTranslator.Core.Games
 
                         lock (archiveGate)
                         {
+                            foreach (var (spath, sbytes) in localScripts)
+                            {
+                                // Later archive name wins, matching engine load order for same-named scripts.
+                                if (!archiveScripts.TryGetValue(spath, out var existingScript) ||
+                                    string.Compare(arch, existingScript.Archive, StringComparison.OrdinalIgnoreCase) >= 0)
+                                    archiveScripts[spath] = (arch, sbytes);
+                            }
                             foreach (var (vpath, bytes) in localStrings)
                             {
                                 if (!archiveStringsCache.TryGetValue(vpath, out _) ||
@@ -256,6 +281,8 @@ namespace BethesdaTrTranslator.Core.Games
             }
 
             AddEnglishInterfaceText(profile, dataPath, archiveInterfaceFiles, workspace);
+            if (scanScripts)
+                AddPapyrusScriptText(dataPath, archiveScripts, encoding, workspace);
 
             int totalPlugins = pluginList.Count;
             if (totalPlugins == 0)
@@ -433,6 +460,66 @@ namespace BethesdaTrTranslator.Core.Games
                     RecordType = "INTERFACE",
                     OriginalText = line.Value
                 });
+            }
+        }
+
+        private static bool TryFindScriptText(byte[] pex, Encoding encoding)
+        {
+            try
+            {
+                return PexFileCodec.Analyze(PexFileCodec.Read(pex), encoding).Translatable.Count > 0;
+            }
+            catch (InvalidDataException)
+            {
+                return false; // unreadable scripts are left to the game untouched
+            }
+        }
+
+        private static void AddPapyrusScriptText(
+            string dataPath,
+            IReadOnlyDictionary<string, (string Archive, byte[]? Bytes)> archived,
+            Encoding encoding,
+            ExtractionWorkspace workspace)
+        {
+            var scripts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in archived)
+                scripts[kv.Key.Replace('/', '\\')] = kv.Value.Bytes;
+
+            // Loose files override archived scripts.
+            string scriptsDir = Path.Combine(dataPath, "Scripts");
+            if (Directory.Exists(scriptsDir))
+            {
+                foreach (string file in Directory.EnumerateFiles(scriptsDir, "*.pex", SearchOption.AllDirectories))
+                {
+                    string rel = Path.Combine("Scripts", Path.GetRelativePath(scriptsDir, file));
+                    try
+                    {
+                        byte[] bytes = File.ReadAllBytes(file);
+                        scripts[rel] = TryFindScriptText(bytes, encoding) ? bytes : null;
+                    }
+                    catch (IOException) { scripts[rel] = null; }
+                }
+            }
+
+            foreach (var kv in scripts.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                if (kv.Value == null) continue;
+                var script = PexFileCodec.Read(kv.Value);
+                workspace.OriginalScriptBytes[kv.Key] = kv.Value;
+                foreach (var text in PexFileCodec.Analyze(script, encoding).Translatable)
+                {
+                    workspace.Entries.Add(new TranslatableEntry
+                    {
+                        UniqueKey = $"PEX::{kv.Key}::{text.Index}",
+                        PluginFileName = "Scripts",
+                        SourceKind = TextSourceKind.PapyrusScript,
+                        StringsFilePathInOutput = kv.Key,
+                        StringId = (uint)text.Index,
+                        RecordType = "PEX",
+                        SubrecordType = "PEX",
+                        OriginalText = text.Text
+                    });
+                }
             }
         }
 

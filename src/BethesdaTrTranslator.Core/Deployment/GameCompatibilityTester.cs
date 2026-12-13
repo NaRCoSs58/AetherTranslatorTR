@@ -94,6 +94,26 @@ namespace BethesdaTrTranslator.Core.Deployment
                 });
             report.VerifiedPlugins = verifiedPlugins;
 
+            // 2b. Every written Papyrus script must still parse completely (string table + code layout).
+            string scriptsDir = Path.Combine(rootToInspect, "Scripts");
+            if (Directory.Exists(scriptsDir))
+            {
+                foreach (string pex in Directory.EnumerateFiles(scriptsDir, "*.pex", SearchOption.AllDirectories))
+                {
+                    try
+                    {
+                        PexFileCodec.Read(File.ReadAllBytes(pex));
+                        report.VerifiedScripts++;
+                    }
+                    catch (InvalidDataException)
+                    {
+                        report.Passed = false;
+                        report.Summary = $"Dosya uyumluluk kontrolü başarısız: {Path.GetFileName(pex)} betiği okunamadı.";
+                        return report;
+                    }
+                }
+            }
+
             // 3. Verify Turkish glyphs inside output fonts_en.swf if font patching was enabled
             string outFontPath = Path.Combine(rootToInspect, profile.FontSwfRelativePath);
             if (File.Exists(outFontPath))
@@ -113,7 +133,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                             report.FontGlyphsVerified;
 
             report.Summary = report.Passed
-                ? $"Dosya yapısı doğrulandı: {report.VerifiedStringsFiles} Strings tablosu, {report.VerifiedPlugins} eklenti ve Türkçe font glifleri. Gerçek oyun başlatma/yükleme testi yapılmadı."
+                ? $"Dosya yapısı doğrulandı: {report.VerifiedStringsFiles} Strings tablosu, {report.VerifiedPlugins} eklenti, {report.VerifiedScripts} betik ve Türkçe font glifleri. Gerçek oyun başlatma/yükleme testi yapılmadı."
                 : "Dosya yapısı doğrulanamadı: yama tamamlanmış sayılmıyor.";
 
             return report;

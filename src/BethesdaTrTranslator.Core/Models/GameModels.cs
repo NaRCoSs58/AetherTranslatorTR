@@ -43,7 +43,9 @@ namespace BethesdaTrTranslator.Core.Models
         DlStringsFile,
         IlStringsFile,
         InterfaceText,
-        EmbeddedSubrecord
+        EmbeddedSubrecord,
+        /// <summary>Player-visible string literal inside a compiled Papyrus script (.pex).</summary>
+        PapyrusScript
     }
 
     public enum TranslationEntryStatus
@@ -247,6 +249,7 @@ namespace BethesdaTrTranslator.Core.Models
         public bool Passed { get; set; }
         public int VerifiedStringsFiles { get; set; }
         public int VerifiedPlugins { get; set; }
+        public int VerifiedScripts { get; set; }
         public bool FontGlyphsVerified { get; set; }
         public bool GameExecutableFound { get; set; }
         public string Summary { get; set; } = string.Empty;
