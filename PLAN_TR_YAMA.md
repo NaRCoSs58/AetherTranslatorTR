@@ -118,7 +118,8 @@ Kurallar: her indirme kendi boş klasörüne (`C:\Tools\RE\<araç>`), yalnız re
 
 **Aşama 4 — Fallout 3 / New Vegas**
 - [YAPILDI — araştırma] `.fnt/.tex` biçim şartnamesi: `docs/FNT_TEX_FORMAT.md` (FO3/NV biçimi bir açık kaynak araçtan okundu; Oblivion doğrulanmadı; gerçek dosya yok).
-- [AÇIK] Bitmap `.fnt/.tex` font üreticisi (CP1254 yuvalarına Türkçe glif çizimi: yalnız 6 slot 0xD0 0xDD 0xDE 0xF0 0xFD 0xFE).
+- [YAPILDI — sentetik] `BitmapFontCodec` + `BitmapFontTurkishPatcher` (6 slot: 0xD0 0xDD 0xDE 0xF0 0xFD 0xFE; mevcut glifleri birleştirir; sığmazsa/eksikse girdiyi değiştirmeden başarısız olur). Gerçek `.fnt` ile denenmedi.
+- [AÇIK] FO3/NV/Oblivion arşivlerinden font okuma, mod çıktısına `Textures\Fonts` / `Fonts` altına yazma, uyumluluk testi, kurulum hattına bağlama; `Menus\*.xml`; NV/FO3 kayıt eksikleri.
 - `Fallout.ini [Fonts]` yönlendirmesi, NV kayıt eksikleri, `Menus\*.xml`.
 
 **Aşama 5 — Oblivion Classic**
