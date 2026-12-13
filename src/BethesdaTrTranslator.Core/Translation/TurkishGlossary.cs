@@ -31,6 +31,10 @@ namespace BethesdaTrTranslator.Core.Translation
         private readonly List<(string Term, Regex Pattern, string Replacement)> _unindexedPhraseRules = new();
         private static readonly Regex PhraseWordRx = new(@"[\p{L}\p{N}]+", RegexOptions.Compiled);
         private GameFamily _loadedFamily = GameFamily.Skyrim;
+        private ProtectedNameSet _protectedNames = ProtectedNameSet.Empty;
+
+        /// <summary>Names the post-translation consistency pass must never rewrite (set per pipeline run).</summary>
+        public void SetProtectedNames(ProtectedNameSet names) => _protectedNames = names ?? ProtectedNameSet.Empty;
 
         private static readonly (Regex Pattern, string Replacement)[] SkyrimLoreNormalizers =
         {
@@ -225,7 +229,13 @@ namespace BethesdaTrTranslator.Core.Translation
             if (string.IsNullOrWhiteSpace(sourceEnglish) || string.IsNullOrWhiteSpace(translatedTurkish))
                 return translatedTurkish;
 
-            string result = translatedTurkish;
+            // Shield protected names with private-use placeholders so no glossary rule or lore normalizer touches them.
+            var shielded = new List<string>();
+            string result = _protectedNames.Replace(translatedTurkish, m =>
+            {
+                shielded.Add(m.Value);
+                return $"\uE000{shielded.Count - 1}\uE001";
+            });
             var candidateRules = new List<(string Term, Regex Pattern, string Replacement)>();
             var seenSourceWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             // A rule can only apply when its English term is present in the result.
@@ -261,8 +271,16 @@ namespace BethesdaTrTranslator.Core.Translation
                     result = rx.Replace(result, replacement);
             }
 
+            if (shielded.Count > 0)
+            {
+                result = ShieldRx.Replace(result, m =>
+                    int.TryParse(m.Groups[1].Value, out int i) && i < shielded.Count ? shielded[i] : m.Value);
+            }
+
             return result;
         }
+
+        private static readonly Regex ShieldRx = new("\uE000(\\d+)\uE001", RegexOptions.Compiled);
 
         public GlossaryLoadReport LoadFromDirectory(string directoryPath, GameFamily? familyFilter = null)
         {

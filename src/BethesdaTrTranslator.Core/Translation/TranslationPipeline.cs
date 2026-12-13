@@ -57,6 +57,11 @@ namespace BethesdaTrTranslator.Core.Translation
         private readonly TurkishGlossary _glossary;
         private readonly TranslationCacheDb _cache;
         private readonly IOnlineTranslator _translator;
+        private ProtectedNameSet _names = ProtectedNameSet.Empty;
+
+        /// <summary>Tags/variables match the source and every protected character name survives verbatim.</summary>
+        private bool OutputIntact(string original, string translated) =>
+            TagProtector.ValidateTagParity(original, translated) && _names.Preserved(original, translated);
 
         public TranslationPipeline(
             TurkishGlossary glossary,
@@ -126,6 +131,15 @@ namespace BethesdaTrTranslator.Core.Translation
             {
                 throw new InvalidOperationException("Seçili eklentilerde çevrilecek metin bulunamadı.");
             }
+
+            // Unique character names are collected before any cache/glossary decision so every later step
+            // (masking, glossary consistency, cache acceptance) keeps them verbatim inside other lines too.
+            _names = options.ProtectCharacterNames
+                ? new ProtectedNameSet(workspace.Entries
+                    .Where(e => CharacterNameGuard.ShouldKeepOriginal(e, options))
+                    .Select(e => e.OriginalText))
+                : ProtectedNameSet.Empty;
+            _glossary.SetProtectedNames(_names);
 
             // STAGE 1.3: Parallel RAM Pre-Analysis
             var prevManifest = GameStateManifest.Load(profile.GameType, options.SystemArchiveRoot, gameInstallPath);
@@ -214,7 +228,8 @@ namespace BethesdaTrTranslator.Core.Translation
                         existingModByRelAndId.TryGetValue((entry.StringsFilePathInOutput, entry.StringId), out string? existingTr))
                     {
                         var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, existingTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
-                        if (verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace)
+                        if ((verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace) &&
+                            _names.Preserved(entry.OriginalText, cleaned))
                         {
                             entry.TranslatedText = cleaned;
                             entry.Status = TranslationEntryStatus.Cached;
@@ -232,7 +247,8 @@ namespace BethesdaTrTranslator.Core.Translation
                         SmartSkyrimPhraseEngine.TryTranslate(entry, _glossary, family, out string smartTr))
                     {
                         var smartVerdict = TranslationQualityGuard.Evaluate(entry.OriginalText, smartTr, _glossary, family, out string smartClean, entry.RecordType, entry.SubrecordType);
-                        if (smartVerdict != QualityVerdict.NeedsRetranslation)
+                        if (smartVerdict != QualityVerdict.NeedsRetranslation &&
+                            _names.Preserved(entry.OriginalText, smartClean))
                         {
                             entry.TranslatedText = smartClean;
                             entry.Status = TranslationEntryStatus.GlossaryMatched;
@@ -247,7 +263,8 @@ namespace BethesdaTrTranslator.Core.Translation
                     if (cachedMap.TryGetValue(entry.OriginalText, out string? cachedTr))
                     {
                         var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, cachedTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
-                        if (verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace)
+                        if ((verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace) &&
+                            _names.Preserved(entry.OriginalText, cleaned))
                         {
                             entry.TranslatedText = cleaned;
                             entry.Status = TranslationEntryStatus.Cached;
@@ -265,7 +282,8 @@ namespace BethesdaTrTranslator.Core.Translation
                     if (cachedIgnoreCase.TryGetValue(trimmed, out string? ciTr))
                     {
                         var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, ciTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
-                        if (verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace)
+                        if ((verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace) &&
+                            _names.Preserved(entry.OriginalText, cleaned))
                         {
                             entry.TranslatedText = cleaned;
                             entry.Status = TranslationEntryStatus.Cached;
@@ -444,7 +462,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 var masked = TagProtector.Mask(entry.OriginalText);
                 string candidate = entry.TranslatedText;
 
-                if (!TagProtector.ValidateTagParity(entry.OriginalText, candidate))
+                if (!OutputIntact(entry.OriginalText, candidate))
                 {
                     entry.TranslatedText = entry.OriginalText;
                     entry.Status = TranslationEntryStatus.SkippedBrokenTag;
@@ -578,7 +596,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 {
                     await RunBoundedBatchesAsync(batches, workerLimit, async (batch, batchCt) =>
                     {
-                            var maskedBatch = batch.Select(TagProtector.Mask).ToList();
+                            var maskedBatch = batch.Select(t => TagProtector.Mask(t, _names)).ToList();
                             var maskedInputs = maskedBatch.Select(m => m.MaskedText).ToList();
                             bool isBookBatch = literaryBooksEnabled && batch.All(text =>
                                 pendingGroups.TryGetValue(text, out var matches) && matches.Count > 0 &&
@@ -629,7 +647,7 @@ namespace BethesdaTrTranslator.Core.Translation
                                     continue;
                                 }
                                 string restored = TagProtector.Restore(rawResults[i]!, maskedBatch[i].Tokens);
-                                if (!TagProtector.ValidateTagParity(orig, restored))
+                                if (!OutputIntact(orig, restored))
                                 {
                                     List<string> retry;
                                     try
@@ -643,7 +661,7 @@ namespace BethesdaTrTranslator.Core.Translation
                                     string retryText = retry.Count == 1
                                         ? TagProtector.Restore(retry[0], maskedBatch[i].Tokens)
                                         : string.Empty;
-                                    if (!TagProtector.ValidateTagParity(orig, retryText))
+                                    if (!OutputIntact(orig, retryText))
                                     {
                                         foreach (var entry in pendingGroups[orig])
                                         {
@@ -661,7 +679,7 @@ namespace BethesdaTrTranslator.Core.Translation
                                 string clean = restored;
                                 foreach (var entry in entriesForSource)
                                 {
-                                    if (!TagProtector.ValidateTagParity(entry.OriginalText, restored))
+                                    if (!OutputIntact(entry.OriginalText, restored))
                                     {
                                         verdict = QualityVerdict.NeedsRetranslation;
                                         break;
@@ -946,7 +964,7 @@ namespace BethesdaTrTranslator.Core.Translation
             {
                 await RunBoundedBatchesAsync(batches, workerLimit, async (batch, batchCt) =>
                 {
-                        var maskedBatch = batch.Select(TagProtector.Mask).ToList();
+                        var maskedBatch = batch.Select(t => TagProtector.Mask(t, _names)).ToList();
                         var maskedInputs = maskedBatch.Select(m => m.MaskedText).ToList();
                         bool literaryBooks = literaryRepairEnabled &&
                             batch.All(text => IsLiteraryBook(text, pendingGroups));
@@ -991,7 +1009,7 @@ namespace BethesdaTrTranslator.Core.Translation
                         {
                             string orig = batch[i];
                             string restored = TagProtector.Restore(rawResults[i], maskedBatch[i].Tokens);
-                            if (!TagProtector.ValidateTagParity(orig, restored))
+                            if (!OutputIntact(orig, restored))
                             {
                                 foreach (var entry in byOriginal[orig])
                                 {
@@ -1007,7 +1025,7 @@ namespace BethesdaTrTranslator.Core.Translation
                             string clean = restored;
                             foreach (var entry in entriesForSource)
                             {
-                                if (!TagProtector.ValidateTagParity(entry.OriginalText, restored))
+                                if (!OutputIntact(entry.OriginalText, restored))
                                 {
                                     v = QualityVerdict.NeedsRetranslation;
                                     break;
