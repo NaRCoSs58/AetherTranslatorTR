@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{6A870572-85F2-4417-8509-E166E189B9AD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BethesdaTrTranslator.App", "src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj", "{2E877934-7DAE-4EE2-A41F-F57E202FD51C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{33DA5E5C-47A8-415B-80F8-4FC9AD558433}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BethesdaTrTranslator.Tests", "tests\BethesdaTrTranslator.Tests\BethesdaTrTranslator.Tests.csproj", "{EF0D049D-9804-4475-8BAE-C257072BBDB3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2E877934-7DAE-4EE2-A41F-F57E202FD51C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E877934-7DAE-4EE2-A41F-F57E202FD51C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E877934-7DAE-4EE2-A41F-F57E202FD51C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E877934-7DAE-4EE2-A41F-F57E202FD51C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EF0D049D-9804-4475-8BAE-C257072BBDB3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EF0D049D-9804-4475-8BAE-C257072BBDB3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EF0D049D-9804-4475-8BAE-C257072BBDB3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EF0D049D-9804-4475-8BAE-C257072BBDB3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{2E877934-7DAE-4EE2-A41F-F57E202FD51C} = {6A870572-85F2-4417-8509-E166E189B9AD}
+		{EF0D049D-9804-4475-8BAE-C257072BBDB3} = {33DA5E5C-47A8-415B-80F8-4FC9AD558433}
+	EndGlobalSection
+EndGlobal

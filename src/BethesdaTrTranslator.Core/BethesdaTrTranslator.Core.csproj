@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>BethesdaTrTranslator.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\dictionaries\skyrim_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.skyrim_tr_glossary.json" />
+    <EmbeddedResource Include="..\..\dictionaries\fallout_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout_tr_glossary.json" />
+    <EmbeddedResource Include="..\..\dictionaries\fallout3_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout3_tr_glossary.json" />
+    <EmbeddedResource Include="..\..\dictionaries\falloutnv_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.falloutnv_tr_glossary.json" />
+    <EmbeddedResource Include="..\..\dictionaries\fallout4_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout4_tr_glossary.json" />
+    <EmbeddedResource Include="..\..\dictionaries\fallout76_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout76_tr_glossary.json" />
+    <EmbeddedResource Include="..\..\dictionaries\oblivion_classic_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.oblivion_classic_tr_glossary.json" />
+    <EmbeddedResource Include="..\..\dictionaries\oblivion_remastered_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.oblivion_remastered_tr_glossary.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
+    <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="6.0.36" />
+  </ItemGroup>
+
+</Project>

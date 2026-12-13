@@ -1,0 +1,552 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using BethesdaTrTranslator.Core.Formats;
+using BethesdaTrTranslator.Core.Fonts;
+using BethesdaTrTranslator.Core.Models;
+using BethesdaTrTranslator.Core.Deployment;
+
+namespace BethesdaTrTranslator.Core.Games
+{
+    public sealed class ExtractionWorkspace
+    {
+        public List<TranslatableEntry> Entries { get; } = new();
+        public Dictionary<string, byte[]> OriginalStringsFileBytes { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, VerifiedLocalizationSource> OriginalStringsSources { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public byte[]? OriginalFontSwfBytes { get; set; }
+        public string? FontSourceArchive { get; set; }
+    }
+
+    public static class PluginScanner
+    {
+        private static readonly string[] PluginExtensions = { ".esm", ".esp", ".esl" };
+        private static readonly string[] StringsExtensions = { ".STRINGS", ".DLSTRINGS", ".ILSTRINGS" };
+
+        public static List<DiscoveredPlugin> ScanPlugins(GameProfile profile, string installPath)
+        {
+            string dataPath = Path.Combine(installPath, "Data");
+            var result = new List<DiscoveredPlugin>();
+            if (!Directory.Exists(dataPath))
+                return result;
+
+            var ccList = LoadCreationClubManifest(profile, installPath);
+            var allArchives = Directory.GetFiles(dataPath, "*" + profile.ArchiveExtension, SearchOption.TopDirectoryOnly)
+                .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            string stringsDir = Path.Combine(dataPath, "Strings");
+            var allLooseStrings = Directory.Exists(stringsDir)
+                ? Directory.GetFiles(stringsDir, "*.*", SearchOption.TopDirectoryOnly)
+                : Array.Empty<string>();
+
+            var pluginFiles = Directory.GetFiles(dataPath, "*.*", SearchOption.TopDirectoryOnly)
+                .Where(f => PluginExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                .OrderBy(f => GetSortWeight(Path.GetFileName(f), profile, ccList))
+                .ThenBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase);
+
+            foreach (string file in pluginFiles)
+            {
+                AddPluginCandidate(file, profile, ccList, allArchives, allLooseStrings, result, sourceTag: null);
+            }
+
+            // Also scan Mod Organizer 2 or Vortex virtual mods folder if configured on this PC
+            var extraModRoots = new List<(string Label, string Dir)>();
+            string? mo2ModsDir = GameDetector.DetectModOrganizerModsFolder(profile);
+            if (!string.IsNullOrEmpty(mo2ModsDir) && Directory.Exists(mo2ModsDir))
+                extraModRoots.Add(("MO2", mo2ModsDir));
+            string? vortexModsDir = GameDetector.DetectVortexStagingFolder(profile);
+            if (!string.IsNullOrEmpty(vortexModsDir) && Directory.Exists(vortexModsDir))
+                extraModRoots.Add(("Vortex", vortexModsDir));
+
+            var seenNames = new HashSet<string>(result.Select(r => r.FileName), StringComparer.OrdinalIgnoreCase);
+            foreach (var (mgrLabel, mgrDir) in extraModRoots)
+            {
+                foreach (string modDir in Directory.GetDirectories(mgrDir))
+                {
+                    string modName = Path.GetFileName(modDir);
+                    var modPlugins = Directory.GetFiles(modDir, "*.*", SearchOption.TopDirectoryOnly)
+                        .Where(f => PluginExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase));
+
+                    var modArchives = Directory.GetFiles(modDir, "*" + profile.ArchiveExtension, SearchOption.TopDirectoryOnly).ToList();
+                    string modStringsDir = Path.Combine(modDir, "Strings");
+                    var modLooseStrings = Directory.Exists(modStringsDir)
+                        ? Directory.GetFiles(modStringsDir, "*.*", SearchOption.TopDirectoryOnly)
+                        : Array.Empty<string>();
+
+                    foreach (string mp in modPlugins)
+                    {
+                        string mpName = Path.GetFileName(mp);
+                        if (!seenNames.Add(mpName)) continue;
+                        AddPluginCandidate(mp, profile, ccList, modArchives, modLooseStrings, result, sourceTag: $"{mgrLabel}: {modName}");
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        private static void AddPluginCandidate(
+            string file,
+            GameProfile profile,
+            HashSet<string> ccList,
+            List<string> archives,
+            string[] looseStrings,
+            List<DiscoveredPlugin> result,
+            string? sourceTag)
+        {
+            string fileName = Path.GetFileName(file);
+            string baseName = Path.GetFileNameWithoutExtension(file);
+            var hdr = PluginRecordCodec.ReadHeader(file, profile.GameType);
+
+            var plugin = new DiscoveredPlugin
+            {
+                FilePath = file,
+                FileName = fileName,
+                Category = ClassifyPlugin(fileName, profile, ccList),
+                IsLocalized = hdr.IsLocalized,
+                IsEslFlagged = hdr.IsEslFlagged,
+                Selected = true
+            };
+
+            foreach (string arch in archives)
+            {
+                string archName = Path.GetFileNameWithoutExtension(arch);
+                if (string.Equals(archName, baseName, StringComparison.OrdinalIgnoreCase) ||
+                    archName.StartsWith(baseName + " - ", StringComparison.OrdinalIgnoreCase))
+                {
+                    plugin.LinkedArchivePaths.Add(arch);
+                }
+            }
+
+            foreach (string sFile in looseStrings)
+            {
+                string sfName = Path.GetFileName(sFile);
+                if (sfName.StartsWith(baseName + "_", StringComparison.OrdinalIgnoreCase))
+                {
+                    plugin.LooseStringsFiles.Add(sFile);
+                }
+            }
+
+            result.Add(plugin);
+        }
+
+        public static ExtractionWorkspace ExtractAllTranslatableText(
+            GameProfile profile,
+            string installPath,
+            IEnumerable<DiscoveredPlugin> selectedPlugins,
+            bool forceUtf8,
+            IProgress<TranslationProgressReport>? progress = null)
+        {
+            var workspace = new ExtractionWorkspace();
+            Encoding encoding = profile.GetStringsEncoding(forceUtf8);
+            string dataPath = Path.Combine(installPath, "Data");
+            var pluginList = selectedPlugins.Where(p => p.Selected).ToList();
+
+            var globalArchiveCandidates = Directory.Exists(dataPath)
+                ? Directory.GetFiles(dataPath, "*" + profile.ArchiveExtension, SearchOption.TopDirectoryOnly)
+                : Array.Empty<string>();
+
+            // Pre-index all Strings\ and Interface\fonts_en.swf files from relevant archives in a SINGLE pass!
+            // Skip massive asset-only archives (- Textures*, - Voices*, - Sounds*, - Meshes*, - Animations*, - Shaders*).
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[1] Sistem 1 — Hızlı Arşiv İndeksleme",
+                Message = "BSA/BA2 arşivlerindeki metin ve font dosyaları paralel indeksleniyor...",
+                Completed = 0,
+                Total = 1
+            });
+
+            var archiveStringsCache = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+            var archiveStringSources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var archiveInterfaceFiles = new Dictionary<string, (byte[] Bytes, string Archive)>(StringComparer.OrdinalIgnoreCase);
+            var creationPlugins = LoadCreationClubManifest(profile, installPath);
+            var archivePathsToScan = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string arch in globalArchiveCandidates)
+            {
+                if (!IsAssetOnlyArchive(arch))
+                    archivePathsToScan.Add(arch);
+            }
+            foreach (var p in pluginList)
+            {
+                foreach (string arch in p.LinkedArchivePaths)
+                {
+                    if (!IsAssetOnlyArchive(arch))
+                        archivePathsToScan.Add(arch);
+                }
+            }
+
+            int ioWorkers = Math.Clamp(Environment.ProcessorCount, 8, 16);
+            object archiveGate = new();
+            System.Threading.Tasks.Parallel.ForEach(
+                archivePathsToScan,
+                new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = ioWorkers },
+                arch =>
+                {
+                    if (!File.Exists(arch)) return;
+                    try
+                    {
+                        using var reader = ArchiveFactory.Open(arch);
+                        var localStrings = new List<(string Path, byte[] Bytes)>();
+                        var localInterface = new List<(string Path, byte[] Bytes)>();
+                        byte[]? foundFont = null;
+
+                        foreach (var entry in reader.Files)
+                        {
+                            if (entry.VirtualPath.StartsWith(@"Strings\", StringComparison.OrdinalIgnoreCase) &&
+                                StringsExtensions.Any(ext => entry.VirtualPath.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                localStrings.Add((entry.VirtualPath, reader.ReadFile(entry.VirtualPath)));
+                            }
+                            else if (IsEnglishInterfaceTranslate(entry.VirtualPath))
+                            {
+                                localInterface.Add((entry.VirtualPath, reader.ReadFile(entry.VirtualPath)));
+                            }
+                            else if (workspace.OriginalFontSwfBytes == null &&
+                                     string.Equals(Path.GetFileName(arch), profile.FontArchiveName, StringComparison.OrdinalIgnoreCase) &&
+                                     string.Equals(entry.VirtualPath, profile.FontSwfRelativePath, StringComparison.OrdinalIgnoreCase))
+                            {
+                                foundFont = reader.ReadFile(entry.VirtualPath);
+                            }
+                        }
+
+                        lock (archiveGate)
+                        {
+                            foreach (var (vpath, bytes) in localStrings)
+                            {
+                                if (!archiveStringsCache.TryGetValue(vpath, out _) ||
+                                    string.Compare(arch, archiveStringSources[vpath], StringComparison.OrdinalIgnoreCase) < 0)
+                                {
+                                    archiveStringsCache[vpath] = bytes;
+                                    archiveStringSources[vpath] = arch;
+                                }
+                            }
+                            foreach (var (vpath, bytes) in localInterface)
+                            {
+                                string name = Path.GetFileName(vpath);
+                                if (!archiveInterfaceFiles.TryGetValue(name, out var existing) ||
+                                    string.Compare(arch, existing.Archive, StringComparison.OrdinalIgnoreCase) < 0)
+                                    archiveInterfaceFiles[name] = (bytes, arch);
+                            }
+                            if (foundFont != null && workspace.OriginalFontSwfBytes == null && SwfTurkishFontPatcher.ValidateStructure(foundFont))
+                            {
+                                workspace.OriginalFontSwfBytes = foundFont;
+                                workspace.FontSourceArchive = arch;
+                            }
+                        }
+                    }
+                    catch { }
+                });
+
+            // A trusted game archive is the font source of record; loose overrides can be malformed.
+            string looseFont = Path.Combine(dataPath, profile.FontSwfRelativePath);
+            if (workspace.OriginalFontSwfBytes == null && File.Exists(looseFont))
+            {
+                try
+                {
+                    var bytes = File.ReadAllBytes(looseFont);
+                    if (SwfTurkishFontPatcher.ValidateStructure(bytes))
+                    {
+                        workspace.OriginalFontSwfBytes = bytes;
+                        workspace.FontSourceArchive = looseFont;
+                    }
+                }
+                catch (IOException) { }
+            }
+
+            AddEnglishInterfaceText(profile, dataPath, archiveInterfaceFiles, workspace);
+
+            int totalPlugins = pluginList.Count;
+            if (totalPlugins == 0)
+                return workspace;
+
+            int chunkCount = Math.Clamp(totalPlugins, 1, 3);
+            int chunkSize = (int)Math.Ceiling(totalPlugins / (double)chunkCount);
+            int completedPlugins = 0;
+            object workspaceGate = new();
+
+            for (int c = 0; c < chunkCount; c++)
+            {
+                var chunk = pluginList.Skip(c * chunkSize).Take(chunkSize).ToList();
+                if (chunk.Count == 0) continue;
+
+                int chunkNum = c + 1;
+                progress?.Report(new TranslationProgressReport
+                {
+                    Phase = $"[1] Sistem 1 — Hızlı Tarama (Parça {chunkNum}/{chunkCount})",
+                    Message = $"Parça {chunkNum}/{chunkCount} paralel taranıyor ({chunk.Count} dosya)...",
+                    Completed = completedPlugins,
+                    Total = totalPlugins
+                });
+
+                System.Threading.Tasks.Parallel.ForEach(
+                    chunk,
+                    new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = ioWorkers },
+                    plugin =>
+                    {
+                        var extractedPlugin = PluginRecordCodec.Extract(plugin.FilePath, encoding, profile.GameType);
+                        var localEntries = new List<TranslatableEntry>();
+                        var localStrings = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+                        var localStringSources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+                        if (plugin.IsLocalized)
+                        {
+                            foreach (string ext in StringsExtensions)
+                            {
+                                byte[]? stringsBytes = FindStringsBytesFast(
+                                    plugin.BaseName,
+                                    ext,
+                                    dataPath,
+                                    plugin.LooseStringsFiles,
+                                    archiveStringsCache,
+                                    out string outputRelativePath);
+
+                                if (stringsBytes == null) continue;
+
+                                localStrings[outputRelativePath] = stringsBytes;
+                                if (archiveStringSources.TryGetValue(outputRelativePath, out string? sourceArchive))
+                                    localStringSources[outputRelativePath] = sourceArchive;
+                                var kind = StringsFileCodec.DetectKind(ext);
+                                var parsed = StringsFileCodec.Read(stringsBytes, kind, encoding);
+
+                                var textKind = kind switch
+                                {
+                                    StringsFileKind.DlStrings => TextSourceKind.DlStringsFile,
+                                    StringsFileKind.IlStrings => TextSourceKind.IlStringsFile,
+                                    _ => TextSourceKind.StringsFile
+                                };
+
+                                foreach (var item in parsed)
+                                {
+                                    if (string.IsNullOrWhiteSpace(item.Text)) continue;
+
+                                    extractedPlugin.LocalizedContexts.TryGetValue((textKind, item.Id), out string? ctx);
+                                    string key = $"{plugin.FileName}::{ext}::{item.Id:X8}";
+                                    localEntries.Add(new TranslatableEntry
+                                    {
+                                        UniqueKey = key,
+                                        PluginFileName = plugin.FileName,
+                                        SourceKind = textKind,
+                                        StringsFilePathInOutput = outputRelativePath,
+                                        StringId = item.Id,
+                                        RecordType = ctx ?? "STRINGS",
+                                        SubrecordType = ext.TrimStart('.'),
+                                        OriginalText = item.Text
+                                    });
+                                }
+                            }
+                        }
+
+                        localEntries.AddRange(extractedPlugin.EmbeddedEntries);
+                        plugin.ExtractedTextCount = localEntries.Count;
+
+                        lock (workspaceGate)
+                        {
+                            foreach (var kv in localStrings)
+                            {
+                                workspace.OriginalStringsFileBytes[kv.Key] = kv.Value;
+                                if (localStringSources.TryGetValue(kv.Key, out string? sourceArchive))
+                                {
+                                    var sourceInfo = new FileInfo(sourceArchive);
+                                    workspace.OriginalStringsSources[kv.Key] = new VerifiedLocalizationSource
+                                    {
+                                        Bytes = kv.Value,
+                                        ArchivePath = sourceArchive,
+                                        ArchiveEntry = kv.Key.Replace('/', '\\'),
+                                        Language = "en",
+                                        IsTrustedGameArchive = IsTrustedOfficialArchive(sourceArchive, profile, installPath, creationPlugins),
+                                        ArchiveLength = sourceInfo.Length,
+                                        ArchiveLastWriteUtc = sourceInfo.LastWriteTimeUtc
+                                    };
+                                }
+                            }
+                            workspace.Entries.AddRange(localEntries);
+                            completedPlugins++;
+                            progress?.Report(new TranslationProgressReport
+                            {
+                                Phase = $"[1] Sistem 1 — Hızlı Tarama (Parça {chunkNum}/{chunkCount})",
+                                Message = $"Parça {chunkNum}/{chunkCount}: {plugin.FileName} ({localEntries.Count} metin)",
+                                Completed = completedPlugins,
+                                Total = totalPlugins
+                            });
+                        }
+                    });
+            }
+
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[1] Sistem 1 — Tarama Tamamlandı",
+                Message = $"{chunkCount} parça tarandı: toplam {workspace.Entries.Count:N0} metin çıkarıldı.",
+                Completed = totalPlugins,
+                Total = totalPlugins
+            });
+
+            return workspace;
+        }
+
+        private static bool IsEnglishInterfaceTranslate(string virtualPath)
+        {
+            if (!virtualPath.StartsWith(@"Interface\", StringComparison.OrdinalIgnoreCase)) return false;
+            string name = Path.GetFileName(virtualPath);
+            return name.Equals("Translate_ENGLISH.txt", StringComparison.OrdinalIgnoreCase) ||
+                   name.Equals("Translate_en.txt", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void AddEnglishInterfaceText(
+            GameProfile profile,
+            string dataPath,
+            IReadOnlyDictionary<string, (byte[] Bytes, string Archive)> archived,
+            ExtractionWorkspace workspace)
+        {
+            if (!profile.IsFullTranslationSupported) return;
+            bool fallout = profile.GameType is GameType.Fallout3 or GameType.FalloutNV or GameType.Fallout4 or GameType.Fallout4VR;
+            string preferredName = fallout ? "Translate_en.txt" : "Translate_ENGLISH.txt";
+            string alternateName = fallout ? "Translate_ENGLISH.txt" : "Translate_en.txt";
+            string interfaceDir = Path.Combine(dataPath, "Interface");
+            string? selectedName = new[] { preferredName, alternateName }.FirstOrDefault(name =>
+                File.Exists(Path.Combine(interfaceDir, name)) || archived.ContainsKey(name));
+            if (selectedName == null) return;
+
+            byte[] bytes;
+            string loosePath = Path.Combine(interfaceDir, selectedName);
+            if (File.Exists(loosePath))
+                bytes = File.ReadAllBytes(loosePath); // Loose Data files correctly override archived resources.
+            else
+                bytes = archived[selectedName].Bytes;
+
+            string relativePath = Path.Combine("Interface", selectedName);
+            workspace.OriginalStringsFileBytes[relativePath] = bytes;
+            InterfaceTextDocument document = InterfaceTextCodec.Read(bytes);
+            foreach (var line in document.Lines)
+            {
+                if (line.Key == null || string.IsNullOrWhiteSpace(line.Value)) continue;
+                workspace.Entries.Add(new TranslatableEntry
+                {
+                    UniqueKey = $"INTERFACE::{selectedName}::{line.Index}::{line.Key}",
+                    PluginFileName = "Interface",
+                    SourceKind = TextSourceKind.InterfaceText,
+                    StringsFilePathInOutput = relativePath,
+                    StringId = (uint)line.Index,
+                    InterfaceKey = line.Key,
+                    RecordType = "INTERFACE",
+                    OriginalText = line.Value
+                });
+            }
+        }
+
+        private static bool IsAssetOnlyArchive(string archivePath)
+        {
+            string name = Path.GetFileNameWithoutExtension(archivePath);
+            return name.Contains(" - Textures", StringComparison.OrdinalIgnoreCase) ||
+                   name.Contains(" - Voices", StringComparison.OrdinalIgnoreCase) ||
+                   name.Contains(" - Sounds", StringComparison.OrdinalIgnoreCase) ||
+                   name.Contains(" - Meshes", StringComparison.OrdinalIgnoreCase) ||
+                   name.Contains(" - Animations", StringComparison.OrdinalIgnoreCase) ||
+                   name.Contains(" - Shaders", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static byte[]? FindStringsBytesFast(
+            string pluginBaseName,
+            string ext,
+            string dataPath,
+            List<string> pluginLooseStrings,
+            Dictionary<string, byte[]> archiveStringsCache,
+            out string outputRelativePath)
+        {
+            string[] suffixes = { "_English", "_en" };
+            foreach (string suffix in suffixes)
+            {
+                string fileName = $"{pluginBaseName}{suffix}{ext}";
+                string relPath = Path.Combine("Strings", fileName);
+
+                // Prefer clean original English inside .BSA/.BA2 archives first so any broken/mojibake
+                // prior patch left in Data\Strings\ never pollutes the source English text!
+                if (archiveStringsCache.TryGetValue(relPath, out byte[]? cachedBytes))
+                {
+                    outputRelativePath = relPath;
+                    return cachedBytes;
+                }
+
+                string? matchedPluginLoose = pluginLooseStrings.FirstOrDefault(p =>
+                    string.Equals(Path.GetFileName(p), fileName, StringComparison.OrdinalIgnoreCase));
+                if (!string.IsNullOrEmpty(matchedPluginLoose) && File.Exists(matchedPluginLoose))
+                {
+                    outputRelativePath = relPath;
+                    return File.ReadAllBytes(matchedPluginLoose);
+                }
+
+                string loosePath = Path.Combine(dataPath, relPath);
+                if (File.Exists(loosePath))
+                {
+                    outputRelativePath = relPath;
+                    return File.ReadAllBytes(loosePath);
+                }
+            }
+
+            outputRelativePath = Path.Combine("Strings", $"{pluginBaseName}_English{ext}");
+            return null;
+        }
+
+        private static bool IsTrustedOfficialArchive(
+            string archivePath,
+            GameProfile profile,
+            string installPath,
+            HashSet<string> creationPlugins)
+        {
+            string dataRoot = Path.GetFullPath(Path.Combine(installPath, "Data"))
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string fullArchivePath = Path.GetFullPath(archivePath);
+            if (!fullArchivePath.StartsWith(dataRoot, StringComparison.OrdinalIgnoreCase)) return false;
+
+            string archiveName = Path.GetFileName(archivePath);
+            if (string.Equals(archiveName, profile.FontArchiveName, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(archiveName, "_ResourcePack" + profile.ArchiveExtension, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            string baseName = Path.GetFileNameWithoutExtension(archiveName);
+            return profile.BasePluginNames.Concat(profile.OfficialDlcNames).Concat(creationPlugins)
+                .Any(plugin => string.Equals(baseName, Path.GetFileNameWithoutExtension(plugin), StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static HashSet<string> LoadCreationClubManifest(GameProfile profile, string installPath)
+        {
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (!profile.SupportsCreationClub || string.IsNullOrWhiteSpace(profile.CreationManifestFileName))
+                return set;
+
+            string cccPath = Path.Combine(installPath, profile.CreationManifestFileName);
+            if (!File.Exists(cccPath))
+                return set;
+
+            foreach (string line in File.ReadAllLines(cccPath))
+            {
+                string trimmed = line.Trim();
+                if (!string.IsNullOrEmpty(trimmed))
+                    set.Add(trimmed);
+            }
+            return set;
+        }
+
+        private static PluginCategory ClassifyPlugin(string fileName, GameProfile profile, HashSet<string> ccList)
+        {
+            if (profile.BasePluginNames.Contains(fileName, StringComparer.OrdinalIgnoreCase))
+                return PluginCategory.BaseGame;
+            if (profile.OfficialDlcNames.Contains(fileName, StringComparer.OrdinalIgnoreCase))
+                return PluginCategory.OfficialDlc;
+            if (profile.SupportsCreationClub &&
+                (fileName.StartsWith("cc", StringComparison.OrdinalIgnoreCase) || ccList.Contains(fileName)))
+                return PluginCategory.CreationClub;
+            return PluginCategory.Mod;
+        }
+
+        private static int GetSortWeight(string fileName, GameProfile profile, HashSet<string> ccList) =>
+            ClassifyPlugin(fileName, profile, ccList) switch
+            {
+                PluginCategory.BaseGame => 0,
+                PluginCategory.OfficialDlc => 1,
+                PluginCategory.CreationClub => 2,
+                _ => 3
+            };
+    }
+}

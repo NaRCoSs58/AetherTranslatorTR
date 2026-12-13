@@ -1,0 +1,244 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Data.Sqlite;
+
+namespace BethesdaTrTranslator.Core.Translation
+{
+    /// <summary>
+    /// Thread-safe persistent SQLite translation memory cache so repeated strings are instant
+    /// and interrupted large runs resume cleanly with zero duplicate requests.
+    /// </summary>
+    public sealed class TranslationCacheDb : IDisposable
+    {
+        private readonly SqliteConnection _connection;
+        private readonly object _gate = new();
+        public string? RecoveryWarning { get; }
+
+        public TranslationCacheDb(string dbPath)
+        {
+            SqliteConnection? connection = null;
+            try
+            {
+                string? dir = Path.GetDirectoryName(dbPath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                connection = OpenConnection(dbPath);
+                InitializeSchema(connection);
+                _connection = connection;
+            }
+            catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                if (connection != null)
+                {
+                    try { SqliteConnection.ClearPool(connection); } catch { }
+                    connection.Dispose();
+                }
+                RecoveryWarning = $"Kalıcı çeviri önbelleği açılamadı ({ex.GetType().Name}); bu oturum için geçici bellek önbelleği kullanılıyor.";
+                _connection = OpenConnection(":memory:");
+                InitializeSchema(_connection);
+            }
+        }
+
+        private static SqliteConnection OpenConnection(string path)
+        {
+            var builder = new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 2 };
+            var connection = new SqliteConnection(builder.ToString());
+            connection.Open();
+            using var timeout = connection.CreateCommand();
+            timeout.CommandText = "PRAGMA busy_timeout=2000";
+            timeout.ExecuteNonQuery();
+            return connection;
+        }
+
+        private static void InitializeSchema(SqliteConnection connection)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = @"
+                PRAGMA journal_mode=WAL;
+                CREATE TABLE IF NOT EXISTS translations (
+                    source_hash TEXT NOT NULL,
+                    source_normalized_hash TEXT NOT NULL DEFAULT '',
+                    target_lang TEXT NOT NULL,
+                    source_text TEXT NOT NULL,
+                    translated_text TEXT NOT NULL,
+                    engine TEXT NOT NULL,
+                    updated_utc TEXT NOT NULL,
+                    PRIMARY KEY (source_hash, target_lang)
+                );";
+            cmd.ExecuteNonQuery();
+
+            using var columns = connection.CreateCommand();
+            columns.CommandText = "PRAGMA table_info(translations)";
+            bool hasNormalizedHash = false;
+            using (var reader = columns.ExecuteReader())
+            {
+                while (reader.Read())
+                    hasNormalizedHash |= string.Equals(reader.GetString(1), "source_normalized_hash", StringComparison.OrdinalIgnoreCase);
+            }
+            if (!hasNormalizedHash)
+            {
+                using var migrate = connection.CreateCommand();
+                migrate.CommandText = "ALTER TABLE translations ADD COLUMN source_normalized_hash TEXT NOT NULL DEFAULT ''";
+                migrate.ExecuteNonQuery();
+            }
+
+            using var index = connection.CreateCommand();
+            index.CommandText = "CREATE INDEX IF NOT EXISTS idx_translations_normalized ON translations(target_lang, source_normalized_hash)";
+            index.ExecuteNonQuery();
+        }
+
+        public int GetEntryCount()
+        {
+            lock (_gate)
+            {
+                using var cmd = _connection.CreateCommand();
+                cmd.CommandText = "SELECT COUNT(*) FROM translations";
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+
+        public Dictionary<string, string> LoadAllForLanguage(string targetLang = "tr")
+        {
+            var dict = new Dictionary<string, string>(StringComparer.Ordinal);
+            lock (_gate)
+            {
+                using var cmd = _connection.CreateCommand();
+                cmd.CommandText = "SELECT source_text, translated_text FROM translations WHERE target_lang = $lang";
+                cmd.Parameters.AddWithValue("$lang", targetLang);
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    dict[reader.GetString(0)] = reader.GetString(1);
+                }
+            }
+            return dict;
+        }
+
+        public Dictionary<string, string> LoadForSources(IEnumerable<string> sources, string targetLang = "tr")
+        {
+            var hashes = new HashSet<string>(StringComparer.Ordinal);
+            var seenSources = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string source in sources)
+            {
+                if (string.IsNullOrWhiteSpace(source) || !seenSources.Add(source)) continue;
+                hashes.Add(ComputeHash(source));
+                hashes.Add(ComputeNormalizedHash(source));
+            }
+
+            var result = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (hashes.Count == 0) return result;
+
+            string[] requestedHashes = hashes.ToArray();
+            const int chunkSize = 400;
+            lock (_gate)
+            {
+                using (var prepare = _connection.CreateCommand())
+                {
+                    prepare.CommandText = @"
+                        CREATE TEMP TABLE IF NOT EXISTS requested_translation_hashes (
+                            hash TEXT PRIMARY KEY
+                        ) WITHOUT ROWID;
+                        DELETE FROM requested_translation_hashes;";
+                    prepare.ExecuteNonQuery();
+                }
+
+                using (var tx = _connection.BeginTransaction())
+                using (var insert = _connection.CreateCommand())
+                {
+                    insert.Transaction = tx;
+                    for (int offset = 0; offset < requestedHashes.Length; offset += chunkSize)
+                    {
+                        int count = Math.Min(chunkSize, requestedHashes.Length - offset);
+                        insert.Parameters.Clear();
+                        var values = new string[count];
+                        for (int i = 0; i < count; i++)
+                        {
+                            string name = "$h" + i;
+                            insert.Parameters.AddWithValue(name, requestedHashes[offset + i]);
+                            values[i] = $"({name})";
+                        }
+                        insert.CommandText = $"INSERT OR IGNORE INTO requested_translation_hashes(hash) VALUES {string.Join(",", values)}";
+                        insert.ExecuteNonQuery();
+                    }
+                    tx.Commit();
+                }
+
+                using (var cmd = _connection.CreateCommand())
+                {
+                    cmd.CommandText = @"SELECT source_text, translated_text FROM translations
+                        WHERE target_lang = $lang AND source_hash IN
+                            (SELECT hash FROM requested_translation_hashes)
+                        UNION
+                        SELECT source_text, translated_text FROM translations
+                        WHERE target_lang = $lang AND source_normalized_hash IN
+                            (SELECT hash FROM requested_translation_hashes)";
+                    cmd.Parameters.AddWithValue("$lang", targetLang);
+                    using var reader = cmd.ExecuteReader();
+                    while (reader.Read())
+                        result[reader.GetString(0)] = reader.GetString(1);
+                }
+            }
+            return result;
+        }
+
+        public void UpsertBatch(IEnumerable<(string Source, string Translated, string Engine)> items, string targetLang = "tr")
+        {
+            lock (_gate)
+            {
+                using var tx = _connection.BeginTransaction();
+                using var cmd = _connection.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = @"
+                    INSERT INTO translations (source_hash, source_normalized_hash, target_lang, source_text, translated_text, engine, updated_utc)
+                    VALUES ($hash, $normalized, $lang, $src, $dst, $eng, $utc)
+                    ON CONFLICT(source_hash, target_lang) DO UPDATE SET
+                        source_normalized_hash = excluded.source_normalized_hash,
+                        translated_text = excluded.translated_text,
+                        engine = excluded.engine,
+                        updated_utc = excluded.updated_utc;";
+
+                var pHash = cmd.Parameters.Add("$hash", SqliteType.Text);
+                var pNormalized = cmd.Parameters.Add("$normalized", SqliteType.Text);
+                var pLang = cmd.Parameters.Add("$lang", SqliteType.Text);
+                var pSrc = cmd.Parameters.Add("$src", SqliteType.Text);
+                var pDst = cmd.Parameters.Add("$dst", SqliteType.Text);
+                var pEng = cmd.Parameters.Add("$eng", SqliteType.Text);
+                var pUtc = cmd.Parameters.Add("$utc", SqliteType.Text);
+
+                string now = DateTime.UtcNow.ToString("O");
+                foreach (var (source, translated, engine) in items)
+                {
+                    if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(translated))
+                        continue;
+                    pHash.Value = ComputeHash(source);
+                    pNormalized.Value = ComputeNormalizedHash(source);
+                    pLang.Value = targetLang;
+                    pSrc.Value = source;
+                    pDst.Value = translated;
+                    pEng.Value = engine;
+                    pUtc.Value = now;
+                    cmd.ExecuteNonQuery();
+                }
+
+                tx.Commit();
+            }
+        }
+
+        private static string ComputeHash(string text)
+        {
+            byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(text));
+            return Convert.ToHexString(bytes);
+        }
+
+        private static string ComputeNormalizedHash(string text) =>
+            ComputeHash(text.Trim().ToUpperInvariant());
+
+        public void Dispose()
+        {
+            SqliteConnection.ClearPool(_connection);
+            _connection.Dispose();
+        }
+    }
+}

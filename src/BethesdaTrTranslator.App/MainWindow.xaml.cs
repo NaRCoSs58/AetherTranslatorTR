@@ -1,0 +1,3733 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.Versioning;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using System.Windows.Media.Media3D;
+using BethesdaTrTranslator.Core.Deployment;
+using BethesdaTrTranslator.Core.Deployment.Health;
+using BethesdaTrTranslator.Core.Games;
+using BethesdaTrTranslator.Core.Models;
+using BethesdaTrTranslator.Core.Translation;
+
+namespace BethesdaTrTranslator.App
+{
+    public sealed class GlossaryRow
+    {
+        public string English { get; init; } = string.Empty;
+        public string Turkish { get; init; } = string.Empty;
+    }
+
+    [SupportedOSPlatform("windows10.0.17763")]
+    public partial class MainWindow : Window
+    {
+        private const int MaxConcurrentGameTranslations = 3;
+
+        private sealed class TranslationJobCard : INotifyPropertyChanged
+        {
+            private string _phase = "Ön kontrol";
+            private string _detail = "Çeviri hazırlanıyor…";
+            private double _percentage;
+
+            public string GameName { get; init; } = string.Empty;
+            public string Phase { get => _phase; set { if (_phase == value) return; _phase = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Phase))); } }
+            public string Detail { get => _detail; set { if (_detail == value) return; _detail = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Detail))); } }
+            public double Percentage { get => _percentage; set { if (Math.Abs(_percentage - value) < 0.05) return; _percentage = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Percentage))); } }
+            public event PropertyChangedEventHandler? PropertyChanged;
+        }
+
+        private sealed class TranslationJobContext
+        {
+            public string Identity { get; init; } = string.Empty;
+            public GameDetectionResult Game { get; init; } = null!;
+            public List<DiscoveredPlugin> Plugins { get; init; } = null!;
+            public TurkishGlossary Glossary { get; init; } = null!;
+            public TranslationCacheDb Cache { get; init; } = null!;
+            public string ActivityLogPath { get; init; } = string.Empty;
+            public TranslationJobCard Card { get; init; } = null!;
+            public CancellationTokenSource Cancellation { get; } = new();
+            public Task<PipelineResult>? PipelineTask { get; set; }
+            public TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            public DateTime LastUiProgressUtc { get; set; }
+            public string LastLoggedPhase { get; set; } = string.Empty;
+        }
+
+        private sealed record PortalThemePalette(
+            string Hero,
+            Color Base,
+            Color Hover,
+            Color AmbientA,
+            Color AmbientB,
+            Color HeaderGlow,
+            Color HeaderBorder);
+
+        public static string? AppDataRootOverride { get; set; }
+
+        private TurkishGlossary _glossary = new();
+        private TranslationCacheDb _cacheDb;
+        private readonly Dictionary<string, TranslationCacheDb> _cacheDatabases = new(StringComparer.OrdinalIgnoreCase);
+        private readonly string _appDataRoot;
+        private string? _activeCachePath;
+        private string? _activeGameScopeRoot;
+        private string? _activeGameLogPath;
+        private string? _customGlossaryPath;
+        private string? _externalGlossaryPathFile;
+        private string _activeWorkspaceIdentity = "portal";
+        private readonly KeylessOnlineTranslator _onlineTranslator = new();
+        private readonly UserSettingsStore _userSettingsStore;
+        private UserSettings _userSettings = new();
+        private readonly LiveSteamArtworkService _artworkService = new();
+        private readonly GameMusicService _musicService;
+        private readonly YoutubeMusicPlayer _skyrimYoutubePlayer;
+        private readonly YoutubeMusicPlayer _fallout4YoutubePlayer;
+        private readonly YoutubeMusicPlayer _fallout3YoutubePlayer;
+        private readonly YoutubeMusicPlayer _falloutNVYoutubePlayer;
+        private readonly YoutubeMusicPlayer _oblivionClassicYoutubePlayer;
+        private readonly YoutubeMusicPlayer _fallout76YoutubePlayer;
+        private readonly DispatcherTimer _musicUiTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+        private bool _syncingMusicSliders;
+        private bool _loadingMusicTrackPicker;
+        private bool _musicWaveBarsInitialized;
+        private bool _musicWaveAnimating;
+        private bool _musicProgressPollRunning;
+        private double? _musicSeekPreviewPosition;
+        private DateTime? _musicSeekPreviewUtc;
+        private bool _musicShuffleEnabled;
+        private bool _syncingMusicShuffleSetting;
+        private bool _musicVinylSpinning;
+        private bool _closeStarted;
+        private bool _allowFinalClose;
+        private string? _lastAnimatedMusicTrack;
+        private int _lastUnresolvedLineCount;
+        private readonly Dictionary<string, int> _unresolvedByWorkspace = new(StringComparer.OrdinalIgnoreCase);
+        private double _volumeBeforeMute = 0.35;
+        private int _musicModeRequestId;
+        private readonly DispatcherTimer _backdropTimer = new() { Interval = TimeSpan.FromSeconds(8.5) };
+        private readonly DispatcherTimer _portalSlideTimer = new() { Interval = TimeSpan.FromSeconds(7.5) };
+        private readonly DispatcherTimer _portalArtworkRefreshTimer = new() { Interval = TimeSpan.FromHours(6) };
+        private readonly Dictionary<AppVisualMode, List<Uri>> _portalCardSlides = new();
+        private readonly Dictionary<AppVisualMode, Image> _portalCardImages = new();
+        private readonly Dictionary<AppVisualMode, int> _portalCardSlideIndices = new();
+        private readonly Dictionary<AppVisualMode, PortalThemePalette> _portalPalettes = new();
+        private AppVisualMode? _selectedPortalMode;
+        private CancellationTokenSource? _portalArtworkSyncCts;
+        private readonly Random _kenBurnsRng = new();
+        private readonly ObservableCollection<DiscoveredPlugin> _plugins = new();
+        private readonly ObservableCollection<GlossaryRow> _glossaryRows = new();
+        private readonly ObservableCollection<TranslationJobCard> _translationJobCards = new();
+        private readonly Dictionary<string, TranslationJobContext> _translationJobs = new(StringComparer.OrdinalIgnoreCase);
+        private List<BackupManifest> _backups = new();
+        private List<SaveBackupManifest> _saveBackups = new();
+        private CancellationTokenSource? _healthScanCts;
+        private bool _healthScanRunning;
+
+        private List<Uri> _activeSlides = new();
+        private int _slideIndex;
+        private bool _backdropLayerAActive = true;
+        private bool _isLiveMotionMode = true;
+        private AppVisualMode _activeVisualMode = AppVisualMode.Bethesda;
+        private CancellationTokenSource? _artworkSyncCts;
+
+        private GameDetectionResult? _currentGame;
+        private bool _isRunning => _translationJobs.ContainsKey(_activeWorkspaceIdentity);
+        private bool _isInternetAvailable;
+        private readonly Queue<string> _logLines = new();
+        private DateTime _lastUiProgressUtc = DateTime.MinValue;
+        private string _lastLoggedPhase = string.Empty;
+        private bool _isUiInitialized;
+        private bool _suppressGameThemeChange;
+        private bool _loadingWorkspacePreferences;
+        private string _accentColorHex = string.Empty;
+        private string _backgroundColorHex = string.Empty;
+        private string _textColorHex = string.Empty;
+        private readonly Dictionary<DependencyObject, double> _fontSizeBaselines = new();
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            PortalTranslationList.ItemsSource = _translationJobCards;
+            _backdropTimer.Tick += (_, _) => AdvanceBackdropSlide();
+            _portalSlideTimer.Tick += (_, _) => AdvancePortalCardSlides();
+            _portalArtworkRefreshTimer.Tick += (_, _) =>
+            {
+                if (_portalArtworkSyncCts is { IsCancellationRequested: false } refreshCts && CanUpdateWindow)
+                    _portalArtworkTask = RefreshPortalCardArtworkAsync(refreshCts.Token);
+            };
+            _appDataRoot = AppDataRootOverride ?? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+            _activeCachePath = Path.Combine(_appDataRoot, "Games", "Portal", "translation_cache.db");
+            _cacheDb = CreateCacheDb(_activeCachePath);
+            _cacheDatabases["portal"] = _cacheDb;
+            _userSettingsStore = new UserSettingsStore(Path.Combine(_appDataRoot, "user_settings.json"));
+            _userSettings = _userSettingsStore.Load();
+            _musicShuffleEnabled = _userSettings.MusicShuffleEnabled;
+            _musicService = new GameMusicService(_appDataRoot, AppDomain.CurrentDomain.BaseDirectory);
+            if (!string.IsNullOrWhiteSpace(_userSettings.MusicFolderPath))
+                _musicService.SetUserMusicRoot(_userSettings.MusicFolderPath);
+            _musicService.Configure(_userSettings.MusicEnabled, _userSettings.MusicVolume);
+            _musicService.StateChanged += UpdateMusicUi;
+            _skyrimYoutubePlayer = new YoutubeMusicPlayer(SkyrimYoutubePlayer, _appDataRoot, "Skyrim", GameYoutubePlaylists.Skyrim);
+            _fallout4YoutubePlayer = new YoutubeMusicPlayer(Fallout4YoutubePlayer, _appDataRoot, "Fallout4", GameYoutubePlaylists.Fallout4);
+            _fallout3YoutubePlayer = new YoutubeMusicPlayer(Fallout3YoutubePlayer, _appDataRoot, "Fallout3", GameYoutubePlaylists.Fallout3);
+            _falloutNVYoutubePlayer = new YoutubeMusicPlayer(FalloutNVYoutubePlayer, _appDataRoot, "FalloutNewVegas", GameYoutubePlaylists.FalloutNV);
+            _oblivionClassicYoutubePlayer = new YoutubeMusicPlayer(OblivionClassicYoutubePlayer, _appDataRoot, "OblivionClassic", GameYoutubePlaylists.OblivionClassic);
+            _fallout76YoutubePlayer = new YoutubeMusicPlayer(Fallout76YoutubePlayer, _appDataRoot, "Fallout76", GameYoutubePlaylists.Fallout76);
+            foreach (YoutubeMusicPlayer player in GetOnlineMusicPlayers()) player.ShuffleEnabled = _musicShuffleEnabled;
+            _skyrimYoutubePlayer.StateChanged += UpdateMusicUi;
+            _fallout4YoutubePlayer.StateChanged += UpdateMusicUi;
+            _fallout3YoutubePlayer.StateChanged += UpdateMusicUi;
+            _falloutNVYoutubePlayer.StateChanged += UpdateMusicUi;
+            _oblivionClassicYoutubePlayer.StateChanged += UpdateMusicUi;
+            _fallout76YoutubePlayer.StateChanged += UpdateMusicUi;
+            _skyrimYoutubePlayer.Error += message =>
+            {
+                AppendLog(message);
+                if (MusicDrawerSubtitle != null) MusicDrawerSubtitle.Text = message;
+            };
+            _fallout4YoutubePlayer.Error += message =>
+            {
+                AppendLog(message);
+                if (MusicDrawerSubtitle != null) MusicDrawerSubtitle.Text = message;
+            };
+            _fallout3YoutubePlayer.Error += message =>
+            {
+                AppendLog(message);
+                if (MusicDrawerSubtitle != null) MusicDrawerSubtitle.Text = message;
+            };
+            _falloutNVYoutubePlayer.Error += message =>
+            {
+                AppendLog(message);
+                if (MusicDrawerSubtitle != null) MusicDrawerSubtitle.Text = message;
+            };
+            _oblivionClassicYoutubePlayer.Error += message =>
+            {
+                AppendLog(message);
+                if (MusicDrawerSubtitle != null) MusicDrawerSubtitle.Text = message;
+            };
+            _fallout76YoutubePlayer.Error += message =>
+            {
+                AppendLog(message);
+                if (MusicDrawerSubtitle != null) MusicDrawerSubtitle.Text = message;
+            };
+            _loadingMusicTrackPicker = true;
+            MusicTrackPicker.ItemsSource = GameYoutubePlaylists.Skyrim.Tracks;
+            MusicTrackPicker.DisplayMemberPath = nameof(YoutubeMusicTrack.DisplayName);
+            SettingsMusicTrackPicker.DisplayMemberPath = nameof(YoutubeMusicTrack.DisplayName);
+            MusicTrackPicker.SelectedIndex = 0;
+            _loadingMusicTrackPicker = false;
+            MusicVolumeSlider.Value = _musicService.Volume;
+            MusicDrawerVolumeSlider.Value = _musicService.Volume;
+            _volumeBeforeMute = _musicService.Volume > 0.02 ? _musicService.Volume : 0.35;
+            _musicService.ShuffleEnabled = _musicShuffleEnabled;
+            _musicUiTimer.Tick += MusicUiTimer_Tick;
+            _musicUiTimer.Start();
+            _accentColorHex = _userSettings.AccentColorHex;
+            _backgroundColorHex = _userSettings.BackgroundColorHex;
+            _textColorHex = _userSettings.TextColorHex;
+            EngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
+            SettingsEngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
+            QualityProfileCombo.SelectedIndex = _userSettings.QualityProfileSelectionIndex;
+            SettingsQualityCombo.SelectedIndex = _userSettings.QualityProfileSelectionIndex;
+            ChkEngineFallback.IsChecked = _userSettings.AllowAutomaticFallback;
+            SettingsFallbackCheck.IsChecked = _userSettings.AllowAutomaticFallback;
+            ThemeFontCombo.SelectedIndex = _userSettings.UiFontFamily == "Theme" ? 0 : Math.Max(1, ThemeFontCombo.Items.Cast<ComboBoxItem>().ToList().FindIndex(i => string.Equals(i.Content?.ToString(), _userSettings.UiFontFamily, StringComparison.OrdinalIgnoreCase)));
+            ThemeFontScaleSlider.Value = Math.Clamp(_userSettings.UiFontScale, 0.85, 1.25);
+            _onlineTranslator.Configure(_userSettings.DeepLApiKey, _userSettings.GoogleCloudApiKey,
+                _userSettings.AzureTranslatorApiKey, _userSettings.AzureTranslatorRegion,
+                _userSettingsStore.TryReserveMyMemoryCharacters);
+            ApplyVisualTheme(AppVisualMode.Bethesda, animate: false);
+
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            TxtOutputFolder.Text = baseDir.Contains("_xTranslator", StringComparison.OrdinalIgnoreCase)
+                ? Path.Combine(baseDir, "ModOutput")
+                : Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                    "AetherTranslator_Mod_Ciktisi");
+
+            PluginsGrid.ItemsSource = _plugins;
+            GlossaryGrid.ItemsSource = _glossaryRows;
+
+            foreach (var family in GameCatalog.FamilyMenuOptions)
+                GameProfileCombo.Items.Add(family);
+            GameProfileCombo.DisplayMemberPath = nameof(GameFamilyOption.DisplayName);
+            GameProfileCombo.SelectedIndex = 0;
+
+            StateChanged += (_, _) =>
+            {
+                if (BtnWinMax != null)
+                    BtnWinMax.Content = WindowState == WindowState.Maximized ? "❐" : "□";
+            };
+            Loaded += MainWindow_Loaded;
+            Closing += MainWindow_Closing;
+            Closed += (_, _) =>
+            {
+                _windowClosed = true;
+                _backdropTimer.Stop();
+                _portalSlideTimer.Stop();
+                _portalArtworkRefreshTimer.Stop();
+                _portalArtworkSyncCts?.Cancel();
+                _portalArtworkSyncCts?.Dispose();
+                _artworkSyncCts?.Cancel();
+                _artworkSyncCts?.Dispose();
+                _musicUiTimer.Stop();
+                _fallout76YoutubePlayer.Dispose();
+                _oblivionClassicYoutubePlayer.Dispose();
+                _skyrimYoutubePlayer.Dispose();
+                _fallout4YoutubePlayer.Dispose();
+                _fallout3YoutubePlayer.Dispose();
+                _falloutNVYoutubePlayer.Dispose();
+                _musicService.Dispose();
+                if (_disposeSharedResources)
+                {
+                    _artworkService.Dispose();
+                    _onlineTranslator.Dispose();
+                    foreach (TranslationCacheDb cache in _cacheDatabases.Values.Distinct())
+                        cache.Dispose();
+                }
+                Application.Current.Shutdown();
+            };
+        }
+
+        private TranslationCacheDb CreateCacheDb(string path)
+        {
+            var cache = new TranslationCacheDb(path);
+            if (!string.IsNullOrWhiteSpace(cache.RecoveryWarning))
+                AppendLog(cache.RecoveryWarning);
+            return cache;
+        }
+
+        private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_allowFinalClose) return;
+            if (_closeStarted)
+            {
+                e.Cancel = true;
+                return;
+            }
+            _closeStarted = true;
+            _isClosing = true;
+            e.Cancel = true;
+            Hide();
+            _backdropTimer.Stop();
+            _portalSlideTimer.Stop();
+            _portalArtworkRefreshTimer.Stop();
+            _portalArtworkSyncCts?.Cancel();
+            _artworkSyncCts?.Cancel();
+            foreach (TranslationJobContext job in _translationJobs.Values)
+                job.Cancellation.Cancel();
+
+            var pending = Task.WhenAll(new[] { _portalArtworkTask, _workspaceArtworkTask }
+                .Concat(_translationJobs.Values.Select(job => job.Completion.Task)));
+            try
+            {
+                if (!pending.IsCompleted)
+                {
+                    await Task.Yield();
+                    await pending.WaitAsync(TimeSpan.FromSeconds(10));
+                }
+            }
+            catch (TimeoutException) { _disposeSharedResources = false; }
+            catch (Exception ex)
+            {
+                BethesdaTrTranslator.Core.Diagnostics.CrashLogWriter.TryWrite(ex, "MainWindow.ClosingBackgroundTasks");
+            }
+
+            try
+            {
+                await Task.WhenAll(
+                    _skyrimYoutubePlayer.StopAsync(), _fallout4YoutubePlayer.StopAsync(),
+                    _fallout3YoutubePlayer.StopAsync(), _falloutNVYoutubePlayer.StopAsync(),
+                    _oblivionClassicYoutubePlayer.StopAsync(), _fallout76YoutubePlayer.StopAsync()).WaitAsync(TimeSpan.FromSeconds(3));
+            }
+            catch (Exception ex)
+            {
+                BethesdaTrTranslator.Core.Diagnostics.CrashLogWriter.TryWrite(ex, "MainWindow.StopMusicOnClose");
+            }
+
+            if (!_windowClosed)
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    _allowFinalClose = true;
+                    try { Close(); } catch (InvalidOperationException) { Application.Current.Shutdown(); }
+                }, DispatcherPriority.Background);
+        }
+
+        private bool _isClosing;
+        private bool _windowClosed;
+        private Task _portalArtworkTask = Task.CompletedTask;
+        private Task _workspaceArtworkTask = Task.CompletedTask;
+        private bool _disposeSharedResources = true;
+        private bool CanUpdateWindow => !_isClosing && IsLoaded && !Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished;
+
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            DynamicIconFactory.ApplyWindowAndTaskbarIcon(this, AppVisualMode.Bethesda);
+            LoadDictionaries();
+            InitializePortalCards();
+            await RefreshPortalDetectionBadgesAsync();
+            _isUiInitialized = true;
+            AppendLog($"Sistem donanımı: {Environment.ProcessorCount} mantıksal çekirdek • Hibrit Turbo Motor (Clients5 + 12 Bing LLM + Google-AT + DeepL) 3 aşamalı boru hattı hazır.");
+        }
+        private List<GameDetectionResult> _cachedPortalDetections = new();
+        private bool _portalInteractionsAttached;
+        private readonly Dictionary<string, BitmapImage> _portalHeroCache = new(StringComparer.OrdinalIgnoreCase);
+
+        private async Task RefreshPortalDetectionBadgesAsync()
+        {
+            var found = await Task.Run(GameDetector.AutoDetectAll);
+            _cachedPortalDetections = found;
+
+            var skyrimHits = found.Where(g => g.Profile?.GameType is GameType.SkyrimSE or GameType.SkyrimLE or GameType.SkyrimVR).ToList();
+            PortalSkyrimStatus.Text = skyrimHits.Count > 0
+                ? $"✔ Kurulu: {skyrimHits[0].GameVersion} • {skyrimHits[0].CreationClubCount} CC"
+                : "📁 Klasör seçilebilir";
+            PortalSkyrimStatus.Foreground = (SolidColorBrush)FindResource(skyrimHits.Count > 0 ? "StatusGreen" : "TextSecondary");
+
+            var f4Hits = found.Where(g => g.Profile?.GameType is GameType.Fallout4 or GameType.Fallout4VR).ToList();
+            PortalFallout4Status.Text = f4Hits.Count > 0
+                ? $"✔ Kurulu: {f4Hits[0].GameVersion}"
+                : "📁 Klasör seçilebilir";
+            PortalFallout4Status.Foreground = (SolidColorBrush)FindResource(f4Hits.Count > 0 ? "StatusGreen" : "TextSecondary");
+
+            var f3 = found.FirstOrDefault(g => g.Profile?.GameType == GameType.Fallout3);
+            PortalFallout3Status.Text = f3 != null ? $"✔ Kurulu: {f3.GameVersion}" : "📁 Klasör seçilebilir";
+            PortalFallout3Status.Foreground = (SolidColorBrush)FindResource(f3 != null ? "StatusGreen" : "TextSecondary");
+            var fnv = found.FirstOrDefault(g => g.Profile?.GameType == GameType.FalloutNV);
+            PortalFalloutNVStatus.Text = fnv != null ? $"✔ Kurulu: {fnv.GameVersion}" : "📁 Klasör seçilebilir";
+            PortalFalloutNVStatus.Foreground = (SolidColorBrush)FindResource(fnv != null ? "StatusGreen" : "TextSecondary");
+
+            var f76 = found.FirstOrDefault(g => g.Profile?.GameType == GameType.Fallout76);
+            PortalFallout76Status.Text = f76 != null
+                ? $"✔ Kurulu: v{f76.GameVersion}"
+                : "📁 Klasör seçilebilir";
+            PortalFallout76Status.Foreground = (SolidColorBrush)FindResource(f76 != null ? "StatusGreen" : "TextSecondary");
+            var oblClassic = found.FirstOrDefault(g => g.Profile?.GameType == GameType.OblivionClassic);
+            PortalOblivionClassicStatus.Text = oblClassic != null ? $"✔ Kurulu: {oblClassic.GameVersion}" : "📁 Klasör seçilebilir";
+            PortalOblivionClassicStatus.Foreground = (SolidColorBrush)FindResource(oblClassic != null ? "StatusGreen" : "TextSecondary");
+            var oblRemastered = found.FirstOrDefault(g => g.Profile?.GameType == GameType.OblivionRemastered);
+            PortalOblivionRemasteredStatus.Text = oblRemastered != null ? $"✔ Kurulu: {oblRemastered.GameVersion} • Yama kapalı" : "📁 Salt okunur profil";
+            PortalOblivionRemasteredStatus.Foreground = (SolidColorBrush)FindResource(oblRemastered != null ? "StatusGreen" : "TextSecondary");
+        }
+
+        private void InitializePortalCards()
+        {
+            _portalCardImages.Clear();
+            _portalCardImages[AppVisualMode.Skyrim] = PortalSkyrimCardImage;
+            _portalCardImages[AppVisualMode.OblivionClassic] = PortalOblivionCardImage;
+            _portalCardImages[AppVisualMode.Fallout4] = PortalFallout4CardImage;
+            _portalCardImages[AppVisualMode.Fallout3] = PortalFallout3CardImage;
+            _portalCardImages[AppVisualMode.FalloutNV] = PortalFalloutNVCardImage;
+            _portalCardImages[AppVisualMode.Fallout76] = PortalFallout76CardImage;
+
+            foreach (var (mode, image) in _portalCardImages)
+            {
+                _portalCardSlides[mode] = _artworkService.GetPortalSlides(mode);
+                _portalCardSlideIndices[mode] = -1;
+                var first = _portalCardSlides[mode].FirstOrDefault();
+                if (first != null && _artworkService.LoadImage(first) is ImageSource source)
+                    image.Source = source;
+            }
+
+            AttachPortalCardInteractions();
+            AdvancePortalCardSlides();
+            if (_portalCardSlides.Values.Any(slides => slides.Count > 1))
+                _portalSlideTimer.Start();
+
+            // Start from the local/cache image and refresh official Steam Store artwork in the background.
+            // The UI audit runner is intentionally offline and skips network requests.
+            if (ShowInTaskbar)
+            {
+                _portalArtworkSyncCts?.Cancel();
+                _portalArtworkSyncCts?.Dispose();
+                _portalArtworkSyncCts = new CancellationTokenSource();
+                _portalArtworkRefreshTimer.Start();
+                _portalArtworkTask = RefreshPortalCardArtworkAsync(_portalArtworkSyncCts.Token);
+            }
+        }
+
+        private void AttachPortalCardInteractions()
+        {
+            if (_portalInteractionsAttached) return;
+            _portalInteractionsAttached = true;
+
+            var restAmbientA = Color.FromArgb(0x26, 0x94, 0xA3, 0xB8);
+            var restAmbientB = Color.FromArgb(0x18, 0xC5, 0xA0, 0x59);
+            var restHeaderGlow = Color.FromArgb(0xBB, 0xD4, 0xB4, 0x6A);
+            var restHeaderBorderColor = Color.FromArgb(0x4C, 0x64, 0x74, 0x8B);
+            var headerBorderBrush = new SolidColorBrush(restHeaderBorderColor);
+            if (PortalHeaderBorder != null) PortalHeaderBorder.BorderBrush = headerBorderBrush;
+
+            var specs = new[]
+            {
+                (Mode: AppVisualMode.Skyrim, Card: BtnCardSkyrim, Art: (UIElement)PortalSkyrimCardImage, Hero: "skyrim_hero.jpg", Base: Color.FromRgb(0x47, 0x55, 0x69), Hover: Color.FromRgb(0x7D, 0xD3, 0xFC), AmbientA: Color.FromArgb(0x42, 0x7D, 0xD3, 0xFC), AmbientB: Color.FromArgb(0x2C, 0xE7, 0xC8, 0x73), HeaderGlow: Color.FromArgb(0xFF, 0xE7, 0xC8, 0x73)),
+                (Mode: AppVisualMode.OblivionClassic, Card: BtnCardOblivion, Art: (UIElement)PortalOblivionCardImage, Hero: "oblivion_hero.jpg", Base: Color.FromRgb(0x75, 0x65, 0x4A), Hover: Color.FromRgb(0xF5, 0x9E, 0x0B), AmbientA: Color.FromArgb(0x42, 0xF5, 0x9E, 0x0B), AmbientB: Color.FromArgb(0x2C, 0xDC, 0x26, 0x26), HeaderGlow: Color.FromArgb(0xFF, 0xF5, 0x9E, 0x0B)),
+                (Mode: AppVisualMode.Fallout4, Card: BtnCardFallout4, Art: (UIElement)PortalFallout4CardImage, Hero: "fallout4_hero.jpg", Base: Color.FromRgb(0x80, 0x6A, 0x2D), Hover: Color.FromRgb(0xFA, 0xCC, 0x15), AmbientA: Color.FromArgb(0x3E, 0x38, 0xBD, 0xF8), AmbientB: Color.FromArgb(0x2E, 0xFA, 0xCC, 0x15), HeaderGlow: Color.FromArgb(0xFF, 0xFA, 0xCC, 0x15)),
+                (Mode: AppVisualMode.Fallout3, Card: BtnCardFallout3, Art: (UIElement)PortalFallout3CardImage, Hero: "fallout3_hero.jpg", Base: Color.FromRgb(0x5B, 0x67, 0x70), Hover: Color.FromRgb(0x86, 0xEF, 0xAC), AmbientA: Color.FromArgb(0x38, 0x4A, 0xDE, 0x80), AmbientB: Color.FromArgb(0x24, 0x94, 0xA3, 0xB8), HeaderGlow: Color.FromArgb(0xFF, 0x86, 0xEF, 0xAC)),
+                (Mode: AppVisualMode.FalloutNV, Card: BtnCardFalloutNV, Art: (UIElement)PortalFalloutNVCardImage, Hero: "fallout_nv_hero.jpg", Base: Color.FromRgb(0x8A, 0x66, 0x3B), Hover: Color.FromRgb(0xFB, 0x92, 0x3C), AmbientA: Color.FromArgb(0x40, 0xFB, 0x92, 0x3C), AmbientB: Color.FromArgb(0x28, 0xF5, 0x9E, 0x0B), HeaderGlow: Color.FromArgb(0xFF, 0xFB, 0x92, 0x3C)),
+                (Mode: AppVisualMode.Fallout76, Card: BtnCardFallout76, Art: (UIElement)PortalFallout76CardImage, Hero: "Slides/f76_4.jpg", Base: Color.FromRgb(0x3C, 0x80, 0x64), Hover: Color.FromRgb(0x34, 0xD3, 0x99), AmbientA: Color.FromArgb(0x3C, 0x34, 0xD3, 0x99), AmbientB: Color.FromArgb(0x24, 0x10, 0xB9, 0x81), HeaderGlow: Color.FromArgb(0xFF, 0x34, 0xD3, 0x99)),
+            };
+
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            var enterDur = new Duration(TimeSpan.FromMilliseconds(180));
+            var leaveDur = new Duration(TimeSpan.FromMilliseconds(260));
+            var artDur = new Duration(TimeSpan.FromMilliseconds(320));
+            var ambientDur = new Duration(TimeSpan.FromMilliseconds(240));
+
+            foreach (var spec in specs)
+            {
+                if (spec.Card == null || spec.Art == null) continue;
+                var palette = new PortalThemePalette(spec.Hero, spec.Base, spec.Hover, spec.AmbientA, spec.AmbientB,
+                    spec.HeaderGlow, Color.FromArgb(0xA5, spec.Hover.R, spec.Hover.G, spec.Hover.B));
+                _portalPalettes[spec.Mode] = palette;
+                ApplyPortalChoiceButtonPalette(spec.Mode, spec.Base, spec.Hover);
+                var cardScale = new ScaleTransform(1.0, 1.0);
+                var cardTranslate = new TranslateTransform(0.0, 0.0);
+                var cardTransforms = new TransformGroup();
+                cardTransforms.Children.Add(cardScale);
+                cardTransforms.Children.Add(cardTranslate);
+                spec.Card.RenderTransformOrigin = new Point(0.5, 0.5);
+                spec.Card.RenderTransform = cardTransforms;
+
+                var cardBorderBrush = new SolidColorBrush(spec.Base);
+                spec.Card.BorderBrush = cardBorderBrush;
+
+                var artScale = new ScaleTransform(1.0, 1.0);
+                spec.Art.RenderTransformOrigin = new Point(0.5, 0.5);
+                spec.Art.RenderTransform = artScale;
+
+                spec.Card.MouseEnter += (_, _) =>
+                {
+                    cardScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.022, enterDur) { EasingFunction = ease });
+                    cardScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.022, enterDur) { EasingFunction = ease });
+                    cardTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-2.5, enterDur) { EasingFunction = ease });
+                    artScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.055, artDur) { EasingFunction = ease });
+                    artScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.055, artDur) { EasingFunction = ease });
+                    cardBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(spec.Hover, enterDur));
+                    headerBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(Color.FromArgb(0xA5, spec.Hover.R, spec.Hover.G, spec.Hover.B), enterDur));
+                    ApplyPortalTheme(spec.Mode, isHover: true, ambientDur.TimeSpan);
+                };
+
+                spec.Card.MouseLeave += (_, _) =>
+                {
+                    cardScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, leaveDur) { EasingFunction = ease });
+                    cardScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, leaveDur) { EasingFunction = ease });
+                    cardTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0.0, leaveDur) { EasingFunction = ease });
+                    artScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, artDur) { EasingFunction = ease });
+                    artScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, artDur) { EasingFunction = ease });
+                    cardBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(spec.Base, leaveDur));
+                    ApplyPortalTheme(_selectedPortalMode ?? AppVisualMode.Bethesda, isHover: false, leaveDur.TimeSpan);
+                };
+            }
+            ApplyPortalTheme(AppVisualMode.Bethesda, isHover: false, TimeSpan.Zero);
+        }
+
+        private void ApplyPortalChoiceButtonPalette(AppVisualMode mode, Color baseColor, Color accentColor)
+        {
+            IEnumerable<Button> buttons = mode switch
+            {
+                AppVisualMode.Skyrim => new[] { BtnPortalSkyrimSE, BtnPortalSkyrimLE, BtnPortalSkyrimVR },
+                AppVisualMode.OblivionClassic => new[] { BtnPortalOblivionClassic, BtnPortalOblivionRemastered },
+                AppVisualMode.Fallout4 => new[] { BtnPortalFallout4, BtnPortalFallout4VR },
+                AppVisualMode.Fallout3 => new[] { BtnPortalFallout3 },
+                AppVisualMode.FalloutNV => new[] { BtnPortalFalloutNV },
+                AppVisualMode.Fallout76 => new[] { BtnPortalFallout76 },
+                _ => Array.Empty<Button>()
+            };
+
+            var accentBrush = new SolidColorBrush(accentColor);
+            var baseBrush = new SolidColorBrush(Color.FromArgb(0xD0, baseColor.R, baseColor.G, baseColor.B));
+            foreach (Button button in buttons)
+            {
+                button.Tag = accentBrush;
+                button.Background = baseBrush;
+                button.BorderBrush = new SolidColorBrush(Color.FromArgb(0xA5, accentColor.R, accentColor.G, accentColor.B));
+                button.Foreground = new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9));
+            }
+        }
+
+        private void ApplyPortalTheme(AppVisualMode mode, bool isHover, TimeSpan duration)
+        {
+            bool hasPalette = _portalPalettes.TryGetValue(mode, out var palette);
+            if (!hasPalette && mode is AppVisualMode.OblivionRemastered)
+                hasPalette = _portalPalettes.TryGetValue(AppVisualMode.OblivionClassic, out palette);
+
+            Color ambientA = hasPalette ? palette!.AmbientA : Color.FromArgb(0x26, 0x94, 0xA3, 0xB8);
+            Color ambientB = hasPalette ? palette!.AmbientB : Color.FromArgb(0x18, 0xC5, 0xA0, 0x59);
+            Color glow = hasPalette ? palette!.HeaderGlow : Color.FromArgb(0xBB, 0xD4, 0xB4, 0x6A);
+            Color border = hasPalette ? palette!.HeaderBorder : Color.FromArgb(0x4C, 0x64, 0x74, 0x8B);
+            string hero = hasPalette ? palette!.Hero : "skyrim_hero.jpg";
+            var animationDuration = duration == TimeSpan.Zero ? TimeSpan.FromMilliseconds(1) : duration;
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+            PortalAmbientStopA?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ambientA, animationDuration));
+            PortalAmbientStopB?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ambientB, animationDuration));
+            PortalHeaderGlowStop?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(glow, animationDuration));
+            if (PortalHeaderBorder?.BorderBrush is SolidColorBrush headerBrush)
+                headerBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(border, animationDuration));
+
+            if (PortalSkyrimAtmosphere != null && TryGetPortalHero(hero) is BitmapImage image)
+            {
+                PortalSkyrimAtmosphere.Source = image;
+                double targetOpacity = isHover ? 0.24 : hasPalette ? 0.17 : 0.06;
+                PortalSkyrimAtmosphere.BeginAnimation(OpacityProperty,
+                    new DoubleAnimation(targetOpacity, animationDuration) { EasingFunction = ease });
+            }
+        }
+
+        private BitmapImage? TryGetPortalHero(string assetName)
+        {
+            if (_portalHeroCache.TryGetValue(assetName, out var cached)) return cached;
+            try
+            {
+                var bmp = new BitmapImage(new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{assetName}", UriKind.Absolute));
+                if (bmp.CanFreeze) bmp.Freeze();
+                _portalHeroCache[assetName] = bmp;
+                return bmp;
+            }
+            catch { return null; }
+        }
+
+        private void PlayGameEntranceAnimation(AppVisualMode mode)
+        {
+            if (PanelWorkspace == null || WorkspaceEnterScale == null || WorkspaceEnterTranslate == null) return;
+            var (sx, sy, ox, oy, ms, washA, washB) = mode switch
+            {
+                AppVisualMode.Skyrim => (0.962, 0.962, 0.0, 14.0, 580, Color.FromArgb(0x55, 0x7D, 0xD3, 0xFC), Color.FromArgb(0x36, 0xE7, 0xC8, 0x73)),
+                AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => (0.972, 0.972, 0.0, 22.0, 620, Color.FromArgb(0x5A, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x38, 0xDC, 0x26, 0x26)),
+                AppVisualMode.Fallout4 => (0.985, 0.942, 0.0, 8.0, 500, Color.FromArgb(0x52, 0x38, 0xBD, 0xF8), Color.FromArgb(0x36, 0xFA, 0xCC, 0x15)),
+                AppVisualMode.Fallout3 => (1.022, 0.945, 0.0, 0.0, 480, Color.FromArgb(0x52, 0x4A, 0xDE, 0x80), Color.FromArgb(0x28, 0x86, 0xEF, 0xAC)),
+                AppVisualMode.FalloutNV => (1.022, 0.945, 0.0, 0.0, 480, Color.FromArgb(0x55, 0xFB, 0x92, 0x3C), Color.FromArgb(0x30, 0xF5, 0x9E, 0x0B)),
+                AppVisualMode.Fallout76 => (0.982, 0.982, 24.0, 0.0, 540, Color.FromArgb(0x4E, 0x22, 0xD3, 0xEE), Color.FromArgb(0x32, 0x34, 0xD3, 0x99)),
+                _ => (0.985, 0.985, 0.0, 10.0, 420, Color.FromArgb(0x40, 0x94, 0xA3, 0xB8), Color.FromArgb(0x20, 0xCB, 0xD5, 0xE1))
+            };
+
+            PanelWorkspace.Opacity = 0.0;
+            WorkspaceEnterScale.ScaleX = sx;
+            WorkspaceEnterScale.ScaleY = sy;
+            WorkspaceEnterTranslate.X = ox;
+            WorkspaceEnterTranslate.Y = oy;
+
+            _ = Dispatcher.InvokeAsync(() =>
+            {
+                if (!CanUpdateWindow || PanelWorkspace.Visibility != Visibility.Visible) return;
+                var dur = new Duration(TimeSpan.FromMilliseconds(ms));
+                var washDur = new Duration(TimeSpan.FromMilliseconds(ms + 180));
+                var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+                PanelWorkspace.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, 1.0, dur) { EasingFunction = ease });
+                WorkspaceEnterScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(sx, 1.0, dur) { EasingFunction = ease });
+                WorkspaceEnterScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(sy, 1.0, dur) { EasingFunction = ease });
+                WorkspaceEnterTranslate.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(ox, 0.0, dur) { EasingFunction = ease });
+                WorkspaceEnterTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(oy, 0.0, dur) { EasingFunction = ease });
+
+                if (WorkspaceTransitionWash != null && WorkspaceWashStopA != null && WorkspaceWashStopB != null)
+                {
+                    WorkspaceWashStopA.Color = washA;
+                    WorkspaceWashStopB.Color = washB;
+                    WorkspaceTransitionWash.BeginAnimation(OpacityProperty, new DoubleAnimation(0.42, 0.0, washDur) { EasingFunction = ease });
+                }
+            }, DispatcherPriority.Loaded);
+        }
+
+        private void ConfigureWorkspaceAtmosphere(AppVisualMode mode)
+        {
+            if (WorkspaceFxCanvas == null) return;
+            WorkspaceFxCanvas.Children.Clear();
+            if (mode == AppVisualMode.Bethesda) return;
+
+            var (ambA, ambB, halo, particleA, particleB, rising, hasScanBeam, beamColor) = mode switch
+            {
+                AppVisualMode.Skyrim => (Color.FromArgb(0x32, 0x7D, 0xD3, 0xFC), Color.FromArgb(0x20, 0xE7, 0xC8, 0x73), Color.FromArgb(0x88, 0x93, 0xC5, 0xFD), Color.FromArgb(0x90, 0xDC, 0xEF, 0xF8), Color.FromArgb(0x88, 0xF4, 0xC4, 0x66), false, false, Colors.Transparent),
+                AppVisualMode.OblivionClassic => (Color.FromArgb(0x34, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x24, 0xDC, 0x26, 0x26), Color.FromArgb(0x8A, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x95, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x85, 0xEF, 0x44, 0x44), true, false, Colors.Transparent),
+                AppVisualMode.OblivionRemastered => (Color.FromArgb(0x32, 0xFB, 0xBF, 0x24), Color.FromArgb(0x20, 0xF9, 0x73, 0x16), Color.FromArgb(0x8A, 0xFD, 0xE6, 0x8A), Color.FromArgb(0x90, 0xFD, 0xE0, 0x47), Color.FromArgb(0x80, 0xFB, 0x92, 0x3C), true, false, Colors.Transparent),
+                AppVisualMode.Fallout4 => (Color.FromArgb(0x30, 0x38, 0xBD, 0xF8), Color.FromArgb(0x22, 0xFA, 0xCC, 0x15), Color.FromArgb(0x88, 0xFA, 0xCC, 0x15), Color.FromArgb(0x88, 0x38, 0xBD, 0xF8), Color.FromArgb(0x88, 0xFA, 0xCC, 0x15), true, true, Color.FromArgb(0x24, 0x38, 0xBD, 0xF8)),
+                AppVisualMode.Fallout3 => (Color.FromArgb(0x2E, 0x4A, 0xDE, 0x80), Color.FromArgb(0x1C, 0x86, 0xEF, 0xAC), Color.FromArgb(0x88, 0x4A, 0xDE, 0x80), Color.FromArgb(0x85, 0x86, 0xEF, 0xAC), Color.FromArgb(0x70, 0x4A, 0xDE, 0x80), false, true, Color.FromArgb(0x2A, 0x4A, 0xDE, 0x80)),
+                AppVisualMode.FalloutNV => (Color.FromArgb(0x32, 0xFB, 0x92, 0x3C), Color.FromArgb(0x20, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x88, 0xFB, 0x92, 0x3C), Color.FromArgb(0x8A, 0xFB, 0x92, 0x3C), Color.FromArgb(0x7A, 0xFD, 0xE0, 0x47), true, true, Color.FromArgb(0x2C, 0xFB, 0x92, 0x3C)),
+                AppVisualMode.Fallout76 => (Color.FromArgb(0x34, 0x22, 0xD3, 0xEE), Color.FromArgb(0x22, 0x34, 0xD3, 0x99), Color.FromArgb(0x8C, 0x22, 0xD3, 0xEE), Color.FromArgb(0x8E, 0x22, 0xD3, 0xEE), Color.FromArgb(0x80, 0x34, 0xD3, 0x99), true, true, Color.FromArgb(0x28, 0x22, 0xD3, 0xEE)),
+                _ => (Color.FromArgb(0x22, 0x94, 0xA3, 0xB8), Color.FromArgb(0x14, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x66, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x70, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x55, 0x94, 0xA3, 0xB8), false, false, Colors.Transparent)
+            };
+
+            WorkspaceAmbientStopA?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ambA, TimeSpan.FromMilliseconds(420)));
+            WorkspaceAmbientStopB?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ambB, TimeSpan.FromMilliseconds(420)));
+            if (WorkspaceHaloStop != null) WorkspaceHaloStop.Color = halo;
+
+            var rng = new Random(1000 + (int)mode * 97);
+            for (int i = 0; i < 24; i++)
+            {
+                bool useB = i % 3 == 0;
+                double size = 2.0 + rng.NextDouble() * 3.2;
+                double left = 40 + rng.NextDouble() * 1080;
+                double startY = rising ? (760 + rng.NextDouble() * 90) : (-40 - rng.NextDouble() * 90);
+                double endY = rising ? (-50 - rng.NextDouble() * 80) : (790 + rng.NextDouble() * 80);
+                double driftX = (rng.NextDouble() - 0.5) * 90;
+                double sec = 7.5 + rng.NextDouble() * 8.5;
+                double delaySec = rng.NextDouble() * 7.0;
+
+                var mote = new System.Windows.Shapes.Ellipse
+                {
+                    Width = size,
+                    Height = size,
+                    Fill = new SolidColorBrush(useB ? particleB : particleA),
+                    Opacity = 0.16 + rng.NextDouble() * 0.34,
+                    IsHitTestVisible = false
+                };
+                Canvas.SetLeft(mote, left);
+                Canvas.SetTop(mote, startY);
+                var tr = new TranslateTransform(0, 0);
+                mote.RenderTransform = tr;
+                WorkspaceFxCanvas.Children.Add(mote);
+
+                tr.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, endY - startY, TimeSpan.FromSeconds(sec)) { BeginTime = TimeSpan.FromSeconds(delaySec), RepeatBehavior = RepeatBehavior.Forever });
+                tr.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, driftX, TimeSpan.FromSeconds(sec * 0.5)) { BeginTime = TimeSpan.FromSeconds(delaySec), AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            }
+
+
+            if (hasScanBeam)
+            {
+                var beam = new System.Windows.Shapes.Rectangle
+                {
+                    Width = 1400,
+                    Height = 2,
+                    IsHitTestVisible = false,
+                    Opacity = 0.55,
+                    Fill = new LinearGradientBrush(new GradientStopCollection { new(Colors.Transparent, 0), new(beamColor, 0.5), new(Colors.Transparent, 1) }, new Point(0, 0), new Point(1, 0))
+                };
+                var beamMove = new TranslateTransform(0, -10);
+                beam.RenderTransform = beamMove;
+                WorkspaceFxCanvas.Children.Add(beam);
+                beamMove.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, 820, TimeSpan.FromSeconds(5.4)) { RepeatBehavior = RepeatBehavior.Forever });
+            }
+        }
+
+        private void AdvancePortalCardSlides()
+        {
+            if (PanelPortal.Visibility != Visibility.Visible) return;
+            foreach (var (mode, slides) in _portalCardSlides)
+            {
+                if (slides.Count == 0 || !_portalCardImages.TryGetValue(mode, out var image)) continue;
+                int index = (_portalCardSlideIndices[mode] + 1) % slides.Count;
+                _portalCardSlideIndices[mode] = index;
+                image.Source = _artworkService.LoadImage(slides[index]);
+            }
+        }
+
+        private async Task RefreshPortalCardArtworkAsync(CancellationToken token)
+        {
+            if (!CanUpdateWindow || token.IsCancellationRequested) return;
+            using var gate = new SemaphoreSlim(2, 2);
+            var modes = _portalCardImages.Keys.ToArray();
+            var tasks = modes.Select(async mode =>
+            {
+                await gate.WaitAsync(token);
+                try { return (Mode: mode, Slides: await _artworkService.SyncLatestFromSteamAsync(mode, forceRefresh: false, token)); }
+                finally { gate.Release(); }
+            });
+
+            try
+            {
+                var refreshed = await Task.WhenAll(tasks);
+                if (token.IsCancellationRequested || !CanUpdateWindow) return;
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    if (!CanUpdateWindow) return;
+                    foreach (var item in refreshed)
+                    {
+                        if (item.Slides.Count == 0 || !_portalCardImages.TryGetValue(item.Mode, out var image)) continue;
+                        _portalCardSlides[item.Mode] = item.Slides.ToList();
+                        _portalCardSlideIndices[item.Mode] = -1;
+                        image.Source = _artworkService.LoadImage(item.Slides[0]);
+                    }
+                    if (_portalCardSlides.Values.Any(slides => slides.Count > 1)) _portalSlideTimer.Start();
+                });
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is not ObjectDisposedException)
+            {
+                if (!CanUpdateWindow) return;
+                try
+                {
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        if (CanUpdateWindow)
+                            AppendLog($"Portal oyun görselleri güncellenemedi; mevcut görseller korunuyor: {ex.Message}");
+                    });
+                }
+                catch (Exception dispatchEx) when (dispatchEx is InvalidOperationException or TaskCanceledException or ObjectDisposedException) { }
+            }
+        }
+
+        private void PortalSkyrimSE_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.SkyrimSE);
+        private void PortalSkyrimLE_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.SkyrimLE);
+        private void PortalSkyrimVR_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.SkyrimVR);
+        private void PortalOblivionClassic_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.OblivionClassic);
+        private void PortalOblivionRemastered_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.OblivionRemastered);
+        private void PortalFallout4_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.Fallout4);
+        private void PortalFallout4VR_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.Fallout4VR);
+        private void PortalFallout3_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.Fallout3);
+        private void PortalFalloutNV_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.FalloutNV);
+        private void PortalFallout76_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.Fallout76);
+        private void EnterGameWorkspace(GameType exactGameType)
+        {
+            _portalSlideTimer.Stop();
+            var profile = GameCatalog.GetByType(exactGameType);
+            var family = GameCatalog.GetFamily(exactGameType);
+
+            _suppressGameThemeChange = true;
+            for (int i = 0; i < GameProfileCombo.Items.Count; i++)
+            {
+                if (GameProfileCombo.Items[i] is GameFamilyOption opt && opt.Family == family)
+                {
+                    GameProfileCombo.SelectedIndex = i;
+                    break;
+                }
+            }
+            _suppressGameThemeChange = false;
+
+            var visualMode = ResolveGameVisualMode(exactGameType);
+            _selectedPortalMode = visualMode;
+            SetMusicMode(visualMode, autoPlay: true);
+            // Morph window icon, taskbar icon, emblem, watermark & entire launcher palette to this exact game!
+            ApplyVisualTheme(visualMode, animate: true);
+            ApplyTranslationFeatureVisibility(family);
+
+            PanelPortal.Visibility = Visibility.Collapsed;
+            PanelWorkspace.Visibility = Visibility.Visible;
+            PlayGameEntranceAnimation(visualMode);
+
+            var hit = _cachedPortalDetections.FirstOrDefault(d => d.Profile?.GameType == exactGameType)
+                      ?? GameDetector.AutoDetectAll().FirstOrDefault(d => d.Profile?.GameType == exactGameType);
+
+            if (hit != null)
+            {
+                ApplyDetectedGame(hit);
+            }
+            else
+            {
+                _currentGame = new GameDetectionResult { Found = false, Profile = profile, StatusMessage = "Kurulum bulunamadı; klasör seçilebilir." };
+                ActivatePortalWorkspace();
+                GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
+                GameStatusPill.Text = "Kurulu Değil";
+                GameFoundTitle.Text = $"{profile.DisplayName} — Klasör Seçin";
+                GamePathDisplay.Text = "Otomatik bulunamadıysa sağ üstten 'Klasör Seç' butonuyla oyun klasörünü seçin.";
+                GameEditionDisplay.Text = $"Hedef Sürüm: {profile.DisplayName}";
+                _plugins.Clear();
+                UpdateModManagerStatus(profile);
+                UpdateHealthCapabilities();
+            }
+        }
+
+        private void BtnBackToPortal_Click(object sender, RoutedEventArgs e)
+        {
+            SetMusicMode(AppVisualMode.Bethesda, autoPlay: false);
+            WorkspaceFxCanvas?.Children.Clear();
+            PanelWorkspace.Visibility = Visibility.Collapsed;
+            PanelPortal.Visibility = Visibility.Visible;
+            ApplyVisualTheme(AppVisualMode.Bethesda, animate: false);
+            ApplyPortalTheme(_selectedPortalMode ?? AppVisualMode.Bethesda, isHover: false, TimeSpan.FromMilliseconds(220));
+            if (FindResource("PanelFadeIn") is Storyboard sb)
+                sb.Begin(PanelPortal);
+            if (_portalCardSlides.Values.Any(slides => slides.Count > 1)) _portalSlideTimer.Start();
+            UpdatePortalTranslationStrip();
+        }
+
+        private void BtnShowChangelog_Click(object sender, RoutedEventArgs e)
+        {
+            if (PanelChangelogOverlay != null)
+                PanelChangelogOverlay.Visibility = Visibility.Visible;
+        }
+
+        private void BtnCloseChangelog_Click(object sender, RoutedEventArgs e)
+        {
+            if (PanelChangelogOverlay != null)
+                PanelChangelogOverlay.Visibility = Visibility.Collapsed;
+        }
+
+        private void BtnOpenSettings_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsDeepLApiKey.Password = _userSettings.DeepLApiKey;
+            SettingsGoogleCloudApiKey.Password = _userSettings.GoogleCloudApiKey;
+            SettingsAzureApiKey.Password = _userSettings.AzureTranslatorApiKey;
+            SettingsAzureRegion.Text = _userSettings.AzureTranslatorRegion;
+            SettingsEngineCombo.SelectedIndex = EngineCombo.SelectedIndex;
+            SettingsQualityCombo.SelectedIndex = QualityProfileCombo.SelectedIndex;
+            SettingsCharacterProfileCombo.SelectedIndex = CharacterProfileCombo.SelectedIndex;
+            SettingsFallbackCheck.IsChecked = ChkEngineFallback.IsChecked;
+            ThemeAccentButton.Background = ParseThemeColor(_accentColorHex) is Color accent ? new SolidColorBrush(accent) : Brushes.Transparent;
+            ThemeBackgroundButton.Background = ParseThemeColor(_backgroundColorHex) is Color background ? new SolidColorBrush(background) : Brushes.Transparent;
+            ThemeTextButton.Background = ParseThemeColor(_textColorHex) is Color text ? new SolidColorBrush(text) : Brushes.Transparent;
+            SettingsDeepLStatus.Text = string.Empty;
+            SettingsMusicFolderPath.Text = _musicService.UserMusicRoot;
+            SettingsMusicUseLocalFiles.IsChecked = _userSettings.MusicUseLocalFiles;
+            _syncingMusicShuffleSetting = true;
+            SettingsMusicShuffleEnabled.IsChecked = _musicShuffleEnabled;
+            _syncingMusicShuffleSetting = false;
+            UpdateMusicUi();
+            PanelSettingsOverlay.Visibility = Visibility.Visible;
+        }
+
+        private void BtnCloseSettings_Click(object sender, RoutedEventArgs e) =>
+            PanelSettingsOverlay.Visibility = Visibility.Collapsed;
+
+        private void BtnSaveSettings_Click(object sender, RoutedEventArgs e)
+        {
+            string musicRoot = SettingsMusicFolderPath.Text.Trim();
+            if (string.IsNullOrWhiteSpace(musicRoot))
+                musicRoot = Path.Combine(_appDataRoot, "Music");
+            try
+            {
+                musicRoot = Path.GetFullPath(musicRoot);
+                _musicService.SetUserMusicRoot(musicRoot);
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show($"Müzik klasörü yolu geçersiz:\n{ex.Message}", "MP3 Ayarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            _userSettings = _userSettingsStore.Save(SettingsDeepLApiKey.Password, SettingsEngineCombo.SelectedIndex,
+                SettingsGoogleCloudApiKey.Password, SettingsAzureApiKey.Password, SettingsAzureRegion.Text,
+                SettingsQualityCombo.SelectedIndex, SettingsFallbackCheck.IsChecked == true,
+                _accentColorHex, _backgroundColorHex, _textColorHex,
+                ThemeFontCombo.SelectedIndex == 0 ? "Theme" : (ThemeFontCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Theme", ThemeFontScaleSlider.Value,
+                _userSettings.ApplicationLanguageCode, _userSettings.TargetLanguageCode,
+                musicFolderPath: musicRoot, musicUseLocalFiles: SettingsMusicUseLocalFiles.IsChecked == true,
+                musicShuffleEnabled: _musicShuffleEnabled);
+            ApplyUserAppearance();
+            EngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
+            QualityProfileCombo.SelectedIndex = _userSettings.QualityProfileSelectionIndex;
+            ChkEngineFallback.IsChecked = _userSettings.AllowAutomaticFallback;
+            CharacterProfileCombo.SelectedIndex = SettingsCharacterProfileCombo.SelectedIndex;
+            SaveWorkspaceTranslationPreferences();
+            SettingsMusicFolderPath.Text = musicRoot;
+            SetMusicMode(_musicService.CurrentMode, autoPlay: false);
+            _onlineTranslator.Configure(_userSettings.DeepLApiKey, _userSettings.GoogleCloudApiKey,
+                _userSettings.AzureTranslatorApiKey, _userSettings.AzureTranslatorRegion,
+                _userSettingsStore.TryReserveMyMemoryCharacters);
+            SettingsDeepLStatus.Text = "Ayarlar bu Windows hesabı için güvenli biçimde kaydedildi.";
+        }
+
+        private void EngineCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingWorkspacePreferences || EngineCombo == null || SettingsEngineCombo == null) return;
+            SettingsEngineCombo.SelectedIndex = EngineCombo.SelectedIndex;
+            SaveWorkspaceTranslationPreferences();
+        }
+
+        private void SettingsEngineCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingWorkspacePreferences || SettingsEngineCombo == null || EngineCombo == null) return;
+            EngineCombo.SelectedIndex = SettingsEngineCombo.SelectedIndex;
+            SaveWorkspaceTranslationPreferences();
+        }
+
+        private void InstallModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (InstallModeDescriptionText == null || InstallModeCombo == null) return;
+            InstallModeDescriptionText.Text = InstallModeCombo.SelectedIndex switch
+            {
+                0 => "MO2/Vortex uyumlu klasör ve ZIP hazırlanır; uygulama yöneticide yüklemez veya etkinleştirmez.",
+                1 => "Bağımsız mod klasörü ve ZIP hazırlanır; oyun dosyalarına uygulanmaz.",
+                2 => "Çeviri sonunda oyun Data dosyalarına yedekli kurulum için ayrıca onay istenir.",
+                _ => "Çıktı biçimini seçin."
+            };
+        }
+
+        private void QualityProfileCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingWorkspacePreferences || QualityProfileCombo == null || SettingsQualityCombo == null) return;
+            SettingsQualityCombo.SelectedIndex = QualityProfileCombo.SelectedIndex;
+            SaveWorkspaceTranslationPreferences();
+        }
+
+        private void SettingsQualityCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingWorkspacePreferences || SettingsQualityCombo == null || QualityProfileCombo == null) return;
+            QualityProfileCombo.SelectedIndex = SettingsQualityCombo.SelectedIndex;
+            SaveWorkspaceTranslationPreferences();
+        }
+
+        private void CharacterProfileCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingWorkspacePreferences || CharacterProfileCombo == null || SettingsCharacterProfileCombo == null) return;
+            SettingsCharacterProfileCombo.SelectedIndex = CharacterProfileCombo.SelectedIndex;
+            SaveWorkspaceTranslationPreferences();
+        }
+
+        private void SettingsCharacterProfileCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingWorkspacePreferences || SettingsCharacterProfileCombo == null || CharacterProfileCombo == null) return;
+            CharacterProfileCombo.SelectedIndex = SettingsCharacterProfileCombo.SelectedIndex;
+            SaveWorkspaceTranslationPreferences();
+        }
+
+        private void LiteraryProfile_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_loadingWorkspacePreferences) SaveWorkspaceTranslationPreferences();
+        }
+
+        private void SkyrimDragonProtection_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_loadingWorkspacePreferences) SaveWorkspaceTranslationPreferences();
+        }
+
+        private void FalloutNotes_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_loadingWorkspacePreferences) SaveWorkspaceTranslationPreferences();
+        }
+
+        private void ApplyTranslationFeatureVisibility(GameFamily family)
+        {
+            ChkSkipDragon.Visibility = family == GameFamily.Skyrim ? Visibility.Visible : Visibility.Collapsed;
+            ChkLiteraryBooks.Visibility = TranslationContextProfile.IsLiteraryBookSupported(family)
+                ? Visibility.Visible : Visibility.Collapsed;
+            ChkFalloutNotes.Visibility = TranslationContextProfile.IsFalloutNoteSupported(family)
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void EngineFallback_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_loadingWorkspacePreferences) return;
+            if (ChkEngineFallback == null || SettingsFallbackCheck == null) return;
+            if (sender == ChkEngineFallback) SettingsFallbackCheck.IsChecked = ChkEngineFallback.IsChecked;
+            else if (sender == SettingsFallbackCheck) ChkEngineFallback.IsChecked = SettingsFallbackCheck.IsChecked;
+            SaveWorkspaceTranslationPreferences();
+        }
+
+        private void SaveWorkspaceTranslationPreferences()
+        {
+            var activeProfile = _currentGame?.Profile;
+            if (_loadingWorkspacePreferences || _currentGame?.Found != true || activeProfile == null || string.IsNullOrWhiteSpace(_currentGame.InstallPath)) return;
+            WorkspaceTranslationPreferencesStore.Save(activeProfile.GameType, _currentGame.InstallPath, new WorkspaceTranslationPreferences
+            {
+                EngineSelectionIndex = Math.Clamp(EngineCombo.SelectedIndex, 0, 7),
+                QualityProfileSelectionIndex = Math.Clamp(QualityProfileCombo.SelectedIndex, 0, 4),
+                AllowAutomaticFallback = ChkEngineFallback.IsChecked == true,
+                CharacterProfile = CharacterProfileCombo.SelectedIndex switch { 1 => "Heroic", 2 => "Formal", 3 => "Colloquial", _ => "Neutral" },
+                LiteraryBookTranslation = TranslationContextProfile.IsLiteraryBookSupported(GameCatalog.GetFamily(activeProfile.GameType)) &&
+                    ChkLiteraryBooks.IsChecked == true,
+                FalloutNoteTranslation = TranslationContextProfile.IsFalloutNoteSupported(GameCatalog.GetFamily(activeProfile.GameType)) &&
+                    ChkFalloutNotes.IsChecked == true,
+                SkipSkyrimDragonLanguage = (activeProfile.GameType is GameType.SkyrimSE or GameType.SkyrimLE or GameType.SkyrimVR) &&
+                    ChkSkipDragon.IsChecked == true
+            }, _appDataRoot);
+        }
+
+        private async void BtnTestDeepL_Click(object sender, RoutedEventArgs e)
+        {
+            string key = SettingsDeepLApiKey.Password.Trim();
+            if (string.IsNullOrEmpty(key))
+            {
+                SettingsDeepLStatus.Text = "Önce DeepL Free veya Pro API anahtarını girin.";
+                return;
+            }
+
+            SettingsDeepLStatus.Text = "DeepL bağlantısı sınanıyor…";
+            BtnOpenSettingsPortal.IsEnabled = false;
+            BtnOpenSettingsWorkspace.IsEnabled = false;
+            try
+            {
+                SettingsDeepLStatus.Text = await _onlineTranslator.TestDeepLConnectionAsync(key);
+            }
+            finally
+            {
+                BtnOpenSettingsPortal.IsEnabled = true;
+                BtnOpenSettingsWorkspace.IsEnabled = true;
+            }
+        }
+
+        private async void BtnTestGoogleCloud_Click(object sender, RoutedEventArgs e)
+        {
+            string key = SettingsGoogleCloudApiKey.Password.Trim();
+            if (string.IsNullOrEmpty(key)) { SettingsDeepLStatus.Text = "Önce Google Cloud API anahtarını girin."; return; }
+            SettingsDeepLStatus.Text = "Google Cloud bağlantısı sınanıyor; test çağrısı sağlayıcı kotasını kullanabilir…";
+            try { SettingsDeepLStatus.Text = await _onlineTranslator.TestGoogleCloudConnectionAsync(key); }
+            catch (Exception ex) { SettingsDeepLStatus.Text = $"Google Cloud testi başarısız: {ex.Message}"; }
+        }
+
+        private async void BtnTestAzure_Click(object sender, RoutedEventArgs e)
+        {
+            string key = SettingsAzureApiKey.Password.Trim();
+            if (string.IsNullOrEmpty(key)) { SettingsDeepLStatus.Text = "Önce Azure Translator anahtarını girin."; return; }
+            SettingsDeepLStatus.Text = "Azure bağlantısı sınanıyor; test çağrısı sağlayıcı kotasını kullanabilir…";
+            try { SettingsDeepLStatus.Text = await _onlineTranslator.TestAzureTranslatorConnectionAsync(key, SettingsAzureRegion.Text); }
+            catch (Exception ex) { SettingsDeepLStatus.Text = $"Azure testi başarısız: {ex.Message}"; }
+        }
+
+        private void LoadDictionaries()
+        {
+            _glossary = new TurkishGlossary();
+            int embedded = _glossary.LoadEmbeddedForFamily(GameFamily.Skyrim);
+            string exeDirDict = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dictionaries");
+            var report = _glossary.LoadFromDirectory(exeDirDict, GameFamily.Skyrim);
+
+            RefreshGlossaryGrid(TxtGlossarySearch?.Text ?? string.Empty);
+            GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
+            LblGlossaryScanInfo.Text = $"Dahili + {report.ExternalFilesScanned} dosya ({_glossary.Count} terim)";
+            AppendLog($"Türkçe sözlük hazır: {_glossary.Count} terim (Dahili: {embedded}, Dış dosya: {report.ExternalFilesScanned}).");
+        }
+
+        private async Task RefreshInternetStatusAsync()
+        {
+            try { _isInternetAvailable = await _onlineTranslator.CheckInternetAsync(); }
+            catch { _isInternetAvailable = false; }
+        }
+
+        private void RunAutoDetection()
+        {
+            var selectedFamily = (GameProfileCombo.SelectedItem as GameFamilyOption)?.Family ?? GameFamily.Skyrim;
+            var hit = GameDetector.AutoDetectForFamily(selectedFamily);
+            if (hit == null)
+            {
+                var all = GameDetector.AutoDetectAll();
+                if (all.Count > 0) hit = all[0];
+            }
+
+            if (hit != null)
+            {
+                ApplyDetectedGame(hit);
+            }
+            else
+            {
+                _currentGame = null;
+                ActivatePortalWorkspace();
+                GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
+                GameStatusPill.Text = "Oyun Bulunamadı";
+                GameFoundTitle.Text = "Seçili oyun otomatik tespit edilemedi";
+                GamePathDisplay.Text = "Sağdaki 'Klasör Seç' butonundan oyunun klasörünü seçebilirsiniz.";
+                GameEditionDisplay.Text = string.Empty;
+                _plugins.Clear();
+                AppendLog("Otomatik taramada oyun bulunamadı. 'Klasör Seç' ile oyun klasörünü gösterebilirsiniz.");
+            }
+        }
+
+        private void ApplyDetectedGame(GameDetectionResult result)
+        {
+            ResetHealthView();
+            _currentGame = result;
+            if (result.Profile != null)
+                ApplyTranslationFeatureVisibility(GameCatalog.GetFamily(result.Profile.GameType));
+            if (!result.Found || result.Profile == null)
+            {
+                ActivatePortalWorkspace();
+                GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
+                GameStatusPill.Text = "Bulunamadı";
+                GameFoundTitle.Text = "Oyun doğrulanamadı";
+                GamePathDisplay.Text = result.StatusMessage;
+                return;
+            }
+
+            ActivateGameWorkspace(result);
+
+            var targetFamily = GameCatalog.GetFamily(result.Profile.GameType);
+            bool prevSuppress = _suppressGameThemeChange;
+            _suppressGameThemeChange = true;
+            for (int i = 0; i < GameProfileCombo.Items.Count; i++)
+            {
+                if (GameProfileCombo.Items[i] is GameFamilyOption opt && opt.Family == targetFamily)
+                {
+                    if (GameProfileCombo.SelectedIndex != i)
+                        GameProfileCombo.SelectedIndex = i;
+                    break;
+                }
+            }
+            _suppressGameThemeChange = prevSuppress;
+
+            GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusGreen");
+            GameStatusPill.Text = "Oyun Hazır";
+            GameFoundTitle.Text = $"{result.Profile.DisplayName}";
+            GamePathDisplay.Text = $"{result.InstallPath}  ({result.DetectionSource})";
+            string ccText = result.Profile.SupportsCreationClub
+                ? (result.CreationClubCount > 0
+                    ? $"{result.CreationClubCount} Creation dosyası algılandı ({result.Profile.ModToolkitLabel})"
+                    : $"Creation dosyası yok • {result.Profile.ModToolkitLabel}")
+                : result.Profile.ModToolkitLabel;
+            GameEditionDisplay.Text = string.IsNullOrWhiteSpace(result.EditionLabel)
+                ? ccText
+                : $"{result.EditionLabel}  •  {ccText}";
+
+            if (!_suppressGameThemeChange && _isUiInitialized)
+                ApplyVisualTheme(ResolveGameVisualMode(result.Profile.GameType), animate: true);
+
+            UpdateModManagerStatus(result.Profile);
+            RescanCurrentGamePlugins();
+            RefreshBackupsList();
+            UpdateHealthCapabilities();
+            AppendLog($"Oyun bulundu: {result.Profile.DisplayName} ({result.EditionLabel}) -> {result.InstallPath}");
+            UpdateTranslationControlAvailability();
+        }
+
+        private string GetWorkspaceIdentity(GameDetectionResult result)
+        {
+            if (result.Profile == null || string.IsNullOrWhiteSpace(result.InstallPath)) return "portal";
+            return GameDataIsolation.GetScopeRoot(result.Profile.GameType, result.InstallPath, _appDataRoot);
+        }
+
+        private void ActivateGameWorkspace(GameDetectionResult result)
+        {
+            string identity = GetWorkspaceIdentity(result);
+            if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase)) return;
+
+            _activeWorkspaceIdentity = identity;
+            _activeGameScopeRoot = identity;
+            Directory.CreateDirectory(identity);
+            _activeCachePath = Path.Combine(identity, "translation_cache.db");
+            if (_cacheDatabases.TryGetValue(identity, out var cachedDb))
+                _cacheDb = cachedDb;
+            else
+            {
+                _cacheDb = CreateCacheDb(_activeCachePath);
+                _cacheDatabases[identity] = _cacheDb;
+            }
+            _activeGameLogPath = Path.Combine(identity, "activity.log");
+            _customGlossaryPath = Path.Combine(identity, "custom_glossary.json");
+            _externalGlossaryPathFile = Path.Combine(identity, "external_glossary_path.txt");
+            LoadWorkspaceTranslationPreferences(result);
+            GameFamily family = GameCatalog.GetFamily(result.Profile!.GameType);
+            _glossary = new TurkishGlossary();
+            int embedded = _glossary.LoadEmbeddedForFamily(family);
+            string exeDirDict = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dictionaries");
+            var builtInReport = _glossary.LoadFromDirectory(exeDirDict, family);
+
+            if (File.Exists(_customGlossaryPath))
+            {
+                try
+                {
+                    var custom = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(_customGlossaryPath));
+                    if (custom != null)
+                        foreach (var term in custom) _glossary.AddOrUpdate(term.Key, term.Value);
+                }
+                catch (Exception ex) { AppendLog($"Bu oyun için özel sözlük okunamadı: {ex.Message}"); }
+            }
+
+            int externalFiles = 0;
+            if (File.Exists(_externalGlossaryPathFile))
+            {
+                try
+                {
+                    string externalPath = File.ReadAllText(_externalGlossaryPathFile).Trim();
+                    if (Directory.Exists(externalPath))
+                    {
+                        var external = _glossary.LoadFromDirectory(externalPath, family);
+                        externalFiles = external.ExternalFilesScanned;
+                    }
+                }
+                catch (Exception ex) { AppendLog($"Bu oyun için dış sözlük okunamadı: {ex.Message}"); }
+            }
+            _glossary.RebuildPhraseRules();
+            RefreshGlossaryGrid(TxtGlossarySearch?.Text ?? string.Empty);
+            GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
+            LblGlossaryScanInfo.Text = $"Dahili + {builtInReport.ExternalFilesScanned + externalFiles} dosya";
+
+            string defaultOutput = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                $"AetherTranslator_{result.Profile.GameType}_{Path.GetFileName(result.InstallPath)}_Cikti");
+            string outputSettingsPath = Path.Combine(identity, "output_folder.txt");
+            string storedOutput = File.Exists(outputSettingsPath) ? File.ReadAllText(outputSettingsPath).Trim() : string.Empty;
+            TxtOutputFolder.Text = Directory.Exists(storedOutput) ? storedOutput : defaultOutput;
+            _lastUnresolvedLineCount = _unresolvedByWorkspace.TryGetValue(identity, out int unresolved) ? unresolved : 0;
+            if (_lastUnresolvedLineCount > 0)
+            {
+                BtnRetryMissing.Content = $"Sadece Eksik Satırları Tekrar Dene ({_lastUnresolvedLineCount:N0})";
+                BtnRetryMissing.Visibility = Visibility.Visible;
+            }
+            else BtnRetryMissing.Visibility = Visibility.Collapsed;
+            AppendLog($"{result.Profile.DisplayName} için ayrı çalışma alanı açıldı; dahili sözlük: {embedded}, özel/dış sözlük dosyası: {externalFiles}.");
+            UpdateTranslationControlAvailability();
+        }
+
+        private void LoadWorkspaceTranslationPreferences(GameDetectionResult result)
+        {
+            if (result.Profile == null || string.IsNullOrWhiteSpace(result.InstallPath)) return;
+            string path = WorkspaceTranslationPreferencesStore.GetPath(result.Profile.GameType, result.InstallPath, _appDataRoot);
+            var preferences = File.Exists(path)
+                ? WorkspaceTranslationPreferencesStore.Load(result.Profile.GameType, result.InstallPath, _appDataRoot)
+                : new WorkspaceTranslationPreferences
+                {
+                    EngineSelectionIndex = _userSettings.EngineSelectionIndex,
+                    QualityProfileSelectionIndex = _userSettings.QualityProfileSelectionIndex,
+                    AllowAutomaticFallback = _userSettings.AllowAutomaticFallback
+                };
+            _loadingWorkspacePreferences = true;
+            try
+            {
+                EngineCombo.SelectedIndex = preferences.EngineSelectionIndex;
+                SettingsEngineCombo.SelectedIndex = preferences.EngineSelectionIndex;
+                QualityProfileCombo.SelectedIndex = preferences.QualityProfileSelectionIndex;
+                SettingsQualityCombo.SelectedIndex = preferences.QualityProfileSelectionIndex;
+                ChkEngineFallback.IsChecked = preferences.AllowAutomaticFallback;
+                SettingsFallbackCheck.IsChecked = preferences.AllowAutomaticFallback;
+                int characterIndex = preferences.CharacterProfile switch { "Heroic" => 1, "Formal" => 2, "Colloquial" => 3, _ => 0 };
+                CharacterProfileCombo.SelectedIndex = SettingsCharacterProfileCombo.SelectedIndex = characterIndex;
+                GameFamily family = GameCatalog.GetFamily(result.Profile!.GameType);
+                ChkLiteraryBooks.IsChecked = TranslationContextProfile.IsLiteraryBookSupported(family) && preferences.LiteraryBookTranslation;
+                ChkFalloutNotes.IsChecked = TranslationContextProfile.IsFalloutNoteSupported(family) && preferences.FalloutNoteTranslation;
+                ChkSkipDragon.IsChecked = family == GameFamily.Skyrim && preferences.SkipSkyrimDragonLanguage;
+            }
+            finally { _loadingWorkspacePreferences = false; }
+            if (!File.Exists(path)) SaveWorkspaceTranslationPreferences();
+        }
+
+        private void SaveGameWorkspaceSetting(string fileName, string value)
+        {
+            if (string.IsNullOrWhiteSpace(_activeGameScopeRoot)) return;
+            Directory.CreateDirectory(_activeGameScopeRoot);
+            string path = Path.Combine(_activeGameScopeRoot, fileName);
+            string tempPath = path + ".tmp";
+            File.WriteAllText(tempPath, value);
+            File.Move(tempPath, path, overwrite: true);
+        }
+
+        private void ActivatePortalWorkspace()
+        {
+            const string portalIdentity = "portal";
+            if (string.Equals(_activeWorkspaceIdentity, portalIdentity, StringComparison.OrdinalIgnoreCase)) return;
+            _activeWorkspaceIdentity = portalIdentity;
+            _activeGameScopeRoot = null;
+            _activeGameLogPath = null;
+            _customGlossaryPath = null;
+            _externalGlossaryPathFile = null;
+            _loadingWorkspacePreferences = true;
+            try
+            {
+                EngineCombo.SelectedIndex = SettingsEngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
+                QualityProfileCombo.SelectedIndex = SettingsQualityCombo.SelectedIndex = _userSettings.QualityProfileSelectionIndex;
+                ChkEngineFallback.IsChecked = SettingsFallbackCheck.IsChecked = _userSettings.AllowAutomaticFallback;
+                CharacterProfileCombo.SelectedIndex = SettingsCharacterProfileCombo.SelectedIndex = 0;
+                ChkLiteraryBooks.IsChecked = false;
+                ChkFalloutNotes.IsChecked = false;
+                ChkSkipDragon.IsChecked = true;
+            }
+            finally { _loadingWorkspacePreferences = false; }
+            _activeCachePath = Path.Combine(_appDataRoot, "Games", "Portal", "translation_cache.db");
+            if (_cacheDatabases.TryGetValue(portalIdentity, out var cachedDb))
+                _cacheDb = cachedDb;
+            else
+            {
+                _cacheDb = CreateCacheDb(_activeCachePath);
+                _cacheDatabases[portalIdentity] = _cacheDb;
+            }
+            LoadDictionaries();
+            TxtOutputFolder.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "AetherTranslator_Mod_Ciktisi");
+            _lastUnresolvedLineCount = 0;
+            BtnRetryMissing.Visibility = Visibility.Collapsed;
+            UpdateTranslationControlAvailability();
+            UpdatePortalTranslationStrip();
+        }
+
+        private void UpdateModManagerStatus(GameProfile profile)
+        {
+            string? mo2 = GameDetector.DetectModOrganizerModsFolder(profile);
+            string? vortex = GameDetector.DetectVortexDownloadsFolder(profile);
+
+            var found = new List<string>();
+            if (!string.IsNullOrEmpty(mo2)) found.Add("MO2");
+            if (!string.IsNullOrEmpty(vortex)) found.Add("Vortex");
+
+            if (found.Count > 0)
+            {
+                ModManagerStatusText.Text = $"Algılandı: {string.Join(" + ", found)}. Paket dışa aktarılır; kurulum ve etkinleştirme yalnızca bu yöneticilerin kendi arayüzünde yapılır.";
+            }
+            else
+            {
+                ModManagerStatusText.Text = "MO2 / Vortex bulunamadı. Güvenli varsayılan, oyun klasöründen ayrı mod paketi üretir.";
+            }
+        }
+
+        private void ApplyVisualTheme(AppVisualMode mode, bool animate = true)
+        {
+            if (BethesdaLogo == null || SkyrimLogo == null || OblivionLogo == null || Fallout4Logo == null || Fallout3Logo == null || FalloutNVLogo == null || Fallout76Logo == null)
+                return;
+
+            _activeVisualMode = mode;
+            DynamicIconFactory.ApplyWindowAndTaskbarIcon(this, mode);
+
+            BethesdaLogo.Visibility = mode == AppVisualMode.Bethesda ? Visibility.Visible : Visibility.Collapsed;
+            SkyrimLogo.Visibility = mode == AppVisualMode.Skyrim ? Visibility.Visible : Visibility.Collapsed;
+            OblivionLogo.Visibility = mode is AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered ? Visibility.Visible : Visibility.Collapsed;
+            Fallout4Logo.Visibility = mode == AppVisualMode.Fallout4 ? Visibility.Visible : Visibility.Collapsed;
+            Fallout3Logo.Visibility = mode == AppVisualMode.Fallout3 ? Visibility.Visible : Visibility.Collapsed;
+            FalloutNVLogo.Visibility = mode == AppVisualMode.FalloutNV ? Visibility.Visible : Visibility.Collapsed;
+            Fallout76Logo.Visibility = mode == AppVisualMode.Fallout76 ? Visibility.Visible : Visibility.Collapsed;
+
+            Color bgPrimary, bgSidebar, bgCard, bgCardHover, bgInput, borderSubtle, accentGold, accentHover, accentSec, txtPrimary, txtSecondary;
+            Color titleLeft, titleMid, titleRight, titleGlow;
+            string headFont, menuFont, emblemAsset;
+            double cardCorner, btnCorner;
+            bool showScanlines = false;
+
+
+            switch (mode)
+            {
+                case AppVisualMode.Skyrim:
+                    HeaderAppTitle.Text = "THE ELDER SCROLLS V: SKYRIM";
+                    ThemeModePillText.Text = "KLASİK & ANNIVERSARY";
+                    HeaderTagline.Text = "v1.6.1170 / 1.7.104+ • Nordik Dövme Çelik & Gümüş Arayüzü";
+                    SidebarHotkeysText.Text = "[F1-F3] Menü • [F5] Tara • [E] Başlat • [F9] Slayt • [ESC] Portal";
+                    TitleBarThemeTag.Text = "v2.0";
+                    emblemAsset = "skyrim_seal_metallic.png";
+                    titleLeft = Color.FromRgb(7, 8, 11);
+                    titleMid = Color.FromRgb(18, 21, 28);
+                    titleRight = Color.FromRgb(7, 8, 11);
+                    titleGlow = Color.FromArgb(165, 226, 232, 240);
+                    bgPrimary = Color.FromRgb(4, 5, 7);
+                    bgSidebar = Color.FromArgb(168, 8, 10, 14);
+                    bgCard = Color.FromArgb(128, 10, 12, 17);
+                    bgCardHover = Color.FromArgb(182, 26, 30, 40);
+                    bgInput = Color.FromArgb(165, 5, 6, 9);
+                    borderSubtle = Color.FromArgb(115, 148, 163, 184);
+                    accentGold = Color.FromRgb(241, 245, 249);
+                    accentHover = Color.FromRgb(255, 255, 255);
+                    accentSec = Color.FromRgb(186, 196, 210);
+                    txtPrimary = Color.FromRgb(248, 250, 252);
+                    txtSecondary = Color.FromRgb(190, 200, 214);
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Segoe UI";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Segoe UI";
+                    cardCorner = 10;
+                    btnCorner = 4;
+                    break;
+
+                case AppVisualMode.Fallout4:
+                    HeaderAppTitle.Text = "FALLOUT 4";
+                    ThemeModePillText.Text = "NEXT-GEN / GOTY";
+                    HeaderTagline.Text = "Next-Gen, GOTY, Standard ve VR • Pip-Boy Fosfor Yeşili HUD";
+                    SidebarHotkeysText.Text = "[F1-F3] HUD • [R] Tara • [E] Başlat • [F9] Video/Slayt • [ESC] Portal";
+                    TitleBarThemeTag.Text = "v2.0";
+                    emblemAsset = "fallout4_vaultboy_icon.png";
+                    titleLeft = Color.FromRgb(4, 14, 6);
+                    titleMid = Color.FromRgb(8, 26, 12);
+                    titleRight = Color.FromRgb(4, 12, 6);
+                    titleGlow = Color.FromArgb(185, 36, 255, 85);
+                    bgPrimary = Color.FromRgb(3, 9, 5);
+                    bgSidebar = Color.FromArgb(176, 6, 20, 9);
+                    bgCard = Color.FromArgb(186, 6, 24, 10);
+                    bgCardHover = Color.FromArgb(215, 14, 48, 20);
+                    bgInput = Color.FromArgb(184, 4, 14, 7);
+                    borderSubtle = Color.FromArgb(145, 34, 218, 72);
+                    accentGold = Color.FromRgb(36, 255, 85);
+                    accentHover = Color.FromRgb(102, 255, 138);
+                    accentSec = Color.FromRgb(25, 204, 64);
+                    txtPrimary = Color.FromRgb(226, 255, 232);
+                    txtSecondary = Color.FromRgb(146, 235, 164);
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
+                    cardCorner = 12;
+                    btnCorner = 10;
+                    showScanlines = true;
+                    break;
+
+                case AppVisualMode.Fallout76:
+                    HeaderAppTitle.Text = "FALLOUT 76";
+                    ThemeModePillText.Text = "APPALACHIA • S.P.E.C.I.A.L.";
+                    HeaderTagline.Text = "Çevrimiçi güvenlik nedeniyle çeviri ve yama kullanılamaz";
+                    SidebarHotkeysText.Text = "[F1-F3] Harita • [R] Tara • [F9] Slayt • [ESC] Portal";
+                    TitleBarThemeTag.Text = "v2.0";
+                    emblemAsset = "Slides/f76_4.jpg";
+                    titleLeft = Color.FromRgb(14, 15, 13);
+                    titleMid = Color.FromRgb(24, 25, 21);
+                    titleRight = Color.FromRgb(12, 13, 11);
+                    titleGlow = Color.FromArgb(185, 246, 208, 82);
+                    bgPrimary = Color.FromRgb(10, 11, 10);
+                    bgSidebar = Color.FromArgb(186, 17, 18, 15);
+                    bgCard = Color.FromArgb(184, 21, 22, 19);
+                    bgCardHover = Color.FromArgb(215, 38, 37, 30);
+                    bgInput = Color.FromArgb(186, 13, 14, 12);
+                    borderSubtle = Color.FromArgb(120, 180, 158, 86);
+                    accentGold = Color.FromRgb(246, 208, 82);
+                    accentHover = Color.FromRgb(255, 225, 118);
+                    accentSec = Color.FromRgb(224, 184, 60);
+                    txtPrimary = Color.FromRgb(247, 245, 238);
+                    txtSecondary = Color.FromRgb(204, 200, 186);
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
+                    cardCorner = 14;
+                    btnCorner = 11;
+                    break;
+
+                case AppVisualMode.Fallout3:
+                    HeaderAppTitle.Text = "FALLOUT 3";
+                    ThemeModePillText.Text = "GAME OF THE YEAR";
+                    HeaderTagline.Text = "Fallout 3 çalışma alanı";
+                    SidebarHotkeysText.Text = "[F1] STAT • [F2] DATA • [F3] SYS • [F5] Tara • [E] Çalıştır";
+                    TitleBarThemeTag.Text = "v2.0";
+                    emblemAsset = "fallout3_cover.jpg";
+                    titleLeft = Color.FromRgb(4, 15, 8);
+                    titleMid = Color.FromRgb(9, 28, 15);
+                    titleRight = Color.FromRgb(4, 13, 7);
+                    titleGlow = Color.FromArgb(175, 74, 222, 128);
+                    bgPrimary = Color.FromRgb(4, 9, 6);
+                    bgSidebar = Color.FromArgb(168, 6, 15, 9);
+                    bgCard = Color.FromArgb(128, 7, 20, 12);
+                    bgCardHover = Color.FromArgb(182, 14, 38, 22);
+                    bgInput = Color.FromArgb(168, 4, 11, 7);
+                    borderSubtle = Color.FromArgb(110, 74, 222, 128);
+                    accentGold = Color.FromRgb(74, 222, 128);
+                    accentHover = Color.FromRgb(134, 239, 172);
+                    accentSec = Color.FromRgb(163, 230, 53);
+                    txtPrimary = Color.FromRgb(220, 252, 231);
+                    txtSecondary = Color.FromRgb(160, 222, 182);
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI";
+                    cardCorner = 9;
+                    btnCorner = 3;
+                    showScanlines = true;
+                    break;
+
+                case AppVisualMode.FalloutNV:
+                    HeaderAppTitle.Text = "FALLOUT: NEW VEGAS";
+                    ThemeModePillText.Text = "ULTIMATE EDITION";
+                    HeaderTagline.Text = "Fallout: New Vegas çalışma alanı";
+                    SidebarHotkeysText.Text = "[F1-F3] MOJAVE HUD • [F5] Tara • [E] Çalıştır • [ESC] Portal";
+                    TitleBarThemeTag.Text = "v2.0";
+                    emblemAsset = "fallout_nv_cover.jpg";
+                    titleLeft = Color.FromRgb(20, 10, 5);
+                    titleMid = Color.FromRgb(36, 18, 8);
+                    titleRight = Color.FromRgb(18, 9, 4);
+                    titleGlow = Color.FromArgb(180, 245, 158, 11);
+                    bgPrimary = Color.FromRgb(11, 6, 3);
+                    bgSidebar = Color.FromArgb(168, 17, 9, 4);
+                    bgCard = Color.FromArgb(128, 22, 13, 6);
+                    bgCardHover = Color.FromArgb(182, 42, 23, 10);
+                    bgInput = Color.FromArgb(168, 12, 7, 3);
+                    borderSubtle = Color.FromArgb(115, 245, 158, 11);
+                    accentGold = Color.FromRgb(245, 158, 11);
+                    accentHover = Color.FromRgb(251, 191, 36);
+                    accentSec = Color.FromRgb(253, 186, 116);
+                    txtPrimary = Color.FromRgb(255, 243, 224);
+                    txtSecondary = Color.FromRgb(235, 192, 142);
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI";
+                    cardCorner = 9;
+                    btnCorner = 3;
+                    showScanlines = true;
+                    break;
+
+                case AppVisualMode.OblivionClassic:
+                    HeaderAppTitle.Text = "THE ELDER SCROLLS IV: OBLIVION";
+                    ThemeModePillText.Text = "2006 • CYRODIIL";
+                    HeaderTagline.Text = "Ayrı TES4 Classic profili • Antik parşömen & bronz çerçeve";
+                    SidebarHotkeysText.Text = "[F1-F3] Menü • [F5] Salt okunur tara • [ESC] Portal";
+                    TitleBarThemeTag.Text = "v2.0";
+                    emblemAsset = "bethesda_cog_icon.png";
+                    titleLeft = Color.FromRgb(23, 16, 9);
+                    titleMid = Color.FromRgb(42, 30, 17);
+                    titleRight = Color.FromRgb(19, 13, 8);
+                    titleGlow = Color.FromArgb(180, 214, 176, 108);
+                    bgPrimary = Color.FromRgb(15, 10, 6);
+                    bgSidebar = Color.FromArgb(184, 30, 22, 13);
+                    bgCard = Color.FromArgb(168, 38, 28, 17);
+                    bgCardHover = Color.FromArgb(204, 58, 43, 25);
+                    bgInput = Color.FromArgb(180, 22, 16, 10);
+                    borderSubtle = Color.FromArgb(145, 200, 158, 84);
+                    accentGold = Color.FromRgb(223, 185, 115);
+                    accentHover = Color.FromRgb(242, 212, 152);
+                    accentSec = Color.FromRgb(196, 164, 110);
+                    txtPrimary = Color.FromRgb(247, 237, 213);
+                    txtSecondary = Color.FromRgb(212, 193, 155);
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
+                    cardCorner = 9;
+                    btnCorner = 7;
+                    break;
+
+                case AppVisualMode.OblivionRemastered:
+                    HeaderAppTitle.Text = "OBLIVION REMASTERED";
+                    ThemeModePillText.Text = "2025 • REMASTERED";
+                    HeaderTagline.Text = "Ayrı Unreal Engine 5 profili • Füme obsidyen & şampanya fildişi";
+                    SidebarHotkeysText.Text = "[F1-F3] Menü • [F5] Salt okunur tara • [ESC] Portal";
+                    TitleBarThemeTag.Text = "v2.0";
+                    emblemAsset = "bethesda_cog_icon.png";
+                    titleLeft = Color.FromRgb(15, 13, 11);
+                    titleMid = Color.FromRgb(27, 23, 19);
+                    titleRight = Color.FromRgb(13, 11, 9);
+                    titleGlow = Color.FromArgb(175, 234, 224, 200);
+                    bgPrimary = Color.FromRgb(11, 10, 9);
+                    bgSidebar = Color.FromArgb(184, 21, 18, 15);
+                    bgCard = Color.FromArgb(178, 27, 23, 19);
+                    bgCardHover = Color.FromArgb(208, 44, 37, 30);
+                    bgInput = Color.FromArgb(184, 17, 15, 12);
+                    borderSubtle = Color.FromArgb(128, 189, 166, 120);
+                    accentGold = Color.FromRgb(234, 224, 200);
+                    accentHover = Color.FromRgb(247, 241, 225);
+                    accentSec = Color.FromRgb(201, 177, 126);
+                    txtPrimary = Color.FromRgb(245, 239, 226);
+                    txtSecondary = Color.FromRgb(196, 185, 162);
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
+                    cardCorner = 12;
+                    btnCorner = 9;
+                    break;
+
+                default:
+                    HeaderAppTitle.Text = "BETHESDA TÜRKÇE ÇEVİRİ STÜDYOSU";
+                    ThemeModePillText.Text = "BETHESDA STUDIO";
+                    HeaderTagline.Text = "Bethesda Stüdyo Modu • 3 Aşamalı Turbo Sistem";
+                    SidebarHotkeysText.Text = "[F1-F3] Sekme • [F5] Tara • [ESC] Portal";
+                    TitleBarThemeTag.Text = "v2.0";
+                    emblemAsset = "bethesda_cog_icon.png";
+                    titleLeft = Color.FromRgb(12, 14, 19);
+                    titleMid = Color.FromRgb(22, 25, 34);
+                    titleRight = Color.FromRgb(10, 12, 16);
+                    titleGlow = Color.FromArgb(140, 148, 163, 184);
+                    bgPrimary = Color.FromRgb(6, 7, 10);
+                    bgSidebar = Color.FromArgb(174, 11, 13, 18);
+                    bgCard = Color.FromArgb(140, 14, 17, 24);
+                    bgCardHover = Color.FromArgb(190, 26, 30, 40);
+                    bgInput = Color.FromArgb(172, 7, 9, 13);
+                    borderSubtle = Color.FromArgb(115, 82, 91, 110);
+                    accentGold = Color.FromRgb(243, 244, 246);
+                    accentHover = Color.FromRgb(255, 255, 255);
+                    accentSec = Color.FromRgb(203, 213, 225);
+                    txtPrimary = Color.FromRgb(248, 250, 252);
+                    txtSecondary = Color.FromRgb(186, 196, 212);
+                    headFont = "Segoe UI";
+                    menuFont = "Segoe UI";
+                    cardCorner = 12;
+                    btnCorner = 9;
+                    break;
+            }
+
+            string titleFont = GetTitleFont(mode);
+
+            if (CrtScanlinesOverlay != null)
+                CrtScanlinesOverlay.Visibility = showScanlines ? Visibility.Visible : Visibility.Collapsed;
+
+            TitleBarGradLeft.Color = titleLeft;
+            TitleBarGradMid.Color = titleMid;
+            TitleBarGradRight.Color = titleRight;
+            TitleBarBottomGlow.Color = titleGlow;
+            try
+            {
+                TitleBarEmblem.Source = new BitmapImage(new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{emblemAsset}", UriKind.Absolute));
+            }
+            catch { }
+
+            if (Application.Current != null)
+            {
+                Application.Current.Resources["CardCorner"] = new CornerRadius(cardCorner);
+                Application.Current.Resources["ButtonCorner"] = new CornerRadius(btnCorner);
+            }
+
+            SetThemeColor("BgPrimary", bgPrimary);
+            SetThemeColor("BgSidebar", bgSidebar);
+            SetThemeColor("BgCard", bgCard);
+            SetThemeColor("BgCardHover", bgCardHover);
+            SetThemeColor("BgInput", bgInput);
+            SetThemeColor("BorderSubtle", borderSubtle);
+            SetThemeColor("AccentGold", accentGold);
+            SetThemeColor("AccentGoldHover", accentHover);
+            SetThemeColor("AccentSecondary", accentSec);
+            SetThemeColor("TextPrimary", txtPrimary);
+            SetThemeColor("TextSecondary", txtSecondary);
+            ApplyMenuDecor(mode, accentGold);
+            SetThemeFont("GameHeadingFont", headFont);
+            SetThemeFont("GameMenuFont", menuFont);
+            string bodyFont = mode switch
+            {
+                AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI",
+                AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "Georgia, Segoe UI",
+                _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI"
+            };
+            SetThemeFont("GameBodyFont", bodyFont);
+            RenderSidebarHotkeys();
+            HeaderAppTitle.FontFamily = new FontFamily(titleFont);
+            ApplyUserAppearance();
+            ConfigureWorkspaceAtmosphere(mode);
+            ActivateSlideshowForMode(mode);
+
+            if (animate && FindResource("LogoFadeIn") is Storyboard sb)
+            {
+                var activeLogo = mode switch
+                {
+                    AppVisualMode.Skyrim => (FrameworkElement)SkyrimLogo,
+                    AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => OblivionLogo,
+                    AppVisualMode.Fallout4 => Fallout4Logo,
+                    AppVisualMode.Fallout3 => Fallout3Logo,
+                    AppVisualMode.FalloutNV => FalloutNVLogo,
+                    AppVisualMode.Fallout76 => Fallout76Logo,
+                    _ => BethesdaLogo
+                };
+                sb.Begin(activeLogo);
+            }
+        }
+
+        /// <summary>
+        /// Oyunun kendi menü dilini taklit eden düğme/menü süslemeleri: Skyrim ince ve keskin,
+        /// Fallout 3/NV Pip-Boy köşe ayraçları, Fallout 4/76 ters renkli seçim çubuğu, Oblivion çift çerçeve.
+        /// </summary>
+        private static void ApplyMenuDecor(AppVisualMode mode, Color accent)
+        {
+            if (Application.Current == null) return;
+
+            double bracket = 0, inner = 0, marker = 0;
+            byte fillAlpha = 34;
+            Color hoverText = Colors.White;
+
+            switch (mode)
+            {
+                case AppVisualMode.Skyrim:
+                    fillAlpha = 30; hoverText = Colors.White;
+                    break;
+                case AppVisualMode.Fallout3:
+                case AppVisualMode.FalloutNV:
+                    fillAlpha = 56; hoverText = accent; bracket = 0.7; marker = 1;
+                    break;
+                case AppVisualMode.Fallout4:
+                    fillAlpha = 236; hoverText = Color.FromRgb(10, 12, 14); marker = 1;
+                    break;
+                case AppVisualMode.Fallout76:
+                    fillAlpha = 214; hoverText = Color.FromRgb(10, 12, 14); bracket = 0.35; marker = 1;
+                    break;
+                case AppVisualMode.OblivionClassic:
+                case AppVisualMode.OblivionRemastered:
+                    fillAlpha = 52; hoverText = accent; inner = 0.55;
+                    break;
+            }
+
+            SetBrushResource("BtnHoverFill", Color.FromArgb(fillAlpha, accent.R, accent.G, accent.B));
+            SetBrushResource("BtnHoverText", hoverText);
+            SetBrushResource("BtnGlowEdge", Color.FromArgb(110, accent.R, accent.G, accent.B));
+            Application.Current.Resources["BtnBracketOpacity"] = bracket;
+            Application.Current.Resources["BtnInnerFrameOpacity"] = inner;
+            Application.Current.Resources["NavMarkerOpacity"] = marker;
+        }
+
+        private static void SetBrushResource(string key, Color color)
+        {
+            if (Application.Current == null) return;
+            if (Application.Current.Resources[key] is SolidColorBrush brush && !brush.IsFrozen)
+                brush.Color = color;
+            else
+                Application.Current.Resources[key] = new SolidColorBrush(color);
+        }
+
+        private void RenderSidebarHotkeys()
+        {
+            if (SidebarHotkeysPanel == null || SidebarHotkeysText == null) return;
+            SidebarHotkeysPanel.Children.Clear();
+
+            var accent = FindResource("AccentGold") as SolidColorBrush;
+            var secondary = FindResource("TextSecondary") as SolidColorBrush;
+            var menuFont = FindResource("GameMenuFont") as FontFamily ?? FontFamily;
+            Color accentColor = accent?.Color ?? Colors.Goldenrod;
+            double corner = 5;
+            if (Application.Current.Resources["ButtonCorner"] is CornerRadius buttonCorner)
+                corner = Math.Clamp(buttonCorner.TopLeft, 4, 7);
+
+            foreach (string token in SidebarHotkeysText.Text.Split('•', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                int keyEnd = token.IndexOf(']');
+                string key = keyEnd > 0 && token.StartsWith('[')
+                    ? token[1..keyEnd].Replace('-', '–')
+                    : token;
+                string description = keyEnd > 0 && token.StartsWith('[')
+                    ? token[(keyEnd + 1)..].Trim()
+                    : string.Empty;
+
+                var keyText = new TextBlock
+                {
+                    Text = key,
+                    Foreground = accent ?? Brushes.Goldenrod,
+                    FontFamily = menuFont,
+                    FontSize = 9,
+                    FontWeight = FontWeights.Bold,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                var keyCap = new Border
+                {
+                    Background = new SolidColorBrush(Color.FromArgb(38, accentColor.R, accentColor.G, accentColor.B)),
+                    BorderBrush = accent ?? Brushes.Goldenrod,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(corner),
+                    Padding = new Thickness(4, 2, 4, 2),
+                    Child = keyText,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                var entry = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Margin = new Thickness(0, 0, 7, 4),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                entry.Children.Add(keyCap);
+                if (!string.IsNullOrWhiteSpace(description))
+                {
+                    entry.Children.Add(new TextBlock
+                    {
+                        Text = description,
+                        Foreground = secondary ?? Brushes.Gainsboro,
+                        FontFamily = menuFont,
+                        FontSize = 9.5,
+                        Margin = new Thickness(4, 0, 0, 0),
+                        VerticalAlignment = VerticalAlignment.Center
+                    });
+                }
+                System.Windows.Automation.AutomationProperties.SetName(entry, string.IsNullOrWhiteSpace(description) ? key : $"{key}: {description}");
+                SidebarHotkeysPanel.Children.Add(entry);
+            }
+        }
+
+        private async void SetMusicMode(AppVisualMode mode, bool autoPlay)
+        {
+            int requestId = Interlocked.Increment(ref _musicModeRequestId);
+            YoutubeMusicPlayer? activeOnlinePlayer = _userSettings.MusicUseLocalFiles ? null : GetOnlineMusicPlayer(mode);
+            int startupTrackIndex = GetOnlineMusicPlaylist(mode)?.StartupTrackIndex ?? 0;
+            YoutubeMusicPlayer[] allPlayers = GetOnlineMusicPlayers();
+            _musicService.SetGameMode(mode, autoPlay: false);
+            await Task.WhenAll(allPlayers.Select(player => player.PauseAsync()));
+            if (requestId != Volatile.Read(ref _musicModeRequestId)) return;
+
+            activeOnlinePlayer?.SelectChapter(startupTrackIndex);
+            _musicService.SetGameMode(mode, activeOnlinePlayer == null && autoPlay);
+            if (activeOnlinePlayer != null && autoPlay && _musicService.IsEnabled && _musicService.Volume > 0.001)
+            {
+                await activeOnlinePlayer.InitializeAsync();
+                if (requestId != Volatile.Read(ref _musicModeRequestId))
+                {
+                    await activeOnlinePlayer.PauseAsync();
+                    return;
+                }
+                await activeOnlinePlayer.SetVolumeAsync(_musicService.Volume);
+                await activeOnlinePlayer.PlayChapterAsync(startupTrackIndex);
+            }
+            UpdateMusicUi();
+        }
+
+        private YoutubeMusicPlayer[] GetOnlineMusicPlayers() => new[]
+        {
+            _skyrimYoutubePlayer, _fallout4YoutubePlayer, _fallout3YoutubePlayer,
+            _falloutNVYoutubePlayer, _oblivionClassicYoutubePlayer, _fallout76YoutubePlayer
+        };
+
+        private YoutubeMusicPlayer? GetOnlineMusicPlayer(AppVisualMode mode) => mode switch
+        {
+            AppVisualMode.Skyrim => _skyrimYoutubePlayer,
+            AppVisualMode.Fallout4 => _fallout4YoutubePlayer,
+            AppVisualMode.Fallout3 => _fallout3YoutubePlayer,
+            AppVisualMode.FalloutNV => _falloutNVYoutubePlayer,
+            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => _oblivionClassicYoutubePlayer,
+            AppVisualMode.Fallout76 => _fallout76YoutubePlayer,
+            _ => null
+        };
+
+        private static YoutubeMusicPlaylist? GetOnlineMusicPlaylist(AppVisualMode mode) => mode switch
+        {
+            AppVisualMode.Skyrim => GameYoutubePlaylists.Skyrim,
+            AppVisualMode.Fallout4 => GameYoutubePlaylists.Fallout4,
+            AppVisualMode.Fallout3 => GameYoutubePlaylists.Fallout3,
+            AppVisualMode.FalloutNV => GameYoutubePlaylists.FalloutNV,
+            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => GameYoutubePlaylists.OblivionClassic,
+            AppVisualMode.Fallout76 => GameYoutubePlaylists.Fallout76,
+            _ => null
+        };
+
+        private void UpdateMusicUi()
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke((Action)UpdateMusicUi);
+                return;
+            }
+
+            AppVisualMode mode = _musicService.CurrentMode;
+            YoutubeMusicPlaylist? onlinePlaylist = _userSettings.MusicUseLocalFiles ? null : GetOnlineMusicPlaylist(mode);
+            YoutubeMusicPlayer? youtubePlayer = onlinePlaylist == null ? null : GetOnlineMusicPlayer(mode);
+            bool youtubeMode = onlinePlaylist != null && youtubePlayer != null;
+            IReadOnlyList<GameMusicTrack> localTracks = _musicService.Tracks;
+            System.Collections.IEnumerable trackSource = youtubeMode ? onlinePlaylist!.Tracks : localTracks;
+            bool playing = youtubeMode ? youtubePlayer!.IsPlaying : _musicService.IsPlaying;
+            string title = youtubeMode ? youtubePlayer!.CurrentTrack.Title : _musicService.CurrentTrackLabel;
+            int trackNumber = youtubeMode ? youtubePlayer!.ChapterIndex + 1 : localTracks.Count == 0 ? 0 : _musicService.TrackIndex + 1;
+            int trackCount = youtubeMode ? onlinePlaylist!.Tracks.Count : localTracks.Count;
+            string playGlyph = playing ? "⏸" : "▶";
+            string trackAnimationKey = $"{_musicService.CurrentMode}:{trackNumber}:{title}";
+            if (youtubeMode && _lastAnimatedMusicTrack != null && _lastAnimatedMusicTrack != trackAnimationKey)
+                AnimateMusicTrackChange();
+            _lastAnimatedMusicTrack = trackAnimationKey;
+            SetMusicVinylRotation(playing);
+            bool trackTitleChanged = MusicTrackText != null && !string.Equals(MusicTrackText.Text, title, StringComparison.Ordinal);
+            if (MusicTrackText != null) MusicTrackText.Text = title;
+            if (trackTitleChanged)
+            {
+                _musicSeekPreviewPosition = null;
+                _musicSeekPreviewUtc = null;
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(ConfigureMusicTitleMarquee));
+            }
+            if (MusicCompactTrackCount != null) MusicCompactTrackCount.Text = trackCount > 0 ? $"{trackNumber}/{trackCount}" : "MP3 ekle";
+            if (MusicDrawerTitle != null) MusicDrawerTitle.Text = title;
+            if (MusicDrawerTrackIndex != null) MusicDrawerTrackIndex.Text = youtubeMode ? $"{trackNumber} / {trackCount}" : _musicService.CurrentTrackIndexLabel;
+            if (MusicDrawerSubtitle != null)
+                MusicDrawerSubtitle.Text = youtubeMode
+                    ? "Seçilen oyun parçası çevrimiçi oynatılır."
+                    : _musicService.HasLocalTracks
+                        ? $"Yerel parçalar: {_musicService.CurrentFolderPath}"
+                        : "Bu oyuna MP3 eklemek için müzik ayarlarını aç.";
+            if (SkyrimYoutubePlayerFrame != null)
+                SkyrimYoutubePlayerFrame.Visibility = youtubeMode && mode == AppVisualMode.Skyrim ? Visibility.Visible : Visibility.Collapsed;
+            if (Fallout4YoutubePlayerFrame != null)
+                Fallout4YoutubePlayerFrame.Visibility = youtubeMode && mode == AppVisualMode.Fallout4 ? Visibility.Visible : Visibility.Collapsed;
+            if (Fallout3YoutubePlayerFrame != null)
+                Fallout3YoutubePlayerFrame.Visibility = youtubeMode && mode == AppVisualMode.Fallout3 ? Visibility.Visible : Visibility.Collapsed;
+            if (FalloutNVYoutubePlayerFrame != null)
+                FalloutNVYoutubePlayerFrame.Visibility = youtubeMode && mode == AppVisualMode.FalloutNV ? Visibility.Visible : Visibility.Collapsed;
+            if (OblivionClassicYoutubePlayerFrame != null)
+                OblivionClassicYoutubePlayerFrame.Visibility = youtubeMode && mode == AppVisualMode.OblivionClassic ? Visibility.Visible : Visibility.Collapsed;
+            if (Fallout76YoutubePlayerFrame != null)
+                Fallout76YoutubePlayerFrame.Visibility = youtubeMode && mode == AppVisualMode.Fallout76 ? Visibility.Visible : Visibility.Collapsed;
+            bool hasTracks = youtubeMode || _musicService.HasLocalTracks;
+            if (MusicSeekPanel != null)
+                MusicSeekPanel.Visibility = hasTracks ? Visibility.Visible : Visibility.Collapsed;
+            if (MusicTrackPicker != null || SettingsMusicTrackPicker != null)
+            {
+                _loadingMusicTrackPicker = true;
+                foreach (ComboBox? picker in new[] { MusicTrackPicker, SettingsMusicTrackPicker })
+                {
+                    if (picker == null) continue;
+                    if (!ReferenceEquals(picker.ItemsSource, trackSource)) picker.ItemsSource = trackSource;
+                    picker.Visibility = trackCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+                    picker.SelectedIndex = trackCount == 0 ? -1 : youtubeMode ? youtubePlayer!.ChapterIndex : _musicService.TrackIndex;
+                }
+                _loadingMusicTrackPicker = false;
+            }
+            if (BtnMusicToggle != null) BtnMusicToggle.Content = playGlyph;
+            if (MusicDrawerPlayGlyph != null) MusicDrawerPlayGlyph.Text = playGlyph;
+            ApplyShuffleButtonState(BtnMusicShuffle);
+            ApplyShuffleButtonState(BtnMusicCompactShuffle);
+            if (BtnMusicPrev != null) BtnMusicPrev.IsEnabled = hasTracks;
+            if (BtnMusicNext != null) BtnMusicNext.IsEnabled = hasTracks;
+            if (BtnMusicCompactShuffle != null) BtnMusicCompactShuffle.IsEnabled = hasTracks;
+            if (BtnMusicToggle != null) BtnMusicToggle.IsEnabled = hasTracks;
+            if (BtnMusicCompactMute != null) BtnMusicCompactMute.IsEnabled = hasTracks;
+            if (BtnMusicRewind != null) BtnMusicRewind.IsEnabled = hasTracks;
+            if (BtnMusicForward != null) BtnMusicForward.IsEnabled = hasTracks;
+            if (MusicSeekSlider != null) MusicSeekSlider.IsEnabled = hasTracks;
+            if (MusicMiniSeekSlider != null) MusicMiniSeekSlider.IsEnabled = hasTracks;
+            if (MusicVolumeSlider != null) MusicVolumeSlider.IsEnabled = hasTracks;
+            if (MusicDrawerVolumeSlider != null) MusicDrawerVolumeSlider.IsEnabled = hasTracks;
+            if (BtnMusicMute != null) BtnMusicMute.IsEnabled = hasTracks;
+            if (MusicVolumeLabel != null) MusicVolumeLabel.Text = $"🔊 {(int)Math.Round(_musicService.Volume * 100)}%";
+            if (MusicDrawerVolumeLabel != null) MusicDrawerVolumeLabel.Text = $"{(int)Math.Round(_musicService.Volume * 100)}%";
+            string iconUri = GetMusicIconUri(mode);
+            if (MusicDrawerArt != null && !string.Equals(MusicDrawerArt.Source?.ToString(), iconUri, StringComparison.OrdinalIgnoreCase))
+                MusicDrawerArt.Source = new BitmapImage(new Uri(iconUri));
+            if (MusicPlayGameIcon != null && !string.Equals(MusicPlayGameIcon.Source?.ToString(), iconUri, StringComparison.OrdinalIgnoreCase))
+                MusicPlayGameIcon.Source = new BitmapImage(new Uri(iconUri));
+            if (MusicCompactGameIcon != null && !string.Equals(MusicCompactGameIcon.Source?.ToString(), iconUri, StringComparison.OrdinalIgnoreCase))
+                MusicCompactGameIcon.Source = new BitmapImage(new Uri(iconUri));
+            if (MusicWaveBarsPanel != null)
+            {
+                EnsureMusicWaveBars();
+                MusicWaveBarsPanel.Visibility = hasTracks && playing ? Visibility.Visible : Visibility.Collapsed;
+                SetMusicWaveAnimation(hasTracks && playing);
+            }
+        }
+
+        private void SetMusicVinylRotation(bool playing)
+        {
+            if (MusicVinylRotation == null || playing == _musicVinylSpinning) return;
+            if (playing)
+            {
+                var spin = new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromSeconds(3.2))
+                {
+                    RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+                };
+                MusicVinylRotation.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, spin);
+            }
+            else
+            {
+                MusicVinylRotation.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, null);
+                MusicVinylRotation.Angle = 0;
+            }
+            _musicVinylSpinning = playing;
+        }
+
+        private static bool IsCuratedOnlineMusicMode(AppVisualMode mode) => GetOnlineMusicPlaylist(mode) != null;
+
+        private YoutubeMusicPlayer? GetCurrentOnlineMusicPlayer() => _userSettings.MusicUseLocalFiles
+            ? null
+            : GetOnlineMusicPlayer(_musicService.CurrentMode);
+
+        private static string GetMusicModeName(AppVisualMode mode) => mode switch
+        {
+            AppVisualMode.Skyrim => "Skyrim",
+            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "Oblivion",
+            AppVisualMode.Fallout4 => "Fallout 4",
+            AppVisualMode.Fallout3 => "Fallout 3",
+            AppVisualMode.FalloutNV => "New Vegas",
+            AppVisualMode.Fallout76 => "Fallout 76",
+            _ => "Bethesda"
+        };
+
+        private static string GetMusicIconUri(AppVisualMode mode) => mode switch
+        {
+            AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_seal_metallic.png",
+            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_logo.png",
+            AppVisualMode.Fallout4 => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_vaultboy_icon.png",
+            AppVisualMode.Fallout3 => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout3_logo.png",
+            AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout_nv_logo.png",
+            AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout76_logo.png",
+            _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_seal_metallic.png"
+        };
+
+        private void EnsureMusicWaveBars()
+        {
+            if (_musicWaveBarsInitialized || MusicWaveBarsPanel == null) return;
+            _musicWaveBarsInitialized = true;
+            for (int i = 0; i < 7; i++)
+            {
+                var bar = new Border
+                {
+                    Width = 3,
+                    Height = 8 + (i % 3) * 4,
+                    Margin = new Thickness(2, 0, 2, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Background = (Brush)FindResource("AccentGold"),
+                    CornerRadius = new CornerRadius(2),
+                    RenderTransformOrigin = new Point(0.5, 0.5),
+                    RenderTransform = new ScaleTransform(1, 0.35)
+                };
+                MusicWaveBarsPanel.Children.Add(bar);
+            }
+        }
+
+        private void SetMusicWaveAnimation(bool active)
+        {
+            if (MusicWaveBarsPanel == null) return;
+            if (_musicWaveAnimating == active) return;
+            _musicWaveAnimating = active;
+            for (int i = 0; i < MusicWaveBarsPanel.Children.Count; i++)
+            {
+                if (MusicWaveBarsPanel.Children[i] is not Border bar || bar.RenderTransform is not ScaleTransform scale) continue;
+                if (active)
+                {
+                    var animation = new DoubleAnimation(0.25, 1.0, TimeSpan.FromMilliseconds(280 + i * 85))
+                    {
+                        AutoReverse = true,
+                        RepeatBehavior = RepeatBehavior.Forever,
+                        BeginTime = TimeSpan.FromMilliseconds(i * 65),
+                        EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                    };
+                    scale.BeginAnimation(ScaleTransform.ScaleYProperty, animation, HandoffBehavior.SnapshotAndReplace);
+                }
+                else
+                {
+                    scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+                    scale.ScaleY = 0.35;
+                }
+            }
+        }
+
+        private void AnimateMusicTrackChange()
+        {
+            foreach (TextBlock? target in new[] { MusicDrawerTitle, MusicTrackText })
+            {
+                if (target == null) continue;
+                target.Opacity = 0;
+                target.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                });
+            }
+        }
+
+        private void MusicTrackTitleViewport_SizeChanged(object sender, SizeChangedEventArgs e) => ConfigureMusicTitleMarquee();
+
+        private void ConfigureMusicTitleMarquee()
+        {
+            if (MusicTrackText == null || MusicTrackTitleViewport == null || MusicTrackTitleTransform == null ||
+                MusicTrackTitleViewport.ActualWidth <= 0 || string.IsNullOrWhiteSpace(MusicTrackText.Text)) return;
+
+            MusicTrackTitleTransform.BeginAnimation(TranslateTransform.XProperty, null);
+            MusicTrackTitleTransform.X = 0;
+            MusicTrackText.Measure(new Size(10000, Math.Max(20, MusicTrackTitleViewport.ActualHeight)));
+            double travel = MusicTrackText.DesiredSize.Width - MusicTrackTitleViewport.ActualWidth;
+            if (travel <= 4) return;
+
+            MusicTrackTitleTransform.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, -travel,
+                TimeSpan.FromSeconds(Math.Clamp(travel / 22.0, 2.5, 9.0)))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(650),
+                AutoReverse = true,
+                RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+            });
+        }
+
+        private async void MusicUiTimer_Tick(object? sender, EventArgs e) => await RefreshMusicProgressAsync();
+
+        private async Task RefreshMusicProgressAsync()
+        {
+            if (!_isUiInitialized || _isClosing || _musicProgressPollRunning) return;
+            _musicProgressPollRunning = true;
+            try
+            {
+                TimeSpan position;
+                TimeSpan duration;
+                if (GetCurrentOnlineMusicPlayer() is { } player)
+                {
+                    double? absolutePosition = await player.GetVideoTimeAsync();
+                    double? videoDuration = await player.GetVideoDurationAsync();
+                    YoutubeMusicTrack track = player.CurrentTrack;
+                    double start = track.StartSeconds;
+                    double total = track.DurationSeconds > 0
+                        ? track.DurationSeconds
+                        : Math.Max(0, (videoDuration ?? start) - start);
+                    position = TimeSpan.FromSeconds(Math.Clamp((absolutePosition ?? start) - start, 0, total));
+                    duration = TimeSpan.FromSeconds(total);
+                }
+                else if (_musicService.HasLocalTracks)
+                {
+                    position = _musicService.CurrentPosition;
+                    duration = _musicService.CurrentDuration;
+                }
+                else return;
+
+                SetMusicProgressControls(position, duration);
+            }
+            catch { }
+            finally { _musicProgressPollRunning = false; }
+        }
+
+        private void SetMusicProgressControls(TimeSpan position, TimeSpan duration)
+        {
+            double max = Math.Max(1, duration.TotalSeconds);
+            double current = Math.Clamp(position.TotalSeconds, 0, max);
+            bool sliderCaptured = MusicMiniSeekSlider?.IsMouseCaptureWithin == true || MusicSeekSlider?.IsMouseCaptureWithin == true;
+            if (_musicSeekPreviewPosition is double preview && !sliderCaptured &&
+                (Math.Abs(current - preview) <= 1.5 || (_musicSeekPreviewUtc.HasValue && DateTime.UtcNow - _musicSeekPreviewUtc.Value > TimeSpan.FromSeconds(8))))
+            {
+                _musicSeekPreviewPosition = null;
+                _musicSeekPreviewUtc = null;
+            }
+            double displayPosition = Math.Clamp(_musicSeekPreviewPosition ?? current, 0, max);
+            string currentText = FormatMusicTime(displayPosition);
+            string totalText = FormatMusicTime(duration.TotalSeconds);
+            if (MusicTimeCurrent != null) MusicTimeCurrent.Text = currentText;
+            if (MusicTimeTotal != null) MusicTimeTotal.Text = totalText;
+            if (MusicMiniTimeCurrent != null) MusicMiniTimeCurrent.Text = currentText;
+            if (MusicMiniTimeTotal != null) MusicMiniTimeTotal.Text = totalText;
+            _syncingMusicSliders = true;
+            foreach (Slider? slider in new[] { MusicSeekSlider, MusicMiniSeekSlider })
+            {
+                if (slider == null || slider.IsMouseCaptureWithin) continue;
+                slider.Maximum = max;
+                slider.Value = displayPosition;
+            }
+            _syncingMusicSliders = false;
+        }
+
+        private static string FormatMusicTime(double seconds)
+        {
+            var time = TimeSpan.FromSeconds(Math.Max(0, double.IsFinite(seconds) ? seconds : 0));
+            return $"{(int)time.TotalMinutes}:{time.Seconds:00}";
+        }
+
+        private void UpdateMusicSeekPreview(double seconds)
+        {
+            _musicSeekPreviewPosition = Math.Clamp(seconds, 0, Math.Max(1, MusicMiniSeekSlider?.Maximum ?? MusicSeekSlider?.Maximum ?? 1));
+            _musicSeekPreviewUtc = DateTime.UtcNow;
+            string preview = FormatMusicTime(_musicSeekPreviewPosition.Value);
+            if (MusicTimeCurrent != null) MusicTimeCurrent.Text = preview;
+            if (MusicMiniTimeCurrent != null) MusicMiniTimeCurrent.Text = preview;
+        }
+
+        private async void BtnMusicToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (GetCurrentOnlineMusicPlayer() is { } player)
+            {
+                await player.TogglePlayPauseAsync();
+                if (!player.IsReady) await player.InitializeAsync();
+            }
+            else _musicService.TogglePlayPause();
+            _userSettingsStore.SaveMusicPreferences(_musicService.IsEnabled, _musicService.Volume);
+        }
+
+        private async void BtnMusicNext_Click(object sender, RoutedEventArgs e)
+        {
+            if (GetCurrentOnlineMusicPlayer() is { } player)
+                await player.NextAsync();
+            else _musicService.NextTrack();
+        }
+
+        private async void BtnMusicPrev_Click(object sender, RoutedEventArgs e)
+        {
+            if (GetCurrentOnlineMusicPlayer() is { } player)
+                await player.PreviousAsync();
+            else _musicService.PreviousTrack();
+        }
+
+        private async void MusicTrackPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingMusicTrackPicker || sender is not ComboBox picker || picker.SelectedIndex < 0) return;
+            YoutubeMusicPlayer? player = GetCurrentOnlineMusicPlayer();
+            if (player == null)
+                _musicService.SelectTrack(picker.SelectedIndex);
+            else
+            {
+                await player.InitializeAsync();
+                await player.PlayChapterAsync(picker.SelectedIndex);
+            }
+            UpdateMusicUi();
+        }
+
+        private void MusicVolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!_isUiInitialized || _syncingMusicSliders) return;
+            SetMusicVolume(e.NewValue);
+        }
+
+        private async void BtnOpenMusicDrawer_Click(object sender, RoutedEventArgs e)
+        {
+            if (_musicService.CurrentMode == AppVisualMode.Bethesda)
+                SetMusicMode(AppVisualMode.Skyrim, autoPlay: false);
+            PanelMusicOverlay.Visibility = Visibility.Visible;
+            UpdateMusicUi();
+            if (GetCurrentOnlineMusicPlayer() is { } player)
+                await player.InitializeAsync();
+        }
+
+        private void BtnCloseMusicDrawer_Click(object sender, RoutedEventArgs e) => PanelMusicOverlay.Visibility = Visibility.Collapsed;
+        private void MusicSource_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_isUiInitialized)
+                SettingsDeepLStatus.Text = "Müzik kaynağı tercihi Kaydet'e basıldığında uygulanır.";
+        }
+
+        private async void SettingsMusicShuffle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_isUiInitialized || _syncingMusicShuffleSetting || SettingsMusicShuffleEnabled == null) return;
+            bool enabled = SettingsMusicShuffleEnabled.IsChecked == true;
+            SetMusicShuffleEnabled(enabled);
+            if (enabled) await PlayRandomMusicTrackAsync();
+        }
+
+        private void BtnBrowseMusicFolder_Click(object sender, RoutedEventArgs e)
+        {
+            using var dialog = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "MP3 kitaplığının ana klasörünü seçin. Her oyun için ayrı alt klasör kullanılır.",
+                UseDescriptionForTitle = true,
+                SelectedPath = Directory.Exists(SettingsMusicFolderPath.Text) ? SettingsMusicFolderPath.Text : _musicService.UserMusicRoot
+            };
+            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                SettingsMusicFolderPath.Text = dialog.SelectedPath;
+        }
+
+        private void BtnOpenMusicFolder_Click(object sender, RoutedEventArgs e)
+        {
+            string folder = _musicService.CurrentFolderPath;
+            Directory.CreateDirectory(folder);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+        }
+        private async void BtnMusicShuffle_Click(object sender, RoutedEventArgs e)
+        {
+            SetMusicShuffleEnabled(!_musicShuffleEnabled);
+            if (_musicShuffleEnabled) await PlayRandomMusicTrackAsync();
+        }
+
+        private void SetMusicShuffleEnabled(bool enabled)
+        {
+            _musicShuffleEnabled = enabled;
+            _musicService.ShuffleEnabled = enabled;
+            foreach (YoutubeMusicPlayer player in GetOnlineMusicPlayers()) player.ShuffleEnabled = enabled;
+            ApplyShuffleButtonState(BtnMusicShuffle);
+            ApplyShuffleButtonState(BtnMusicCompactShuffle);
+            if (SettingsMusicShuffleEnabled != null && SettingsMusicShuffleEnabled.IsChecked != enabled)
+            {
+                _syncingMusicShuffleSetting = true;
+                SettingsMusicShuffleEnabled.IsChecked = enabled;
+                _syncingMusicShuffleSetting = false;
+            }
+            _userSettingsStore.SaveMusicPreferences(_musicService.IsEnabled, _musicService.Volume, enabled);
+        }
+
+        private void ApplyShuffleButtonState(Button? button)
+        {
+            if (button == null) return;
+            button.Style = (Style)FindResource(_musicShuffleEnabled ? "PrimaryGoldButton" : "SecondaryButton");
+            button.ToolTip = _musicShuffleEnabled ? "Rastgele çalma açık — kapat" : "Rastgele çalma kapalı — aç";
+        }
+
+        private async Task PlayRandomMusicTrackAsync()
+        {
+            YoutubeMusicPlayer? online = GetCurrentOnlineMusicPlayer();
+            int count = online?.TrackCount ?? _musicService.Tracks.Count;
+            if (count <= 0) return;
+            int current = online?.ChapterIndex ?? _musicService.TrackIndex;
+            int next = count == 1 ? 0 : Random.Shared.Next(count - 1);
+            if (count > 1 && next >= current) next++;
+            if (online != null) await online.PlayChapterAsync(next);
+            else _musicService.SelectTrack(next);
+            UpdateMusicUi();
+        }
+
+        private async void BtnMusicRewind_Click(object sender, RoutedEventArgs e) => await SkipMusicSecondsAsync(-5);
+        private async void BtnMusicForward_Click(object sender, RoutedEventArgs e) => await SkipMusicSecondsAsync(5);
+
+        private async Task SkipMusicSecondsAsync(double delta)
+        {
+            if (GetCurrentOnlineMusicPlayer() is { } player)
+            {
+                double position = await player.GetVideoTimeAsync() ?? player.CurrentTrack.StartSeconds;
+                await player.SeekWithinChapterAsync(position - player.CurrentTrack.StartSeconds + delta);
+            }
+            else _musicService.SkipSeconds(delta);
+        }
+        private void BtnMusicMute_Click(object sender, RoutedEventArgs e)
+        {
+            double volume = _musicService.Volume > 0.01 ? 0 : (_volumeBeforeMute > 0.02 ? _volumeBeforeMute : 0.35);
+            SetMusicVolume(volume);
+        }
+
+        private void BtnMusicVolumeDown_Click(object sender, RoutedEventArgs e) => SetMusicVolume(_musicService.Volume - 0.1);
+
+        private void SetMusicVolume(double value)
+        {
+            double volume = Math.Clamp(value, 0, 1);
+            if (volume > 0.01) _volumeBeforeMute = volume;
+            _syncingMusicSliders = true;
+            if (MusicVolumeSlider != null) MusicVolumeSlider.Value = volume;
+            if (MusicDrawerVolumeSlider != null) MusicDrawerVolumeSlider.Value = volume;
+            _syncingMusicSliders = false;
+            _musicService.SetVolume(volume);
+            if (GetCurrentOnlineMusicPlayer() is { } player) _ = player.SetVolumeAsync(volume);
+            _userSettingsStore.SaveMusicPreferences(_musicService.IsEnabled, volume);
+            UpdateMusicUi();
+        }
+        private void MusicSeekSlider_DragStart(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
+        private async void MusicSeekSlider_DragEnd(object sender, System.Windows.Input.MouseButtonEventArgs e) => await SeekToSelectedMusicPositionAsync(MusicSeekSlider);
+        private async void MusicMiniSeekSlider_DragEnd(object sender, System.Windows.Input.MouseButtonEventArgs e) => await SeekToSelectedMusicPositionAsync(MusicMiniSeekSlider);
+
+        private async Task SeekToSelectedMusicPositionAsync(Slider? slider)
+        {
+            if (slider == null) return;
+            double target = Math.Clamp(slider.Value, 0, Math.Max(1, slider.Maximum));
+            UpdateMusicSeekPreview(target);
+            try
+            {
+                if (GetCurrentOnlineMusicPlayer() is { } player)
+                    await player.SeekWithinChapterAsync(target);
+                else _musicService.Seek(TimeSpan.FromSeconds(target));
+            }
+            catch (Exception ex)
+            {
+                AppendLog("Müzik parçasına atlanamadı: " + ex.Message);
+            }
+            await RefreshMusicProgressAsync();
+        }
+
+        private void MusicSeekSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_syncingMusicSliders) return;
+            UpdateMusicSeekPreview(e.NewValue);
+            if (GetCurrentOnlineMusicPlayer() == null) _musicService.Seek(TimeSpan.FromSeconds(e.NewValue));
+        }
+
+        private void MusicMiniSeekSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_syncingMusicSliders) return;
+            UpdateMusicSeekPreview(e.NewValue);
+            if (GetCurrentOnlineMusicPlayer() == null) _musicService.Seek(TimeSpan.FromSeconds(e.NewValue));
+        }
+        private void BtnMusicGameSkyrim_Click(object sender, RoutedEventArgs e) => SetMusicMode(AppVisualMode.Skyrim, false);
+        private void BtnMusicGameOblivion_Click(object sender, RoutedEventArgs e) => SetMusicMode(AppVisualMode.OblivionClassic, false);
+        private void BtnMusicGameFallout4_Click(object sender, RoutedEventArgs e) => SetMusicMode(AppVisualMode.Fallout4, false);
+        private void BtnMusicGameFallout3_Click(object sender, RoutedEventArgs e) => SetMusicMode(AppVisualMode.Fallout3, false);
+        private void BtnMusicGameFalloutNV_Click(object sender, RoutedEventArgs e) => SetMusicMode(AppVisualMode.FalloutNV, false);
+        private void BtnMusicGameFallout76_Click(object sender, RoutedEventArgs e) => SetMusicMode(AppVisualMode.Fallout76, false);
+        private void BtnMusicImport_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Ses dosyaları|*.mp3;*.wav;*.wma;*.m4a", Multiselect = true };
+            if (dialog.ShowDialog(this) == true)
+            {
+                int added = _musicService.ImportTracks(dialog.FileNames);
+                AppendLog($"{added} parça müzik klasörüne eklendi: {_musicService.CurrentFolderPath}");
+                if (added > 0)
+                {
+                    _userSettings = _userSettingsStore.SaveMusicLibrary(_musicService.UserMusicRoot, useLocalFiles: true);
+                    SetMusicMode(_musicService.CurrentMode, autoPlay: true);
+                }
+                UpdateMusicUi();
+            }
+        }
+
+        private void ActivateSlideshowForMode(AppVisualMode mode)
+        {
+            _backdropTimer.Stop();
+            _artworkSyncCts?.Cancel();
+            _artworkSyncCts?.Dispose();
+            _artworkSyncCts = null;
+
+            if (mode == AppVisualMode.Bethesda)
+                return;
+
+            var builtIn = _artworkService.GetBuiltInSlides(mode);
+            var cached = _artworkService.GetCachedSteamSlides(mode);
+            _activeSlides = builtIn.Take(1).Concat(cached).Concat(builtIn.Skip(1)).ToList();
+            _slideIndex = 0;
+
+            if (_activeSlides.Count > 0)
+            {
+                ApplyBackdropSlide(_activeSlides[0], immediate: true);
+                _backdropTimer.Start();
+            }
+
+            // Refresh latest game artworks asynchronously in background from official Steam Store API
+            _artworkSyncCts = new CancellationTokenSource();
+            var token = _artworkSyncCts.Token;
+            var capturedMode = mode;
+            _workspaceArtworkTask = Task.Run(async () =>
+            {
+                try
+                {
+                    var updated = await _artworkService.SyncLatestFromSteamAsync(capturedMode, forceRefresh: false, token);
+                    if (token.IsCancellationRequested || updated.Count == 0 || !CanUpdateWindow) return;
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        if (CanUpdateWindow && _activeVisualMode == capturedMode && !token.IsCancellationRequested)
+                            _activeSlides = updated.ToList();
+                    });
+                }
+                catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or InvalidOperationException) { }
+            }, token);
+        }
+
+        private void AdvanceBackdropSlide()
+        {
+            if (_activeSlides.Count <= 1 || PanelWorkspace.Visibility != Visibility.Visible)
+                return;
+            _slideIndex = (_slideIndex + 1) % _activeSlides.Count;
+            ApplyBackdropSlide(_activeSlides[_slideIndex], immediate: false);
+        }
+
+        private void ApplyBackdropSlide(Uri slideUri, bool immediate)
+        {
+            var imgSource = _artworkService.LoadImage(slideUri);
+            if (imgSource == null || BackdropLayerA == null || BackdropLayerB == null)
+                return;
+
+            var incoming = _backdropLayerAActive ? BackdropLayerB : BackdropLayerA;
+            var outgoing = _backdropLayerAActive ? BackdropLayerA : BackdropLayerB;
+            var scaleTransform = _backdropLayerAActive ? BackdropScaleB : BackdropScaleA;
+            var transTransform = _backdropLayerAActive ? BackdropTransB : BackdropTransA;
+            _backdropLayerAActive = !_backdropLayerAActive;
+
+            incoming.Source = imgSource;
+
+            if (_isLiveMotionMode)
+            {
+                bool zoomIn = _slideIndex % 2 == 0;
+                double fromS = zoomIn ? 1.0 : 1.09;
+                double toS = zoomIn ? 1.09 : 1.0;
+                double panX = (_kenBurnsRng.NextDouble() - 0.5) * 26.0;
+                double panY = (_kenBurnsRng.NextDouble() - 0.5) * 16.0;
+                var motionDur = new Duration(TimeSpan.FromSeconds(10.0));
+                scaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(fromS, toS, motionDur));
+                scaleTransform.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(fromS, toS, motionDur));
+                transTransform.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-panX, panX, motionDur));
+                transTransform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-panY, panY, motionDur));
+            }
+            else
+            {
+                scaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+                scaleTransform.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+                transTransform.BeginAnimation(TranslateTransform.XProperty, null);
+                transTransform.BeginAnimation(TranslateTransform.YProperty, null);
+                scaleTransform.ScaleX = 1.0;
+                scaleTransform.ScaleY = 1.0;
+                transTransform.X = 0;
+                transTransform.Y = 0;
+            }
+
+            if (immediate)
+            {
+                incoming.BeginAnimation(OpacityProperty, null);
+                outgoing.BeginAnimation(OpacityProperty, null);
+                incoming.Opacity = 1.0;
+                outgoing.Opacity = 0.0;
+                return;
+            }
+
+            var fadeDur = new Duration(TimeSpan.FromSeconds(1.4));
+            var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+            incoming.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, 1.0, fadeDur) { EasingFunction = ease });
+            outgoing.BeginAnimation(OpacityProperty, new DoubleAnimation(outgoing.Opacity, 0.0, fadeDur) { EasingFunction = ease });
+        }
+
+        public async Task RenderUiPreviewSnapshotsAsync(string outputDir)
+        {
+            Directory.CreateDirectory(outputDir);
+            async Task CaptureAsync(string name)
+            {
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
+                await Task.Delay(180);
+                int w = Math.Max(1180, (int)ActualWidth);
+                int h = Math.Max(780, (int)ActualHeight);
+                var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+                rtb.Render(this);
+                var enc = new PngBitmapEncoder();
+                enc.Frames.Add(BitmapFrame.Create(rtb));
+                using var fs = new FileStream(Path.Combine(outputDir, name), FileMode.Create, FileAccess.Write);
+                enc.Save(fs);
+            }
+
+            await Task.Delay(300);
+            Opacity = 1;
+            UpdateLayout();
+            await CaptureAsync("01_portal.png");
+
+            PanelPortal.Visibility = Visibility.Collapsed;
+            PanelWorkspace.Visibility = Visibility.Visible;
+
+            ApplyVisualTheme(AppVisualMode.Skyrim, animate: false);
+            ApplyTranslationFeatureVisibility(GameFamily.Skyrim);
+            UpdateLayout();
+            await CaptureAsync("02_skyrim_quest_ui.png");
+
+            ApplyVisualTheme(AppVisualMode.OblivionClassic, animate: false);
+            ApplyTranslationFeatureVisibility(GameFamily.OblivionClassic);
+            UpdateLayout();
+            await CaptureAsync("04_oblivion_ui.png");
+
+            ApplyVisualTheme(AppVisualMode.OblivionRemastered, animate: false);
+            ApplyTranslationFeatureVisibility(GameFamily.OblivionRemastered);
+            UpdateLayout();
+            await CaptureAsync("04b_oblivion_remastered_ui.png");
+
+            ApplyVisualTheme(AppVisualMode.Fallout4, animate: false);
+            ApplyTranslationFeatureVisibility(GameFamily.Fallout4);
+            UpdateLayout();
+            await CaptureAsync("05_fallout4_ui.png");
+
+            ApplyVisualTheme(AppVisualMode.Fallout3, animate: false);
+            ApplyTranslationFeatureVisibility(GameFamily.Fallout3);
+            UpdateLayout();
+            await CaptureAsync("05b_fallout3_ui.png");
+
+            ApplyVisualTheme(AppVisualMode.FalloutNV, animate: false);
+            ApplyTranslationFeatureVisibility(GameFamily.FalloutNV);
+            UpdateLayout();
+            await CaptureAsync("05c_newvegas_ui.png");
+
+            ApplyVisualTheme(AppVisualMode.Fallout76, animate: false);
+            ApplyTranslationFeatureVisibility(GameFamily.Fallout76);
+            UpdateLayout();
+            await CaptureAsync("06_fallout76_modern.png");
+        }
+
+        private void BtnToggleBackdropMode_Click(object sender, RoutedEventArgs e)
+        {
+            _isLiveMotionMode = !_isLiveMotionMode;
+            BtnBackdropModeToggle.Content = _isLiveMotionMode ? "🎬 Canlı Arka Plan" : "🖼 Sabit Slayt";
+            if (_activeSlides.Count > 0)
+                ApplyBackdropSlide(_activeSlides[_slideIndex % _activeSlides.Count], immediate: true);
+        }
+
+        private void BtnNextSlide_Click(object sender, RoutedEventArgs e) => AdvanceBackdropSlide();
+
+        private void BtnWinMin_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+        private void BtnWinMax_Click(object sender, RoutedEventArgs e) =>
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+        private void BtnWinClose_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape)
+            {
+                if (PanelChangelogOverlay.Visibility == Visibility.Visible)
+                {
+                    PanelChangelogOverlay.Visibility = Visibility.Collapsed;
+                    e.Handled = true;
+                    return;
+                }
+                if (PanelWorkspace.Visibility == Visibility.Visible && !_isRunning)
+                {
+                    BtnBackToPortal_Click(this, new RoutedEventArgs());
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            if (PanelWorkspace.Visibility != Visibility.Visible)
+                return;
+
+            if (e.Key == Key.F1) { NavQuick.IsChecked = true; e.Handled = true; return; }
+            if (e.Key == Key.F2) { NavFiles.IsChecked = true; e.Handled = true; return; }
+            if (e.Key == Key.F3) { NavGlossary.IsChecked = true; e.Handled = true; return; }
+            if (e.Key == Key.F5) { BtnAutoDetect_Click(this, new RoutedEventArgs()); e.Handled = true; return; }
+            if (e.Key == Key.F9) { AdvanceBackdropSlide(); e.Handled = true; return; }
+
+            // Do not intercept typing characters inside input TextBoxes or open ComboBoxes
+            if (Keyboard.FocusedElement is TextBox || Keyboard.FocusedElement is ComboBoxItem)
+                return;
+
+            if (e.Key == Key.E && NavQuick.IsChecked == true && !_isRunning && BtnStartTop.IsEnabled)
+            {
+                BtnStartTranslation_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+            }
+            else if (e.Key == Key.R && !_isRunning)
+            {
+                BtnAutoDetect_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+            }
+        }
+
+        private static void SetThemeColor(string key, Color color)
+        {
+            if (Application.Current?.Resources[key] is SolidColorBrush brush && !brush.IsFrozen)
+                brush.Color = color;
+            else if (Application.Current != null)
+                Application.Current.Resources[key] = new SolidColorBrush(color);
+        }
+
+        private static void SetThemeFont(string key, string fontNames)
+        {
+            if (Application.Current != null)
+                Application.Current.Resources[key] = new FontFamily(fontNames);
+        }
+
+        private static Color? ParseThemeColor(string? hex)
+        {
+            if (string.IsNullOrWhiteSpace(hex)) return null;
+            try { return (Color)ColorConverter.ConvertFromString(hex); }
+            catch { return null; }
+        }
+
+        private void ApplyUserAppearance()
+        {
+            if (Application.Current == null) return;
+            if (ParseThemeColor(_accentColorHex) is Color accent) SetThemeColor("AccentGold", accent);
+            if (ParseThemeColor(_backgroundColorHex) is Color background)
+            {
+                SetThemeColor("BgPrimary", background);
+                SetThemeColor("BgSidebar", DeriveBackground(background, alpha: 0xE8, lift: 10));
+                SetThemeColor("BgCard", DeriveBackground(background, alpha: 0xE2, lift: 18));
+                SetThemeColor("BgInput", DeriveBackground(background, alpha: 0xF0, lift: -3));
+            }
+            if (ParseThemeColor(_textColorHex) is Color text) SetThemeColor("TextPrimary", text);
+
+            bool forceSegoe = ThemeFontCombo?.SelectedIndex == 1 ||
+                              (ThemeFontCombo == null && string.Equals(_userSettings.UiFontFamily, "Segoe UI", StringComparison.OrdinalIgnoreCase));
+            if (forceSegoe)
+            {
+                SetThemeFont("GameHeadingFont", "Segoe UI");
+                SetThemeFont("GameMenuFont", "Segoe UI");
+                SetThemeFont("GameBodyFont", "Segoe UI");
+                FontFamily = new FontFamily("Segoe UI");
+            }
+            else
+            {
+                string titleF = GetTitleFont(_activeVisualMode);
+                SetThemeFont("GameHeadingFont", titleF);
+                SetThemeFont("GameMenuFont", _activeVisualMode switch
+                {
+                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI",
+                    _ => titleF
+                });
+                string bodyFont = _activeVisualMode switch
+                {
+                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI",
+                    AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "Georgia, Segoe UI",
+                    _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI"
+                };
+                SetThemeFont("GameBodyFont", bodyFont);
+                FontFamily = new FontFamily(bodyFont);
+            }
+            if (HeaderAppTitle != null) HeaderAppTitle.FontFamily = new FontFamily(forceSegoe ? "Segoe UI" : GetTitleFont(_activeVisualMode));
+            ApplyFontScale(this, ThemeFontScaleSlider?.Value ?? _userSettings.UiFontScale);
+        }
+
+        private static string GetTitleFont(AppVisualMode mode) => mode switch
+        {
+            AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Georgia",
+            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia",
+            AppVisualMode.Fallout4 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
+            AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Consolas",
+            AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Space Grotesk, Segoe UI",
+            _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Segoe UI"
+        };
+
+        private static Color DeriveBackground(Color color, byte alpha, int lift) => Color.FromArgb(
+            alpha,
+            (byte)Math.Clamp(color.R + lift, 0, 255),
+            (byte)Math.Clamp(color.G + lift, 0, 255),
+            (byte)Math.Clamp(color.B + lift, 0, 255));
+
+        private void ApplyFontScale(DependencyObject node, double scale)
+        {
+            if (node is Control control)
+            {
+                if (!_fontSizeBaselines.ContainsKey(control)) _fontSizeBaselines[control] = control.FontSize;
+                control.FontSize = Math.Clamp(_fontSizeBaselines[control] * scale, 8, 30);
+            }
+            else if (node is TextBlock textBlock)
+            {
+                if (!_fontSizeBaselines.ContainsKey(textBlock)) _fontSizeBaselines[textBlock] = textBlock.FontSize;
+                textBlock.FontSize = Math.Clamp(_fontSizeBaselines[textBlock] * scale, 8, 30);
+            }
+
+            int count = node is Visual or Visual3D ? VisualTreeHelper.GetChildrenCount(node) : 0;
+            for (int index = 0; index < count; index++)
+                ApplyFontScale(VisualTreeHelper.GetChild(node, index), scale);
+        }
+
+        private void PickThemeColor(string? currentHex, Action<string> apply)
+        {
+            var color = ParseThemeColor(currentHex) ?? Colors.White;
+            using var dialog = new System.Windows.Forms.ColorDialog
+            {
+                FullOpen = true,
+                Color = System.Drawing.Color.FromArgb(color.R, color.G, color.B)
+            };
+            if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            apply($"#{dialog.Color.R:X2}{dialog.Color.G:X2}{dialog.Color.B:X2}");
+            ApplyUserAppearance();
+            if (PanelSettingsOverlay.Visibility == Visibility.Visible)
+            {
+                ThemeAccentButton.Background = ParseThemeColor(_accentColorHex) is Color a ? new SolidColorBrush(a) : Brushes.Transparent;
+                ThemeBackgroundButton.Background = ParseThemeColor(_backgroundColorHex) is Color b ? new SolidColorBrush(b) : Brushes.Transparent;
+                ThemeTextButton.Background = ParseThemeColor(_textColorHex) is Color t ? new SolidColorBrush(t) : Brushes.Transparent;
+            }
+        }
+
+        private void BtnPickAccentColor_Click(object sender, RoutedEventArgs e) => PickThemeColor(_accentColorHex, value => _accentColorHex = value);
+        private void BtnPickBackgroundColor_Click(object sender, RoutedEventArgs e) => PickThemeColor(_backgroundColorHex, value => _backgroundColorHex = value);
+        private void BtnPickTextColor_Click(object sender, RoutedEventArgs e) => PickThemeColor(_textColorHex, value => _textColorHex = value);
+
+        private void ThemeFontCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_isUiInitialized) return;
+            if (PanelPortal.Visibility == Visibility.Visible) ApplyUserAppearance();
+            else ApplyVisualTheme(_activeVisualMode, animate: false);
+        }
+
+        private void ThemeFontScaleSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_isUiInitialized) ApplyUserAppearance();
+        }
+
+        private void BtnResetAppearance_Click(object sender, RoutedEventArgs e)
+        {
+            _accentColorHex = _backgroundColorHex = _textColorHex = string.Empty;
+            ThemeFontCombo.SelectedIndex = 0;
+            ThemeFontScaleSlider.Value = 1;
+            ApplyVisualTheme(_activeVisualMode, animate: false);
+        }
+
+        private static AppVisualMode ResolveGameVisualMode(GameType gameType) => gameType switch
+        {
+            GameType.Fallout4 or GameType.Fallout4VR => AppVisualMode.Fallout4,
+            GameType.Fallout76 => AppVisualMode.Fallout76,
+            GameType.Fallout3 => AppVisualMode.Fallout3,
+            GameType.FalloutNV => AppVisualMode.FalloutNV,
+            GameType.OblivionClassic => AppVisualMode.OblivionClassic,
+            GameType.OblivionRemastered => AppVisualMode.OblivionRemastered,
+            _ => AppVisualMode.Skyrim
+        };
+
+        private static AppVisualMode ResolveFamilyVisualMode(GameFamily family) => family switch
+        {
+            GameFamily.Fallout4 => AppVisualMode.Fallout4,
+            GameFamily.Fallout76 => AppVisualMode.Fallout76,
+            GameFamily.Fallout3 => AppVisualMode.Fallout3,
+            GameFamily.FalloutNV => AppVisualMode.FalloutNV,
+            GameFamily.OblivionClassic => AppVisualMode.OblivionClassic,
+            GameFamily.OblivionRemastered => AppVisualMode.OblivionRemastered,
+            _ => AppVisualMode.Skyrim
+        };
+
+        private void RescanCurrentGamePlugins()
+        {
+            if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null)
+                return;
+
+            var scanned = PluginScanner.ScanPlugins(_currentGame.Profile, _currentGame.InstallPath);
+            _plugins.Clear();
+            foreach (var p in scanned)
+                _plugins.Add(p);
+
+            FooterStatusText.Text = _currentGame.Profile.SupportsCreationClub
+                ? $"{_plugins.Count} oyun/DLC/Creation Club/Mod dosyası bulundu."
+                : $"{_plugins.Count} oyun/DLC/Mod dosyası bulundu ({_currentGame.Profile.ModToolkitLabel}).";
+        }
+
+        private void RefreshBackupsList()
+        {
+            BackupsList.Items.Clear();
+            if (_currentGame == null || !_currentGame.Found) return;
+
+            _backups = BackupManager.ListBackups(_currentGame.InstallPath);
+            foreach (var b in _backups)
+            {
+                BackupsList.Items.Add($"{b.BackupId}  |  {b.Files.Count} dosya  |  {b.CreatedUtc.ToLocalTime():dd.MM.yyyy HH:mm}");
+            }
+
+            RefreshSaveBackups();
+        }
+
+        private void RefreshSaveBackups()
+        {
+            SaveBackupsCombo.ItemsSource = null;
+            if (_currentGame?.Found != true || _currentGame.Profile == null) return;
+            _saveBackups = SaveSafetyService.ListBackups(_currentGame.Profile.GameType, _currentGame.InstallPath, _appDataRoot).ToList();
+            SaveBackupsCombo.ItemsSource = _saveBackups;
+            if (_saveBackups.Count > 0) SaveBackupsCombo.SelectedIndex = 0;
+        }
+
+        private void RefreshGlossaryGrid(string filter)
+        {
+            _glossaryRows.Clear();
+            var items = _glossary.ExactTerms
+                .Where(kv => string.IsNullOrWhiteSpace(filter) ||
+                             kv.Key.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                             kv.Value.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
+                .Take(1000);
+
+            foreach (var kv in items)
+                _glossaryRows.Add(new GlossaryRow { English = kv.Key, Turkish = kv.Value });
+        }
+
+        private void Nav_Checked(object sender, RoutedEventArgs e)
+        {
+            if (PanelQuick == null) return;
+
+            PanelQuick.Visibility = NavQuick.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            PanelFiles.Visibility = NavFiles.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            PanelGlossary.Visibility = NavGlossary.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            PanelHealth.Visibility = NavHealth.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+
+            var activePanel = NavQuick.IsChecked == true ? (FrameworkElement)PanelQuick
+                : NavFiles.IsChecked == true ? PanelFiles
+                : NavGlossary.IsChecked == true ? PanelGlossary : PanelHealth;
+            if (NavHealth.IsChecked == true) UpdateHealthCapabilities();
+            if (FindResource("PanelFadeIn") is System.Windows.Media.Animation.Storyboard sb)
+            {
+                sb.Begin(activePanel);
+            }
+        }
+
+        private void GameProfileCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (GameProfileCombo.SelectedItem is GameFamilyOption opt)
+            {
+                if (_isUiInitialized && !_suppressGameThemeChange)
+                {
+                    ApplyVisualTheme(ResolveFamilyVisualMode(opt.Family), animate: true);
+                    SetMusicMode(ResolveFamilyVisualMode(opt.Family), autoPlay: true);
+                }
+
+                if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null ||
+                    GameCatalog.GetFamily(_currentGame.Profile.GameType) != opt.Family)
+                {
+                    var foundForFamily = GameDetector.AutoDetectForFamily(opt.Family);
+                    if (foundForFamily != null)
+                    {
+                        ApplyDetectedGame(foundForFamily);
+                    }
+                    else
+                    {
+                        _currentGame = null;
+                        ResetHealthView();
+                        ActivatePortalWorkspace();
+                        GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
+                        GameStatusPill.Text = "Kurulu Değil";
+                        GameFoundTitle.Text = $"{opt.DisplayName} bulunamadı";
+                        GamePathDisplay.Text = "Bilgisayarınızda kuruluysa 'Klasör Seç' ile klasörü gösterebilirsiniz.";
+                        GameEditionDisplay.Text = string.Empty;
+                        _plugins.Clear();
+                    }
+                }
+            }
+        }
+
+        private void BtnAutoDetect_Click(object sender, RoutedEventArgs e) => RunAutoDetection();
+
+        private void BtnBrowseGameFolder_Click(object sender, RoutedEventArgs e)
+        {
+            using var dlg = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "Oyun klasörünü seçin (örn: Skyrim Special Edition, Skyrim, Fallout 4 veya Data klasörü)",
+                UseDescriptionForTitle = true
+            };
+
+            if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+            {
+                var family = (GameProfileCombo.SelectedItem as GameFamilyOption)?.Family ?? GameFamily.Skyrim;
+                var result = GameDetector.DetectFromManualFolder(dlg.SelectedPath, family);
+                ApplyDetectedGame(result);
+                if (!result.Found)
+                {
+                    System.Windows.MessageBox.Show(result.StatusMessage, "Oyun Bulunamadı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+        }
+
+        private void BtnRescanPlugins_Click(object sender, RoutedEventArgs e) => RescanCurrentGamePlugins();
+
+        private void BtnSelectAllPlugins_Click(object sender, RoutedEventArgs e)
+        {
+            foreach (var p in _plugins) p.Selected = true;
+            PluginsGrid.Items.Refresh();
+        }
+
+        private void BtnDeselectAllPlugins_Click(object sender, RoutedEventArgs e)
+        {
+            foreach (var p in _plugins) p.Selected = false;
+            PluginsGrid.Items.Refresh();
+        }
+
+        private void TxtGlossarySearch_TextChanged(object sender, TextChangedEventArgs e) =>
+            RefreshGlossaryGrid(TxtGlossarySearch.Text);
+
+        private void BtnAddGlossaryTerm_Click(object sender, RoutedEventArgs e)
+        {
+            string en = TxtNewEn.Text.Trim();
+            string tr = TxtNewTr.Text.Trim();
+            if (string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(tr)) return;
+
+            _glossary.AddOrUpdate(en, tr);
+            _glossary.RebuildPhraseRules();
+            if (!string.IsNullOrWhiteSpace(_customGlossaryPath))
+            {
+                var savedTerms = File.Exists(_customGlossaryPath)
+                    ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(_customGlossaryPath)) ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                savedTerms[en] = tr;
+                string tempPath = _customGlossaryPath + ".tmp";
+                File.WriteAllText(tempPath, JsonSerializer.Serialize(savedTerms, new JsonSerializerOptions { WriteIndented = true }));
+                File.Move(tempPath, _customGlossaryPath, overwrite: true);
+            }
+            TxtNewEn.Clear();
+            TxtNewTr.Clear();
+            GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
+            RefreshGlossaryGrid(TxtGlossarySearch.Text);
+            AppendLog($"Sözlüğe eklendi: {en} -> {tr}");
+        }
+
+        private void BtnScanExternalDictionary_Click(object sender, RoutedEventArgs e)
+        {
+            using var dlg = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "Türkçe sözlük dosyalarının (.json, .csv, .txt, xTranslator .xml, _English/_Turkish.STRINGS) klasörünü seçin",
+                UseDescriptionForTitle = true
+            };
+
+            if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+            {
+                if (!string.IsNullOrWhiteSpace(_activeGameScopeRoot))
+                    SaveGameWorkspaceSetting("external_glossary_path.txt", dlg.SelectedPath);
+                GameFamily? family = _currentGame?.Profile == null ? null : GameCatalog.GetFamily(_currentGame.Profile.GameType);
+                var report = _glossary.LoadFromDirectory(dlg.SelectedPath, family);
+                GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
+                RefreshGlossaryGrid(TxtGlossarySearch.Text);
+                LblGlossaryScanInfo.Text = $"{report.ExternalFilesScanned} dosya (+{report.ExternalTermsLoaded} terim)";
+                AppendLog($"Dış sözlük tarandı ({dlg.SelectedPath}): {report.ExternalFilesScanned} dosya, +{report.ExternalTermsLoaded} terim.");
+            }
+        }
+
+        private void BtnBrowseOutputFolder_Click(object sender, RoutedEventArgs e)
+        {
+            using var dlg = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "Mod çıktısının kaydedileceği klasörü seçin",
+                UseDescriptionForTitle = true
+            };
+
+            if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+            {
+                TxtOutputFolder.Text = dlg.SelectedPath;
+                if (!string.IsNullOrWhiteSpace(_activeGameScopeRoot))
+                    SaveGameWorkspaceSetting("output_folder.txt", dlg.SelectedPath);
+            }
+        }
+
+        private void BtnRefreshBackups_Click(object sender, RoutedEventArgs e) => RefreshBackupsList();
+
+        private void UpdateHealthCapabilities()
+        {
+            if (_currentGame?.Profile == null)
+            {
+                ResetHealthView();
+                HealthCapabilitiesText.Text = "Önce desteklenen bir oyun kurulumunu seçin.";
+                HealthSavePathText.Text = string.Empty;
+                return;
+            }
+
+            var profile = _currentGame.Profile;
+            var capabilities = GameHealthService.GetCapabilities(profile.GameType);
+            if (!_currentGame.Found)
+            {
+                ResetHealthView();
+                HealthCapabilitiesText.Text = $"{profile.DisplayName}: {capabilities.SaveFormatSupport}\nDestek: {profile.SupportStatus}\nPlugin denetimi: {(capabilities.PluginDependencyScanSupported ? "salt okunur başlık/master denetimi" : "desteklenmiyor")}.";
+                HealthSavePathText.Text = $"Onarım yolu: {capabilities.RepairMethod}";
+                return;
+            }
+            string? saves = SaveSafetyService.GetSaveDirectory(profile.GameType);
+            HealthCapabilitiesText.Text = $"{profile.DisplayName}: {capabilities.SaveFormatSupport}\n" +
+                $"Plugin master kontrolü: {(capabilities.PluginDependencyScanSupported ? "dosya referansları okunur; aktif load order/FormID bütünüyle doğrulanmaz" : "kullanılamıyor")}.";
+            HealthSavePathText.Text = capabilities.HasServerOwnedSaves
+                ? "Fallout 76: sunucu tarafı kayıtlar; yerel kurtarma yok."
+                : $"Save klasörü: {saves}\nOnarım yolu: {capabilities.RepairMethod}";
+            RefreshSaveBackups();
+        }
+
+        private void ResetHealthView()
+        {
+            _healthScanCts?.Cancel();
+            HealthFindingsGrid.ItemsSource = null;
+            HealthSavesGrid.ItemsSource = null;
+            SaveBackupsCombo.ItemsSource = null;
+            _saveBackups.Clear();
+            HealthStatusText.Text = "Henüz tarama yapılmadı.";
+            if (TranslationReadinessText != null) TranslationReadinessText.Text = "Henüz kontrol edilmedi.";
+        }
+
+        private async void BtnHealthQuick_Click(object sender, RoutedEventArgs e) => await RunHealthAnalysisAsync(false);
+        private async void BtnHealthDeep_Click(object sender, RoutedEventArgs e) => await RunHealthAnalysisAsync(true);
+        private async void BtnTranslationReadiness_Click(object sender, RoutedEventArgs e) => await RunHealthAnalysisAsync(false, evaluateTranslationReadiness: true);
+
+        private async Task RunHealthAnalysisAsync(bool deep, bool evaluateTranslationReadiness = false)
+        {
+            if (_currentGame?.Found != true || _currentGame.Profile == null)
+            {
+                UpdateHealthCapabilities();
+                if (evaluateTranslationReadiness && TranslationReadinessText != null)
+                    TranslationReadinessText.Text = "HAZIR DEĞİL — Önce portalda desteklenen bir oyunu seçip kurulum klasörünü tanıtın.";
+                return;
+            }
+            if (_healthScanRunning) return;
+            _healthScanRunning = true;
+            var profile = _currentGame.Profile;
+            string path = _currentGame.InstallPath;
+            _healthScanCts?.Dispose();
+            _healthScanCts = deep ? new CancellationTokenSource() : null;
+            BtnHealthCancel.Visibility = deep ? Visibility.Visible : Visibility.Collapsed;
+            HealthStatusText.Text = deep ? "Derin tarama: dosyalar sırayla hash'leniyor; oyun dosyaları değiştirilmiyor…" : "Hızlı analiz çalışıyor…";
+            try
+            {
+                var report = await Task.Run(() => GameHealthService.Analyze(profile, path, deep));
+                if (deep)
+                {
+                    var baseline = GameHealthService.LoadInventory(profile.GameType, path, _appDataRoot);
+                    var token = _healthScanCts!.Token;
+                    var current = await Task.Run(() => GameHealthService.CreateInventory(profile.GameType, path, cancellationToken: token), token);
+                    if (baseline == null)
+                        report.Findings.Add(new HealthFinding { Severity = HealthSeverity.Information, Area = "Integrity", Message = "İlk yerel hash envanteri oluşturuldu; bu resmi/orijinal referans değildir.", Recommendation = "Sonraki taramalarda yalnızca değişiklik tespiti için kullanılır; onarım kaynağı olarak kullanılmaz." });
+                    else report.Findings.AddRange(GameHealthService.CompareInventories(baseline, current));
+                    GameHealthService.SaveInventory(current, _appDataRoot);
+                }
+                string reportPath = GameHealthService.SaveReport(report, _appDataRoot);
+                HealthFindingsGrid.ItemsSource = report.Findings.Select(f => new { f.Severity, f.Area, Message = f.Message + " — " + f.Recommendation }).ToArray();
+                HealthStatusText.Text = $"{(deep ? "Derin" : "Hızlı")} analiz tamamlandı: {report.Findings.Count} bulgu. Kayıt: {reportPath}";
+                if (evaluateTranslationReadiness) UpdateTranslationReadiness(profile, report);
+                FooterStatusText.Text = HealthStatusText.Text;
+            }
+            catch (Exception ex)
+            {
+                if (ex is OperationCanceledException)
+                {
+                    HealthStatusText.Text = "Derin tarama kullanıcı tarafından durduruldu; mevcut dosyalara dokunulmadı.";
+                    if (evaluateTranslationReadiness && TranslationReadinessText != null)
+                        TranslationReadinessText.Text = "KONTROL TAMAMLANAMADI — tarama durduruldu; yama hazır sonucu verilmedi.";
+                }
+                else
+                {
+                    HealthStatusText.Text = "Analiz tamamlanamadı: " + ex.Message;
+                    if (evaluateTranslationReadiness && TranslationReadinessText != null)
+                        TranslationReadinessText.Text = "KONTROL TAMAMLANAMADI — " + ex.Message;
+                    AppendLog("Oyun sağlık analizi başarısız: " + ex.Message);
+                }
+            }
+            finally
+            {
+                _healthScanRunning = false;
+                BtnHealthCancel.Visibility = Visibility.Collapsed;
+                _healthScanCts?.Dispose();
+                _healthScanCts = null;
+            }
+        }
+
+        private void UpdateTranslationReadiness(GameProfile profile, GameHealthReport report)
+        {
+            if (TranslationReadinessText == null) return;
+            var blockers = new List<string>();
+            if (!profile.IsFullTranslationSupported)
+                blockers.Add(string.IsNullOrWhiteSpace(profile.SupportStatus) || profile.SupportStatus == "Tam destek"
+                    ? "Bu oyun profili tam yama üretimini desteklemiyor."
+                    : profile.SupportStatus);
+            blockers.AddRange(report.Findings
+                .Where(f => f.Severity == HealthSeverity.Critical)
+                .Select(f => $"{f.Area}: {f.Message}"));
+
+            const string caveat = "Bu salt okunur ön kontroldür; tamamlanmış çeviri paketi veya oyunda başarıyla test edilmiş yama anlamına gelmez.";
+            TranslationReadinessText.Text = blockers.Count == 0
+                ? $"ÖN KONTROL: UYGUN — {profile.DisplayName} için yama üretim profili açık ve kritik kurulum engeli bulunmadı. {caveat}"
+                : $"HAZIR DEĞİL — {string.Join(" ", blockers.Distinct(StringComparer.OrdinalIgnoreCase).Take(4))} {caveat}";
+        }
+
+        private void BtnHealthCancel_Click(object sender, RoutedEventArgs e) => _healthScanCts?.Cancel();
+
+        private async void BtnHealthCrashes_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentGame?.Found != true || _currentGame.Profile == null) { UpdateHealthCapabilities(); return; }
+            var profile = _currentGame.Profile;
+            HealthStatusText.Text = "Crash kayıtları salt okunur olarak taranıyor…";
+            try
+            {
+                var findings = await Task.Run(() => CrashDiagnosticService.Collect(profile, _currentGame.InstallPath));
+                HealthFindingsGrid.ItemsSource = findings.Select(f => new { f.Severity, f.Area, Message = f.Message + " — " + f.Recommendation }).ToArray();
+                string scope = GameDataIsolation.GetScopeRoot(profile.GameType, _currentGame.InstallPath, _appDataRoot);
+                string folder = Path.Combine(scope, "HealthReports");
+                Directory.CreateDirectory(folder);
+                string log = Path.Combine(folder, "crash_diagnostics_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff") + ".json");
+                File.WriteAllText(log, JsonSerializer.Serialize(findings, new JsonSerializerOptions { WriteIndented = true }));
+                HealthStatusText.Text = $"{findings.Count} crash bulgusu; rapor: {log}";
+            }
+            catch (Exception ex) { HealthStatusText.Text = "Crash taraması tamamlanamadı: " + ex.Message; }
+        }
+
+        private async void BtnSaveAnalyze_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentGame?.Found != true || _currentGame.Profile == null) { UpdateHealthCapabilities(); return; }
+            var profile = _currentGame.Profile;
+            HealthStatusText.Text = "Save metadata/hash analizi çalışıyor; dosyalar salt okunur…";
+            try
+            {
+                var report = await Task.Run(() => SaveSafetyService.Analyze(profile.GameType, _currentGame.InstallPath));
+                HealthSavesGrid.ItemsSource = report.Files;
+                string scope = GameDataIsolation.GetScopeRoot(profile.GameType, _currentGame.InstallPath, _appDataRoot);
+                string folder = Path.Combine(scope, "HealthReports");
+                Directory.CreateDirectory(folder);
+                string path = Path.Combine(folder, "save_analysis_" + report.CreatedUtc.ToString("yyyyMMdd_HHmmss_fff") + ".json");
+                File.WriteAllText(path, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+                HealthStatusText.Text = $"{report.Files.Count} kayıt/yardımcı dosya incelendi. {string.Join(" ", report.Findings)}";
+                HealthSavePathText.Text = report.SaveDirectory.Length == 0 ? report.FormatLimit : $"Save klasörü: {report.SaveDirectory}\n{report.FormatLimit}";
+            }
+            catch (Exception ex) { HealthStatusText.Text = "Save analizi tamamlanamadı: " + ex.Message; }
+        }
+
+        private async void BtnSaveBackup_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentGame?.Found != true || _currentGame.Profile == null) return;
+            var profile = _currentGame.Profile;
+            if (GameHealthService.GetCapabilities(profile.GameType).HasServerOwnedSaves)
+            {
+                System.Windows.MessageBox.Show("Fallout 76 karakter kayıtları sunucu tarafındadır; yerel Save yedeği oluşturulmadı.", "Save Güvenliği", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            if (System.Windows.MessageBox.Show("Bulunan Save ve eşlikçi dosyaları seçili oyunun yalıtılmış uygulama alanına kopyalanacak. Orijinal kayıtlar değiştirilmeyecek. Devam edilsin mi?", "Save Yedeği", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            try
+            {
+                var backup = await Task.Run(() => SaveSafetyService.CreateBackup(profile.GameType, _currentGame.InstallPath, _appDataRoot));
+                RefreshSaveBackups();
+                HealthStatusText.Text = $"Save yedeği hash ile doğrulandı: {backup.BackupId} ({backup.Files.Count} dosya). Orijinaller değişmedi.";
+            }
+            catch (Exception ex) { HealthStatusText.Text = "Save yedeği durduruldu: " + ex.Message; }
+        }
+
+        private void BtnSaveRestore_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentGame?.Found != true || _currentGame.Profile == null || SaveBackupsCombo.SelectedItem is not SaveBackupManifest backup) return;
+            using var dialog = new System.Windows.Forms.FolderBrowserDialog { Description = "Doğrulanmış Save kopyasının çıkarılacağı ayrı kurtarma klasörünü seçin.", UseDescriptionForTitle = true };
+            if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK || string.IsNullOrWhiteSpace(dialog.SelectedPath)) return;
+            if (System.Windows.MessageBox.Show($"{backup.Files.Count} dosya {dialog.SelectedPath} altındaki yeni klasöre kopyalanacak. Oyun Save klasörüne yazılmayacak. Devam edilsin mi?", "Ayrı Save Kurtarma Kopyası", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            try
+            {
+                string output = SaveSafetyService.RestoreToSeparateFolder(_currentGame.Profile.GameType, _currentGame.InstallPath, _appDataRoot, backup.BackupId, dialog.SelectedPath);
+                HealthStatusText.Text = "Hash doğrulanmış ayrı Save kopyası oluşturuldu; orijinal kayıtlar değişmedi: " + output;
+            }
+            catch (Exception ex) { HealthStatusText.Text = "Kurtarma kopyası oluşturulmadı: " + ex.Message; }
+        }
+
+        private void BtnRepairPlan_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentGame?.Found != true || _currentGame.Profile == null) { UpdateHealthCapabilities(); return; }
+            var profile = _currentGame.Profile;
+            string plan = GameHealthService.GetCapabilities(profile.GameType).RepairMethod;
+            string details = HealthFindingsGrid.Items.Count == 0 ? "Önce hızlı/derin analiz çalıştırın." : string.Join("\n", HealthFindingsGrid.Items.Cast<object>().Take(8));
+            System.Windows.MessageBox.Show($"Önerilen resmi onarım yolu:\n{plan}\n\nSon görülen bulgular:\n{details}\n\nBu uygulama doğrulama/indirmeyi başlatmadı. Platform doğrulaması modları, Creation içeriklerini veya yerel ayarları etkileyebilir; uygulamadan önce kapsamını kontrol edin.", "Onarım Planı — Kullanıcı Onayı Gerekli", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void BtnRestoreBackup_Click(object sender, RoutedEventArgs e)
+        {
+            int idx = BackupsList.SelectedIndex;
+            if (idx < 0 || idx >= _backups.Count)
+            {
+                System.Windows.MessageBox.Show("Lütfen geri yüklemek istediğiniz yedeği listeden seçin.", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var selected = _backups[idx];
+            if (string.Equals(selected.GameType, GameType.Fallout76.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                System.Windows.MessageBox.Show("Fallout 76'da resmi olmayan dosya geri yükleme desteklenmiyor ve engellendi.", "Fallout 76 Güvenlik Kısıtı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (_currentGame?.Found != true || !string.Equals(
+                Path.GetFullPath(selected.GameInstallPath).TrimEnd(Path.DirectorySeparatorChar),
+                Path.GetFullPath(_currentGame.InstallPath).TrimEnd(Path.DirectorySeparatorChar),
+                StringComparison.OrdinalIgnoreCase))
+            {
+                System.Windows.MessageBox.Show("Yedek bu oyun kurulumuyla eşleşmiyor; hiçbir dosya değiştirilmedi.", "Güvenlik Kontrolü", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var confirm = System.Windows.MessageBox.Show(
+                $"{selected.BackupId} tarihli yedek oyunun Data klasörüne geri yüklenecek. Devam edilsin mi?",
+                "Yedeği Geri Yükle",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    int restored = BackupManager.RestoreBackup(selected);
+                    AppendLog($"Yedek geri yüklendi ({selected.BackupId}): {restored} doğrulanmış dosya geri alındı.");
+                    System.Windows.MessageBox.Show($"{restored} doğrulanmış dosya geri alındı.", "Tamamlandı", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    AppendLog($"Güvenli geri yükleme durduruldu: {ex.Message}");
+                    System.Windows.MessageBox.Show(ex.Message, "Güvenli Geri Yükleme Durduruldu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+        }
+
+        private async void BtnStartTranslation_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentGame?.Found != true || _currentGame.Profile == null)
+            {
+                System.Windows.MessageBox.Show("Önce oyunu tespit edin veya 'Klasör Seç' ile oyun klasörünü seçin.", "Oyun Seçilmedi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var game = _currentGame;
+            GameProfile profile = game.Profile;
+            string identity = GetWorkspaceIdentity(game);
+            if (_translationJobs.ContainsKey(identity)) return;
+            string installPathKey = Path.GetFullPath(game.InstallPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (_translationJobs.Values.Any(active => string.Equals(
+                    Path.GetFullPath(active.Game.InstallPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                    installPathKey, StringComparison.OrdinalIgnoreCase)))
+            {
+                System.Windows.MessageBox.Show("Aynı oyun kurulumunda başka bir çeviri hâlihazırda çalışıyor.", "Kurulum Zaten İşleniyor", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            if (_translationJobs.Count >= MaxConcurrentGameTranslations)
+            {
+                System.Windows.MessageBox.Show("Aynı anda en fazla 3 farklı oyun çevirilebilir. Bir işlem tamamlanınca yeni oyun başlatın.", "Üç Oyun Sınırı", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (!profile.IsFullTranslationSupported || profile.GameType == GameType.Fallout76)
+            {
+                string reason = profile.GameType switch
+                {
+                    GameType.Fallout76 => "Bethesda'nın çevrim içi güvenlik kısıtları nedeniyle Fallout 76'da yama işlemi kapalıdır.",
+                    GameType.OblivionRemastered => "Bethesda Remastered için resmî mod desteği bildirmiyor; yama dışa aktarma ve kurulum engellendi.",
+                    GameType.OblivionClassic => "Oblivion'a özgü kayıt/strings doğrulaması henüz tamamlanmadı; güvenlik nedeniyle yama başlatılmadı.",
+                    _ => profile.SupportStatus
+                };
+                System.Windows.MessageBox.Show(reason + " Bu oyun için salt okunur tanılama kullanılabilir.", "Çeviri Güvenlik Kapısı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var selectedPlugins = _plugins.Where(p => p.Selected).ToList();
+            if (selectedPlugins.Count == 0)
+            {
+                System.Windows.MessageBox.Show("Çevrilecek en az bir eklenti dosyası seçin.", "Seçim Yok", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (InstallModeCombo.SelectedIndex == 2)
+            {
+                var directInstallConfirmation = System.Windows.MessageBox.Show(
+                    "Bu seçenek, çeviri tamamlandıktan sonra doğrulanmış yedek alıp seçilen oyun Data dosyalarına yazabilir. Bu işlem mevcut oyun kurulumunu değiştirir. Devam edilsin mi?",
+                    "Doğrudan Oyun Kurulumu Onayı",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+                if (directInstallConfirmation != MessageBoxResult.Yes) return;
+            }
+
+            GameFamily family = GameCatalog.GetFamily(profile.GameType);
+            var glossarySnapshot = CloneGlossary(_glossary, family);
+            if (!_cacheDatabases.TryGetValue(identity, out var jobCache))
+            {
+                jobCache = CreateCacheDb(Path.Combine(identity, "translation_cache.db"));
+                _cacheDatabases[identity] = jobCache;
+            }
+            var job = new TranslationJobContext
+            {
+                Identity = identity,
+                Game = game,
+                Plugins = selectedPlugins,
+                Glossary = glossarySnapshot,
+                Cache = jobCache,
+                ActivityLogPath = Path.Combine(identity, "activity.log"),
+                Card = new TranslationJobCard { GameName = profile.DisplayName }
+            };
+            _translationJobs.Add(identity, job);
+            _translationJobCards.Add(job.Card);
+            UpdatePortalTranslationStrip();
+            UpdateTranslationControlAvailability();
+
+            // Snapshot all screen settings before the first await. The user may switch profiles while this job runs.
+            int engineIndex = EngineCombo.SelectedIndex;
+            int qualityIndex = QualityProfileCombo.SelectedIndex;
+            int characterIndex = CharacterProfileCombo.SelectedIndex;
+            int installIndex = InstallModeCombo.SelectedIndex;
+            int languageIndex = LanguageStrategyCombo.SelectedIndex;
+            bool useFallback = ChkEngineFallback.IsChecked == true;
+            bool literaryBooks = ChkLiteraryBooks.IsChecked == true;
+            bool falloutNotes = ChkFalloutNotes.IsChecked == true;
+            bool patchFont = ChkFontGlyphPatch.IsChecked == true;
+            bool skipDragonLanguage = ChkSkipDragon.IsChecked == true;
+            string outputDirectory = TxtOutputFolder.Text.Trim();
+
+            try
+            {
+                job.Card.Phase = "Ön sağlık kontrolü";
+                job.Card.Detail = "Oyun dosyaları salt okunur denetleniyor…";
+                var preflight = await Task.Run(() => GameHealthService.Analyze(profile, game.InstallPath, deep: false), job.Cancellation.Token);
+                job.Cancellation.Token.ThrowIfCancellationRequested();
+                string preflightPath = GameHealthService.SaveReport(preflight, _appDataRoot);
+                var criticalFindings = preflight.Findings.Where(f => f.Severity == HealthSeverity.Critical).ToList();
+                if (criticalFindings.Count > 0)
+                {
+                    string criticalSummary = string.Join("\n", criticalFindings.Select(f => "• " + f.Message));
+                    System.Windows.MessageBox.Show($"Yama öncesi sağlık kontrolü kritik sorun buldu; çeviri/kurulum başlatılmadı.\n\n{criticalSummary}\n\nRapor: {preflightPath}", "Yama Güvenlik Kapısı", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                job.Card.Phase = "Bağlantı kontrolü";
+                job.Card.Detail = "Çeviri motoru bağlantısı denetleniyor…";
+                _isInternetAvailable = await _onlineTranslator.CheckInternetAsync();
+                job.Cancellation.Token.ThrowIfCancellationRequested();
+                if (!_isInternetAvailable)
+                {
+                    System.Windows.MessageBox.Show("İnternet bağlantısı bulunamadı! Bu program internetsiz çeviri yapmaz. Lütfen internet bağlantınızı kontrol edin.", "İnternet Gerekli", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase))
+                {
+                    BtnRetryMissing.Visibility = Visibility.Collapsed;
+                    ApplyVisualTheme(ResolveGameVisualMode(profile.GameType), animate: true);
+                    AuditSummaryText.Text = string.Empty;
+                    AuditSummaryText.Visibility = Visibility.Collapsed;
+                }
+
+                var engineMode = engineIndex switch
+                {
+                    1 => TranslationEngineMode.DeepLAndHybrid,
+                    2 => TranslationEngineMode.BingOnly,
+                    3 => TranslationEngineMode.GoogleOnly,
+                    4 => TranslationEngineMode.LingvaAndMyMemory,
+                    5 => TranslationEngineMode.DeepLOnly,
+                    6 => TranslationEngineMode.GoogleCloudOnly,
+                    7 => TranslationEngineMode.AzureTranslatorOnly,
+                    _ => TranslationEngineMode.AutoMultiEngine
+                };
+                var qualityProfile = (TranslationQualityProfile)Math.Clamp(qualityIndex, 0, 4);
+                int maxConcurrency = qualityProfile switch
+                {
+                    TranslationQualityProfile.Fast => 8,
+                    TranslationQualityProfile.Professional => 4,
+                    TranslationQualityProfile.UltraQuality => 3,
+                    TranslationQualityProfile.SmartAutomatic => 6,
+                    _ => 8
+                };
+                int chunkCount = qualityProfile switch
+                {
+                    TranslationQualityProfile.Fast => 4,
+                    TranslationQualityProfile.UltraQuality => 2,
+                    _ => 4
+                };
+                var installMode = installIndex switch
+                {
+                    0 => InstallMode.ModManager,
+                    1 => InstallMode.ModExport,
+                    _ => InstallMode.DirectInstall
+                };
+                var options = new TranslationOptions
+                {
+                    InstallMode = installMode,
+                    LanguageStrategy = languageIndex == 1 ? LanguageDeploymentStrategy.AddTurkishLanguage : LanguageDeploymentStrategy.ReplaceEnglishFiles,
+                    EngineMode = engineMode,
+                    TargetGameFamily = family,
+                    CharacterProfile = characterIndex switch { 1 => "Heroic", 2 => "Formal", 3 => "Colloquial", _ => "Neutral" },
+                    LiteraryBookTranslation = TranslationContextProfile.IsLiteraryBookSupported(family) && literaryBooks,
+                    FalloutNoteTranslation = TranslationContextProfile.IsFalloutNoteSupported(family) && falloutNotes,
+                    ApplicationLanguageCode = _userSettings.ApplicationLanguageCode,
+                    TargetLanguageCode = _userSettings.TargetLanguageCode,
+                    DeepLApiKey = _userSettings.DeepLApiKey,
+                    GoogleCloudApiKey = _userSettings.GoogleCloudApiKey,
+                    AzureTranslatorApiKey = _userSettings.AzureTranslatorApiKey,
+                    AzureTranslatorRegion = _userSettings.AzureTranslatorRegion,
+                    QualityProfile = qualityProfile,
+                    AllowAutomaticFallback = useFallback,
+                    OutputDirectory = outputDirectory,
+                    ModName = GetModNameForProfile(profile.GameType),
+                    CreateZipArchive = true,
+                    PatchTurkishFontGlyphs = patchFont,
+                    SkipSkyrimDragonLanguage = family == GameFamily.Skyrim && skipDragonLanguage,
+                    CreateBackupBeforeDirectInstall = true,
+                    BackupSavesBeforeDirectInstall = true,
+                    ForceUtf8 = false,
+                    ChunkCount = chunkCount,
+                    MaxConcurrency = maxConcurrency
+                };
+
+                if (Directory.Exists(identity))
+                    File.WriteAllText(Path.Combine(identity, "output_folder.txt"), outputDirectory);
+                job.Card.Phase = "Çeviri başlıyor";
+                job.Card.Detail = "Dosyalar taranıyor…";
+
+                var progress = new Progress<TranslationProgressReport>(rep =>
+                {
+                    if (!CanUpdateWindow) return;
+                    job.Card.Phase = rep.Phase;
+                    job.Card.Detail = rep.Message;
+                    job.Card.Percentage = rep.Percentage;
+                    UpdatePortalTranslationStrip();
+                    DateTime now = DateTime.UtcNow;
+                    bool phaseChanged = !string.Equals(job.LastLoggedPhase, rep.Phase, StringComparison.Ordinal);
+                    bool updateWorkspace = string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase);
+                    if (!phaseChanged && (now - job.LastUiProgressUtc).TotalMilliseconds < 200 && rep.Completed < rep.Total)
+                        return;
+
+                    job.LastUiProgressUtc = now;
+                    if (updateWorkspace)
+                    {
+                        MonitorPhaseText.Text = GetFriendlyProgressLabel(rep.Phase);
+                        MonitorDetailText.Text = GetFriendlyProgressLabel(rep.Message);
+                        MonitorProgress.Value = rep.Percentage;
+                        MonitorPercentText.Text = $"{rep.Percentage:0.0}%";
+                        FooterStatusText.Text = $"{GetFriendlyProgressLabel(rep.Phase)}: {GetFriendlyProgressLabel(rep.Message)}";
+                        FooterProgressText.Text = rep.Total > 0 ? $"{rep.Completed}/{rep.Total}" : string.Empty;
+                        UpdateStageBadges(rep.Phase);
+                    }
+                    if (phaseChanged || rep.Completed >= rep.Total)
+                    {
+                        job.LastLoggedPhase = rep.Phase;
+                        AppendTranslationJobLog(job, $"[{rep.Phase}] {rep.Message}");
+                    }
+                });
+
+                var pipeline = new TranslationPipeline(job.Glossary, job.Cache, _onlineTranslator);
+                var runTask = Task.Run(() => pipeline.RunAsync(
+                    profile, game.InstallPath, job.Plugins, options, progress, job.Cancellation.Token));
+                job.PipelineTask = runTask;
+                var result = await runTask;
+                job.Cancellation.Token.ThrowIfCancellationRequested();
+                var postflight = await Task.Run(() => GameHealthService.Analyze(profile, game.InstallPath, deep: false));
+                string postflightPath = GameHealthService.SaveReport(postflight, _appDataRoot);
+                AppendTranslationJobLog(job, $"Yama sonrası salt okunur sağlık kontrolü: {postflight.Findings.Count} bulgu; {postflightPath}");
+                bool postflightHasCritical = postflight.Findings.Any(f => f.Severity == HealthSeverity.Critical);
+                string rollbackMessage = string.Empty;
+                if (postflightHasCritical && result.Deployment.Mode == InstallMode.DirectInstall)
+                {
+                    var rollback = BackupManager.UninstallTurkishPatchDetailed(game.InstallPath);
+                    rollbackMessage = string.IsNullOrWhiteSpace(rollback.Error)
+                        ? $" Kritik sağlık bulgusu sonrası yalnızca hash eşleşen Translator dosyaları geri alındı ({rollback.Actions} işlem)."
+                        : $" Kritik bulgu sonrası otomatik geri alma güvenlik nedeniyle durdu: {rollback.Error}";
+                    AppendTranslationJobLog(job, rollbackMessage);
+                }
+
+                bool isCurrentJob = string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase);
+                if (isCurrentJob)
+                {
+                    _unresolvedByWorkspace[identity] = result.Metrics.UnresolvedLines;
+                    _lastUnresolvedLineCount = result.Metrics.UnresolvedLines;
+                    if (_lastUnresolvedLineCount > 0)
+                    {
+                        BtnRetryMissing.Content = result.UnresolvedDialogueCount > 0
+                            ? $"Sadece Eksik Satırları Tekrar Dene ({_lastUnresolvedLineCount:N0}; diyalog {result.UnresolvedDialogueCount:N0})"
+                            : $"Sadece Eksik Satırları Tekrar Dene ({_lastUnresolvedLineCount:N0})";
+                        BtnRetryMissing.Visibility = Visibility.Visible;
+                    }
+                    PluginsGrid.Items.Refresh();
+                    RefreshBackupsList();
+                }
+                else
+                    _unresolvedByWorkspace[identity] = result.Metrics.UnresolvedLines;
+
+                var audit = result.Audit;
+                var analysis = result.Analysis;
+                var gameTest = result.GameTest;
+                string fontMsg = result.Deployment.FontReport?.Message ?? "Font yaması kapalı";
+                string deployMsg = result.Deployment.Mode == InstallMode.DirectInstall
+                    ? $"Oyuna Kuruldu (Doğrulanmış yedek: {result.Deployment.BackupCreated?.BackupId} | Geri alma: uygulama içinden)"
+                    : BuildModDeploySummary(result.Deployment);
+                string statsPart = string.IsNullOrWhiteSpace(audit.EngineStatsSummary) ? "" : $" | Motor: {audit.EngineStatsSummary}";
+                bool translationApproved = audit.IsZeroErrorComplete;
+                bool runApproved = translationApproved && gameTest.Passed && !postflightHasCritical;
+                string outcome = runApproved
+                    ? "✔ YAMA TÜRKÇELEŞTİRİLDİ (%100)"
+                    : translationApproved
+                        ? postflightHasCritical ? "⚠ YAMA SONRASI KRİTİK SAĞLIK BULGUSU — TAMAMLANDI SAYILMADI" : "⚠ ÇEVİRİLER DENETİMDEN GEÇTİ; UYARI VAR"
+                        : $"⚠ YAMA TAMAMLANMADI ({audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır)";
+                string summary =
+                    $"{outcome} | Çevrilen/Sözlük: {analysis.ToTranslateCount + analysis.GlossaryReadyCount:N0} | " +
+                    $"Atlanan (Gereksiz/Nida/Kod): {analysis.SkippedDragonCount + analysis.SkippedTechnicalCount:N0} | Onarılan: {audit.RepairedCount} | " +
+                    $"Hata: {audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining}\n" +
+                    $"{gameTest.Summary} | {fontMsg} | {deployMsg}{rollbackMessage}{statsPart}";
+                AppendTranslationJobLog(job, summary.Replace(Environment.NewLine, " "));
+
+                job.Card.Phase = runApproved ? "Tamamlandı" : "Doğrulama uyarısı";
+                job.Card.Detail = runApproved ? "Paket ve oyun denetimi tamamlandı." : "Çeviri tamamlanmadı veya uyarı oluştu.";
+                job.Card.Percentage = 100;
+                UpdatePortalTranslationStrip();
+                if (isCurrentJob)
+                {
+                    AuditSummaryText.Text = summary;
+                    AuditSummaryText.Visibility = Visibility.Visible;
+                    MonitorProgress.Value = audit.TotalEntries <= 0 ? 0 : Math.Clamp(audit.VerifiedZeroError * 100.0 / audit.TotalEntries, 0, 100);
+                    MonitorPercentText.Text = $"Doğrulanan {audit.VerifiedZeroError:N0}/{audit.TotalEntries:N0}";
+                    MonitorPhaseText.Text = runApproved
+                        ? "✔ Çeviri denetimi ve paket dosyası doğrulaması tamamlandı; oyun başlatılmadı"
+                        : translationApproved
+                            ? postflightHasCritical ? "Yama tamamlandı sayılmadı: kritik sağlık bulgusu oluştu" : "Çeviri denetimi tamamlandı; doğrulama uyarısı var"
+                            : $"Tamamlanmadı: {audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır";
+                    if (PanelWorkspace.Visibility == Visibility.Visible)
+                        System.Windows.MessageBox.Show(summary, runApproved ? "Türkçe Yama Hazır" : "Türkçe Yama Tamamlanmadı",
+                            MessageBoxButton.OK, runApproved ? MessageBoxImage.Information : MessageBoxImage.Warning);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                HandleUserCancellation(job);
+            }
+            catch (Exception ex)
+            {
+                if (job.Cancellation.IsCancellationRequested || ex is TaskCanceledException || ex.InnerException is OperationCanceledException)
+                    HandleUserCancellation(job);
+                else
+                {
+                    AppendTranslationJobLog(job, $"HATA: {ex.Message}");
+                    if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase) && PanelWorkspace.Visibility == Visibility.Visible)
+                        System.Windows.MessageBox.Show(ex.Message, "İşlem Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _translationJobs.Remove(identity);
+                _translationJobCards.Remove(job.Card);
+                job.Cancellation.Dispose();
+                job.Completion.TrySetResult();
+                UpdatePortalTranslationStrip();
+                UpdateTranslationControlAvailability();
+            }
+        }
+
+        private static TurkishGlossary CloneGlossary(TurkishGlossary source, GameFamily family)
+        {
+            var snapshot = new TurkishGlossary();
+            snapshot.LoadEmbeddedForFamily(family);
+            foreach (var term in source.ExactTerms)
+                snapshot.AddOrUpdate(term.Key, term.Value);
+            snapshot.RebuildPhraseRules();
+            return snapshot;
+        }
+
+        private void UpdatePortalTranslationStrip()
+        {
+            if (PortalActiveTranslationsPanel == null) return;
+            bool active = _translationJobs.Count > 0;
+            PortalActiveTranslationsPanel.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            PortalActiveTranslationsCount.Text = $"{_translationJobs.Count}/{MaxConcurrentGameTranslations} oyun";
+        }
+
+        private void UpdateTranslationControlAvailability()
+        {
+            if (!IsLoaded || Dispatcher.HasShutdownStarted) return;
+            bool currentRunning = _isRunning;
+            BtnStartTop.IsEnabled = !currentRunning;
+            GameProfileCombo.IsEnabled = !currentRunning;
+            EngineCombo.IsEnabled = QualityProfileCombo.IsEnabled = ChkEngineFallback.IsEnabled = CharacterProfileCombo.IsEnabled = !currentRunning;
+            SettingsEngineCombo.IsEnabled = SettingsQualityCombo.IsEnabled = SettingsFallbackCheck.IsEnabled = SettingsCharacterProfileCombo.IsEnabled = !currentRunning;
+            BtnOpenSettingsPortal.IsEnabled = BtnOpenSettingsWorkspace.IsEnabled = _translationJobs.Count == 0;
+            BtnCancelTop.Visibility = currentRunning ? Visibility.Visible : Visibility.Collapsed;
+            BtnRetryMissing.Visibility = currentRunning || _lastUnresolvedLineCount <= 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (_translationJobs.TryGetValue(_activeWorkspaceIdentity, out var activeJob))
+            {
+                MonitorPhaseText.Text = GetFriendlyProgressLabel(activeJob.Card.Phase);
+                MonitorDetailText.Text = GetFriendlyProgressLabel(activeJob.Card.Detail);
+                MonitorProgress.Value = activeJob.Card.Percentage;
+                MonitorPercentText.Text = $"{activeJob.Card.Percentage:0.0}%";
+            }
+        }
+
+        private void AppendTranslationJobLog(TranslationJobContext job, string message)
+        {
+            if (string.Equals(job.Identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase))
+            {
+                AppendLog(message);
+                return;
+            }
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(job.ActivityLogPath)!);
+                File.AppendAllText(job.ActivityLogPath, $"[{DateTime.Now:O}] {message}{Environment.NewLine}");
+            }
+            catch { /* A per-game log must never interrupt translation. */ }
+        }
+
+        private void BtnRetryMissing_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isRunning || _lastUnresolvedLineCount <= 0) return;
+            var answer = System.Windows.MessageBox.Show(
+                $"Son çalışmada {_lastUnresolvedLineCount:N0} eksik/şüpheli satır kaldı. Tekrar tarama önbelleği kullanır; doğrulanmış çevirileri yeniden motora göndermez. Devam edilsin mi?",
+                "Eksik Satırları Tekrar Dene", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer == MessageBoxResult.Yes)
+                BtnStartTranslation_Click(this, new RoutedEventArgs());
+        }
+
+        private void UpdateStageBadges(string phase)
+        {
+            var goldBorder = (SolidColorBrush)FindResource("AccentGold");
+            var subtleBorder = (SolidColorBrush)FindResource("BorderSubtle");
+            var greenBorder = (SolidColorBrush)FindResource("StatusGreen");
+
+            bool isStage1 = phase.Contains("[1]", StringComparison.Ordinal) || phase.Contains("Sistem 1", StringComparison.OrdinalIgnoreCase);
+            bool isStage2 = phase.Contains("[2]", StringComparison.Ordinal) || phase.Contains("Sistem 2", StringComparison.OrdinalIgnoreCase);
+            bool isStage3 = phase.Contains("[3]", StringComparison.Ordinal) || phase.Contains("Sistem 3", StringComparison.OrdinalIgnoreCase) ||
+                            phase.Contains("Oyun Testi", StringComparison.OrdinalIgnoreCase) || phase.Contains("ONAYLANDI", StringComparison.OrdinalIgnoreCase);
+
+            BadgeSys1.BorderBrush = isStage1 ? goldBorder : (isStage2 || isStage3 ? greenBorder : subtleBorder);
+            BadgeSys2.BorderBrush = isStage2 ? goldBorder : (isStage3 ? greenBorder : subtleBorder);
+            BadgeGameTest.BorderBrush = isStage3 ? greenBorder : subtleBorder;
+        }
+
+        private static string GetFriendlyProgressLabel(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return value;
+            return value
+                .Replace("[1] Sistem 1 —", "Tarama ve çeviri —", StringComparison.OrdinalIgnoreCase)
+                .Replace("[2] Sistem 2 —", "Kalite kontrolü —", StringComparison.OrdinalIgnoreCase)
+                .Replace("[3] Sistem 3 —", "Paketleme —", StringComparison.OrdinalIgnoreCase)
+                .Replace("Sistem 1", "Çeviri", StringComparison.OrdinalIgnoreCase)
+                .Replace("Sistem 2", "Kalite kontrolü", StringComparison.OrdinalIgnoreCase)
+                .Replace("Sistem 3", "Paketleme", StringComparison.OrdinalIgnoreCase)
+                .Replace("[1]", string.Empty, StringComparison.Ordinal)
+                .Replace("[2]", string.Empty, StringComparison.Ordinal)
+                .Replace("[3]", string.Empty, StringComparison.Ordinal)
+                .Trim();
+        }
+
+        private static string BuildModDeploySummary(DeploymentResult dep)
+        {
+            var parts = new List<string>();
+            if (dep.InstalledToMo2) parts.Add($"MO2: {dep.Mo2ModFolder}");
+            if (dep.InstalledToVortex) parts.Add($"Vortex ZIP: {dep.VortexZipPath}");
+            parts.Add($"Paket ZIP: {dep.ZipPath ?? dep.OutputFolder}");
+            parts.Add(dep.Mode == InstallMode.ModManager
+                ? "MO2/Vortex'e otomatik eklenmedi; ZIP'i yöneticide içe aktarıp etkinleştirin. Oyun dosyalarına kurulmadı."
+                : "Bu klasör/ZIP dışa aktarıldı; oyuna kurulmadı.");
+            return string.Join(" | ", parts);
+        }
+
+        private void HandleUserCancellation(TranslationJobContext job)
+        {
+            int savedCount = job.Cache.GetEntryCount();
+            job.Card.Phase = "Durduruldu";
+            job.Card.Detail = $"{savedCount:N0} çeviri önbelleğe kaydedildi.";
+            if (string.Equals(job.Identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase))
+            {
+                MonitorPhaseText.Text = "Durduruldu";
+                MonitorDetailText.Text = $"Çeviri durduruldu. {savedCount:N0} çeviri önbelleğe kaydedildi; tekrar Başlat dediğinizde kaldığı yerden devam eder.";
+                FooterStatusText.Text = "Durduruldu (İlerleme kaydedildi).";
+            }
+            AppendTranslationJobLog(job, $"İşlem kullanıcı tarafından durduruldu. Önbellekte kayıtlı çeviri: {savedCount:N0}");
+        }
+
+        private void BtnCancelTranslation_Click(object sender, RoutedEventArgs e)
+        {
+            if (_translationJobs.TryGetValue(_activeWorkspaceIdentity, out var job))
+                job.Cancellation.Cancel();
+        }
+
+        private void BtnUninstallPatch_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null)
+            {
+                System.Windows.MessageBox.Show("Önce oyunu tespit edin veya oyun klasörünü seçin.", "Oyun Seçilmedi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (_currentGame.Profile.GameType == GameType.Fallout76)
+            {
+                System.Windows.MessageBox.Show("Bethesda Fallout 76 için üçüncü taraf mod/patch desteği vermiyor. Dosya değişikliği ve yama kaldırma engellendi.", "Fallout 76 Güvenlik Kısıtı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var confirm = System.Windows.MessageBox.Show(
+                $"{_currentGame.Profile.DisplayName} için manifestte kayıtlı Türkçe yama dosyaları geri alınsın mı? INI ve mod yöneticisi dosyaları korunur.",
+                "Türkçe Yamayı Kaldır",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm != MessageBoxResult.Yes) return;
+
+            var report = BackupManager.UninstallTurkishPatchDetailed(_currentGame.InstallPath);
+            if (!string.IsNullOrWhiteSpace(report.Error))
+            {
+                AppendLog($"Güvenli kaldırma durduruldu: {report.Error}");
+                System.Windows.MessageBox.Show(report.Error, "Güvenli Kaldırma Durduruldu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            RefreshBackupsList();
+            string status = !report.HasPotentialResiduals
+                ? "Manifest dışı olası Türkçe override bulunmadı; İngilizce oyun durumu bu taramayla doğrulanmış sayılmaz."
+                : "İngilizce durum doğrulanamadı. Korunmuş/şüpheli yollar: " + string.Join(", ", report.UnresolvedLocalizationPaths);
+            AppendLog($"Manifestteki yama geri alındı: {report.Actions} işlem. {status}");
+            System.Windows.MessageBox.Show(
+                $"Manifestteki yama geri alındı ({report.Actions} işlem).\n{status}",
+                "İngilizce Durum Doğrulanmadı",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+
+        private static string GetModNameForProfile(GameType gameType) => gameType switch
+        {
+            GameType.Fallout4 or GameType.Fallout4VR => "Fallout4_Turkce_Yama_TR",
+            GameType.Fallout76 => "Fallout76_Turkce_Yama_TR",
+            GameType.Fallout3 => "Fallout3_Turkce_Yama_TR",
+            GameType.FalloutNV => "FalloutNV_Turkce_Yama_TR",
+            _ => "Skyrim_Turkce_Yama_TR"
+        };
+
+        private void AppendLog(string message)
+        {
+            string? destinationLog = _activeGameLogPath;
+            Dispatcher.BeginInvoke(() =>
+            {
+                string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
+                _logLines.Enqueue(line);
+                while (_logLines.Count > 200)
+                    _logLines.Dequeue();
+
+                LogConsole.Text = string.Join(Environment.NewLine, _logLines);
+                LogConsole.ScrollToEnd();
+                if (!string.IsNullOrWhiteSpace(destinationLog))
+                {
+                    try { File.AppendAllText(destinationLog, $"[{DateTime.Now:O}] {message}{Environment.NewLine}"); }
+                    catch { /* Logging must not interrupt translation or deployment. */ }
+                }
+            });
+        }
+    }
+}

@@ -1,0 +1,491 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Security;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using BethesdaTrTranslator.Core.Fonts;
+using BethesdaTrTranslator.Core.Formats;
+using BethesdaTrTranslator.Core.Games;
+using BethesdaTrTranslator.Core.Models;
+
+namespace BethesdaTrTranslator.Core.Deployment
+{
+    public sealed class DeploymentResult
+    {
+        public InstallMode Mode { get; set; }
+        public bool UsedFallbackDirectInstall { get; set; }
+        public LanguageDeploymentStrategy LanguageStrategy { get; set; }
+        public string OutputFolder { get; set; } = string.Empty;
+        public string? ZipPath { get; set; }
+        public string? Mo2ModFolder { get; set; }
+        public string? VortexZipPath { get; set; }
+        public bool InstalledToMo2 { get; set; }
+        public bool InstalledToVortex { get; set; }
+        public BackupManifest? BackupCreated { get; set; }
+        public SwfPatchReport? FontReport { get; set; }
+        public int StringsFilesWritten { get; set; }
+        public int PluginsRebuilt { get; set; }
+        public bool LanguageIniUpdated { get; set; }
+        public string? UninstallBatPath { get; set; }
+    }
+
+    public static class PatchInstaller
+    {
+        public static DeploymentResult Deploy(
+            GameProfile profile,
+            string gameInstallPath,
+            ExtractionWorkspace workspace,
+            IReadOnlyList<DiscoveredPlugin> selectedPlugins,
+            TranslationOptions options,
+            IProgress<TranslationProgressReport>? progress = null)
+        {
+            if (!profile.IsFullTranslationSupported || profile.GameType == Models.GameType.Fallout76)
+                throw new NotSupportedException("Bu oyun profili için yama/üçüncü taraf mod kurulumu desteklenmiyor; hiçbir çıktı kurulmadı.");
+
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[3] Sistem 3 — Dosyalar Derleniyor",
+                Message = "Strings tabloları, eklentiler ve Türkçe font paralel oluşturuluyor...",
+                Completed = 0,
+                Total = 1
+            });
+
+            Encoding encoding = profile.GetStringsEncoding(options.ForceUtf8);
+            var generatedFiles = new ConcurrentDictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+
+            // 1. Rebuild all translated .STRINGS / .DLSTRINGS / .ILSTRINGS files in parallel
+            var entriesByStringsFile = workspace.Entries
+                .Where(e => e.SourceKind is not TextSourceKind.EmbeddedSubrecord and not TextSourceKind.InterfaceText &&
+                    !string.IsNullOrEmpty(e.StringsFilePathInOutput))
+                .GroupBy(e => e.StringsFilePathInOutput, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            Parallel.ForEach(entriesByStringsFile, group =>
+            {
+                string origRelPath = group.Key;
+                string targetRelPath = options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage
+                    ? Regex.Replace(origRelPath, @"_(English|en)(?=\.[^.]+$)", "_Turkish", RegexOptions.IgnoreCase)
+                    : origRelPath;
+
+                var kind = StringsFileCodec.DetectKind(origRelPath);
+                var translatedById = group
+                    .Where(e => e.QualityValidated && e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
+                    .ToDictionary(e => e.StringId, e => e.TranslatedText);
+
+                List<StringsEntry> rebuilt;
+                if (workspace.OriginalStringsFileBytes.TryGetValue(origRelPath, out byte[]? origBytes))
+                {
+                    rebuilt = StringsFileCodec.Read(origBytes, kind, encoding);
+                    foreach (var item in rebuilt)
+                    {
+                        if (translatedById.TryGetValue(item.Id, out string? trText) &&
+                            !string.IsNullOrWhiteSpace(trText))
+                        {
+                            item.Text = trText;
+                        }
+                    }
+                    if (options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage)
+                    {
+                        var brokenIds = group
+                            .Where(e => e.Status is TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error)
+                            .Select(e => e.StringId)
+                            .ToHashSet();
+                        rebuilt.RemoveAll(item => brokenIds.Contains(item.Id));
+                    }
+                }
+                else
+                {
+                    var outputEntries = options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage
+                        ? group.Where(e => e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
+                        : group;
+                    rebuilt = outputEntries
+                        .Where(e => !string.IsNullOrWhiteSpace(e.TranslatedText) || string.IsNullOrWhiteSpace(e.OriginalText))
+                        .Select(e => new StringsEntry
+                        {
+                            Id = e.StringId,
+                            Text = e.Status is TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error ||
+                                !e.QualityValidated || string.IsNullOrWhiteSpace(e.TranslatedText)
+                                ? e.OriginalText
+                                : e.TranslatedText
+                        })
+                        .ToList();
+                }
+
+                generatedFiles[targetRelPath] = StringsFileCodec.Write(rebuilt, kind, encoding);
+            });
+
+            var interfaceGroups = workspace.Entries
+                .Where(e => e.SourceKind == TextSourceKind.InterfaceText && !string.IsNullOrEmpty(e.StringsFilePathInOutput))
+                .GroupBy(e => e.StringsFilePathInOutput, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            foreach (var group in interfaceGroups)
+            {
+                if (!workspace.OriginalStringsFileBytes.TryGetValue(group.Key, out byte[]? originalBytes))
+                    throw new InvalidDataException($"Interface Translate kaynağı korunmamış: {group.Key}");
+                InterfaceTextDocument document = InterfaceTextCodec.Read(originalBytes);
+                var translatedByLine = group
+                    .Where(e => e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
+                    .ToDictionary(e => checked((int)e.StringId), e => e.TranslatedText);
+                var excludedLines = options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage
+                    ? group.Where(e => e.Status is TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error)
+                        .Select(e => checked((int)e.StringId)).ToHashSet()
+                    : null;
+                if (options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage && translatedByLine.Count == 0)
+                    continue;
+                string targetPath = group.Key;
+                if (options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage)
+                    targetPath = Path.Combine(Path.GetDirectoryName(group.Key) ?? "Interface", "Translate_TURKISH.txt");
+                generatedFiles[targetPath] = InterfaceTextCodec.Write(document, translatedByLine, excludedLines);
+            }
+
+            // 2. Rebuild non-localized plugins in parallel with binary integrity verification
+            var embeddedByPlugin = workspace.Entries
+                .Where(e => e.SourceKind == TextSourceKind.EmbeddedSubrecord && e.QualityValidated &&
+                    e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
+                .GroupBy(e => e.PluginFileName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            int pluginsRebuilt = 0;
+            Parallel.ForEach(embeddedByPlugin, group =>
+            {
+                var plugin = selectedPlugins.FirstOrDefault(p =>
+                    string.Equals(p.FileName, group.Key, StringComparison.OrdinalIgnoreCase));
+                if (plugin == null || !File.Exists(plugin.FilePath)) return;
+
+                var map = group.ToDictionary(e => e.UniqueKey, e => e.TranslatedText);
+                byte[] modifiedPlugin = PluginRecordCodec.ApplyEmbeddedTranslations(plugin.FilePath, map, encoding, profile.GameType);
+                generatedFiles[plugin.FileName] = modifiedPlugin;
+                Interlocked.Increment(ref pluginsRebuilt);
+            });
+
+            // 3. Patch original fonts_en.swf for Turkish glyphs (ı, İ, ğ, Ğ, ş, Ş)
+            SwfPatchReport? fontReport = null;
+            if (options.PatchTurkishFontGlyphs && workspace.OriginalFontSwfBytes != null)
+            {
+                var (patchedSwf, report) = SwfTurkishFontPatcher.PatchTurkishGlyphs(workspace.OriginalFontSwfBytes);
+                fontReport = report;
+                if (report.WasModified)
+                {
+                    generatedFiles[profile.FontSwfRelativePath] = patchedSwf;
+                }
+            }
+
+            var generatedDict = new Dictionary<string, byte[]>(generatedFiles, StringComparer.OrdinalIgnoreCase);
+
+            var result = new DeploymentResult
+            {
+                Mode = options.InstallMode,
+                LanguageStrategy = options.LanguageStrategy,
+                FontReport = fontReport,
+                StringsFilesWritten = entriesByStringsFile.Count + interfaceGroups.Count,
+                PluginsRebuilt = pluginsRebuilt
+            };
+
+            if (options.InstallMode == InstallMode.DirectInstall)
+            {
+                DeployDirectToGame(profile, gameInstallPath, workspace, generatedDict, options, result, progress);
+                return result;
+            }
+
+            // Mod Manager (MO2 + Vortex) OR Manual Package Export
+            try
+            {
+                string targetModParent = ResolveExportParent(profile, gameInstallPath, options.OutputDirectory);
+                string modName = SanitizeFileName(options.ModName);
+
+                string modRoot = targetModParent;
+                if (Directory.Exists(modRoot) && Directory.EnumerateFileSystemEntries(modRoot).Any())
+                    throw new IOException($"ModOutput dolu; mevcut çeviriler ve kullanıcı dosyaları korunarak yazma durduruldu. Önce geçerli çıktıyı arşivleyip ModOutput'u boşaltın: {modRoot}");
+                string requestedZipPath = Path.Combine(targetModParent, modName + ".zip");
+                if (options.CreateZipArchive && File.Exists(requestedZipPath))
+                    throw new IOException($"Mod ZIP dosyası zaten var; mevcut dosya korunarak yazma durduruldu: {requestedZipPath}");
+                Directory.CreateDirectory(modRoot);
+                CleanConflictingLanguageStrings(modRoot, options.LanguageStrategy);
+                WriteFilesToTarget(modRoot, generatedDict, progress, "[3] Sistem 3 — Mod klasörü yazılıyor");
+                result.OutputFolder = modRoot;
+
+                if (options.CreateZipArchive)
+                {
+                    string zipPath = CreateModPackageZip(targetModParent, modName, generatedDict, profile);
+                    result.ZipPath = zipPath;
+
+                }
+
+                return result;
+            }
+            catch (Exception ex) when (options.InstallMode == InstallMode.ModWithAutoFallback)
+            {
+                throw new InvalidOperationException(
+                    "Bağımsız mod çıktısı oluşturulamadı. Güvenlik için doğrudan oyun dosyalarına kurulum yapılmadı; oyun dosyaları değiştirilmedi.", ex);
+            }
+        }
+
+        private static string ResolveExportParent(GameProfile profile, string gameInstallPath, string? requestedPath)
+        {
+            string gameRoot = Path.GetFullPath(gameInstallPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string exportParent;
+            if (string.IsNullOrWhiteSpace(requestedPath))
+            {
+                exportParent = Path.Combine(AppContext.BaseDirectory, "ModOutput");
+            }
+            else
+            {
+                exportParent = Path.GetFullPath(requestedPath);
+            }
+
+            string normalizedParent = Path.GetFullPath(exportParent).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (normalizedParent.Equals(gameRoot, StringComparison.OrdinalIgnoreCase) ||
+                normalizedParent.StartsWith(gameRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Mod dışa aktarma klasörü oyun klasörünün içinde olamaz. Oyun dosyalarının yanına gereksiz çıktı yazılması engellendi.");
+            return normalizedParent;
+        }
+
+        private static string SanitizeFileName(string? value)
+        {
+            string safe = string.Concat((value ?? string.Empty).Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch)).Trim().Trim('.', ' ');
+            if (string.IsNullOrWhiteSpace(safe) || safe is "." or "..")
+                throw new InvalidOperationException("Mod paket adı geçerli bir klasör adı olmalıdır.");
+            return safe;
+        }
+
+        private static string CreateModPackageZip(
+            string targetParentDir,
+            string modName,
+            Dictionary<string, byte[]> generatedFiles,
+            GameProfile profile)
+        {
+            Directory.CreateDirectory(targetParentDir);
+            string zipPath = Path.Combine(targetParentDir, modName + ".zip");
+            if (File.Exists(zipPath))
+                throw new IOException($"Mod ZIP dosyası zaten var; üzerine yazılmadı: {zipPath}");
+
+            // Build ZIP directly in memory/stream with CompressionLevel.Fastest (standard Data-root + fomod\info.xml for MO2 & Vortex)
+            using var fs = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None, 65536);
+            using var archive = new ZipArchive(fs, ZipArchiveMode.Create);
+
+            foreach (var (relPath, bytes) in generatedFiles)
+            {
+                string zipEntryName = "Data/" + relPath.Replace('\\', '/').TrimStart('/');
+                var entry = archive.CreateEntry(zipEntryName, CompressionLevel.Fastest);
+                using var es = entry.Open();
+                es.Write(bytes, 0, bytes.Length);
+            }
+
+            // Include FOMOD metadata so both MO2 & Vortex show clean Mod Name & Version
+            string infoXml =
+                $"<fomod>\n" +
+                $"  <Name>{SecurityElement.Escape(profile.DisplayName + " — Türkçe Yama (AetherTranslator TR)")}</Name>\n" +
+                $"  <Author>AetherTranslator TR</Author>\n" +
+                $"  <Version>1.0.0</Version>\n" +
+                $"  <Description>Denetim raporu ekli Türkçe lokalizasyon paketi. MO2 veya Vortex içinden kullanıcı tarafından yüklenip etkinleştirilir.</Description>\n" +
+                $"</fomod>\n";
+            var infoEntry = archive.CreateEntry("fomod/info.xml", CompressionLevel.Fastest);
+            using (var es = infoEntry.Open())
+            {
+                byte[] xmlBytes = new UTF8Encoding(false).GetBytes(infoXml);
+                es.Write(xmlBytes, 0, xmlBytes.Length);
+            }
+
+            return zipPath;
+        }
+
+        private static void WriteMo2MetaIni(string mo2ModPath, GameProfile profile)
+        {
+            string metaPath = Path.Combine(mo2ModPath, "meta.ini");
+            string content =
+                "[General]\r\n" +
+                $"modid=0\r\n" +
+                $"version=1.0.0\r\n" +
+                $"newestVersion=1.0.0\r\n" +
+                $"category=\"Translation\"\r\n" +
+                $"notes=\"AetherTranslator TR tarafindan olusturuldu ({profile.DisplayName})\"\r\n" +
+                $"installationFile=\r\n";
+            File.WriteAllText(metaPath, content, new UTF8Encoding(false));
+        }
+
+        private static void DeployDirectToGame(
+            GameProfile profile,
+            string gameInstallPath,
+            ExtractionWorkspace workspace,
+            Dictionary<string, byte[]> generatedFiles,
+            TranslationOptions options,
+            DeploymentResult result,
+            IProgress<TranslationProgressReport>? progress)
+        {
+            ValidateDirectInstallPayload(generatedFiles.Keys);
+            if (!options.CreateBackupBeforeDirectInstall)
+                throw new InvalidOperationException("Doğrudan kurulum güvenilir kaynak doğrulamalı yedek gerektirir; yedeksiz kurulum engellendi.");
+
+            string gameVersion = ReadGameVersion(profile, gameInstallPath);
+            var verifiedSources = new Dictionary<string, VerifiedLocalizationSource>(workspace.OriginalStringsSources, StringComparer.OrdinalIgnoreCase);
+            if (workspace.OriginalFontSwfBytes != null && !string.IsNullOrWhiteSpace(workspace.FontSourceArchive))
+            {
+                var fi = new FileInfo(workspace.FontSourceArchive);
+                bool trustedFontArchive = string.Equals(Path.GetFileName(workspace.FontSourceArchive), profile.FontArchiveName, StringComparison.OrdinalIgnoreCase) &&
+                    Path.GetFullPath(workspace.FontSourceArchive).StartsWith(
+                        Path.GetFullPath(Path.Combine(gameInstallPath, "Data")).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,
+                        StringComparison.OrdinalIgnoreCase);
+                verifiedSources[profile.FontSwfRelativePath] = new VerifiedLocalizationSource
+                {
+                    Bytes = workspace.OriginalFontSwfBytes,
+                    ArchivePath = workspace.FontSourceArchive,
+                    ArchiveEntry = profile.FontSwfRelativePath,
+                    Language = "binary",
+                    IsTrustedGameArchive = trustedFontArchive,
+                    ArchiveLength = fi.Exists ? fi.Length : 0,
+                    ArchiveLastWriteUtc = fi.Exists ? fi.LastWriteTimeUtc : DateTime.MinValue
+                };
+            }
+
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[3] Sistem 3 — Yedekleme & Save Kaydı",
+                Message = "Orijinal İngilizce dosyalar, Türkçe yama ve save'ler yedekleniyor...",
+                Completed = 0,
+                Total = generatedFiles.Count
+            });
+
+            if (options.CreateBackupBeforeDirectInstall)
+            {
+                result.BackupCreated = BackupManager.CreateBackup(
+                    gameInstallPath,
+                    profile.DisplayName,
+                    generatedFiles.Keys,
+                    profile.GameType,
+                    gameVersion,
+                    verifiedSources);
+
+                if (options.BackupSavesBeforeDirectInstall)
+                    BackupManager.BackupUserSaves(gameInstallPath, result.BackupCreated, profile.GameType);
+
+                BackupManager.SaveSystemPatchAndOriginalArchive(
+                    profile.GameType,
+                    workspace.OriginalStringsFileBytes,
+                    workspace.OriginalFontSwfBytes,
+                    profile.FontSwfRelativePath,
+                    generatedFiles,
+                    options.SystemArchiveRoot,
+                    gameInstallPath,
+                    gameVersion,
+                    verifiedSources);
+            }
+
+            string dataDir = Path.Combine(gameInstallPath, "Data");
+            WriteFilesToTarget(dataDir, generatedFiles, progress, "[3] Sistem 3 — Oyunun Üstüne Kuruluyor");
+            if (result.BackupCreated != null)
+                BackupManager.RecordInstalledFileHashes(result.BackupCreated, generatedFiles);
+            result.UninstallBatPath = WriteUninstallBat(gameInstallPath, result.BackupCreated, generatedFiles.Keys, profile);
+            result.OutputFolder = dataDir;
+        }
+
+        private static string ReadGameVersion(GameProfile profile, string gameInstallPath)
+        {
+            foreach (string exe in profile.ExecutableNames)
+            {
+                string path = Path.Combine(gameInstallPath, exe);
+                if (!File.Exists(path)) continue;
+                var version = FileVersionInfo.GetVersionInfo(path);
+                string value = string.IsNullOrWhiteSpace(version.ProductVersion) ? version.FileVersion ?? string.Empty : version.ProductVersion;
+                if (!string.IsNullOrWhiteSpace(value)) return value;
+            }
+            return "unknown";
+        }
+
+        internal static void ValidateDirectInstallPayload(IEnumerable<string> relativePaths)
+        {
+            if (relativePaths.Any(path => path.EndsWith(".esm", StringComparison.OrdinalIgnoreCase) ||
+                                          path.EndsWith(".esp", StringComparison.OrdinalIgnoreCase) ||
+                                          path.EndsWith(".esl", StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new InvalidOperationException(
+                    "Doğrudan kurulum ESM/ESP/ESL dosyalarını değiştiremez. Eklentileri yalıtılmış MO2/Vortex mod çıktısına aktarın; orijinal oyun ve Creations dosyaları korunur.");
+            }
+        }
+
+        public static string WriteUninstallBat(
+            string gameInstallPath,
+            BackupManifest? manifest,
+            IEnumerable<string> installedRelativeDataPaths,
+            GameProfile profile)
+        {
+            string batPath = Path.Combine(gameInstallPath, "Aether_Yama_Kaldir.bat");
+            var sb = new StringBuilder();
+            sb.AppendLine("@echo off");
+            sb.AppendLine("chcp 65001 >nul");
+            sb.AppendLine("echo.");
+            sb.AppendLine("echo Bu eski toplu kaldirici dosya degistirmez.");
+            sb.AppendLine("echo Guvenli kaldirma icin AetherTranslator TR uygulamasindaki manifest dogrulamali geri alma dugmesini kullanin.");
+            sb.AppendLine("echo Kaynak veya hash dogrulanamazsa uygulama islemi durdurur.");
+            _ = manifest;
+            _ = installedRelativeDataPaths;
+            _ = profile;
+            sb.AppendLine("pause");
+
+            File.WriteAllText(batPath, sb.ToString(), new UTF8Encoding(false));
+            return batPath;
+        }
+
+        private static void CleanConflictingLanguageStrings(string modRoot, LanguageDeploymentStrategy strategy)
+        {
+            string sDir = Path.Combine(modRoot, "Strings");
+            if (!Directory.Exists(sDir)) return;
+            string removePattern = strategy == LanguageDeploymentStrategy.AddTurkishLanguage ? "*_English.*STRINGS" : "*_Turkish.*STRINGS";
+            foreach (string f in Directory.GetFiles(sDir, removePattern))
+            {
+                try { File.Delete(f); } catch { }
+            }
+        }
+
+        private static void WriteFilesToTarget(
+            string targetRoot,
+            Dictionary<string, byte[]> files,
+            IProgress<TranslationProgressReport>? progress,
+            string phaseName)
+        {
+            int done = 0;
+            object gate = new();
+            var createdDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            Parallel.ForEach(
+                files,
+                new ParallelOptions { MaxDegreeOfParallelism = 8 },
+                kv =>
+                {
+                    string fullPath = Path.Combine(targetRoot, kv.Key);
+                    string? dir = Path.GetDirectoryName(fullPath);
+                    if (!string.IsNullOrEmpty(dir))
+                    {
+                        lock (gate)
+                        {
+                            if (createdDirs.Add(dir))
+                                Directory.CreateDirectory(dir);
+                        }
+                    }
+
+                    // Atomic write via staging temp file so existing files are never half-written
+                    string tmpPath = fullPath + ".aether_tmp";
+                    File.WriteAllBytes(tmpPath, kv.Value);
+                    File.Move(tmpPath, fullPath, overwrite: true);
+                    int current = Interlocked.Increment(ref done);
+
+                    if (progress != null && (current % 10 == 0 || current == files.Count))
+                    {
+                        progress.Report(new TranslationProgressReport
+                        {
+                            Phase = phaseName,
+                            Message = $"Yazılıyor: {current}/{files.Count} dosya",
+                            Completed = current,
+                            Total = files.Count
+                        });
+                    }
+                });
+        }
+    }
+}

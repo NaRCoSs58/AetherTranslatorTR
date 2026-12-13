@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using BethesdaTrTranslator.Core.Models;
+
+namespace BethesdaTrTranslator.Core.Translation
+{
+    public enum ContentDisposition
+    {
+        Translate,
+        SkipDragonOrNonEnglish,
+        SkipCodeOrTechnical
+    }
+
+    public sealed class AnalysisReport
+    {
+        public int TotalScanned { get; set; }
+        public int ToTranslateCount { get; set; }
+        public int GlossaryReadyCount { get; set; }
+        public int SkippedDragonCount { get; set; }
+        public int SkippedTechnicalCount { get; set; }
+    }
+
+    /// <summary>
+    /// Pre-translation analyzer for shared technical noise plus family-scoped Skyrim Dovahzul protection.
+    /// Ordinary dialogue and player-readable text remain translatable in every supported game.
+    /// </summary>
+    public static class ContentAnalyzer
+    {
+        private static readonly HashSet<string> DovahzulWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "aam", "aav", "aaz", "ag", "ah", "ahrk", "ak", "al", "alduin", "alok", "alun", "an", "aq", "ar",
+            "aus", "baan", "bah", "balaan", "beh", "bey", "bo", "bok", "bol", "bood", "brah", "brey", "brii",
+            "brit", "brod", "brom", "bruniik", "daan", "daar", "dah", "dein", "dii", "diin", "diiv", "do",
+            "dok", "dov", "dovah", "dovahkiin", "dreh", "drem", "drey", "dro", "drun", "du", "dul", "dun",
+            "dur", "durnehviir", "duum", "eh", "ei", "ek", "enook", "ensosin", "er", "ey", "faad", "faal",
+            "faas", "fah", "fahdon", "feim", "fel", "fen", "fey", "feyn", "fiik", "filok", "fin", "fo",
+            "fok", "fol", "fonaar", "for", "fos", "fot", "frin", "frod", "fron", "frul", "ful", "fun",
+            "fundein", "fus", "gaan", "gaar", "gah", "gahvon", "gein", "gel", "giin", "go", "gol", "golt",
+            "govey", "graan", "grah", "gral", "greh", "grind", "gro", "grohiik", "gron", "gut", "haal",
+            "haas", "haav", "hab", "hah", "hahkun", "hahnu", "hev", "hevnoraak", "hi", "him", "hin", "hok",
+            "hokoron", "hon", "hor", "horvut", "hul", "hun", "hus", "iiz", "in", "jer", "joor", "jor",
+            "joriin", "jun", "kaal", "kaan", "kaaz", "kah", "keizaal", "kel", "kendov", "kest", "key",
+            "keyn", "kii", "kiin", "kiir", "klo", "klov", "ko", "kod", "kol", "konahrik", "koor", "kopraan",
+            "kos", "krah", "krent", "krii", "kriid", "krif", "kril", "krilot", "kron", "krosis", "kruziik",
+            "kruziikrel", "kul", "kun", "kuur", "laan", "laas", "laat", "lah", "lahney", "lahvu", "lain",
+            "lein", "liiv", "lin", "lingrah", "liz", "lo", "lok", "lol", "lon", "los", "lot", "lovaas",
+            "lu", "luk", "lun", "luv", "ma", "maar", "mah", "mahfaeraak", "mal", "malur", "med", "mei",
+            "mey", "meyz", "mid", "miin", "mir", "mirmulnir", "mod", "monah", "moro", "morokei", "mot",
+            "motmah", "mu", "mul", "mun", "muz", "naak", "naal", "nah", "nahgah", "nahkip", "nahkriin",
+            "nahl", "nahlot", "nau", "naus", "nav", "ne", "neh", "nei", "ney", "ni", "nid", "nii", "niin",
+            "nik", "nil", "nir", "nis", "nivahriin", "no", "nok", "nol", "nom", "non", "nos", "nu", "nus",
+            "nuv", "oblaan", "od", "odahviing", "ofan", "oh", "ok", "ol", "om", "on", "onik", "ont", "orin",
+            "os", "osos", "ot", "otar", "ov", "paak", "paar", "paarthurnax", "pah", "pal", "peyt", "pindaar",
+            "pogaan", "praan", "prem", "prodah", "pruzah", "pur", "qah", "qeth", "qethsegol", "qo", "qol",
+            "qoth", "raan", "rah", "rahgol", "rahgot", "ran", "relonikiv", "rii", "riik", "ril", "rin",
+            "ro", "rok", "ron", "roth", "ru", "rul", "run", "ruz", "sa", "sah", "sahloknir", "sahqo",
+            "sahrot", "sahrotar", "sahsunaar", "sahun", "seid", "sel", "sen", "shaan", "shal", "shul",
+            "siiv", "sil", "sin", "sinon", "sios", "sizaan", "skul", "slen", "smoliin", "snum", "sod",
+            "sol", "sos", "sot", "sov", "spaan", "stin", "strun", "su", "sul", "suleyk", "sum", "sun",
+            "suur", "taaz", "tah", "tahrodiis", "tey", "thur", "thuum", "thu'um", "tiid", "tinvaak", "tol",
+            "toor", "tu", "tul", "tur", "un", "unaan", "unslaad", "unt", "ur", "uz", "vaaz", "vah",
+            "vahriin", "vahrukiv", "vahzah", "val", "van", "vey", "viik", "viing", "viintaas", "viir",
+            "vokul", "vokun", "vol", "volsung", "volun", "vonun", "vor", "vos", "voth", "vul", "vulon",
+            "vur", "wah", "wen", "wiin", "wuld", "wund", "wundunne", "yah", "yol", "yor", "yoriik",
+            "zah", "zahkrii", "zahrahmiik", "zey", "zeymah", "zii", "zil", "zin", "zindro", "zok", "zol",
+            "zoor", "zun", "zu'u"
+        };
+
+        private static readonly HashSet<string> CommonEnglishWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "and", "or", "is", "are", "was", "were", "be", "been", "to", "of", "in", "for", "on",
+            "with", "as", "by", "at", "from", "this", "that", "it", "you", "your", "i", "my", "we", "our",
+            "they", "their", "he", "she", "his", "her", "will", "would", "can", "could", "should", "must",
+            "have", "has", "had", "do", "does", "did", "not", "no", "yes", "what", "who", "where", "when",
+            "why", "how", "all", "some", "any", "more", "most", "new", "old", "good", "bad", "one", "two",
+            "three", "dragon", "force", "fire", "frost", "storm", "sword", "shield", "armor", "magic",
+            "health", "stamina", "magicka", "quest", "find", "kill", "speak", "talk", "open", "close",
+            "take", "give", "return", "enter", "leave", "read", "book", "key", "gold", "iron", "steel",
+            "hello", "greetings", "welcome", "please", "thank", "sorry", "help", "wait", "follow", "stop",
+            "power", "vault", "activate", "unlock", "press", "use", "search", "transfer", "scrap"
+        };
+
+        private static readonly HashSet<string> DebugWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "TEST", "DEBUG", "UNUSED", "TODO", "DNT", "PH", "PLACEHOLDER", "DUMMY", "DEPRECATED", "TEMP", "WIP"
+        };
+
+        private static readonly Regex WordRx = new(@"[A-Za-z']+", RegexOptions.Compiled);
+        private static readonly Regex AssetExtEndRx = new(
+            @"(?:^|[\\/])[A-Za-z0-9_\-\. ]+\.(nif|dds|bgsm|bgem|hkx|wav|fuz|xwm|lip|fus|bik|bk2|tri|lod|bto|btr|uvd|pex|psc|swf|bsa|ba2|esm|esp|esl|txt|ini|xml|json)$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex IdentifierRx = new(@"^[A-Za-z0-9_]+$", RegexOptions.Compiled);
+        private static readonly Regex CamelCodeRx = new(@"^[a-z]{2,}[A-Z][A-Za-z0-9]+$", RegexOptions.Compiled);
+        private static readonly Regex HexTokenRx = new(@"^0x[0-9A-Fa-f]{4,}$", RegexOptions.Compiled);
+        private static readonly Regex UrlRx = new(@"^(https?://\S+|www\.\S+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex RomanNumeralRx = new(@"^(?:I{2,3}|IV|VI{1,3}|IX|XI{1,3}|XV|XX)$", RegexOptions.Compiled);
+        private static readonly Regex PlaceholderLabelRx = new(@"^(\(none\)|<empty>|<missing>|n/a|--+|==+|\*\*+|x+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex BracketDebugPrefixRx = new(
+            @"^\[(?:TEST|DEBUG|UNUSED|TODO|DNT|PH|TEMP|WIP|DEPRECATED|DELETED|PLACEHOLDER|DO\s*NOT\s*(?:USE|TRANSLATE))\]",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        public static ContentDisposition Classify(TranslatableEntry entry, bool skipDragonAndNonEnglish) =>
+            Classify(entry, skipDragonAndNonEnglish, GameFamily.Skyrim);
+
+        public static ContentDisposition Classify(TranslatableEntry entry, bool skipDragonAndNonEnglish, GameFamily family)
+        {
+            bool protectSkyrimDragonLanguage = skipDragonAndNonEnglish && family == GameFamily.Skyrim;
+            string text = entry.OriginalText?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(text))
+                return ContentDisposition.SkipCodeOrTechnical;
+
+            // Explicit Word of Power Dovahzul word record (WOOP:FULL)
+            if (entry.RecordType.StartsWith("WOOP:FULL", StringComparison.OrdinalIgnoreCase))
+                return protectSkyrimDragonLanguage ? ContentDisposition.SkipDragonOrNonEnglish : ContentDisposition.Translate;
+
+            if (PlaceholderLabelRx.IsMatch(text))
+                return ContentDisposition.SkipCodeOrTechnical;
+
+            string stripped = TagProtector.TokenPattern.Replace(text, " ").Trim();
+            if (string.IsNullOrWhiteSpace(stripped))
+                return ContentDisposition.SkipCodeOrTechnical;
+
+            // Skip asset paths (both compact and spaced paths ending with engine file extensions)
+            if ((stripped.Contains('\\') || stripped.Contains('/') || !stripped.Contains(' ')) && AssetExtEndRx.IsMatch(stripped))
+                return ContentDisposition.SkipCodeOrTechnical;
+
+            if (UrlRx.IsMatch(stripped) || HexTokenRx.IsMatch(stripped))
+                return ContentDisposition.SkipCodeOrTechnical;
+
+            // Skip bracketed debug / internal QA markers ([TEST], [DEBUG], [TEST] Unused cell, [DO NOT TRANSLATE], etc.)
+            if (BracketDebugPrefixRx.IsMatch(stripped))
+                return ContentDisposition.SkipCodeOrTechnical;
+
+            if (stripped.StartsWith("[") && stripped.EndsWith("]"))
+            {
+                string upper = stripped.ToUpperInvariant();
+                if (DebugWords.Any(dw => upper.Contains(dw, StringComparison.Ordinal)) || upper.Contains("DO NOT"))
+                    return ContentDisposition.SkipCodeOrTechnical;
+            }
+
+            if ((stripped.StartsWith("DNT:", StringComparison.OrdinalIgnoreCase) ||
+                 stripped.StartsWith("TEST:", StringComparison.OrdinalIgnoreCase) ||
+                 stripped.StartsWith("DEBUG:", StringComparison.OrdinalIgnoreCase)))
+            {
+                return ContentDisposition.SkipCodeOrTechnical;
+            }
+
+            // Skip technical snake_case / camelCase variable names (e.g., mq_stage_01, playerRefAlias)
+            if (!stripped.Contains(' '))
+            {
+                if (stripped.Contains('_') && IdentifierRx.IsMatch(stripped))
+                    return ContentDisposition.SkipCodeOrTechnical;
+
+                if (CamelCodeRx.IsMatch(stripped))
+                    return ContentDisposition.SkipCodeOrTechnical;
+
+                // Isolated single capital key glyph (e.g., "E", "X") or Roman numeral ("IV", "XII")
+                if (stripped.Length == 1 && char.IsLetter(stripped[0]))
+                    return ContentDisposition.SkipCodeOrTechnical;
+
+                if (RomanNumeralRx.IsMatch(stripped))
+                    return ContentDisposition.SkipCodeOrTechnical;
+            }
+
+            // Skip internal TEMP_/DEBUG_ EditorID placeholders when text itself is clearly dummy text
+            if (!string.IsNullOrEmpty(entry.EditorId) &&
+                (entry.EditorId.StartsWith("zz", StringComparison.OrdinalIgnoreCase) ||
+                 entry.EditorId.StartsWith("TEMP_", StringComparison.OrdinalIgnoreCase) ||
+                 entry.EditorId.StartsWith("DEBUG_", StringComparison.OrdinalIgnoreCase)) &&
+                WordRx.Matches(stripped).Count <= 3 &&
+                WordRx.Matches(stripped).Cast<Match>().Any(m => DebugWords.Contains(m.Value)))
+            {
+                return ContentDisposition.SkipCodeOrTechnical;
+            }
+
+            var words = WordRx.Matches(stripped).Select(m => m.Value).ToList();
+            if (words.Count == 0)
+                return ContentDisposition.SkipCodeOrTechnical;
+
+            if (!protectSkyrimDragonLanguage)
+                return ContentDisposition.Translate;
+
+            if (IsDragonSpeech(words))
+                return ContentDisposition.SkipDragonOrNonEnglish;
+
+            return ContentDisposition.Translate;
+        }
+
+        private static bool IsDragonSpeech(List<string> words)
+        {
+            int dovahCount = 0;
+            int englishCount = 0;
+
+            foreach (string w in words)
+            {
+                if (DovahzulWords.Contains(w)) dovahCount++;
+                if (CommonEnglishWords.Contains(w)) englishCount++;
+            }
+
+            if (dovahCount == 0)
+                return false;
+
+            // A single Dovahzul-looking word may also be a normal spoken line/name.
+            // Only the explicit WOOP record above is sufficient evidence for a one-word record.
+            if (words.Count == 1)
+                return false;
+
+            double dovahRatio = (double)dovahCount / words.Count;
+            if (dovahRatio >= 0.60 && englishCount <= 1)
+                return true;
+
+            return false;
+        }
+    }
+}
