@@ -25,7 +25,13 @@ namespace BethesdaTrTranslator.Core.Translation
             @"ZXT[\s_-]*(\d+)[\s_-]*ZX",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static ProtectedText Mask(string input)
+        public static ProtectedText Mask(string input) => Mask(input, null);
+
+        /// <summary>
+        /// Masks engine tags and, when given, protected character names. Names get unpadded placeholders so
+        /// Turkish suffixes can attach to them ("ZXT1ZX'ın" → "Hadvar'ın").
+        /// </summary>
+        public static ProtectedText Mask(string input, ProtectedNameSet? names)
         {
             if (string.IsNullOrEmpty(input))
                 return new ProtectedText { MaskedText = input ?? string.Empty };
@@ -37,6 +43,16 @@ namespace BethesdaTrTranslator.Core.Translation
                 tokens.Add(match.Value);
                 return $" ZXT{idx}ZX ";
             });
+
+            if (names != null && !names.IsEmpty)
+            {
+                masked = names.Replace(masked, match =>
+                {
+                    int idx = tokens.Count;
+                    tokens.Add(match.Value);
+                    return $"ZXT{idx}ZX";
+                });
+            }
 
             masked = Regex.Replace(masked, @"[ ]{2,}", " ").Trim();
 

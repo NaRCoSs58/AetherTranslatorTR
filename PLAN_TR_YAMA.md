@@ -101,7 +101,7 @@ Kurallar: her indirme kendi boş klasörüne (`C:\Tools\RE\<araç>`), yalnız re
 **Aşama 1 — Kapsam raporu + ad koruması (Skyrim SE)**
 - [YAPILDI] Kaynak türüne ve kayıt türüne göre sayım raporu (JSON, günlükte özet). Arayüzde tablo: [AÇIK].
 - [YAPILDI] `NPC_` Unique bayrağına dayalı ad koruma kuralı + testleri (FO3/NV/Oblivion için tek kullanım kuralı).
-- [AÇIK] Korunan adların diyalog içinde de korunması (EKSIKLER 4c).
+- [YAPILDI] Korunan adların diyalog/kitap içinde de korunması ve sözlükteki karakter adı girdilerinin düzeltilmesi (EKSIKLER 4c).
 - [AÇIK] Gerçek `Skyrim.esm` + DLC + CC üzerinde ilk tam ölçüm. Hedef: kapsam dışı kalan her metnin nedeni listelensin.
 
 **Aşama 2 — Skyrim SE %100 metin**
