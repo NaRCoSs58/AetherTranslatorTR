@@ -143,7 +143,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                     continue;
                 string targetPath = group.Key;
                 if (options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage)
-                    targetPath = Path.Combine(Path.GetDirectoryName(group.Key) ?? "Interface", "Translate_TURKISH.txt");
+                    targetPath = Regex.Replace(group.Key, @"_(ENGLISH|en)(?=\.txt$)", "_TURKISH", RegexOptions.IgnoreCase);
                 generatedFiles[targetPath] = InterfaceTextCodec.Write(document, translatedByLine, excludedLines);
             }
 
