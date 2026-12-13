@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj" />
+    <ProjectReference Include="..\..\src\BethesdaTrTranslator.Core\BethesdaTrTranslator.Core.csproj" />
+  </ItemGroup>
+</Project>

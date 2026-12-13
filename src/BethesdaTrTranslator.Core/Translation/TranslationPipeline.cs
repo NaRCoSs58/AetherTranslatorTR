@@ -1,0 +1,1127 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using BethesdaTrTranslator.Core.Deployment;
+using BethesdaTrTranslator.Core.Games;
+using BethesdaTrTranslator.Core.Models;
+
+namespace BethesdaTrTranslator.Core.Translation
+{
+    public sealed class PipelineResult
+    {
+        public ExtractionWorkspace Workspace { get; init; } = new();
+        public AnalysisReport Analysis { get; init; } = new();
+        public AuditSummary Audit { get; init; } = new();
+        public DeploymentResult Deployment { get; init; } = new();
+        public GameCompatibilityTestReport GameTest { get; init; } = new();
+        public TranslationRunMetrics Metrics { get; init; } = new();
+        public int UnresolvedDialogueCount { get; init; }
+    }
+
+    public sealed class TranslationRunMetrics
+    {
+        public TimeSpan ArchiveScan { get; internal set; }
+        public TimeSpan CacheLookup { get; internal set; }
+        public TimeSpan PreAnalysis { get; internal set; }
+        public TimeSpan FirstPassTranslation { get; internal set; }
+        public TimeSpan QualityControl { get; internal set; }
+        public TimeSpan CrossEngineRepair { get; internal set; }
+        public TimeSpan DeploymentAndCompatibility { get; internal set; }
+        public TimeSpan Total { get; internal set; }
+        public int CacheAndGlossaryHits { get; internal set; }
+        public int UniqueTextsSentToTranslation { get; internal set; }
+        public int RepairCandidates { get; internal set; }
+        public int RepairedLines { get; internal set; }
+        public int UnresolvedLines { get; internal set; }
+        public long StartWorkingSetBytes { get; internal set; }
+        public long PeakWorkingSetBytes { get; internal set; }
+        public long EndWorkingSetBytes { get; internal set; }
+    }
+
+    /// <summary>
+    /// Unified 3-Stage High-Speed Orchestration Pipeline:
+    /// [1] Sistem 1 — Hızlı Tarama & Hibrit Çeviri (DeepL + Bing LLM + Google Clients5/AT/GTX + Bağlamsal Sözlük).
+    /// [2] Sistem 2 — Türkçe Çeviri Kalite Kontrolü (yalnızca hatalı/şüpheli metin onarılır).
+    /// [3] Sistem 3 — Paketleme, Kurulum & Oyun Uyumluluk Testi.
+    /// </summary>
+    public sealed class TranslationPipeline
+    {
+        internal const int StandardTranslationBatchMaxChars = 5000;
+        internal const int StandardTranslationBatchMaxItems = 64;
+        internal const int BingTranslationBatchMaxChars = 900;
+        internal const int BingTranslationBatchMaxItems = 36;
+        private readonly TurkishGlossary _glossary;
+        private readonly TranslationCacheDb _cache;
+        private readonly IOnlineTranslator _translator;
+
+        public TranslationPipeline(
+            TurkishGlossary glossary,
+            TranslationCacheDb cache,
+            IOnlineTranslator translator)
+        {
+            _glossary = glossary;
+            _cache = cache;
+            _translator = translator;
+        }
+
+        public async Task<PipelineResult> RunAsync(
+            GameProfile profile,
+            string gameInstallPath,
+            IReadOnlyList<DiscoveredPlugin> selectedPlugins,
+            TranslationOptions options,
+            IProgress<TranslationProgressReport>? progress = null,
+            CancellationToken ct = default)
+        {
+            if (!profile.IsFullTranslationSupported || profile.GameType == GameType.Fallout76)
+                throw new NotSupportedException("Bethesda Fallout 76 için mod, eklenti veya üçüncü taraf programları desteklemediğini bildiriyor. Çeviri/kurulum işlemi güvenlik nedeniyle durduruldu; yalnızca salt okunur sağlık analizi kullanılabilir.");
+
+            if (!string.Equals(options.TargetLanguageCode, "tr-TR", StringComparison.OrdinalIgnoreCase))
+                throw new NotSupportedException("Bu sürüm yalnızca Türkçe (tr-TR) çeviri hedefini destekliyor.");
+
+            var totalStopwatch = System.Diagnostics.Stopwatch.StartNew();
+            var metrics = new TranslationRunMetrics();
+            using var memorySampler = new WorkingSetSampler();
+            metrics.StartWorkingSetBytes = memorySampler.StartBytes;
+            GameFamily family = GameCatalog.GetFamily(profile.GameType);
+            options.TargetGameFamily = family;
+            if (_glossary.ActiveGameFamily != family)
+                _glossary.LoadEmbeddedForFamily(family);
+
+            _translator.EngineMode = options.EngineMode;
+            if (_translator is KeylessOnlineTranslator keyless)
+                keyless.Configure(options.DeepLApiKey, options.GoogleCloudApiKey,
+                    options.AzureTranslatorApiKey, options.AzureTranslatorRegion);
+
+            // STAGE 1.1: Connection check + session pre-warming
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[1] Sistem 1 — Bağlantı & Motor Hazırlığı",
+                Message = "İnternet bağlantısı ve Google/Bing ücretsiz motor oturumları hazırlanıyor (Bing en fazla 4 paralel istek)...",
+                Completed = 0,
+                Total = 1
+            });
+
+            bool online = await _translator.CheckInternetAsync(ct);
+            if (!online)
+            {
+                throw new InvalidOperationException(
+                    "İnternet bağlantısı algılanamadı! Bu program çevrimdışı çeviri yapmaz; lütfen internet bağlantınızı kontrol edip tekrar deneyin.");
+            }
+
+            // STAGE 1.2: Parallel archive & plugin extraction
+            var scanStopwatch = System.Diagnostics.Stopwatch.StartNew();
+            var workspace = PluginScanner.ExtractAllTranslatableText(
+                profile,
+                gameInstallPath,
+                selectedPlugins,
+                options.ForceUtf8,
+                progress);
+            metrics.ArchiveScan = scanStopwatch.Elapsed;
+
+            if (workspace.Entries.Count == 0)
+            {
+                throw new InvalidOperationException("Seçili eklentilerde çevrilecek metin bulunamadı.");
+            }
+
+            // STAGE 1.3: Parallel RAM Pre-Analysis
+            var prevManifest = GameStateManifest.Load(profile.GameType, options.SystemArchiveRoot, gameInstallPath);
+            string currentVer = string.Empty;
+            try
+            {
+                var det = GameDetector.DetectFromManualFolder(gameInstallPath, profile.GameType);
+                currentVer = det.GameVersion;
+            }
+            catch { }
+
+            if (prevManifest != null && !string.IsNullOrEmpty(currentVer) &&
+                !string.Equals(prevManifest.LastGameVersion, currentVer, StringComparison.OrdinalIgnoreCase))
+            {
+                progress?.Report(new TranslationProgressReport
+                {
+                    Phase = "[1] Sistem 1 — Sürüm Güncelleme Algılandı",
+                    Message = $"Oyun güncellendi ({prevManifest.LastGameVersion} → {currentVer}): Sadece yeni/değişen İngilizce satırlar çevrilecek!",
+                    Completed = 0,
+                    Total = 1
+                });
+            }
+
+            var cacheStopwatch = System.Diagnostics.Stopwatch.StartNew();
+            var existingModByRelAndId = LoadExistingValidOutputStrings(profile, options, gameInstallPath);
+            var analysis = new AnalysisReport { TotalScanned = workspace.Entries.Count };
+            var entriesList = workspace.Entries;
+            string cacheScope = TranslationContextProfile.CacheScope(options);
+            var cachedMap = _cache.LoadForSources(entriesList.Select(e => e.OriginalText), cacheScope);
+            var cachedIgnoreCase = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in cachedMap)
+                cachedIgnoreCase.TryAdd(kv.Key.Trim(), kv.Value);
+            metrics.CacheLookup = cacheStopwatch.Elapsed;
+
+            var pendingGroups = new Dictionary<string, List<TranslatableEntry>>(StringComparer.Ordinal);
+            var pendingGroupKeys = new Dictionary<string, string>(StringComparer.Ordinal);
+            var perPluginToTranslate = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var perPluginSkipped = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var fixedInPlaceCache = new List<(string, string, string)>();
+            int crookedDetected = 0;
+
+            object preAnalysisLock = new();
+
+            var analysisStopwatch = System.Diagnostics.Stopwatch.StartNew();
+            Parallel.For(
+                0,
+                entriesList.Count,
+                () => new LocalPreAnalysisState(),
+                (idx, _, state) =>
+                {
+                    var entry = entriesList[idx];
+                    var disposition = ContentAnalyzer.Classify(entry, options.SkipSkyrimDragonLanguage, family);
+                    if (disposition == ContentDisposition.SkipDragonOrNonEnglish)
+                    {
+                        entry.TranslatedText = entry.OriginalText;
+                        entry.Status = TranslationEntryStatus.SkippedUntouched;
+                        state.SkippedDragon++;
+                        state.AddPluginSkip(entry.PluginFileName);
+                        return state;
+                    }
+                    if (disposition == ContentDisposition.SkipCodeOrTechnical)
+                    {
+                        entry.TranslatedText = entry.OriginalText;
+                        entry.Status = TranslationEntryStatus.SkippedUntouched;
+                        state.SkippedTech++;
+                        state.AddPluginSkip(entry.PluginFileName);
+                        return state;
+                    }
+
+                    state.AddPluginTranslate(entry.PluginFileName);
+
+                    // 1. Existing valid output check
+                    if (entry.SourceKind != TextSourceKind.EmbeddedSubrecord &&
+                        existingModByRelAndId.TryGetValue((entry.StringsFilePathInOutput, entry.StringId), out string? existingTr))
+                    {
+                        var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, existingTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
+                        if (verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace)
+                        {
+                            entry.TranslatedText = cleaned;
+                            entry.Status = TranslationEntryStatus.Cached;
+                            entry.QualityValidated = true;
+                            state.GlossaryReady++;
+                            if (verdict == QualityVerdict.FixedInPlace)
+                                state.FixedInPlace.Add((entry.OriginalText, cleaned, "repaired-inplace"));
+                            return state;
+                        }
+                        state.Crooked++;
+                    }
+
+                    // 2. Context-aware glossary & smart RPG phrase engine
+                    if (!options.KeepProperNounsUntouched &&
+                        SmartSkyrimPhraseEngine.TryTranslate(entry, _glossary, family, out string smartTr))
+                    {
+                        var smartVerdict = TranslationQualityGuard.Evaluate(entry.OriginalText, smartTr, _glossary, family, out string smartClean, entry.RecordType, entry.SubrecordType);
+                        if (smartVerdict != QualityVerdict.NeedsRetranslation)
+                        {
+                            entry.TranslatedText = smartClean;
+                            entry.Status = TranslationEntryStatus.GlossaryMatched;
+                            entry.QualityValidated = true;
+                            state.GlossaryReady++;
+                            return state;
+                        }
+                        state.Crooked++;
+                    }
+
+                    // 3. Exact SQLite translation memory cache (re-checked with strict quality guard)
+                    if (cachedMap.TryGetValue(entry.OriginalText, out string? cachedTr))
+                    {
+                        var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, cachedTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
+                        if (verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace)
+                        {
+                            entry.TranslatedText = cleaned;
+                            entry.Status = TranslationEntryStatus.Cached;
+                            entry.QualityValidated = true;
+                            state.GlossaryReady++;
+                            if (verdict == QualityVerdict.FixedInPlace)
+                                state.FixedInPlace.Add((entry.OriginalText, cleaned, "cache-repaired"));
+                            return state;
+                        }
+                        state.Crooked++;
+                    }
+
+                    // 4. Case-insensitive cache fallback
+                    string trimmed = entry.OriginalText.Trim();
+                    if (cachedIgnoreCase.TryGetValue(trimmed, out string? ciTr))
+                    {
+                        var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, ciTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
+                        if (verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace)
+                        {
+                            entry.TranslatedText = cleaned;
+                            entry.Status = TranslationEntryStatus.Cached;
+                            entry.QualityValidated = true;
+                            state.GlossaryReady++;
+                            return state;
+                        }
+                    }
+
+                    state.ToTranslate++;
+                    state.Pending.Add(entry);
+                    return state;
+                },
+                state =>
+                {
+                    lock (preAnalysisLock)
+                    {
+                        analysis.SkippedDragonCount += state.SkippedDragon;
+                        analysis.SkippedTechnicalCount += state.SkippedTech;
+                        analysis.GlossaryReadyCount += state.GlossaryReady;
+                        analysis.ToTranslateCount += state.ToTranslate;
+                        crookedDetected += state.Crooked;
+                        fixedInPlaceCache.AddRange(state.FixedInPlace);
+
+                        foreach (var kv in state.PerPluginSkip)
+                            perPluginSkipped[kv.Key] = perPluginSkipped.GetValueOrDefault(kv.Key) + kv.Value;
+                        foreach (var kv in state.PerPluginTranslate)
+                            perPluginToTranslate[kv.Key] = perPluginToTranslate.GetValueOrDefault(kv.Key) + kv.Value;
+
+                        foreach (var pending in state.Pending)
+                        {
+                            string dedupeKey = BuildPendingDeduplicationKey(pending.OriginalText);
+                            if (!pendingGroupKeys.TryGetValue(dedupeKey, out string? canonicalText))
+                            {
+                                canonicalText = pending.OriginalText;
+                                pendingGroupKeys[dedupeKey] = canonicalText;
+                                pendingGroups[canonicalText] = new List<TranslatableEntry>();
+                            }
+                            pendingGroups[canonicalText].Add(pending);
+                        }
+                    }
+                });
+
+            if (fixedInPlaceCache.Count > 0)
+                _cache.UpsertBatch(fixedInPlaceCache, cacheScope);
+
+            foreach (var p in selectedPlugins)
+            {
+                p.SkippedDragonOrCodeCount = perPluginSkipped.GetValueOrDefault(p.FileName);
+                p.ToTranslateCount = perPluginToTranslate.GetValueOrDefault(p.FileName);
+            }
+            metrics.PreAnalysis = analysisStopwatch.Elapsed;
+            metrics.CacheAndGlossaryHits = analysis.GlossaryReadyCount;
+
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[1] Sistem 1 — Hızlı Analiz Tamamlandı",
+                Message = $"Taranan: {analysis.TotalScanned:N0} | Sözlük/Önbellek: {analysis.GlossaryReadyCount:N0} | Onarılacak: {crookedDetected:N0} | Çevrilecek: {pendingGroups.Count:N0} | Gereksiz/Nida/Kod Atlanan: {analysis.SkippedDragonCount + analysis.SkippedTechnicalCount:N0}",
+                Completed = analysis.GlossaryReadyCount + analysis.SkippedDragonCount + analysis.SkippedTechnicalCount,
+                Total = analysis.TotalScanned
+            });
+
+            // STAGE 1 + STAGE 2: Chunked high-throughput translation + incremental SQLite WAL persistence
+            var uniqueTexts = pendingGroups.Keys.OrderBy(s => s.Length).ToList();
+            metrics.UniqueTextsSentToTranslation = uniqueTexts.Count;
+            await RunDualSystemChunkedAsync(uniqueTexts, pendingGroups, options, family, progress, ct, metrics);
+
+            // STAGE 2 FINAL: Strict anti-corruption audit & cross-engine self-healing repair
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[2] Sistem 2 — Final Kalite Denetimi",
+                Message = $"Tüm {workspace.Entries.Count:N0} satır bozuk yama ve etiket testinden geçiyor...",
+                Completed = 0,
+                Total = 1
+            });
+
+            var finalAuditStopwatch = System.Diagnostics.Stopwatch.StartNew();
+            AuditSummary audit = TranslationAuditor.AuditAll(workspace.Entries, _glossary, family);
+            metrics.QualityControl += finalAuditStopwatch.Elapsed;
+            metrics.UnresolvedLines = audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining;
+
+            if (_translator is KeylessOnlineTranslator statsTranslator)
+                audit.EngineStatsSummary = statsTranslator.GetTelemetrySummary();
+
+            // STAGE 3: Parallel Packaging, Deployment & Automated Game Compatibility Verification
+            var deployStopwatch = System.Diagnostics.Stopwatch.StartNew();
+            var deployment = PatchInstaller.Deploy(
+                profile,
+                gameInstallPath,
+                workspace,
+                selectedPlugins,
+                options,
+                progress);
+
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[3] Sistem 3 — Oyun Testi & Onay",
+                Message = "Oluşturulan Türkçe yama dosyaları oyun uyumluluğu ve UTF-8/SWF/GRUP bütünlüğü için paralel test ediliyor...",
+                Completed = 0,
+                Total = 1
+            });
+
+            var gameTest = GameCompatibilityTester.VerifyDeployment(profile, gameInstallPath, deployment, options);
+            metrics.DeploymentAndCompatibility = deployStopwatch.Elapsed;
+            if (gameTest.Passed)
+            {
+                try
+                {
+                    GameStateManifest.BuildFromRun(profile.GameType, currentVer, selectedPlugins, gameInstallPath).Save(profile.GameType, options.SystemArchiveRoot);
+                }
+                catch { }
+            }
+
+            bool allTranslationsValid = audit.IsZeroErrorComplete;
+            bool fullyApproved = allTranslationsValid && gameTest.Passed;
+            string completionMessage = allTranslationsValid
+                ? gameTest.Summary
+                : $"Çeviri tamamlanmadı: {audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} hata/şüpheli satır. {gameTest.Summary}";
+            totalStopwatch.Stop();
+            metrics.Total = totalStopwatch.Elapsed;
+            metrics.EndWorkingSetBytes = memorySampler.SampleNow();
+            metrics.PeakWorkingSetBytes = memorySampler.PeakBytes;
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = fullyApproved ? "[3] ONAYLANDI — %100 Türkçeleştirildi" :
+                    !allTranslationsValid ? "[3] UYARI — ÇEVİRİLER TAMAMLANMADI" : "[3] Sistem 3 — Test Uyarısı",
+                Message = $"{completionMessage} | Toplam {metrics.Total.TotalMinutes:0.0} dk; tarama {metrics.ArchiveScan.TotalSeconds:0.0}s, önbellek {metrics.CacheLookup.TotalSeconds:0.0}s, analiz {metrics.PreAnalysis.TotalSeconds:0.0}s, çeviri {metrics.FirstPassTranslation.TotalSeconds:0.0}s, kalite {metrics.QualityControl.TotalSeconds:0.0}s, onarım {metrics.CrossEngineRepair.TotalSeconds:0.0}s, dağıtım/test {metrics.DeploymentAndCompatibility.TotalSeconds:0.0}s; tekrar çevirisiz {metrics.CacheAndGlossaryHits:N0}, yeni metin {metrics.UniqueTextsSentToTranslation:N0}, onarım {metrics.RepairCandidates:N0}/{metrics.RepairedLines:N0}, çözülmemiş {metrics.UnresolvedLines:N0}; RAM başlangıç/tepe/bitiş {metrics.StartWorkingSetBytes / 1024d / 1024d:0}/{metrics.PeakWorkingSetBytes / 1024d / 1024d:0}/{metrics.EndWorkingSetBytes / 1024d / 1024d:0} MB",
+                Completed = 1,
+                Total = 1
+            });
+
+            return new PipelineResult
+            {
+                Workspace = workspace,
+                Analysis = analysis,
+                Audit = audit,
+                Deployment = deployment,
+                GameTest = gameTest,
+                Metrics = metrics,
+                UnresolvedDialogueCount = workspace.Entries.Count(e =>
+                    string.Equals(e.RecordType, "INFO", StringComparison.OrdinalIgnoreCase) &&
+                    !e.QualityValidated && e.Status is TranslationEntryStatus.Error or TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Pending)
+            };
+        }
+
+        private sealed class LocalPreAnalysisState
+        {
+            public int SkippedDragon;
+            public int SkippedTech;
+            public int GlossaryReady;
+            public int Crooked;
+            public int ToTranslate;
+            public readonly Dictionary<string, int> PerPluginSkip = new(StringComparer.OrdinalIgnoreCase);
+            public readonly Dictionary<string, int> PerPluginTranslate = new(StringComparer.OrdinalIgnoreCase);
+            public readonly List<(string, string, string)> FixedInPlace = new();
+            public readonly List<TranslatableEntry> Pending = new();
+
+            public void AddPluginSkip(string key) => PerPluginSkip[key] = PerPluginSkip.GetValueOrDefault(key) + 1;
+            public void AddPluginTranslate(string key) => PerPluginTranslate[key] = PerPluginTranslate.GetValueOrDefault(key) + 1;
+        }
+
+        private int TryInstantRamRepair(List<TranslatableEntry> failedEntries, GameFamily family)
+        {
+            int repairedCount = 0;
+            foreach (var entry in failedEntries)
+            {
+                if (string.IsNullOrWhiteSpace(entry.TranslatedText))
+                    continue;
+
+                var masked = TagProtector.Mask(entry.OriginalText);
+                string candidate = entry.TranslatedText;
+
+                if (!TagProtector.ValidateTagParity(entry.OriginalText, candidate))
+                {
+                    entry.TranslatedText = entry.OriginalText;
+                    entry.Status = TranslationEntryStatus.SkippedBrokenTag;
+                    entry.QualityValidated = false;
+                    entry.ErrorMessage = "SkippedBrokenTag: etiket/değişken bütünlüğü doğrulanamadı; orijinal metin korundu.";
+                    continue;
+                }
+
+                var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, candidate, _glossary, family, out string clean, entry.RecordType, entry.SubrecordType);
+                if (verdict == QualityVerdict.Clean || verdict == QualityVerdict.FixedInPlace)
+                {
+                    entry.TranslatedText = clean;
+                    entry.Status = TranslationEntryStatus.Verified;
+                entry.QualityValidated = true;
+                    entry.ErrorMessage = null;
+                    repairedCount++;
+                }
+            }
+            return repairedCount;
+        }
+
+        private static Dictionary<(string RelPath, uint StringId), string> LoadExistingValidOutputStrings(
+            GameProfile profile,
+            TranslationOptions options,
+            string gameInstallPath)
+        {
+            var map = new Dictionary<(string, uint), string>();
+            var candidateRoots = new List<string>();
+            if (!string.IsNullOrWhiteSpace(options.OutputDirectory))
+                candidateRoots.Add(options.OutputDirectory);
+            if (options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage)
+                candidateRoots.Add(System.IO.Path.Combine(gameInstallPath, "Data"));
+
+            var encoding = profile.GetStringsEncoding(options.ForceUtf8);
+            foreach (string root in candidateRoots)
+            {
+                string sDir = System.IO.Path.Combine(root, "Strings");
+                if (!System.IO.Directory.Exists(sDir)) continue;
+
+                foreach (string file in System.IO.Directory.GetFiles(sDir, "*.*STRINGS"))
+                {
+                    try
+                    {
+                        string fileName = System.IO.Path.GetFileName(file);
+                        string engName = System.Text.RegularExpressions.Regex.Replace(
+                            fileName, @"_Turkish(?=\.[^.]+$)", "_English", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                        string relKey = System.IO.Path.Combine("Strings", engName);
+
+                        var kind = Formats.StringsFileCodec.DetectKind(file);
+                        var entries = Formats.StringsFileCodec.Read(System.IO.File.ReadAllBytes(file), kind, encoding);
+                        foreach (var item in entries)
+                        {
+                            if (!string.IsNullOrWhiteSpace(item.Text))
+                                map.TryAdd((relKey, item.Id), item.Text);
+                        }
+                    }
+                    catch { }
+                }
+            }
+            return map;
+        }
+
+        private async Task RunDualSystemChunkedAsync(
+            List<string> uniqueTexts,
+            Dictionary<string, List<TranslatableEntry>> pendingGroups,
+            TranslationOptions options,
+            GameFamily family,
+            IProgress<TranslationProgressReport>? progress,
+            CancellationToken ct,
+            TranslationRunMetrics metrics)
+        {
+            if (uniqueTexts.Count == 0)
+                return;
+
+            string cacheScope = TranslationContextProfile.CacheScope(options);
+
+            int chunkCount = Math.Clamp(uniqueTexts.Count, 1, Math.Clamp(options.ChunkCount, 1, 4));
+            var chunkBuckets = new List<string>[chunkCount];
+            for (int i = 0; i < chunkCount; i++) chunkBuckets[i] = new List<string>();
+            for (int i = 0; i < uniqueTexts.Count; i++)
+                chunkBuckets[i % chunkCount].Add(uniqueTexts[i]);
+
+            int completedTotal = 0;
+            object sync = new();
+            var chunkStopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+            int batchMaxChars = options.EngineMode == TranslationEngineMode.BingOnly
+                ? BingTranslationBatchMaxChars : StandardTranslationBatchMaxChars;
+            int batchMaxItems = options.EngineMode == TranslationEngineMode.BingOnly
+                ? BingTranslationBatchMaxItems : StandardTranslationBatchMaxItems;
+
+            for (int c = 0; c < chunkCount; c++)
+            {
+                ct.ThrowIfCancellationRequested();
+                var chunkItems = chunkBuckets[c];
+                if (chunkItems.Count == 0) continue;
+
+                int chunkNum = c + 1;
+                List<List<string>> batches;
+                bool literaryBooksEnabled = TranslationContextProfile.IsLiteraryBookSupported(family) && options.LiteraryBookTranslation;
+                bool falloutNotesEnabled = TranslationContextProfile.IsFalloutNoteSupported(family) && options.FalloutNoteTranslation;
+                if (literaryBooksEnabled)
+                {
+                    // Keep book genres in separate requests so a mixed batch cannot send
+                    // contradictory style guidance to a context-aware provider.
+                    batches = chunkItems
+                        .GroupBy(text => IsLiteraryBook(text, pendingGroups)
+                            ? $"book:{TranslationContextProfile.ClassifyLiteraryBook(text)}"
+                            : "other", StringComparer.Ordinal)
+                        .SelectMany(group => BuildBatches(group.ToList(), batchMaxChars, batchMaxItems))
+                        .ToList();
+                }
+                else if (falloutNotesEnabled)
+                {
+                    batches = chunkItems
+                        .GroupBy(text => IsFalloutNote(text, pendingGroups) ? "fallout-note" : "other", StringComparer.Ordinal)
+                        .SelectMany(group => BuildBatches(group.ToList(), batchMaxChars, batchMaxItems))
+                        .ToList();
+                }
+                else
+                {
+                    batches = BuildBatches(chunkItems, maxCharsPerBatch: batchMaxChars, maxItemsPerBatch: batchMaxItems);
+                }
+                int workerLimit = Math.Clamp(options.MaxConcurrency, 1, 8);
+                var cacheBuffer = new ConcurrentQueue<(string Source, string Translated, string Engine)>();
+                var cacheFlushGate = new SemaphoreSlim(1, 1);
+                int cacheBufferedItems = 0;
+                var translationStopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+                try
+                {
+                    await RunBoundedBatchesAsync(batches, workerLimit, async (batch, batchCt) =>
+                    {
+                            var maskedBatch = batch.Select(TagProtector.Mask).ToList();
+                            var maskedInputs = maskedBatch.Select(m => m.MaskedText).ToList();
+                            bool isBookBatch = literaryBooksEnabled && batch.All(text =>
+                                pendingGroups.TryGetValue(text, out var matches) && matches.Count > 0 &&
+                                matches.All(entry => string.Equals(entry.RecordType, "BOOK", StringComparison.Ordinal)));
+                            bool isFalloutNoteBatch = falloutNotesEnabled && batch.All(text => IsFalloutNote(text, pendingGroups));
+                            var bookGenre = isBookBatch
+                                ? TranslationContextProfile.ClassifyLiteraryBook(batch[0])
+                                : TranslationContextProfile.LiteraryBookGenre.GeneralFantasy;
+                            string context = TranslationContextProfile.Build(options.CharacterProfile, isBookBatch, family, bookGenre, isFalloutNoteBatch);
+                            bool supportsDeepLContext = options.EngineMode is TranslationEngineMode.DeepLOnly or TranslationEngineMode.DeepLAndHybrid;
+                            List<string?> rawResults;
+                            bool[] responseValid;
+                            try
+                            {
+                                List<string> response = !string.IsNullOrWhiteSpace(context) && supportsDeepLContext && _translator is IContextAwareOnlineTranslator contextual
+                                    ? await contextual.TranslateBatchWithContextAsync(maskedInputs, options.EngineMode, context, batchCt)
+                                    : await _translator.TranslateBatchAsync(maskedInputs, batchCt);
+                                if (response.Count == batch.Count)
+                                {
+                                    rawResults = response.Cast<string?>().ToList();
+                                    responseValid = Enumerable.Repeat(true, batch.Count).ToArray();
+                                }
+                                else
+                                {
+                                    (rawResults, responseValid) = await RetryBatchAsSinglesAsync(maskedInputs, options.EngineMode, context, supportsDeepLContext, batchCt);
+                                }
+                            }
+                            catch (OperationCanceledException) { throw; }
+                            catch
+                            {
+                                // A single failed HTTP request must not fault Parallel.ForEachAsync and cancel healthy batches.
+                                (rawResults, responseValid) = await RetryBatchAsSinglesAsync(maskedInputs, options.EngineMode, context, supportsDeepLContext, batchCt);
+                            }
+
+                            var localValid = new List<(string Source, string Translated, string Engine)>(batch.Count);
+                            for (int i = 0; i < batch.Count; i++)
+                            {
+                                string orig = batch[i];
+                                if (!responseValid[i] || string.IsNullOrWhiteSpace(rawResults[i]))
+                                {
+                                    foreach (var entry in pendingGroups[orig])
+                                    {
+                                        entry.TranslatedText = orig;
+                                        entry.Status = TranslationEntryStatus.Error;
+                                        entry.QualityValidated = false;
+                                        entry.ErrorMessage = "Geçici API/bağlantı hatası: kontrollü tek satır denemesi başarısız oldu; kaynak metin korundu.";
+                                    }
+                                    continue;
+                                }
+                                string restored = TagProtector.Restore(rawResults[i]!, maskedBatch[i].Tokens);
+                                if (!TagProtector.ValidateTagParity(orig, restored))
+                                {
+                                    List<string> retry;
+                                    try
+                                    {
+                                        retry = !string.IsNullOrWhiteSpace(context) && supportsDeepLContext && _translator is IContextAwareOnlineTranslator retryContext
+                                            ? await retryContext.TranslateBatchWithContextAsync(new[] { maskedInputs[i] }, options.EngineMode, context, batchCt)
+                                            : await _translator.TranslateBatchAsync(new[] { maskedInputs[i] }, batchCt);
+                                    }
+                                    catch (OperationCanceledException) { throw; }
+                                    catch { retry = new List<string>(); }
+                                    string retryText = retry.Count == 1
+                                        ? TagProtector.Restore(retry[0], maskedBatch[i].Tokens)
+                                        : string.Empty;
+                                    if (!TagProtector.ValidateTagParity(orig, retryText))
+                                    {
+                                        foreach (var entry in pendingGroups[orig])
+                                        {
+                                            entry.TranslatedText = orig;
+                                            entry.Status = TranslationEntryStatus.SkippedBrokenTag;
+                                            entry.QualityValidated = false;
+                                            entry.ErrorMessage = "SkippedBrokenTag: tekil yeniden çeviride etiket/değişken bütünlüğü doğrulanamadı; orijinal metin korundu.";
+                                        }
+                                        continue;
+                                    }
+                                    restored = retryText;
+                                }
+                                var entriesForSource = pendingGroups[orig];
+                                QualityVerdict verdict = QualityVerdict.Clean;
+                                string clean = restored;
+                                foreach (var entry in entriesForSource)
+                                {
+                                    if (!TagProtector.ValidateTagParity(entry.OriginalText, restored))
+                                    {
+                                        verdict = QualityVerdict.NeedsRetranslation;
+                                        break;
+                                    }
+                                    verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, restored, _glossary, family,
+                                        out clean, entry.RecordType, entry.SubrecordType);
+                                    if (verdict == QualityVerdict.NeedsRetranslation ||
+                                        TranslationQualityGuard.IsExcessivelyExpandedShortLabel(
+                                            entry.RecordType, entry.SubrecordType, entry.OriginalText, restored))
+                                    {
+                                        verdict = QualityVerdict.NeedsRetranslation;
+                                        break;
+                                    }
+                                }
+                                if ((isBookBatch || isFalloutNoteBatch) && !TranslationContextProfile.PreservesBookParagraphs(orig, clean))
+                                    verdict = QualityVerdict.NeedsRetranslation;
+                                if (verdict != QualityVerdict.NeedsRetranslation)
+                                {
+                                    restored = clean;
+                                    localValid.Add((orig, restored, options.EngineMode.ToString()));
+                                    foreach (var entry in pendingGroups[orig])
+                                    {
+                                        entry.TranslatedText = restored;
+                                        entry.Status = TranslationEntryStatus.Translated;
+                                        entry.QualityValidated = true;
+                                    }
+                                }
+                                else
+                                {
+                                    foreach (var entry in pendingGroups[orig])
+                                    {
+                                        entry.TranslatedText = restored;
+                                        entry.Status = TranslationEntryStatus.Error;
+                                        entry.QualityValidated = false;
+                                        entry.ErrorMessage = "İlk geçiş kalite kapısı tarafından çapraz onarıma ayrıldı.";
+                                    }
+                                }
+                            }
+
+                            foreach (var item in localValid)
+                                cacheBuffer.Enqueue(item);
+
+                            // Avoid O(n) ConcurrentQueue.Count and synchronous SQLite writes on each network worker.
+                            if (Interlocked.Add(ref cacheBufferedItems, localValid.Count) >= 1000)
+                            {
+                                int flushed = await FlushCacheBufferAsync(cacheBuffer, cacheFlushGate, cacheScope, batchCt);
+                                if (flushed > 0) Interlocked.Add(ref cacheBufferedItems, -flushed);
+                            }
+
+                            lock (sync)
+                            {
+                                completedTotal += batch.Count;
+                                double sec = Math.Max(0.4, chunkStopwatch.Elapsed.TotalSeconds);
+                                double rate = completedTotal / sec;
+                                int remItems = Math.Max(0, uniqueTexts.Count - completedTotal);
+                                double etaSec = rate > 1 ? remItems / rate : 0;
+                                string etaText = etaSec > 60
+                                    ? $" • Kalan ~{(int)(etaSec / 60)} dk {(int)(etaSec % 60):00} sn"
+                                    : etaSec > 0 ? $" • Kalan ~{(int)etaSec} sn" : "";
+                                progress?.Report(new TranslationProgressReport
+                                {
+                                    Phase = $"[1] Sistem 1 — Çeviri (Parça {chunkNum}/{chunkCount})",
+                                    Message = $"Parça {chunkNum}/{chunkCount} — {completedTotal:N0}/{uniqueTexts.Count:N0} metin (~{rate:0} satır/sn{etaText})",
+                                    Completed = completedTotal,
+                                    Total = uniqueTexts.Count
+                                });
+                            }
+                    }, ct);
+                }
+                finally
+                {
+                    // Always persist already-completed translations even if cancelled or one request failed!
+                    int flushed = await FlushCacheBufferAsync(cacheBuffer, cacheFlushGate, cacheScope, CancellationToken.None);
+                    if (flushed > 0) Interlocked.Add(ref cacheBufferedItems, -flushed);
+                    cacheFlushGate.Dispose();
+                    translationStopwatch.Stop();
+                    metrics.FirstPassTranslation += translationStopwatch.Elapsed;
+                }
+
+                // STAGE 2: Chunk-level quality verification & alternate-engine repair
+                var qualityStopwatch = System.Diagnostics.Stopwatch.StartNew();
+                var chunkEntries = chunkItems.SelectMany(k => pendingGroups[k]).ToList();
+                var chunkAudit = TranslationAuditor.AuditAll(chunkEntries, _glossary, family);
+
+                if (!chunkAudit.IsZeroErrorComplete)
+                {
+                    var chunkFailures = chunkEntries.Where(e => e.Status == TranslationEntryStatus.Error).ToList();
+                    TryInstantRamRepair(chunkFailures, family);
+                    var remainingFailures = chunkFailures.Where(e => e.Status == TranslationEntryStatus.Error).ToList();
+
+                    if (remainingFailures.Count > 0)
+                    {
+                        metrics.RepairCandidates += remainingFailures
+                            .Select(e => e.OriginalText)
+                            .Distinct(StringComparer.Ordinal)
+                            .Count();
+                        progress?.Report(new TranslationProgressReport
+                        {
+                            Phase = $"[2] Türkçe Çeviri Kalite Kontrolü (Parça {chunkNum}/{chunkCount})",
+                            Message = $"Parça {chunkNum}/{chunkCount}: {remainingFailures.Count} kusurlu satır alternatif motorla onarılıyor...",
+                            Completed = completedTotal,
+                            Total = uniqueTexts.Count
+                        });
+
+                        var repairStopwatch = System.Diagnostics.Stopwatch.StartNew();
+                        int repaired = await RepairFailedEntriesCrossEngineAsync(
+                            remainingFailures,
+                            options,
+                            family,
+                            pendingGroups,
+                            $"[2] Sistem 2 — Onarım (Parça {chunkNum}/{chunkCount})",
+                            progress,
+                            ct);
+                        repairStopwatch.Stop();
+                        metrics.CrossEngineRepair += repairStopwatch.Elapsed;
+                        metrics.RepairedLines += repaired;
+                    }
+                }
+                else
+                {
+                    progress?.Report(new TranslationProgressReport
+                    {
+                        Phase = $"[2] Sistem 2 — Parça {chunkNum}/{chunkCount} Onaylandı ✔",
+                        Message = $"Parça {chunkNum}/{chunkCount} tek seferde kontrol edildi ({chunkEntries.Count:N0} satır — 0 hata).",
+                        Completed = completedTotal,
+                        Total = uniqueTexts.Count
+                    });
+                }
+                qualityStopwatch.Stop();
+                metrics.QualityControl += qualityStopwatch.Elapsed;
+            }
+        }
+
+        internal async Task<(List<string?> Results, bool[] Valid)> RetryBatchAsSinglesAsync(
+            IReadOnlyList<string> maskedInputs,
+            TranslationEngineMode mode,
+            string context,
+            bool supportsContext,
+            CancellationToken ct)
+        {
+            var results = new List<string?>(new string?[maskedInputs.Count]);
+            var valid = new bool[maskedInputs.Count];
+            if (maskedInputs.Count == 0)
+                return (results, valid);
+
+            // Brief single recovery window before probing lines, then fail fast if endpoints remain saturated
+            // so Sistem 2 cross-engine repair handles them after cooldown instead of stalling workers for minutes.
+            await Task.Delay(TimeSpan.FromMilliseconds(900), ct);
+            int consecutiveFailures = 0;
+            for (int i = 0; i < maskedInputs.Count; i++)
+            {
+                ct.ThrowIfCancellationRequested();
+                bool ok = false;
+                try
+                {
+                    List<string> line = !string.IsNullOrWhiteSpace(context) && supportsContext && _translator is IContextAwareOnlineTranslator contextual
+                        ? await contextual.TranslateBatchWithContextAsync(new[] { maskedInputs[i] }, mode, context, ct)
+                        : await _translator.TranslateBatchAsync(new[] { maskedInputs[i] }, ct);
+                    if (line.Count == 1 && !string.IsNullOrWhiteSpace(line[0]))
+                    {
+                        results[i] = line[0];
+                        valid[i] = true;
+                        ok = true;
+                    }
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch { /* endpoint still rate-limited; count toward circuit breaker */ }
+
+                if (ok)
+                {
+                    consecutiveFailures = 0;
+                    if (i + 1 < maskedInputs.Count)
+                        await Task.Delay(TimeSpan.FromMilliseconds(80), ct);
+                }
+                else
+                {
+                    consecutiveFailures++;
+                    if (consecutiveFailures >= 2)
+                        break;
+                }
+            }
+            return (results, valid);
+        }
+
+        internal static Task RunBoundedBatchesAsync<T>(
+            IEnumerable<T> batches,
+            int maxConcurrency,
+            Func<T, CancellationToken, ValueTask> body,
+            CancellationToken ct) =>
+            Parallel.ForEachAsync(batches, new ParallelOptions
+            {
+                MaxDegreeOfParallelism = maxConcurrency,
+                CancellationToken = ct
+            }, body);
+
+        private void FlushCacheBuffer(ConcurrentQueue<(string Source, string Translated, string Engine)> buffer, string targetCacheScope = "tr")
+        {
+            if (buffer.IsEmpty) return;
+            var toWrite = new List<(string, string, string)>();
+            while (buffer.TryDequeue(out var item))
+                toWrite.Add(item);
+            if (toWrite.Count > 0)
+                _cache.UpsertBatch(toWrite, targetCacheScope);
+        }
+
+        private async Task<int> FlushCacheBufferAsync(
+            ConcurrentQueue<(string Source, string Translated, string Engine)> buffer,
+            SemaphoreSlim flushGate,
+            string targetCacheScope,
+            CancellationToken ct)
+        {
+            await flushGate.WaitAsync(ct);
+            try
+            {
+                var toWrite = new List<(string, string, string)>();
+                while (buffer.TryDequeue(out var item)) toWrite.Add(item);
+                if (toWrite.Count == 0) return 0;
+                try
+                {
+                    await Task.Run(() => _cache.UpsertBatch(toWrite, targetCacheScope));
+                    return toWrite.Count;
+                }
+                catch
+                {
+                    foreach (var item in toWrite) buffer.Enqueue(item);
+                    throw;
+                }
+            }
+            finally
+            {
+                flushGate.Release();
+            }
+        }
+
+        private async Task<int> RepairFailedEntriesCrossEngineAsync(
+            List<TranslatableEntry> failedEntries,
+            TranslationOptions options,
+            GameFamily family,
+            IReadOnlyDictionary<string, List<TranslatableEntry>> pendingGroups,
+            string phaseName,
+            IProgress<TranslationProgressReport>? progress,
+            CancellationToken ct)
+        {
+            if (failedEntries.Count == 0) return 0;
+
+            var canonicalByDedupeKey = pendingGroups.Keys.ToDictionary(
+                BuildPendingDeduplicationKey, key => key, StringComparer.Ordinal);
+            var byOriginal = failedEntries
+                .GroupBy(e => BuildPendingDeduplicationKey(e.OriginalText), StringComparer.Ordinal)
+                .ToDictionary(g => canonicalByDedupeKey[g.Key], g => g.ToList(), StringComparer.Ordinal);
+            var uniqueFailed = byOriginal.Keys.OrderBy(s => s.Length).ToList();
+            bool literaryRepairEnabled = TranslationContextProfile.IsLiteraryBookSupported(family) && options.LiteraryBookTranslation;
+            bool falloutNoteRepairEnabled = TranslationContextProfile.IsFalloutNoteSupported(family) && options.FalloutNoteTranslation;
+            var batches = uniqueFailed
+                .GroupBy(text => literaryRepairEnabled && IsLiteraryBook(text, pendingGroups)
+                    ? $"book:{TranslationContextProfile.ClassifyLiteraryBook(text)}"
+                    : falloutNoteRepairEnabled && IsFalloutNote(text, pendingGroups)
+                        ? "fallout-note"
+                        : "other", StringComparer.Ordinal)
+                .SelectMany(group => BuildBatches(group.ToList(), maxCharsPerBatch: 900, maxItemsPerBatch: 20))
+                .ToList();
+
+            int workerLimit = Math.Clamp(options.MaxConcurrency, 1, 8);
+            var repairedCache = new ConcurrentQueue<(string, string, string)>();
+            int done = 0;
+            int repairedCount = 0;
+            object sync = new();
+
+            // Single-provider modes stay isolated unless the user enables fallback or asks
+            // for deeper quality review. Only failed/suspicious lines reach this pass.
+            bool useAlternateEngine = options.AllowAutomaticFallback ||
+                options.QualityProfile is TranslationQualityProfile.Professional or TranslationQualityProfile.UltraQuality;
+            TranslationEngineMode altMode = !useAlternateEngine ? options.EngineMode : options.EngineMode switch
+            {
+                TranslationEngineMode.DeepLOnly or TranslationEngineMode.DeepLAndHybrid => TranslationEngineMode.DeepLAndHybrid,
+                TranslationEngineMode.BingOnly => TranslationEngineMode.GoogleOnly,
+                TranslationEngineMode.GoogleOnly or TranslationEngineMode.LingvaAndMyMemory => TranslationEngineMode.BingOnly,
+                _ => TranslationEngineMode.AutoMultiEngine
+            };
+
+            try
+            {
+                await RunBoundedBatchesAsync(batches, workerLimit, async (batch, batchCt) =>
+                {
+                        var maskedBatch = batch.Select(TagProtector.Mask).ToList();
+                        var maskedInputs = maskedBatch.Select(m => m.MaskedText).ToList();
+                        bool literaryBooks = literaryRepairEnabled &&
+                            batch.All(text => IsLiteraryBook(text, pendingGroups));
+                        bool falloutNotes = falloutNoteRepairEnabled &&
+                            batch.All(text => IsFalloutNote(text, pendingGroups));
+                        var genre = literaryBooks
+                            ? TranslationContextProfile.ClassifyLiteraryBook(batch[0])
+                            : TranslationContextProfile.LiteraryBookGenre.GeneralFantasy;
+                        string repairContext = TranslationContextProfile.Build(options.CharacterProfile, literaryBooks, family, genre, falloutNotes);
+                        List<string> rawResults = (altMode is TranslationEngineMode.DeepLOnly or TranslationEngineMode.DeepLAndHybrid) &&
+                            _translator is IContextAwareOnlineTranslator contextual
+                            ? await contextual.TranslateBatchWithContextAsync(maskedInputs, altMode, repairContext, batchCt)
+                            : _translator is KeylessOnlineTranslator keyless
+                                ? await keyless.TranslateBatchWithModeAsync(maskedInputs, altMode, batchCt)
+                                : await _translator.TranslateBatchAsync(maskedInputs, batchCt);
+
+                        if (rawResults.Count != batch.Count)
+                        {
+                            foreach (string original in batch)
+                            foreach (var entry in byOriginal[original])
+                            {
+                                entry.TranslatedText = original;
+                                entry.Status = TranslationEntryStatus.Error;
+                                entry.QualityValidated = false;
+                                entry.ErrorMessage = $"Eksik onarım yanıtı: {rawResults.Count}/{batch.Count} satır döndü; orijinal metin korundu.";
+                            }
+                            lock (sync)
+                            {
+                                done += batch.Count;
+                                progress?.Report(new TranslationProgressReport
+                                {
+                                    Phase = phaseName,
+                                    Message = $"Eksik onarım yanıtı nedeniyle kaynak metin korundu: {done}/{uniqueFailed.Count}",
+                                    Completed = done,
+                                    Total = uniqueFailed.Count
+                                });
+                            }
+                            return;
+                        }
+
+                        for (int i = 0; i < batch.Count; i++)
+                        {
+                            string orig = batch[i];
+                            string restored = TagProtector.Restore(rawResults[i], maskedBatch[i].Tokens);
+                            if (!TagProtector.ValidateTagParity(orig, restored))
+                            {
+                                foreach (var entry in byOriginal[orig])
+                                {
+                                    entry.TranslatedText = orig;
+                                    entry.Status = TranslationEntryStatus.SkippedBrokenTag;
+                                    entry.QualityValidated = false;
+                                    entry.ErrorMessage = "SkippedBrokenTag: onarım çıktısındaki etiket/değişken bütünlüğü doğrulanamadı; orijinal metin korundu.";
+                                }
+                                continue;
+                            }
+                            var entriesForSource = byOriginal[orig];
+                            QualityVerdict v = QualityVerdict.Clean;
+                            string clean = restored;
+                            foreach (var entry in entriesForSource)
+                            {
+                                if (!TagProtector.ValidateTagParity(entry.OriginalText, restored))
+                                {
+                                    v = QualityVerdict.NeedsRetranslation;
+                                    break;
+                                }
+                                v = TranslationQualityGuard.Evaluate(entry.OriginalText, restored, _glossary, family,
+                                    out clean, entry.RecordType, entry.SubrecordType);
+                                if (v == QualityVerdict.NeedsRetranslation ||
+                                    TranslationQualityGuard.IsExcessivelyExpandedShortLabel(
+                                        entry.RecordType, entry.SubrecordType, entry.OriginalText, restored))
+                                {
+                                    v = QualityVerdict.NeedsRetranslation;
+                                    break;
+                                }
+                            }
+                            if (v != QualityVerdict.NeedsRetranslation)
+                            {
+                                restored = clean;
+                                Interlocked.Increment(ref repairedCount);
+                            }
+
+                            foreach (var entry in byOriginal[orig])
+                            {
+                                entry.TranslatedText = restored;
+                                entry.QualityValidated = v != QualityVerdict.NeedsRetranslation;
+                                entry.Status = entry.QualityValidated
+                                    ? TranslationEntryStatus.Translated
+                                    : TranslationEntryStatus.Error;
+                                entry.ErrorMessage = entry.QualityValidated
+                                    ? null
+                                    : "Sınırlı onarım denemesinden sonra kalite denetimi başarısız.";
+                            }
+                            if (v != QualityVerdict.NeedsRetranslation)
+                                repairedCache.Enqueue((orig, restored, "system2-repair"));
+                        }
+
+                        lock (sync)
+                        {
+                            done += batch.Count;
+                            progress?.Report(new TranslationProgressReport
+                            {
+                                Phase = phaseName,
+                                Message = $"Çapraz motor kalite onarımı: {done}/{uniqueFailed.Count}",
+                                Completed = done,
+                                Total = uniqueFailed.Count
+                            });
+                        }
+                }, ct);
+            }
+            finally
+            {
+                FlushCacheBuffer(repairedCache, TranslationContextProfile.CacheScope(options));
+            }
+            return repairedCount;
+        }
+
+        private sealed class WorkingSetSampler : IDisposable
+        {
+            private readonly System.Diagnostics.Process _process = System.Diagnostics.Process.GetCurrentProcess();
+            private readonly System.Threading.Timer _timer;
+            private long _peakBytes;
+
+            public WorkingSetSampler()
+            {
+                StartBytes = SampleNow();
+                _timer = new System.Threading.Timer(_ => SampleNow(), null, 250, 250);
+            }
+
+            public long StartBytes { get; }
+            public long PeakBytes => Interlocked.Read(ref _peakBytes);
+
+            public long SampleNow()
+            {
+                long current;
+                try { current = _process.WorkingSet64; }
+                catch (ObjectDisposedException) { return 0; }
+                long observed;
+                do
+                {
+                    observed = Interlocked.Read(ref _peakBytes);
+                    if (current <= observed) break;
+                } while (Interlocked.CompareExchange(ref _peakBytes, current, observed) != observed);
+                return current;
+            }
+
+            public void Dispose()
+            {
+                _timer.Dispose();
+                _process.Dispose();
+            }
+        }
+
+        internal static List<List<string>> BuildBatches(List<string> items, int maxCharsPerBatch, int maxItemsPerBatch)
+        {
+            var batches = new List<List<string>>();
+            var current = new List<string>();
+            int currentChars = 0;
+
+            foreach (string item in items)
+            {
+                if (current.Count >= maxItemsPerBatch || (current.Count > 0 && currentChars + item.Length > maxCharsPerBatch))
+                {
+                    batches.Add(current);
+                    current = new List<string>();
+                    currentChars = 0;
+                }
+                current.Add(item);
+                currentChars += item.Length;
+            }
+
+            if (current.Count > 0)
+                batches.Add(current);
+
+            return batches;
+        }
+
+        internal static string BuildPendingDeduplicationKey(string text)
+        {
+            string normalized = (text ?? string.Empty).Trim().ToUpperInvariant();
+            string tokenSignature = string.Join("\u001f", TagProtector.TokenPattern.Matches(text ?? string.Empty)
+                .Select(match => match.Value));
+            return normalized + "\u001e" + tokenSignature;
+        }
+
+        private static bool IsLiteraryBook(string text, IReadOnlyDictionary<string, List<TranslatableEntry>> pendingGroups) =>
+            pendingGroups.TryGetValue(text, out var matches) && matches.Count > 0 &&
+            matches.All(entry => string.Equals(entry.RecordType, "BOOK", StringComparison.Ordinal));
+
+        private static bool IsFalloutNote(string text, IReadOnlyDictionary<string, List<TranslatableEntry>> pendingGroups) =>
+            pendingGroups.TryGetValue(text, out var matches) && matches.Count > 0 &&
+            matches.All(entry =>
+                entry.RecordType.StartsWith("NOTE", StringComparison.Ordinal) ||
+                entry.RecordType.StartsWith("TERM", StringComparison.Ordinal) ||
+                entry.RecordType.StartsWith("BOOK", StringComparison.Ordinal));
+
+    }
+}

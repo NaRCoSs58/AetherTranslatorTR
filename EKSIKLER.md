@@ -1,0 +1,31 @@
+# AetherTranslatorTR — Eksikler ve yapılacaklar (13.12.2026)
+
+Durum etiketleri: [YAPILDI] bu oturumda kodda değişti · [DOĞRULANMADI] kod okundu, oyunda/derlemede denenmedi · [AÇIK] yapılacak.
+
+## Çeviri kapsamı (hedef: %100)
+1. [YAPILDI] Eklentiye gömülü (yerelleştirilmemiş) mod/CC metinlerinde `LCTN` (konum adları), `OMOD`, `CMPO` kayıtları çıkarılmıyordu. `RecordSubrecordRules.cs` içine eklendi, testi var (`RecordRulesCoverageTests`).
+   - Not: Yerelleştirilmiş eklentilerde (Skyrim.esm vb.) `.STRINGS` dosyalarındaki TÜM metinler zaten çıkarılıyor; bu kural yalnızca gömülü metinleri etkiler.
+2. [AÇIK] Papyrus betikleri (`.pex`) içindeki oyuncuya görünen mesajlar çıkarılmıyor. `VMAD` bilerek hariç. xTranslator `.pex` çözücüsü içeriyor; benzer bir okuyucu gerekli.
+3. [AÇIK] MCM / mod arayüz metinleri (`Interface\Translate_*.txt` dışındaki `.txt`, `.json`, `.xml`) için kapsam yok. Yalnız oyunun kendi `Interface` metni işleniyor.
+4. [AÇIK] Kapsam raporu yok: çıkarılan / çevrilen / filtrelenen / motor hatasıyla kalan metin sayısı kaynak türüne göre (STRINGS, eklenti içi, arayüz) ayrı ayrı gösterilmiyor. %50-60 sonucunun nedeni ancak bu raporla kanıtlanır. Gerçek Skyrim kurulumu gelince ilk iş.
+5. [DOĞRULANMADI] `ContentAnalyzer` ve `TranslationQualityGuard` bazı geçerli metinleri "teknik" sayıp atlıyor olabilir. Atlananlar sayılmalı ve örnekle incelenmeli.
+6. [DOĞRULANMADI] Yazı tipi: Türkçe karakter (`ı ş ğ İ`) SWF yaması Skyrim için var; oyun içinde görsel doğrulama yapılmadı.
+
+## Creation Club
+7. [AÇIK] Satın alınmış CC içeriği çevrilecek ama oyun her açılışta indiriyor. Kesin bir "indirme kapat" ayarı bulunamadı. Denenecek yol: oyunu Steam yerine SKSE/mod yöneticisi üzerinden açmak, Steam otomatik güncellemeyi kapatmak. Oyun kurulunca test edilecek.
+
+## Fallout 76
+8. [AÇIK] Metinler `SeventySix - Localization.ba2` içinde; topluluk Rusça/Çince çeviriyi bu dosyayı değiştirerek yapmış. Bethesda 76'da mod desteklemiyor ve üçüncü taraf araçlar yüzünden ban raporları var. Risk hesap sahibinde. En sona bırakıldı, ayrı fizibilite.
+9. [DOĞRULANMADI] Kodda 76 için "çeviri ağ isteğinden önce engellenir" testi var (`Fallout76TranslationIsBlockedBeforeAnyNetworkRequest`); 76 desteği bilerek kapalı.
+
+## Motor ve performans
+10. [DOĞRULANMADI] Motorlar (Google clients5, Bing, MyMemory) gayriresmi uç noktalar; kopma/kota riski var. Resmî DeepL anahtarı isteğe bağlı. Gerçek ağ performans testi hiç yapılmamış.
+11. [AÇIK] Yarıda kalan çevirinin kaldığı yerden devamı ve toplu istek boyutu ayarı gerçek veriyle ölçülmeli.
+
+## Arayüz
+12. [YAPILDI] Düğmeler: basma animasyonu, hover geçişi, klavye odak halkası, üst ışık degradesi. Menü (sol sekmeler): seçili işaret oku, hover dolgusu.
+13. [YAPILDI] Oyuna göre menü dili (renkler/temalar aynı): Skyrim keskin ve ince; Fallout 3 / New Vegas Pip-Boy köşe ayraçları; Fallout 4 / 76 ters renkli seçim; Oblivion çift çerçeve. Köşe yuvarlaklığı Skyrim 4, Fallout 3 ve NV 3 oldu.
+14. [DOĞRULANMADI] Arayüz değişiklikleri Windows'ta derlenip gözle kontrol edilmedi. Bozulursa `App.xaml.orijinal` dosyası eski hâlidir.
+
+## Test durumu
+- Bu ortamda (Linux, .NET 8) 139 test geçti, 7 başarısız. 7'si Windows'a özgü yol/BSA davranışından olabilir; Windows'ta önceki notlara göre 132 geçiyordu. Windows'ta `dotnet test` ile doğrulanmalı.
