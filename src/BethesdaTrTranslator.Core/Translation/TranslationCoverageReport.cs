@@ -172,6 +172,7 @@ namespace BethesdaTrTranslator.Core.Translation
             TextSourceKind.IlStringsFile => "ILSTRINGS",
             TextSourceKind.InterfaceText => "INTERFACE",
             TextSourceKind.EmbeddedSubrecord => "EMBEDDED",
+            TextSourceKind.PapyrusScript => "PAPYRUS",
             _ => kind.ToString().ToUpperInvariant()
         };
 

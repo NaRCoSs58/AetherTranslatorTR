@@ -32,6 +32,7 @@ namespace BethesdaTrTranslator.Core.Deployment
         public SwfPatchReport? FontReport { get; set; }
         public int StringsFilesWritten { get; set; }
         public int PluginsRebuilt { get; set; }
+        public int ScriptsWritten { get; set; }
         public bool LanguageIniUpdated { get; set; }
         public string? UninstallBatPath { get; set; }
     }
@@ -62,7 +63,8 @@ namespace BethesdaTrTranslator.Core.Deployment
 
             // 1. Rebuild all translated .STRINGS / .DLSTRINGS / .ILSTRINGS files in parallel
             var entriesByStringsFile = workspace.Entries
-                .Where(e => e.SourceKind is not TextSourceKind.EmbeddedSubrecord and not TextSourceKind.InterfaceText &&
+                .Where(e => e.SourceKind is not TextSourceKind.EmbeddedSubrecord and not TextSourceKind.InterfaceText
+                        and not TextSourceKind.PapyrusScript &&
                     !string.IsNullOrEmpty(e.StringsFilePathInOutput))
                 .GroupBy(e => e.StringsFilePathInOutput, StringComparer.OrdinalIgnoreCase)
                 .ToList();
@@ -165,6 +167,36 @@ namespace BethesdaTrTranslator.Core.Deployment
                 Interlocked.Increment(ref pluginsRebuilt);
             });
 
+            // 2b. Rewrite compiled Papyrus scripts (string table only). Scripts are loose files in the isolated mod
+            // output and override archived/loose originals; direct installs never carry them.
+            int scriptsWritten = 0;
+            if (options.InstallMode != InstallMode.DirectInstall)
+            {
+                foreach (var group in workspace.Entries
+                    .Where(e => e.SourceKind == TextSourceKind.PapyrusScript && e.QualityValidated &&
+                        e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
+                    .GroupBy(e => e.StringsFilePathInOutput, StringComparer.OrdinalIgnoreCase))
+                {
+                    if (!workspace.OriginalScriptBytes.TryGetValue(group.Key, out byte[]? pexBytes))
+                        continue;
+                    var map = group
+                        .Where(e => !string.IsNullOrWhiteSpace(e.TranslatedText) &&
+                                    !string.Equals(e.TranslatedText, e.OriginalText, StringComparison.Ordinal))
+                        .ToDictionary(e => checked((int)e.StringId), e => e.TranslatedText);
+                    if (map.Count == 0)
+                        continue;
+                    try
+                    {
+                        generatedFiles[group.Key] = PexFileCodec.ApplyTranslations(PexFileCodec.Read(pexBytes), map, encoding);
+                        scriptsWritten++;
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
+                    {
+                        // Keep the original script rather than ship a half-translated one.
+                    }
+                }
+            }
+
             // 3. Patch original fonts_en.swf for Turkish glyphs (ı, İ, ğ, Ğ, ş, Ş)
             SwfPatchReport? fontReport = null;
             if (options.PatchTurkishFontGlyphs && workspace.OriginalFontSwfBytes != null)
@@ -185,7 +217,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                 LanguageStrategy = options.LanguageStrategy,
                 FontReport = fontReport,
                 StringsFilesWritten = entriesByStringsFile.Count + interfaceGroups.Count,
-                PluginsRebuilt = pluginsRebuilt
+                PluginsRebuilt = pluginsRebuilt,
+                ScriptsWritten = scriptsWritten
             };
 
             if (options.InstallMode == InstallMode.DirectInstall)

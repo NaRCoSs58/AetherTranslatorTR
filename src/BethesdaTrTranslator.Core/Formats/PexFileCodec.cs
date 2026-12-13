@@ -128,7 +128,7 @@ namespace BethesdaTrTranslator.Core.Formats
                 if (string.IsNullOrWhiteSpace(text))
                     continue;
                 var item = new PexText { Index = idx, Text = text };
-                if (IsTranslatable(script, idx))
+                if (IsTranslatable(script, idx, encoding))
                     analysis.Translatable.Add(item);
                 else
                     analysis.SkippedRisky.Add(item);
@@ -136,8 +136,15 @@ namespace BethesdaTrTranslator.Core.Formats
             return analysis;
         }
 
-        private static bool IsTranslatable(PexScript s, int idx) =>
-            s.UiLiteralIndices.Contains(idx) && !s.RiskyLiteralIndices.Contains(idx) && !s.StructuralIndices.Contains(idx);
+        private static bool IsTranslatable(PexScript s, int idx, Encoding encoding)
+        {
+            if (!s.UiLiteralIndices.Contains(idx) || s.RiskyLiteralIndices.Contains(idx) || s.StructuralIndices.Contains(idx))
+                return false;
+            // "$Key" literals are SkyUI translation keys resolved from Interface\Translations; edge
+            // whitespace is lost by the translation pipeline and usually means concatenation.
+            string text = s.GetString(idx, encoding);
+            return !text.StartsWith('$') && text == text.Trim();
+        }
 
         /// <summary>
         /// Returns a new .pex with the given table entries replaced. Only indices reported as translatable by
@@ -147,7 +154,7 @@ namespace BethesdaTrTranslator.Core.Formats
         {
             foreach (int idx in translations.Keys)
             {
-                if (idx < 0 || idx >= script.Strings.Count || !IsTranslatable(script, idx))
+                if (idx < 0 || idx >= script.Strings.Count || !IsTranslatable(script, idx, encoding))
                     throw new InvalidOperationException($"String table entry {idx} is not a player-visible literal and must not be changed.");
             }
 
@@ -360,8 +367,12 @@ namespace BethesdaTrTranslator.Core.Formats
                 }
                 if (op == OpStrCat)
                 {
+                    // Sentence fragments ("You found " + n + " gold") cannot be translated one piece at a time:
+                    // Turkish word order differs and edge spaces would be lost. They stay English until a
+                    // sentence-level rewrite exists, and are listed in SkippedRisky.
                     var set = new HashSet<int>(Carried(args[1]));
                     set.UnionWith(Carried(args[2]));
+                    _s.RiskyLiteralIndices.UnionWith(set);
                     flow[args[0].Index] = set;
                     return;
                 }
