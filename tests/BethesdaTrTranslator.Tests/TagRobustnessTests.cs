@@ -95,16 +95,52 @@ namespace BethesdaTrTranslator.Tests
             Assert.Contains("Kragrash", result!);
         }
 
+        [Fact]
+        public async Task SegmentedTranslation_SplitsVeryLongRuns_AndNeverSendsHugeRequests()
+        {
+            // 60 sentences x ~60 chars ≈ 3.6k chars of one paragraph, between two tags.
+            string paragraph = string.Concat(Enumerable.Range(1, 60).Select(i => $"This is sentence number {i} of the long old tale. "));
+            string book = "<font size='18'>\r\n" + paragraph.Trim() + "\r\n[pagebreak]\r\nThe end.";
+            var engine = new PlaceholderEatingTranslator();
+            string? result = await SegmentedTranslator.TranslateAsync(book, engine, null, CancellationToken.None);
+
+            Assert.NotNull(result);
+            Assert.True(TagProtector.ValidateTagParity(book, result!));
+            Assert.All(engine.Received, s => Assert.True(s.Length <= SegmentedTranslator.MaxPieceChars, $"piece of {s.Length} chars"));
+            Assert.All(engine.BatchSizes, n => Assert.True(n <= 40));
+            Assert.Contains("TR:This is sentence number 1 of", result);
+            Assert.Contains("sentence number 60 of the long old tale.", result);
+            Assert.Contains("TR:The end.", result);
+        }
+
+        [Fact]
+        public void SplitIntoPieces_HandlesTextWithoutSentenceBoundaries()
+        {
+            string blob = string.Join(" ", Enumerable.Repeat("word", 600)); // 2999 chars, no punctuation
+            var pieces = SegmentedTranslator.SplitIntoPieces(blob);
+            Assert.All(pieces, p => Assert.InRange(p.Length, 1, SegmentedTranslator.MaxPieceChars));
+            Assert.Equal(blob, string.Join(" ", pieces));
+        }
+
+        [Theory]
+        [InlineData(2400, false)]
+        [InlineData(2600, true)]
+        [InlineData(14000, true)]
+        public void LongTexts_AreSegmentedUpFront(int length, bool expected) =>
+            Assert.Equal(expected, SegmentedTranslator.ShouldSegmentUpFront(new string('a', length)));
+
         private sealed class PlaceholderEatingTranslator : IOnlineTranslator
         {
             public TranslationEngineMode EngineMode { get; set; }
             public bool DropLast { get; set; }
             public List<string> Received { get; } = new();
+            public List<int> BatchSizes { get; } = new();
             public Task<bool> CheckInternetAsync(CancellationToken ct = default) => Task.FromResult(true);
             public Task<string> TranslateAsync(string t, CancellationToken ct = default) => Task.FromResult("TR:" + t);
             public Task<List<string>> TranslateBatchAsync(IReadOnlyList<string> texts, CancellationToken ct = default)
             {
                 Received.AddRange(texts);
+                BatchSizes.Add(texts.Count);
                 var list = texts.Select(t => "TR:" + t).ToList();
                 if (DropLast && list.Count > 0) list.RemoveAt(list.Count - 1);
                 return Task.FromResult(list);

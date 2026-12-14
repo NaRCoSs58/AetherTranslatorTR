@@ -60,6 +60,10 @@ namespace BethesdaTrTranslator.Core.Translation
         private ProtectedNameSet _names = ProtectedNameSet.Empty;
 
         /// <summary>Tags/variables match the source and every protected character name survives verbatim.</summary>
+        // Diagnostics only: which stage each in-flight first-pass batch is in (read by live tests to locate stalls).
+        internal static readonly ConcurrentDictionary<int, (string Stage, DateTime At)> DebugStages = new();
+        private static int _debugBatchCounter;
+
         private bool OutputIntact(string original, string translated) =>
             TagProtector.ValidateTagParity(original, translated) && _names.Preserved(original, translated);
 
@@ -597,6 +601,9 @@ namespace BethesdaTrTranslator.Core.Translation
                 {
                     await RunBoundedBatchesAsync(batches, workerLimit, async (batch, batchCt) =>
                     {
+                            int dbgId = Interlocked.Increment(ref _debugBatchCounter);
+                            void Stage(string s) => DebugStages[dbgId] = (s + $" items={batch.Count} chars={batch.Sum(x => x.Length)}", DateTime.UtcNow);
+                            Stage("start");
                             var maskedBatch = batch.Select(t => TagProtector.Mask(t, _names)).ToList();
                             var maskedInputs = maskedBatch.Select(m => m.MaskedText).ToList();
                             bool isBookBatch = literaryBooksEnabled && batch.All(text =>
@@ -610,15 +617,46 @@ namespace BethesdaTrTranslator.Core.Translation
                             bool supportsDeepLContext = options.EngineMode is TranslationEngineMode.DeepLOnly or TranslationEngineMode.DeepLAndHybrid;
                             List<string?> rawResults;
                             bool[] responseValid;
+
+                            // A book of 10k+ characters makes the web engines time out for minutes (measured), so it is
+                            // translated as many small pieces between its tags instead of as one request.
+                            bool longTried = false;
+                            string? upFront = null;
+                            if (batch.Count == 1 && SegmentedTranslator.ShouldSegmentUpFront(batch[0]))
+                            {
+                                longTried = true;
+                                Stage("segmenting");
+                                try { upFront = await SegmentedTranslator.TranslateAsync(batch[0], _translator, _names, batchCt); }
+                                catch (OperationCanceledException) { throw; }
+                                catch { upFront = null; }
+                            }
+
                             try
                             {
-                                List<string> response = !string.IsNullOrWhiteSpace(context) && supportsDeepLContext && _translator is IContextAwareOnlineTranslator contextual
-                                    ? await contextual.TranslateBatchWithContextAsync(maskedInputs, options.EngineMode, context, batchCt)
-                                    : await _translator.TranslateBatchAsync(maskedInputs, batchCt);
+                                Stage("translating");
+                                List<string> response;
+                                if (upFront != null)
+                                {
+                                    // Already restored: no placeholders left, so give Restore an empty token list.
+                                    maskedBatch[0] = new ProtectedText { MaskedText = upFront, Tokens = new List<string>() };
+                                    response = new List<string> { upFront };
+                                }
+                                else if (longTried)
+                                    response = new List<string>(); // segmentation failed; skip the doomed whole-text request
+                                else
+                                    response = !string.IsNullOrWhiteSpace(context) && supportsDeepLContext && _translator is IContextAwareOnlineTranslator contextual
+                                        ? await contextual.TranslateBatchWithContextAsync(maskedInputs, options.EngineMode, context, batchCt)
+                                        : await _translator.TranslateBatchAsync(maskedInputs, batchCt);
+                                Stage("translated");
                                 if (response.Count == batch.Count)
                                 {
                                     rawResults = response.Cast<string?>().ToList();
                                     responseValid = Enumerable.Repeat(true, batch.Count).ToArray();
+                                }
+                                else if (longTried)
+                                {
+                                    rawResults = new List<string?> { null };
+                                    responseValid = new[] { false };
                                 }
                                 else
                                 {
@@ -650,10 +688,11 @@ namespace BethesdaTrTranslator.Core.Translation
                                 string restored = TagProtector.Restore(rawResults[i]!, maskedBatch[i].Tokens);
                                 if (!OutputIntact(orig, restored))
                                 {
+                                    Stage($"retry-item {i}");
                                     List<string> retry;
                                     try
                                     {
-                                        retry = !string.IsNullOrWhiteSpace(context) && supportsDeepLContext && _translator is IContextAwareOnlineTranslator retryContext
+                                        retry = longTried ? new List<string>() : !string.IsNullOrWhiteSpace(context) && supportsDeepLContext && _translator is IContextAwareOnlineTranslator retryContext
                                             ? await retryContext.TranslateBatchWithContextAsync(new[] { maskedInputs[i] }, options.EngineMode, context, batchCt)
                                             : await _translator.TranslateBatchAsync(new[] { maskedInputs[i] }, batchCt);
                                     }
@@ -666,9 +705,12 @@ namespace BethesdaTrTranslator.Core.Translation
                                     {
                                         // Last resort: translate only the plain-text runs between tags.
                                         string? segmented = null;
-                                        try { segmented = await SegmentedTranslator.TranslateAsync(orig, _translator, _names, batchCt); }
-                                        catch (OperationCanceledException) { throw; }
-                                        catch { segmented = null; }
+                                        if (!longTried)
+                                        {
+                                            try { segmented = await SegmentedTranslator.TranslateAsync(orig, _translator, _names, batchCt); }
+                                            catch (OperationCanceledException) { throw; }
+                                            catch { segmented = null; }
+                                        }
                                         if (segmented != null && OutputIntact(orig, segmented)) retryText = segmented;
                                     }
                                     if (!OutputIntact(orig, retryText))
@@ -735,9 +777,11 @@ namespace BethesdaTrTranslator.Core.Translation
                             // Avoid O(n) ConcurrentQueue.Count and synchronous SQLite writes on each network worker.
                             if (Interlocked.Add(ref cacheBufferedItems, localValid.Count) >= 1000)
                             {
+                                Stage("flush");
                                 int flushed = await FlushCacheBufferAsync(cacheBuffer, cacheFlushGate, cacheScope, batchCt);
                                 if (flushed > 0) Interlocked.Add(ref cacheBufferedItems, -flushed);
                             }
+                            Stage("progress");
 
                             lock (sync)
                             {
@@ -757,6 +801,7 @@ namespace BethesdaTrTranslator.Core.Translation
                                     Total = uniqueTexts.Count
                                 });
                             }
+                            DebugStages.TryRemove(dbgId, out _);
                     }, ct);
                 }
                 finally
@@ -1143,7 +1188,9 @@ namespace BethesdaTrTranslator.Core.Translation
 
             foreach (string item in items)
             {
-                if (current.Count >= maxItemsPerBatch || (current.Count > 0 && currentChars + item.Length > maxCharsPerBatch))
+                // Very long texts (books) travel alone so they can be segmented instead of timing out a shared request.
+                bool isLong = SegmentedTranslator.ShouldSegmentUpFront(item);
+                if (current.Count >= maxItemsPerBatch || (current.Count > 0 && (isLong || currentChars + item.Length > maxCharsPerBatch)))
                 {
                     batches.Add(current);
                     current = new List<string>();
@@ -1151,6 +1198,12 @@ namespace BethesdaTrTranslator.Core.Translation
                 }
                 current.Add(item);
                 currentChars += item.Length;
+                if (isLong)
+                {
+                    batches.Add(current);
+                    current = new List<string>();
+                    currentChars = 0;
+                }
             }
 
             if (current.Count > 0)
