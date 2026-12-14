@@ -482,7 +482,7 @@
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Image x:Name="PortalSkyrimCardImage" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/Slides/sky_2.jpg"
+                                        <Image x:Name="PortalSkyrimCardImage" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_hero.jpg"
                                                Stretch="UniformToFill" Opacity="0.84" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <Border>
                                             <Border.Background>
@@ -684,7 +684,7 @@
                                     <Grid.RowDefinitions><RowDefinition Height="1.4*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.Row="0" ClipToBounds="True">
                                         <Image x:Name="PortalFallout76CardImage"
-                                               Source="pack://application:,,,/AetherTranslatorTR;component/Assets/Slides/f76_4.jpg"
+                                               Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout76_hero.jpg"
                                                Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <Border Background="#35070B10"/>
                                     </Grid>
