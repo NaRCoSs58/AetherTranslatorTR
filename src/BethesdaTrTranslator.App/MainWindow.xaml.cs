@@ -1739,24 +1739,31 @@ namespace BethesdaTrTranslator.App
                     Text = key,
                     Foreground = accent ?? Brushes.Goldenrod,
                     FontFamily = menuFont,
-                    FontSize = 9,
+                    FontSize = 10.5,
                     FontWeight = FontWeights.Bold,
+                    HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
+                // Physical keycap look: lit top face, darker skirt and a thick bottom edge in the game's accent colour.
+                var keyFace = new LinearGradientBrush(
+                    Color.FromArgb(0x66, accentColor.R, accentColor.G, accentColor.B),
+                    Color.FromArgb(0x1A, accentColor.R, accentColor.G, accentColor.B), 90);
                 var keyCap = new Border
                 {
-                    Background = new SolidColorBrush(Color.FromArgb(38, accentColor.R, accentColor.G, accentColor.B)),
+                    Background = keyFace,
                     BorderBrush = accent ?? Brushes.Goldenrod,
-                    BorderThickness = new Thickness(1),
+                    BorderThickness = new Thickness(1, 1, 1, 3),
                     CornerRadius = new CornerRadius(corner),
-                    Padding = new Thickness(4, 2, 4, 2),
+                    Padding = new Thickness(6, 2, 6, 1),
+                    MinWidth = 24,
                     Child = keyText,
-                    VerticalAlignment = VerticalAlignment.Center
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 6, ShadowDepth = 1.5, Direction = 270, Opacity = 0.6, Color = Colors.Black }
                 };
                 var entry = new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
-                    Margin = new Thickness(0, 0, 7, 4),
+                    Margin = new Thickness(0, 0, 9, 6),
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 entry.Children.Add(keyCap);
@@ -1767,8 +1774,8 @@ namespace BethesdaTrTranslator.App
                         Text = description,
                         Foreground = secondary ?? Brushes.Gainsboro,
                         FontFamily = menuFont,
-                        FontSize = 9.5,
-                        Margin = new Thickness(4, 0, 0, 0),
+                        FontSize = 10.5,
+                        Margin = new Thickness(5, 0, 0, 0),
                         VerticalAlignment = VerticalAlignment.Center
                     });
                 }

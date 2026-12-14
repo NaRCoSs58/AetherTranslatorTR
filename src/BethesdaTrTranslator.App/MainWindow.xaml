@@ -907,7 +907,7 @@
                                 <!-- BOTTOM TELEMETRY & HOTKEYS (CLEAN HAIRLINE DIVIDED, NO NESTED BOXES) -->
                                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                                     <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,8"/>
-                                    <TextBlock Text="TUŞ ATAMALARI" Foreground="{DynamicResource AccentGold}" FontSize="9.5" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,2"/>
+                                    <TextBlock Text="TUŞ ATAMALARI" Foreground="{DynamicResource AccentGold}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,2"/>
                                     <TextBlock x:Name="SidebarHotkeysText" Text="[F1-F3] Menü • [F5] Tara • [E] Başlat • [F9] Slayt" Visibility="Collapsed"/>
                                     <WrapPanel x:Name="SidebarHotkeysPanel" AutomationProperties.Name="Tuş atamaları" Margin="2,2,0,5"/>
 
@@ -1328,7 +1328,7 @@
                                         <TextBlock x:Name="FooterStatusText" Text="Hazır." Foreground="{DynamicResource TextSecondary}" FontSize="11" MaxWidth="300"
                                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                     </DockPanel>
-                                    <Border x:Name="MusicControlBorder" Grid.Column="1" Width="410" MaxWidth="410" Background="#B0131822" BorderBrush="{DynamicResource AccentGold}" BorderThickness="1"
+                                    <Border x:Name="MusicControlBorder" Grid.Column="1" Width="500" MaxWidth="500" Background="#B0131822" BorderBrush="{DynamicResource AccentGold}" BorderThickness="1"
                                             CornerRadius="8" Padding="7,5" VerticalAlignment="Center" Margin="0">
                                         <Border.Resources>
                                             <Style x:Key="MusicGlassButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
@@ -1343,25 +1343,38 @@
                                             </Style>
                                         </Border.Resources>
                                         <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="124"/><ColumnDefinition Width="5"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="178"/><ColumnDefinition Width="7"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Grid Grid.Column="0">
                                             <Grid>
                                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <Border x:Name="MusicVinylDisc" Grid.RowSpan="2" Width="30" Height="30" CornerRadius="15" BorderBrush="{DynamicResource AccentGold}" BorderThickness="1" Background="#9911151E" VerticalAlignment="Center">
-                                                    <Border.RenderTransform><RotateTransform x:Name="MusicVinylRotation" CenterX="15" CenterY="15"/></Border.RenderTransform>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <!-- Spinning vinyl: grooved black record with the game's cover art as its centre label. -->
+                                                <Border x:Name="MusicVinylDisc" Grid.RowSpan="2" Width="44" Height="44" CornerRadius="22" BorderBrush="{DynamicResource AccentGold}" BorderThickness="1.2" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                    <Border.Background>
+                                                        <RadialGradientBrush>
+                                                            <GradientStop Color="#2A2F38" Offset="0"/>
+                                                            <GradientStop Color="#0B0D11" Offset="0.55"/>
+                                                            <GradientStop Color="#1C2028" Offset="0.8"/>
+                                                            <GradientStop Color="#07080B" Offset="1"/>
+                                                        </RadialGradientBrush>
+                                                    </Border.Background>
+                                                    <Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.55" Color="Black"/></Border.Effect>
+                                                    <Border.RenderTransform><RotateTransform x:Name="MusicVinylRotation" CenterX="22" CenterY="22"/></Border.RenderTransform>
                                                     <Grid>
-                                                        <Ellipse Margin="2" Stroke="#596171" StrokeThickness="0.65"/>
-                                                        <Ellipse Margin="6" Stroke="#343B48" StrokeThickness="0.65"/>
-                                                        <Ellipse Width="14" Height="14" Fill="{DynamicResource AccentGold}"/>
-                                                        <Image x:Name="MusicCompactGameIcon" Width="9" Height="9" Stretch="Uniform"/>
-                                                        <Ellipse Width="2.5" Height="2.5" Fill="#FFF8E6"/>
+                                                        <Ellipse Margin="3" Stroke="#3A404C" StrokeThickness="0.6"/>
+                                                        <Ellipse Margin="6" Stroke="#2A2F38" StrokeThickness="0.6"/>
+                                                        <Ellipse Margin="9" Stroke="#3A404C" StrokeThickness="0.6"/>
+                                                        <Ellipse Width="22" Height="22" Fill="{DynamicResource AccentGold}"/>
+                                                        <Image x:Name="MusicCompactGameIcon" Width="20" Height="20" Stretch="UniformToFill">
+                                                            <Image.Clip><EllipseGeometry Center="10,10" RadiusX="10" RadiusY="10"/></Image.Clip>
+                                                        </Image>
+                                                        <Ellipse Width="3.5" Height="3.5" Fill="#0B0D11" Stroke="#FFF8E6" StrokeThickness="0.6"/>
                                                     </Grid>
                                                 </Border>
-                                                <TextBlock x:Name="MusicCompactTrackCount" Grid.Column="1" Grid.Row="0" Text="0 / 0" Foreground="{DynamicResource TextSecondary}" FontSize="9.5" VerticalAlignment="Center"/>
-                                                <Grid x:Name="MusicTrackTitleViewport" Grid.ColumnSpan="2" Grid.Row="1" ClipToBounds="True" Margin="0,5,0,0" SizeChanged="MusicTrackTitleViewport_SizeChanged">
+                                                <TextBlock x:Name="MusicCompactTrackCount" Grid.Column="1" Grid.Row="0" Text="0 / 0" Foreground="{DynamicResource TextSecondary}" FontSize="10" VerticalAlignment="Bottom"/>
+                                                <Grid x:Name="MusicTrackTitleViewport" Grid.Column="1" Grid.Row="1" ClipToBounds="True" Margin="0,2,0,0" SizeChanged="MusicTrackTitleViewport_SizeChanged">
                                                     <TextBlock x:Name="MusicTrackText" Text="Oyun Müziği" Foreground="{DynamicResource TextPrimary}"
-                                                               FontFamily="{DynamicResource GameHeadingFont}" FontSize="13" FontWeight="SemiBold"
+                                                               FontFamily="{DynamicResource GameHeadingFont}" FontSize="13.5" FontWeight="SemiBold"
                                                                TextTrimming="None" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                                                RenderTransformOrigin="0,0.5">
                                                         <TextBlock.RenderTransform><TranslateTransform x:Name="MusicTrackTitleTransform"/></TextBlock.RenderTransform>
@@ -1584,7 +1597,7 @@
                                 <Button Content="Google Cloud Test" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,8,0" Click="BtnTestGoogleCloud_Click"/>
                                 <Button Content="Azure Test" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,8,0" Click="BtnTestAzure_Click"/>
                                 <Button Content="Kaydet" Style="{StaticResource PrimaryGoldButton}" Padding="14,7" Margin="0,0,8,0" Click="BtnSaveSettings_Click"/>
-                                <Button Content="Kapat" Style="{StaticResource SecondaryButton}" Padding="12,7" Click="BtnCloseSettings_Click"/>
+                                <Button x:Name="BtnCloseSettings" Content="Kapat" Style="{StaticResource SecondaryButton}" Padding="12,7" Click="BtnCloseSettings_Click"/>
                             </WrapPanel>
                         </Grid>
                     </Border>
