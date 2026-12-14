@@ -175,6 +175,12 @@ namespace BethesdaTrTranslator.Core.Deployment
                 File.Delete(batPath);
                 report.Actions++;
             }
+            string psPath = Path.Combine(gameInstallPath, PatchInstaller.UninstallScriptName);
+            if (File.Exists(psPath))
+            {
+                File.Delete(psPath);
+                report.Actions++;
+            }
 
             // Preserve mod-manager files and user configuration. Without per-file ownership
             // evidence, removing these paths could delete unrelated user content.
