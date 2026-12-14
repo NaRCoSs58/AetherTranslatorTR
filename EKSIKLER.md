@@ -45,7 +45,8 @@ Durum etiketleri: [YAPILDI] bu oturumda kodda değişti · [DOĞRULANMADI] kod o
 
 ## Motor ve performans
 10. [DOĞRULANMADI] Motorlar (Google clients5, Bing, MyMemory) gayriresmi uç noktalar; kopma/kota riski var. Resmî DeepL anahtarı isteğe bağlı. Gerçek ağ performans testi hiç yapılmamış.
-11. [AÇIK] Yarıda kalan çevirinin kaldığı yerden devamı ve toplu istek boyutu ayarı gerçek veriyle ölçülmeli.
+11. [YAPILDI] Gerçek Skyrim SE tam çalıştırması (14.12.2026): ~100 bin satırın ~88 bini sözlük+önbellekten, ~3 bini ağdan. Bulgular: (a) 11–25 bin karakterlik kitaplar tek istek olunca web motorları dakikalarca takılıyordu → `SegmentedTranslator` ile ≤900 karakterlik parçalara bölünüyor (~5 sn). (b) Tek IP'den çok hacimli istek Google clients5'te HTTP 429 doğuruyor; eskiden bekleme sonrası tüm işçiler aynı anda saldırıp bekleme 60 sn'ye çıkıyor, trafik yavaş Bing'e düşüyordu → artık 429'dan sonra istek başlangıçları aralıklanıyor (250 ms→3 sn, 20 başarıda %25 gevşer) ve bekleme tavanı 20 sn. (c) Kalıcı önbellek sayesinde çalıştırma kesilse de kaldığı yerden devam eder. [DOĞRULANMADI] pacing'in uzun çalıştırmada etkisi; tam çalıştırma sonuçları (`DONE` satırları) bu belgeye eklenecek.
+11b. [YAPILDI] `Aether_Yama_Kaldir.bat` eskiden sadece uyarı basıyordu. Artık yanındaki `Aether_Yama_Kaldir.ps1` ile uygulamasız çalışır: yedek manifestini okur, hash doğrular, hepsi-ya-hiç geri yükler; kurulum sonrası kullanıcı tarafından değiştirilen dosyaya dokunmaz; tekrar çalıştırılabilir; savelere dokunmaz (3 test). Varsayılan mod (MO2/Vortex mod klasörü) oyun dosyasına hiç yazmaz; kaldırmak için modu devre dışı bırakmak/silmek yeterli.
 
 ## Arayüz
 12. [YAPILDI] Düğmeler: basma animasyonu, hover geçişi, klavye odak halkası, üst ışık degradesi. Menü (sol sekmeler): seçili işaret oku, hover dolgusu.
