@@ -137,7 +137,7 @@ namespace BethesdaTrTranslator.Core.Translation
             // (masking, glossary consistency, cache acceptance) keeps them verbatim inside other lines too.
             _names = options.ProtectCharacterNames
                 ? new ProtectedNameSet(workspace.Entries
-                    .Where(e => CharacterNameGuard.ShouldKeepOriginal(e, options))
+                    .Where(e => CharacterNameGuard.ShouldKeepOriginal(e, options, _glossary))
                     .Select(e => e.OriginalText))
                 : ProtectedNameSet.Empty;
             _glossary.SetProtectedNames(_names);
@@ -192,7 +192,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 (idx, _, state) =>
                 {
                     var entry = entriesList[idx];
-                    if (CharacterNameGuard.ShouldKeepOriginal(entry, options))
+                    if (CharacterNameGuard.ShouldKeepOriginal(entry, options, _glossary))
                     {
                         entry.TranslatedText = entry.OriginalText;
                         entry.Status = TranslationEntryStatus.SkippedUntouched;

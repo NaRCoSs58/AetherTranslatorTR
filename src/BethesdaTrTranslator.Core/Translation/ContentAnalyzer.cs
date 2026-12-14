@@ -94,6 +94,9 @@ namespace BethesdaTrTranslator.Core.Translation
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex IdentifierRx = new(@"^[A-Za-z0-9_]+$", RegexOptions.Compiled);
         private static readonly Regex CamelCodeRx = new(@"^[a-z]{2,}[A-Z][A-Za-z0-9]+$", RegexOptions.Compiled);
+        // Single PascalCase token with 3+ humps, or 2+ humps followed by digits.
+        private static readonly Regex PascalIdentifierRx = new(
+            @"^(?:[A-Z][a-z]+(?:[A-Z][a-z0-9]+){2,}\d*|[A-Z][a-z]+(?:[A-Z][a-z]+)+\d{1,3})$", RegexOptions.Compiled);
         private static readonly Regex HexTokenRx = new(@"^0x[0-9A-Fa-f]{4,}$", RegexOptions.Compiled);
         private static readonly Regex UrlRx = new(@"^(https?://\S+|www\.\S+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex RomanNumeralRx = new(@"^(?:I{2,3}|IV|VI{1,3}|IX|XI{1,3}|XV|XX)$", RegexOptions.Compiled);
@@ -157,6 +160,10 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (CamelCodeRx.IsMatch(stripped))
                     return ContentDisposition.SkipCodeOrTechnical;
 
+                // Tint/preset identifiers such as HumanSkinBaseTan, OrcSkin03, DragonFire01 (never shown as words).
+                if (PascalIdentifierRx.IsMatch(stripped))
+                    return ContentDisposition.SkipCodeOrTechnical;
+
                 // Isolated single capital key glyph (e.g., "E", "X") or Roman numeral ("IV", "XII")
                 if (stripped.Length == 1 && char.IsLetter(stripped[0]))
                     return ContentDisposition.SkipCodeOrTechnical;
@@ -189,18 +196,39 @@ namespace BethesdaTrTranslator.Core.Translation
             return ContentDisposition.Translate;
         }
 
+        /// <summary>
+        /// Dovahzul words in <see cref="DovahzulWords"/> that are also ordinary English words or fragments
+        /// ("Go on.", "Oh. Hi.", "Hi Ma!"). They never prove a line is dragon speech on their own.
+        /// </summary>
+        private static readonly HashSet<string> AmbiguousDovahzulWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "ag", "ah", "al", "an", "ar", "bo", "do", "dun", "eh", "er", "for", "fun", "go", "hi", "him", "in",
+            "key", "lo", "lot", "ma", "mid", "mod", "no", "oh", "ok", "on", "ran", "run", "sin", "sol", "sum",
+            "sun", "un", "van"
+        };
+
+        /// <summary>English words that appear next to Dovahzul in mixed lines but are missing from the short common list.</summary>
+        private static readonly HashSet<string> MixedLineEnglishWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "now", "once", "then", "quickly", "here", "there", "just", "come", "back", "away", "fast", "hurry",
+            "listen", "stay", "so", "if", "but", "up", "out", "let", "me", "us", "them", "oh", "hi"
+        };
+
         private static bool IsDragonSpeech(List<string> words)
         {
-            int dovahCount = 0;
-            int englishCount = 0;
+            int strong = 0, weak = 0, english = 0;
 
             foreach (string w in words)
             {
-                if (DovahzulWords.Contains(w)) dovahCount++;
-                if (CommonEnglishWords.Contains(w)) englishCount++;
+                bool inSet = DovahzulWords.Contains(w);
+                if (inSet && !AmbiguousDovahzulWords.Contains(w)) strong++;
+                else if (inSet) weak++;
+                // Ambiguous short words ("in", "do", "no") already counted as weak Dovahzul above, not as English evidence.
+                if (!inSet && (CommonEnglishWords.Contains(w) || MixedLineEnglishWords.Contains(w))) english++;
             }
 
-            if (dovahCount == 0)
+            // At least one unambiguous Dovahzul word is required; "Go on." / "Oh no..." are plain English.
+            if (strong == 0)
                 return false;
 
             // A single Dovahzul-looking word may also be a normal spoken line/name.
@@ -208,11 +236,9 @@ namespace BethesdaTrTranslator.Core.Translation
             if (words.Count == 1)
                 return false;
 
-            double dovahRatio = (double)dovahCount / words.Count;
-            if (dovahRatio >= 0.60 && englishCount <= 1)
-                return true;
-
-            return false;
+            // Lines that also contain real English words are mixed ("At once. Zu'u fen al."): translate them.
+            double dovahRatio = (double)(strong + weak) / words.Count;
+            return dovahRatio >= 0.60 && english == 0;
         }
     }
 }

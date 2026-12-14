@@ -53,12 +53,24 @@ namespace BethesdaTrTranslator.Core.Translation
             "werewolf", "werebear", "troll", "giant", "spider", "wolf", "bear", "skeever", "falmer", "spriggan",
             "hagraven", "atronach", "dremora", "daedra", "ghoul", "feral", "mutant", "super", "synth",
             "deathclaw", "robot", "protectron", "assaultron", "eyebot", "mister", "handy", "gutsy",
-            "dog", "hound", "horse", "chicken", "cow", "goat"
+            "dog", "hound", "horse", "chicken", "cow", "goat",
+            // descriptors / creature words seen on unique actors in the real game data
+            "armored", "ghostly", "apparition", "sphere", "centurion", "animunculus", "mudcrab", "guardian",
+            "reclamation", "demented", "manic", "foul", "relentless", "putrid", "laborer"
         };
 
-        public static bool ContainsProperNameToken(string text)
+        public static bool ContainsProperNameToken(string text) => ContainsProperNameToken(text, null);
+
+        /// <summary>
+        /// A token is generic when it is a known role/creature word or when the glossary translates it to something
+        /// different (so "Mudcrab" is a creature while "Hadvar" → "Hadvar" stays a name).
+        /// </summary>
+        public static bool ContainsProperNameToken(string text, TurkishGlossary? glossary)
         {
             if (string.IsNullOrWhiteSpace(text))
+                return false;
+
+            if (IsTranslatedByGlossary(text.Trim(), glossary))
                 return false;
 
             foreach (Match m in WordRx.Matches(text))
@@ -69,17 +81,25 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (w.Contains('-'))
                 {
                     foreach (string part in w.Split('-', StringSplitOptions.RemoveEmptyEntries))
-                        if (!GenericTitleWords.Contains(part)) return true;
+                        if (!IsGenericToken(part, glossary)) return true;
                     continue;
                 }
-                if (!GenericTitleWords.Contains(w)) return true;
+                if (!IsGenericToken(w, glossary)) return true;
             }
             return false;
         }
 
-        public static bool ShouldKeepOriginal(TranslatableEntry entry, TranslationOptions options) =>
+        private static bool IsGenericToken(string token, TurkishGlossary? glossary) =>
+            GenericTitleWords.Contains(token) || IsTranslatedByGlossary(token, glossary);
+
+        private static bool IsTranslatedByGlossary(string term, TurkishGlossary? glossary) =>
+            glossary != null &&
+            glossary.TryExactMatch(term, out string tr) &&
+            !string.Equals(tr?.Trim(), term, StringComparison.OrdinalIgnoreCase);
+
+        public static bool ShouldKeepOriginal(TranslatableEntry entry, TranslationOptions options, TurkishGlossary? glossary = null) =>
             options.ProtectCharacterNames &&
             entry.IsCharacterNameCandidate &&
-            ContainsProperNameToken(entry.OriginalText);
+            ContainsProperNameToken(entry.OriginalText, glossary);
     }
 }

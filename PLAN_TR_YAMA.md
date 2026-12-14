@@ -102,7 +102,8 @@ Kurallar: her indirme kendi boş klasörüne (`C:\Tools\RE\<araç>`), yalnız re
 - [YAPILDI] Kaynak türüne ve kayıt türüne göre sayım raporu (JSON, günlükte özet). Arayüzde tablo: [AÇIK].
 - [YAPILDI] `NPC_` Unique bayrağına dayalı ad koruma kuralı + testleri (FO3/NV/Oblivion için tek kullanım kuralı).
 - [YAPILDI] Korunan adların diyalog/kitap içinde de korunması ve sözlükteki karakter adı girdilerinin düzeltilmesi (EKSIKLER 4c).
-- [AÇIK] Gerçek `Skyrim.esm` + DLC + CC üzerinde ilk tam ölçüm. Hedef: kapsam dışı kalan her metnin nedeni listelensin.
+- [YAPILDI — ağsız kısım] Gerçek Skyrim SE üzerinde ilk ölçüm (99.941 metin, 80 eklenti); 4 hata bulunup düzeltildi. Sonuçlar: `EKSIKLER.md` "Gerçek Skyrim SE ölçümü".
+- [AÇIK] Ağ üzerinden gerçek çeviri koşusu (motor kalitesi, süre, kota), oyun içi görsel doğrulama.
 
 **Aşama 2 — Skyrim SE %100 metin**
 - [YAPILDI] `.pex` okuyucu/yazıcı + oyuncuya görünen metin analizi (Champollion ile çapraz doğrulandı, 7.312 gerçek dosyada bayt bayt gidiş-dönüş).
