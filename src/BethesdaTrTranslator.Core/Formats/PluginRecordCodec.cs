@@ -313,6 +313,16 @@ namespace BethesdaTrTranslator.Core.Formats
                 occurrenceCounts.TryGetValue(sub.Type, out int occ);
                 occurrenceCounts[sub.Type] = occ + 1;
 
+                // WOOP:FULL (Dovahzul shout words) is excluded from translation, but its localized string still
+                // sits in the .STRINGS table; record the context so the analyzer can keep it verbatim.
+                if (recordType == "WOOP" && sub.Type == "FULL" && isLocalized && sub.Data.Length == 4)
+                {
+                    uint woopId = BitConverter.ToUInt32(sub.Data, 0);
+                    if (woopId != 0)
+                        result.LocalizedContexts[(TextSourceKind.StringsFile, woopId)] = $"WOOP:FULL ({editorId})";
+                    continue;
+                }
+
                 if (!RecordSubrecordRules.TryGetTextSourceKind(recordType, sub.Type, editorId, out var sourceKind))
                     continue;
 

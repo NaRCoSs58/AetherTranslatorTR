@@ -22,6 +22,18 @@ Durum etiketleri: [YAPILDI] bu oturumda kodda değişti · [DOĞRULANMADI] kod o
 5. [DOĞRULANMADI] `ContentAnalyzer` ve `TranslationQualityGuard` bazı geçerli metinleri "teknik" sayıp atlıyor olabilir. Atlananlar sayılmalı ve örnekle incelenmeli.
 6. [DOĞRULANMADI] Yazı tipi: Türkçe karakter (`ı ş ğ İ`) SWF yaması Skyrim için var; oyun içinde görsel doğrulama yapılmadı.
 
+## Gerçek Skyrim SE ölçümü (14.12.2026, ağsız, 80 eklenti)
+Çalıştırma: `AETHER_RUN_LIVE_TESTS=1` ile `LiveCoverageMeasurementTests` (ham döküm `%TEMP%\aether_live`). Tarama 2,1 sn, **99.941 metin**: STRINGS 49.092 · ILSTRINGS 44.259 (diyalog) · DLSTRINGS 5.661 (kitap/görev) · arayüz 861 · Papyrus 68 (37 betik).
+Çeviri öncesi karar (düzeltmelerden sonra): sözlük/kalıp 6.638 · **çevrilecek ~90.138 (tekil 72.998)** · korunan karakter adı 1.486 · Dovahzul 230 · teknik 1.449.
+Ölçümün bulduğu ve düzeltilen hatalar (hepsi `LiveFindingsRegressionTests` içinde):
+- [YAPILDI] "Go on.", "Oh. Hi.", "Hi Ma!", "Oh no...", "At once. Zu'u fen al." gibi **İngilizce satırlar Dovahzul sayılıp çevrilmiyordu** (137 satır). Kısa belirsiz sözcükler artık tek başına kanıt değil; en az bir kesin Dovahzul sözcük ve hiç İngilizce sözcük yoksa satır korunur.
+- [YAPILDI] Güç Sözcüğü adları (`Fus`, `Zol`, `D6`, `V3r` …) yerelleştirilmiş eklentilerde bağlamsız kalıp çeviriye gidiyordu; `WOOP:FULL` bağlamı artık kaydediliyor ve korunuyor.
+- [YAPILDI] 1.500 "korunan ad"ın bir kısmı yaratık/unvan tanımıydı ("Mudcrab", "Dwarven Armored Mudcrab", "Ghostly Apparition", "The Guardian"); sözlük ve genişletilmiş sözcük listesiyle ayrılıyor.
+- [YAPILDI] `HumanSkinBaseTan`, `OrcSkin03`, `CreatureDialogueWerewolf`, `AudioTemplate…` gibi gösterilmeyen PascalCase tanımlayıcılar teknik sayılıyor (+1.240 satır çeviri maliyetinden çıktı); incelenen örneklerde gerçek metin yok.
+- [AÇIK] Çevrilecek ~90 bin satır ağ üzerinden çevrilmedi; gerçek motor kalitesi, süre ve kota hâlâ ölçülmedi.
+- [AÇIK] "Hand Kydren Indobar", "Watchman Sindras", "Curate Melita" gibi unvan+ad satırları bütün olarak korunuyor (unvan çevrilmiyor); "Elytra Nymph" gibi CC yaratık adları korunan listede kalıyor.
+- [AÇIK] Karma satırlarda ("Kruziikrel! Relonikiv! Now!") Dovahzul sözcükleri motora maskesiz gidiyor.
+
 ## Creation Club
 7. [AÇIK] Satın alınmış CC içeriği çevrilecek ama oyun her açılışta indiriyor. Kesin bir "indirme kapat" ayarı bulunamadı. Denenecek yol: oyunu Steam yerine SKSE/mod yöneticisi üzerinden açmak, Steam otomatik güncellemeyi kapatmak. Oyun kurulunca test edilecek.
 
