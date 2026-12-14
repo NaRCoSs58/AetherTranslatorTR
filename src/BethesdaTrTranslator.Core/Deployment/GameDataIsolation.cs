@@ -44,6 +44,22 @@ namespace BethesdaTrTranslator.Core.Deployment
             "oyun", "beceri", "emin misiniz", "istediğiniz", "istediginiz", "olmalı", "olmali"
         };
 
+        private static bool ContainsWholeWord(string text, string marker)
+        {
+            int from = 0;
+            while (from < text.Length)
+            {
+                int ix = text.IndexOf(marker, from, StringComparison.OrdinalIgnoreCase);
+                if (ix < 0) return false;
+                bool startOk = ix == 0 || !char.IsLetter(text[ix - 1]);
+                int end = ix + marker.Length;
+                bool endOk = end >= text.Length || !char.IsLetter(text[end]);
+                if (startOk && endOk) return true;
+                from = ix + 1;
+            }
+            return false;
+        }
+
         public static bool LooksTurkishStringsFile(string relativePath, byte[] bytes)
         {
             var kind = Formats.StringsFileCodec.DetectKind(relativePath);
@@ -62,7 +78,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             {
                 string text = entry.Text;
                 foreach (string marker in TurkishMarkers)
-                    if (text.Contains(marker, StringComparison.OrdinalIgnoreCase))
+                    if (ContainsWholeWord(text, marker)) // whole words only: "icin" must not match inside "slicing"
                         distinctMarkers.Add(marker);
             }
             return distinctMarkers.Count >= 2 || (distinctMarkers.Count == 1 && entries.Count < 20);

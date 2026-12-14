@@ -168,7 +168,8 @@ namespace BethesdaTrTranslator.Tests
                     });
                 var res = await pipeline.RunAsync(skyrim.Profile, skyrim.InstallPath, all, new TranslationOptions
                 {
-                    InstallMode = InstallMode.ModManager,
+                    // AETHER_TRIAL_DIRECT=1 (with a full run) installs straight into the game Data folder (backup + uninstaller).
+                    InstallMode = full && Environment.GetEnvironmentVariable("AETHER_TRIAL_DIRECT") == "1" ? InstallMode.DirectInstall : InstallMode.ModManager,
                     OutputDirectory = modOut,
                     SystemArchiveRoot = Path.Combine(work, "archive"),
                     ModName = full ? "Aether Turkce Yama" : "TrialMod",
