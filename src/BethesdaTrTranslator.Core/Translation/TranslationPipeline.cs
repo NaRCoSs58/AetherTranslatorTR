@@ -664,6 +664,15 @@ namespace BethesdaTrTranslator.Core.Translation
                                         : string.Empty;
                                     if (!OutputIntact(orig, retryText))
                                     {
+                                        // Last resort: translate only the plain-text runs between tags.
+                                        string? segmented = null;
+                                        try { segmented = await SegmentedTranslator.TranslateAsync(orig, _translator, _names, batchCt); }
+                                        catch (OperationCanceledException) { throw; }
+                                        catch { segmented = null; }
+                                        if (segmented != null && OutputIntact(orig, segmented)) retryText = segmented;
+                                    }
+                                    if (!OutputIntact(orig, retryText))
+                                    {
                                         foreach (var entry in pendingGroups[orig])
                                         {
                                             entry.TranslatedText = orig;
@@ -1010,6 +1019,14 @@ namespace BethesdaTrTranslator.Core.Translation
                         {
                             string orig = batch[i];
                             string restored = TagProtector.Restore(rawResults[i], maskedBatch[i].Tokens);
+                            if (!OutputIntact(orig, restored))
+                            {
+                                string? segmented = null;
+                                try { segmented = await SegmentedTranslator.TranslateAsync(orig, _translator, _names, batchCt); }
+                                catch (OperationCanceledException) { throw; }
+                                catch { segmented = null; }
+                                if (segmented != null && OutputIntact(orig, segmented)) restored = segmented;
+                            }
                             if (!OutputIntact(orig, restored))
                             {
                                 foreach (var entry in byOriginal[orig])

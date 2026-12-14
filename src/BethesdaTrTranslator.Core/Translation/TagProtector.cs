@@ -18,7 +18,7 @@ namespace BethesdaTrTranslator.Core.Translation
     {
         // Order matters: longest/most specific patterns first.
         internal static readonly Regex TokenPattern = new(
-            @"(<[^>]+>|\[pagebreak\]|\[/?(?:b|i|u|font[^\]]*|color[^\]]*)\]|\\n|\\r|\r\n|\n|\t|%(?:\d+\$)?[+\- #0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[hlL]?[diuoxXfFeEgGaAcspn%]|\{\d+(?:,[^}]+)?(?::[^}]+)?\}|\$[A-Za-z][A-Za-z0-9_]{1,})",
+            @"(<[^>]+>%?|\[pagebreak\]|\[/?(?:b|i|u|font[^\]]*|color[^\]]*)\]|\\n|\\r|\r\n|\n|\t|%(?:\d+\$)?[+\-#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[hlL]?[diuoxXfFeEgGaAcspn%]|\{\d+(?:,[^}]+)?(?::[^}]+)?\}|\$[A-Za-z][A-Za-z0-9_]{1,})",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex RestorePattern = new(
@@ -84,11 +84,19 @@ namespace BethesdaTrTranslator.Core.Translation
                 .Replace("\n ", "\n")
                 .Replace(" [pagebreak] ", "[pagebreak]");
 
-            return restored.Trim();
+            // Trim only padding spaces: a line-break/tab token at the edge belongs to the original text.
+            return restored.Trim(' ');
         }
+
+        // A half-eaten placeholder ("%ZX", "ZXT 3") that Restore could not map back means the engine garbled the line.
+        private static readonly Regex PlaceholderResidue = new(@"ZXT|ZX(?![A-Za-z])", RegexOptions.Compiled);
 
         public static bool ValidateTagParity(string original, string translated)
         {
+            if (PlaceholderResidue.IsMatch(translated ?? string.Empty) &&
+                !PlaceholderResidue.IsMatch(original ?? string.Empty))
+                return false;
+
             var origMatches = TokenPattern.Matches(original ?? string.Empty);
             var transMatches = TokenPattern.Matches(translated ?? string.Empty);
 
