@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -158,6 +159,7 @@ namespace BethesdaTrTranslator.App
         public MainWindow()
         {
             InitializeComponent();
+            ReplaceGlyphButtonsWithVectorIcons(this);
             PortalTranslationList.ItemsSource = _translationJobCards;
             _backdropTimer.Tick += (_, _) => AdvanceBackdropSlide();
             _portalSlideTimer.Tick += (_, _) => AdvancePortalCardSlides();
@@ -1600,7 +1602,7 @@ namespace BethesdaTrTranslator.App
             string titleFont = GetTitleFont(mode);
 
             if (CrtScanlinesOverlay != null)
-                CrtScanlinesOverlay.Visibility = showScanlines ? Visibility.Visible : Visibility.Collapsed;
+                CrtScanlinesOverlay.Visibility = Visibility.Collapsed; // scanlines made small text hazy
 
             TitleBarGradLeft.Color = titleLeft;
             TitleBarGradMid.Color = titleMid;
@@ -1711,6 +1713,52 @@ namespace BethesdaTrTranslator.App
                 Application.Current.Resources[key] = new SolidColorBrush(color);
         }
 
+        // Emoji/symbol glyphs render as blurry monochrome fallbacks at small sizes; these vector
+        // paths stay sharp at any DPI and take the button's own (theme) foreground colour.
+        private static readonly Dictionary<string, (string Data, bool Filled)> VectorIconData = new()
+        {
+            ["▶"] = ("M7,4 L19,12 L7,20 Z", true),
+            ["⏸"] = ("M6,4 H10 V20 H6 Z M14,4 H18 V20 H14 Z", true),
+            ["⏮"] = ("M5,4 H8 V20 H5 Z M20,4 L9,12 L20,20 Z", true),
+            ["⏭"] = ("M16,4 H19 V20 H16 Z M4,4 L15,12 L4,20 Z", true),
+            ["🔀"] = ("M3,7 H7 L15,17 H20 M3,17 H7 L9.6,13.8 M12.4,10.2 L15,7 H20 M17.5,4.5 L20,7 L17.5,9.5 M17.5,14.5 L20,17 L17.5,19.5", false),
+            ["🔊"] = ("M3,9 H7 L12,5 V19 L7,15 H3 Z M15.5,9 A4,4 0 0 1 15.5,15 M18,6 A8,8 0 0 1 18,18", false),
+            ["＋"] = ("M12,4 V20 M4,12 H20", false),
+        };
+
+        private static UIElement? CreateVectorIcon(string glyph, double size)
+        {
+            if (!VectorIconData.TryGetValue(glyph, out var spec)) return null;
+            var path = new System.Windows.Shapes.Path
+            {
+                Data = Geometry.Parse(spec.Data),
+                Width = size,
+                Height = size,
+                Stretch = Stretch.Uniform,
+                StrokeThickness = spec.Filled ? 0 : 2,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round,
+                SnapsToDevicePixels = true,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            var binding = new Binding(nameof(Control.Foreground)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Button), 1) };
+            path.SetBinding(spec.Filled ? System.Windows.Shapes.Shape.FillProperty : System.Windows.Shapes.Shape.StrokeProperty, binding);
+            return path;
+        }
+
+        private void ReplaceGlyphButtonsWithVectorIcons(DependencyObject root)
+        {
+            foreach (object child in LogicalTreeHelper.GetChildren(root))
+            {
+                if (child is Button { Content: string glyph } button && CreateVectorIcon(glyph.Trim(), button.FontSize >= 13 ? 14 : 11) is UIElement icon)
+                    button.Content = icon;
+                if (child is DependencyObject next)
+                    ReplaceGlyphButtonsWithVectorIcons(next);
+            }
+        }
+
         private void RenderSidebarHotkeys()
         {
             if (SidebarHotkeysPanel == null || SidebarHotkeysText == null) return;
@@ -1739,45 +1787,43 @@ namespace BethesdaTrTranslator.App
                     Text = key,
                     Foreground = accent ?? Brushes.Goldenrod,
                     FontFamily = menuFont,
-                    FontSize = 10.5,
-                    FontWeight = FontWeights.Bold,
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
-                // Physical keycap look: lit top face, darker skirt and a thick bottom edge in the game's accent colour.
-                var keyFace = new LinearGradientBrush(
-                    Color.FromArgb(0x66, accentColor.R, accentColor.G, accentColor.B),
-                    Color.FromArgb(0x1A, accentColor.R, accentColor.G, accentColor.B), 90);
+                // Flat, crisp keycap: solid fill, 1px accent outline, no glow/shadow (effects blur text).
                 var keyCap = new Border
                 {
-                    Background = keyFace,
-                    BorderBrush = accent ?? Brushes.Goldenrod,
-                    BorderThickness = new Thickness(1, 1, 1, 3),
+                    Background = new SolidColorBrush(Color.FromArgb(0x26, accentColor.R, accentColor.G, accentColor.B)),
+                    BorderBrush = new SolidColorBrush(Color.FromArgb(0xB0, accentColor.R, accentColor.G, accentColor.B)),
+                    BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(corner),
-                    Padding = new Thickness(6, 2, 6, 1),
-                    MinWidth = 24,
+                    Height = 22,
+                    Width = 46,
                     Child = keyText,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 6, ShadowDepth = 1.5, Direction = 270, Opacity = 0.6, Color = Colors.Black }
-                };
-                var entry = new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Margin = new Thickness(0, 0, 9, 6),
                     VerticalAlignment = VerticalAlignment.Center
                 };
+                // Fixed key column + trimmed description: nothing reflows or shifts when the theme font changes.
+                var entry = new Grid { Margin = new Thickness(0, 0, 6, 5), VerticalAlignment = VerticalAlignment.Center };
+                entry.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
+                entry.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 entry.Children.Add(keyCap);
                 if (!string.IsNullOrWhiteSpace(description))
                 {
-                    entry.Children.Add(new TextBlock
+                    var desc = new TextBlock
                     {
                         Text = description,
                         Foreground = secondary ?? Brushes.Gainsboro,
                         FontFamily = menuFont,
-                        FontSize = 10.5,
-                        Margin = new Thickness(5, 0, 0, 0),
+                        FontSize = 11,
+                        Margin = new Thickness(6, 0, 0, 0),
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        ToolTip = description,
                         VerticalAlignment = VerticalAlignment.Center
-                    });
+                    };
+                    Grid.SetColumn(desc, 1);
+                    entry.Children.Add(desc);
                 }
                 System.Windows.Automation.AutomationProperties.SetName(entry, string.IsNullOrWhiteSpace(description) ? key : $"{key}: {description}");
                 SidebarHotkeysPanel.Children.Add(entry);
@@ -1906,7 +1952,7 @@ namespace BethesdaTrTranslator.App
                 }
                 _loadingMusicTrackPicker = false;
             }
-            if (BtnMusicToggle != null) BtnMusicToggle.Content = playGlyph;
+            if (BtnMusicToggle != null) BtnMusicToggle.Content = CreateVectorIcon(playing ? "⏸" : "▶", 11) ?? (object)playGlyph;
             if (MusicDrawerPlayGlyph != null) MusicDrawerPlayGlyph.Text = playGlyph;
             ApplyShuffleButtonState(BtnMusicShuffle);
             ApplyShuffleButtonState(BtnMusicCompactShuffle);
@@ -2056,8 +2102,17 @@ namespace BethesdaTrTranslator.App
 
             MusicTrackTitleTransform.BeginAnimation(TranslateTransform.XProperty, null);
             MusicTrackTitleTransform.X = 0;
-            MusicTrackText.Measure(new Size(10000, Math.Max(20, MusicTrackTitleViewport.ActualHeight)));
-            double travel = MusicTrackText.DesiredSize.Width - MusicTrackTitleViewport.ActualWidth;
+            // No sliding text: shrink the title until it fits, then fall back to an ellipsis (full name in the tooltip).
+            MusicTrackText.TextTrimming = TextTrimming.CharacterEllipsis;
+            MusicTrackText.Width = double.NaN;
+            for (double size = 13.5; size >= 10.5; size -= 0.5)
+            {
+                MusicTrackText.FontSize = size;
+                MusicTrackText.Measure(new Size(10000, Math.Max(20, MusicTrackTitleViewport.ActualHeight)));
+                if (MusicTrackText.DesiredSize.Width <= MusicTrackTitleViewport.ActualWidth) break;
+            }
+            MusicTrackText.MaxWidth = MusicTrackTitleViewport.ActualWidth;
+            double travel = 0;
             if (travel <= 4) return;
 
             MusicTrackTitleTransform.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, -travel,
@@ -2534,7 +2589,7 @@ namespace BethesdaTrTranslator.App
         private void BtnToggleBackdropMode_Click(object sender, RoutedEventArgs e)
         {
             _isLiveMotionMode = !_isLiveMotionMode;
-            BtnBackdropModeToggle.Content = _isLiveMotionMode ? "🎬 Canlı Arka Plan" : "🖼 Sabit Slayt";
+            BtnBackdropModeToggle.Content = _isLiveMotionMode ? "Canlı Arka Plan" : "Sabit Slayt";
             if (_activeSlides.Count > 0)
                 ApplyBackdropSlide(_activeSlides[_slideIndex % _activeSlides.Count], immediate: true);
         }

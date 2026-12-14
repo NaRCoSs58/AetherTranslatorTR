@@ -171,9 +171,10 @@ namespace BethesdaTrTranslator.Tests
                     InstallMode = InstallMode.ModManager,
                     OutputDirectory = modOut,
                     SystemArchiveRoot = Path.Combine(work, "archive"),
-                    ModName = "TrialMod",
-                    CreateZipArchive = false,
-                    PatchTurkishFontGlyphs = false
+                    ModName = full ? "Aether Turkce Yama" : "TrialMod",
+                    // A full run is meant for the in-game test: ship the Turkish-glyph font and a Vortex/MO2 installable zip.
+                    CreateZipArchive = full,
+                    PatchTurkishFontGlyphs = full
                 }, progress);
                 sw.Stop();
                 heartbeatCts.Cancel();
