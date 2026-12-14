@@ -502,5 +502,12 @@
                 </Setter.Value>
             </Setter>
         </Style>
+            <!-- Portal cards: matte per-game backgrounds; the start screen shows only the game logos. -->
+        <LinearGradientBrush x:Key="PortalCardSkyrimBg" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1B232D" Offset="0"/><GradientStop Color="#0E1319" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="PortalCardOblivionBg" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#261F16" Offset="0"/><GradientStop Color="#120F0B" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="PortalCardFallout4Bg" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#16243A" Offset="0"/><GradientStop Color="#0B111C" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="PortalCardFallout3Bg" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1E241C" Offset="0"/><GradientStop Color="#0E110D" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="PortalCardFalloutNVBg" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2A1D12" Offset="0"/><GradientStop Color="#130D08" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="PortalCardFallout76Bg" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#13261E" Offset="0"/><GradientStop Color="#09120E" Offset="1"/></LinearGradientBrush>
     </Application.Resources>
 </Application>

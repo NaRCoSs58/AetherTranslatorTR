@@ -9,6 +9,8 @@
         FontFamily="{DynamicResource GameBodyFont}"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="CanResize"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed"
         PreviewKeyDown="MainWindow_PreviewKeyDown">
 
     <shell:WindowChrome.WindowChrome>
@@ -353,7 +355,7 @@
                     <!-- SUBTLE ANIMATED SKYRIM ATMOSPHERIC BACKDROP & MOUSE-REACTIVE AURA -->
                     <Grid IsHitTestVisible="False" ClipToBounds="True">
                         <Image x:Name="PortalSkyrimAtmosphere" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_hero.jpg"
-                               Stretch="UniformToFill" Opacity="0.06" RenderTransformOrigin="0.5,0.5"
+                               Stretch="UniformToFill" Opacity="0.06" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5"
                                RenderOptions.BitmapScalingMode="HighQuality">
                             <Image.RenderTransform>
                                 <ScaleTransform x:Name="PortalAtmosphereScale" ScaleX="1.0" ScaleY="1.0"/>
@@ -415,7 +417,7 @@
                                         </StackPanel>
                                     </StackPanel>
                                     <WrapPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                        <Button x:Name="BtnOpenMusicPortal" Content="🎵 Müzik" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="10.5" Margin="0,0,8,0" Click="BtnOpenMusicDrawer_Click" ToolTip="Oyun müzik çalarını aç"/>
+                                        <Button x:Name="BtnOpenMusicPortal" Content="Müzik" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="10.5" Margin="0,0,8,0" Click="BtnOpenMusicDrawer_Click" ToolTip="Oyun müzik çalarını aç"/>
                                         <Button x:Name="BtnShowChangelogPortal" Content="Sürüm Notları"
                                                 Style="{StaticResource SecondaryButton}" Padding="11,6" FontSize="10.5"
                                                 Margin="0,0,8,0" Click="BtnShowChangelog_Click"/>
@@ -440,7 +442,7 @@
                                             </LinearGradientBrush>
                                         </Rectangle.Fill>
                                     </Rectangle>
-                                    <Rectangle x:Name="PortalHeaderShimmer" Width="220" Height="2" HorizontalAlignment="Left" Opacity="0.75">
+                                    <Rectangle x:Name="PortalHeaderShimmer" Width="220" Height="2" HorizontalAlignment="Left" Opacity="0.75" Visibility="Collapsed">
                                         <Rectangle.Fill>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                                 <GradientStop Color="#00FFFFFF" Offset="0.0"/>
@@ -478,11 +480,11 @@
 
                             <!-- Skyrim: all editions stay inside one game card. -->
                             <Border x:Name="BtnCardSkyrim" Grid.Row="0" Grid.Column="0" Height="300" Margin="7"
-                                    Background="#111820" BorderBrush="#52606D" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                                    Background="{StaticResource PortalCardSkyrimBg}" BorderBrush="#52606D" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Image x:Name="PortalSkyrimCardImage" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_hero.jpg"
+                                        <Image x:Name="PortalSkyrimCardImage" Visibility="Collapsed" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_hero.jpg"
                                                Stretch="UniformToFill" Opacity="0.84" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <Border>
                                             <Border.Background>
@@ -495,17 +497,15 @@
                                         </Border>
                                     </Grid>
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="10,10,10,4">
-                                        <TextBlock Text="THE ELDER SCROLLS V" Foreground="#D8E0E8" FontSize="9"
-                                                   FontWeight="Bold" TextAlignment="Center"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
                                             <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_seal_metallic.png"
-                                                   Height="38" Width="38" Margin="0,0,7,0" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                   Height="58" Width="58" Margin="0,0,10,0" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                             <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_logo.png"
-                                                   Height="38" Width="116" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                   Height="58" Width="190" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Margin="13,4,13,12">
-                                        <TextBlock Text="Sürümünü seç" Foreground="#B7C1CC" FontSize="9.5"/>
+                                        <TextBlock Text="Sürümünü seç" Foreground="#B7C1CC" FontSize="10.5"/>
                                         <UniformGrid Columns="3" Margin="0,6,0,0">
                                             <Button x:Name="BtnPortalSkyrimSE" Content="SE / AE" Style="{StaticResource PortalChoiceButton}"
                                                     Margin="0,0,4,0" Click="PortalSkyrimSE_Click"/>
@@ -515,18 +515,18 @@
                                                     Margin="4,0,0,0" Click="PortalSkyrimVR_Click"/>
                                         </UniformGrid>
                                         <TextBlock x:Name="PortalSkyrimStatus" Text="Taranıyor..." Foreground="#4ADE80"
-                                                   FontSize="9" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                                                   FontSize="10.5" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
                             <!-- One Oblivion card, with two independent edition profiles. -->
                             <Border x:Name="BtnCardOblivion" Grid.Row="0" Grid.Column="1" Height="300" Margin="7"
-                                    Background="#111820" BorderBrush="#75654A" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                                    Background="{StaticResource PortalCardOblivionBg}" BorderBrush="#75654A" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Image x:Name="PortalOblivionCardImage" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_hero.jpg"
+                                        <Image x:Name="PortalOblivionCardImage" Visibility="Collapsed" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_hero.jpg"
                                                Stretch="UniformToFill" Opacity="0.78" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <Border>
                                             <Border.Background>
@@ -540,12 +540,12 @@
                                     </Grid>
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8">
                                         <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_logo.png"
-                                               Height="48" Width="150" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                        <TextBlock Text="İki sürüm · bağımsız profiller" Foreground="#E6D9BF" FontSize="9"
+                                               Height="70" Width="240" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <TextBlock Text="İki sürüm · bağımsız profiller" Foreground="#E6D9BF" FontSize="10.5"
                                                    FontWeight="SemiBold" TextAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Margin="13,4,13,10">
-                                        <TextBlock Text="Bağımsız oyun profilleri" Foreground="#D3C2A2" FontSize="9.5"/>
+                                        <TextBlock Text="Bağımsız oyun profilleri" Foreground="#D3C2A2" FontSize="10.5"/>
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Button x:Name="BtnPortalOblivionClassic" Grid.Column="0" Content="Classic · 2006"
@@ -558,9 +558,9 @@
                                         <Grid Margin="0,5,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <TextBlock x:Name="PortalOblivionClassicStatus" Grid.Column="0" Text="Dosya seçilebilir"
-                                                       Foreground="#D6C7A5" FontSize="8.5" TextWrapping="Wrap"/>
+                                                       Foreground="#D6C7A5" FontSize="10.5" TextWrapping="Wrap"/>
                                             <TextBlock x:Name="PortalOblivionRemasteredStatus" Grid.Column="1" Text="Salt okunur profil"
-                                                       Foreground="#D6C7A5" FontSize="8.5" TextWrapping="Wrap"/>
+                                                       Foreground="#D6C7A5" FontSize="10.5" TextWrapping="Wrap"/>
                                         </Grid>
                                     </StackPanel>
                                 </Grid>
@@ -568,11 +568,11 @@
 
                             <!-- Fallout 4 stays one card; Vault Boy is the existing icon asset. -->
                             <Border x:Name="BtnCardFallout4" Grid.Row="0" Grid.Column="2" Height="300" Margin="7"
-                                    Background="#111820" BorderBrush="#806A2D" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                                    Background="{StaticResource PortalCardFallout4Bg}" BorderBrush="#806A2D" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Image x:Name="PortalFallout4CardImage" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_hero.jpg"
+                                        <Image x:Name="PortalFallout4CardImage" Visibility="Collapsed" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_hero.jpg"
                                                Stretch="UniformToFill" Opacity="0.66" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <Border>
                                             <Border.Background>
@@ -587,15 +587,13 @@
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                             <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_vaultboy_icon.png"
-                                                   Height="39" Width="39" Margin="0,0,7,0" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                   Height="58" Width="58" Margin="0,0,10,0" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                             <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_logo.png"
-                                                   Height="42" Width="132" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                   Height="62" Width="200" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </StackPanel>
-                                        <TextBlock Text="FALLOUT 4" Foreground="#F3D779" FontSize="9" FontWeight="Bold"
-                                                   TextAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Margin="13,4,13,12">
-                                        <TextBlock Text="Sürümünü seç" Foreground="#D8C785" FontSize="9.5"/>
+                                        <TextBlock Text="Sürümünü seç" Foreground="#D8C785" FontSize="10.5"/>
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Button x:Name="BtnPortalFallout4" Grid.Column="0" Content="Next-Gen / GOTY"
@@ -604,18 +602,18 @@
                                                     Style="{StaticResource PortalChoiceButton}" Margin="4,0,0,0" Click="PortalFallout4VR_Click"/>
                                         </Grid>
                                         <TextBlock x:Name="PortalFallout4Status" Text="Klasör seçilebilir" Foreground="#4ADE80"
-                                                   FontSize="9" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                                                   FontSize="10.5" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
                             <!-- Fallout 3 slideshow: existing local stills, one visible image at a time. -->
                             <Border x:Name="BtnCardFallout3" Grid.Row="1" Grid.Column="0" Height="300" Margin="7"
-                                    Background="#111820" BorderBrush="#66717A" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                                    Background="{StaticResource PortalCardFallout3Bg}" BorderBrush="#66717A" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.9*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.Row="0" ClipToBounds="True">
-                                        <Image x:Name="PortalFallout3CardImage" Stretch="UniformToFill"
+                                        <Image x:Name="PortalFallout3CardImage" Visibility="Collapsed" Stretch="UniformToFill"
                                                RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <Border>
                                             <Border.Background>
@@ -627,7 +625,7 @@
                                             </Border.Background>
                                         </Border>
                                         <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout3_logo.png"
-                                               Height="43" Width="150" Stretch="Uniform" HorizontalAlignment="Center"
+                                               Height="66" Width="230" Stretch="Uniform" HorizontalAlignment="Center"
                                                VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Grid>
                                     <StackPanel Grid.Row="1" Margin="13,8,13,12" VerticalAlignment="Center">
@@ -635,7 +633,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock x:Name="PortalFallout3Status" Text="GOTY · Klasör seçilebilir" Foreground="#B9C4CE"
-                                                       FontSize="9" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                       FontSize="10.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             <Button x:Name="BtnPortalFallout3" Grid.Column="1" Content="Aç"
                                                     Style="{StaticResource PortalChoiceButton}" MinWidth="66" Click="PortalFallout3_Click"/>
                                         </Grid>
@@ -645,11 +643,11 @@
 
                             <!-- New Vegas slideshow: its own existing local images and profile. -->
                             <Border x:Name="BtnCardFalloutNV" Grid.Row="1" Grid.Column="1" Height="300" Margin="7"
-                                    Background="#111820" BorderBrush="#8A663B" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                                    Background="{StaticResource PortalCardFalloutNVBg}" BorderBrush="#8A663B" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.9*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.Row="0" ClipToBounds="True">
-                                        <Image x:Name="PortalFalloutNVCardImage" Stretch="UniformToFill"
+                                        <Image x:Name="PortalFalloutNVCardImage" Visibility="Collapsed" Stretch="UniformToFill"
                                                RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <Border>
                                             <Border.Background>
@@ -661,7 +659,7 @@
                                             </Border.Background>
                                         </Border>
                                         <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout_nv_logo.png"
-                                               Height="43" Width="160" Stretch="Uniform" HorizontalAlignment="Center"
+                                               Height="66" Width="240" Stretch="Uniform" HorizontalAlignment="Center"
                                                VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Grid>
                                     <StackPanel Grid.Row="1" Margin="13,8,13,12" VerticalAlignment="Center">
@@ -669,7 +667,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock x:Name="PortalFalloutNVStatus" Text="Ultimate · Klasör seçilebilir" Foreground="#C9B89F"
-                                                       FontSize="9" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                       FontSize="10.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             <Button x:Name="BtnPortalFalloutNV" Grid.Column="1" Content="Aç"
                                                     Style="{StaticResource PortalChoiceButton}" MinWidth="66" Click="PortalFalloutNV_Click"/>
                                         </Grid>
@@ -679,21 +677,24 @@
 
                             <!-- Fallout 76 uses one existing cover image and a clear online-safe label. -->
                             <Border x:Name="BtnCardFallout76" Grid.Row="1" Grid.Column="2" Height="300" Margin="7"
-                                    Background="#111820" BorderBrush="#3C8064" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                                    Background="{StaticResource PortalCardFallout76Bg}" BorderBrush="#3C8064" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.4*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.Row="0" ClipToBounds="True">
-                                        <Image x:Name="PortalFallout76CardImage"
+                                        <Image x:Name="PortalFallout76CardImage" Visibility="Collapsed"
                                                Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout76_hero.jpg"
                                                Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <Border Background="#35070B10"/>
+                                        <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout76_logo.png"
+                                               Height="66" Width="230" Stretch="Uniform" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Grid>
                                     <StackPanel Grid.Row="1" Margin="13,8,13,12" VerticalAlignment="Center">
                                         <TextBlock Text="FALLOUT 76" Foreground="#C8F4D9" FontSize="11" FontWeight="Bold"/>
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock x:Name="PortalFallout76Status" Text="Çevrimiçi profil · yama kapalı"
-                                                       Foreground="#A8C8B5" FontSize="9" VerticalAlignment="Center"
+                                                       Foreground="#A8C8B5" FontSize="10.5" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"/>
                                             <Button x:Name="BtnPortalFallout76" Grid.Column="1" Content="Aç"
                                                     Style="{StaticResource PortalChoiceButton}" MinWidth="66" Click="PortalFallout76_Click"/>
@@ -709,10 +710,10 @@
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                 <DockPanel Grid.Row="0" LastChildFill="False" Margin="2,0,2,4">
-                                    <TextBlock Text="ÇEVİRİLER SÜRÜYOR" Foreground="#E9C96F" FontSize="9.5"
+                                    <TextBlock Text="ÇEVİRİLER SÜRÜYOR" Foreground="#E9C96F" FontSize="10.5"
                                                FontWeight="Bold" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="PortalActiveTranslationsCount" DockPanel.Dock="Right" Text="0/3 oyun"
-                                               Foreground="#AAB6C4" FontSize="9" VerticalAlignment="Center"/>
+                                               Foreground="#AAB6C4" FontSize="10.5" VerticalAlignment="Center"/>
                                 </DockPanel>
                                 <ItemsControl x:Name="PortalTranslationList" Grid.Row="1">
                                     <ItemsControl.ItemsPanel>
@@ -725,14 +726,14 @@
                                                 <Grid>
                                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                                     <DockPanel Grid.Row="0" LastChildFill="False">
-                                                        <TextBlock Text="{Binding GameName}" Foreground="#F1F5F9" FontSize="9.5"
+                                                        <TextBlock Text="{Binding GameName}" Foreground="#F1F5F9" FontSize="10.5"
                                                                    FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
                                                         <TextBlock Text="{Binding Phase}" DockPanel.Dock="Right" Foreground="#E9C96F"
-                                                                   FontSize="8.5" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="130"/>
+                                                                   FontSize="10.5" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="130"/>
                                                     </DockPanel>
                                                     <ProgressBar Grid.Row="1" Minimum="0" Maximum="100" Value="{Binding Percentage}"
                                                                  Height="4" Margin="0,4,0,3" Background="#26303A" Foreground="#D4B46A"/>
-                                                    <TextBlock Grid.Row="2" Text="{Binding Detail}" Foreground="#B9C4CE" FontSize="8.5"
+                                                    <TextBlock Grid.Row="2" Text="{Binding Detail}" Foreground="#B9C4CE" FontSize="10.5"
                                                                TextTrimming="CharacterEllipsis"/>
                                                 </Grid>
                                             </Border>
@@ -824,7 +825,7 @@
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <Border x:Name="WorkspaceAmbientGlow" IsHitTestVisible="False">
+                    <Border x:Name="WorkspaceAmbientGlow" IsHitTestVisible="False" Visibility="Collapsed">
                         <Border.Background>
                             <RadialGradientBrush Center="0.68,0.18" RadiusX="0.82" RadiusY="0.82">
                                 <GradientStop x:Name="WorkspaceAmbientStopA" Color="#2C7DD3FC" Offset="0.0"/>
@@ -833,7 +834,7 @@
                             </RadialGradientBrush>
                         </Border.Background>
                     </Border>
-                    <Canvas x:Name="WorkspaceFxCanvas" IsHitTestVisible="False" ClipToBounds="True"/>
+                    <Canvas x:Name="WorkspaceFxCanvas" IsHitTestVisible="False" ClipToBounds="True" Visibility="Collapsed"/>
 
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -847,7 +848,7 @@
 
                                 <!-- BACK BUTTON + PURE FLOATING OFFICIAL EMBLEM -->
                                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                                    <Button x:Name="BtnBackToPortal" Content="⬅  Oyun Seçimine Dön  [ESC]" Style="{StaticResource SecondaryButton}"
+                                    <Button x:Name="BtnBackToPortal" Content="←  Oyun Seçimine Dön  [ESC]" Style="{StaticResource SecondaryButton}"
                                             Margin="0,0,0,12" Padding="8,6" FontSize="11" Click="BtnBackToPortal_Click"/>
 
                                     <Grid Height="78" Margin="4,0,4,8">
@@ -909,9 +910,9 @@
                                     <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,8"/>
                                     <TextBlock Text="TUŞ ATAMALARI" Foreground="{DynamicResource AccentGold}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,2"/>
                                     <TextBlock x:Name="SidebarHotkeysText" Text="[F1-F3] Menü • [F5] Tara • [E] Başlat • [F9] Slayt" Visibility="Collapsed"/>
-                                    <WrapPanel x:Name="SidebarHotkeysPanel" AutomationProperties.Name="Tuş atamaları" Margin="2,2,0,5"/>
+                                    <UniformGrid x:Name="SidebarHotkeysPanel" Columns="2" AutomationProperties.Name="Tuş atamaları" Margin="2,4,0,6"/>
 
-                                    <Button x:Name="BtnShowChangelogSidebar" Content="📋 Sürüm Notları" Style="{StaticResource SecondaryButton}"
+                                    <Button x:Name="BtnShowChangelogSidebar" Content="Sürüm Notları" Style="{StaticResource SecondaryButton}"
                                             Padding="8,5" FontSize="11" Margin="0,0,0,8" Click="BtnShowChangelog_Click"/>
 
                                     <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,7"/>
@@ -924,7 +925,7 @@
 
                                 <!-- RPG OPEN NAVIGATION MENU -->
                                 <StackPanel>
-                                    <TextBlock Text="OYUN MENÜSÜ" Foreground="{DynamicResource TextSecondary}" FontSize="10" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="8,2,0,6"/>
+                                    <TextBlock Text="OYUN MENÜSÜ" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="8,2,0,6"/>
                                     <RadioButton x:Name="NavQuick" Content="TEK TIKLA ÇEVİR [F1]" Tag="M12,2 L20,12 L12,22 L4,12 Z M12,7 L16,12 L12,17 L8,12 Z" Style="{StaticResource HudNavButtonStyle}" IsChecked="True" Checked="Nav_Checked"/>
                                     <RadioButton x:Name="NavFiles" Content="TARANAN DOSYA [F2]" Tag="M5,3 H14 L19,8 V21 H5 Z M14,3 V8 H19 M8,13 H16 M8,17 H13" Style="{StaticResource HudNavButtonStyle}" Checked="Nav_Checked"/>
                                     <RadioButton x:Name="NavGlossary" Content="SÖZLÜK &amp; YEDEK [F3]" Tag="M3,5 C7,3.5 11,5 12,7 C13,5 17,3.5 21,5 V19 C17,17.5 13,19 12,21 C11,19 7,17.5 3,19 Z M12,7 V21" Style="{StaticResource HudNavButtonStyle}" Checked="Nav_Checked"/>
@@ -956,9 +957,6 @@
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                                         <TextBlock x:Name="HeaderAppTitle" Text="BETHESDA TÜRKÇE ÇEVİRİ STÜDYOSU" Foreground="{DynamicResource AccentGold}"
                                                    FontSize="20.5" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" TextWrapping="Wrap">
-                                            <TextBlock.Effect>
-                                                <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="1" Opacity="0.85"/>
-                                            </TextBlock.Effect>
                                         </TextBlock>
                                         <StackPanel x:Name="SkyrimOrnamentTop" Orientation="Horizontal" Margin="0,3,0,3" Visibility="Visible">
                                             <Path Data="M 0,6 H 68 M 48,6 C 53,1 61,1 64,6 C 61,11 53,11 48,6" Stroke="{DynamicResource AccentGold}" StrokeThickness="1.3" Width="68" Height="12" Opacity="0.82"/>
@@ -967,21 +965,18 @@
                                         </StackPanel>
                                         <TextBlock x:Name="HeaderTagline" Text="3 Aşamalı Hızlı Çeviri Sistemi" Foreground="{DynamicResource TextSecondary}"
                                                    FontSize="11.5" FontFamily="{DynamicResource GameMenuFont}" TextWrapping="Wrap">
-                                            <TextBlock.Effect>
-                                                <DropShadowEffect Color="#000000" BlurRadius="5" ShadowDepth="1" Opacity="0.8"/>
-                                            </TextBlock.Effect>
                                         </TextBlock>
                                     </StackPanel>
 
                                     <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                        <Button x:Name="BtnBackdropModeToggle" Content="🎬 Canlı Arka Plan" Style="{StaticResource SecondaryButton}"
+                                        <Button x:Name="BtnBackdropModeToggle" Content="Canlı Arka Plan" Style="{StaticResource SecondaryButton}"
                                                 Padding="10,6" Margin="0,2,6,2" Click="BtnToggleBackdropMode_Click"
                                                 ToolTip="Canlı Hareketli Arka Plan (Video Ken-Burns) ile Sabit Slayt arasında geçiş yapar"/>
                                         <Button x:Name="BtnNextSlide" Content="⏭" Style="{StaticResource SecondaryButton}"
                                                 Padding="9,6" Margin="0,2,6,2" Click="BtnNextSlide_Click"
                                                 ToolTip="Sonraki güncel oyun sahnesine geç [F9]"/>
-                                        <Button Content="🔍 Oyunu Bul" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="BtnAutoDetect_Click" Margin="0,2,6,2"/>
-                                        <Button Content="📁 Klasör Seç" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="BtnBrowseGameFolder_Click" Margin="0,2,0,2"/>
+                                        <Button Content="Oyunu Bul" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="BtnAutoDetect_Click" Margin="0,2,6,2"/>
+                                        <Button Content="Klasör Seç" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="BtnBrowseGameFolder_Click" Margin="0,2,0,2"/>
 
                                         <Button x:Name="BtnOpenSettingsWorkspace" Style="{StaticResource SecondaryButton}" Padding="8,6" Margin="6,2,0,2"
                                                 Click="BtnOpenSettings_Click" ToolTip="Ayarlar">
@@ -1138,10 +1133,10 @@
                                                                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                                 </StackPanel>
                                                 <WrapPanel Grid.Column="1" Orientation="Horizontal" MaxWidth="420" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                    <Button x:Name="BtnStartTop" Content="▶  GÜVENLİ TEK TIK: ANALİZ • ÇEVİR • PAKETLE [E]" Style="{StaticResource PrimaryGoldButton}" Padding="15,8" FontSize="12.5" Margin="0,2,0,2" Click="BtnStartTranslation_Click"/>
+                                                    <Button x:Name="BtnStartTop" Content="GÜVENLİ TEK TIK: ANALİZ • ÇEVİR • PAKETLE  [E]" Style="{StaticResource PrimaryGoldButton}" Padding="15,8" FontSize="12.5" Margin="0,2,0,2" Click="BtnStartTranslation_Click"/>
                                                     <Button x:Name="BtnRetryMissing" Content="Sadece Eksik Satırları Tekrar Dene" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="7,2,0,2" Visibility="Collapsed" Click="BtnRetryMissing_Click"/>
                                                     <Button x:Name="BtnCancelTop" Content="Durdur" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="7,2,0,2" Visibility="Collapsed" Click="BtnCancelTranslation_Click"/>
-                                                    <Button x:Name="BtnUninstallTop" Content="🛡 Oyunu Kurtar" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="7,2,0,2" Click="BtnUninstallPatch_Click"
+                                                    <Button x:Name="BtnUninstallTop" Content="Oyunu Kurtar" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="7,2,0,2" Click="BtnUninstallPatch_Click"
                                                             ToolTip="Yalnızca manifestte doğrulanmış Translator değişikliklerini geri alır"/>
                                                 </WrapPanel>
                                             </Grid>
@@ -1174,9 +1169,9 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Button Content="🔄 Yeniden Tara [F5]" Style="{StaticResource SecondaryButton}" Click="BtnRescanPlugins_Click" Margin="0,0,8,4"/>
-                                    <Button Content="☑ Tümünü Seç" Style="{StaticResource SecondaryButton}" Click="BtnSelectAllPlugins_Click" Margin="0,0,8,4"/>
-                                    <Button Content="☐ Seçimi Temizle" Style="{StaticResource SecondaryButton}" Click="BtnDeselectAllPlugins_Click" Margin="0,0,0,4"/>
+                                    <Button Content="Yeniden Tara  [F5]" Style="{StaticResource SecondaryButton}" Click="BtnRescanPlugins_Click" Margin="0,0,8,4"/>
+                                    <Button Content="Tümünü Seç" Style="{StaticResource SecondaryButton}" Click="BtnSelectAllPlugins_Click" Margin="0,0,8,4"/>
+                                    <Button Content="Seçimi Temizle" Style="{StaticResource SecondaryButton}" Click="BtnDeselectAllPlugins_Click" Margin="0,0,0,4"/>
                                 </WrapPanel>
                                 <DataGrid x:Name="PluginsGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgCard}" AlternatingRowBackground="{DynamicResource BgSidebar}"
@@ -1222,7 +1217,7 @@
                                         <TextBlock Text="→" Foreground="{DynamicResource AccentGold}" VerticalAlignment="Center" Margin="2,0,6,4"/>
                                         <TextBox x:Name="TxtNewTr" Width="120" Height="28" Padding="6,3" Margin="0,0,8,4" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}"/>
                                         <Button Content="+ Ekle" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,8,4" Click="BtnAddGlossaryTerm_Click"/>
-                                        <Button Content="📂 Dış Sözlük Tara" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,0,4" Click="BtnScanExternalDictionary_Click"/>
+                                        <Button Content="Dış Sözlük Tara" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,0,4" Click="BtnScanExternalDictionary_Click"/>
                                     </WrapPanel>
                                     <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
                                         <TextBlock Text="Ara:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,4"/>
@@ -1253,8 +1248,8 @@
                                         <TextBlock DockPanel.Dock="Top" Text="Oyun Yedekleri &amp; Geri Yükleme" Foreground="{DynamicResource AccentGold}" FontFamily="{DynamicResource GameHeadingFont}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                         <TextBlock DockPanel.Dock="Top" Text="Doğrudan kurulum yapıldığında eski oyun dosyalarınız ve save'leriniz buraya otomatik yedeklenir." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                         <WrapPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
-                                            <Button Content="🔄 Yenile" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="0,4,8,0" Click="BtnRefreshBackups_Click"/>
-                                            <Button Content="⏪ Seçili Yedeği Geri Yükle" Style="{StaticResource PrimaryGoldButton}" Padding="13,7" FontSize="12" Margin="0,4,0,0" Click="BtnRestoreBackup_Click"/>
+                                            <Button Content="Yenile" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="0,4,8,0" Click="BtnRefreshBackups_Click"/>
+                                            <Button Content="Seçili Yedeği Geri Yükle" Style="{StaticResource PrimaryGoldButton}" Padding="13,7" FontSize="12" Margin="0,4,0,0" Click="BtnRestoreBackup_Click"/>
                                         </WrapPanel>
                                         <ListBox x:Name="BackupsList" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}"/>
                                     </DockPanel>
@@ -1290,7 +1285,7 @@
                                             <Button Content="Save Yedeği Oluştur" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnSaveBackup_Click"/>
                                             <Button Content="Yedeği Ayrı Klasöre Çıkar" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnSaveRestore_Click"/>
                                             <Button Content="Onarım Planı" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnRepairPlan_Click"/>
-                                            <Button Content="🛡 Oyunu Kurtar" Style="{StaticResource PrimaryGoldButton}" Padding="12,7" Margin="0,0,0,6" Click="BtnUninstallPatch_Click"/>
+                                            <Button Content="Oyunu Kurtar" Style="{StaticResource PrimaryGoldButton}" Padding="12,7" Margin="0,0,0,6" Click="BtnUninstallPatch_Click"/>
                                         </WrapPanel>
                                         <TextBlock x:Name="HealthStatusText" Text="Henüz tarama yapılmadı." Foreground="{DynamicResource TextPrimary}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,7"/>
                                         <TextBlock x:Name="HealthCapabilitiesText" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,7"/>
@@ -1358,7 +1353,6 @@
                                                             <GradientStop Color="#07080B" Offset="1"/>
                                                         </RadialGradientBrush>
                                                     </Border.Background>
-                                                    <Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.55" Color="Black"/></Border.Effect>
                                                     <Border.RenderTransform><RotateTransform x:Name="MusicVinylRotation" CenterX="22" CenterY="22"/></Border.RenderTransform>
                                                     <Grid>
                                                         <Ellipse Margin="3" Stroke="#3A404C" StrokeThickness="0.6"/>
@@ -1371,7 +1365,7 @@
                                                         <Ellipse Width="3.5" Height="3.5" Fill="#0B0D11" Stroke="#FFF8E6" StrokeThickness="0.6"/>
                                                     </Grid>
                                                 </Border>
-                                                <TextBlock x:Name="MusicCompactTrackCount" Grid.Column="1" Grid.Row="0" Text="0 / 0" Foreground="{DynamicResource TextSecondary}" FontSize="10" VerticalAlignment="Bottom"/>
+                                                <TextBlock x:Name="MusicCompactTrackCount" Grid.Column="1" Grid.Row="0" Text="0 / 0" Foreground="{DynamicResource TextSecondary}" FontSize="11" VerticalAlignment="Bottom"/>
                                                 <Grid x:Name="MusicTrackTitleViewport" Grid.Column="1" Grid.Row="1" ClipToBounds="True" Margin="0,2,0,0" SizeChanged="MusicTrackTitleViewport_SizeChanged">
                                                     <TextBlock x:Name="MusicTrackText" Text="Oyun Müziği" Foreground="{DynamicResource TextPrimary}"
                                                                FontFamily="{DynamicResource GameHeadingFont}" FontSize="13.5" FontWeight="SemiBold"
@@ -1387,21 +1381,21 @@
                                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                             <Grid Grid.Row="0" Margin="0,0,0,2">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                                <TextBlock x:Name="MusicMiniTimeCurrent" Text="0:00" Foreground="{DynamicResource TextSecondary}" FontSize="9" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <TextBlock x:Name="MusicMiniTimeCurrent" Text="0:00" Foreground="{DynamicResource TextSecondary}" FontSize="10.5" VerticalAlignment="Center" Margin="0,0,5,0"/>
                                                 <Slider x:Name="MusicMiniSeekSlider" Grid.Column="1" Minimum="0" Maximum="1" Value="0" IsMoveToPointEnabled="True" VerticalAlignment="Center"
                                                         PreviewMouseLeftButtonUp="MusicMiniSeekSlider_DragEnd" ValueChanged="MusicMiniSeekSlider_ValueChanged" ToolTip="Parçada ileri / geri sar"/>
-                                                <TextBlock x:Name="MusicMiniTimeTotal" Grid.Column="2" Text="0:00" Foreground="{DynamicResource TextSecondary}" FontSize="9" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                                <TextBlock x:Name="MusicMiniTimeTotal" Grid.Column="2" Text="0:00" Foreground="{DynamicResource TextSecondary}" FontSize="10.5" VerticalAlignment="Center" Margin="5,0,0,0"/>
                                             </Grid>
                                             <Grid Grid.Row="1" Margin="0,2,0,0">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="54"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                                 <Button x:Name="BtnMusicCompactShuffle" Grid.Column="0" Content="🔀" Style="{StaticResource MusicGlassButton}" Margin="0,0,2,0" Click="BtnMusicShuffle_Click" ToolTip="Rastgele çalma"/>
                                                 <Button x:Name="BtnMusicPrev" Grid.Column="1" Content="⏮" Style="{StaticResource MusicGlassButton}" Margin="0,0,2,0" Click="BtnMusicPrev_Click" ToolTip="Önceki parça"/>
-                                                <Button x:Name="BtnMusicToggle" Grid.Column="2" Content="▶" Style="{StaticResource PrimaryGoldButton}" MinWidth="27" Height="23" Padding="5,2" FontSize="10" Margin="0,0,2,0" Click="BtnMusicToggle_Click" ToolTip="Müziği çal / duraklat"/>
+                                                <Button x:Name="BtnMusicToggle" Grid.Column="2" Content="▶" Style="{StaticResource PrimaryGoldButton}" MinWidth="27" Height="23" Padding="5,2" FontSize="11" Margin="0,0,2,0" Click="BtnMusicToggle_Click" ToolTip="Müziği çal / duraklat"/>
                                                 <Button x:Name="BtnMusicNext" Grid.Column="3" Content="⏭" Style="{StaticResource MusicGlassButton}" Margin="0,0,3,0" Click="BtnMusicNext_Click" ToolTip="Sonraki parça"/>
                                                 <Button x:Name="BtnMusicCompactMute" Grid.Column="5" Content="🔊" Style="{StaticResource MusicGlassButton}" Margin="0,0,2,0" Click="BtnMusicMute_Click" ToolTip="Sesi kapat / aç"/>
                                                 <Slider x:Name="MusicVolumeSlider" Grid.Column="6" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="0.35"
                                                         VerticalAlignment="Center" Margin="0,0,3,0" ValueChanged="MusicVolumeSlider_ValueChanged" ToolTip="Müzik ses düzeyi"/>
-                                                <TextBlock x:Name="MusicVolumeLabel" Grid.Column="7" Text="35%" Foreground="{DynamicResource AccentGold}" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <TextBlock x:Name="MusicVolumeLabel" Grid.Column="7" Text="35%" Foreground="{DynamicResource AccentGold}" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                                 <Button x:Name="BtnMusicImport" Grid.Column="8" Content="＋" Style="{StaticResource MusicGlassButton}" Click="BtnMusicImport_Click" ToolTip="Bu oyun için MP3 / WAV ekle"/>
                                             </Grid>
                                         </Grid>
@@ -1424,7 +1418,7 @@
                             HorizontalAlignment="Center" VerticalAlignment="Center">
                         <DockPanel>
                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                                <Button x:Name="BtnCloseChangelog" DockPanel.Dock="Right" Content="✕ Kapat" Style="{StaticResource SecondaryButton}" Padding="12,6" Click="BtnCloseChangelog_Click"/>
+                                <Button x:Name="BtnCloseChangelog" DockPanel.Dock="Right" Content="Kapat" Style="{StaticResource SecondaryButton}" Padding="12,6" Click="BtnCloseChangelog_Click"/>
                                 <StackPanel>
                                     <TextBlock Text="BETHESDA GÜNCEL SÜRÜMLER &amp; UYGULAMA NOTLARI" Foreground="#F8FAFC" FontSize="16" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}"/>
                                     <TextBlock Text="Resmi Bethesda oyun sürümleri ve tek dosya (AetherTranslatorTR.exe) güncelleme geçmişi." Foreground="#94A3B8" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
@@ -1541,7 +1535,7 @@
                             <ComboBox x:Name="SettingsCharacterProfileCombo" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="SettingsCharacterProfileCombo_SelectionChanged">
                                 <ComboBoxItem Content="Nötr anlatım"/><ComboBoxItem Content="Kahramansı"/><ComboBoxItem Content="Resmî / askerî"/><ComboBoxItem Content="Samimi / gündelik"/>
                             </ComboBox>
-                            <TextBlock Text="Karakter ve kitap bağlamı yalnızca DeepL'in desteklenen context parametresinde kullanılır. Diğer motorlara yapay yönerge eklenmez." Foreground="{DynamicResource TextSecondary}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <TextBlock Text="Karakter ve kitap bağlamı yalnızca DeepL'in desteklenen context parametresinde kullanılır. Diğer motorlara yapay yönerge eklenmez." Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="0,0,0,0">
                             <TextBlock Text="API sağlayıcıları" Foreground="{DynamicResource AccentGold}" FontSize="13" FontWeight="Bold" Margin="0,0,0,8"/>
@@ -1622,7 +1616,7 @@
 
                             <!-- Header -->
                             <DockPanel Grid.Row="0" Margin="0,0,0,12">
-                                <Button DockPanel.Dock="Right" Content="✕ Kapat" Style="{StaticResource SecondaryButton}" Padding="10,4" FontSize="11" Click="BtnCloseMusicDrawer_Click"/>
+                                <Button DockPanel.Dock="Right" Content="Kapat" Style="{StaticResource SecondaryButton}" Padding="10,4" FontSize="11" Click="BtnCloseMusicDrawer_Click"/>
                                 <StackPanel>
                                     <TextBlock Text="OYUN MÜZİK STÜDYOSU" Foreground="{DynamicResource AccentGold}" FontFamily="{DynamicResource GameHeadingFont}" FontSize="17" FontWeight="Bold"/>
                                     <TextBlock Text="Oyun seçkisi veya kendi MP3 listen" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
@@ -1697,14 +1691,14 @@
                             <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14">
                                 <Button x:Name="BtnMusicShuffle" Content="🔀" Style="{StaticResource SecondaryButton}" Padding="9,7" FontSize="13" Margin="0,0,7,0" Click="BtnMusicShuffle_Click" ToolTip="Rastgele çalma modunu aç / kapat"/>
                                 <Button Content="⏮" Style="{StaticResource SecondaryButton}" Padding="11,7" FontSize="13" Margin="0,0,8,0" Click="BtnMusicPrev_Click" ToolTip="Önceki parça"/>
-                                <Button x:Name="BtnMusicRewind" Content="⏪ -5sn" Style="{StaticResource SecondaryButton}" Padding="10,7" FontSize="11.5" Margin="0,0,10,0" Click="BtnMusicRewind_Click" ToolTip="5 saniye geri sar"/>
+                                <Button x:Name="BtnMusicRewind" Content="−5 sn" Style="{StaticResource SecondaryButton}" Padding="10,7" FontSize="11.5" Margin="0,0,10,0" Click="BtnMusicRewind_Click" ToolTip="5 saniye geri sar"/>
                                 <Button x:Name="BtnMusicDrawerToggle" Style="{StaticResource PrimaryGoldButton}" Width="54" Height="46" Padding="3" Click="BtnMusicToggle_Click" ToolTip="Seçili oyunun müziğini çal / duraklat">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
                                         <Image x:Name="MusicPlayGameIcon" Width="19" Height="19" Margin="0,0,4,0" Stretch="Uniform"/>
                                         <TextBlock x:Name="MusicDrawerPlayGlyph" Text="▶" FontSize="16" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="BtnMusicForward" Content="+5sn ⏩" Style="{StaticResource SecondaryButton}" Padding="10,7" FontSize="11.5" Margin="10,0,8,0" Click="BtnMusicForward_Click" ToolTip="5 saniye ileri sar"/>
+                                <Button x:Name="BtnMusicForward" Content="+5 sn" Style="{StaticResource SecondaryButton}" Padding="10,7" FontSize="11.5" Margin="10,0,8,0" Click="BtnMusicForward_Click" ToolTip="5 saniye ileri sar"/>
                                 <Button Content="⏭" Style="{StaticResource SecondaryButton}" Padding="11,7" FontSize="13" Click="BtnMusicNext_Click" ToolTip="Sonraki parça"/>
                             </StackPanel>
 
@@ -1719,10 +1713,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Button x:Name="BtnMusicMute" Grid.Column="0" Content="🔊" Style="{StaticResource SecondaryButton}" Padding="8,5" FontSize="12" Margin="0,0,8,0" Click="BtnMusicMute_Click" ToolTip="Sesi kapat / aç"/>
-                                <Button x:Name="BtnMusicVolumeDown" Grid.Column="1" Content="🔉−" Style="{StaticResource SecondaryButton}" Padding="7,5" FontSize="11" Margin="0,0,8,0" Click="BtnMusicVolumeDown_Click" ToolTip="Sesi azalt"/>
+                                <Button x:Name="BtnMusicVolumeDown" Grid.Column="1" Content="Ses −" Style="{StaticResource SecondaryButton}" Padding="7,5" FontSize="11" Margin="0,0,8,0" Click="BtnMusicVolumeDown_Click" ToolTip="Sesi azalt"/>
                                 <Slider x:Name="MusicDrawerVolumeSlider" Grid.Column="2" Minimum="0" Maximum="1" Value="0.35" VerticalAlignment="Center" ValueChanged="MusicVolumeSlider_ValueChanged"/>
                                 <TextBlock x:Name="MusicDrawerVolumeLabel" Grid.Column="3" Text="35%" Foreground="{DynamicResource AccentGold}" FontSize="11.5" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                <Button Grid.Column="5" Content="🎵+ Kendi MP3 / WAV Ekle" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="11.5" Click="BtnMusicImport_Click"/>
+                                <Button Grid.Column="5" Content="Kendi MP3 / WAV Ekle" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="11.5" Click="BtnMusicImport_Click"/>
                             </Grid>
 
                         </Grid>
