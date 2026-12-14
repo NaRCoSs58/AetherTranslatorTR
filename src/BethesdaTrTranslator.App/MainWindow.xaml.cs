@@ -477,7 +477,7 @@ namespace BethesdaTrTranslator.App
                 (Mode: AppVisualMode.Fallout4, Card: BtnCardFallout4, Art: (UIElement)PortalFallout4CardImage, Hero: "fallout4_hero.jpg", Base: Color.FromRgb(0x80, 0x6A, 0x2D), Hover: Color.FromRgb(0xFA, 0xCC, 0x15), AmbientA: Color.FromArgb(0x3E, 0x38, 0xBD, 0xF8), AmbientB: Color.FromArgb(0x2E, 0xFA, 0xCC, 0x15), HeaderGlow: Color.FromArgb(0xFF, 0xFA, 0xCC, 0x15)),
                 (Mode: AppVisualMode.Fallout3, Card: BtnCardFallout3, Art: (UIElement)PortalFallout3CardImage, Hero: "fallout3_hero.jpg", Base: Color.FromRgb(0x5B, 0x67, 0x70), Hover: Color.FromRgb(0x86, 0xEF, 0xAC), AmbientA: Color.FromArgb(0x38, 0x4A, 0xDE, 0x80), AmbientB: Color.FromArgb(0x24, 0x94, 0xA3, 0xB8), HeaderGlow: Color.FromArgb(0xFF, 0x86, 0xEF, 0xAC)),
                 (Mode: AppVisualMode.FalloutNV, Card: BtnCardFalloutNV, Art: (UIElement)PortalFalloutNVCardImage, Hero: "fallout_nv_hero.jpg", Base: Color.FromRgb(0x8A, 0x66, 0x3B), Hover: Color.FromRgb(0xFB, 0x92, 0x3C), AmbientA: Color.FromArgb(0x40, 0xFB, 0x92, 0x3C), AmbientB: Color.FromArgb(0x28, 0xF5, 0x9E, 0x0B), HeaderGlow: Color.FromArgb(0xFF, 0xFB, 0x92, 0x3C)),
-                (Mode: AppVisualMode.Fallout76, Card: BtnCardFallout76, Art: (UIElement)PortalFallout76CardImage, Hero: "Slides/f76_4.jpg", Base: Color.FromRgb(0x3C, 0x80, 0x64), Hover: Color.FromRgb(0x34, 0xD3, 0x99), AmbientA: Color.FromArgb(0x3C, 0x34, 0xD3, 0x99), AmbientB: Color.FromArgb(0x24, 0x10, 0xB9, 0x81), HeaderGlow: Color.FromArgb(0xFF, 0x34, 0xD3, 0x99)),
+                (Mode: AppVisualMode.Fallout76, Card: BtnCardFallout76, Art: (UIElement)PortalFallout76CardImage, Hero: "fallout76_hero.jpg", Base: Color.FromRgb(0x3C, 0x80, 0x64), Hover: Color.FromRgb(0x34, 0xD3, 0x99), AmbientA: Color.FromArgb(0x3C, 0x34, 0xD3, 0x99), AmbientB: Color.FromArgb(0x24, 0x10, 0xB9, 0x81), HeaderGlow: Color.FromArgb(0xFF, 0x34, 0xD3, 0x99)),
             };
 
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -1432,7 +1432,7 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Çevrimiçi güvenlik nedeniyle çeviri ve yama kullanılamaz";
                     SidebarHotkeysText.Text = "[F1-F3] Harita • [R] Tara • [F9] Slayt • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "Slides/f76_4.jpg";
+                    emblemAsset = "fallout76_hero.jpg";
                     titleLeft = Color.FromRgb(14, 15, 13);
                     titleMid = Color.FromRgb(24, 25, 21);
                     titleRight = Color.FromRgb(12, 13, 11);

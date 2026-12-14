@@ -37,17 +37,17 @@ namespace BethesdaTrTranslator.App
         {
             string[] names = mode switch
             {
-                AppVisualMode.Skyrim => new[] { "sky_2.jpg", "sky_1.jpg", "sky_3.jpg", "sky_4.jpg" },
-                AppVisualMode.Fallout4 => new[] { "f4_3.jpg", "f4_2.jpg", "f4_1.jpg" },
-                AppVisualMode.Fallout76 => new[] { "f76_4.jpg", "f76_en06.jpg", "f76_3.jpg" },
-                AppVisualMode.Fallout3 => new[] { "f3_1.jpg", "f3_2.jpg", "f3_3.jpg" },
-                AppVisualMode.FalloutNV => new[] { "fnv_1.jpg", "fnv_2.jpg", "fnv_3.jpg" },
-                AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => new[] { "obl_1.jpg", "obl_2.jpg", "obl_3.jpg", "obl_4.jpg" },
-                _ => new[] { "sky_2.jpg", "f4_3.jpg", "f76_4.jpg", "fnv_1.jpg" }
+                AppVisualMode.Skyrim => new[] { "skyrim_hero.jpg" },
+                AppVisualMode.Fallout4 => new[] { "fallout4_hero.jpg" },
+                AppVisualMode.Fallout76 => new[] { "fallout76_hero.jpg", "fallout76_cover.jpg" },
+                AppVisualMode.Fallout3 => new[] { "fallout3_hero.jpg", "fallout3_cover.jpg" },
+                AppVisualMode.FalloutNV => new[] { "fallout_nv_hero.jpg", "fallout_nv_cover.jpg" },
+                AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => new[] { "oblivion_hero.jpg" },
+                _ => new[] { "skyrim_hero.jpg", "fallout4_hero.jpg", "fallout76_hero.jpg", "fallout_nv_hero.jpg" }
             };
 
             return names
-                .Select(n => new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/Slides/{n}", UriKind.Absolute))
+                .Select(n => new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{n}", UriKind.Absolute))
                 .ToList();
         }
 
