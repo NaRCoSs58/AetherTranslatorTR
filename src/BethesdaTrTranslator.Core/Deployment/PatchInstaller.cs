@@ -449,21 +449,94 @@ namespace BethesdaTrTranslator.Core.Deployment
             GameProfile profile)
         {
             string batPath = Path.Combine(gameInstallPath, "Aether_Yama_Kaldir.bat");
+            _ = manifest;
+            _ = installedRelativeDataPaths;
+            _ = profile;
+
+            // Standalone uninstaller: works without the app. It reads the manifest written by
+            // BackupManager and applies the same all-or-nothing, hash-verified restore.
             var sb = new StringBuilder();
             sb.AppendLine("@echo off");
             sb.AppendLine("chcp 65001 >nul");
             sb.AppendLine("echo.");
-            sb.AppendLine("echo Bu eski toplu kaldirici dosya degistirmez.");
-            sb.AppendLine("echo Guvenli kaldirma icin AetherTranslator TR uygulamasindaki manifest dogrulamali geri alma dugmesini kullanin.");
-            sb.AppendLine("echo Kaynak veya hash dogrulanamazsa uygulama islemi durdurur.");
-            _ = manifest;
-            _ = installedRelativeDataPaths;
-            _ = profile;
+            sb.AppendLine("echo Turkce yama kaldiriliyor (orijinal dosyalar yedekten geri yuklenecek)...");
+            sb.AppendLine("powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0Aether_Yama_Kaldir.ps1\"");
+            sb.AppendLine("echo.");
             sb.AppendLine("pause");
-
             File.WriteAllText(batPath, sb.ToString(), new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(gameInstallPath, UninstallScriptName), UninstallPowerShellScript, new UTF8Encoding(false));
             return batPath;
         }
+
+        public const string UninstallScriptName = "Aether_Yama_Kaldir.ps1";
+
+        // ASCII only (Windows PowerShell 5.1 reads BOM-less files as ANSI).
+        internal const string UninstallPowerShellScript = @"$ErrorActionPreference = 'Stop'
+$game = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Join-Path $game 'BethesdaTrTranslator_Backups'
+try {
+  if (-not (Test-Path -LiteralPath $root)) { throw 'Yedek klasoru bulunamadi: hicbir dosya degistirilmedi.' }
+  $dir = Get-ChildItem -LiteralPath $root -Directory | Sort-Object Name -Descending |
+         Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'backup_manifest.json') } | Select-Object -First 1
+  if (-not $dir) { throw 'Yedek manifesti bulunamadi: hicbir dosya degistirilmedi.' }
+  $m = Get-Content -LiteralPath (Join-Path $dir.FullName 'backup_manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+  $dataRoot = Join-Path $game 'Data'
+  function SafePath($base, $rel) {
+    $full = [IO.Path]::GetFullPath((Join-Path $base $rel))
+    $b = [IO.Path]::GetFullPath($base).TrimEnd('\') + '\'
+    if (-not $full.StartsWith($b, [StringComparison]::OrdinalIgnoreCase)) { throw ('Manifest disi yol reddedildi: ' + $rel) }
+    return $full
+  }
+  function Sha($p) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $fs = [System.IO.File]::OpenRead($p)
+    try { return ([BitConverter]::ToString($sha.ComputeHash($fs))).Replace('-', '') } finally { $fs.Dispose(); $sha.Dispose() }
+  }
+  $ops = @()
+  foreach ($rec in $m.Files) {
+    $rel = $rec.RelativeDataPath
+    $target = SafePath $dataRoot $rel
+    $src = $null
+    if ($rec.ExistedOriginally) {
+      if ($rec.TrustedSourceSha256) {
+        $t = SafePath (Join-Path $dir.FullName 'TrustedOriginal\Data') $rel
+        if (-not (Test-Path -LiteralPath $t)) { throw ('Guvenilir kaynak yedegi yok: ' + $rel) }
+        if ((Sha $t) -ne $rec.TrustedSourceSha256) { throw ('Guvenilir kaynak hash dogrulamasi basarisiz: ' + $rel) }
+        $src = $t
+      } else {
+        $s = SafePath (Join-Path $dir.FullName 'Data') $rel
+        if (-not (Test-Path -LiteralPath $s)) { throw ('Orijinal yedek dosyasi eksik: ' + $rel) }
+        if ($rec.OriginalSha256 -and (Sha $s) -ne $rec.OriginalSha256) { throw ('Yedek hash dogrulamasi basarisiz: ' + $rel) }
+        $src = $s
+      }
+    }
+    $exists = Test-Path -LiteralPath $target
+    if ($exists) {
+      $h = Sha $target
+      if ($src -and $h -eq (Sha $src)) { continue }
+      if ($rec.InstalledSha256 -and $h -ne $rec.InstalledSha256) { throw ('Kurulumdan sonra degistirilmis dosya korunuyor: ' + $rel) }
+    }
+    if ($rec.ExistedOriginally) { $ops += ,@('copy', $target, $src) }
+    elseif ($exists) {
+      if (-not $rec.InstalledSha256) { throw ('Dosya sahibi dogrulanamiyor, korundu: ' + $rel) }
+      $ops += ,@('delete', $target, $null)
+    }
+  }
+  foreach ($o in $ops) {
+    if ($o[0] -eq 'delete') { Remove-Item -LiteralPath $o[1] -Force }
+    else {
+      New-Item -ItemType Directory -Force -Path (Split-Path -Parent $o[1]) | Out-Null
+      Copy-Item -LiteralPath $o[2] -Destination $o[1] -Force
+    }
+  }
+  Write-Host ('Tamam: ' + $ops.Count + ' dosya orijinal haline dondu. Savelere dokunulmadi.') -ForegroundColor Green
+  exit 0
+} catch {
+  Write-Host ('HATA: ' + $_.Exception.Message) -ForegroundColor Red
+  Write-Host 'Hicbir dosya degistirilmedi.'
+  exit 1
+}
+";
 
         private static void CleanConflictingLanguageStrings(string modRoot, LanguageDeploymentStrategy strategy)
         {

@@ -574,9 +574,9 @@ namespace BethesdaTrTranslator.Core.Translation
                 catch (OperationCanceledException) { throw; }
                 catch (HttpRequestException hex) when (hex.StatusCode == HttpStatusCode.TooManyRequests || hex.StatusCode == HttpStatusCode.Forbidden)
                 {
-                    SetExponentialCooldown(ref _clients5CooldownUntilTicks, ref _clients5FailureCount);
+                    Clients5Failed(throttled: true);
                 }
-                catch { SetExponentialCooldown(ref _clients5CooldownUntilTicks, ref _clients5FailureCount); }
+                catch { Clients5Failed(throttled: false); }
             }
 
             var slot = allowBing ? NextAvailableBingSlot() : null;
@@ -840,15 +840,63 @@ namespace BethesdaTrTranslator.Core.Translation
             catch (OperationCanceledException) { throw; }
             catch (HttpRequestException hex) when (hex.StatusCode == HttpStatusCode.TooManyRequests || hex.StatusCode == HttpStatusCode.Forbidden)
             {
-                DiagLog?.Invoke($"clients5 batch HTTP {(int?)hex.StatusCode} items={texts.Count} chars={texts.Sum(t => t.Length)} failures={_clients5FailureCount + 1}");
-                SetExponentialCooldown(ref _clients5CooldownUntilTicks, ref _clients5FailureCount);
+                DiagLog?.Invoke($"clients5 batch HTTP {(int?)hex.StatusCode} items={texts.Count} chars={texts.Sum(t => t.Length)} failures={_clients5FailureCount + 1} paceMs={_clients5IntervalMs}");
+                Clients5Failed(throttled: true);
             }
             catch (Exception ex)
             {
                 DiagLog?.Invoke($"clients5 batch {ex.GetType().Name}: {ex.Message} items={texts.Count} chars={texts.Sum(t => t.Length)} failures={_clients5FailureCount + 1}");
-                SetExponentialCooldown(ref _clients5CooldownUntilTicks, ref _clients5FailureCount);
+                Clients5Failed(throttled: false);
             }
             return null;
+        }
+
+        // ── Adaptive pacing for clients5 ─────────────────────────────────────────────────────────
+        // Without pacing, every worker fires the instant a cooldown ends, trips the limit again and the
+        // cooldown doubles up to its maximum, leaving traffic on slow Bing. Instead: after a throttle
+        // answer, space request starts out (interval doubles up to 3 s); it relaxes after steady success.
+        private long _clients5NextSlotTicks;
+        private int _clients5IntervalMs;
+        internal int Clients5PaceMsForTest => Volatile.Read(ref _clients5IntervalMs);
+        private int _clients5SuccessStreak;
+
+        private async Task PaceClients5Async(CancellationToken ct)
+        {
+            int interval = Volatile.Read(ref _clients5IntervalMs);
+            if (interval <= 0) return;
+            long step = interval * TimeSpan.TicksPerMillisecond;
+            long mine;
+            while (true)
+            {
+                long cur = Interlocked.Read(ref _clients5NextSlotTicks);
+                long start = Math.Max(cur, DateTime.UtcNow.Ticks);
+                if (Interlocked.CompareExchange(ref _clients5NextSlotTicks, start + step, cur) == cur) { mine = start; break; }
+            }
+            long wait = mine - DateTime.UtcNow.Ticks;
+            if (wait > 0) await Task.Delay(TimeSpan.FromTicks(wait), ct);
+        }
+
+        private void Clients5RequestSucceeded()
+        {
+            if (Volatile.Read(ref _clients5IntervalMs) <= 0) return;
+            if (Interlocked.Increment(ref _clients5SuccessStreak) < 20) return;
+            Interlocked.Exchange(ref _clients5SuccessStreak, 0);
+            int cur = Volatile.Read(ref _clients5IntervalMs);
+            int next = cur * 3 / 4;
+            Interlocked.Exchange(ref _clients5IntervalMs, next < 100 ? 0 : next);
+        }
+
+        private void Clients5Failed(bool throttled)
+        {
+            if (throttled)
+            {
+                int cur = Volatile.Read(ref _clients5IntervalMs);
+                Interlocked.Exchange(ref _clients5IntervalMs, cur <= 0 ? 250 : Math.Min(3000, cur * 2));
+                Interlocked.Exchange(ref _clients5SuccessStreak, 0);
+            }
+            // Max cooldown 20 s (was 60 s): pacing now limits the retry rate, so long idle waits only push
+            // traffic onto the much slower Bing path.
+            SetExponentialCooldown(ref _clients5CooldownUntilTicks, ref _clients5FailureCount, 2, 20);
         }
 
         /// <summary>Diagnostics hook (live tests): receives engine failure reasons. Null in production.</summary>
@@ -865,8 +913,10 @@ namespace BethesdaTrTranslator.Core.Translation
                 formPairs.Add(new KeyValuePair<string, string>("q", string.IsNullOrEmpty(t) ? " " : t));
 
             using var content = new FormUrlEncodedContent(formPairs);
+            await PaceClients5Async(ct);
             using var resp = await SendWithLimitsAsync(_googleRequestGate, () => _http.PostAsync(url, content, ct), ct);
             resp.EnsureSuccessStatusCode();
+            Clients5RequestSucceeded();
             string json = await resp.Content.ReadAsStringAsync(ct);
 
             using var doc = JsonDocument.Parse(json);
