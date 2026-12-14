@@ -419,7 +419,7 @@ namespace BethesdaTrTranslator.Core.Translation
             // 3. Google Clients5 Chrome Native Multi-q POST JSON Array (zero delimiters!)
             if (allowGoogle && IsClients5Healthy && mode != TranslationEngineMode.BingOnly)
             {
-                var c5Res = await TryGoogleClients5BatchAsync(englishTexts, ct);
+                var c5Res = await TryGoogleClients5BatchAsync(englishTexts, mode, ct);
                 if (c5Res != null) return c5Res;
             }
 
@@ -789,37 +789,73 @@ namespace BethesdaTrTranslator.Core.Translation
             return null;
         }
 
-        private async Task<List<string>?> TryGoogleClients5BatchAsync(IReadOnlyList<string> texts, CancellationToken ct)
+        private async Task<List<string>?> TryGoogleClients5BatchAsync(IReadOnlyList<string> texts, TranslationEngineMode mode, CancellationToken ct)
         {
             if (texts.Count == 0 || texts.Count > 64)
                 return null;
             int totalChars = texts.Sum(t => t.Length);
             if (totalChars > 5000)
+            {
+                DiagLog?.Invoke($"clients5 skipped: batch too large items={texts.Count} chars={totalChars}");
                 return null;
+            }
 
             try
             {
                 var res = await TranslateViaGoogleClients5Async(texts, ct);
                 if (res != null && res.Count == texts.Count)
                 {
+                    var bad = new List<int>();
                     for (int i = 0; i < res.Count; i++)
                     {
                         if (!string.IsNullOrWhiteSpace(texts[i]) && !TranslationQualityGuard.IsCleanApiPayload(res[i]))
-                            return null;
+                            bad.Add(i);
                     }
-                    Interlocked.Add(ref _clients5Hits, res.Count);
-                    Interlocked.Exchange(ref _clients5FailureCount, 0);
-                    return res;
+
+                    if (bad.Count == 0)
+                    {
+                        Interlocked.Add(ref _clients5Hits, res.Count);
+                        Interlocked.Exchange(ref _clients5FailureCount, 0);
+                        return res;
+                    }
+
+                    // One unusable answer must not discard the other 63: keep the clean ones and send only the
+                    // bad ones down the normal engine chain (each retry is a strictly smaller batch).
+                    DiagLog?.Invoke($"clients5 unclean {bad.Count}/{texts.Count}: '{Snip(texts[bad[0]])}' => '{Snip(res[bad[0]])}'");
+                    if (bad.Count < texts.Count)
+                    {
+                        var redo = await TranslateBatchWithModeAsync(bad.Select(i => texts[i]).ToList(), mode, ct);
+                        if (redo.Count == bad.Count)
+                        {
+                            for (int k = 0; k < bad.Count; k++) res[bad[k]] = redo[k];
+                            Interlocked.Add(ref _clients5Hits, texts.Count - bad.Count);
+                            Interlocked.Exchange(ref _clients5FailureCount, 0);
+                            return res;
+                        }
+                    }
+                    return null;
                 }
+                DiagLog?.Invoke($"clients5 unexpected response shape items={texts.Count} got={(res == null ? "null" : res.Count.ToString())}");
             }
             catch (OperationCanceledException) { throw; }
             catch (HttpRequestException hex) when (hex.StatusCode == HttpStatusCode.TooManyRequests || hex.StatusCode == HttpStatusCode.Forbidden)
             {
+                DiagLog?.Invoke($"clients5 batch HTTP {(int?)hex.StatusCode} items={texts.Count} chars={texts.Sum(t => t.Length)} failures={_clients5FailureCount + 1}");
                 SetExponentialCooldown(ref _clients5CooldownUntilTicks, ref _clients5FailureCount);
             }
-            catch { SetExponentialCooldown(ref _clients5CooldownUntilTicks, ref _clients5FailureCount); }
+            catch (Exception ex)
+            {
+                DiagLog?.Invoke($"clients5 batch {ex.GetType().Name}: {ex.Message} items={texts.Count} chars={texts.Sum(t => t.Length)} failures={_clients5FailureCount + 1}");
+                SetExponentialCooldown(ref _clients5CooldownUntilTicks, ref _clients5FailureCount);
+            }
             return null;
         }
+
+        /// <summary>Diagnostics hook (live tests): receives engine failure reasons. Null in production.</summary>
+        internal static Action<string>? DiagLog;
+
+        private static string Snip(string? s) =>
+            s == null ? "<null>" : (s.Length > 60 ? s.Substring(0, 60) : s).Replace("\r", " ").Replace("\n", " ");
 
         private async Task<List<string>?> TranslateViaGoogleClients5Async(IReadOnlyList<string> texts, CancellationToken ct)
         {
