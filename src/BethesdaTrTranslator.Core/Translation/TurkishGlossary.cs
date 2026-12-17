@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -142,6 +142,8 @@ namespace BethesdaTrTranslator.Core.Translation
             foreach (var kv in _exactTerms.OrderByDescending(k => k.Key.Length))
             {
                 if (kv.Key.Length < 4) continue;
+                // Cümleler yalnız birebir eşleşme ile kullanılır; ifade kuralı kısa terimler içindir (≤4 kelime).
+                if (kv.Key.Length > 48 || kv.Key.Count(char.IsWhiteSpace) > 3 || kv.Key.IndexOfAny(new[] { '<', '\n', '%' }) >= 0) continue;
                 var rx = new Regex($@"\b{Regex.Escape(kv.Key)}\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
                 var rule = (kv.Key, rx, kv.Value);
                 var firstWord = PhraseWordRx.Match(kv.Key);
@@ -188,6 +190,9 @@ namespace BethesdaTrTranslator.Core.Translation
             string s = entry.OriginalText?.Trim() ?? string.Empty;
             if (string.IsNullOrEmpty(s)) return false;
 
+            if (ModUiLabels.TryGet(entry, out turkish))
+                return true;
+
             string rec = entry.RecordType;
             if (s.Equals("Chest", StringComparison.OrdinalIgnoreCase))
             {
@@ -218,7 +223,13 @@ namespace BethesdaTrTranslator.Core.Translation
                 }
             }
 
-            return TryExactMatch(entry.OriginalText ?? string.Empty, out turkish);
+            if (TryExactMatch(entry.OriginalText ?? string.Empty, out turkish))
+            {
+                if (ModUiLabels.IsModInterfaceEntry(entry))
+                    turkish = ModUiLabels.MirrorCase(s, turkish);
+                return true;
+            }
+            return false;
         }
 
         public string ApplyPostTranslationConsistency(string sourceEnglish, string translatedTurkish) =>
@@ -231,7 +242,13 @@ namespace BethesdaTrTranslator.Core.Translation
 
             // Shield protected names with private-use placeholders so no glossary rule or lore normalizer touches them.
             var shielded = new List<string>();
-            string result = _protectedNames.Replace(translatedTurkish, m =>
+            // Motor etiketleri (<Alias=Vampire>, <Global=..>, $Font, %d) de kalkanlanır: sözlük kuralı etiket içine girmesin.
+            string result = TagProtector.TokenPattern.Replace(translatedTurkish, m =>
+            {
+                shielded.Add(m.Value);
+                return $"{shielded.Count - 1}";
+            });
+            result = _protectedNames.Replace(result, m =>
             {
                 shielded.Add(m.Value);
                 return $"\uE000{shielded.Count - 1}\uE001";
@@ -277,7 +294,12 @@ namespace BethesdaTrTranslator.Core.Translation
                     int.TryParse(m.Groups[1].Value, out int i) && i < shielded.Count ? shielded[i] : m.Value);
             }
 
-            return result;
+            // Literal \n markers (SkyUI/MCM) must not gain spaces the English source did not have.
+            if (sourceEnglish.Contains("\\n") && result.Contains("\\n") && !sourceEnglish.Contains(" \\n") && !sourceEnglish.Contains("\\n "))
+                result = Regex.Replace(result, @"[ \t]*\\n[ \t]*", "\\n");
+
+            // Kural/normalizer bir motor etiketini yine de bozduysa çeviriyi kuralsız haliyle bırak.
+            return TagProtector.IsEngineSafe(translatedTurkish, result) ? result : translatedTurkish;
         }
 
         private static readonly Regex ShieldRx = new("\uE000(\\d+)\uE001", RegexOptions.Compiled);
@@ -471,9 +493,12 @@ namespace BethesdaTrTranslator.Core.Translation
                 int before = _exactTerms.Count;
                 foreach (var en in enList)
                 {
+                    // Yalnız gerçekten çevrilmiş ve motor kapısından geçen satırlar sözlüğe girer (insan çevirisi kaynağı).
                     if (trById.TryGetValue(en.Id, out string? trText) &&
                         !string.IsNullOrWhiteSpace(en.Text) &&
-                        !string.IsNullOrWhiteSpace(trText))
+                        !string.IsNullOrWhiteSpace(trText) &&
+                        !string.Equals(en.Text.Trim(), trText.Trim(), StringComparison.Ordinal) &&
+                        TagProtector.IsEngineSafe(en.Text, trText))
                     {
                         AddOrUpdate(en.Text, trText);
                     }

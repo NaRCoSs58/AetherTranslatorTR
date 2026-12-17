@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using BethesdaTrTranslator.Core.Models;
 
@@ -206,16 +206,15 @@ namespace BethesdaTrTranslator.Core.Games
             FontArchiveName = "Fallout - Misc.bsa",
             FontSwfRelativePath = string.Empty,
             BasePluginNames = new[] { "FalloutNV.esm" },
-            OfficialDlcNames = new[] { "DeadMoney.esm", "HonestHearts.esm", "OldWorldBlues.esm", "LonesomeRoad.esm", "GunRunnersArsenal.esm" },
+            OfficialDlcNames = new[] { "DeadMoney.esm", "HonestHearts.esm", "OldWorldBlues.esm", "LonesomeRoad.esm", "GunRunnersArsenal.esm", "CaravanPack.esm", "ClassicPack.esm", "MercenaryPack.esm", "TribalPack.esm" },
             DefaultUtf8Strings = false,
             IsFullTranslationSupported = true,
             SupportsCreationClub = false,
             ModToolkitLabel = "G.E.C.K. & Klasik Modlar • Creation Club yok"
         };
 
-        // Profiles are intentionally independent. The TES4 plugin codec currently uses a
-        // Skyrim/Fallout subrecord whitelist, so Classic remains analysis-only until an
-        // Oblivion-specific record and localized-archive validator is available.
+        // Profiles are intentionally independent. Classic uses the 20-byte TES4 record header and
+        // CP1254 embedded text + patched bitmap fonts (verified against the real Steam install).
         public static readonly GameProfile OblivionClassic = new()
         {
             GameType = GameType.OblivionClassic,
@@ -228,12 +227,11 @@ namespace BethesdaTrTranslator.Core.Games
             FontArchiveName = "Oblivion - Misc.bsa",
             FontSwfRelativePath = string.Empty,
             BasePluginNames = new[] { "Oblivion.esm" },
-            OfficialDlcNames = new[] { "DLCShiveringIsles.esp", "DLCSpellTomes.esp", "DLCFrostcrag.esp", "DLCMehrunesRazor.esp", "DLCHorseArmor.esp", "DLCThievesDen.esp", "DLCVileLair.esp", "DLCBattlehornCastle.esp", "DLCOrrey.esp" },
+            OfficialDlcNames = new[] { "DLCShiveringIsles.esp", "DLCSpellTomes.esp", "DLCFrostcrag.esp", "DLCMehrunesRazor.esp", "DLCHorseArmor.esp", "DLCThievesDen.esp", "DLCVileLair.esp", "DLCBattlehornCastle.esp", "DLCOrrery.esp", "Knights.esp" },
             DefaultUtf8Strings = false,
-            IsFullTranslationSupported = false,
+            IsFullTranslationSupported = true,
             SupportsCreationClub = false,
-            ModToolkitLabel = "Construction Set • Resmî Creation Club yok",
-            SupportStatus = "Oyun/eklenti tespiti ve sağlık taraması; Oblivion'a özel çeviri doğrulaması bekliyor"
+            ModToolkitLabel = "Construction Set • Resmî Creation Club yok"
         };
 
         // Bethesda states that Remastered has no official mod support. Detection and

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -26,7 +26,7 @@ namespace BethesdaTrTranslator.Core.Games
         private static readonly string[] PluginExtensions = { ".esm", ".esp", ".esl" };
         private static readonly string[] StringsExtensions = { ".STRINGS", ".DLSTRINGS", ".ILSTRINGS" };
 
-        public static List<DiscoveredPlugin> ScanPlugins(GameProfile profile, string installPath)
+        public static List<DiscoveredPlugin> ScanPlugins(GameProfile profile, string installPath, IEnumerable<string>? extraModFolders = null)
         {
             string dataPath = Path.Combine(installPath, "Data");
             var result = new List<DiscoveredPlugin>();
@@ -53,35 +53,30 @@ namespace BethesdaTrTranslator.Core.Games
                 AddPluginCandidate(file, profile, ccList, allArchives, allLooseStrings, result, sourceTag: null);
             }
 
-            // Also scan Mod Organizer 2 or Vortex virtual mods folder if configured on this PC
-            var extraModRoots = new List<(string Label, string Dir)>();
-            string? mo2ModsDir = GameDetector.DetectModOrganizerModsFolder(profile);
-            if (!string.IsNullOrEmpty(mo2ModsDir) && Directory.Exists(mo2ModsDir))
-                extraModRoots.Add(("MO2", mo2ModsDir));
-            string? vortexModsDir = GameDetector.DetectVortexStagingFolder(profile);
-            if (!string.IsNullOrEmpty(vortexModsDir) && Directory.Exists(vortexModsDir))
-                extraModRoots.Add(("Vortex", vortexModsDir));
-
+            // Mods installed through Mod Organizer 2 / Vortex (read-only; only enabled mods).
             var seenNames = new HashSet<string>(result.Select(r => r.FileName), StringComparer.OrdinalIgnoreCase);
-            foreach (var (mgrLabel, mgrDir) in extraModRoots)
+            foreach (var mod in ModManagerLocator.Discover(profile, installPath, extraModFolders))
             {
-                foreach (string modDir in Directory.GetDirectories(mgrDir))
+                // Mods sometimes ship a "Data" subfolder; look in both places.
+                var roots = new List<string> { mod.Directory };
+                string nested = Path.Combine(mod.Directory, "Data");
+                if (Directory.Exists(nested)) roots.Add(nested);
+
+                foreach (string root in roots)
                 {
-                    string modName = Path.GetFileName(modDir);
-                    var modPlugins = Directory.GetFiles(modDir, "*.*", SearchOption.TopDirectoryOnly)
+                    var modPlugins = Directory.GetFiles(root, "*.*", SearchOption.TopDirectoryOnly)
                         .Where(f => PluginExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase));
 
-                    var modArchives = Directory.GetFiles(modDir, "*" + profile.ArchiveExtension, SearchOption.TopDirectoryOnly).ToList();
-                    string modStringsDir = Path.Combine(modDir, "Strings");
+                    var modArchives = Directory.GetFiles(root, "*" + profile.ArchiveExtension, SearchOption.TopDirectoryOnly).ToList();
+                    string modStringsDir = Path.Combine(root, "Strings");
                     var modLooseStrings = Directory.Exists(modStringsDir)
                         ? Directory.GetFiles(modStringsDir, "*.*", SearchOption.TopDirectoryOnly)
                         : Array.Empty<string>();
 
                     foreach (string mp in modPlugins)
                     {
-                        string mpName = Path.GetFileName(mp);
-                        if (!seenNames.Add(mpName)) continue;
-                        AddPluginCandidate(mp, profile, ccList, modArchives, modLooseStrings, result, sourceTag: $"{mgrLabel}: {modName}");
+                        if (!seenNames.Add(Path.GetFileName(mp))) continue;
+                        AddPluginCandidate(mp, profile, ccList, modArchives, modLooseStrings, result, sourceTag: mod.Label, sourceDirectory: root);
                     }
                 }
             }
@@ -96,7 +91,8 @@ namespace BethesdaTrTranslator.Core.Games
             List<string> archives,
             string[] looseStrings,
             List<DiscoveredPlugin> result,
-            string? sourceTag)
+            string? sourceTag,
+            string? sourceDirectory = null)
         {
             string fileName = Path.GetFileName(file);
             string baseName = Path.GetFileNameWithoutExtension(file);
@@ -109,8 +105,32 @@ namespace BethesdaTrTranslator.Core.Games
                 Category = ClassifyPlugin(fileName, profile, ccList),
                 IsLocalized = hdr.IsLocalized,
                 IsEslFlagged = hdr.IsEslFlagged,
-                Selected = true
+                Selected = true,
+                SourceLabel = sourceTag ?? "Oyun Data",
+                SourceDirectory = sourceDirectory
             };
+
+            if (!string.IsNullOrEmpty(sourceDirectory))
+            {
+                var info = ModMetadata.Read(sourceDirectory);
+                plugin.NexusId = info.NexusId;
+                plugin.ModDisplayName = info.Name;
+                if (info.IsFramework)
+                {
+                    plugin.Selected = false;
+                    plugin.ModNote = $"Betik genişletici/bağımlılık çerçevesi görünüyor ({info.FrameworkReason}); çevrilmez, varsayılan olarak seçilmedi.";
+                }
+                else if (info.IsNonTextCategory)
+                {
+                    plugin.Selected = false;
+                    plugin.ModNote = $"Kategori metin içermiyor ({info.Category}); varsayılan olarak seçilmedi.";
+                }
+                else if (info.IsTranslationMod)
+                {
+                    plugin.Selected = false;
+                    plugin.ModNote = $"Bu mod zaten bir çeviri/dil yaması görünüyor ({info.Reason}); varsayılan olarak seçilmedi.";
+                }
+            }
 
             foreach (string arch in archives)
             {
@@ -172,8 +192,23 @@ namespace BethesdaTrTranslator.Core.Games
             var archiveInterfaceFiles = new Dictionary<string, (byte[] Bytes, string Archive)>(StringComparer.OrdinalIgnoreCase);
             var creationPlugins = LoadCreationClubManifest(profile, installPath);
             var archivePathsToScan = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // When only MO2/Vortex mods are selected, the base game's archives are not text sources: scripts,
+            // interface text and strings of the game itself would otherwise leak into the mod's translation (and
+            // the output mod would ship vanilla scripts that override other mods). The game font archive is still
+            // read for its font only.
+            bool modsOnly = pluginList.Count > 0 && pluginList.All(p => !string.IsNullOrEmpty(p.SourceDirectory));
+            var fontOnlyArchives = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string arch in globalArchiveCandidates)
             {
+                if (modsOnly)
+                {
+                    if (string.Equals(Path.GetFileName(arch), profile.FontArchiveName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        archivePathsToScan.Add(arch);
+                        fontOnlyArchives.Add(arch);
+                    }
+                    continue;
+                }
                 if (!IsAssetOnlyArchive(arch))
                     archivePathsToScan.Add(arch);
             }
@@ -202,10 +237,17 @@ namespace BethesdaTrTranslator.Core.Games
                         var localScripts = new List<(string Path, byte[]? Bytes)>();
                         var localModTranslations = new List<(string Path, byte[] Bytes)>();
                         byte[]? foundFont = null;
+                        bool fontOnly = fontOnlyArchives.Contains(arch);
 
                         foreach (var entry in reader.Files)
                         {
-                            if (scanScripts && IsModTranslationFile(entry.VirtualPath))
+                            if (fontOnly)
+                            {
+                                if (workspace.OriginalFontSwfBytes == null &&
+                                    string.Equals(entry.VirtualPath, profile.FontSwfRelativePath, StringComparison.OrdinalIgnoreCase))
+                                    foundFont = reader.ReadFile(entry.VirtualPath);
+                            }
+                            else if (scanScripts && IsModTranslationFile(entry.VirtualPath))
                             {
                                 localModTranslations.Add((entry.VirtualPath, reader.ReadFile(entry.VirtualPath)));
                             }
@@ -223,7 +265,9 @@ namespace BethesdaTrTranslator.Core.Games
                             {
                                 localStrings.Add((entry.VirtualPath, reader.ReadFile(entry.VirtualPath)));
                             }
-                            else if (IsEnglishInterfaceTranslate(entry.VirtualPath))
+                            else if (IsEnglishInterfaceTranslate(entry.VirtualPath) ||
+                                (entry.VirtualPath.StartsWith(@"Interface\", StringComparison.OrdinalIgnoreCase) &&
+                                 CreditsTextCodec.IsCreditsPath(entry.VirtualPath)))
                             {
                                 localInterface.Add((entry.VirtualPath, reader.ReadFile(entry.VirtualPath)));
                             }
@@ -292,11 +336,20 @@ namespace BethesdaTrTranslator.Core.Games
                 catch (IOException) { }
             }
 
-            AddEnglishInterfaceText(profile, dataPath, archiveInterfaceFiles, workspace);
+            if (!modsOnly) AddEnglishInterfaceText(profile, dataPath, archiveInterfaceFiles, workspace);
+            if (!modsOnly) AddCreditsText(profile, dataPath, archiveInterfaceFiles, workspace);
             if (scanScripts)
             {
-                AddPapyrusScriptText(dataPath, archiveScripts, encoding, workspace);
-                AddModTranslationFiles(dataPath, archiveModTranslations, workspace);
+                // Loose scripts / MCM translations of selected MO2/Vortex mods are scanned too (read-only);
+                // later roots override earlier ones, like a mod manager's virtual file system.
+                var looseRoots = new List<string>();
+                if (!modsOnly) looseRoots.Add(dataPath);
+                looseRoots.AddRange(pluginList
+                    .Where(p => !string.IsNullOrEmpty(p.SourceDirectory))
+                    .Select(p => p.SourceDirectory!)
+                    .Distinct(StringComparer.OrdinalIgnoreCase));
+                AddPapyrusScriptText(looseRoots, archiveScripts, encoding, workspace);
+                AddModTranslationFiles(looseRoots, archiveModTranslations, workspace);
             }
 
             int totalPlugins = pluginList.Count;
@@ -478,6 +531,40 @@ namespace BethesdaTrTranslator.Core.Games
             }
         }
 
+        /// <summary>
+        /// Interface\credits.txt: yalnızca görev başlıkları (BÜYÜK HARF) çeviriye girer, ad soyadlar girmez.
+        /// Kaynak her zaman arşivdeki orijinaldir; Data\Interface'taki gevşek kopya bizim önceki Türkçe çıktımız olabilir.
+        /// </summary>
+        private static void AddCreditsText(
+            GameProfile profile,
+            string dataPath,
+            IReadOnlyDictionary<string, (byte[] Bytes, string Archive)> archived,
+            ExtractionWorkspace workspace)
+        {
+            if (!profile.IsFullTranslationSupported) return;
+            byte[]? bytes = archived.TryGetValue(CreditsTextCodec.FileName, out var a) ? a.Bytes : null;
+            string loose = Path.Combine(dataPath, "Interface", CreditsTextCodec.FileName);
+            if (bytes == null && File.Exists(loose)) bytes = File.ReadAllBytes(loose);
+            if (bytes == null) return;
+
+            string relativePath = Path.Combine("Interface", CreditsTextCodec.FileName);
+            workspace.OriginalStringsFileBytes[relativePath] = bytes;
+            foreach (var (index, text) in CreditsTextCodec.ReadHeadings(bytes))
+            {
+                workspace.Entries.Add(new TranslatableEntry
+                {
+                    UniqueKey = $"CREDITS::{index}",
+                    PluginFileName = "Interface",
+                    SourceKind = TextSourceKind.InterfaceText,
+                    StringsFilePathInOutput = relativePath,
+                    StringId = (uint)index,
+                    InterfaceKey = "$CREDITS",
+                    RecordType = "CREDITS",
+                    OriginalText = text
+                });
+            }
+        }
+
         /// <summary>Interface\Translations\&lt;Mod&gt;_ENGLISH.txt (Skyrim, SkyUI MCM) or _en.txt (Fallout 4 MCM).</summary>
         private static bool IsModTranslationFile(string virtualPath)
         {
@@ -488,7 +575,7 @@ namespace BethesdaTrTranslator.Core.Games
         }
 
         private static void AddModTranslationFiles(
-            string dataPath,
+            IReadOnlyList<string> looseRoots,
             IReadOnlyDictionary<string, (string Archive, byte[] Bytes)> archived,
             ExtractionWorkspace workspace)
         {
@@ -497,9 +584,10 @@ namespace BethesdaTrTranslator.Core.Games
                 files[kv.Key.Replace('/', '\\')] = kv.Value.Bytes;
 
             // Loose files override archived ones.
-            string dir = Path.Combine(dataPath, "Interface", "Translations");
-            if (Directory.Exists(dir))
+            foreach (string root in looseRoots)
             {
+                string dir = Path.Combine(root, "Interface", "Translations");
+                if (!Directory.Exists(dir)) continue;
                 foreach (string file in Directory.EnumerateFiles(dir, "*.txt", SearchOption.TopDirectoryOnly))
                 {
                     string rel = Path.Combine("Interface", "Translations", Path.GetFileName(file));
@@ -550,7 +638,7 @@ namespace BethesdaTrTranslator.Core.Games
         }
 
         private static void AddPapyrusScriptText(
-            string dataPath,
+            IReadOnlyList<string> looseRoots,
             IReadOnlyDictionary<string, (string Archive, byte[]? Bytes)> archived,
             Encoding encoding,
             ExtractionWorkspace workspace)
@@ -560,9 +648,10 @@ namespace BethesdaTrTranslator.Core.Games
                 scripts[kv.Key.Replace('/', '\\')] = kv.Value.Bytes;
 
             // Loose files override archived scripts.
-            string scriptsDir = Path.Combine(dataPath, "Scripts");
-            if (Directory.Exists(scriptsDir))
+            foreach (string root in looseRoots)
             {
+                string scriptsDir = Path.Combine(root, "Scripts");
+                if (!Directory.Exists(scriptsDir)) continue;
                 foreach (string file in Directory.EnumerateFiles(scriptsDir, "*.pex", SearchOption.AllDirectories))
                 {
                     string rel = Path.Combine("Scripts", Path.GetRelativePath(scriptsDir, file));

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -114,6 +114,29 @@ namespace BethesdaTrTranslator.Core.Deployment
                 }
             }
 
+            // 2c. Mod-only output (MO2/Vortex): Interface\Translations text files must be UTF-16 LE with BOM (the game rejects anything else).
+            // Also the base game's Interface\Translate_<LANG>.txt (Skyrim/FO4 keep it directly under Interface).
+            int verifiedInterface = 0;
+            string transDir = Path.Combine(rootToInspect, "Interface", "Translations");
+            string interfaceDir = Path.Combine(rootToInspect, "Interface");
+            var interfaceTexts = (Directory.Exists(transDir) ? Directory.EnumerateFiles(transDir, "*.txt") : Enumerable.Empty<string>())
+                .Concat(Directory.Exists(interfaceDir) ? Directory.EnumerateFiles(interfaceDir, "translate_*.txt") : Enumerable.Empty<string>())
+                .ToList();
+            {
+                foreach (string txt in interfaceTexts)
+                {
+                    byte[] tb = File.ReadAllBytes(txt);
+                    if (tb.Length < 2 || tb[0] != 0xFF || tb[1] != 0xFE)
+                    {
+                        report.Passed = false;
+                        report.Summary = $"Dosya uyumluluk kontrolü başarısız: {Path.GetFileName(txt)} UTF-16 LE (BOM) değil.";
+                        return report;
+                    }
+                    verifiedInterface++;
+                }
+            }
+            report.VerifiedInterfaceFiles = verifiedInterface;
+
             // 3. Verify Turkish glyphs inside output fonts_en.swf if font patching was enabled
             string outFontPath = Path.Combine(rootToInspect, profile.FontSwfRelativePath);
             if (File.Exists(outFontPath))
@@ -123,17 +146,33 @@ namespace BethesdaTrTranslator.Core.Deployment
                 // If already patched cleanly, second pass must add 0 missing glyphs
                 report.FontGlyphsVerified = !fontCheck.WasModified && fontCheck.FontsInspected > 0;
             }
+            else if (File.Exists(Path.Combine(rootToInspect, "Interface", "fonts_tr.swf")) &&
+                     File.Exists(Path.Combine(rootToInspect, "Interface", "fontconfig.txt")))
+            {
+                report.FontGlyphsVerified = true;
+            }
+            else if (BitmapFontDeployer.Applies(profile))
+            {
+                // FO3/NV/Oblivion: every shipped .fnt must carry all six Turkish glyphs in its paired texture.
+                var fnts = Directory.EnumerateFiles(rootToInspect, "*.fnt", SearchOption.AllDirectories).ToList();
+                bool allOk = fnts.All(f =>
+                {
+                    string tex = BitmapFontDeployer.TexPathFor(f);
+                    return File.Exists(tex) && BitmapFontTurkishPatcher.Verify(File.ReadAllBytes(f), File.ReadAllBytes(tex), out _);
+                });
+                report.FontGlyphsVerified = !options.PatchTurkishFontGlyphs || (fnts.Count > 0 && allOk);
+            }
             else
             {
                 report.FontGlyphsVerified = !options.PatchTurkishFontGlyphs || deployment.FontReport?.WasModified != true;
             }
 
             report.Passed = report.GameExecutableFound &&
-                            (report.VerifiedStringsFiles > 0 || report.VerifiedPlugins > 0) &&
+                            (report.VerifiedStringsFiles > 0 || report.VerifiedPlugins > 0 || report.VerifiedScripts > 0 || report.VerifiedInterfaceFiles > 0) &&
                             report.FontGlyphsVerified;
 
             report.Summary = report.Passed
-                ? $"Dosya yapısı doğrulandı: {report.VerifiedStringsFiles} Strings tablosu, {report.VerifiedPlugins} eklenti, {report.VerifiedScripts} betik ve Türkçe font glifleri. Gerçek oyun başlatma/yükleme testi yapılmadı."
+                ? $"Dosya yapısı doğrulandı: {report.VerifiedStringsFiles} Strings tablosu, {report.VerifiedPlugins} eklenti, {report.VerifiedScripts} betik, {report.VerifiedInterfaceFiles} arayüz metni ve Türkçe font glifleri. Gerçek oyun başlatma/yükleme testi yapılmadı."
                 : "Dosya yapısı doğrulanamadı: yama tamamlanmış sayılmıyor.";
 
             return report;

@@ -219,7 +219,8 @@ namespace BethesdaTrTranslator.Core.Formats
                     if (payloadEnd > end)
                         throw new InvalidDataException($"Eklenti doğrulama hatası: {type} kayıt boyutu taşması.");
 
-                    if (type != "TES4" && (flags & FlagCompressed) != 0)
+                    // Only text-bearing records can have been rewritten; the rest are verbatim source bytes.
+                    if (type != "TES4" && (flags & FlagCompressed) != 0 && RecordSubrecordRules.IsRelevantRecordType(type))
                     {
                         byte[] unpacked = ExtractPayload(raw, payloadStart, (int)dataSize, true);
                         _ = ParseSubrecords(unpacked);
@@ -408,7 +409,9 @@ namespace BethesdaTrTranslator.Core.Formats
                     int payloadEnd = (int)Math.Min((long)end, (long)payloadStart + dataSize);
                     bool isCompressed = (flags & FlagCompressed) != 0;
 
-                    if (type == "TES4")
+                    // Records without translatable text are copied byte-for-byte (never decompressed): identical to the source and
+                    // immune to engine-specific compressed payloads the extractor also never opens.
+                    if (type == "TES4" || !RecordSubrecordRules.IsRelevantRecordType(type))
                     {
                         output.Write(raw, pos, payloadEnd - pos);
                         pos = payloadEnd;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -249,7 +249,10 @@ namespace BethesdaTrTranslator.App
             try
             {
                 Directory.CreateDirectory(_userDataRoot);
-                var environment = await CoreWebView2Environment.CreateAsync(null, _userDataRoot);
+                // Without this flag Chromium blocks unmuted playback that is not started by a click, so selecting a game
+                // (portal card / theme combo) could not auto-start its music.
+                var envOptions = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
+                var environment = await CoreWebView2Environment.CreateAsync(null, _userDataRoot, envOptions);
                 await _view.EnsureCoreWebView2Async(environment);
                 _view.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
                 _view.CoreWebView2.Settings.AreDevToolsEnabled = false;

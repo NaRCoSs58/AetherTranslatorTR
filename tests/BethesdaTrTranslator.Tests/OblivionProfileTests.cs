@@ -1,4 +1,4 @@
-using BethesdaTrTranslator.Core.Games;
+﻿using BethesdaTrTranslator.Core.Games;
 using BethesdaTrTranslator.Core.Formats;
 using BethesdaTrTranslator.Core.Models;
 using BethesdaTrTranslator.Core.Translation;
@@ -52,7 +52,7 @@ public sealed class OblivionProfileTests
         Assert.NotEqual(GameCatalog.GetFamily(GameType.OblivionClassic), GameCatalog.GetFamily(GameType.OblivionRemastered));
         Assert.Equal("22330", GameCatalog.OblivionClassic.SteamAppId);
         Assert.Equal("2623190", GameCatalog.OblivionRemastered.SteamAppId);
-        Assert.False(GameCatalog.OblivionClassic.IsFullTranslationSupported);
+        Assert.True(GameCatalog.OblivionClassic.IsFullTranslationSupported);
         Assert.False(GameCatalog.OblivionRemastered.IsFullTranslationSupported);
         Assert.Contains(GameCatalog.OblivionClassic, GameCatalog.AllProfiles);
         Assert.Contains(GameCatalog.OblivionRemastered, GameCatalog.AllProfiles);

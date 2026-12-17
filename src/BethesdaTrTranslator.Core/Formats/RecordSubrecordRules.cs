@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using BethesdaTrTranslator.Core.Models;
 
@@ -17,7 +17,10 @@ namespace BethesdaTrTranslator.Core.Formats
             "FACT", "FLOR", "FURN", "HAZD", "HDPT", "INGR", "KEYM", "LIGH", "LCTN", "CMPO", "OMOD",
             "LSCR", "LVLI", "MESG", "MGEF", "MISC", "MSTT", "NOTE", "NPC_", "PERK", "PROJ",
             "QUST", "RACE", "REFR", "REGN", "SCRL", "SGST", "SHOU", "SLGM", "SNCT",
-            "SPEL", "STAT", "TACT", "TERM", "TREE", "WATR", "WEAP", "WRLD"
+            "SPEL", "STAT", "TACT", "TERM", "TREE", "WATR", "WEAP", "WRLD",
+            // Oblivion / Fallout 3 / New Vegas hair names and New Vegas-only records (challenges, weapon mods, recipes,
+            // reputations, caravan cards/decks, casino chips/currency, ammo effects).
+            "HAIR", "CHAL", "IMOD", "RCPE", "RCCT", "REPU", "CMNY", "CCRD", "CDCK", "CSNO", "CHIP", "AMEF"
             // NOTE: WOOP:FULL is intentionally excluded because it holds Dovahzul Dragon Shout words (e.g. Fus, Ro, Dah).
             // WOOP:TNAM holds the English meaning ("Force") and IS translated below.
         };
@@ -26,7 +29,7 @@ namespace BethesdaTrTranslator.Core.Formats
         {
             "ALCH", "AMMO", "ARMO", "AVIF", "BOOK", "BSGN", "CLAS", "CLOT", "ENCH",
             "FACT", "LSCR", "MESG", "MGEF", "MISC", "OMOD", "PERK", "QUST", "RACE",
-            "SCRL", "SHOU", "SKIL", "SPEL", "WEAP", "WOOP"
+            "SCRL", "SHOU", "SKIL", "SPEL", "WEAP", "WOOP", "TERM", "CHAL", "IMOD"
         };
 
         private static readonly HashSet<string> SafeRnamTypes = new(StringComparer.Ordinal)
@@ -41,7 +44,8 @@ namespace BethesdaTrTranslator.Core.Formats
             "FACT", "FLOR", "FURN", "GMST", "HAZD", "HDPT", "INFO", "INGR", "INNR",
             "KEYM", "LIGH", "LCTN", "CMPO", "OMOD", "LSCR", "LVLI", "MESG", "MGEF", "MISC", "MSTT", "NOTE", "NPC_", "PERK",
             "PROJ", "QUST", "RACE", "REFR", "REGN", "SCRL", "SGST", "SHOU", "SKIL", "SLGM", "SNCT",
-            "SPEL", "STAT", "TACT", "TERM", "TREE", "WATR", "WEAP", "WOOP", "WRLD"
+            "SPEL", "STAT", "TACT", "TERM", "TREE", "WATR", "WEAP", "WOOP", "WRLD",
+            "HAIR", "CHAL", "IMOD", "RCPE", "RCCT", "REPU", "CMNY", "CCRD", "CDCK", "CSNO", "CHIP", "AMEF"
         };
 
         public static bool IsRelevantRecordType(string recordType) =>

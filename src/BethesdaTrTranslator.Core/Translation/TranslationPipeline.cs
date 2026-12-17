@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -142,7 +142,10 @@ namespace BethesdaTrTranslator.Core.Translation
             _names = options.ProtectCharacterNames
                 ? new ProtectedNameSet(workspace.Entries
                     .Where(e => CharacterNameGuard.ShouldKeepOriginal(e, options, _glossary))
-                    .Select(e => e.OriginalText))
+                    .Select(e => e.OriginalText)
+                    .Concat(family == GameFamily.Skyrim && options.SkipSkyrimDragonLanguage
+                        ? workspace.Entries.SelectMany(e => ContentAnalyzer.CollectMixedDovahzulWords(e.OriginalText))
+                        : Array.Empty<string>()))
                 : ProtectedNameSet.Empty;
             _glossary.SetProtectedNames(_names);
 

@@ -1,0 +1,24 @@
+fontlib "Interface\fonts_console.swf"
+fontlib "Interface\fonts_tr.swf"
+fontlib "Interface\fonts_en.swf"
+map "$ConsoleFont" = "Consolas" Normal
+map "$StartMenuFont" = "Futura Condensed Condensed Medium" Normal
+map "$DialogueFont" = "Futura CondensedLight Condensed Light" Normal
+map "$EverywhereFont" = "Futura CondensedLight Condensed Light" Normal
+map "$EverywhereBoldFont" = "Futura Condensed Bold Condensed Bold" Bold
+map "$EverywhereMediumFont" = "Futura Condensed Condensed Medium" Normal
+map "$DragonFont" = "Dragon_script" Normal
+map "$SkyrimBooks" = "Futura CondensedLight Condensed Light" Normal
+map "$HandwrittenFont" = "Futura CondensedLight Condensed Light" Normal
+map "$HandwrittenBold" = "Futura CondensedLight Condensed Light" Normal
+map "$FalmerFont" = "Falmer" Normal
+map "$DwemerFont" = "Dwemer" Normal
+map "$DaedricFont" = "Daedric" Normal
+map "$MageScriptFont" = "Mage Script" Normal
+map "$SkyrimSymbolsFont" = "SkyrimSymbols" Normal
+map "$SkyrimBooks_UnreadableFont" = "SkyrimBooks_Unreadable" Normal
+map "$CClub_Font" = "Futura CondensedLight Condensed Light" Normal
+map "$CClub_Font_Bold" = "Futura Condensed Condensed Medium" Normal
+map "ControllerButtons" = "Controller  Buttons" Normal
+map "ControllerButtonsInverted" = "Controller  Buttons inverted" Normal
+validNameChars "`1234567890-=~!@#$%^&*():_+QWERTYUIOP[]ASDFGHJKL;'ZXCVBNM,./qwertyuiop{}\\asdfghjkl;'zxcvbnm<>?|                                                                                                       "

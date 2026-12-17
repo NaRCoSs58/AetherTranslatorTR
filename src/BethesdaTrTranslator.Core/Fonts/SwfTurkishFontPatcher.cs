@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -133,6 +133,8 @@ namespace BethesdaTrTranslator.Core.Fonts
             ushort frameCount = BitConverter.ToUInt16(body, pos + 2);
             pos += 4;
 
+            int tagsStart = pos;
+            var zoneMaps = new Dictionary<ushort, int[]>();
             using var outBody = new MemoryStream(body.Length + 8192);
             outBody.Write(body, 0, pos); // RECT + frameRate + frameCount
 
@@ -158,14 +160,21 @@ namespace BethesdaTrTranslator.Core.Fonts
                 if (tagType == 48 || tagType == 75) // DefineFont2 or DefineFont3
                 {
                     report.FontsInspected++;
-                    var (newPayload, added) = PatchDefineFontTag(tagPayload, isDefineFont3: tagType == 75);
-                    if (added > 0)
+                    var (newPayload, added, fontId, zoneSource) = PatchDefineFontTag(tagPayload, isDefineFont3: tagType == 75);
+                    if (added > 0 && zoneSource != null)
                     {
                         tagPayload = newPayload;
+                        zoneMaps[fontId] = zoneSource;
                         report.FontsPatched++;
                         report.GlyphsInjected += added;
                         report.WasModified = true;
                     }
+                }
+                else if (tagType == 73 && tagPayload.Length >= 3 &&
+                         zoneMaps.TryGetValue(BitConverter.ToUInt16(tagPayload, 0), out int[]? zoneMap))
+                {
+                    // DefineFontAlignZones must keep exactly one record per glyph, in glyph order.
+                    tagPayload = RebuildAlignZones(tagPayload, zoneMap);
                 }
 
                 WriteTag(outBody, tagType, tagPayload);
@@ -184,6 +193,18 @@ namespace BethesdaTrTranslator.Core.Fonts
             }
 
             byte[] finalBody = outBody.ToArray();
+            // The original must be internally consistent for us to judge the result; the result must stay consistent
+            // (ascending code tables, one align-zone record per glyph). Otherwise the game may refuse/crash on the font.
+            if (!FontTablesConsistent(body, tagsStart, requireAscending: true, out _) ||
+                !FontTablesConsistent(finalBody, tagsStart, requireAscending: true, out _))
+            {
+                report.WasModified = false;
+                report.FontsPatched = 0;
+                report.GlyphsInjected = 0;
+                report.Message = "Font tabloları tutarlılık denetimini geçemedi; font değiştirilmeden bırakıldı.";
+                return (swfBytes, report);
+            }
+
             uint uncompressedLen = (uint)(8 + finalBody.Length);
             using var finalSwf = new MemoryStream();
             finalSwf.Write(Encoding.ASCII.GetBytes(sig), 0, 3);
@@ -249,10 +270,16 @@ namespace BethesdaTrTranslator.Core.Fonts
                 s.Write(payload, 0, payload.Length);
         }
 
-        private static (byte[] Payload, int AddedCount) PatchDefineFontTag(byte[] payload, bool isDefineFont3)
+        // Decorative / symbol / button fonts must never receive Latin Turkish glyphs.
+        private static readonly string[] SkippedFontNameParts =
+        {
+            "daedric", "dwemer", "falmer", "mage script", "dragon", "symbol", "controller", "button", "unreadable"
+        };
+
+        private static (byte[] Payload, int AddedCount, ushort FontId, int[]? ZoneSource) PatchDefineFontTag(byte[] payload, bool isDefineFont3)
         {
             if (payload.Length < 10)
-                return (payload, 0);
+                return (payload, 0, 0, null);
 
             int p = 0;
             ushort fontId = BitConverter.ToUInt16(payload, p); p += 2;
@@ -260,15 +287,19 @@ namespace BethesdaTrTranslator.Core.Fonts
             byte langCode = payload[p++];
             byte nameLen = payload[p++];
             if (p + nameLen + 2 > payload.Length)
-                return (payload, 0);
+                return (payload, 0, fontId, null);
 
             byte[] nameBytes = new byte[nameLen];
             Buffer.BlockCopy(payload, p, nameBytes, 0, nameLen);
             p += nameLen;
 
+            string fontName = Encoding.UTF8.GetString(nameBytes).ToLowerInvariant();
+            if (SkippedFontNameParts.Any(fontName.Contains))
+                return (payload, 0, fontId, null);
+
             ushort numGlyphs = BitConverter.ToUInt16(payload, p); p += 2;
             if (numGlyphs == 0)
-                return (payload, 0);
+                return (payload, 0, fontId, null);
 
             bool hasLayout = (flags & 0x80) != 0;
             bool wideOffsets = (flags & 0x08) != 0;
@@ -288,7 +319,7 @@ namespace BethesdaTrTranslator.Core.Fonts
 
             int glyphShapesEnd = offsetTableStart + (int)codeTableOffset;
             if (glyphShapesEnd > payload.Length)
-                return (payload, 0);
+                return (payload, 0, fontId, null);
 
             var shapes = new List<byte[]>(numGlyphs);
             for (int i = 0; i < numGlyphs; i++)
@@ -296,7 +327,7 @@ namespace BethesdaTrTranslator.Core.Fonts
                 int start = offsetTableStart + (int)offsets[i];
                 int end = (i + 1 < numGlyphs) ? offsetTableStart + (int)offsets[i + 1] : glyphShapesEnd;
                 if (start < 0 || end < start || end > payload.Length)
-                    return (payload, 0);
+                    return (payload, 0, fontId, null);
 
                 byte[] shapeBytes = new byte[end - start];
                 Buffer.BlockCopy(payload, start, shapeBytes, 0, shapeBytes.Length);
@@ -306,7 +337,7 @@ namespace BethesdaTrTranslator.Core.Fonts
             p = glyphShapesEnd;
             int codeSize = wideCodes ? 2 : 1;
             if (p + numGlyphs * codeSize > payload.Length)
-                return (payload, 0);
+                return (payload, 0, fontId, null);
 
             var codes = new List<ushort>(numGlyphs);
             for (int i = 0; i < numGlyphs; i++)
@@ -363,11 +394,17 @@ namespace BethesdaTrTranslator.Core.Fonts
 
             // Only patch fonts that contain standard Latin letters ('g', 'i', 's')
             if (!indexByCode.ContainsKey('i') || !indexByCode.ContainsKey('s') || !indexByCode.ContainsKey('g'))
-                return (payload, 0);
+                return (payload, 0, fontId, null);
+
+            // Per-glyph tables must stay parallel; otherwise we cannot safely insert glyphs.
+            if (hasLayout && (advances.Count != numGlyphs || bounds.Count != numGlyphs))
+                return (payload, 0, fontId, null);
 
             int addedCount = 0;
             int coordScale = isDefineFont3 ? 20 : 1;
 
+            // Build every new glyph from the ORIGINAL glyph indices first, then insert them in code order.
+            var pending = new List<(ushort Code, byte[] Shape, short Advance, SwfRect Bound, int BaseIndex)>();
             foreach (ushort targetCode in TurkishCodes)
             {
                 if (indexByCode.ContainsKey(targetCode))
@@ -387,19 +424,33 @@ namespace BethesdaTrTranslator.Core.Fonts
                     continue;
                 }
 
-                shapes.Add(newShape);
-                codes.Add(targetCode);
-                if (hasLayout)
-                {
-                    advances.Add(newAdvance);
-                    bounds.Add(newBound);
-                }
-                indexByCode[targetCode] = codes.Count - 1;
-                addedCount++;
+                pending.Add((targetCode, newShape, newAdvance, newBound, BaseGlyphIndex(targetCode, indexByCode)));
             }
 
-            if (addedCount == 0)
-                return (payload, 0);
+            if (pending.Count == 0)
+                return (payload, 0, fontId, null);
+
+            // zoneSource[newIndex] = original glyph index whose align-zone record that glyph uses.
+            var zoneSource = Enumerable.Range(0, codes.Count).ToList();
+            foreach (var g in pending.OrderBy(x => x.Code))
+            {
+                // Keep the code table ascending (Flash/Scaleform expect a sorted table): insert before the first larger code.
+                int at = codes.Count;
+                for (int i = 0; i < codes.Count; i++)
+                {
+                    if (codes[i] > g.Code) { at = i; break; }
+                }
+
+                shapes.Insert(at, g.Shape);
+                codes.Insert(at, g.Code);
+                zoneSource.Insert(at, g.BaseIndex);
+                if (hasLayout)
+                {
+                    advances.Insert(at, g.Advance);
+                    bounds.Insert(at, g.Bound);
+                }
+                addedCount++;
+            }
 
             // Force WideCodes so Unicode > 255 fits; upgrade WideOffsets if total shape bytes exceed ushort range
             byte newFlags = (byte)(flags | 0x04); // FontFlagsWideCodes
@@ -458,7 +509,107 @@ namespace BethesdaTrTranslator.Core.Fonts
                 }
             }
 
-            return (ms.ToArray(), addedCount);
+            return (ms.ToArray(), addedCount, fontId, zoneSource.ToArray());
+        }
+
+        private static int BaseGlyphIndex(ushort targetCode, Dictionary<ushort, int> indexByCode)
+        {
+            char baseChar = targetCode switch
+            {
+                0x011E => 'G',
+                0x011F => 'g',
+                0x0130 => 'I',
+                0x0131 => 'i',
+                0x015E => 'S',
+                _ => 's'
+            };
+            return indexByCode[baseChar];
+        }
+
+        /// <summary>Rewrites a DefineFontAlignZones tag so it has one record per glyph in the font's new glyph order.</summary>
+        private static byte[] RebuildAlignZones(byte[] payload, int[] zoneSource)
+        {
+            // payload: FontId(2) + CSMTableHint(1) + records[numGlyphs]; record = NumZoneData(1) + 4*N + mask(1)
+            var records = new List<byte[]>();
+            int p = 3;
+            while (p < payload.Length)
+            {
+                int len = 1 + payload[p] * 4 + 1;
+                if (p + len > payload.Length)
+                    throw new IOException("DefineFontAlignZones kaydı beklenmedik biçimde bitti.");
+                var rec = new byte[len];
+                Buffer.BlockCopy(payload, p, rec, 0, len);
+                records.Add(rec);
+                p += len;
+            }
+
+            if (zoneSource.Length == 0 || zoneSource.Max() >= records.Count)
+                throw new IOException("DefineFontAlignZones kayıt sayısı glif sayısıyla uyuşmuyor.");
+
+            using var ms = new MemoryStream(payload.Length + zoneSource.Length * 10);
+            ms.Write(payload, 0, 3);
+            foreach (int src in zoneSource)
+                ms.Write(records[src], 0, records[src].Length);
+            return ms.ToArray();
+        }
+
+        private static bool FontTablesConsistent(byte[] body, int pos, bool requireAscending, out string problem)
+        {
+            problem = string.Empty;
+            var glyphCounts = new Dictionary<ushort, int>();
+            while (pos + 2 <= body.Length)
+            {
+                ushort hdr = BitConverter.ToUInt16(body, pos);
+                int type = hdr >> 6;
+                int len = hdr & 0x3F;
+                int hl = 2;
+                if (len == 0x3F) { len = BitConverter.ToInt32(body, pos + 2); hl = 6; }
+                int ps = pos + hl;
+                if (ps + len > body.Length) { problem = "etiket sınırı aşıldı"; return false; }
+
+                if (type == 48 || type == 75)
+                {
+                    ushort id = BitConverter.ToUInt16(body, ps);
+                    byte flags = body[ps + 2];
+                    int nameLen = body[ps + 4];
+                    int p = ps + 5 + nameLen;
+                    int n = BitConverter.ToUInt16(body, p); p += 2;
+                    bool wideOff = (flags & 0x08) != 0;
+                    bool wideCodes = (flags & 0x04) != 0;
+                    int offStart = p;
+                    p += (wideOff ? 4 : 2) * n;
+                    uint codeOff = wideOff ? BitConverter.ToUInt32(body, p) : BitConverter.ToUInt16(body, p);
+                    p = offStart + (int)codeOff;
+                    int prev = -1;
+                    for (int i = 0; i < n; i++)
+                    {
+                        int code = wideCodes ? BitConverter.ToUInt16(body, p) : body[p];
+                        p += wideCodes ? 2 : 1;
+                        if (requireAscending && code <= prev) { problem = $"font {id}: kod tablosu sıralı değil ({i})"; return false; }
+                        prev = code;
+                    }
+                    if (p > ps + len) { problem = $"font {id}: kod tablosu etiket dışına taşıyor"; return false; }
+                    glyphCounts[id] = n;
+                }
+                else if (type == 73 && len >= 3)
+                {
+                    ushort id = BitConverter.ToUInt16(body, ps);
+                    int p = ps + 3;
+                    int end = ps + len;
+                    int records = 0;
+                    while (p < end) { p += 1 + body[p] * 4 + 1; records++; }
+                    if (p != end) { problem = $"font {id}: AlignZones kayıtları bozuk"; return false; }
+                    if (glyphCounts.TryGetValue(id, out int glyphs) && glyphs != records)
+                    {
+                        problem = $"font {id}: AlignZones {records} kayıt, font {glyphs} glif";
+                        return false;
+                    }
+                }
+
+                pos = ps + len;
+                if (type == 0) break;
+            }
+            return true;
         }
 
         private static bool TryBuildTurkishGlyph(
@@ -495,7 +646,8 @@ namespace BethesdaTrTranslator.Core.Fonts
                 return false;
 
             newAdvance = baseIdx < advances.Count ? advances[baseIdx] : (short)(500 * coordScale);
-            var baseRect = baseIdx < bounds.Count ? bounds[baseIdx] : ComputeBounds(baseContours);
+            // Use the real outline extents (the font's bounds table can be padded/offset, which displaced the dot/cedilla/breve).
+            var baseRect = ComputeBounds(baseContours);
 
             var resultContours = new List<SwfContour>();
 
