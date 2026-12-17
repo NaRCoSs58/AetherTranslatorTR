@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -165,7 +165,7 @@ namespace BethesdaTrTranslator.Core.Translation
                     return ContentDisposition.SkipCodeOrTechnical;
 
                 // Isolated single capital key glyph (e.g., "E", "X") or Roman numeral ("IV", "XII")
-                if (stripped.Length == 1 && char.IsLetter(stripped[0]))
+                if (stripped.Length == 1 && char.IsLetter(stripped[0]) && !ModUiLabels.IsTimeUnit(entry))
                     return ContentDisposition.SkipCodeOrTechnical;
 
                 if (RomanNumeralRx.IsMatch(stripped))
@@ -213,6 +213,33 @@ namespace BethesdaTrTranslator.Core.Translation
             "now", "once", "then", "quickly", "here", "there", "just", "come", "back", "away", "fast", "hurry",
             "listen", "stay", "so", "if", "but", "up", "out", "let", "me", "us", "them", "oh", "hi"
         };
+
+        private static readonly HashSet<string> DovahzulEnglishCollisions = new(StringComparer.OrdinalIgnoreCase) { "grind" };
+
+        /// <summary>
+        /// Unambiguous Dovahzul words (exact casing) inside a mixed line such as "Kruziikrel! Relonikiv! Now!".
+        /// The caller keeps them verbatim so the translation engine never mangles dragon speech inside normal sentences.
+        /// Pure dragon-speech lines are skipped elsewhere; lines without any English word return nothing.
+        /// </summary>
+        public static IReadOnlyList<string> CollectMixedDovahzulWords(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return Array.Empty<string>();
+            string stripped = TagProtector.TokenPattern.Replace(text, " ");
+            var found = new List<string>();
+            bool hasEnglish = false;
+            foreach (Match m in WordRx.Matches(stripped))
+            {
+                string w = m.Value.Trim('\'');
+                if (w.Length == 0) continue;
+                bool inSet = DovahzulWords.Contains(w);
+                if (inSet && w.Length >= 5 && !AmbiguousDovahzulWords.Contains(w) && !DovahzulEnglishCollisions.Contains(w) &&
+                    !CommonEnglishWords.Contains(w) && !MixedLineEnglishWords.Contains(w))
+                    found.Add(w);
+                else if (!inSet && (CommonEnglishWords.Contains(w) || MixedLineEnglishWords.Contains(w)))
+                    hasEnglish = true;
+            }
+            return hasEnglish ? found : Array.Empty<string>();
+        }
 
         private static bool IsDragonSpeech(List<string> words)
         {

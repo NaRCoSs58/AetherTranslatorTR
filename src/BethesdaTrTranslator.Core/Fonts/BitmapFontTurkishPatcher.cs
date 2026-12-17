@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -67,6 +67,26 @@ namespace BethesdaTrTranslator.Core.Fonts
             }
 
             var built = new Dictionary<byte, Built>();
+            // Caps-only title fonts (FO3/NV Glow_Futura_Caps) have no lower-case letters at all: the game upper-cases text for
+            // them. Build Ğ İ Ş and mirror them into the lower-case slots so a stray lower-case Turkish letter still draws.
+            bool capsOnly = tex.CropGlyph(font.Glyphs[0x61]) == null && tex.CropGlyph(font.Glyphs[0x73]) == null && tex.CropGlyph(font.Glyphs[0x69]) == null;
+            if (capsOnly)
+            {
+                try
+                {
+                    built[0xDE] = BuildCedilla(font, tex, 0x53, 0xC7, 0x43);
+                    built[0xDD] = BuildDottedCapitalIFromPeriod(font, tex);
+                    built[0xD0] = BuildBreve(font, tex, 0x47, 0xC2, 0x41);
+                    built[0xFE] = built[0xDE];
+                    built[0xF0] = built[0xD0];
+                    built[0xFD] = new Built { Image = Need(font, tex, 0x49), Metrics = font.Glyphs[0x49].Clone() };
+                }
+                catch (InvalidOperationException ex)
+                {
+                    return Fail(fntBytes, texBytes, ex.Message);
+                }
+            }
+            else
             try
             {
                 built[0xDE] = BuildCedilla(font, tex, 0x53, 0xC7, 0x43);   // Ş
@@ -132,7 +152,7 @@ namespace BethesdaTrTranslator.Core.Fonts
             return new BitmapFontPatchResult
             {
                 Success = true,
-                Message = "Ğ İ Ş ğ ı ş glifleri eklendi (0xD0 0xDD 0xDE 0xF0 0xFD 0xFE).",
+                Message = capsOnly ? "Yalnız büyük harfli font: Ğ İ Ş eklendi, küçük harf yuvalarına da kopyalandı." : "Ğ İ Ş ğ ı ş glifleri eklendi (0xD0 0xDD 0xDE 0xF0 0xFD 0xFE).",
                 Fnt = outFnt,
                 Tex = outTex,
                 Slots = placed
@@ -197,6 +217,23 @@ namespace BethesdaTrTranslator.Core.Fonts
             return new Built { Image = image, Metrics = Derive(font.Glyphs[0x49], image, factors, added) };
         }
 
+        /// <summary>İ for caps-only fonts: capital I under the font's own period glyph.</summary>
+        private static Built BuildDottedCapitalIFromPeriod(BitmapFont font, BitmapTexture tex)
+        {
+            var capital = Need(font, tex, 0x49);
+            var period = Need(font, tex, 0x2E);
+            int first = -1, last = -1;
+            for (int y = 0; y < period.Height; y++)
+                if (!period.IsRowEmpty(y)) { if (first < 0) first = y; last = y; }
+            if (first < 0)
+                throw new InvalidOperationException("0x2E glifinde nokta pikseli yok.");
+            var dot = Crop(period, first, last - first + 1);
+            var block = Compose(dot.Width, dot, new BitmapImage(dot.Width, Math.Max(1, dot.Height / 2)));
+            var image = Compose(capital.Width, block, capital);
+            var factors = Factors(font, tex, 0xC2, 0x41);
+            return new Built { Image = image, Metrics = Derive(font.Glyphs[0x49], image, factors, block.Height) };
+        }
+
         /// <summary>ı: lower-case i without its dot and gap.</summary>
         private static Built BuildDotlessI(BitmapFont font, BitmapTexture tex)
         {
@@ -243,9 +280,64 @@ namespace BethesdaTrTranslator.Core.Fonts
                 else if (d1 < 0) { if (empty) d1 = y - 1; }
                 else if (!empty) { stem = y; break; }
             }
-            if (d0 < 0 || d1 < 0 || stem < 0)
-                throw new InvalidOperationException($"0x{code:X2} glifinde ayrı bir nokta ve gövde bulunamadı.");
-            return (Crop(i, d0, d1 - d0 + 1), stem - 1 - d1, stem);
+            if (d0 >= 0 && d1 >= 0 && stem >= 0)
+                return (Crop(i, d0, d1 - d0 + 1), stem - 1 - d1, stem);
+            return SplitDotThroughGlow(i, code);
+        }
+
+        /// <summary>
+        /// Glow/outline fonts (FO3/NV "Glow_*", Oblivion "Kingthings_Shadowed") join the dot and the stem with a faint halo,
+        /// so no row is fully transparent. Find the dot and stem by their solid core instead, and cut through the faintest
+        /// halo row between them; the halo rows stay with the dot so spacing matches the original i.
+        /// </summary>
+        private static (BitmapImage Dot, int Gap, int StemStart) SplitDotThroughGlow(BitmapImage i, byte code)
+        {
+            // Pass 1: alpha (glow halo). Pass 2: brightness (shadowed fonts keep the letter in RGB over a solid alpha shadow).
+            foreach (bool useBrightness in new[] { false, true })
+            {
+                var split = TrySplitByChannel(i, useBrightness);
+                if (split.HasValue) return split.Value;
+            }
+            throw new InvalidOperationException($"0x{code:X2} glifinde ayrı bir nokta ve gövde bulunamadı.");
+        }
+
+        private static (BitmapImage Dot, int Gap, int StemStart)? TrySplitByChannel(BitmapImage i, bool useBrightness)
+        {
+            var rowMax = new int[i.Height];
+            var rowInk = new long[i.Height];
+            for (int y = 0; y < i.Height; y++)
+                for (int x = 0; x < i.Width; x++)
+                {
+                    int p = (y * i.Width + x) * 4;
+                    int a = !useBrightness ? i.Pixels[p + 3]
+                        : i.Pixels[p + 3] == 0 ? 0 : Math.Max(i.Pixels[p], Math.Max(i.Pixels[p + 1], i.Pixels[p + 2]));
+                    rowInk[y] += a;
+                    if (a > rowMax[y]) rowMax[y] = a;
+                }
+            int top = Array.FindIndex(rowMax, a => a > 0);
+            int peak = rowMax.Max();
+            if (top >= 0 && peak > 0)
+                foreach (double frac in new[] { 0.35, 0.5, 0.65, 0.8 })
+                {
+                    int thr = (int)(peak * frac);
+                    int d0 = -1, d1 = -1, stem = -1;
+                    for (int y = 0; y < i.Height; y++)
+                    {
+                        bool solid = rowMax[y] > thr;
+                        if (d0 < 0) { if (solid) d0 = y; }
+                        else if (d1 < 0) { if (!solid) d1 = y - 1; }
+                        else if (solid) { stem = y; break; }
+                    }
+                    if (d0 < 0 || d1 < 0 || stem < 0 || stem - d1 < 2) continue;
+                    // The stem must be clearly taller than the dot, otherwise this is not an i shape.
+                    int stemRows = 0;
+                    for (int y = stem; y < i.Height && rowMax[y] > thr; y++) stemRows++;
+                    if (stemRows <= d1 - d0 + 1) continue;
+                    int cut = d1 + 1;
+                    for (int y = d1 + 1; y < stem; y++) if (rowInk[y] < rowInk[cut]) cut = y;
+                    return (Crop(i, top, cut - top + 1), 0, cut + 1);
+                }
+            return null;
         }
 
         // ---------------- metrics ----------------

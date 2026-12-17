@@ -1,4 +1,4 @@
-# AetherTranslatorTR — Eksikler ve yapılacaklar (13.12.2026)
+﻿# AetherTranslatorTR — Eksikler ve yapılacaklar (13.12.2026)
 
 Durum etiketleri: [YAPILDI] bu oturumda kodda değişti · [DOĞRULANMADI] kod okundu, oyunda/derlemede denenmedi · [AÇIK] yapılacak.
 
@@ -34,7 +34,7 @@ Durum etiketleri: [YAPILDI] bu oturumda kodda değişti · [DOĞRULANMADI] kod o
   İlk denemede **7 satır "bozuk etiket" diye atlandı** (kapsam %99,44) ve üç kök neden bulundu, hepsi düzeltildi (`TagRobustnessTests`): (1) `% absorb` gibi "yüzde+boşluk+harf" printf belirteci sanılıp sözcük ortadan bölünüyordu; (2) `Restore` sondaki `\r\n` etiketlerini kırpıyordu; (3) uzun kitaplarda (2–6 bin karakter) motor `ZXT…ZX` yer tutucularını düşürüyordu → yeni `SegmentedTranslator` yalnızca etiketler arasındaki düz metin parçalarını çevirir, etiketler dışarı hiç çıkmaz. Ek olarak `<mag>%` tek etiket sayılıyor ve yarım kalmış yer tutucu artıkları (`%ZX`) doğrulamada hata veriyor. Yeniden denemede 1.273/1.273 doğrulandı, kapsam %100.
   Kalan kalite sınırı (motor kaynaklı): `<15>% ... direnç` gibi sayı etiketli cümleleri Google bazen dilbilgisel bozuyor ("<15>%'e ateşe direnç kazandırıldığında"); `Trapdoor → Tuzak Kapısı` gibi bağlamsız kısa etiket hataları var. Çözüm adayı: etiketi çeviri sırasında gerçek bir sayıyla değiştirip sonra geri koymak; kısa donanım/oyun terimleri için sözlük girdileri.
 - [AÇIK] "Hand Kydren Indobar", "Watchman Sindras", "Curate Melita" gibi unvan+ad satırları bütün olarak korunuyor (unvan çevrilmiyor); "Elytra Nymph" gibi CC yaratık adları korunan listede kalıyor.
-- [AÇIK] Karma satırlarda ("Kruziikrel! Relonikiv! Now!") Dovahzul sözcükleri motora maskesiz gidiyor.
+- [YAPILDI] Karma satırlarda ("Kruziikrel! Relonikiv! Now!") kesin Dovahzul sözcükleri artık korunan ad gibi maskelenir ve çeviri sonrası doğrulanır (`ContentAnalyzer.CollectMixedDovahzulWords`, `MixedDovahzulTests`).
 
 ## Creation Club
 7. [AÇIK] Satın alınmış CC içeriği çevrilecek ama oyun her açılışta indiriyor. Kesin bir "indirme kapat" ayarı bulunamadı. Denenecek yol: oyunu Steam yerine SKSE/mod yöneticisi üzerinden açmak, Steam otomatik güncellemeyi kapatmak. Oyun kurulunca test edilecek.
@@ -55,3 +55,50 @@ Durum etiketleri: [YAPILDI] bu oturumda kodda değişti · [DOĞRULANMADI] kod o
 
 ## Test durumu
 - Bu ortamda (Linux, .NET 8) 139 test geçti, 7 başarısız. 7'si Windows'a özgü yol/BSA davranışından olabilir; Windows'ta önceki notlara göre 132 geçiyordu. Windows'ta `dotnet test` ile doğrulanmalı.
+
+## Mod desteği (MO2 / Vortex) — bu oturum
+- `ModManagerLocator`: MO2 (kurulu + taşınabilir, profil modlist.txt'de yalnız etkin modlar) ve Vortex (deployment manifest + hazırlama klasörü) modlarını salt-okunur bulur.
+- Oyun sayfasında "Modları da Türkçe yap" kutusu + "Mod klasörü ekle..." (kalıcı: `mod_sources.json`); Kaynak sütunu mod/oyun ayrımını gösterir.
+- Mod .esp/.esl/.esm, string, Papyrus ve MCM metinleri taranır; çıktı her zaman ayrı mod/ZIP — mod dosyalarına dokunulmaz.
+- UI: vektör (HD) buton ikonları (`ButtonIcon.Data`), tema rengini oyun temasından alır.
+- Açık: sağlık sayfası butonlarına ikon, Pip-Boy/Vault Boy'a özel ikon seti, çeviri motoru maddeleri (yukarıdaki açık liste) yapılmadı.
+
+15. [YAPILDI] Mod çıktısı için ayrı kaldırıcı: varsayılan (mod klasörü) modda Aether_Mod_Kaldir.bat + .ps1 + Aether_Mod_Manifest.json mod klasörüne yazılır (ZIP'e girmez). Yalnızca SHA-256'sı manifestle eşleşen kendi dosyalarını siler; kullanıcının değiştirdiği/yabancı dosyalara dokunmaz; oyun klasörünü reddeder; başarıda kendini siler. Mod yöneticisi durumu (MO2/Vortex) ModManagerLocator ile gösterilir. Testler: ModOutputUninstallerTests.
+   - [AÇIK] <15>% gibi sayı etiketli satırların dil bilgisi, unvan+ad satırları, FO4 MCM config.json, MCM Pages[]/ModName.
+
+- [YAPILDI] Harici mod (SkyUI örneği) testi: yalnızca mod seçilince oyunun kendi arayüz/betik metinleri artık karışmıyor (modsOnly); mod-only çıktı uyumluluk testi (arayüz .txt UTF-16 BOM + betik) geçiyor; SkyUI kısa etiketleri için özel tablo (ModUiLabels: ARM→ZRH, DAM→HSR, d/h/m/s→g/sa/dk/sn…); literal \n çevrilince boşluk eklenmesi giderildi.
+
+## Aşama 1 — Oyun hazırlık doğrulaması (çevrimdışı sahte çevirmenle, oyun klasörleri dokunulmadan)
+- Test: `GameReadinessProbeTests` (`AETHER_READINESS=1`, isteğe `AETHER_READINESS_GAME`). Tüm kurulu oyun klasörü önce/sonra anlık görüntüyle karşılaştırılır (hepsinde değişmedi), çıktı ayrı modda üretilir, geri okuma doğrulanır.
+- Skyrim SE: STRINGS gidiş-dönüş 99.012 kayıt, 0 hata. Fallout 4: 170.326 kayıt, 0 hata.
+- Fallout 3 (66.012), New Vegas (90.854), Oblivion Classic (50.980): eklenti metni CP1254 ile yazılıp geri okundu; 0 eksik, 0 yanlış, Türkçe karakterler korundu.
+- Düzeltilenler: sıkıştırılmış ilgisiz kayıtlar artık bayt bayt kopyalanıyor (FNV çökmesi); Oblivion Classic tam destek; FNV paket DLC'leri; FNV yeni kayıt tipleri (CHAL, RCPE, CCRD, HAIR, IMOD…); Gamebryo bitmap fontları (FO3/FNV/Oblivion) için gerçek `.fnt`+`.tex` Türkçe yaması (parlama/gölge ve yalnız-büyük-harf fontları dahil; `daedric_font` bilerek yamalanmaz).
+- [AÇIK] FO4 terminal metni `BoS_Prydwen_Terminal_IngramSub02` etiket nedeniyle atlanıyor (kasıtlı koruma). Oyun içi gerçek açılış testi yapılamadı. VR sürümleri (SkyrimVR/Fallout4VR) kurulu değil, doğrulanmadı.
+
+## Aşama 2 — Harici mod kategori kuralı
+- `ModMetadata.IsFramework`: SKSE/SKSE64/F4SE/NVSE/FOSE/OBSE, Address Library, PapyrusUtil, Engine Fixes vb. ad ile veya yükleyici/`versionlib` dosyasıyla tanınır; çevrilmez, varsayılan seçili gelmez. SkyUI gibi arayüz modları çevrilmeye devam eder.
+- `IsNonTextCategory`: kategori adı biliniyorsa (ENB, ReShade, kayıt, iskelet, animasyon, shader) seçili gelmez. Çeviri/dil yaması modları da seçili gelmez (önceden vardı).
+- Karar yalnızca mod adı + MO2 meta.ini (kategori/Nexus kimliği) üzerinden; uygulama içinde canlı Nexus sorgusu yok. Neden, Eklenti Dosyası hücresinin ipucunda (tooltip) görünür; kullanıcı kutuyu elle işaretleyebilir.
+- Testler: ModMetadataTests (307 test geçiyor).
+- [AÇIK] MO2 `category` çoğu zaman sayısal kimlik olduğundan kategori kuralı yalnızca metin kategori olduğunda çalışır; belirsiz modlarda karar kullanıcıya bırakılır. VR sürümleri doğrulanmadı.
+
+## Sonraki oturum (kullanıcı not aldırdı, henüz yapılmadı)
+- [AÇIK] "Modları da Türkçe yap" + "Mod klasörü ekle" hızlı çeviri motoru bölümünden çıkarılıp ayrı bir kutuya/bölüme taşınacak; ana oyun çevirisi ile mod çevirisi ayrı.
+- [AÇIK] Mod çevirisi oyun/mod sürümüne göre yapılacak; güncelleme gelince Türkçesi otomatik güncellenecek.
+- [AÇIK] Kalite kontrol/onarım (Parça 2, adım 2.4) gözden geçirilecek.
+- [AÇIK] Kurulum: Vortex veya MO2 kurulu ve oyun orada yönetiliyorsa çıktı o yöneticiye mod olarak kurulacak.
+- [AÇIK] Fallout 76: yalnız Vortex (MO2 yok); Quick Configuration aracı üzerinden kurulum düzeltilecek.
+- [AÇIK] Çeviri sürerken oyun değiştirilince "arka planda Skyrim çevirisi sürüyor" uyarısı (iş zaten doğru oyunda devam ediyor).
+- [AÇIK] Portal arka planlarına daha iyi hazır görseller (tema olarak), seçili oyunun renk paleti slayt tarzıyla yansısın.
+- [AÇIK] Oyun seçilince müzik otomatik başlasın.
+- [AÇIK] Müzik play tuşundaki beyaz daire kaldırılsın; düz, temaya uygun renkte play ikonu.
+
+## KRİTİK — Skyrim SE yükleme ekranında çökme (2026-12-15, oyunda doğrulandı)
+- Belirti: Türkçe yama Data'ya kurulunca ana menü açılıyor, oyuna girişte yükleme ekranında oyun kapanıyor.
+- Tanı (`InstalledPatchDiagnosticsTests`, `AETHER_DIAG=1`): 166 Strings tablosu orijinalle aynı ID kümesinde, DL/IL uzunlukları doğru; 37 .pex betiğin dize tablosu dışındaki baytları orijinalle aynı → bunlar temiz.
+- HATA `SwfTurkishFontPatcher` (fonts_en.swf):
+  1. Yeni glifler (Ş ş Ğ ğ İ ı) DefineFont3 kod tablosunun SONUNA ekleniyor; tablo artan sırada olmalı (Futura, Eurostile, SkyrimBooks: "2122->11E" sıralama bozuk). Scaleform ikili arama yapar.
+  2. DefineFontAlignZones (tag 73) güncellenmiyor: glif 206→212 olurken bölge kaydı 206 kalıyor → yeni glif çizilince tag dışı okuma → çökme. Yükleme ekranı ipuçları Türkçe harfli ilk metin.
+  3. Gereksiz: Daedric/Dwemer/Controller Buttons gibi süs/simge fontlarına da Türkçe glif ekleniyor.
+- Düzeltme: glifleri koda göre sıralı ekle (şekil, ofset, advance, bounds, align-zone birlikte), AlignZones'a temel harfin kaydını kopyala, süs fontlarını atla; `ValidateStructure` ve GameCompatibilityTester bu iki kuralı denetlesin; birim testi ekle.
+- Kullanıcıda kurulu yama: `Skyrim Special Edition\BethesdaTrTranslator_ElleKurulum_20261215_215245\Turkce_Yamayi_Kaldir.bat` ile kaldırılabilir.

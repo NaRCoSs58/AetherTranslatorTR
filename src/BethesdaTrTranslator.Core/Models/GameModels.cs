@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -143,7 +143,16 @@ namespace BethesdaTrTranslator.Core.Models
         public bool IsLocalized { get; set; }
         public bool IsEslFlagged { get; set; }
         public bool Selected { get; set; } = true;
+        /// <summary>"Oyun Data", "MO2: &lt;mod&gt;" or "Vortex: &lt;mod&gt;".</summary>
+        public string SourceLabel { get; set; } = "Oyun Data";
+        /// <summary>Mod root folder when the plugin comes from MO2/Vortex; null for the game's Data folder.</summary>
+        public string? SourceDirectory { get; set; }
         public List<string> LinkedArchivePaths { get; } = new();
+        /// <summary>Nexus mod id / display name from meta.ini or download name (external mods only).</summary>
+        public int NexusId { get; set; }
+        public string ModDisplayName { get; set; } = string.Empty;
+        /// <summary>Set when the mod is itself a translation/language pack: it is left unselected by default.</summary>
+        public string? ModNote { get; set; }
         public List<string> LooseStringsFiles { get; } = new();
         public int ExtractedTextCount { get; set; }
         public int SkippedDragonOrCodeCount { get; set; }
@@ -214,6 +223,8 @@ namespace BethesdaTrTranslator.Core.Models
         public string? SystemArchiveRoot { get; set; }
         public string ModName { get; set; } = "Skyrim_Turkce_Yama_TR";
         public bool CreateZipArchive { get; set; } = true;
+        /// <summary>"", "MO2" or "Vortex": also hand the finished standalone mod to that manager.</summary>
+        public string AddToManager { get; set; } = string.Empty;
         public bool PatchTurkishFontGlyphs { get; set; } = true;
         public bool CreateBackupBeforeDirectInstall { get; set; } = true;
         public bool BackupSavesBeforeDirectInstall { get; set; } = true;
@@ -250,6 +261,7 @@ namespace BethesdaTrTranslator.Core.Models
         public int VerifiedStringsFiles { get; set; }
         public int VerifiedPlugins { get; set; }
         public int VerifiedScripts { get; set; }
+        public int VerifiedInterfaceFiles { get; set; }
         public bool FontGlyphsVerified { get; set; }
         public bool GameExecutableFound { get; set; }
         public string Summary { get; set; } = string.Empty;

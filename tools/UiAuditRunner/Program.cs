@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -118,6 +118,10 @@ namespace UiAuditRunner
             SettleAnimations(380);
             AuditTranslationFeatureScope(win, GameFamily.Fallout3, failures);
             CaptureAndAudit(win, outDir, "07_fallout3_1160x770.png", 1160, 770, failures);
+            ClickButton(win, "BtnOpenMusicPortal");
+            SettleAnimations(500);
+            CaptureAndAudit(win, outDir, "07m_music_fallout3_1160x770.png", 1160, 770, failures);
+            if (win.FindName("PanelMusicOverlay") is UIElement musicOverlay) musicOverlay.Visibility = Visibility.Collapsed;
 
             enterGameMethod?.Invoke(win, new object[] { GameType.FalloutNV });
             SettleAnimations(380);

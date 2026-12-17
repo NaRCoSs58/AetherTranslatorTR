@@ -133,12 +133,16 @@ namespace BethesdaTrTranslator.Core.Translation
             if (TranslationAuditor.LooksUntranslatedEnglish(originalEnglish, updated, glossary))
                 return QualityVerdict.NeedsRetranslation;
 
+            string validated = updated;
             foreach (var (rx, rep) in DeterministicTypos)
             {
                 if (rx.IsMatch(updated))
                     updated = rx.Replace(updated, rep);
             }
             updated = glossary.ApplyPostTranslationConsistency(originalEnglish, updated, family);
+            // Düzeltmeler doğrulamadan sonra çalıştı; motor etiketlerini bozduysa doğrulanmış hali koru.
+            if (!TagProtector.IsEngineSafe(originalEnglish, updated))
+                updated = validated;
 
             if (!string.Equals(updated, normalizedTurkish, StringComparison.Ordinal))
             {

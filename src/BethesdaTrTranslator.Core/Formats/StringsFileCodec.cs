@@ -112,12 +112,23 @@ namespace BethesdaTrTranslator.Core.Formats
             using var dataStream = new MemoryStream();
             var dirOffsets = new (uint Id, uint Offset)[entries.Count];
 
+            // Orijinal Bethesda tabloları aynı metni tek kez saklar ve birden çok kimlik aynı ofseti gösterir;
+            // aynı düzeni üretiyoruz (oyun içi doğrulamada tekrarsız yazılan CC tabloları çökmeye yol açtı).
+            var written = new Dictionary<string, uint>(StringComparer.Ordinal);
+
             for (int i = 0; i < entries.Count; i++)
             {
+                string sanitized = (entries[i].Text ?? string.Empty).Replace("\0", string.Empty);
+                if (written.TryGetValue(sanitized, out uint existing))
+                {
+                    dirOffsets[i] = (entries[i].Id, existing);
+                    continue;
+                }
+
                 uint offset = (uint)dataStream.Position;
+                written[sanitized] = offset;
                 dirOffsets[i] = (entries[i].Id, offset);
 
-                string sanitized = (entries[i].Text ?? string.Empty).Replace("\0", string.Empty);
                 byte[] textBytes = encoding.GetBytes(sanitized);
                 if (kind == StringsFileKind.Strings)
                 {

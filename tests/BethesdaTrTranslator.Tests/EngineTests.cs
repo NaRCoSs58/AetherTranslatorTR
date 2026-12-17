@@ -711,9 +711,9 @@ namespace BethesdaTrTranslator.Tests
                     Assert.Equal(1, modResult.Analysis.SkippedDragonCount);
                     Assert.Contains(modResult.Workspace.Entries, e => e.OriginalText == "Fus Ro Dah" && e.TranslatedText == "Fus Ro Dah");
                     Assert.Null(modResult.Deployment.BackupCreated);
-                    Assert.True(modResult.Deployment.FontReport?.WasModified);
                     Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "Strings", "Skyrim_English.STRINGS")));
-                    Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "Interface", "fonts_en.swf")));
+                    Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "Interface", "fonts_tr.swf")));
+                    Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "Interface", "fontconfig.txt")));
                     Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "ccFish001.esl")));
                     Assert.Equal(originalSkyrim, File.ReadAllBytes(Path.Combine(dataDir, "Skyrim.esm")));
                     Assert.Equal(originalCreation, File.ReadAllBytes(Path.Combine(dataDir, "ccFish001.esl")));

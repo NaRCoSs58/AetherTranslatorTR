@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
@@ -103,7 +103,8 @@ namespace BethesdaTrTranslator.Core.Translation
             if (origMatches.Count != transMatches.Count)
                 return false;
 
-            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            // Ordinal: <Alias=Vampire> → <Alias=vampir> must fail; the engine resolves alias/global names by exact text.
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (Match m in origMatches)
             {
                 counts.TryGetValue(m.Value, out int c);
@@ -118,6 +119,108 @@ namespace BethesdaTrTranslator.Core.Translation
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Son yazım kapısı (tüm oyunlar): etiketler/değişkenler birebir aynı ve '%', '&lt;', '&gt;' sayıları
+        /// İngilizceyle eşit olmalı. Aksi halde motorun çözümlediği metin (Alias/Global/printf) bozulur ve oyun
+        /// yüklemede çökebilir; çağıran taraf orijinal İngilizce metni yazmalıdır.
+        /// </summary>
+        public static bool IsEngineSafe(string? original, string? translated)
+        {
+            if (string.IsNullOrEmpty(translated) || string.Equals(original, translated, StringComparison.Ordinal))
+                return true;
+            original ??= string.Empty;
+            // Dosya yolu / motor tanımlayıcısı hiç değişmemeli: Skyrim GMST sFirstPersonSkeleton
+            // ("Actors\Character\_1stPerson\Skeleton.NIF") çevrilince kayıt yüklenirken oyun çöküyordu.
+            if (IsEnginePathOrIdentifier(original))
+                return false;
+            // <font..>Steal</font> → <font..> </font>'i çaldı: metin etiketin dışına kaçmış, renkli kısım boş kalmış.
+            if (CountEmptyPairs(translated) > CountEmptyPairs(original))
+                return false;
+            return ValidateTagParity(original, translated) &&
+                CountChar(original, '%') == CountChar(translated, '%') &&
+                CountChar(original, '<') == CountChar(translated, '<') &&
+                CountChar(original, '>') == CountChar(translated, '>') &&
+                CountChar(original, '[') == CountChar(translated, '[') &&
+                CountChar(original, ']') == CountChar(translated, ']');
+        }
+
+        private static readonly Regex PathLike = new(
+            @"^[^\s<>]*[\\/][^<>]*$|^[^\s<>]+\.(?:nif|dds|hkx|swf|wav|xwm|fuz|lip|pex|psc|esp|esm|esl|bsa|ba2|txt|ini|xml|tri|egm|bto|btr|kf|gfx)$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex IdentifierLike = new(
+            @"^(?=[A-Za-z0-9_]*(?:[a-z][A-Z]|[A-Za-z]\d|_))[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Motorun dosya yolu ya da kod adı olarak kullandığı metin mi (Skeleton.NIF yolu, AllyKilled, sHairColor1,
+        /// REF_ATTACH_NODE). Bunlar oyuncuya görünmez; çevrilirse dosya/anahtar bulunamaz ve oyun çöker.
+        /// </summary>
+        public static bool IsEnginePathOrIdentifier(string? text)
+        {
+            string t = (text ?? string.Empty).Trim();
+            if (t.Length < 3) return false;
+            if (PathLike.IsMatch(t) && !t.Contains("://", StringComparison.Ordinal) && t.IndexOf(' ') < 0)
+                return true;
+            if (t.IndexOfAny(new[] { '\\' }) >= 0 && Regex.IsMatch(t, @"\.[A-Za-z0-9]{2,4}$"))
+                return true;
+            return IdentifierLike.IsMatch(t);
+        }
+
+        private static readonly Regex EmptyPair = new(@"<(font|b|i|u)\b[^>]*>\s*</\1>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static int CountEmptyPairs(string text) => EmptyPair.Matches(text).Count;
+
+        private static readonly Regex AngleTag = new(@"<[^<>]*>", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Çeviriyi atmadan önce bozulan &lt;etiket&gt;leri İngilizcedeki eşiyle onarır: İngilizcede eşleşmeyen tek bir
+        /// aynı türden etiket kaldıysa (Alias=, font, img, p…) çevirideki bozuk etiket onunla değiştirilir.
+        /// Sonuç <see cref="IsEngineSafe"/> değilse false döner; çağıran İngilizceyi yazar.
+        /// </summary>
+        public static bool TryRepairEngineText(string? original, string? translated, out string repaired)
+        {
+            repaired = translated ?? string.Empty;
+            if (IsEngineSafe(original, translated))
+                return true;
+            original ??= string.Empty;
+
+            var pool = AngleTag.Matches(original).Select(m => m.Value).ToList();
+            var bad = new List<string>();
+            foreach (Match m in AngleTag.Matches(repaired))
+            {
+                int i = pool.IndexOf(m.Value);
+                if (i >= 0) pool.RemoveAt(i); else bad.Add(m.Value);
+            }
+            if (bad.Count == 0 || pool.Count < bad.Count)
+                return false;
+
+            foreach (string b in bad)
+            {
+                string key = TagKey(b);
+                var same = pool.Where(p => TagKey(p) == key).ToList();
+                string? pick = same.Count == 1 ? same[0] : (pool.Count == 1 && bad.Count == 1 ? pool[0] : null);
+                if (pick == null)
+                    return false;
+                int at = repaired.IndexOf(b, StringComparison.Ordinal);
+                repaired = repaired.Substring(0, at) + pick + repaired.Substring(at + b.Length);
+                pool.Remove(pick);
+            }
+            return IsEngineSafe(original, repaired);
+        }
+
+        private static string TagKey(string tag)
+        {
+            string inner = tag.Trim('<', '>').Trim();
+            int cut = inner.IndexOfAny(new[] { '=', ' ', '.' });
+            return (cut < 0 ? inner : inner.Substring(0, cut)).ToLowerInvariant();
+        }
+
+        private static int CountChar(string text, char c)
+        {
+            int n = 0;
+            foreach (char ch in text)
+                if (ch == c) n++;
+            return n;
         }
     }
 }

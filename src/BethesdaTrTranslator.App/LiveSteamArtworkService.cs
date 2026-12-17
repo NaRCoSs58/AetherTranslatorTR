@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -81,7 +81,7 @@ namespace BethesdaTrTranslator.App
                 bmp.BeginInit();
                 bmp.UriSource = uri;
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.DecodePixelWidth = 1280;
+                bmp.DecodePixelWidth = 1920;
                 bmp.EndInit();
                 bmp.Freeze();
                 _memCache.TryAdd(key, bmp);
@@ -97,7 +97,7 @@ namespace BethesdaTrTranslator.App
         {
             string[] appIds = mode switch
             {
-                AppVisualMode.Skyrim => new[] { "1746860", "489830" },
+                AppVisualMode.Skyrim => new[] { "489830", "1746860" },
                 AppVisualMode.Fallout4 => new[] { "377160" },
                 AppVisualMode.Fallout76 => new[] { "1151340" },
                 AppVisualMode.Fallout3 => new[] { "22370" },
@@ -112,7 +112,7 @@ namespace BethesdaTrTranslator.App
 
             string modeDir = Path.Combine(_cacheRoot, mode.ToString());
             Directory.CreateDirectory(modeDir);
-            string stampPath = Path.Combine(modeDir, "last_sync.txt");
+            string stampPath = Path.Combine(modeDir, "last_sync_v2.txt"); // v2: official key art first
 
             if (!forceRefresh && File.Exists(stampPath))
             {
@@ -128,6 +128,9 @@ namespace BethesdaTrTranslator.App
             foreach (string appId in appIds)
             {
                 ct.ThrowIfCancellationRequested();
+                // Official high-resolution key art (no HUD/UI) — the best-looking themed background Steam publishes.
+                string keyArt = $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/library_hero.jpg";
+                if (!remoteUrls.Contains(keyArt, StringComparer.OrdinalIgnoreCase)) remoteUrls.Add(keyArt);
                 try
                 {
                     string jsonStr = await _http.GetStringAsync(
@@ -146,7 +149,7 @@ namespace BethesdaTrTranslator.App
                                     string? u = urlEl.GetString();
                                     if (IsTrustedSteamImageUrl(u) && !remoteUrls.Contains(u!, StringComparer.OrdinalIgnoreCase))
                                         remoteUrls.Add(u!);
-                                    if (remoteUrls.Count >= 3) break;
+                                    if (remoteUrls.Count >= 5) break;
                                 }
                             }
                         }
@@ -156,7 +159,7 @@ namespace BethesdaTrTranslator.App
                 {
                     // Non-fatal: fall back seamlessly to built-in curated slides
                 }
-                if (remoteUrls.Count >= 3) break;
+                if (remoteUrls.Count >= 5) break;
             }
 
             var syncedUris = new List<Uri>();

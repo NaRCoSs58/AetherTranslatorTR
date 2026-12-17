@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,6 +14,7 @@ using BethesdaTrTranslator.Core.Fonts;
 using BethesdaTrTranslator.Core.Formats;
 using BethesdaTrTranslator.Core.Games;
 using BethesdaTrTranslator.Core.Models;
+using BethesdaTrTranslator.Core.Translation;
 
 namespace BethesdaTrTranslator.Core.Deployment
 {
@@ -30,6 +31,8 @@ namespace BethesdaTrTranslator.Core.Deployment
         public bool InstalledToVortex { get; set; }
         public BackupManifest? BackupCreated { get; set; }
         public SwfPatchReport? FontReport { get; set; }
+        /// <summary>FO3/NV/Oblivion bitmap fonts patched into the output (null for SWF games).</summary>
+        public BitmapFontDeployReport? BitmapFonts { get; set; }
         public int StringsFilesWritten { get; set; }
         public int PluginsRebuilt { get; set; }
         public int ScriptsWritten { get; set; }
@@ -61,6 +64,14 @@ namespace BethesdaTrTranslator.Core.Deployment
             Encoding encoding = profile.GetStringsEncoding(options.ForceUtf8);
             var generatedFiles = new ConcurrentDictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
+            // 0. Motor güvenliği (tüm oyunlar): bozuk etiketli çeviriler onarılır; onarılamayanlar aşağıdaki kapılarda
+            //    İngilizce kalır. Alias/Global adı çevrilmiş bir satır Skyrim'i yükleme ekranında çökertiyordu.
+            foreach (var e in workspace.Entries)
+            {
+                if (!string.IsNullOrEmpty(e.TranslatedText) && TagProtector.TryRepairEngineText(e.OriginalText, e.TranslatedText, out string fixedText))
+                    e.TranslatedText = fixedText;
+            }
+
             // 1. Rebuild all translated .STRINGS / .DLSTRINGS / .ILSTRINGS files in parallel
             var entriesByStringsFile = workspace.Entries
                 .Where(e => e.SourceKind is not TextSourceKind.EmbeddedSubrecord and not TextSourceKind.InterfaceText
@@ -78,7 +89,8 @@ namespace BethesdaTrTranslator.Core.Deployment
 
                 var kind = StringsFileCodec.DetectKind(origRelPath);
                 var translatedById = group
-                    .Where(e => e.QualityValidated && e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
+                    .Where(e => e.QualityValidated && e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error) &&
+                        TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText))
                     .ToDictionary(e => e.StringId, e => e.TranslatedText);
 
                 List<StringsEntry> rebuilt;
@@ -113,7 +125,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                         {
                             Id = e.StringId,
                             Text = e.Status is TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error ||
-                                !e.QualityValidated || string.IsNullOrWhiteSpace(e.TranslatedText)
+                                !e.QualityValidated || string.IsNullOrWhiteSpace(e.TranslatedText) ||
+                                !TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText)
                                 ? e.OriginalText
                                 : e.TranslatedText
                         })
@@ -131,9 +144,21 @@ namespace BethesdaTrTranslator.Core.Deployment
             {
                 if (!workspace.OriginalStringsFileBytes.TryGetValue(group.Key, out byte[]? originalBytes))
                     throw new InvalidDataException($"Interface Translate kaynağı korunmamış: {group.Key}");
+                if (CreditsTextCodec.IsCreditsPath(group.Key))
+                {
+                    // Krediler: yalnızca görev başlıkları; dil stratejisinden bağımsız aynı adla (credits.txt) yazılır.
+                    var headings = group
+                        .Where(e => e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error) &&
+                            TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText))
+                        .ToDictionary(e => checked((int)e.StringId), e => e.TranslatedText);
+                    if (headings.Count > 0)
+                        generatedFiles[group.Key] = CreditsTextCodec.Write(originalBytes, headings);
+                    continue;
+                }
                 InterfaceTextDocument document = InterfaceTextCodec.Read(originalBytes);
                 var translatedByLine = group
-                    .Where(e => e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
+                    .Where(e => e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error) &&
+                        TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText))
                     .ToDictionary(e => checked((int)e.StringId), e => e.TranslatedText);
                 var excludedLines = options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage
                     ? group.Where(e => e.Status is TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error)
@@ -150,7 +175,8 @@ namespace BethesdaTrTranslator.Core.Deployment
             // 2. Rebuild non-localized plugins in parallel with binary integrity verification
             var embeddedByPlugin = workspace.Entries
                 .Where(e => e.SourceKind == TextSourceKind.EmbeddedSubrecord && e.QualityValidated &&
-                    e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
+                    e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error) &&
+                    TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText))
                 .GroupBy(e => e.PluginFileName, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
@@ -181,7 +207,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                         continue;
                     var map = group
                         .Where(e => !string.IsNullOrWhiteSpace(e.TranslatedText) &&
-                                    !string.Equals(e.TranslatedText, e.OriginalText, StringComparison.Ordinal))
+                                    !string.Equals(e.TranslatedText, e.OriginalText, StringComparison.Ordinal) &&
+                                    TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText))
                         .ToDictionary(e => checked((int)e.StringId), e => e.TranslatedText);
                     if (map.Count == 0)
                         continue;
@@ -199,7 +226,14 @@ namespace BethesdaTrTranslator.Core.Deployment
 
             // 3. Patch original fonts_en.swf for Turkish glyphs (ı, İ, ğ, Ğ, ş, Ş)
             SwfPatchReport? fontReport = null;
-            if (options.PatchTurkishFontGlyphs && workspace.OriginalFontSwfBytes != null)
+            if (options.PatchTurkishFontGlyphs && profile.GameType == GameType.SkyrimSE
+                && TryLoadSkyrimReferenceFonts(out byte[] refSwf, out byte[] refConfig))
+            {
+                // Community-tested fonts_tr.swf + fontconfig.txt: consistent glyph sizes, Turkish letters, menu fonts unchanged.
+                generatedFiles[@"Interface\fonts_tr.swf"] = refSwf;
+                generatedFiles[@"Interface\fontconfig.txt"] = refConfig;
+            }
+            else if (options.PatchTurkishFontGlyphs && workspace.OriginalFontSwfBytes != null)
             {
                 var (patchedSwf, report) = SwfTurkishFontPatcher.PatchTurkishGlyphs(workspace.OriginalFontSwfBytes);
                 fontReport = report;
@@ -209,6 +243,11 @@ namespace BethesdaTrTranslator.Core.Deployment
                 }
             }
 
+            // 3b. Fallout 3 / New Vegas / Oblivion: Gamebryo bitmap fonts get the CP1254 Turkish glyphs (loose override in the mod).
+            BitmapFontDeployReport? bitmapFonts = null;
+            if (options.PatchTurkishFontGlyphs && BitmapFontDeployer.Applies(profile))
+                bitmapFonts = BitmapFontDeployer.Build(profile, gameInstallPath, generatedFiles);
+
             var generatedDict = new Dictionary<string, byte[]>(generatedFiles, StringComparer.OrdinalIgnoreCase);
 
             var result = new DeploymentResult
@@ -216,6 +255,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 Mode = options.InstallMode,
                 LanguageStrategy = options.LanguageStrategy,
                 FontReport = fontReport,
+                BitmapFonts = bitmapFonts,
                 StringsFilesWritten = entriesByStringsFile.Count + interfaceGroups.Count,
                 PluginsRebuilt = pluginsRebuilt,
                 ScriptsWritten = scriptsWritten
@@ -243,11 +283,16 @@ namespace BethesdaTrTranslator.Core.Deployment
                 CleanConflictingLanguageStrings(modRoot, options.LanguageStrategy);
                 WriteFilesToTarget(modRoot, generatedDict, progress, "[3] Sistem 3 — Mod klasörü yazılıyor");
                 result.OutputFolder = modRoot;
+                result.UninstallBatPath = ModOutputUninstaller.Write(modRoot, generatedDict);
+                if (options.AddToManager == "MO2" && profile.GameType != Models.GameType.Fallout76)
+                    result.InstalledToMo2 = Games.ModManagerLocator.TryInstallIntoMo2(profile, gameInstallPath, modRoot, modName) != null;
 
                 if (options.CreateZipArchive)
                 {
                     string zipPath = CreateModPackageZip(targetModParent, modName, generatedDict, profile);
                     result.ZipPath = zipPath;
+                    if (options.AddToManager == "Vortex")
+                        result.InstalledToVortex = Games.ModManagerLocator.TryCopyZipToVortexDownloads(profile, zipPath);
 
                 }
 
@@ -258,6 +303,19 @@ namespace BethesdaTrTranslator.Core.Deployment
                 throw new InvalidOperationException(
                     "Bağımsız mod çıktısı oluşturulamadı. Güvenlik için doğrudan oyun dosyalarına kurulum yapılmadı; oyun dosyaları değiştirilmedi.", ex);
             }
+        }
+
+        private static bool TryLoadSkyrimReferenceFonts(out byte[] swf, out byte[] config)
+        {
+            swf = config = Array.Empty<byte>();
+            var asm = typeof(PatchInstaller).Assembly;
+            using var s1 = asm.GetManifestResourceStream("BethesdaTrTranslator.Core.Resources.skyrim_fonts_tr.swf");
+            using var s2 = asm.GetManifestResourceStream("BethesdaTrTranslator.Core.Resources.skyrim_fontconfig.txt");
+            if (s1 == null || s2 == null) return false;
+            using var m1 = new MemoryStream(); s1.CopyTo(m1);
+            using var m2 = new MemoryStream(); s2.CopyTo(m2);
+            swf = m1.ToArray(); config = m2.ToArray();
+            return swf.Length > 0 && config.Length > 0;
         }
 
         private static string ResolveExportParent(GameProfile profile, string gameInstallPath, string? requestedPath)

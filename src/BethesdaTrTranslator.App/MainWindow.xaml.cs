@@ -101,6 +101,7 @@ namespace BethesdaTrTranslator.App
         private readonly DispatcherTimer _musicUiTimer = new() { Interval = TimeSpan.FromSeconds(1) };
         private bool _syncingMusicSliders;
         private bool _loadingMusicTrackPicker;
+        private string? _lastMusicIconUri;
         private bool _musicWaveBarsInitialized;
         private bool _musicWaveAnimating;
         private bool _musicProgressPollRunning;
@@ -226,7 +227,6 @@ namespace BethesdaTrTranslator.App
             };
             _loadingMusicTrackPicker = true;
             MusicTrackPicker.ItemsSource = GameYoutubePlaylists.Skyrim.Tracks;
-            MusicTrackPicker.DisplayMemberPath = nameof(YoutubeMusicTrack.DisplayName);
             SettingsMusicTrackPicker.DisplayMemberPath = nameof(YoutubeMusicTrack.DisplayName);
             MusicTrackPicker.SelectedIndex = 0;
             _loadingMusicTrackPicker = false;
@@ -272,6 +272,7 @@ namespace BethesdaTrTranslator.App
                 if (BtnWinMax != null)
                     BtnWinMax.Content = WindowState == WindowState.Maximized ? "❐" : "□";
             };
+            SourceInitialized += (_, _) => WindowMaximizeFix.Attach(this);
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
             Closed += (_, _) =>
@@ -781,6 +782,24 @@ namespace BethesdaTrTranslator.App
         private void PortalFallout3_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.Fallout3);
         private void PortalFalloutNV_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.FalloutNV);
         private void PortalFallout76_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.Fallout76);
+        /// <summary>
+        /// Switching to another game never stops a running translation (each game has its own job with its profile fixed
+        /// at start). Tell the user so it does not look like the wrong game is being translated.
+        /// </summary>
+        private void NotifyBackgroundJobsOnGameSwitch(GameFamily family)
+        {
+            var others = _translationJobs.Values
+                .Where(j => j.Game?.Profile != null && GameCatalog.GetFamily(j.Game.Profile.GameType) != family)
+                .Select(j => $"{j.Card.GameName} (%{j.Card.Percentage:0})")
+                .ToList();
+            if (others.Count == 0) return;
+            MessageBox.Show(this,
+                "Arka planda çeviri sürüyor: " + string.Join(", ", others) + "\n\n" +
+                "Oyun değiştirmek bu çeviriyi durdurmaz ve bozmaz; kendi oyunu için devam eder. " +
+                "Bitince portaldaki etkin çeviriler şeridinden ya da o oyunun sayfasından görebilirsiniz.",
+                "Çeviri arka planda devam ediyor", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
         private void EnterGameWorkspace(GameType exactGameType)
         {
             _portalSlideTimer.Stop();
@@ -804,6 +823,7 @@ namespace BethesdaTrTranslator.App
             // Morph window icon, taskbar icon, emblem, watermark & entire launcher palette to this exact game!
             ApplyVisualTheme(visualMode, animate: true);
             ApplyTranslationFeatureVisibility(family);
+            NotifyBackgroundJobsOnGameSwitch(family);
 
             PanelPortal.Visibility = Visibility.Collapsed;
             PanelWorkspace.Visibility = Visibility.Visible;
@@ -823,7 +843,7 @@ namespace BethesdaTrTranslator.App
                 GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
                 GameStatusPill.Text = "Kurulu Değil";
                 GameFoundTitle.Text = $"{profile.DisplayName} — Klasör Seçin";
-                GamePathDisplay.Text = "Otomatik bulunamadıysa sağ üstten 'Klasör Seç' butonuyla oyun klasörünü seçin.";
+                GamePathDisplay.Text = "Otomatik bulunamadıysa 'Klasör Seç' butonuyla oyun klasörünü seçin.";
                 GameEditionDisplay.Text = $"Hedef Sürüm: {profile.DisplayName}";
                 _plugins.Clear();
                 UpdateModManagerStatus(profile);
@@ -937,11 +957,12 @@ namespace BethesdaTrTranslator.App
         private void InstallModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (InstallModeDescriptionText == null || InstallModeCombo == null) return;
+            if (AddToManagerPanel != null)
+                AddToManagerPanel.Visibility = InstallModeCombo.SelectedIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
             InstallModeDescriptionText.Text = InstallModeCombo.SelectedIndex switch
             {
-                0 => "MO2/Vortex uyumlu klasör ve ZIP hazırlanır; uygulama yöneticide yüklemez veya etkinleştirmez.",
-                1 => "Bağımsız mod klasörü ve ZIP hazırlanır; oyun dosyalarına uygulanmaz.",
-                2 => "Çeviri sonunda oyun Data dosyalarına yedekli kurulum için ayrıca onay istenir.",
+                0 => "Bağımsız mod klasörü + ZIP hazırlanır; MO2 profili varsa içine de kurulur (aç-kapa orada). Oyun dosyalarına dokunulmaz.",
+                1 => "Çeviri sonunda oyun Data dosyalarına yedekli kurulum için ayrıca onay istenir.",
                 _ => "Çıktı biçimini seçin."
             };
         }
@@ -1331,14 +1352,23 @@ namespace BethesdaTrTranslator.App
         {
             string? mo2 = GameDetector.DetectModOrganizerModsFolder(profile);
             string? vortex = GameDetector.DetectVortexDownloadsFolder(profile);
+            string installPath = _currentGame?.InstallPath ?? string.Empty;
+            List<ManagedMod> managed = new();
+            if (installPath.Length > 0)
+            {
+                try { managed = ModManagerLocator.Discover(profile, installPath); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
 
             var found = new List<string>();
-            if (!string.IsNullOrEmpty(mo2)) found.Add("MO2");
-            if (!string.IsNullOrEmpty(vortex)) found.Add("Vortex");
+            if (!string.IsNullOrEmpty(mo2) || managed.Any(m => m.Manager == "MO2")) found.Add("MO2");
+            if (!string.IsNullOrEmpty(vortex) || managed.Any(m => m.Manager == "Vortex")) found.Add("Vortex");
 
             if (found.Count > 0)
             {
-                ModManagerStatusText.Text = $"Algılandı: {string.Join(" + ", found)}. Paket dışa aktarılır; kurulum ve etkinleştirme yalnızca bu yöneticilerin kendi arayüzünde yapılır.";
+                int updates = managed.Count(m => m.HasUpdate);
+                string upd = updates > 0 ? $" {updates} modun güncellemesi var (güncellemeyi MO2/Vortex içinden yapın; sonra çeviri otomatik yenilenir)." : string.Empty;
+                ModManagerStatusText.Text = $"Algılandı: {string.Join(" + ", found)} ({managed.Count} etkin mod taranabilir). Paket dışa aktarılır; kurulum ve etkinleştirme yalnızca bu yöneticilerin kendi arayüzünde yapılır.{upd}";
             }
             else
             {
@@ -1374,8 +1404,8 @@ namespace BethesdaTrTranslator.App
                 case AppVisualMode.Skyrim:
                     HeaderAppTitle.Text = "THE ELDER SCROLLS V: SKYRIM";
                     ThemeModePillText.Text = "KLASİK & ANNIVERSARY";
-                    HeaderTagline.Text = "v1.6.1170 / 1.7.104+ • Nordik Dövme Çelik & Gümüş Arayüzü";
-                    SidebarHotkeysText.Text = "[F1-F3] Menü • [F5] Tara • [E] Başlat • [F9] Slayt • [ESC] Portal";
+                    HeaderTagline.Text = "Skyrim SE / AE / LE / VR • Türkçe yama çalışma alanı";
+                    SidebarHotkeysText.Text = "[F1-F2] Sekme • [F4] Modlar • Menü • [F5] Tara • [E] Başlat • [F9] Slayt • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
                     emblemAsset = "skyrim_seal_metallic.png";
                     titleLeft = Color.FromRgb(7, 8, 11);
@@ -1402,10 +1432,10 @@ namespace BethesdaTrTranslator.App
                 case AppVisualMode.Fallout4:
                     HeaderAppTitle.Text = "FALLOUT 4";
                     ThemeModePillText.Text = "NEXT-GEN / GOTY";
-                    HeaderTagline.Text = "Next-Gen, GOTY, Standard ve VR • Pip-Boy Fosfor Yeşili HUD";
-                    SidebarHotkeysText.Text = "[F1-F3] HUD • [R] Tara • [E] Başlat • [F9] Video/Slayt • [ESC] Portal";
+                    HeaderTagline.Text = "Next-Gen, GOTY, Standart ve VR • Türkçe yama çalışma alanı";
+                    SidebarHotkeysText.Text = "[F1-F2] Sekme • [F4] Modlar • Sekme • [R] Tara • [E] Başlat • [F9] Video/Slayt • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "fallout4_vaultboy_icon.png";
+                    emblemAsset = "fallout4_logo.png";
                     titleLeft = Color.FromRgb(4, 14, 6);
                     titleMid = Color.FromRgb(8, 26, 12);
                     titleRight = Color.FromRgb(4, 12, 6);
@@ -1432,9 +1462,9 @@ namespace BethesdaTrTranslator.App
                     HeaderAppTitle.Text = "FALLOUT 76";
                     ThemeModePillText.Text = "APPALACHIA • S.P.E.C.I.A.L.";
                     HeaderTagline.Text = "Çevrimiçi güvenlik nedeniyle çeviri ve yama kullanılamaz";
-                    SidebarHotkeysText.Text = "[F1-F3] Harita • [R] Tara • [F9] Slayt • [ESC] Portal";
+                    SidebarHotkeysText.Text = "[F1-F2] Sekme • [F4] Modlar • Harita • [R] Tara • [F9] Slayt • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "fallout76_hero.jpg";
+                    emblemAsset = "fallout76_logo.png";
                     titleLeft = Color.FromRgb(14, 15, 13);
                     titleMid = Color.FromRgb(24, 25, 21);
                     titleRight = Color.FromRgb(12, 13, 11);
@@ -1460,9 +1490,9 @@ namespace BethesdaTrTranslator.App
                     HeaderAppTitle.Text = "FALLOUT 3";
                     ThemeModePillText.Text = "GAME OF THE YEAR";
                     HeaderTagline.Text = "Fallout 3 çalışma alanı";
-                    SidebarHotkeysText.Text = "[F1] STAT • [F2] DATA • [F3] SYS • [F5] Tara • [E] Çalıştır";
+                    SidebarHotkeysText.Text = "[F1-F2] Sekme • [F4] Modlar • Sekme • [F5] Tara • [E] Çalıştır";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "fallout3_cover.jpg";
+                    emblemAsset = "fallout3_logo.png";
                     titleLeft = Color.FromRgb(4, 15, 8);
                     titleMid = Color.FromRgb(9, 28, 15);
                     titleRight = Color.FromRgb(4, 13, 7);
@@ -1479,7 +1509,7 @@ namespace BethesdaTrTranslator.App
                     txtPrimary = Color.FromRgb(220, 252, 231);
                     txtSecondary = Color.FromRgb(160, 222, 182);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
                     cardCorner = 9;
                     btnCorner = 3;
                     showScanlines = true;
@@ -1489,9 +1519,9 @@ namespace BethesdaTrTranslator.App
                     HeaderAppTitle.Text = "FALLOUT: NEW VEGAS";
                     ThemeModePillText.Text = "ULTIMATE EDITION";
                     HeaderTagline.Text = "Fallout: New Vegas çalışma alanı";
-                    SidebarHotkeysText.Text = "[F1-F3] MOJAVE HUD • [F5] Tara • [E] Çalıştır • [ESC] Portal";
+                    SidebarHotkeysText.Text = "[F1-F2] Sekme • [F4] Modlar • Sekme • [F5] Tara • [E] Çalıştır • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "fallout_nv_cover.jpg";
+                    emblemAsset = "fallout_nv_logo.png";
                     titleLeft = Color.FromRgb(20, 10, 5);
                     titleMid = Color.FromRgb(36, 18, 8);
                     titleRight = Color.FromRgb(18, 9, 4);
@@ -1508,7 +1538,7 @@ namespace BethesdaTrTranslator.App
                     txtPrimary = Color.FromRgb(255, 243, 224);
                     txtSecondary = Color.FromRgb(235, 192, 142);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
                     cardCorner = 9;
                     btnCorner = 3;
                     showScanlines = true;
@@ -1516,11 +1546,11 @@ namespace BethesdaTrTranslator.App
 
                 case AppVisualMode.OblivionClassic:
                     HeaderAppTitle.Text = "THE ELDER SCROLLS IV: OBLIVION";
-                    ThemeModePillText.Text = "2006 • CYRODIIL";
-                    HeaderTagline.Text = "Ayrı TES4 Classic profili • Antik parşömen & bronz çerçeve";
-                    SidebarHotkeysText.Text = "[F1-F3] Menü • [F5] Salt okunur tara • [ESC] Portal";
+                    ThemeModePillText.Text = "2006 • CLASSIC";
+                    HeaderTagline.Text = "Oblivion 2006 (TES4 Classic) • Türkçe yama çalışma alanı";
+                    SidebarHotkeysText.Text = "[F1-F2] Sekme • [F4] Modlar • Menü • [F5] Tara • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "bethesda_cog_icon.png";
+                    emblemAsset = "oblivion_logo.png";
                     titleLeft = Color.FromRgb(23, 16, 9);
                     titleMid = Color.FromRgb(42, 30, 17);
                     titleRight = Color.FromRgb(19, 13, 8);
@@ -1545,10 +1575,10 @@ namespace BethesdaTrTranslator.App
                 case AppVisualMode.OblivionRemastered:
                     HeaderAppTitle.Text = "OBLIVION REMASTERED";
                     ThemeModePillText.Text = "2025 • REMASTERED";
-                    HeaderTagline.Text = "Ayrı Unreal Engine 5 profili • Füme obsidyen & şampanya fildişi";
-                    SidebarHotkeysText.Text = "[F1-F3] Menü • [F5] Salt okunur tara • [ESC] Portal";
+                    HeaderTagline.Text = "Oblivion Remastered (Unreal Engine 5) • Türkçe yama çalışma alanı";
+                    SidebarHotkeysText.Text = "[F1-F2] Sekme • [F4] Modlar • Menü • [F5] Tara • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "bethesda_cog_icon.png";
+                    emblemAsset = "oblivion_logo.png";
                     titleLeft = Color.FromRgb(15, 13, 11);
                     titleMid = Color.FromRgb(27, 23, 19);
                     titleRight = Color.FromRgb(13, 11, 9);
@@ -1574,7 +1604,7 @@ namespace BethesdaTrTranslator.App
                     HeaderAppTitle.Text = "BETHESDA TÜRKÇE ÇEVİRİ STÜDYOSU";
                     ThemeModePillText.Text = "BETHESDA STUDIO";
                     HeaderTagline.Text = "Bethesda Stüdyo Modu • 3 Aşamalı Turbo Sistem";
-                    SidebarHotkeysText.Text = "[F1-F3] Sekme • [F5] Tara • [ESC] Portal";
+                    SidebarHotkeysText.Text = "[F1-F2] Sekme • [F4] Modlar • Sekme • [F5] Tara • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
                     emblemAsset = "bethesda_cog_icon.png";
                     titleLeft = Color.FromRgb(12, 14, 19);
@@ -1610,7 +1640,7 @@ namespace BethesdaTrTranslator.App
             TitleBarBottomGlow.Color = titleGlow;
             try
             {
-                TitleBarEmblem.Source = new BitmapImage(new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{emblemAsset}", UriKind.Absolute));
+                PortalHeaderEmblem.Source = new BitmapImage(new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{emblemAsset}", UriKind.Absolute));
             }
             catch { }
 
@@ -1636,13 +1666,16 @@ namespace BethesdaTrTranslator.App
             SetThemeFont("GameMenuFont", menuFont);
             string bodyFont = mode switch
             {
-                AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI",
+                AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
                 AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "Georgia, Segoe UI",
+                    AppVisualMode.Fallout4 or AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
                 _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI"
             };
             SetThemeFont("GameBodyFont", bodyFont);
             RenderSidebarHotkeys();
+            BuildHeaderOrnament(mode, accentGold);
             HeaderAppTitle.FontFamily = new FontFamily(titleFont);
+            HeaderAppTitle.FontSize = mode is AppVisualMode.Skyrim or AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered or AppVisualMode.FalloutNV ? 18 : 26;
             ApplyUserAppearance();
             ConfigureWorkspaceAtmosphere(mode);
             ActivateSlideshowForMode(mode);
@@ -1943,16 +1976,17 @@ namespace BethesdaTrTranslator.App
             if (MusicTrackPicker != null || SettingsMusicTrackPicker != null)
             {
                 _loadingMusicTrackPicker = true;
-                foreach (ComboBox? picker in new[] { MusicTrackPicker, SettingsMusicTrackPicker })
+                foreach (System.Windows.Controls.Primitives.Selector? picker in new System.Windows.Controls.Primitives.Selector?[] { MusicTrackPicker, SettingsMusicTrackPicker })
                 {
                     if (picker == null) continue;
                     if (!ReferenceEquals(picker.ItemsSource, trackSource)) picker.ItemsSource = trackSource;
                     picker.Visibility = trackCount > 0 ? Visibility.Visible : Visibility.Collapsed;
                     picker.SelectedIndex = trackCount == 0 ? -1 : youtubeMode ? youtubePlayer!.ChapterIndex : _musicService.TrackIndex;
+                    if (picker is ListBox list && list.SelectedItem != null) list.ScrollIntoView(list.SelectedItem);
                 }
                 _loadingMusicTrackPicker = false;
             }
-            if (BtnMusicToggle != null) BtnMusicToggle.Content = CreateVectorIcon(playing ? "⏸" : "▶", 11) ?? (object)playGlyph;
+            if (BtnMusicToggle != null) BtnMusicToggle.Content = CreateVectorIcon(playing ? "⏸" : "▶", 14) ?? (object)playGlyph;
             if (MusicDrawerPlayGlyph != null) MusicDrawerPlayGlyph.Text = playGlyph;
             ApplyShuffleButtonState(BtnMusicShuffle);
             ApplyShuffleButtonState(BtnMusicCompactShuffle);
@@ -1968,9 +2002,14 @@ namespace BethesdaTrTranslator.App
             if (MusicVolumeSlider != null) MusicVolumeSlider.IsEnabled = hasTracks;
             if (MusicDrawerVolumeSlider != null) MusicDrawerVolumeSlider.IsEnabled = hasTracks;
             if (BtnMusicMute != null) BtnMusicMute.IsEnabled = hasTracks;
-            if (MusicVolumeLabel != null) MusicVolumeLabel.Text = $"🔊 {(int)Math.Round(_musicService.Volume * 100)}%";
+            if (MusicVolumeLabel != null) MusicVolumeLabel.Text = $"{(int)Math.Round(_musicService.Volume * 100)}%";
             if (MusicDrawerVolumeLabel != null) MusicDrawerVolumeLabel.Text = $"{(int)Math.Round(_musicService.Volume * 100)}%";
             string iconUri = GetMusicIconUri(mode);
+            if (!string.Equals(_lastMusicIconUri, iconUri, StringComparison.OrdinalIgnoreCase))
+            {
+                _lastMusicIconUri = iconUri;
+                Resources["MusicGameIconSource"] = new BitmapImage(new Uri(iconUri));
+            }
             if (MusicDrawerArt != null && !string.Equals(MusicDrawerArt.Source?.ToString(), iconUri, StringComparison.OrdinalIgnoreCase))
                 MusicDrawerArt.Source = new BitmapImage(new Uri(iconUri));
             if (MusicPlayGameIcon != null && !string.Equals(MusicPlayGameIcon.Source?.ToString(), iconUri, StringComparison.OrdinalIgnoreCase))
@@ -1982,6 +2021,108 @@ namespace BethesdaTrTranslator.App
                 EnsureMusicWaveBars();
                 MusicWaveBarsPanel.Visibility = hasTracks && playing ? Visibility.Visible : Visibility.Collapsed;
                 SetMusicWaveAnimation(hasTracks && playing);
+            }
+        }
+
+        /// <summary>Oyuna özel başlık süsü: her tema için ayrı bir çizgi/ayraç deseni.</summary>
+        private void BuildHeaderOrnament(AppVisualMode mode, Color accent)
+        {
+            if (SkyrimOrnamentTop == null) return;
+            SkyrimOrnamentTop.Children.Clear();
+            SkyrimOrnamentTop.Margin = new Thickness(0, 4, 0, 5);
+            SkyrimOrnamentTop.VerticalAlignment = VerticalAlignment.Center;
+
+            System.Windows.Shapes.Rectangle Bar(double w, double h, double opacity, bool fadeRight, double margin = 0)
+            {
+                var r = new System.Windows.Shapes.Rectangle { Width = w, Height = h, Opacity = opacity, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(margin, 0, margin, 0) };
+                if (fadeRight)
+                    r.Fill = new LinearGradientBrush(accent, Colors.Transparent, 0);
+                else
+                    r.Fill = new LinearGradientBrush(Colors.Transparent, accent, 0);
+                return r;
+            }
+            System.Windows.Shapes.Polygon Poly(string pts, double size, double opacity = 1, double margin = 6)
+            {
+                var pg = new System.Windows.Shapes.Polygon { Points = PointCollection.Parse(pts), Fill = new SolidColorBrush(accent), Opacity = opacity, Width = size, Height = size, Stretch = Stretch.Fill, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(margin, 0, margin, 0) };
+                return pg;
+            }
+            System.Windows.Shapes.Rectangle Solid(double w, double h, double opacity, double margin = 0)
+                => new System.Windows.Shapes.Rectangle { Width = w, Height = h, Fill = new SolidColorBrush(accent), Opacity = opacity, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(margin, 0, margin, 0) };
+
+            var kids = SkyrimOrnamentTop.Children;
+            switch (mode)
+            {
+                case AppVisualMode.Skyrim:
+                    // Nordik: ortada çift baklava, iki yana solan çelik çizgiler
+                    kids.Add(Bar(110, 1.4, 0.9, false));
+                    kids.Add(Poly("5,0 10,5 5,10 0,5", 7, 0.7, 6));
+                    kids.Add(Poly("5,0 10,5 5,10 0,5", 11, 1, 0));
+                    kids.Add(Poly("5,0 10,5 5,10 0,5", 7, 0.7, 6));
+                    kids.Add(Bar(110, 1.4, 0.9, true));
+                    break;
+
+                case AppVisualMode.OblivionClassic:
+                case AppVisualMode.OblivionRemastered:
+                    // Cyrodiil: çift ince çerçeve çizgisi ve ortada halka
+                    {
+                        var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                        left.Children.Add(Bar(100, 1.6, 1, false));
+                        left.Children.Add(WithMargin(Bar(100, 1.2, 0.75, false), 0, 3, 0, 0));
+                        kids.Add(left);
+                        kids.Add(new System.Windows.Shapes.Ellipse { Width = 11, Height = 11, Stroke = new SolidColorBrush(accent), StrokeThickness = 1.4, Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
+                        var right = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                        right.Children.Add(Bar(100, 1.6, 1, true));
+                        right.Children.Add(WithMargin(Bar(100, 1.2, 0.75, true), 0, 3, 0, 0));
+                        kids.Add(right);
+                    }
+                    break;
+
+                case AppVisualMode.Fallout4:
+                    // Vault-Tec: eğik dilimler + düz çubuk
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var s = Solid(7, 11, 0.95 - i * 0.18, 2);
+                        s.RenderTransform = new SkewTransform(-24, 0);
+                        kids.Add(s);
+                    }
+                    kids.Add(Solid(150, 3, 0.9, 6));
+                    kids.Add(Solid(26, 3, 0.45, 0));
+                    break;
+
+                case AppVisualMode.Fallout76:
+                    // Appalachia: ok uçları ve ince tel çizgi
+                    kids.Add(Solid(6, 6, 0.9, 5));
+                    for (int i = 0; i < 3; i++)
+                        kids.Add(Poly("0,0 6,5 0,10 2,10 8,5 2,0", 8, 0.95 - i * 0.28, 2));
+                    kids.Add(Bar(150, 2, 0.85, true, 6));
+                    break;
+
+                case AppVisualMode.Fallout3:
+                    // Pip-Boy ölçek çizgisi: simetrik cetvel
+                    kids.Add(Solid(2, 12, 0.9, 3));
+                    for (int i = 0; i < 26; i++)
+                        kids.Add(Solid(1.2, i % 5 == 0 ? 10 : 5, i % 5 == 0 ? 0.95 : 0.6, 2.2));
+                    kids.Add(Solid(2, 12, 0.9, 3));
+                    break;
+
+                case AppVisualMode.FalloutNV:
+                    // Mojave: kesik çizgiler ve ortada şerif yıldızı
+                    for (int i = 0; i < 6; i++) kids.Add(Solid(12, 1.6, 0.9 - i * 0.1, 2));
+                    kids.Add(Poly("5,0 6.2,3.6 10,3.8 7,6.1 8,9.8 5,7.6 2,9.8 3,6.1 0,3.8 3.8,3.6", 15, 1, 7));
+                    for (int i = 0; i < 6; i++) kids.Add(Solid(12, 1.6, 0.4 + i * 0.1, 2));
+                    break;
+
+                default:
+                    kids.Add(Bar(110, 1.4, 0.9, false));
+                    kids.Add(Poly("5,0 10,5 5,10 0,5", 9, 1, 7));
+                    kids.Add(Bar(110, 1.4, 0.9, true));
+                    break;
+            }
+
+            static FrameworkElement WithMargin(FrameworkElement fe, double l, double t, double r, double b)
+            {
+                fe.Margin = new Thickness(l, t, r, b);
+                return fe;
             }
         }
 
@@ -2229,7 +2370,7 @@ namespace BethesdaTrTranslator.App
 
         private async void MusicTrackPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (_loadingMusicTrackPicker || sender is not ComboBox picker || picker.SelectedIndex < 0) return;
+            if (_loadingMusicTrackPicker || sender is not System.Windows.Controls.Primitives.Selector picker || picker.SelectedIndex < 0) return;
             YoutubeMusicPlayer? player = GetCurrentOnlineMusicPlayer();
             if (player == null)
                 _musicService.SelectTrack(picker.SelectedIndex);
@@ -2315,7 +2456,8 @@ namespace BethesdaTrTranslator.App
         private void ApplyShuffleButtonState(Button? button)
         {
             if (button == null) return;
-            button.Style = (Style)FindResource(_musicShuffleEnabled ? "PrimaryGoldButton" : "SecondaryButton");
+            bool flat = ReferenceEquals(button, BtnMusicCompactShuffle);
+            button.Style = (Style)FindResource(flat ? (_musicShuffleEnabled ? "MusicFlatButtonActive" : "MusicFlatButton") : (_musicShuffleEnabled ? "PrimaryGoldButton" : "SecondaryButton"));
             button.ToolTip = _musicShuffleEnabled ? "Rastgele çalma açık — kapat" : "Rastgele çalma kapalı — aç";
         }
 
@@ -2434,13 +2576,13 @@ namespace BethesdaTrTranslator.App
 
             var builtIn = _artworkService.GetBuiltInSlides(mode);
             var cached = _artworkService.GetCachedSteamSlides(mode);
-            _activeSlides = builtIn.Take(1).Concat(cached).Concat(builtIn.Skip(1)).ToList();
+            _activeSlides = FilterSelectedSlides(WithCustomSlides(builtIn.Take(1).Concat(cached).Concat(builtIn.Skip(1))));
             _slideIndex = 0;
 
             if (_activeSlides.Count > 0)
             {
                 ApplyBackdropSlide(_activeSlides[0], immediate: true);
-                _backdropTimer.Start();
+                if (_activeSlides.Count > 1) _backdropTimer.Start();
             }
 
             // Refresh latest game artworks asynchronously in background from official Steam Store API
@@ -2456,7 +2598,11 @@ namespace BethesdaTrTranslator.App
                     await Dispatcher.InvokeAsync(() =>
                     {
                         if (CanUpdateWindow && _activeVisualMode == capturedMode && !token.IsCancellationRequested)
-                            _activeSlides = updated.ToList();
+                        {
+                            _activeSlides = FilterSelectedSlides(WithCustomSlides(updated));
+                            if (_activeSlides.Count > 1) _backdropTimer.Start();
+                            else _backdropTimer.Stop();
+                        }
                     });
                 }
                 catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or InvalidOperationException) { }
@@ -2485,7 +2631,7 @@ namespace BethesdaTrTranslator.App
 
             incoming.Source = imgSource;
 
-            if (_isLiveMotionMode)
+            if (_isLiveMotionMode && _activeSlides.Count > 1)
             {
                 bool zoomIn = _slideIndex % 2 == 0;
                 double fromS = zoomIn ? 1.0 : 1.09;
@@ -2586,12 +2732,59 @@ namespace BethesdaTrTranslator.App
             await CaptureAsync("06_fallout76_modern.png");
         }
 
+        private static string BackdropCustomDir => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "Backgrounds");
+        private static string BackdropSelectionFile => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "backdrop-selection.txt");
+
+        private static List<string>? LoadBackdropSelection()
+        {
+            try { return File.Exists(BackdropSelectionFile) ? File.ReadAllLines(BackdropSelectionFile).Where(l => l.Length > 0).ToList() : null; }
+            catch (IOException) { return null; }
+        }
+
+        private List<Uri> WithCustomSlides(IEnumerable<Uri> slides)
+        {
+            var list = slides.ToList();
+            try
+            {
+                if (Directory.Exists(BackdropCustomDir))
+                    foreach (var f in Directory.GetFiles(BackdropCustomDir))
+                    {
+                        var ext = Path.GetExtension(f).ToLowerInvariant();
+                        if (ext is ".jpg" or ".jpeg" or ".png" or ".bmp")
+                        {
+                            var u = new Uri(f);
+                            if (list.All(x => x.ToString() != u.ToString())) list.Add(u);
+                        }
+                    }
+            }
+            catch (IOException) { }
+            return list;
+        }
+
+        private List<Uri> FilterSelectedSlides(List<Uri> slides)
+        {
+            var sel = LoadBackdropSelection();
+            if (sel == null) return slides;
+            var set = new HashSet<string>(sel);
+            var filtered = slides.Where(u => set.Contains(u.ToString())).ToList();
+            return filtered.Count > 0 ? filtered : slides;
+        }
+
         private void BtnToggleBackdropMode_Click(object sender, RoutedEventArgs e)
         {
-            _isLiveMotionMode = !_isLiveMotionMode;
-            BtnBackdropModeToggle.Content = _isLiveMotionMode ? "Canlı Arka Plan" : "Sabit Slayt";
-            if (_activeSlides.Count > 0)
-                ApplyBackdropSlide(_activeSlides[_slideIndex % _activeSlides.Count], immediate: true);
+            var all = WithCustomSlides(_activeSlides.Count > 0 ? _activeSlides : _artworkService.GetBuiltInSlides(_activeVisualMode));
+            var cur = LoadBackdropSelection();
+            var picker = new BackgroundPickerWindow(all, cur, BackdropCustomDir) { Owner = this };
+            if (picker.ShowDialog() != true || picker.Result == null) return;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(BackdropSelectionFile)!);
+                File.WriteAllLines(BackdropSelectionFile, picker.Result);
+            }
+            catch (IOException) { }
+            ActivateSlideshowForMode(_activeVisualMode);
         }
 
         private void BtnNextSlide_Click(object sender, RoutedEventArgs e) => AdvanceBackdropSlide();
@@ -2626,7 +2819,7 @@ namespace BethesdaTrTranslator.App
 
             if (e.Key == Key.F1) { NavQuick.IsChecked = true; e.Handled = true; return; }
             if (e.Key == Key.F2) { NavFiles.IsChecked = true; e.Handled = true; return; }
-            if (e.Key == Key.F3) { NavGlossary.IsChecked = true; e.Handled = true; return; }
+            if (e.Key == Key.F4) { BtnModLibrary_Click(this, new RoutedEventArgs()); e.Handled = true; return; }
             if (e.Key == Key.F5) { BtnAutoDetect_Click(this, new RoutedEventArgs()); e.Handled = true; return; }
             if (e.Key == Key.F9) { AdvanceBackdropSlide(); e.Handled = true; return; }
 
@@ -2695,13 +2888,14 @@ namespace BethesdaTrTranslator.App
                 SetThemeFont("GameHeadingFont", titleF);
                 SetThemeFont("GameMenuFont", _activeVisualMode switch
                 {
-                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI",
+                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
                     _ => titleF
                 });
                 string bodyFont = _activeVisualMode switch
                 {
-                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Ubuntu Mono, Segoe UI",
+                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
                     AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "Georgia, Segoe UI",
+                    AppVisualMode.Fallout4 or AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
                     _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI"
                 };
                 SetThemeFont("GameBodyFont", bodyFont);
@@ -2716,8 +2910,8 @@ namespace BethesdaTrTranslator.App
             AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Georgia",
             AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia",
             AppVisualMode.Fallout4 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
-            AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Consolas",
-            AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Space Grotesk, Segoe UI",
+            AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
+            AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
             _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Segoe UI"
         };
 
@@ -2815,14 +3009,127 @@ namespace BethesdaTrTranslator.App
             if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null)
                 return;
 
-            var scanned = PluginScanner.ScanPlugins(_currentGame.Profile, _currentGame.InstallPath);
+            LoadModSourceSettings();
+            var scanned = PluginScanner.ScanPlugins(_currentGame.Profile, _currentGame.InstallPath, _extraModFolders);
+            // Taranan dosyaların hepsi varsayılan AÇIK; yalnızca çerçeve/çeviri modları tarayıcı tarafından kapalı bırakılır.
+            if (ChkIncludeMods.IsChecked != true)
+            {
+                bool wasLoaded = _modSourceSettingsLoaded;
+                _modSourceSettingsLoaded = false;
+                ChkIncludeMods.IsChecked = true;
+                if (ChkIncludeModsSettings != null) ChkIncludeModsSettings.IsChecked = true;
+                _modSourceSettingsLoaded = wasLoaded;
+            }
             _plugins.Clear();
             foreach (var p in scanned)
                 _plugins.Add(p);
 
+            int mo2 = _plugins.Count(p => p.SourceLabel.StartsWith("MO2", StringComparison.Ordinal));
+            int vortex = _plugins.Count(p => p.SourceLabel.StartsWith("Vortex", StringComparison.Ordinal));
+            int mods = _plugins.Count(IsModPlugin);
+            ModScanSummaryText.Text = mods == 0
+                ? "Mod eklentisi bulunamadı."
+                : $"{mods} mod eklentisi bulundu (MO2: {mo2}, Vortex: {vortex}).";
+
             FooterStatusText.Text = _currentGame.Profile.SupportsCreationClub
                 ? $"{_plugins.Count} oyun/DLC/Creation Club/Mod dosyası bulundu."
                 : $"{_plugins.Count} oyun/DLC/Mod dosyası bulundu ({_currentGame.Profile.ModToolkitLabel}).";
+        }
+
+        // ---- Mod support (MO2 / Vortex / Data mods) -------------------------------------------------
+
+        private readonly List<string> _extraModFolders = new();
+        private bool _modSourceSettingsLoaded;
+
+        private sealed class ModSourceSettings
+        {
+            public bool IncludeMods { get; set; }
+            public List<string> ExtraFolders { get; set; } = new();
+        }
+
+        private string ModSourceSettingsPath => Path.Combine(_appDataRoot, "mod_sources.json");
+
+        private static bool IsModPlugin(DiscoveredPlugin p) =>
+            p.Category == PluginCategory.Mod || !string.IsNullOrEmpty(p.SourceDirectory);
+
+        private void LoadModSourceSettings()
+        {
+            if (_modSourceSettingsLoaded) return;
+            _modSourceSettingsLoaded = true;
+            try
+            {
+                if (!File.Exists(ModSourceSettingsPath)) return;
+                var s = JsonSerializer.Deserialize<ModSourceSettings>(File.ReadAllText(ModSourceSettingsPath));
+                if (s == null) return;
+                _extraModFolders.Clear();
+                _extraModFolders.AddRange(s.ExtraFolders.Where(Directory.Exists));
+                ChkIncludeMods.IsChecked = s.IncludeMods;
+            }
+            catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+        }
+
+        private void SaveModSourceSettings()
+        {
+            try
+            {
+                Directory.CreateDirectory(_appDataRoot);
+                var s = new ModSourceSettings { IncludeMods = ChkIncludeMods.IsChecked == true, ExtraFolders = _extraModFolders.ToList() };
+                File.WriteAllText(ModSourceSettingsPath, JsonSerializer.Serialize(s, new JsonSerializerOptions { WriteIndented = true }));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+
+        private void IncludeMods_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_isUiInitialized || !_modSourceSettingsLoaded) return;
+            bool on = ChkIncludeMods.IsChecked == true;
+            if (ChkIncludeModsSettings != null && ChkIncludeModsSettings.IsChecked != on) ChkIncludeModsSettings.IsChecked = on;
+            foreach (var p in _plugins.Where(IsModPlugin)) p.Selected = on;
+            PluginsGrid.Items.Refresh();
+            SaveModSourceSettings();
+            AppendLog(on
+                ? "Mod dosyaları da çeviriye dahil edildi (modların kendi dosyalarına dokunulmaz; ayrı mod üretilir)."
+                : "Mod dosyaları çeviriden çıkarıldı.");
+        }
+
+        private void IncludeModsSettings_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_isUiInitialized || ChkIncludeMods == null) return;
+            LoadModSourceSettings();
+            bool on = ChkIncludeModsSettings.IsChecked == true;
+            if (ChkIncludeMods.IsChecked != on) ChkIncludeMods.IsChecked = on; // IncludeMods_Changed kaydeder
+        }
+
+        private void BtnModLibrary_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null)
+            {
+                FooterStatusText.Text = "Önce bir oyun seçin ve bulun.";
+                return;
+            }
+            var profile = _currentGame.Profile;
+            string installPath = _currentGame.InstallPath;
+            LoadModSourceSettings();
+            var win = new ModLibraryWindow(profile.DisplayName,
+                () => ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true),
+                () => BtnAddModFolder_Click(this, new RoutedEventArgs()))
+            { Owner = this };
+            win.Show();
+        }
+
+        private void BtnAddModFolder_Click(object sender, RoutedEventArgs e)
+        {
+            using var dlg = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "MO2 kurulum/örnek klasörünü, Vortex hazırlama (staging) klasörünü veya mod klasörlerinin bulunduğu klasörü seçin",
+                UseDescriptionForTitle = true
+            };
+            if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            LoadModSourceSettings();
+            if (!_extraModFolders.Contains(dlg.SelectedPath, StringComparer.OrdinalIgnoreCase))
+                _extraModFolders.Add(dlg.SelectedPath);
+            SaveModSourceSettings();
+            RescanCurrentGamePlugins();
         }
 
         private void RefreshBackupsList()
@@ -2860,6 +3167,24 @@ namespace BethesdaTrTranslator.App
 
             foreach (var kv in items)
                 _glossaryRows.Add(new GlossaryRow { English = kv.Key, Turkish = kv.Value });
+        }
+
+        private void BtnPlayNav_Click(object sender, RoutedEventArgs e)
+        {
+            NavQuick.IsChecked = true;
+            BtnStartTranslation_Click(sender, e);
+        }
+
+        private void NavMods_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavMods != null) NavMods.IsChecked = false;
+            BtnModLibrary_Click(sender, e);
+        }
+
+        private void BtnOpenGlossaryFromSettings_Click(object sender, RoutedEventArgs e)
+        {
+            BtnCloseSettings_Click(sender, e);
+            NavGlossary.IsChecked = true;
         }
 
         private void Nav_Checked(object sender, RoutedEventArgs e)
@@ -3314,7 +3639,7 @@ namespace BethesdaTrTranslator.App
                 return;
             }
 
-            if (InstallModeCombo.SelectedIndex == 2)
+            if (InstallModeCombo.SelectedIndex == 1)
             {
                 var directInstallConfirmation = System.Windows.MessageBox.Show(
                     "Bu seçenek, çeviri tamamlandıktan sonra doğrulanmış yedek alıp seçilen oyun Data dosyalarına yazabilir. Bu işlem mevcut oyun kurulumunu değiştirir. Devam edilsin mi?",
@@ -3358,6 +3683,8 @@ namespace BethesdaTrTranslator.App
             bool patchFont = ChkFontGlyphPatch.IsChecked == true;
             bool skipDragonLanguage = ChkSkipDragon.IsChecked == true;
             string outputDirectory = TxtOutputFolder.Text.Trim();
+            string addToManager = InstallModeCombo.SelectedIndex == 0 && ChkAddToManager.IsChecked == true
+                ? (CmbManagerKind.SelectedIndex == 1 ? "Vortex" : "MO2") : string.Empty;
 
             try
             {
@@ -3421,7 +3748,6 @@ namespace BethesdaTrTranslator.App
                 var installMode = installIndex switch
                 {
                     0 => InstallMode.ModManager,
-                    1 => InstallMode.ModExport,
                     _ => InstallMode.DirectInstall
                 };
                 var options = new TranslationOptions
@@ -3442,6 +3768,7 @@ namespace BethesdaTrTranslator.App
                     QualityProfile = qualityProfile,
                     AllowAutomaticFallback = useFallback,
                     OutputDirectory = outputDirectory,
+                    AddToManager = addToManager,
                     ModName = GetModNameForProfile(profile.GameType),
                     CreateZipArchive = true,
                     PatchTurkishFontGlyphs = patchFont,
@@ -3555,6 +3882,12 @@ namespace BethesdaTrTranslator.App
                     : translationApproved
                         ? postflightHasCritical ? "⚠ YAMA SONRASI KRİTİK SAĞLIK BULGUSU — TAMAMLANDI SAYILMADI" : "⚠ ÇEVİRİLER DENETİMDEN GEÇTİ; UYARI VAR"
                         : $"⚠ YAMA TAMAMLANMADI ({audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır)";
+                var dep = result.Deployment;
+                bool notInstalled = dep.Mode != InstallMode.DirectInstall && !dep.InstalledToMo2 && !dep.InstalledToVortex;
+                if (notInstalled)
+                    outcome = "❗ OYUNA KURULMADI — oyun bu dosyaları görmez. Oyunda görmek için Kurulum yönetiminden " +
+                              "\"Oyun dosyasına kur\" seçip tekrar Başlat'a basın (önbellekten birkaç dakikada biter, önce yedek alınır) " +
+                              "ya da çıktı klasörünü MO2/Vortex ile kurun.\n" + outcome;
                 string summary =
                     $"{outcome} | Çevrilen/Sözlük: {analysis.ToTranslateCount + analysis.GlossaryReadyCount:N0} | " +
                     $"Atlanan (Gereksiz/Nida/Kod): {analysis.SkippedDragonCount + analysis.SkippedTechnicalCount:N0} | Onarılan: {audit.RepairedCount} | " +
@@ -3578,7 +3911,7 @@ namespace BethesdaTrTranslator.App
                             ? postflightHasCritical ? "Yama tamamlandı sayılmadı: kritik sağlık bulgusu oluştu" : "Çeviri denetimi tamamlandı; doğrulama uyarısı var"
                             : $"Tamamlanmadı: {audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır";
                     if (PanelWorkspace.Visibility == Visibility.Visible)
-                        System.Windows.MessageBox.Show(summary, runApproved ? "Türkçe Yama Hazır" : "Türkçe Yama Tamamlanmadı",
+                        System.Windows.MessageBox.Show(summary, notInstalled ? "Türkçe Yama Oyuna Kurulmadı" : runApproved ? "Türkçe Yama Hazır" : "Türkçe Yama Tamamlanmadı",
                             MessageBoxButton.OK, runApproved ? MessageBoxImage.Information : MessageBoxImage.Warning);
                 }
             }
@@ -3709,6 +4042,8 @@ namespace BethesdaTrTranslator.App
             if (dep.InstalledToMo2) parts.Add($"MO2: {dep.Mo2ModFolder}");
             if (dep.InstalledToVortex) parts.Add($"Vortex ZIP: {dep.VortexZipPath}");
             parts.Add($"Paket ZIP: {dep.ZipPath ?? dep.OutputFolder}");
+            if (!string.IsNullOrEmpty(dep.UninstallBatPath) && dep.Mode != InstallMode.DirectInstall)
+                parts.Add($"Mod kaldırma: {dep.UninstallBatPath}");
             parts.Add(dep.Mode == InstallMode.ModManager
                 ? "MO2/Vortex'e otomatik eklenmedi; ZIP'i yöneticide içe aktarıp etkinleştirin. Oyun dosyalarına kurulmadı."
                 : "Bu klasör/ZIP dışa aktarıldı; oyuna kurulmadı.");
