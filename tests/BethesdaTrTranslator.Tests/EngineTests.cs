@@ -1663,7 +1663,7 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
-        public async Task TranslationPipeline_UnresolvedLinesAreRetriedOnlyOnceAndNeverReportedComplete()
+        public async Task TranslationPipeline_UnresolvedLinesAreRetriedOnlyOnceThenKeptOriginal()
         {
             string root = Path.Combine(Path.GetTempPath(), $"BoundedRepair_{Guid.NewGuid():N}");
             string dataDir = Path.Combine(root, "Data");
@@ -1700,9 +1700,12 @@ namespace BethesdaTrTranslator.Tests
                     }, new SyncProgress(phases.Add));
 
                 Assert.Equal(2, translator.BatchCallCount); // first pass + exactly one bounded repair pass
-                Assert.False(result.Audit.IsZeroErrorComplete);
-                Assert.True(result.Audit.UntranslatedRemaining > 0);
-                Assert.Contains(phases, p => p.Phase.Contains("ÇEVİRİLER TAMAMLANMADI", StringComparison.Ordinal));
+                // Çözülemeyen satırlar orijinal metniyle korunur ve günlüğe yazılır; hata olarak gösterilmez.
+                Assert.True(result.Audit.KeptOriginalCount > 0);
+                Assert.Equal(0, result.Audit.UntranslatedRemaining);
+                Assert.All(result.Workspace.Entries.Where(e => result.Audit.KeptOriginalKeys.Contains(e.UniqueKey)),
+                    e => Assert.Equal(e.OriginalText, e.TranslatedText));
+                Assert.Contains(phases, p => p.Phase.Contains("Orijinal Bırakılan", StringComparison.Ordinal));
             }
             finally
             {

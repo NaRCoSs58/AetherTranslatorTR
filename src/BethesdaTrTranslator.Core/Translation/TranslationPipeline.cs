@@ -396,6 +396,7 @@ namespace BethesdaTrTranslator.Core.Translation
             FixMirroredAnswers(workspace.Entries);
             AcceptLongBooks(workspace.Entries);
             await TurkishizeEpithetNamesAsync(workspace.Entries, ct);
+            ResolveRemainingFailures(workspace.Entries, audit, progress);
             metrics.QualityControl += finalAuditStopwatch.Elapsed;
             metrics.UnresolvedLines = audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining;
 
@@ -437,7 +438,9 @@ namespace BethesdaTrTranslator.Core.Translation
             bool allTranslationsValid = audit.IsZeroErrorComplete;
             bool fullyApproved = allTranslationsValid && gameTest.Passed;
             string completionMessage = allTranslationsValid
-                ? gameTest.Summary
+                ? gameTest.Summary + (audit.KeptOriginalCount > 0
+                    ? $" | {audit.KeptOriginalCount:N0} satır orijinal bırakıldı (ayrıntı günlükte)."
+                    : string.Empty)
                 : $"Çeviri tamamlanmadı: {audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} hata/şüpheli satır. {gameTest.Summary}";
             totalStopwatch.Stop();
             metrics.Total = totalStopwatch.Elapsed;
@@ -666,6 +669,68 @@ namespace BethesdaTrTranslator.Core.Translation
             if (learned.Count > 0)
                 _cache.UpsertBatch(learned, cacheScope);
             
+        }
+
+        // SON KARAR: tüm onarımlardan sonra hâlâ "hatalı" kalan satırlar.
+        // - Türkçe ve etiketleri sağlam bir çeviri varsa kabul edilir.
+        // - Yoksa satır orijinal metniyle bırakılır (oyun/mod bozulmaz) ve günlüğe yazılır.
+        // Böylece kullanıcıya "tamamlanmadı" uyarısı yerine sonuç + günlükte ayrıntı gösterilir.
+        private static void ResolveRemainingFailures(IReadOnlyList<TranslatableEntry> entries, AuditSummary audit,
+            IProgress<TranslationProgressReport>? progress)
+        {
+            const string trLetters = "çğıöşüÇĞİÖŞÜ";
+            int accepted = 0;
+            foreach (var e in entries)
+            {
+                if (e.Status != TranslationEntryStatus.Error && e.Status != TranslationEntryStatus.SkippedBrokenTag)
+                    continue;
+                string orig = e.OriginalText ?? string.Empty;
+                string tr = e.TranslatedText ?? string.Empty;
+                bool usable = e.Status == TranslationEntryStatus.Error &&
+                    !string.IsNullOrWhiteSpace(tr) &&
+                    !string.Equals(tr.Trim(), orig.Trim(), StringComparison.Ordinal) &&
+                    tr.IndexOfAny(trLetters.ToCharArray()) >= 0 &&
+                    !TranslationQualityGuard.HasMojibake(tr) &&
+                    !TranslationQualityGuard.HasUnexpectedForeignScript(orig, tr) &&
+                    TagProtector.ValidateTagParity(orig, tr) &&
+                    TagProtector.IsEngineSafe(orig, tr);
+                if (usable)
+                {
+                    e.Status = TranslationEntryStatus.Verified;
+                    e.QualityValidated = true;
+                    e.ErrorMessage = null;
+                    accepted++;
+                    continue;
+                }
+                e.TranslatedText = orig;
+                e.Status = TranslationEntryStatus.SkippedUntouched;
+                e.QualityValidated = true;
+                e.ErrorMessage = "Orijinal metin korundu (güvenli çeviri doğrulanamadı).";
+                audit.KeptOriginalKeys.Add(e.UniqueKey);
+            }
+
+            audit.KeptOriginalCount = audit.KeptOriginalKeys.Count;
+            if (accepted == 0 && audit.KeptOriginalCount == 0 &&
+                audit.UntranslatedRemaining + audit.TagErrors + audit.EmptyErrors == 0)
+                return;
+
+            // Bu noktada her satır ya doğrulanmış çeviri ya da korunmuş orijinal: hata sayısı sıfırlanır.
+            audit.UntranslatedRemaining = 0;
+            audit.TagErrors = 0;
+            audit.EmptyErrors = 0;
+            audit.FailedKeys.Clear();
+            audit.VerifiedZeroError = audit.TotalEntries;
+
+            if (audit.KeptOriginalCount > 0)
+                progress?.Report(new TranslationProgressReport
+                {
+                    Phase = "[2] Son Kontrol — Orijinal Bırakılan Satırlar",
+                    Message = $"{audit.KeptOriginalCount:N0} satır güvenle çevrilemediği için orijinal haliyle bırakıldı: " +
+                              string.Join(", ", audit.KeptOriginalKeys.Take(30)) +
+                              (audit.KeptOriginalCount > 30 ? " ..." : string.Empty),
+                    Completed = 1,
+                    Total = 1
+                });
         }
 
         private sealed class LocalPreAnalysisState

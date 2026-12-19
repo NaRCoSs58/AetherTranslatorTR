@@ -4144,7 +4144,9 @@ namespace BethesdaTrTranslator.App
                 bool translationApproved = audit.IsZeroErrorComplete;
                 bool runApproved = translationApproved && gameTest.Passed && !postflightHasCritical;
                 string outcome = runApproved
-                    ? "✔ YAMA TÜRKÇELEŞTİRİLDİ (%100)"
+                    ? audit.KeptOriginalCount > 0
+                        ? $"✔ YAMA TÜRKÇELEŞTİRİLDİ ({audit.KeptOriginalCount:N0} satır orijinal bırakıldı, ayrıntı günlükte)"
+                        : "✔ YAMA TÜRKÇELEŞTİRİLDİ (%100)"
                     : translationApproved
                         ? postflightHasCritical ? "⚠ YAMA SONRASI KRİTİK SAĞLIK BULGUSU — TAMAMLANDI SAYILMADI" : "⚠ ÇEVİRİLER DENETİMDEN GEÇTİ; UYARI VAR"
                         : $"⚠ YAMA TAMAMLANMADI ({audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır)";

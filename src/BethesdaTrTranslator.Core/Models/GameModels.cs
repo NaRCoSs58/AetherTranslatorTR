@@ -291,6 +291,9 @@ namespace BethesdaTrTranslator.Core.Models
         public int TagErrors { get; set; }
         public int EmptyErrors { get; set; }
         public int RepairedCount { get; set; }
+        /// <summary>Güvenle çevrilemediği için orijinal metniyle bırakılan satır sayısı (oyun bozulmaz; ayrıntı günlükte).</summary>
+        public int KeptOriginalCount { get; set; }
+        public List<string> KeptOriginalKeys { get; } = new();
         public string EngineStatsSummary { get; set; } = string.Empty;
         public List<string> FailedKeys { get; } = new();
         public double VerifiedCoveragePercentage => TotalEntries <= 0
