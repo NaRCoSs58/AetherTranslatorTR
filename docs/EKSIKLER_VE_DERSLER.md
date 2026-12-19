@@ -1,0 +1,35 @@
+# Eksikler, Sorunlar ve Dersler (19.12.2026)
+
+## Bugün çözülenler
+- FO4 "65 eksik/şüpheli satır": denetleyici yanlış alarm veriyordu (Türkçe ek, "Bobby"). Düzeltildi.
+- Skyrim "%0'da takılma": son İngilizce taraması sıralı ve zaman aşımı yoktu. Paralel + 60 sn sınır.
+- Çözülemeyen satırlar artık hata penceresi değil: orijinal bırakılır, günlüğe yazılır.
+- Mod UI yazıları: F4SE/SKSE `Plugins\*_en.txt`, betik etiket parçaları ("...:"), betik içeren BA2'ler çevriliyor.
+- Fusion / Teams / Dual Wield menüleri: 395 kısa satır elle düzeltildi, hafızaya alındı.
+- Skyrim: "SATEN AL", "Frost" (→ Ayaz), mastar düğme adları vb. 341 düzeltme hafızada.
+- FO4: diyalog seçenekleri ("Sormak"→"Sor"), "CAST"→"OYUNCULAR", silah parçaları (Kabza, Tetik). 58 düzeltme.
+- Açılışta her oyunda Otomatik Mod + Bağımsız klasör/ZIP; "Oyunu Çevir" bitince modlar otomatik çevrilir.
+- Yapay Zeka Köprüsü (dışa aktar / içe aktar / doğrula), 1500 satırlık parçalar.
+- GitHub: tag ile otomatik sürüm (zip), katkıda yalnızca NaRCoSs58.
+
+## Bilinen eksikler (yarına / sonraya)
+1. **Kısa yazılar en zayıf nokta.** Motor tek kelimeyi bağlamsız çeviriyor ("Clear"→"Temiz", "Back"→"Çanta").
+   Her yeni oyun/mod için kısa satırları (≤3 kelime) köprüyle tarayıp sözlüğe eklemek gerekiyor.
+   Kalıcı çözüm fikri: kısa UI satırlarını otomatik olarak yapay zeka doğrulamasına göndermek.
+2. **Büyük harfe çeviren menüler** (Fusion başlıkları) "ı" harfini büyütemiyor → "SıFıRLA". Modun kendi kodu; dosyadan düzeltilemez.
+3. **Oyundan atılma (FO4, 19.12)**: Çökme kaydı yok (Buffout 4 kurulu değil). Neden bilinmiyor. Tekrar olursa Buffout 4 gerekli.
+4. **Skyrim 1.7.104 uyumsuz modlar**: Net Script Framework çalışmıyor (kullanıcı kapattı). Benzer eski SKSE eklentileri aynı hatayı verir — çeviriyle ilgisi yok.
+5. **Google API anahtarı yanlış türde** (`AQ.` ile başlıyor, Cloud Translation `AIza` ister). DeepL anahtarı boş. Hız için geçerli ücretli anahtar gerekli.
+6. **Skyrim 72.577 satırlık tam inceleme** yapılmadı; yalnızca en görünür hata türleri tarandı (49 parça dosyası hazır).
+7. **Sonradan kurulan modlar** çevrilmez: mod ekleyince yeniden "Modları Çevir" (veya birleşik Oyunu Çevir) gerekir.
+8. **Combined Arms bildirimleri**: Türkçe betikler gevşek dosya olarak Data\Scripts'e konuldu; oyunda doğrulanmadı.
+9. **GitHub Actions sürüm işinin başarısı** doğrulanmadı (gh oturumu yok).
+10. Bekleyen istekler: FO76 Quick Configuration bölümü, Creation Kit çevirisi, altyazı zamanlama, canlı MCP yapay zeka bağlantısı.
+
+## Sonraki oyunlarda uygulanacak kontrol listesi (Fallout New Vegas dahil)
+- Çeviri sonrası kısa satırları (≤3 kelime) dök, mastar/yanlış anlam/İngilizce kalanları düzelt, sözlüğe ekle.
+- Marka/oyun adlarını sözlükte sabitle (Fallout, Elder Scrolls, Starfield, New Vegas, Vault...).
+- Yer tutucuları ({}, %s, <Name>) çeviri öncesi/sonrası karşılaştır — DLL modlarında bozulursa oyun çöker.
+- Mod menü dosyalarının (MCM, *_en.txt) asıl İngilizcesini Vortex indirme zip'inden al; yerindeki dosya çevrilmiş olabilir.
+- Tuş adları (K, Clear, Unbound) çevrilirken anlamına dikkat: "Atanmamış", "Temizle".
+- İş bitince: testler → yayınla (uygulamayı kapat, exe üstüne yaz) → GitHub'a gönder.
