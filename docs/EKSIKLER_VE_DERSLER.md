@@ -42,3 +42,14 @@
 - Windows bildirim kutucukları: metin temizleme eklendi, test edilmedi.
 - Yarın: Fallout New Vegas; önce kısa satır taraması ders listesi (yukarıdaki kontrol listesi).
 - Skyrim: Windows and Doors NG kapatıldı (hayalet NPC), Net Script Framework kapatıldı.
+
+## YARIN BURADAN DEVAM (20.12.2026) - 'devam et' denince bu listeyi uygula
+1. FO4 çökme: Kurulan Buffout4.dll ESKİ (2023) sürüm; F4SE 'no version data' diyor, YÜKLENMİYOR, o yüzden çökme kaydı yok.
+   Çözüm: 'Buffout 4 NG' (Fallout 4 1.11.x / Next-Gen uyumlu) kurdurt, eskisini kaldır. Sonra çöktür, crash-*.log oku, suçlu modu söyle.
+   MetricWeaponRange.dll de yüklenmiyor ('Weapon Range in Meters (Simplified Chinese)' modu) - kaldırılabilir.
+2. YENİ ÖZELLİK (kullanıcı istedi): Mod uyumluluk kontrolü. Modlar çevrilmeden önce/sonra: oyun sürümüne (FO4 1.11.240 vs eski 1.10.x),
+   F4SE/SKSE DLL sürüm verisine, master eksiklerine bakıp 'uyumsuz / yüklenmiyor / çöktürebilir' listesi çıkar; kullanıcıya silmesi gerekenleri söyle (mod sürümü <-> oyun sürümü).
+   Hazır altyapı: GameHealthService, f4se/skse log okuma. Skyrim örnekleri: Net Script Framework (1.7.104'te yok), Windows and Doors NG (hayalet NPC).
+3. 'Oyunu Çevir'i yeniden çalıştır (stray CC strings silindi), Fusion kalan satırlar, Windows bildirim kutucukları testi.
+4. Fallout New Vegas testi (kısa satır taraması + mod menüleri + bu liste).
+5. Her güncellemede GitHub'a otomatik gönder (kod + docs); sürüm etiketi için v* tag. Eksikleri bu dosyaya yazmaya devam et.
