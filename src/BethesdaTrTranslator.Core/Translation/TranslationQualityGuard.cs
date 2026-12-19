@@ -59,6 +59,18 @@ namespace BethesdaTrTranslator.Core.Translation
             (new Regex(@"\bAhir\b", RegexOptions.Compiled), "Ahır")
         };
 
+        internal static bool IsNonProseSource(string s)
+        {
+            if (string.IsNullOrWhiteSpace(s)) return false;
+            if (s.IndexOf('\uFFFD') >= 0) return true;
+            foreach (char c in s)
+                if (char.IsControl(c) && c != '\n' && c != '\r' && c != '\t') return true;
+            string t = s.Trim();
+            if (t.StartsWith("%") && t.Contains('#') && t.Contains('>') && !t.Contains(' ')) return true;
+            if (t.Contains("{-{") || t.Contains("1234567890")) return true;
+            return false;
+        }
+
         public static QualityVerdict Evaluate(
             string originalEnglish,
             string? candidateTurkish,
@@ -80,6 +92,13 @@ namespace BethesdaTrTranslator.Core.Translation
             if (string.IsNullOrWhiteSpace(originalEnglish))
             {
                 normalizedTurkish = originalEnglish ?? string.Empty;
+                return QualityVerdict.Clean;
+            }
+
+            // Bilerek bozuk "glitch" terminal metinleri, tuş dizileri, komut yolları: çevrilmez, olduğu gibi korunur.
+            if (IsNonProseSource(originalEnglish))
+            {
+                normalizedTurkish = originalEnglish;
                 return QualityVerdict.Clean;
             }
 

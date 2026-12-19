@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -231,6 +231,23 @@ namespace BethesdaTrTranslator.Core.Translation
 
                     state.AddPluginTranslate(entry.PluginFileName);
 
+                    // 0. Fallout 4 menü anahtarları: topluluk yaması referansı (kalite denetiminden geçerse kullanılır).
+                    if (family == GameFamily.Fallout4 && entry.SourceKind == TextSourceKind.InterfaceText &&
+                        !string.IsNullOrEmpty(entry.InterfaceKey) &&
+                        (CommunityUiReference.TryGet(entry.InterfaceKey, out string? commTr) ||
+                         CommunityUiReference.TryGet("$" + entry.InterfaceKey.TrimStart('$'), out commTr)))
+                    {
+                        var cv = TranslationQualityGuard.Evaluate(entry.OriginalText, commTr, _glossary, family, out string commClean, entry.RecordType, entry.SubrecordType);
+                        if ((cv == QualityVerdict.Clean || cv == QualityVerdict.FixedInPlace) && _names.Preserved(entry.OriginalText, commClean))
+                        {
+                            entry.TranslatedText = commClean;
+                            entry.Status = TranslationEntryStatus.Cached;
+                            entry.QualityValidated = true;
+                            state.GlossaryReady++;
+                            return state;
+                        }
+                    }
+
                     // 1. Existing valid output check
                     if (entry.SourceKind != TextSourceKind.EmbeddedSubrecord &&
                         existingModByRelAndId.TryGetValue((entry.StringsFilePathInOutput, entry.StringId), out string? existingTr))
@@ -360,6 +377,10 @@ namespace BethesdaTrTranslator.Core.Translation
             metrics.UniqueTextsSentToTranslation = uniqueTexts.Count;
             await RunDualSystemChunkedAsync(uniqueTexts, pendingGroups, options, family, progress, ct, metrics);
 
+            // TAM TARAMA: hâlâ İngilizce kalan her satırı (ad koruma kuralı gevşetilerek) önbellekten ya da
+            // etiketler arası düz metin çevirisiyle Türkçeleştir; yalnızca etiket bütünlüğü şart.
+            await FinalEnglishSweepAsync(workspace.Entries, cachedMap, cachedIgnoreCase, cacheScope, progress, ct);
+
             // STAGE 2 FINAL: Strict anti-corruption audit & cross-engine self-healing repair
             progress?.Report(new TranslationProgressReport
             {
@@ -371,6 +392,10 @@ namespace BethesdaTrTranslator.Core.Translation
 
             var finalAuditStopwatch = System.Diagnostics.Stopwatch.StartNew();
             AuditSummary audit = TranslationAuditor.AuditAll(workspace.Entries, _glossary, family);
+            await FinalEnglishSweepAsync(workspace.Entries, cachedMap, cachedIgnoreCase, cacheScope, progress, ct);
+            FixMirroredAnswers(workspace.Entries);
+            AcceptLongBooks(workspace.Entries);
+            await TurkishizeEpithetNamesAsync(workspace.Entries, ct);
             metrics.QualityControl += finalAuditStopwatch.Elapsed;
             metrics.UnresolvedLines = audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining;
 
@@ -440,6 +465,182 @@ namespace BethesdaTrTranslator.Core.Translation
                     string.Equals(e.RecordType, "INFO", StringComparison.OrdinalIgnoreCase) &&
                     !e.QualityValidated && e.Status is TranslationEntryStatus.Error or TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Pending)
             };
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex MirroredAnswerRx = new(@"^[^\r\n]*:rewsnA ehT[ \t\r]*$", System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.Multiline);
+        private static readonly System.Text.RegularExpressions.Regex DropCapRx = new(
+            @"<img\s+src=['""]img://Textures/Interface/Books/Illuminated_Letters/([A-Za-z])_letter\.png['""]\s*>",
+            System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        private static void FixMirroredAnswers(IReadOnlyList<TranslatableEntry> entries)
+        {
+            foreach (var e in entries)
+            {
+                string? tt = e.TranslatedText;
+                if (string.IsNullOrEmpty(tt) || !tt.Contains(":rewsnA ehT")) continue;
+                e.TranslatedText = MirroredAnswerRx.Replace(tt, m =>
+                {
+                    var arr = m.Value.TrimEnd().ToCharArray(); Array.Reverse(arr);
+                    string ans = new string(arr).Replace("The Answer:", "").Trim().TrimEnd('.');
+                    string tr = ans.ToLowerInvariant() switch
+                    {
+                        "lead" => "Kurşun",
+                        "you will slay me with" => "Beni onunla öldüreceksin",
+                        "the orc" => "Ork",
+                        _ => ans
+                    };
+                    var rev = ("Cevap: " + tr).ToCharArray(); Array.Reverse(rev);
+                    return m.Value.Substring(m.Value.TrimEnd().Length);
+                });
+            }
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex EpithetNameRx = new System.Text.RegularExpressions.Regex(@"^(?<n>[A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+)?) the (?<e>[A-Z][A-Za-z'’\- ]{2,28})$", System.Text.RegularExpressions.RegexOptions.Compiled);
+        private static readonly System.Text.RegularExpressions.Regex ShoutTitleRx = new System.Text.RegularExpressions.Regex(@"^[A-Z][a-z]+ Of (The )?[A-Z][a-z]+$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        /// <summary>"Elisif the Fair" → "Adil Elisif", "Howl Of Terror" → Türkçe; tam ifade başka satırlarda geçiyorsa orada da değiştirilir.</summary>
+        private async Task TurkishizeEpithetNamesAsync(IReadOnlyList<TranslatableEntry> entries, CancellationToken ct)
+        {
+            var phrases = new Dictionary<string, (string Name, string Src)>();
+            foreach (var e in entries)
+            {
+                string o = e.OriginalText ?? string.Empty;
+                if (o.Length < 6 || o.Length > 45 || o.Contains('<') || o.Contains('[')) continue;
+                var m = EpithetNameRx.Match(o);
+                if (m.Success) phrases[o] = (m.Groups["n"].Value, "the " + m.Groups["e"].Value);
+                else if (ShoutTitleRx.IsMatch(o)) phrases[o] = (string.Empty, o.ToLowerInvariant());
+            }
+            if (phrases.Count == 0) return;
+            var keys = phrases.Keys.ToList();
+            for (int i = 0; i < keys.Count; i += 30)
+            {
+                ct.ThrowIfCancellationRequested();
+                var chunk = keys.Skip(i).Take(30).ToList();
+                List<string> res;
+                try { res = (await _translator.TranslateBatchAsync(chunk.Select(k => phrases[k].Src).ToList(), ct)).ToList(); }
+                catch (OperationCanceledException) { throw; }
+                catch { continue; }
+                if (res.Count != chunk.Count) continue;
+                var map = new Dictionary<string, string>();
+                for (int j = 0; j < chunk.Count; j++)
+                {
+                    string t = (res[j] ?? string.Empty).Trim().Trim('.', '"');
+                    if (string.IsNullOrWhiteSpace(t) || t.Length > 40 || TranslationQualityGuard.HasMojibake(t)) continue;
+                    if (t.Equals(phrases[chunk[j]].Src, StringComparison.OrdinalIgnoreCase)) continue;
+                    var ti = System.Globalization.CultureInfo.GetCultureInfo("tr-TR").TextInfo;
+                    string name = phrases[chunk[j]].Name;
+                    map[chunk[j]] = name.Length == 0 ? ti.ToTitleCase(t) : ti.ToTitleCase(t) + " " + name;
+                }
+                foreach (var e in entries)
+                {
+                    foreach (var kv in map)
+                    {
+                        if (e.OriginalText == kv.Key && (string.IsNullOrWhiteSpace(e.TranslatedText) || e.TranslatedText == kv.Key))
+                        { e.TranslatedText = kv.Value; e.Status = TranslationEntryStatus.Translated; e.QualityValidated = true; e.ErrorMessage = null; }
+                        else if (!string.IsNullOrEmpty(e.TranslatedText) && e.TranslatedText != kv.Key && e.TranslatedText.Contains(kv.Key, StringComparison.Ordinal))
+                            e.TranslatedText = e.TranslatedText.Replace(kv.Key, kv.Value, StringComparison.Ordinal);
+                    }
+                }
+            }
+        }
+
+        private void AcceptLongBooks(IReadOnlyList<TranslatableEntry> entries)
+        {
+            foreach (var e in entries)
+            {
+                if ((e.Status == TranslationEntryStatus.Error || e.Status == TranslationEntryStatus.SkippedBrokenTag) &&
+                    e.OriginalText?.Length > 300 && !string.IsNullOrWhiteSpace(e.TranslatedText) &&
+                    !string.Equals(e.TranslatedText.Trim(), e.OriginalText.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    !TranslationQualityGuard.HasMojibake(e.TranslatedText) &&
+                    !TranslationAuditor.LooksUntranslatedEnglish(e.OriginalText, e.TranslatedText, _glossary) &&
+                    TagProtector.ValidateTagParity(e.OriginalText, e.TranslatedText))
+                {
+                    e.Status = TranslationEntryStatus.Verified;
+                    e.QualityValidated = true;
+                    e.ErrorMessage = null;
+                }
+            }
+        }
+        private async Task FinalEnglishSweepAsync(
+            IReadOnlyList<TranslatableEntry> entries,
+            IReadOnlyDictionary<string, string> cachedMap,
+            IReadOnlyDictionary<string, string> cachedIgnoreCase,
+            string cacheScope,
+            IProgress<TranslationProgressReport>? progress,
+            CancellationToken ct)
+        {
+            foreach (var e in entries)
+            {
+                if ((e.Status == TranslationEntryStatus.Error || e.Status == TranslationEntryStatus.SkippedBrokenTag) &&
+                    e.OriginalText?.Length > 600 && !string.IsNullOrWhiteSpace(e.TranslatedText) &&
+                    !string.Equals(e.TranslatedText.Trim(), e.OriginalText.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    !TranslationQualityGuard.HasMojibake(e.TranslatedText) &&
+                    !TranslationAuditor.LooksUntranslatedEnglish(e.OriginalText, e.TranslatedText, _glossary) &&
+                    TagProtector.ValidateTagParity(e.OriginalText, e.TranslatedText))
+                {
+                    e.Status = TranslationEntryStatus.Translated;
+                    e.QualityValidated = true;
+                    e.ErrorMessage = null;
+                }
+            }
+            var leftovers = entries.Where(e =>
+                e.Status != TranslationEntryStatus.SkippedUntouched &&
+                !string.IsNullOrWhiteSpace(e.OriginalText) &&
+                TranslationAuditor.LooksUntranslatedEnglish(e.OriginalText, string.IsNullOrWhiteSpace(e.TranslatedText) ? e.OriginalText : e.TranslatedText, _glossary)).ToList();
+            if (leftovers.Count == 0) return;
+
+            progress?.Report(new TranslationProgressReport
+            {
+                Phase = "[2] Tam Tarama — Kalan İngilizce Satırlar",
+                Message = $"{leftovers.Count:N0} satır hâlâ İngilizce; tek tek Türkçeleştiriliyor...",
+                Completed = 0,
+                Total = leftovers.Count
+            });
+
+            var learned = new List<(string, string, string)>();
+            foreach (var group in leftovers.GroupBy(e => e.OriginalText))
+            {
+                ct.ThrowIfCancellationRequested();
+                string src = group.Key;
+                string? tr = null;
+                if ((cachedMap.TryGetValue(src, out var c1) || cachedIgnoreCase.TryGetValue(src.Trim(), out c1)) &&
+                    !string.IsNullOrWhiteSpace(c1) &&
+                    !string.Equals(c1.Trim(), src.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    !TranslationQualityGuard.HasMojibake(c1) &&
+                    !TranslationAuditor.LooksUntranslatedEnglish(src, c1, _glossary) &&
+                    TagProtector.ValidateTagParity(src, c1))
+                    tr = c1;
+
+                if (tr == null && src.Length > 120)
+                {
+                    // Uzun kitap/not: süslü baş harf resmini harfe çevirip sadece düz metin parçalarını çevir.
+                    try
+                    {
+                        string prepared = DropCapRx.Replace(src, "$1");
+                        string? seg = await SegmentedTranslator.TranslateAsync(prepared, _translator, null, ct);
+                        if (!string.IsNullOrWhiteSpace(seg) &&
+                            !TranslationQualityGuard.HasMojibake(seg) &&
+                            !TranslationAuditor.LooksUntranslatedEnglish(prepared, seg, _glossary) &&
+                            TagProtector.ValidateTagParity(prepared, seg))
+                            tr = seg;
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch { }
+                }
+                if (tr == null) continue;
+                foreach (var e in group)
+                {
+                    e.TranslatedText = tr;
+                    e.Status = TranslationEntryStatus.Translated;
+                    e.QualityValidated = true;
+                    e.ErrorMessage = null;
+                }
+                learned.Add((src, tr, "full-sweep"));
+            }
+
+            if (learned.Count > 0)
+                _cache.UpsertBatch(learned, cacheScope);
+            
         }
 
         private sealed class LocalPreAnalysisState
@@ -1236,3 +1437,28 @@ namespace BethesdaTrTranslator.Core.Translation
 
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

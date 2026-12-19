@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -17,6 +17,8 @@ namespace BethesdaTrTranslator.Core.Games
         public Dictionary<string, VerifiedLocalizationSource> OriginalStringsSources { get; } = new(StringComparer.OrdinalIgnoreCase);
         /// <summary>Original compiled scripts (key: Scripts\name.pex) that contain player-visible text.</summary>
         public Dictionary<string, byte[]> OriginalScriptBytes { get; } = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Script names (no extension) of compiled scripts deriving from SKI_ConfigBase (SkyUI MCM menus).</summary>
+        public HashSet<string> McmScriptNames { get; } = new(StringComparer.OrdinalIgnoreCase);
         public byte[]? OriginalFontSwfBytes { get; set; }
         public string? FontSourceArchive { get; set; }
     }
@@ -48,9 +50,17 @@ namespace BethesdaTrTranslator.Core.Games
                 .OrderBy(f => GetSortWeight(Path.GetFileName(f), profile, ccList))
                 .ThenBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase);
 
+            var vortexDeployment = ModManagerLocator.ReadVortexDeployment(installPath);
             foreach (string file in pluginFiles)
             {
-                AddPluginCandidate(file, profile, ccList, allArchives, allLooseStrings, result, sourceTag: null);
+                // A Data plugin deployed by Vortex belongs to a staging mod folder: use that mod's metadata/decision.
+                string? stagingMod = ClassifyPlugin(Path.GetFileName(file), profile, ccList) == PluginCategory.Mod
+                    ? vortexDeployment.SourceModDirectory(Path.GetFileName(file)) : null;
+                if (stagingMod != null)
+                    AddPluginCandidate(file, profile, ccList, allArchives, allLooseStrings, result,
+                        sourceTag: "Vortex: " + Path.GetFileName(stagingMod), sourceDirectory: stagingMod);
+                else
+                    AddPluginCandidate(file, profile, ccList, allArchives, allLooseStrings, result, sourceTag: null);
             }
 
             // Mods installed through Mod Organizer 2 / Vortex (read-only; only enabled mods).
@@ -110,26 +120,29 @@ namespace BethesdaTrTranslator.Core.Games
                 SourceDirectory = sourceDirectory
             };
 
-            if (!string.IsNullOrEmpty(sourceDirectory))
+            if (!string.IsNullOrEmpty(sourceDirectory) || plugin.Category == PluginCategory.Mod)
             {
-                var info = ModMetadata.Read(sourceDirectory);
+                ModMetadata info;
+                if (!string.IsNullOrEmpty(sourceDirectory))
+                {
+                    info = ModMetadata.Read(sourceDirectory);
+                    // Deployed Data copy of a staging plugin (Vortex hardlink/copy): remember the staging original too.
+                    string staged = Path.Combine(sourceDirectory, fileName);
+                    if (!File.Exists(staged)) staged = Path.Combine(sourceDirectory, "Data", fileName);
+                    if (File.Exists(staged) && !string.Equals(Path.GetFullPath(staged), Path.GetFullPath(file), StringComparison.OrdinalIgnoreCase))
+                        plugin.StagingFilePath = staged;
+                }
+                else
+                {
+                    info = ModMetadata.ReadLoosePlugin(file);
+                    plugin.SourceLabel = "Data (elle kurulmuş)";
+                }
                 plugin.NexusId = info.NexusId;
                 plugin.ModDisplayName = info.Name;
-                if (info.IsFramework)
-                {
-                    plugin.Selected = false;
-                    plugin.ModNote = $"Betik genişletici/bağımlılık çerçevesi görünüyor ({info.FrameworkReason}); çevrilmez, varsayılan olarak seçilmedi.";
-                }
-                else if (info.IsNonTextCategory)
-                {
-                    plugin.Selected = false;
-                    plugin.ModNote = $"Kategori metin içermiyor ({info.Category}); varsayılan olarak seçilmedi.";
-                }
-                else if (info.IsTranslationMod)
-                {
-                    plugin.Selected = false;
-                    plugin.ModNote = $"Bu mod zaten bir çeviri/dil yaması görünüyor ({info.Reason}); varsayılan olarak seçilmedi.";
-                }
+                var decision = ModTranslationAdvisor.Decide(info, new[] { file }, profile.GameType);
+                plugin.ModVerdict = decision.Verdict;
+                plugin.ModNote = $"{decision.Verdict}: {decision.Reason}";
+                if (!decision.ShouldTranslate) plugin.Selected = false;
             }
 
             foreach (string arch in archives)
@@ -196,7 +209,7 @@ namespace BethesdaTrTranslator.Core.Games
             // interface text and strings of the game itself would otherwise leak into the mod's translation (and
             // the output mod would ship vanilla scripts that override other mods). The game font archive is still
             // read for its font only.
-            bool modsOnly = pluginList.Count > 0 && pluginList.All(p => !string.IsNullOrEmpty(p.SourceDirectory));
+            bool modsOnly = pluginList.Count > 0 && pluginList.All(p => !string.IsNullOrEmpty(p.SourceDirectory) || p.Category == PluginCategory.Mod);
             var fontOnlyArchives = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string arch in globalArchiveCandidates)
             {
@@ -258,6 +271,7 @@ namespace BethesdaTrTranslator.Core.Games
                                 // Keep bytes only when the script has player-visible text; the entry itself is still
                                 // recorded so a later archive's text-free version overrides an earlier one.
                                 byte[] pexBytes = reader.ReadFile(entry.VirtualPath);
+                                if (IsMcmScript(pexBytes)) lock (archiveGate) workspace.McmScriptNames.Add(Path.GetFileNameWithoutExtension(entry.VirtualPath));
                                 localScripts.Add((entry.VirtualPath, TryFindScriptText(pexBytes, encoding) ? pexBytes : null));
                             }
                             else if (entry.VirtualPath.StartsWith(@"Strings\", StringComparison.OrdinalIgnoreCase) &&
@@ -434,7 +448,8 @@ namespace BethesdaTrTranslator.Core.Games
                             }
                         }
 
-                        localEntries.AddRange(extractedPlugin.EmbeddedEntries);
+                        localEntries.AddRange(extractedPlugin.EmbeddedEntries.Where(e =>
+                            e.SubrecordType != "VMAD" || IsMcmScriptEntry(e, workspace)));
                         plugin.ExtractedTextCount = localEntries.Count;
 
                         lock (workspaceGate)
@@ -513,6 +528,21 @@ namespace BethesdaTrTranslator.Core.Games
 
             string relativePath = Path.Combine("Interface", selectedName);
             workspace.OriginalStringsFileBytes[relativePath] = bytes;
+            // Yedek/kurulum için kökeni doğrulanabilir olsun: bayt'lar resmî arşivden geliyorsa kaynak olarak kaydedilir.
+            if (!File.Exists(loosePath) && archived.TryGetValue(selectedName, out var arch) && File.Exists(arch.Archive))
+            {
+                var ai = new FileInfo(arch.Archive);
+                workspace.OriginalStringsSources[relativePath] = new VerifiedLocalizationSource
+                {
+                    Bytes = bytes,
+                    ArchivePath = arch.Archive,
+                    ArchiveEntry = relativePath,
+                    Language = "en",
+                    IsTrustedGameArchive = IsTrustedOfficialArchive(arch.Archive, profile, Path.GetDirectoryName(dataPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)) ?? dataPath, new HashSet<string>(StringComparer.OrdinalIgnoreCase)),
+                    ArchiveLength = ai.Length,
+                    ArchiveLastWriteUtc = ai.LastWriteTimeUtc
+                };
+            }
             InterfaceTextDocument document = InterfaceTextCodec.Read(bytes);
             foreach (var line in document.Lines)
             {
@@ -549,6 +579,16 @@ namespace BethesdaTrTranslator.Core.Games
 
             string relativePath = Path.Combine("Interface", CreditsTextCodec.FileName);
             workspace.OriginalStringsFileBytes[relativePath] = bytes;
+            if (archived.TryGetValue(CreditsTextCodec.FileName, out var ca) && File.Exists(ca.Archive))
+            {
+                var ci = new FileInfo(ca.Archive);
+                workspace.OriginalStringsSources[relativePath] = new VerifiedLocalizationSource
+                {
+                    Bytes = ca.Bytes, ArchivePath = ca.Archive, ArchiveEntry = relativePath, Language = "en",
+                    IsTrustedGameArchive = IsTrustedOfficialArchive(ca.Archive, profile, Path.GetDirectoryName(dataPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)) ?? dataPath, new HashSet<string>(StringComparer.OrdinalIgnoreCase)),
+                    ArchiveLength = ci.Length, ArchiveLastWriteUtc = ci.LastWriteTimeUtc
+                };
+            }
             foreach (var (index, text) in CreditsTextCodec.ReadHeadings(bytes))
             {
                 workspace.Entries.Add(new TranslatableEntry
@@ -625,6 +665,25 @@ namespace BethesdaTrTranslator.Core.Games
             }
         }
 
+        private static readonly byte[] SkiConfigBaseAscii = Encoding.ASCII.GetBytes("SKI_ConfigBase");
+
+        private static bool IsMcmScriptEntry(TranslatableEntry e, ExtractionWorkspace workspace)
+        {
+            string[] parts = e.UniqueKey.Split(new[] { "::" }, StringSplitOptions.None);
+            return parts.Length >= 6 && workspace.McmScriptNames.Contains(parts[4]);
+        }
+
+        private static bool IsMcmScript(byte[] pex)
+        {
+            for (int i = 0; i + SkiConfigBaseAscii.Length <= pex.Length; i++)
+            {
+                int j = 0;
+                while (j < SkiConfigBaseAscii.Length && (pex[i + j] | 0x20) == (SkiConfigBaseAscii[j] | 0x20)) j++;
+                if (j == SkiConfigBaseAscii.Length) return true;
+            }
+            return false;
+        }
+
         private static bool TryFindScriptText(byte[] pex, Encoding encoding)
         {
             try
@@ -658,6 +717,7 @@ namespace BethesdaTrTranslator.Core.Games
                     try
                     {
                         byte[] bytes = File.ReadAllBytes(file);
+                        if (IsMcmScript(bytes)) workspace.McmScriptNames.Add(Path.GetFileNameWithoutExtension(file));
                         scripts[rel] = TryFindScriptText(bytes, encoding) ? bytes : null;
                     }
                     catch (IOException) { scripts[rel] = null; }
@@ -756,8 +816,16 @@ namespace BethesdaTrTranslator.Core.Games
                 return true;
 
             string baseName = Path.GetFileNameWithoutExtension(archiveName);
+            // Resmî DLC / Creation Club arşivleri "<eklenti> - Main.ba2" / "<eklenti> - Textures.ba2" adını taşır.
+            int dash = baseName.LastIndexOf(" - ", StringComparison.Ordinal);
+            string pluginPart = dash > 0 ? baseName[..dash] : baseName;
             return profile.BasePluginNames.Concat(profile.OfficialDlcNames).Concat(creationPlugins)
-                .Any(plugin => string.Equals(baseName, Path.GetFileNameWithoutExtension(plugin), StringComparison.OrdinalIgnoreCase));
+                .Any(plugin =>
+                {
+                    string pb = Path.GetFileNameWithoutExtension(plugin);
+                    return string.Equals(baseName, pb, StringComparison.OrdinalIgnoreCase) ||
+                           string.Equals(pluginPart, pb, StringComparison.OrdinalIgnoreCase);
+                });
         }
 
         private static HashSet<string> LoadCreationClubManifest(GameProfile profile, string installPath)

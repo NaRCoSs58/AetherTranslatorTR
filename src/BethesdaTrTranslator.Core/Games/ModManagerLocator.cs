@@ -15,6 +15,12 @@ namespace BethesdaTrTranslator.Core.Games
         public string Directory { get; init; } = string.Empty; // mod root (plugins live here or in a Data subfolder)
         public string Label => $"{Manager}: {Name}";
 
+        /// <summary>For mods copied straight into Data (Manager "Data"): the single plugin file; empty otherwise.</summary>
+        public string PluginPath { get; init; } = string.Empty;
+
+        /// <summary>Key used by the manual selection list: the mod folder, or the plugin path for Data mods.</summary>
+        public string SelectionKey => PluginPath.Length > 0 ? PluginPath : Directory;
+
         /// <summary>False when the mod is switched off in the active MO2 profile (only listed when includeDisabled is requested).</summary>
         public bool Enabled { get; init; } = true;
 
@@ -71,7 +77,7 @@ namespace BethesdaTrTranslator.Core.Games
                 .ToList();
 
             try { Add(DiscoverMo2(profile, installPath, extras, includeDisabled)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            try { Add(DiscoverVortex(profile, installPath, extras)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
+            try { Add(DiscoverVortex(profile, installPath, extras, includeDisabled)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
             return mods;
         }
 
@@ -265,51 +271,133 @@ namespace BethesdaTrTranslator.Core.Games
 
         // ---------------------------------------------------------------- Vortex
 
-        private static IEnumerable<ManagedMod> DiscoverVortex(GameProfile profile, string installPath, List<string> extras)
+        /// <summary>What Vortex deployed into the game's Data folder (vortex.deployment*.json), read-only.</summary>
+        public sealed class VortexDeployment
         {
-            var stagingDirs = new List<string>();
-            string dataDir = Path.Combine(installPath, "Data");
+            public List<string> StagingPaths { get; } = new();
+            /// <summary>Data-relative file path → staging mod folder name that provided it.</summary>
+            public Dictionary<string, string> FileSources { get; } = new(StringComparer.OrdinalIgnoreCase);
+            public HashSet<string> DeployedMods { get; } = new(StringComparer.OrdinalIgnoreCase);
+            public bool Found { get; set; }
 
-            // Vortex records the staging folder and every deployed mod in the game's Data folder.
-            HashSet<string>? deployed = null;
-            if (System.IO.Directory.Exists(dataDir))
+            /// <summary>Staging folder of the mod that deployed this Data file, or null.</summary>
+            public string? SourceModDirectory(string dataRelativePath)
             {
-                foreach (string manifest in System.IO.Directory.EnumerateFiles(dataDir, "vortex.deployment*.json"))
+                if (!FileSources.TryGetValue(dataRelativePath.Replace('/', '\\'), out string? src)) return null;
+                foreach (string s in StagingPaths)
+                {
+                    string dir = Path.Combine(s, src);
+                    if (System.IO.Directory.Exists(dir)) return dir;
+                }
+                return null;
+            }
+        }
+
+        public static VortexDeployment ReadVortexDeployment(string installPath)
+        {
+            var result = new VortexDeployment();
+            string dataDir = Path.Combine(installPath, "Data");
+            if (!System.IO.Directory.Exists(dataDir)) return result;
+            foreach (string manifest in System.IO.Directory.EnumerateFiles(dataDir, "vortex.deployment*.json"))
+            {
+                try
                 {
                     using var doc = JsonDocument.Parse(File.ReadAllBytes(manifest));
                     var root = doc.RootElement;
-                    if (root.TryGetProperty("stagingPath", out var sp) && sp.GetString() is { Length: > 0 } staging
-                        && System.IO.Directory.Exists(staging))
-                        stagingDirs.Add(staging);
+                    result.Found = true;
+                    if (root.TryGetProperty("stagingPath", out var sp) && sp.GetString() is { Length: > 0 } staging && System.IO.Directory.Exists(staging))
+                        result.StagingPaths.Add(Normalize(staging));
                     if (root.TryGetProperty("files", out var files) && files.ValueKind == JsonValueKind.Array)
-                    {
-                        deployed ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                         foreach (var f in files.EnumerateArray())
-                            if (f.TryGetProperty("source", out var s) && s.GetString() is { Length: > 0 } src)
-                                deployed.Add(src);
-                    }
+                        {
+                            if (!f.TryGetProperty("source", out var s) || s.GetString() is not { Length: > 0 } src) continue;
+                            result.DeployedMods.Add(src);
+                            if (f.TryGetProperty("relPath", out var rp) && rp.GetString() is { Length: > 0 } rel)
+                                result.FileSources[rel.Replace('/', '\\')] = src;
+                        }
                 }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
             }
+            return result;
+        }
 
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            string defaultStaging = Path.Combine(appData, "Vortex", GameDetector.GetVortexGameDomain(profile.GameType), "mods");
-            if (System.IO.Directory.Exists(defaultStaging)) stagingDirs.Add(defaultStaging);
+        /// <summary>Vortex staging folders for a game: manifest staging path, per-user (%APPDATA%) and shared (%PROGRAMDATA%) defaults.</summary>
+        public static List<string> VortexStagingCandidates(GameProfile profile, VortexDeployment deployment)
+        {
+            string domain = GameDetector.GetVortexGameDomain(profile.GameType);
+            var dirs = new List<string>(deployment.StagingPaths);
+            foreach (string baseDir in new[]
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Vortex"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "vortex")
+            })
+            {
+                string d = Path.Combine(baseDir, domain, "mods");
+                if (System.IO.Directory.Exists(d)) dirs.Add(Normalize(d));
+            }
+            return dirs.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        private static IEnumerable<ManagedMod> DiscoverVortex(GameProfile profile, string installPath, List<string> extras, bool includeDisabled)
+        {
+            // Vortex records the staging folder and every deployed mod in the game's Data folder.
+            var deployment = ReadVortexDeployment(installPath);
+            var stagingDirs = VortexStagingCandidates(profile, deployment);
             // User-supplied folders that are not MO2 instances are treated as a Vortex staging / mods folder.
             foreach (string e in extras)
                 if (!File.Exists(Path.Combine(e, "ModOrganizer.ini")) && !System.IO.Directory.Exists(Path.Combine(e, "mods")) && LooksLikeModsFolder(e))
-                    stagingDirs.Add(e);
+                    stagingDirs.Add(Normalize(e));
 
-            foreach (string staging in stagingDirs.Select(Normalize).Distinct(StringComparer.OrdinalIgnoreCase))
+            var manifestStaging = new HashSet<string>(deployment.StagingPaths, StringComparer.OrdinalIgnoreCase);
+            var extraSet = new HashSet<string>(extras.Select(Normalize), StringComparer.OrdinalIgnoreCase);
+            foreach (string staging in stagingDirs.Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 foreach (string modDir in System.IO.Directory.GetDirectories(staging))
                 {
                     string name = Path.GetFileName(modDir);
-                    // With a manifest, only mods Vortex actually deploys count (disabled ones are skipped).
-                    if (deployed != null && !deployed.Contains(name)) continue;
-                    yield return new ManagedMod { Manager = "Vortex", Name = name, Directory = modDir };
+                    // With a manifest, only mods Vortex actually deployed into Data are active in the game. Mods in a
+                    // staging folder the manifest does not point to are installed in Vortex but not deployed.
+                    // Without a manifest Vortex has not deployed anything into this game: default staging mods are inactive.
+                    bool on = extraSet.Contains(staging) ||
+                              (!deployment.Found ? false :
+                              (deployment.DeployedMods.Contains(name) && (manifestStaging.Count == 0 || manifestStaging.Contains(staging))));
+                    if (!on && !includeDisabled) continue;
+                    yield return new ManagedMod { Manager = "Vortex", Name = name, Directory = modDir, Enabled = on };
                 }
             }
         }
+
+        /// <summary>
+        /// Mods copied straight into Data without a manager: plugins that are not base game / DLC / Creation Club /
+        /// Bethesda files and were not deployed by Vortex. One entry per plugin (Directory = Data, PluginPath = plugin).
+        /// </summary>
+        public static List<ManagedMod> DiscoverDataMods(GameProfile profile, string installPath)
+        {
+            var result = new List<ManagedMod>();
+            string dataDir = Path.Combine(installPath, "Data");
+            if (!System.IO.Directory.Exists(dataDir)) return result;
+            var deployment = ReadVortexDeployment(installPath);
+            try
+            {
+                foreach (string f in System.IO.Directory.EnumerateFiles(dataDir, "*.*", SearchOption.TopDirectoryOnly))
+                {
+                    string ext = Path.GetExtension(f).ToLowerInvariant();
+                    if (ext is not (".esp" or ".esm" or ".esl")) continue;
+                    string fn = Path.GetFileName(f);
+                    if (IsOfficialPluginName(profile, fn) || deployment.FileSources.ContainsKey(fn)) continue;
+                    result.Add(new ManagedMod { Manager = "Data", Name = Path.GetFileNameWithoutExtension(f), Directory = dataDir, PluginPath = f });
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return result.OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>Base game, official DLC, Creation Club (cc*.es?) and other Bethesda-shipped plugins.</summary>
+        public static bool IsOfficialPluginName(GameProfile profile, string fileName) =>
+            profile.BasePluginNames.Contains(fileName, StringComparer.OrdinalIgnoreCase) ||
+            profile.OfficialDlcNames.Contains(fileName, StringComparer.OrdinalIgnoreCase) ||
+            ModTranslationAdvisor.OfficialNonModPlugins.Contains(fileName) ||
+            (profile.SupportsCreationClub && fileName.StartsWith("cc", StringComparison.OrdinalIgnoreCase));
 
         private static string Normalize(string p)
         {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -39,9 +39,9 @@ namespace BethesdaTrTranslator.App
             {
                 AppVisualMode.Skyrim => new[] { "skyrim_hero.jpg" },
                 AppVisualMode.Fallout4 => new[] { "fallout4_hero.jpg" },
-                AppVisualMode.Fallout76 => new[] { "fallout76_hero.jpg", "fallout76_cover.jpg" },
-                AppVisualMode.Fallout3 => new[] { "fallout3_hero.jpg", "fallout3_cover.jpg" },
-                AppVisualMode.FalloutNV => new[] { "fallout_nv_hero.jpg", "fallout_nv_cover.jpg" },
+                AppVisualMode.Fallout76 => new[] { "fallout76_hero.jpg" },
+                AppVisualMode.Fallout3 => new[] { "fallout3_hero.jpg" },
+                AppVisualMode.FalloutNV => new[] { "fallout_nv_hero.jpg" },
                 AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => new[] { "oblivion_hero.jpg" },
                 _ => new[] { "skyrim_hero.jpg", "fallout4_hero.jpg", "fallout76_hero.jpg", "fallout_nv_hero.jpg" }
             };
@@ -57,9 +57,22 @@ namespace BethesdaTrTranslator.App
             if (!Directory.Exists(dir)) return new List<Uri>();
 
             return Directory.GetFiles(dir, "live_*.jpg")
+                .Where(IsGoodWallpaper)
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
                 .Select(f => new Uri(f, UriKind.Absolute))
                 .ToList();
+        }
+
+        // Bulanık görünenleri ele: dar bannerlar (1920x620) ve düşük çözünürlük (<1600 px) kullanılmaz.
+        private static bool IsGoodWallpaper(string path)
+        {
+            try
+            {
+                var f = BitmapDecoder.Create(new Uri(path), BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
+                double ratio = (double)f.PixelWidth / Math.Max(1, f.PixelHeight);
+                return f.PixelWidth >= 1600 && ratio >= 1.5 && ratio <= 1.9;
+            }
+            catch { return false; }
         }
 
         public List<Uri> GetPortalSlides(AppVisualMode mode)
@@ -81,7 +94,7 @@ namespace BethesdaTrTranslator.App
                 bmp.BeginInit();
                 bmp.UriSource = uri;
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.DecodePixelWidth = 1920;
+                bmp.DecodePixelWidth = 2560;
                 bmp.EndInit();
                 bmp.Freeze();
                 _memCache.TryAdd(key, bmp);
@@ -149,7 +162,7 @@ namespace BethesdaTrTranslator.App
                                     string? u = urlEl.GetString();
                                     if (IsTrustedSteamImageUrl(u) && !remoteUrls.Contains(u!, StringComparer.OrdinalIgnoreCase))
                                         remoteUrls.Add(u!);
-                                    if (remoteUrls.Count >= 5) break;
+                                    if (remoteUrls.Count >= 10) break;
                                 }
                             }
                         }
@@ -159,7 +172,7 @@ namespace BethesdaTrTranslator.App
                 {
                     // Non-fatal: fall back seamlessly to built-in curated slides
                 }
-                if (remoteUrls.Count >= 5) break;
+                if (remoteUrls.Count >= 10) break;
             }
 
             var syncedUris = new List<Uri>();
@@ -214,8 +227,7 @@ namespace BethesdaTrTranslator.App
 
         private static List<Uri> MergeSlides(AppVisualMode mode, List<Uri> builtIn, List<Uri> live)
         {
-            if (mode is AppVisualMode.Fallout3 or AppVisualMode.FalloutNV)
-                return builtIn.Skip(1).Concat(builtIn.Take(1)).Concat(live).ToList();
+            if (live.Count > 0) return live.ToList();
             var merged = new List<Uri>();
             if (builtIn.Count > 0) merged.Add(builtIn[0]); // keep signature hero/Vault Boy lead slide first
             merged.AddRange(live);

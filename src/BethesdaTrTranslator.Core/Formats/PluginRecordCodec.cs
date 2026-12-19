@@ -324,6 +324,29 @@ namespace BethesdaTrTranslator.Core.Formats
                     continue;
                 }
 
+                // MCM quests keep page / option labels as String properties of their attached script (VMAD). The caller
+                // keeps only scripts that really derive from SKI_ConfigBase (see PluginScanner).
+                if (recordType == "QUST" && sub.Type == "VMAD")
+                {
+                    foreach (var vp in VmadStringProperties.Parse(sub.Data, encoding))
+                    {
+                        if (!IsMenuLabelText(vp.Value)) continue;
+                        result.EmbeddedEntries.Add(new TranslatableEntry
+                        {
+                            UniqueKey = BuildEmbeddedKey(pluginFileName, formId, recordType, sub.Type, occ) + "::" + vp.KeySuffix,
+                            PluginFileName = pluginFileName,
+                            SourceKind = TextSourceKind.EmbeddedSubrecord,
+                            FormId = formId,
+                            RecordType = recordType,
+                            SubrecordType = sub.Type,
+                            EditorId = editorId,
+                            SubrecordOccurrenceIndex = occ,
+                            OriginalText = vp.Value
+                        });
+                    }
+                    continue;
+                }
+
                 if (!RecordSubrecordRules.TryGetTextSourceKind(recordType, sub.Type, editorId, out var sourceKind))
                     continue;
 
@@ -438,6 +461,28 @@ namespace BethesdaTrTranslator.Core.Formats
                         var sub = subrecords[i];
                         occurrenceCounts.TryGetValue(sub.Type, out int occ);
                         occurrenceCounts[sub.Type] = occ + 1;
+
+                        if (type == "QUST" && sub.Type == "VMAD")
+                        {
+                            var vprops = VmadStringProperties.Parse(sub.Data, encoding);
+                            var repl = new Dictionary<VmadStringProperty, string>();
+                            foreach (var vp in vprops)
+                            {
+                                string vkey = BuildEmbeddedKey(pluginFileName, formId, type, sub.Type, occ) + "::" + vp.KeySuffix;
+                                if (translationsByUniqueKey.TryGetValue(vkey, out string? vt) && !string.IsNullOrEmpty(vt) &&
+                                    !string.Equals(vt, vp.Value, StringComparison.Ordinal))
+                                {
+                                    if (vp.Value.Contains("}%", StringComparison.Ordinal)) vt = vt.Replace("} %", "}%");
+                                    repl[vp] = vt;
+                                }
+                            }
+                            if (repl.Count > 0)
+                            {
+                                subrecords[i] = (sub.Type, VmadStringProperties.Apply(sub.Data, vprops, repl, encoding));
+                                anyModified = true;
+                            }
+                            continue;
+                        }
 
                         if (!RecordSubrecordRules.TryGetTextSourceKind(type, sub.Type, editorId, out _))
                             continue;
@@ -597,6 +642,17 @@ namespace BethesdaTrTranslator.Core.Formats
             }
 
             return len > 0 ? encoding.GetString(data, 0, len) : string.Empty;
+        }
+
+        /// <summary>Human-readable label (not an identifier, path, $key or code-like token).</summary>
+        private static bool IsMenuLabelText(string text)
+        {
+            if (!IsTranslatableText(text)) return false;
+            string t = text.Trim();
+            if (t.StartsWith("$", StringComparison.Ordinal) || t.StartsWith("::", StringComparison.Ordinal)) return false;
+            if (t.IndexOfAny(new[] { '\\', '/', ':' }) >= 0 && t.IndexOf(' ') < 0) return false;
+            if (t.IndexOf(' ') < 0 && (t.Contains('_') || t.Contains('.'))) return false;
+            return true;
         }
 
         private static bool IsTranslatableText(string text)

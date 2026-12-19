@@ -357,8 +357,77 @@ namespace BethesdaTrTranslator.Core.Translation
         public Task<string> TranslateAsync(string englishText, CancellationToken ct = default) =>
             TranslateWithModeAsync(englishText, EngineMode, ct);
 
-        public Task<List<string>> TranslateBatchAsync(IReadOnlyList<string> englishTexts, CancellationToken ct = default) =>
-            TranslateBatchWithModeAsync(englishTexts, EngineMode, ct);
+        private static readonly System.Threading.AsyncLocal<string?> ForcedSourceLang = new();
+        private static readonly System.Threading.AsyncLocal<string?> ForcedTargetLang = new();
+
+        public async Task<List<string>> TranslateBatchAsync(IReadOnlyList<string> englishTexts, CancellationToken ct = default)
+        {
+            // İngilizce olmayan satırlar (Rusça, Almanca, Fransızca… dil paketleri) kaynak dili otomatik algılanarak çevrilir.
+            var foreign = new List<int>();
+            for (int i = 0; i < englishTexts.Count; i++)
+                if (ForeignLanguageDetector.IsLikelyNonEnglish(englishTexts[i])) foreign.Add(i);
+            if (foreign.Count == 0)
+                return await TranslateBatchWithModeAsync(englishTexts, EngineMode, ct);
+            // Parçanın çoğu yabancı dilse (dil paketi / yabancı mod), kısa satırlar ("Schwert", "Меч") da aynı dilden sayılır:
+            // tek başına dili anlaşılmaz, ama yanındaki satırların diliyle birlikte doğru çevrilir.
+            if (foreign.Count * 100 >= englishTexts.Count * 40)
+                for (int i = 0; i < englishTexts.Count; i++)
+                    if (!foreign.Contains(i) && englishTexts[i].Any(char.IsLetter) &&
+                        englishTexts[i].IndexOfAny(new[] { 'ı', 'İ', 'ş', 'Ş', 'ğ', 'Ğ' }) < 0)
+                        foreign.Add(i);
+
+            var result = new string[englishTexts.Count];
+            var englishIdx = Enumerable.Range(0, englishTexts.Count).Except(foreign).ToList();
+            if (englishIdx.Count > 0)
+            {
+                var part = await TranslateBatchWithModeAsync(englishIdx.Select(i => englishTexts[i]).ToList(), EngineMode, ct);
+                for (int k = 0; k < englishIdx.Count; k++) result[englishIdx[k]] = k < part.Count ? part[k] : englishTexts[englishIdx[k]];
+            }
+            foreach (int i in foreign)
+            {
+                ct.ThrowIfCancellationRequested();
+                string translated = string.Empty;
+                // 1) Bing, kaynak dili otomatik algılayarak
+                ForcedSourceLang.Value = "auto-detect";
+                try
+                {
+                    var b = await TranslateBatchWithModeAsync(new[] { englishTexts[i] }, TranslationEngineMode.BingOnly, ct);
+                    if (b.Count == 1 && !string.IsNullOrWhiteSpace(b[0]) && !string.Equals(b[0], englishTexts[i], StringComparison.Ordinal)) translated = b[0];
+                }
+                catch (HttpRequestException) { }
+                catch (InvalidOperationException) { }
+                catch (TaskCanceledException) when (!ct.IsCancellationRequested) { }
+                finally { ForcedSourceLang.Value = null; }
+                if (!string.IsNullOrWhiteSpace(translated)) { result[i] = translated; continue; }
+                // 2) Google, kaynak dili otomatik
+                try { translated = await TranslateViaGoogleSingleAsync(englishTexts[i], "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t", ct); }
+                catch (HttpRequestException) { }
+                catch (TaskCanceledException) when (!ct.IsCancellationRequested) { }
+                if (!string.IsNullOrWhiteSpace(translated) && !string.Equals(translated, englishTexts[i], StringComparison.Ordinal)) { result[i] = translated; continue; }
+                // 3) Son çare: önce İngilizceye (kaynak dil otomatik), sonra İngilizceden Türkçeye; anlam yanındaki çeviriyle birlikte korunur.
+                try
+                {
+                    ForcedSourceLang.Value = "auto-detect"; ForcedTargetLang.Value = "en";
+                    string pivot = string.Empty;
+                    try
+                    {
+                        var p = await TranslateBatchWithModeAsync(new[] { englishTexts[i] }, TranslationEngineMode.BingOnly, ct);
+                        if (p.Count == 1) pivot = p[0];
+                    }
+                    finally { ForcedSourceLang.Value = null; ForcedTargetLang.Value = null; }
+                    if (!string.IsNullOrWhiteSpace(pivot) && !string.Equals(pivot, englishTexts[i], StringComparison.Ordinal))
+                    {
+                        var tr = await TranslateBatchWithModeAsync(new[] { pivot }, EngineMode, ct);
+                        if (tr.Count == 1 && !string.IsNullOrWhiteSpace(tr[0])) translated = tr[0];
+                    }
+                }
+                catch (HttpRequestException) { }
+                catch (InvalidOperationException) { }
+                catch (TaskCanceledException) when (!ct.IsCancellationRequested) { }
+                result[i] = string.IsNullOrWhiteSpace(translated) ? englishTexts[i] : translated;
+            }
+            return result.ToList();
+        }
 
         public async Task<string> TranslateWithModeAsync(string englishText, TranslationEngineMode mode, CancellationToken ct = default)
         {
@@ -393,7 +462,8 @@ namespace BethesdaTrTranslator.Core.Translation
                     ?? throw new InvalidOperationException("DeepL kullanılamıyor. Anahtarı, bağlantıyı ve kotayı kontrol edin.");
 
             // Auto mode must never generate paid usage: DeepL is used only after explicit selection.
-            bool useDeepL = mode == TranslationEngineMode.DeepLAndHybrid && HasHealthyDeepLKey;
+            // Kullanıcı kendi DeepL anahtarını girdiyse (açık izin) otomatik modda da kullanılır; kota dolunca sağlıklı sayılmaz ve diğer motorlara geçilir.
+            bool useDeepL = mode is TranslationEngineMode.DeepLAndHybrid or TranslationEngineMode.AutoMultiEngine && HasHealthyDeepLKey;
             bool allowBing = mode is TranslationEngineMode.AutoMultiEngine or TranslationEngineMode.DeepLAndHybrid or TranslationEngineMode.BingOnly;
             bool allowGoogle = mode is TranslationEngineMode.AutoMultiEngine or TranslationEngineMode.DeepLAndHybrid or TranslationEngineMode.GoogleOnly or TranslationEngineMode.LingvaAndMyMemory;
             bool allowMyMemory = mode is TranslationEngineMode.AutoMultiEngine or TranslationEngineMode.DeepLAndHybrid or TranslationEngineMode.LingvaAndMyMemory;
@@ -754,7 +824,11 @@ namespace BethesdaTrTranslator.Core.Translation
                 using var resp = await SendWithLimitsAsync(_deepLRequestGate, () => _http.SendAsync(req, ct), ct);
                 if (resp.StatusCode == HttpStatusCode.TooManyRequests || (int)resp.StatusCode == 456 || resp.StatusCode == HttpStatusCode.Forbidden)
                 {
-                    SetExponentialCooldown(ref _deepLCooldownUntilTicks, ref _deepLFailureCount, 5, 120);
+                    // 456 = aylık kota dolu: saatlerce boşuna denemeyip diğer motorlara geç (1 saat sonra tekrar bak).
+                    if ((int)resp.StatusCode == 456)
+                        Interlocked.Exchange(ref _deepLCooldownUntilTicks, DateTime.UtcNow.AddHours(1).Ticks);
+                    else
+                        SetExponentialCooldown(ref _deepLCooldownUntilTicks, ref _deepLFailureCount, 5, 120);
                     return null;
                 }
                 resp.EnsureSuccessStatusCode();
@@ -1152,8 +1226,8 @@ namespace BethesdaTrTranslator.Core.Translation
 
             var form = new List<KeyValuePair<string, string>>
             {
-                new("fromLang", "en"),
-                new("to", "tr"),
+                new("fromLang", ForcedSourceLang.Value ?? "en"),
+                new("to", ForcedTargetLang.Value ?? "tr"),
                 new("text", text),
                 new("token", slot.Token!),
                 new("key", slot.Key!)

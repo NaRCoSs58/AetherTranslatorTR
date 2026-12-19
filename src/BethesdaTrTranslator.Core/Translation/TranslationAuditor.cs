@@ -33,6 +33,8 @@ namespace BethesdaTrTranslator.Core.Translation
             "fire", "frost", "shock", "damage", "restore", "fortify", "resist", "cure",
             "press", "choose", "select", "requires", "overseer", "wasteland", "radiation",
             "terminal", "holotape", "scrap", "transfer", "empty", "bottlecaps", "bobby",
+            "settlement", "settlers", "settler", "legendary", "workbench", "ammo", "weapon", "weapons",
+            "perk", "irradiated", "raiders",
             "yes", "no", "never", "always", "nothing", "something", "everything",
             "anyone", "everyone", "someone", "here", "now", "just", "very", "good",
             "well", "right", "wrong", "look", "tell", "think", "mean", "away",
@@ -43,6 +45,12 @@ namespace BethesdaTrTranslator.Core.Translation
             "heard", "found", "told", "gave", "made", "came", "went", "took",
             "knew", "seen", "got", "sure", "luck", "mind", "way", "life", "death",
             "dead", "alive", "friend", "enemy", "sir", "guard", "captain", "die"
+        };
+
+        public static readonly HashSet<string> StrictEnglishFunctionWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "of", "and", "that", "which", "with", "their", "these", "those", "this", "are", "was", "were",
+            "have", "has", "from", "they", "been", "may", "would", "could", "there", "such", "into", "its", "than"
         };
 
         private static readonly Regex WordRx = new(@"\b[A-Za-z]{2,}\b", RegexOptions.Compiled);
@@ -65,8 +73,16 @@ namespace BethesdaTrTranslator.Core.Translation
                 // Identical text: flag only if it contains genuine common English words/verbs/articles.
                 // Proper nouns like "Jarl Balgruuf", "Raldbthar", "Aventus Aretino", "Pip-Boy" stay untouched.
                 string noTags = TagProtector.TokenPattern.Replace(trimmedOrig, " ");
+                // Zaten Türkçe olan metin (önceki çalıştırmada yazılmış): Türkçe harf veya ek varsa İngilizce sayma.
+                if (noTags.IndexOfAny("çğıöşüÇĞİÖŞÜ".ToCharArray()) >= 0)
+                    return false;
+                // Ek kısmı (Nick'in, Sentetik'in) ayrı kelime sayılmasın.
+                noTags = System.Text.RegularExpressions.Regex.Replace(noTags, @"['’][A-Za-zçğıöşü]+", " ");
                 var words = WordRx.Matches(noTags).Select(m => m.Value).ToList();
                 if (words.Count == 0)
+                    return false;
+                // Karakter adı "Bobby" ("[Bobby]") İngilizce sayılmaz.
+                if (words.Count == 1 && words[0] == "Bobby")
                     return false;
 
                 return words.Any(w => CommonEnglishWords.Contains(w));
@@ -75,6 +91,13 @@ namespace BethesdaTrTranslator.Core.Translation
             // Catch half-baked translations where a long English sentence stayed overwhelmingly English (>= 5 stopwords)
             string strippedTrans = TagProtector.TokenPattern.Replace(trimmedTrans, " ");
             var transWords = WordRx.Matches(strippedTrans).Select(m => m.Value).ToList();
+            // Sözlük düzeltmeleri İngilizce metne dokunsa bile (kitap içi) yalnızca İngilizce'ye özgü işlev kelimelerinden yakala.
+            if (transWords.Count >= 6)
+            {
+                int strict = transWords.Count(w => StrictEnglishFunctionWords.Contains(w));
+                if (strict >= 3 && (double)strict / transWords.Count >= 0.10)
+                    return true;
+            }
             if (transWords.Count >= 6)
             {
                 int stopCount = transWords.Count(w => CommonEnglishWords.Contains(w));

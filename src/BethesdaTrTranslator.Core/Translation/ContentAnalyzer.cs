@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -89,6 +89,9 @@ namespace BethesdaTrTranslator.Core.Translation
         };
 
         private static readonly Regex WordRx = new(@"[A-Za-z']+", RegexOptions.Compiled);
+        private static readonly Regex SoundWordRx = new(
+            @"^(?:a+[hrg]*|u+[ahr]*|h+(?:m+|n+g*h*|r+m*|uh*|a+h*|o+h*)|g+r+[argh]*|o+h*|e+[hr]*|h?m+|n+g+[ha]*|w+[ao]+h*|y+a+h*|a+r+g+h*|s+h+|p+f+t*|t+s+k*|h+a+)$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex AssetExtEndRx = new(
             @"(?:^|[\\/])[A-Za-z0-9_\-\. ]+\.(nif|dds|bgsm|bgem|hkx|wav|fuz|xwm|lip|fus|bik|bk2|tri|lod|bto|btr|uvd|pex|psc|swf|bsa|ba2|esm|esp|esl|txt|ini|xml|json)$",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -184,8 +187,13 @@ namespace BethesdaTrTranslator.Core.Translation
             }
 
             var words = WordRx.Matches(stripped).Select(m => m.Value).ToList();
-            if (words.Count == 0)
+            // Yalnızca ses/ünlem satırları ("Aah!", "Hnnngh...", "Uah, uah!", "Grrr"): çevrilmez, olduğu gibi kalır.
+            if (words.Count > 0 && words.Count <= 6 && words.All(w => SoundWordRx.IsMatch(w)))
                 return ContentDisposition.SkipCodeOrTechnical;
+
+            // Latin harf yoksa ama başka alfabeden harf varsa (Kiril, Yunan, Çince…) satır yabancı dil metnidir: çevrilir.
+            if (words.Count == 0)
+                return stripped.Any(char.IsLetter) ? ContentDisposition.Translate : ContentDisposition.SkipCodeOrTechnical;
 
             if (!protectSkyrimDragonLanguage)
                 return ContentDisposition.Translate;

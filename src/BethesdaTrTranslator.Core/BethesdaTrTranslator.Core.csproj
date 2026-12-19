@@ -18,6 +18,7 @@
     <EmbeddedResource Include="..\..\dictionaries\fallout3_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout3_tr_glossary.json" />
     <EmbeddedResource Include="..\..\dictionaries\falloutnv_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.falloutnv_tr_glossary.json" />
     <EmbeddedResource Include="..\..\dictionaries\fallout4_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout4_tr_glossary.json" />
+    <EmbeddedResource Include="..\..\dictionaries\fallout4_ui_community_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.fallout4_ui_community_tr.txt" />
     <EmbeddedResource Include="..\..\dictionaries\fallout76_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout76_tr_glossary.json" />
     <EmbeddedResource Include="..\..\dictionaries\oblivion_classic_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.oblivion_classic_tr_glossary.json" />
     <EmbeddedResource Include="..\..\dictionaries\oblivion_remastered_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.oblivion_remastered_tr_glossary.json" />

@@ -1,0 +1,155 @@
+using System.Collections.Generic;
+using System.Linq;
+using System;
+using System.IO;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+
+namespace BethesdaTrTranslator.App;
+
+/// <summary>
+/// Mod resimleri için Nexus sayfasının "og:image" resmini alır ve diske kaydeder (ikinci açılışta internet gerekmez).
+/// Kullanıcının "Nexus'ta gözat" penceresindeki oturumunu (aynı WebView2 klasörü) kullanır; API anahtarı yoktur.
+/// </summary>
+internal static class NexusImageCache
+{
+    private static readonly SemaphoreSlim Gate = new(1, 1);
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+    private static Window? _host;
+    private static WebView2? _view;
+
+    private static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+    private static string CacheDir => Path.Combine(Root, "ModImages");
+
+    public static string? Cached(string domain, int id)
+    {
+        string p = Path.Combine(CacheDir, $"{domain}_{id}.jpg");
+        return File.Exists(p) && new FileInfo(p).Length > 1024 ? p : null;
+    }
+
+    private static readonly SemaphoreSlim Parallel = new(4, 4);
+    private static Task<bool>? _session;
+
+    private static string NonePath(string domain, int id) => Path.Combine(CacheDir, $"{domain}_{id}.none");
+
+    /// <summary>
+    /// Kurulu modların resimlerini kendiliğinden indirir; artık kurulu olmayan modların resimlerini (ve "resim yok" işaretlerini) siler.
+    /// Boş liste hiçbir şeyi silmez (tarama hatasına karşı).
+    /// </summary>
+    public static async Task SyncAsync(string domain, IReadOnlyCollection<int> installedIds)
+    {
+        if (installedIds.Count == 0) return;
+        try
+        {
+            if (Directory.Exists(CacheDir))
+                foreach (string f in Directory.EnumerateFiles(CacheDir, domain + "_*"))
+                {
+                    string name = Path.GetFileNameWithoutExtension(f);
+                    if (int.TryParse(name.AsSpan(domain.Length + 1), out int id) && !installedIds.Contains(id))
+                        try { File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                }
+        }
+        catch (IOException) { }
+        await Task.WhenAll(installedIds.Select(id => FetchAsync(domain, id)));
+    }
+
+    public static async Task<string?> FetchAsync(string domain, int id)
+    {
+        string? c = Cached(domain, id);
+        if (c != null) return c;
+        if (File.Exists(NonePath(domain, id)) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(NonePath(domain, id))).TotalDays < 7) return null;
+        await Parallel.WaitAsync();
+        try
+        {
+            c = Cached(domain, id);
+            if (c != null) return c;
+            await EnsureAsync();
+            var core = _view?.CoreWebView2;
+            if (core == null) return null;
+            _session ??= OpenSessionAsync(core);
+            if (!await _session) { _session = null; return null; }
+
+            // Hızlı yol: nexusmods.com sayfasının içinden (aynı oturum/çerez) mod sayfası getirilir; sayfa açılmaz.
+            string expr = "(async()=>{try{const r=await fetch('/" + domain + "/mods/" + id + "',{credentials:'include'});const t=await r.text();" +
+                "const m=t.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/)||t.match(/content=\"([^\"]+)\"\\s+property=\"og:image\"/);return m?m[1]:'';}catch(e){return ''}})()";
+            string req = JsonSerializer.Serialize(new { expression = expr, awaitPromise = true, returnByValue = true });
+            string res = await core.CallDevToolsProtocolMethodAsync("Runtime.evaluate", req);
+            string url = string.Empty;
+            using (var doc = JsonDocument.Parse(res))
+                if (doc.RootElement.TryGetProperty("result", out var r1) && r1.TryGetProperty("value", out var v1)) url = v1.GetString() ?? string.Empty;
+
+            if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.Contains("noimage", StringComparison.OrdinalIgnoreCase))
+            {
+                Directory.CreateDirectory(CacheDir);
+                if (url.Length > 0) await File.WriteAllTextAsync(NonePath(domain, id), "yok"); // modun resmi yok: tekrar tekrar sorulmaz
+                return null;
+            }
+
+            byte[]? bytes = null;
+            string full = url.Replace("/thumbnails/", "/");
+            foreach (string candidate in new[] { full, url })
+            {
+                try { bytes = await Http.GetByteArrayAsync(candidate); if (bytes.Length > 2048) break; bytes = null; }
+                catch (HttpRequestException) { bytes = null; }
+            }
+            if (bytes == null) return null;
+            Directory.CreateDirectory(CacheDir);
+            string path = Path.Combine(CacheDir, $"{domain}_{id}.jpg");
+            await File.WriteAllBytesAsync(path, bytes);
+            return path;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException or JsonException
+                                      or TaskCanceledException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+        {
+            return null;
+        }
+        finally { Parallel.Release(); }
+    }
+
+    // Nexus ana sayfasını bir kez açar (Cloudflare çerezi alınır); sonraki tüm istekler sayfa içinden yapılır.
+    private static async Task<bool> OpenSessionAsync(CoreWebView2 core)
+    {
+        var tcs = new TaskCompletionSource<bool>();
+        void Done(object? s, CoreWebView2NavigationCompletedEventArgs e) => tcs.TrySetResult(e.IsSuccess);
+        core.NavigationCompleted += Done;
+        try
+        {
+            core.Navigate("https://www.nexusmods.com/");
+            if (await Task.WhenAny(tcs.Task, Task.Delay(30000)) != tcs.Task || !await tcs.Task) return false;
+        }
+        finally { core.NavigationCompleted -= Done; }
+        for (int i = 0; i < 10; i++)
+        {
+            string title = JsonSerializer.Deserialize<string>(await core.ExecuteScriptAsync("document.title")) ?? string.Empty;
+            if (!title.Contains("moment", StringComparison.OrdinalIgnoreCase) && !title.Contains("Just", StringComparison.OrdinalIgnoreCase)) return true;
+            await Task.Delay(1500);
+        }
+        return false;
+    }
+    private static async Task EnsureAsync()
+    {
+        if (_view?.CoreWebView2 != null) return;
+        _view = new WebView2();
+        _host = new Window
+        {
+            Width = 900, Height = 700, Left = -5000, Top = -5000, ShowInTaskbar = false, ShowActivated = false,
+            WindowStyle = WindowStyle.None, Content = _view, Owner = Application.Current?.MainWindow
+        };
+        _host.Show();
+        string dir = Path.Combine(Root, "NexusBrowser");
+        Directory.CreateDirectory(dir);
+        var env = await CoreWebView2Environment.CreateAsync(null, dir);
+        await _view.EnsureCoreWebView2Async(env);
+    }
+
+    public static void Shutdown()
+    {
+        try { _host?.Close(); } catch (InvalidOperationException) { }
+        _host = null; _view = null;
+    }
+}

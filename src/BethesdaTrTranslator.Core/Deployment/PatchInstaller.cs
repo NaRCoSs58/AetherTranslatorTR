@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -53,6 +53,10 @@ namespace BethesdaTrTranslator.Core.Deployment
             if (!profile.IsFullTranslationSupported || profile.GameType == Models.GameType.Fallout76)
                 throw new NotSupportedException("Bu oyun profili için yama/üçüncü taraf mod kurulumu desteklenmiyor; hiçbir çıktı kurulmadı.");
 
+            // Fallout 4 has no Turkish language slot (sLanguage only knows the official languages), so a
+            // "_Turkish" file set would never load: the patch must override the *_en files instead.
+            options.LanguageStrategy = EffectiveLanguageStrategy(profile.GameType, options.LanguageStrategy);
+
             progress?.Report(new TranslationProgressReport
             {
                 Phase = "[3] Sistem 3 — Dosyalar Derleniyor",
@@ -70,6 +74,9 @@ namespace BethesdaTrTranslator.Core.Deployment
             {
                 if (!string.IsNullOrEmpty(e.TranslatedText) && TagProtector.TryRepairEngineText(e.OriginalText, e.TranslatedText, out string fixedText))
                     e.TranslatedText = fixedText;
+                // Oyun fontlarında uzun/orta tire glifi yok → kare kutucuk çıkıyordu.
+                if (!string.IsNullOrEmpty(e.TranslatedText) && (e.TranslatedText.Contains('—') || e.TranslatedText.Contains('–')))
+                    e.TranslatedText = e.TranslatedText.Replace('—', '-').Replace('–', '-');
             }
 
             // 1. Rebuild all translated .STRINGS / .DLSTRINGS / .ILSTRINGS files in parallel
@@ -227,11 +234,37 @@ namespace BethesdaTrTranslator.Core.Deployment
             // 3. Patch original fonts_en.swf for Turkish glyphs (ı, İ, ğ, Ğ, ş, Ş)
             SwfPatchReport? fontReport = null;
             if (options.PatchTurkishFontGlyphs && profile.GameType == GameType.SkyrimSE
-                && TryLoadSkyrimReferenceFonts(out byte[] refSwf, out byte[] refConfig))
+                && SkyrimVanillaFontBytes(workspace, gameInstallPath) is { } vanillaSwf)
             {
-                // Community-tested fonts_tr.swf + fontconfig.txt: consistent glyph sizes, Turkish letters, menu fonts unchanged.
-                generatedFiles[@"Interface\fonts_tr.swf"] = refSwf;
-                generatedFiles[@"Interface\fontconfig.txt"] = refConfig;
+                // Oyunun ORİJİNAL fontları (Futura + kitap/el yazısı) birebir korunur; yalnızca eksik Türkçe harfler
+                // (ğ Ğ ı İ ş Ş) fontun kendi vektör çizgileriyle eklenir. Boyut/stil değişmez.
+                var (patchedSwf, report) = SwfTurkishFontPatcher.PatchTurkishGlyphs(vanillaSwf, regenerate: true);
+                fontReport = report;
+                generatedFiles[profile.FontSwfRelativePath] = patchedSwf;
+                generatedFiles[@"Interface\fontconfig.txt"] = Encoding.UTF8.GetBytes(SkyrimVanillaFontConfig);
+            }
+            else if (options.PatchTurkishFontGlyphs && profile.GameType == GameType.Fallout4)
+            {
+                // Fallout 4: yazı tipleri oyunun kendi BA2'sinden okunur, yamalı kopyalar loose dosya olarak yazılır (BA2'ye dokunulmaz).
+                IArchiveReader? ifaceBa2 = null;
+                try
+                {
+                    string dataDir = Path.Combine(gameInstallPath, "Data");
+                    string ba2Path = Path.Combine(dataDir, "Fallout4 - Interface.ba2");
+                    if (File.Exists(ba2Path)) ifaceBa2 = ArchiveFactory.Open(ba2Path);
+                    var files = Fallout4FontBuilder.Build(p =>
+                    {
+                        string loose = Path.Combine(dataDir, p);
+                        if (File.Exists(loose)) return File.ReadAllBytes(loose);
+                        return ifaceBa2 != null && ifaceBa2.Contains(p) ? ifaceBa2.ReadFile(p) : null;
+                    });
+                    foreach (var f in files) generatedFiles[f.RelativePath] = f.Bytes;
+                }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    // Font yaması başarısızsa oyun dosyaları olduğu gibi kalır.
+                }
+                finally { (ifaceBa2 as IDisposable)?.Dispose(); }
             }
             else if (options.PatchTurkishFontGlyphs && workspace.OriginalFontSwfBytes != null)
             {
@@ -243,10 +276,29 @@ namespace BethesdaTrTranslator.Core.Deployment
                 }
             }
 
+            // 3a. Fallout 4: Türkçe dergi/çizgi roman dokuları (Nexus 33471) — ExtraPacks\Fallout4\Textures varsa loose olarak eklenir.
+            // Yalnızca ana oyun çevirisinde (arayüz metni de varsa); salt-mod çalıştırmalarında 250 MB doku taşınmaz.
+            if (profile.GameType == GameType.Fallout4 &&
+                workspace.Entries.Any(e => e.SourceKind == TextSourceKind.InterfaceText))
+            {
+                try
+                {
+                    string packRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "AetherTranslatorTR", "ExtraPacks", "Fallout4");
+                    string texDir = Path.Combine(packRoot, "Textures");
+                    if (Directory.Exists(texDir))
+                        foreach (string file in Directory.EnumerateFiles(texDir, "*.dds", SearchOption.AllDirectories))
+                            generatedFiles[Path.GetRelativePath(packRoot, file)] = File.ReadAllBytes(file);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* ek doku paketi okunamazsa yama yine kurulur */ }
+            }
+
             // 3b. Fallout 3 / New Vegas / Oblivion: Gamebryo bitmap fonts get the CP1254 Turkish glyphs (loose override in the mod).
             BitmapFontDeployReport? bitmapFonts = null;
             if (options.PatchTurkishFontGlyphs && BitmapFontDeployer.Applies(profile))
                 bitmapFonts = BitmapFontDeployer.Build(profile, gameInstallPath, generatedFiles);
+
+            SubtitleSettings.EnableIfOff(profile.GameType);
 
             var generatedDict = new Dictionary<string, byte[]>(generatedFiles, StringComparer.OrdinalIgnoreCase);
 
@@ -274,6 +326,13 @@ namespace BethesdaTrTranslator.Core.Deployment
                 string modName = SanitizeFileName(options.ModName);
 
                 string modRoot = targetModParent;
+                // Önceki çıktımız (kaldırma .bat'ı var) ise silinmez; yan klasöre taşınıp yeni çıktı temiz klasöre yazılır.
+                if (Directory.Exists(modRoot) && Directory.EnumerateFileSystemEntries(modRoot).Any() &&
+                    File.Exists(Path.Combine(modRoot, ModOutputUninstaller.BatName)))
+                {
+                    string archived = modRoot + "_eski_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                    Directory.Move(modRoot, archived);
+                }
                 if (Directory.Exists(modRoot) && Directory.EnumerateFileSystemEntries(modRoot).Any())
                     throw new IOException($"ModOutput dolu; mevcut çeviriler ve kullanıcı dosyaları korunarak yazma durduruldu. Önce geçerli çıktıyı arşivleyip ModOutput'u boşaltın: {modRoot}");
                 string requestedZipPath = Path.Combine(targetModParent, modName + ".zip");
@@ -305,6 +364,52 @@ namespace BethesdaTrTranslator.Core.Deployment
             }
         }
 
+        /// <summary>Fallout 4 / VR cannot select a custom language, so Turkish must replace the _en files.</summary>
+        internal static LanguageDeploymentStrategy EffectiveLanguageStrategy(GameType type, LanguageDeploymentStrategy requested) =>
+            type is GameType.Fallout4 or GameType.Fallout4VR ? LanguageDeploymentStrategy.ReplaceEnglishFiles : requested;
+
+        /// <summary>True when the F4SE loader is present (informational; the patch itself never needs F4SE).</summary>
+        internal static bool HasF4se(string gameInstallPath) =>
+            File.Exists(Path.Combine(gameInstallPath, "f4se_loader.exe"));
+
+        /// <summary>Next-Gen (1.10.980+) and Anniversary (1.11.x) builds; Old-Gen is 1.10.163.</summary>
+        internal static bool IsFallout4NextGen(Version v) =>
+            v.Major > 1 || (v.Major == 1 && (v.Minor >= 11 || (v.Minor == 10 && v.Build >= 980)));
+
+        private const string SkyrimVanillaFontConfig =
+            "fontlib \"Interface\\fonts_console.swf\"\r\nfontlib \"Interface\\fonts_en.swf\"\r\n" +
+            "map \"$ConsoleFont\" = \"Consolas\" Normal\r\n" +
+            "map \"$StartMenuFont\" = \"Futura Condensed\" Normal\r\n" +
+            "map \"$DialogueFont\" = \"Futura CondensedLight\" Normal\r\n" +
+            "map \"$EverywhereFont\" = \"Futura CondensedLight\" Normal\r\n" +
+            "map \"$EverywhereBoldFont\" = \"Futura Condensed\" Bold\r\n" +
+            "map \"$EverywhereMediumFont\" = \"Futura Condensed\" Normal\r\n" +
+            "map \"$DragonFont\" = \"Dragon_script\" Normal\r\n" +
+            "map \"$SkyrimBooks\" = \"SkyrimBooks_Gaelic\" Normal\r\n" +
+            "map \"$HandwrittenFont\" = \"SkyrimBooks_Handwritten_Bold\" Normal\r\n" +
+            "map \"$HandwrittenBold\" = \"SkyrimBooks_Handwritten_Bold\" Normal\r\n" +
+            "map \"$FalmerFont\" = \"Falmer\" Normal\r\n" +
+            "map \"$DwemerFont\" = \"Dwemer\" Normal\r\n" +
+            "map \"$DaedricFont\" = \"Daedric\" Normal\r\n" +
+            "map \"$MageScriptFont\" = \"Mage Script\" Normal\r\n" +
+            "map \"$SkyrimSymbolsFont\" = \"SkyrimSymbols\" Normal\r\n" +
+            "map \"$SkyrimBooks_UnreadableFont\" = \"SkyrimBooks_Unreadable\" Normal\r\n" +
+            "map \"$CClub_Font\" = \"Futura CondensedLight\" Normal\r\n" +
+            "map \"$CClub_Font_Bold\" = \"Futura Condensed\" Bold\r\n" +
+            "map \"ControllerButtons\" = \"Controller  Buttons\" Normal\r\n" +
+            "map \"ControllerButtonsInverted\" = \"Controller  Buttons inverted\" Normal\r\n";
+
+        private static byte[]? SkyrimVanillaFontBytes(ExtractionWorkspace workspace, string gameInstallPath)
+        {
+            byte[]? orig = workspace.OriginalFontSwfBytes;
+            if (orig != null) return orig;
+            try
+            {
+                string p = Path.Combine(gameInstallPath, "Data", "Interface", "fonts_en.swf");
+                return File.Exists(p) ? File.ReadAllBytes(p) : null;
+            }
+            catch (IOException) { return null; }
+        }
         private static bool TryLoadSkyrimReferenceFonts(out byte[] swf, out byte[] config)
         {
             swf = config = Array.Empty<byte>();
@@ -653,3 +758,6 @@ try {
         }
     }
 }
+
+
+
