@@ -2590,15 +2590,27 @@ namespace BethesdaTrTranslator.App
 
         // Yapay zeka köprüsü: çevrilecek metinleri çıkar / çevirisini önbelleğe al. Köprünün önbelleği doldurduğu
         // çeviriler, "Oyunu Çevir" / "Modları Çevir" çalıştığında normal güvenlik denetimlerinden geçerek yazılır.
+        // Önbellek kapsamı çeviri ekranındaki seçimlerle (karakter üslubu, kitaplar, notlar) AYNI olmalı;
+        // yoksa köprü çevirileri "Oyunu Çevir" sırasında bulunamaz.
         private TranslationOptions BuildBridgeOptions(GameFamily family) => new()
         {
             TargetGameFamily = family,
-            CharacterProfile = "Neutral",
+            CharacterProfile = CharacterProfileCombo.SelectedIndex switch { 1 => "Heroic", 2 => "Formal", 3 => "Colloquial", _ => "Neutral" },
+            LiteraryBookTranslation = TranslationContextProfile.IsLiteraryBookSupported(family) && ChkLiteraryBooks.IsChecked == true,
+            FalloutNoteTranslation = TranslationContextProfile.IsFalloutNoteSupported(family) && ChkFalloutNotes.IsChecked == true,
             ApplicationLanguageCode = _userSettings.ApplicationLanguageCode,
             TargetLanguageCode = _userSettings.TargetLanguageCode,
-            SkipSkyrimDragonLanguage = family == GameFamily.Skyrim,
+            SkipSkyrimDragonLanguage = family == GameFamily.Skyrim && ChkSkipDragon.IsChecked == true,
             ForceUtf8 = false
         };
+
+        /// <summary>Mod çevirisinin (otomatik + "Modları Çevir") kullandığı kapsam: Neutral, kitap/not kapalı.</summary>
+        private string ModRunScope(GameFamily family) => TranslationContextProfile.CacheScope(new TranslationOptions
+        {
+            TargetGameFamily = family,
+            CharacterProfile = "Neutral",
+            TargetLanguageCode = _userSettings.TargetLanguageCode
+        });
 
         private string BridgeDir()
         {
@@ -2657,7 +2669,7 @@ namespace BethesdaTrTranslator.App
             {
                 var res = await Task.Run(() => AiTranslationBridge.ExportForReview(profile, installPath, options, glossary, cache, outDir, modsOnly: false, extra));
                 if (res.LineCount == 0) { AiBridgeStatus.Text = "Doğrulanacak çevrilmiş satır bulunamadı (önce bir çeviri çalıştırın)."; return; }
-                AiBridgeStatus.Text = $"{res.LineCount:N0} çevrilmiş satır doğrulama dosyasına yazıldı: {Path.GetFileName(res.PromptPath)}. Yapay zekanın düzeltmelerini 'İçe Aktar' ile alın.";
+                AiBridgeStatus.Text = $"{res.LineCount:N0} çevrilmiş satır doğrulama dosyasına yazıldı ({Path.GetFileName(res.PromptPath)}; büyükse 1500 satırlık parçalara bölünür). Yapay zekanın düzeltmelerini 'İçe Aktar' ile alın.";
                 Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{res.PromptPath}\"") { UseShellExecute = true });
             }
             catch (Exception ex)
@@ -2690,12 +2702,12 @@ namespace BethesdaTrTranslator.App
             var family = GameCatalog.GetFamily(profile.GameType);
             var options = BuildBridgeOptions(family);
             var cache = _cacheDb;
-            string translated = dialog.FileName;
+            string translated = dialog.FileName; string modScope = ModRunScope(family);
             AiBridgeStatus.Text = "Çeviriler doğrulanıp önbelleğe yazılıyor…";
             try
             {
-                var res = await Task.Run(() => AiTranslationBridge.ImportToCache(options, cache, sourcePath, translated));
-                AiBridgeStatus.Text = $"{res.Imported:N0} çeviri önbelleğe eklendi. Reddedilen (bozuk etiket/boş): {res.SkippedInvalid:N0}, eşleşmeyen: {res.Unmatched:N0}. Şimdi 'Oyunu Çevir' / 'Modları Çevir' ile uygulanır.";
+                var res = await Task.Run(() => AiTranslationBridge.ImportToCache(options, cache, sourcePath, translated, new[] { modScope }));
+                AiBridgeStatus.Text = $"{res.Imported:N0} çeviri önbelleğe eklendi. Reddedilen (bozuk etiket/boş): {res.SkippedInvalid:N0}, dokunulmayan (doğru kabul edilen): {res.Unmatched:N0}. Şimdi 'Oyunu Çevir' / 'Modları Çevir' ile uygulanır.";
                 AppendLog($"AI köprüsü içe aktarma: {res.Imported} eklendi, {res.SkippedInvalid} reddedildi, {res.Unmatched} eşleşmedi.");
             }
             catch (Exception ex)

@@ -69,17 +69,17 @@ namespace BethesdaTrTranslator.Core.Translation
 
             string scope = TranslationContextProfile.CacheScope(options);
             var cached = cache.LoadForSources(sources, scope);
-            var need = sources.Where(s => !cached.ContainsKey(s)).ToList();
+            var need = sources.Where(s => !cached.ContainsKey(s) && !LooksTurkish(s)).ToList();
 
             string sourcePath = Path.Combine(outDir, SourceFileName);
             using (var sw = new StreamWriter(sourcePath, false, new UTF8Encoding(false)))
             {
                 for (int i = 0; i < need.Count; i++)
-                    sw.WriteLine(JsonSerializer.Serialize(new LineRecord { i = i + 1, en = need[i] }));
+                    sw.WriteLine(JsonSerializer.Serialize(new LineRecord { i = i + 1, en = need[i] }, Json));
             }
 
             string promptPath = Path.Combine(outDir, PromptFileName);
-            File.WriteAllText(promptPath, BuildPrompt(profile.DisplayName, need), new UTF8Encoding(false));
+            promptPath = WritePromptParts(promptPath, BuildPrompt(profile.DisplayName, need));
 
             return new ExportResult
             {
@@ -121,22 +121,26 @@ namespace BethesdaTrTranslator.Core.Translation
             }
             string scope = TranslationContextProfile.CacheScope(options);
             var cached = cache.LoadForSources(sources, scope);
-            var pairs = sources.Where(cached.ContainsKey).Select(s => (en: s, tr: cached[s])).ToList();
+            // Aynı kalan (çeviri yok) ve kaynağı zaten Türkçe olan (önceden yerinde çevrilmiş dosya) satırlar doğrulanmaz.
+            var pairs = sources.Where(s => cached.ContainsKey(s) && !LooksTurkish(s) &&
+                    !string.Equals(cached[s].Trim(), s.Trim(), StringComparison.Ordinal))
+                .Select(s => (en: s, tr: cached[s])).ToList();
 
             string sourcePath = Path.Combine(outDir, SourceFileName);
             using (var sw = new StreamWriter(sourcePath, false, new UTF8Encoding(false)))
                 for (int i = 0; i < pairs.Count; i++)
-                    sw.WriteLine(JsonSerializer.Serialize(new LineRecord { i = i + 1, en = pairs[i].en }));
+                    sw.WriteLine(JsonSerializer.Serialize(new LineRecord { i = i + 1, en = pairs[i].en }, Json));
 
             string promptPath = Path.Combine(outDir, ReviewPromptFileName);
-            File.WriteAllText(promptPath, BuildReviewPrompt(profile.DisplayName, pairs), new UTF8Encoding(false));
+            promptPath = WritePromptParts(promptPath, BuildReviewPrompt(profile.DisplayName, pairs));
 
             return new ExportResult { LineCount = pairs.Count, AlreadyCached = 0, SourcePath = sourcePath, PromptPath = promptPath };
         }
 
         /// <summary>Yapay zekadan gelen çeviri dosyasını doğrulayıp önbelleğe yazar (oyun dosyasına dokunmaz).</summary>
         public static ImportResult ImportToCache(
-            TranslationOptions options, TranslationCacheDb cache, string sourceJsonlPath, string translatedPath)
+            TranslationOptions options, TranslationCacheDb cache, string sourceJsonlPath, string translatedPath,
+            IEnumerable<string>? extraScopes = null)
         {
             var result = new ImportResult();
             var sources = ReadLineRecords(sourceJsonlPath, r => r.en);
@@ -144,15 +148,20 @@ namespace BethesdaTrTranslator.Core.Translation
             if (sources.Count == 0) { result.Notes.Add("Kaynak dosyası boş veya okunamadı: " + sourceJsonlPath); return result; }
             if (translations.Count == 0) { result.Notes.Add("Çeviri dosyası boş veya okunamadı: " + translatedPath); return result; }
 
-            const string trLetters = "çğıöşüÇĞİÖŞÜ";
+            // Kaynak zaten Türkçeyse (ör. "SATIN AL") ve motor onu bozduysa ("SATEN AL"), yapay zekanın
+            // "olduğu gibi kalsın" düzeltmesi (tr == kaynak) geçerlidir: yalnızca önbellekte farklı bir değer varsa kabul edilir.
+            var current = cache.LoadForSources(sources.Values, TranslationContextProfile.CacheScope(options));
             var upserts = new List<(string, string, string)>();
             foreach (var kv in sources)
             {
                 if (!translations.TryGetValue(kv.Key, out string? tr)) { result.Unmatched++; continue; }
                 string src = kv.Value;
                 tr = (tr ?? string.Empty).Trim();
+                bool identity = string.Equals(tr, src.Trim(), StringComparison.Ordinal);
+                bool restoresOriginal = identity && current.TryGetValue(src, out var cur) &&
+                    !string.Equals(cur.Trim(), src.Trim(), StringComparison.Ordinal);
                 bool ok = !string.IsNullOrWhiteSpace(tr) &&
-                    !string.Equals(tr, src.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    (!string.Equals(tr, src.Trim(), StringComparison.OrdinalIgnoreCase) || restoresOriginal) &&
                     !TranslationQualityGuard.HasMojibake(tr) &&
                     !TranslationQualityGuard.HasUnexpectedForeignScript(src, tr) &&
                     TagProtector.ValidateTagParity(src, tr) &&
@@ -163,7 +172,12 @@ namespace BethesdaTrTranslator.Core.Translation
             }
 
             if (upserts.Count > 0)
-                cache.UpsertBatch(upserts, TranslationContextProfile.CacheScope(options));
+                // Ana oyun çevirisi (ör. Heroic + kitaplar) ve mod çevirisi (Neutral) ayrı önbellek kapsamları kullanır:
+                // köprü çevirisi her ikisine de yazılır ki hangi çalıştırma olursa olsun önbellekten gelsin.
+                foreach (string scope in new[] { TranslationContextProfile.CacheScope(options) }
+                             .Concat(extraScopes ?? Enumerable.Empty<string>())
+                             .Distinct(StringComparer.Ordinal))
+                    cache.UpsertBatch(upserts, scope);
             result.Imported = upserts.Count;
             return result;
         }
@@ -180,9 +194,40 @@ namespace BethesdaTrTranslator.Core.Translation
             sb.AppendLine($"- Sonucu {ResultFileName} olarak kaydet veya JSONL olarak yapıştır.");
             sb.AppendLine();
             for (int i = 0; i < lines.Count; i++)
-                sb.AppendLine(JsonSerializer.Serialize(new LineRecord { i = i + 1, en = lines[i] }));
+                sb.AppendLine(JsonSerializer.Serialize(new LineRecord { i = i + 1, en = lines[i] }, Json));
             return sb.ToString();
         }
+
+        private static readonly JsonSerializerOptions Json = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+        /// <summary>Büyük işleri yapay zeka sohbetine sığacak parçalara böler (her parçada aynı yönerge + en fazla 1500 satır).</summary>
+        public const int PartSize = 1500;
+        private static string WritePromptParts(string promptPath, string text)
+        {
+            var enc = new UTF8Encoding(false);
+            var all = text.Replace("\r\n", "\n").Split('\n');
+            int split = Array.IndexOf(all, string.Empty);
+            if (split < 0) split = all.Length;
+            var header = all.Take(split + 1).ToList();
+            var data = all.Skip(split + 1).Where(l => l.Length > 0).ToList();
+            foreach (var old in Directory.GetFiles(Path.GetDirectoryName(promptPath)!, Path.GetFileNameWithoutExtension(promptPath) + "_parca*.txt"))
+                File.Delete(old);
+            if (data.Count <= PartSize) { File.WriteAllText(promptPath, text, enc); return promptPath; }
+            if (File.Exists(promptPath)) File.Delete(promptPath);
+            int parts = (data.Count + PartSize - 1) / PartSize;
+            string first = string.Empty;
+            for (int k = 0; k < parts; k++)
+            {
+                string path = Path.Combine(Path.GetDirectoryName(promptPath)!, $"{Path.GetFileNameWithoutExtension(promptPath)}_parca{k + 1}.txt");
+                var body = new List<string>(header) { $"(Parça {k + 1}/{parts}; numaralar dosyalar arasında süreklidir.)", string.Empty };
+                body.AddRange(data.Skip(k * PartSize).Take(PartSize));
+                File.WriteAllText(path, string.Join("\r\n", body) + "\r\n", enc);
+                if (k == 0) first = path;
+            }
+            return first;
+        }
+
+        private static bool LooksTurkish(string s) => s.IndexOfAny("çğıöşüÇĞİÖŞÜ".ToCharArray()) >= 0;
 
         private static string BuildReviewPrompt(string gameLabel, IReadOnlyList<(string en, string tr)> pairs)
         {
@@ -196,7 +241,7 @@ namespace BethesdaTrTranslator.Core.Translation
             sb.AppendLine($"- Sonucu {ResultFileName} olarak kaydet veya JSONL olarak yapıştır.");
             sb.AppendLine();
             for (int i = 0; i < pairs.Count; i++)
-                sb.AppendLine(JsonSerializer.Serialize(new { i = i + 1, en = pairs[i].en, tr = pairs[i].tr }));
+                sb.AppendLine(JsonSerializer.Serialize(new { i = i + 1, en = pairs[i].en, tr = pairs[i].tr }, Json));
             return sb.ToString();
         }
 
