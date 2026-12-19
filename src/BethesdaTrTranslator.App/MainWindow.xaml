@@ -1208,7 +1208,10 @@
                                                 </StackPanel>
                                                 <Grid Grid.Column="1" Width="380" HorizontalAlignment="Right" VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                    <CheckBox x:Name="ChkAlsoTranslateMods" Grid.Row="3" Grid.ColumnSpan="2" IsChecked="True" FontSize="11" Margin="2,3,0,0"
+                                                              Content="Oyunu Çevir'e basınca modları da çevir (ikisi bir arada)"
+                                                              ToolTip="Oyun çevirisi bitince mod çevirisi otomatik başlar."/>
                                                     <Button x:Name="BtnStartTop" Grid.Row="0" Grid.Column="0" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="OYUNU ÇEVİR  [E]" Style="{StaticResource PrimaryGoldButton}" Padding="8,6" FontSize="11" Margin="0,2,3,2" Click="BtnStartTranslation_Click"/>
                                                     <Button x:Name="BtnStartMods" Grid.Row="0" Grid.Column="1" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="MODLARI ÇEVİR" Style="{StaticResource SecondaryButton}" Padding="8,6" FontSize="11" Margin="3,2,0,2" Click="BtnStartTranslation_Click"
                                                             ToolTip="Sadece modların eklenti/betik/MCM metinlerini çevirir; oyun çevirisinden ayrıdır."/>

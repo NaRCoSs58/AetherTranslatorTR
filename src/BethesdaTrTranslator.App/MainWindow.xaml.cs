@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -52,6 +52,7 @@ namespace BethesdaTrTranslator.App
 
         private sealed class TranslationJobContext
         {
+            public bool Failed { get; set; }
             public string Identity { get; init; } = string.Empty;
             public GameDetectionResult Game { get; init; } = null!;
             public List<DiscoveredPlugin> Plugins { get; init; } = null!;
@@ -250,8 +251,9 @@ namespace BethesdaTrTranslator.App
             _accentColorHex = _userSettings.AccentColorHex;
             _backgroundColorHex = _userSettings.BackgroundColorHex;
             _textColorHex = _userSettings.TextColorHex;
-            EngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
-            SettingsEngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
+            EngineCombo.SelectedIndex = 0; // açılışta her zaman Otomatik Mod
+            SettingsEngineCombo.SelectedIndex = 0;
+            InstallModeCombo.SelectedIndex = 1; // açılışta her zaman Bağımsız mod klasörü + ZIP
             QualityProfileCombo.SelectedIndex = _userSettings.QualityProfileSelectionIndex;
             SettingsQualityCombo.SelectedIndex = _userSettings.QualityProfileSelectionIndex;
             ChkEngineFallback.IsChecked = _userSettings.AllowAutomaticFallback;
@@ -1447,8 +1449,8 @@ namespace BethesdaTrTranslator.App
             _loadingWorkspacePreferences = true;
             try
             {
-                EngineCombo.SelectedIndex = preferences.EngineSelectionIndex;
-                SettingsEngineCombo.SelectedIndex = preferences.EngineSelectionIndex;
+                EngineCombo.SelectedIndex = 0; // her oyunda Otomatik Mod
+                SettingsEngineCombo.SelectedIndex = 0;
                 QualityProfileCombo.SelectedIndex = preferences.QualityProfileSelectionIndex;
                 SettingsQualityCombo.SelectedIndex = preferences.QualityProfileSelectionIndex;
                 ChkEngineFallback.IsChecked = preferences.AllowAutomaticFallback;
@@ -1486,7 +1488,7 @@ namespace BethesdaTrTranslator.App
             _loadingWorkspacePreferences = true;
             try
             {
-                EngineCombo.SelectedIndex = SettingsEngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
+                EngineCombo.SelectedIndex = SettingsEngineCombo.SelectedIndex = 0;
                 QualityProfileCombo.SelectedIndex = SettingsQualityCombo.SelectedIndex = _userSettings.QualityProfileSelectionIndex;
                 ChkEngineFallback.IsChecked = SettingsFallbackCheck.IsChecked = _userSettings.AllowAutomaticFallback;
                 CharacterProfileCombo.SelectedIndex = SettingsCharacterProfileCombo.SelectedIndex = 0;
@@ -4322,6 +4324,7 @@ namespace BethesdaTrTranslator.App
                     HandleUserCancellation(job);
                 else
                 {
+                    job.Failed = true;
                     AppendTranslationJobLog(job, $"HATA: {ex.Message}");
                     if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase) && PanelWorkspace.Visibility == Visibility.Visible)
                         System.Windows.MessageBox.Show(ex.Message, "İşlem Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -4329,12 +4332,20 @@ namespace BethesdaTrTranslator.App
             }
             finally
             {
+                // "Oyun + modlar birlikte": oyun çevirisi başarıyla bitince mod çevirisi otomatik başlar.
+                bool chainMods = !modsOnly && !job.Failed && ChkAlsoTranslateMods.IsChecked == true
+                                 && !job.Cancellation.IsCancellationRequested;
                 _translationJobs.Remove(identity);
                 _translationJobCards.Remove(job.Card);
                 job.Cancellation.Dispose();
                 job.Completion.TrySetResult();
                 UpdatePortalTranslationStrip();
                 UpdateTranslationControlAvailability();
+                if (chainMods && ReferenceEquals(_currentGame, game))
+                {
+                    AppendTranslationJobLog(job, "Oyun çevirisi bitti; modların çevirisi otomatik başlatılıyor.");
+                    _ = Dispatcher.BeginInvoke(new Action(() => BtnStartTranslation_Click(BtnStartMods, new RoutedEventArgs())));
+                }
             }
         }
 
