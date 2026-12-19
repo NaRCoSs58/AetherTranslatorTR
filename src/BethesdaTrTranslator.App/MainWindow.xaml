@@ -1086,7 +1086,7 @@
                                                 <TextBlock Text="Hızlı Çeviri Motoru" Foreground="{DynamicResource AccentGold}"
                                                            FontFamily="{DynamicResource GameHeadingFont}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                                 <ComboBox x:Name="EngineCombo" Height="30" SelectedIndex="0" Margin="0,0,0,6" SelectionChanged="EngineCombo_SelectionChanged">
-                                                    <ComboBoxItem Content="Otomatik (hangisi boşsa o: DeepL + Bing + Google)"/>
+                                                    <ComboBoxItem Content="Otomatik Mod (tüm çeviri motorları)"/>
                                                     <ComboBoxItem Content="DeepL API + Hibrit (anahtar varsa kota kullanır)"/>
                                                     <ComboBoxItem Content="Bing LLM Pool (12 Oturum Bağlamsal Çeviri)"/>
                                                     <ComboBoxItem Content="Google Clients5 / AT (Çoklu Ayna Dizi Motoru)"/>
@@ -1535,7 +1535,7 @@
                             <Separator Margin="0,2,0,10"/>
                             <TextBlock Text="Çeviri motoru" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
                             <ComboBox x:Name="SettingsEngineCombo" SelectedIndex="0" Margin="0,0,0,12" SelectionChanged="SettingsEngineCombo_SelectionChanged">
-                                <ComboBoxItem Content="Otomatik (hangisi boşsa o)"/>
+                                <ComboBoxItem Content="Otomatik Mod (tüm çeviri motorları)"/>
                                 <ComboBoxItem Content="DeepL API + hibrit (anahtarla kota kullanır)"/>
                                 <ComboBoxItem Content="Bing"/>
                                 <ComboBoxItem Content="Google"/>
@@ -1573,7 +1573,7 @@
                             <PasswordBox x:Name="SettingsDeepLApiKey" Height="32" Padding="8,5" Background="{DynamicResource BgInput}"
                                          Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}"
                                          ToolTip="Free anahtarı genellikle :fx ile biter; Pro anahtarını da buraya girebilirsiniz."/>
-                            <TextBlock Text="DeepL ancak DeepL motoru seçildiğinde istek alır. Anahtar DPAPI ile korunur." Foreground="{DynamicResource TextSecondary}"
+                            <TextBlock Text="Anahtar girildiyse Otomatik Mod ve DeepL seçenekleri onu kullanır; girilmediyse atlanır. Anahtar DPAPI ile korunur." Foreground="{DynamicResource TextSecondary}"
                                        FontSize="10.5" TextWrapping="Wrap" Margin="0,5,0,10"/>
                             <TextBlock Text="Google Cloud Translation API anahtarı" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
                             <PasswordBox x:Name="SettingsGoogleCloudApiKey" Height="32" Padding="8,5" Background="{DynamicResource BgInput}"
