@@ -37,7 +37,7 @@ namespace BethesdaTrTranslator.Core.Translation
     /// </summary>
     public sealed class KeylessOnlineTranslator : IOnlineTranslator, IContextAwareOnlineTranslator, IDisposable
     {
-        internal const int BingChunkConcurrencyLimit = 4;
+        internal const int BingChunkConcurrencyLimit = 6;
 
         private sealed class BingSessionSlot : IDisposable
         {
@@ -89,8 +89,8 @@ namespace BethesdaTrTranslator.Core.Translation
         }
 
         private const int BingPoolSize = 12;
-        internal const int GlobalRequestConcurrencyLimit = 12;
-        internal const int GoogleRequestConcurrencyLimit = 4;
+        internal const int GlobalRequestConcurrencyLimit = 16;
+        internal const int GoogleRequestConcurrencyLimit = 6;
         internal const int DeepLRequestConcurrencyLimit = 2;
         internal const int MyMemoryRequestConcurrencyLimit = 1;
         private const int OfficialCloudRequestConcurrencyLimit = 2;
