@@ -1620,7 +1620,9 @@
                                        Text="Seçili oyunun çevrilecek metinlerini dosyaya çıkar, herhangi bir yapay zekaya çevirt, sonucu geri al. Oyun dosyaları yine yalnızca normal çeviri sırasında (etiket doğrulaması ve yedekle) yazılır; köprü yalnızca önbelleği doldurur."/>
                             <WrapPanel Margin="0,0,0,4">
                                 <Button Content="Yapay Zeka için Dışa Aktar" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,0" Click="BtnAiBridgeExport_Click"/>
-                                <Button Content="Yapay Zekadan İçe Aktar" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="BtnAiBridgeImport_Click"/>
+                                <Button Content="Yapay Zekadan İçe Aktar" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,0" Click="BtnAiBridgeImport_Click"/>
+                                <Button Content="Yapay Zeka ile Doğrula" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="BtnAiBridgeReview_Click"
+                                        ToolTip="Motorun yaptığı çevirileri yapay zekaya kontrol ettirir; düzeltmeler 'İçe Aktar' ile geri alınır."/>
                             </WrapPanel>
                             <TextBlock x:Name="AiBridgeStatus" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,2,0,0"/>
                                 </StackPanel>

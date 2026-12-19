@@ -2639,6 +2639,34 @@ namespace BethesdaTrTranslator.App
             }
         }
 
+        private async void BtnAiBridgeReview_Click(object sender, RoutedEventArgs e)
+        {
+            var profile = _currentGame?.Profile;
+            if (_currentGame?.Found != true || profile == null || string.IsNullOrWhiteSpace(_currentGame.InstallPath))
+            { AiBridgeStatus.Text = "Önce portaldan kurulu bir oyun seçin."; return; }
+
+            AiBridgeStatus.Text = "Çevrilmiş satırlar doğrulama için hazırlanıyor…";
+            string installPath = _currentGame.InstallPath;
+            var family = GameCatalog.GetFamily(profile.GameType);
+            var options = BuildBridgeOptions(family);
+            var glossary = _glossary;
+            var cache = _cacheDb;
+            string outDir = BridgeDir();
+            var extra = _extraModFolders.ToList();
+            try
+            {
+                var res = await Task.Run(() => AiTranslationBridge.ExportForReview(profile, installPath, options, glossary, cache, outDir, modsOnly: false, extra));
+                if (res.LineCount == 0) { AiBridgeStatus.Text = "Doğrulanacak çevrilmiş satır bulunamadı (önce bir çeviri çalıştırın)."; return; }
+                AiBridgeStatus.Text = $"{res.LineCount:N0} çevrilmiş satır doğrulama dosyasına yazıldı: {Path.GetFileName(res.PromptPath)}. Yapay zekanın düzeltmelerini 'İçe Aktar' ile alın.";
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{res.PromptPath}\"") { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                AiBridgeStatus.Text = "Doğrulama dosyası hazırlanamadı: " + ex.Message;
+                AppendLog("AI köprüsü doğrulama hatası: " + ex);
+            }
+        }
+
         private async void BtnAiBridgeImport_Click(object sender, RoutedEventArgs e)
         {
             var profile = _currentGame?.Profile;

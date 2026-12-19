@@ -1,0 +1,46 @@
+name: Release
+
+# "v2.1.0" gibi bir etiket (tag) gönderildiğinde: testleri çalıştırır, tek dosya EXE'yi derler,
+# sözlüklerle birlikte ZIP yapar ve GitHub "Releases" sayfasına indirilebilir olarak ekler.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
+
+      - name: Test
+        run: dotnet test tests\BethesdaTrTranslator.Tests\BethesdaTrTranslator.Tests.csproj -c Release --nologo -v q
+
+      - name: Publish (tek dosya EXE)
+        run: >
+          dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false -o publish\AetherTranslatorTR
+
+      - name: Paketle
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse AetherTranslatorTR\dictionaries publish\AetherTranslatorTR\dictionaries -Force
+          Copy-Item README.md, LICENSE publish\AetherTranslatorTR\ -Force
+          $tag = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "manual" }
+          Compress-Archive -Path publish\AetherTranslatorTR\* -DestinationPath "AetherTranslatorTR-$tag-win-x64.zip" -Force
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: AetherTranslatorTR-*-win-x64.zip
+          generate_release_notes: true

@@ -27,11 +27,12 @@ Her oyunun mod çevirisi aynı sistemi kullanır, ancak şu an en çok Skyrim ve
 - **Güvenlik kuralları:** FormID, EditorID, betik adı, anahtar kelime, dosya yolu ve etiketler çevrilmez. Yazılmadan önce yedek alınır; "Modları Kurtar" ve "Oyunu Kurtar" ile geri dönülür.
 - **Türkçe font yaması:** SWF / bitmap font üzerinde Türkçe karakter desteği.
 - **Mod Kütüphanesi:** Kurulu modları, Nexus resimleri ve "Çevrilecek / Türkçe çevirisi yapıldı" etiketleriyle listeler.
+- **Yapay Zeka Köprüsü:** Çevrilecek metinleri dosyaya çıkarıp herhangi bir yapay zekaya (Claude, ChatGPT, Gemini…) çevirtir veya motorun çevirilerini yapay zekaya kontrol ettirir; sonuç doğrulanıp önbelleğe alınır.
 - **Parça parça çeviri:** İş, işlemci sayısına göre parçalara bölünür; Windows bildirimleriyle ilerleme gösterilir.
 
 ## Kurulum (kullanıcı)
 
-1. [Releases](../../releases) sayfasından `AetherTranslatorTR.exe` dosyasını indir (varsa).
+1. [Releases](../../releases/latest) sayfasından `AetherTranslatorTR-vX.Y.Z-win-x64.zip` dosyasını indir, bir klasöre çıkar (EXE + `dictionaries` klasörü birlikte kalmalı).
 2. Çalıştır, oyununu seç, **Oyunu Çevir** ya da **Modları Çevir**'e bas.
 3. İstersen Ayarlar'dan kendi DeepL API anahtarını gir. Anahtar Windows DPAPI ile korunur, depoya veya dışarıya gönderilmez.
 

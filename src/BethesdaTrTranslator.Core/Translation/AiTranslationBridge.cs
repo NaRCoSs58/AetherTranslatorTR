@@ -20,6 +20,7 @@ namespace BethesdaTrTranslator.Core.Translation
         public const string SourceFileName = "ai_kaynak.jsonl";
         public const string PromptFileName = "ai_cevir_prompt.txt";
         public const string ResultFileName = "ai_ceviri.jsonl";
+        public const string ReviewPromptFileName = "ai_dogrula_prompt.txt";
         private const string Engine = "ai-bridge";
 
         public sealed class ExportResult
@@ -89,6 +90,50 @@ namespace BethesdaTrTranslator.Core.Translation
             };
         }
 
+        /// <summary>
+        /// Zaten çevrilmiş (önbellekteki) satırları, kaynağıyla birlikte yapay zekaya DOĞRULATMAK için çıkarır.
+        /// Yapay zeka yalnızca yanlış/eksik bulduklarını düzeltip {"i","tr"} olarak döndürür; içe aktarma önbelleği günceller.
+        /// </summary>
+        public static ExportResult ExportForReview(
+            GameProfile profile, string installPath, TranslationOptions options,
+            TurkishGlossary glossary, TranslationCacheDb cache, string outDir,
+            bool modsOnly, IEnumerable<string>? extraModFolders = null)
+        {
+            Directory.CreateDirectory(outDir);
+            var scanned = PluginScanner.ScanPlugins(profile, installPath, extraModFolders);
+            var selected = (modsOnly
+                    ? scanned.Where(p => p.Selected && (p.Category == PluginCategory.Mod || !string.IsNullOrEmpty(p.SourceDirectory)))
+                    : scanned.Where(p => p.Selected))
+                .ToList();
+            var workspace = PluginScanner.ExtractAllTranslatableText(profile, installPath, selected, options.ForceUtf8);
+            var family = GameCatalog.GetFamily(profile.GameType);
+            bool skipDragon = options.SkipSkyrimDragonLanguage && family == GameFamily.Skyrim;
+
+            var sources = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var e in workspace.Entries)
+            {
+                if (ContentAnalyzer.Classify(e, skipDragon, family) != ContentDisposition.Translate) continue;
+                string s = e.OriginalText ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(s) || !seen.Add(s)) continue;
+                if (glossary.TryExactMatch(s, out _)) continue;
+                sources.Add(s);
+            }
+            string scope = TranslationContextProfile.CacheScope(options);
+            var cached = cache.LoadForSources(sources, scope);
+            var pairs = sources.Where(cached.ContainsKey).Select(s => (en: s, tr: cached[s])).ToList();
+
+            string sourcePath = Path.Combine(outDir, SourceFileName);
+            using (var sw = new StreamWriter(sourcePath, false, new UTF8Encoding(false)))
+                for (int i = 0; i < pairs.Count; i++)
+                    sw.WriteLine(JsonSerializer.Serialize(new LineRecord { i = i + 1, en = pairs[i].en }));
+
+            string promptPath = Path.Combine(outDir, ReviewPromptFileName);
+            File.WriteAllText(promptPath, BuildReviewPrompt(profile.DisplayName, pairs), new UTF8Encoding(false));
+
+            return new ExportResult { LineCount = pairs.Count, AlreadyCached = 0, SourcePath = sourcePath, PromptPath = promptPath };
+        }
+
         /// <summary>Yapay zekadan gelen çeviri dosyasını doğrulayıp önbelleğe yazar (oyun dosyasına dokunmaz).</summary>
         public static ImportResult ImportToCache(
             TranslationOptions options, TranslationCacheDb cache, string sourceJsonlPath, string translatedPath)
@@ -136,6 +181,22 @@ namespace BethesdaTrTranslator.Core.Translation
             sb.AppendLine();
             for (int i = 0; i < lines.Count; i++)
                 sb.AppendLine(JsonSerializer.Serialize(new LineRecord { i = i + 1, en = lines[i] }));
+            return sb.ToString();
+        }
+
+        private static string BuildReviewPrompt(string gameLabel, IReadOnlyList<(string en, string tr)> pairs)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine($"Aşağıda '{gameLabel}' için makine çevirisi yapılmış {pairs.Count} satır var (en = İngilizce, tr = mevcut Türkçe).");
+            sb.AppendLine("Görevin: her satırın Türkçesini KONTROL ET. Kurallar:");
+            sb.AppendLine("- Yalnızca YANLIŞ, anlamı bozuk, eksik, garip veya İngilizce kalmış olanları düzelt.");
+            sb.AppendLine("- Doğru olanları DÖNDÜRME. Sadece düzelttiklerini JSONL olarak ver: {\"i\":<numara>,\"tr\":\"<doğru Türkçe>\"}");
+            sb.AppendLine("- <...>, {}, %s, $Degisken, [ ] gibi etiket ve değişkenleri AYNEN koru.");
+            sb.AppendLine("- Oyun terimlerini doğal Türkçeyle ver (ör. 'Caps' → 'Kapak', 'Steal' → 'Çal').");
+            sb.AppendLine($"- Sonucu {ResultFileName} olarak kaydet veya JSONL olarak yapıştır.");
+            sb.AppendLine();
+            for (int i = 0; i < pairs.Count; i++)
+                sb.AppendLine(JsonSerializer.Serialize(new { i = i + 1, en = pairs[i].en, tr = pairs[i].tr }));
             return sb.ToString();
         }
 
