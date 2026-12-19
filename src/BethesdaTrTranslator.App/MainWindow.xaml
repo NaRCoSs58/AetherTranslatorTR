@@ -1045,6 +1045,7 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
 
@@ -1116,28 +1117,6 @@
                                                 <CheckBox x:Name="ChkFontGlyphPatch" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,5">
                                                     <TextBlock Text="Orijinal fonta Türkçe harf (ğ, ı, ş) ekle — Kare kutucuk önler" TextWrapping="Wrap"/>
                                                 </CheckBox>
-                                                <CheckBox x:Name="ChkIncludeMods" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,3" Checked="IncludeMods_Changed" Unchecked="IncludeMods_Changed"
-                                                          ToolTip="MO2 / Vortex ve Data klasöründeki modların eklenti, betik ve MCM metinleri çevrilir. Modların kendi dosyalarına dokunulmaz; çeviri ayrı bir mod olarak üretilir.">
-                                                    <TextBlock Text="Modları da Türkçe yap (MO2 / Vortex / Data) — küçük dosyalar yedeklenip değiştirilir, büyükler doğrudan yazılır" TextWrapping="Wrap"/>
-                                                </CheckBox>
-                                                <Grid x:Name="ModLibraryRow" Margin="0,0,0,2">
-                                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <Button local:ButtonIcon.Data="{StaticResource IconFolderPlus}" Content="Mod Kütüphanesi..." Style="{StaticResource SecondaryButton}" Padding="10,3" Click="BtnModLibrary_Click"
-                                                            ToolTip="Vortex / MO2 ile kurulu modları görselleriyle, sürüm ve güncelleme durumuyla göster. Mod klasörü eklemek de buradan."/>
-                                                    <ComboBox x:Name="ModSelectionModeCombo" Grid.Column="1" Margin="8,0,0,0" MinWidth="150" FontSize="11" SelectedIndex="0" SelectionChanged="ModSelectionModeCombo_SelectionChanged"
-                                                              ToolTip="Otomatik: çevrilebilir tüm modlar. Manuel: yalnızca Mod Kütüphanesi'nde işaretlediğiniz modlar.">
-                                                        <ComboBoxItem Content="Otomatik (hepsi)"/>
-                                                        <ComboBoxItem Content="Manuel (seçtiklerim)"/>
-                                                    </ComboBox>
-                                                    <TextBlock x:Name="ModScanSummaryText" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,3,0,0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="10.5"
-                                                               Foreground="{DynamicResource TextSecondary}" Text=""/>
-                                                </Grid>
-                                                <Button x:Name="BtnLoot" Content="LOOT ile modları sırala..." Padding="10,3" Margin="0,4,0,0" HorizontalAlignment="Left" Click="BtnLoot_Click"
-                                                        ToolTip="LOOT'u bu oyun için açar: çakışmaları, uyarıları ve yükleme sırasını gösterir. Sıralayıp Uygula diyebilirsiniz."/>
                                             </StackPanel>
                                         </ContentControl>
 
@@ -1176,8 +1155,49 @@
                                         </ContentControl>
                                     </Grid>
 
+                                    <!-- MOD ÇEVİRİSİ — OYUN ÇEVİRİSİNDEN AYRI BÖLÜM -->
+                                    <ContentControl x:Name="ModTranslationCard" Grid.Row="2" Style="{StaticResource WorkspaceFrameCard}" Padding="13,10" Margin="0,0,0,7">
+                                        <StackPanel>
+                                            <TextBlock Text="Mod Çevirisi" Foreground="{DynamicResource AccentGold}"
+                                                       FontFamily="{DynamicResource GameHeadingFont}" FontSize="13" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                            <TextBlock Text="Oyun çevirisinden ayrıdır. MO2 / Vortex ile kurulu modların eklenti, betik ve MCM metinleri çevrilir; modların kendi dosyalarına dokunulmaz, çeviri ayrı bir mod olarak üretilir. Mod sürümü güncellenince Türkçesi arka planda yeniden üretilir."
+                                                       Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,7"/>
+                                            <CheckBox x:Name="ChkIncludeMods" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,5" Checked="IncludeMods_Changed" Unchecked="IncludeMods_Changed"
+                                                      ToolTip="MO2 / Vortex ve Data klasöründeki modların eklenti, betik ve MCM metinleri çevrilir. Modların kendi dosyalarına dokunulmaz; çeviri ayrı bir mod olarak üretilir.">
+                                                <TextBlock Text="Modları da Türkçe yap (MO2 / Vortex / Data)" TextWrapping="Wrap"/>
+                                            </CheckBox>
+                                            <Grid x:Name="ModLibraryRow" Margin="0,0,0,4">
+                                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Button Content="Mod klasörü ekle..." Style="{StaticResource SecondaryButton}" Padding="10,3" HorizontalAlignment="Left" Click="BtnAddModFolder_Click"
+                                                        ToolTip="Mod yöneticisi dışındaki modların bulunduğu bir klasörü kalıcı olarak ekler."/>
+                                                <Button Grid.Column="1" local:ButtonIcon.Data="{StaticResource IconFolderPlus}" Content="Mod Kütüphanesi..." Style="{StaticResource SecondaryButton}" Padding="10,3" Margin="8,0,0,0" Click="BtnModLibrary_Click"
+                                                        ToolTip="Vortex / MO2 ile kurulu modları görselleriyle, sürüm ve güncelleme durumuyla göster. Mod klasörü eklemek de buradan."/>
+                                                <ComboBox x:Name="ModSelectionModeCombo" Grid.Column="2" Margin="8,0,0,0" MinWidth="150" FontSize="11" SelectedIndex="0" SelectionChanged="ModSelectionModeCombo_SelectionChanged"
+                                                          ToolTip="Otomatik: çevrilebilir tüm modlar. Manuel: yalnızca Mod Kütüphanesi'nde işaretlediğiniz modlar.">
+                                                    <ComboBoxItem Content="Otomatik (hepsi)"/>
+                                                    <ComboBoxItem Content="Manuel (seçtiklerim)"/>
+                                                </ComboBox>
+                                                <TextBlock x:Name="ModScanSummaryText" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,3,0,0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="10.5"
+                                                           Foreground="{DynamicResource TextSecondary}" Text=""/>
+                                            </Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="BtnStartMods" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="MODLARI ÇEVİR" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="11" Margin="0,0,6,0" Click="BtnStartTranslation_Click"
+                                                        ToolTip="Sadece modların eklenti/betik/MCM metinlerini çevirir; oyun çevirisinden ayrıdır. Mod yöneticisi seçiliyse çıktı oraya ayrı mod olarak kurulur."/>
+                                                <Button x:Name="BtnRestoreMods" local:ButtonIcon.Data="{StaticResource IconRescue}" Content="Modları Kurtar" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="11" Margin="0,0,6,0" Click="BtnRestoreMods_Click"
+                                                        ToolTip="Mod çevirisinden önce alınan yedeği geri yükler"/>
+                                                <Button x:Name="BtnLoot" Content="LOOT ile modları sırala..." Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="11" Click="BtnLoot_Click"
+                                                        ToolTip="LOOT'u bu oyun için açar: çakışmaları, uyarıları ve yükleme sırasını gösterir. Sıralayıp Uygula diyebilirsiniz."/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </ContentControl>
+
                                     <!-- 3-STAGE LAUNCH & PROGRESS DECK -->
-                                    <ContentControl Grid.Row="2" Style="{StaticResource WorkspaceFrameCard}" Padding="13,10" Margin="0,0,0,7">
+                                    <ContentControl Grid.Row="3" Style="{StaticResource WorkspaceFrameCard}" Padding="13,10" Margin="0,0,0,7">
                                         <StackPanel>
                                             <UniformGrid Columns="3" Margin="0,0,0,7" Visibility="Collapsed">
                                                 <Border x:Name="BadgeSys1" Background="{DynamicResource BgInput}" CornerRadius="{DynamicResource ButtonCorner}" Padding="8,4" Margin="0,0,6,0" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1.5">
@@ -1209,12 +1229,9 @@
                                                 <Grid Grid.Column="1" Width="380" HorizontalAlignment="Right" VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                                    <Button x:Name="BtnStartTop" Grid.Row="0" Grid.Column="0" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="OYUNU ÇEVİR  [E]" Style="{StaticResource PrimaryGoldButton}" Padding="8,6" FontSize="11" Margin="0,2,3,2" Click="BtnStartTranslation_Click"/>
-                                                    <Button x:Name="BtnStartMods" Grid.Row="0" Grid.Column="1" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="MODLARI ÇEVİR" Style="{StaticResource SecondaryButton}" Padding="8,6" FontSize="11" Margin="3,2,0,2" Click="BtnStartTranslation_Click"
-                                                            ToolTip="Sadece modların eklenti/betik/MCM metinlerini çevirir; oyun çevirisinden ayrıdır."/>
-                                                    <Button x:Name="BtnUninstallTop" Grid.Row="1" Grid.Column="0" local:ButtonIcon.Data="{StaticResource IconRescue}" Content="Oyunu Kurtar" Style="{StaticResource SecondaryButton}" Padding="8,6" FontSize="11" Margin="0,2,3,2" Click="BtnUninstallPatch_Click"
+                                                    <Button x:Name="BtnStartTop" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="OYUNU ÇEVİR  [E]" Style="{StaticResource PrimaryGoldButton}" Padding="8,6" FontSize="11" Margin="0,2,0,2" Click="BtnStartTranslation_Click"/>
+                                                    <Button x:Name="BtnUninstallTop" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" local:ButtonIcon.Data="{StaticResource IconRescue}" Content="Oyunu Kurtar" Style="{StaticResource SecondaryButton}" Padding="8,6" FontSize="11" Margin="0,2,0,2" Click="BtnUninstallPatch_Click"
                                                             ToolTip="Yalnızca manifestte doğrulanmış Translator değişikliklerini geri alır"/>
-                                                    <Button x:Name="BtnRestoreMods" Grid.Row="1" Grid.Column="1" local:ButtonIcon.Data="{StaticResource IconRescue}" Content="Modları Kurtar" Style="{StaticResource SecondaryButton}" Padding="8,6" FontSize="11" Margin="3,2,0,2" Click="BtnRestoreMods_Click" ToolTip="Mod çevirisinden önce alınan yedeği geri yükler"/>
                                                     <Button x:Name="BtnRetryMissing" Grid.Row="2" Grid.ColumnSpan="2" local:ButtonIcon.Data="{StaticResource IconRetry}" Content="Sadece Eksik Satırları Tekrar Dene" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="0,2,0,2" Visibility="Collapsed" Click="BtnRetryMissing_Click"/>
                                                     <Button x:Name="BtnCancelTop" Grid.Row="2" Grid.ColumnSpan="2" local:ButtonIcon.Data="{StaticResource IconStop}" Content="Durdur" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,2,0,2" Visibility="Collapsed" Click="BtnCancelTranslation_Click"/>
                                                 </Grid>
@@ -1231,7 +1248,7 @@
                                     </ContentControl>
 
                                     <!-- TERMINAL LOG -->
-                                    <ContentControl Grid.Row="3" Style="{StaticResource WorkspaceFrameCard}" Padding="7,6" Margin="0,0,0,3">
+                                    <ContentControl Grid.Row="4" Style="{StaticResource WorkspaceFrameCard}" Padding="7,6" Margin="0,0,0,3">
                                         <TextBox x:Name="LogConsole" IsReadOnly="True" TextWrapping="Wrap"
                                                  VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Height="84" MinHeight="84" MaxHeight="84"
                                                  Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource GameBodyFont}" FontSize="11.5" Padding="9"

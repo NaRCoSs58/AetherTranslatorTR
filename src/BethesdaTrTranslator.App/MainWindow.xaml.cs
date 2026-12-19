@@ -3932,11 +3932,14 @@ namespace BethesdaTrTranslator.App
                 ? (CmbManagerKind.SelectedIndex == 1 ? "Vortex" : "MO2") : string.Empty;
             if (modsOnly)
             {
-                // Mod çevirisi: çıktı her seferinde boş, ayrı bir klasöre üretilir; sonra yedek alınarak modların kendi
-                // dosyalarının üzerine yazılır. Ayrı çıktı modu yöneticiye eklenmez (aynı eklenti iki kez olmasın).
+                // Mod çevirisi oyun çevirisinden ayrıdır: çıktı her zaman ayrı bir mod klasörüne üretilir, modların kendi
+                // dosyalarına dokunulmaz. MO2/Vortex kuruluysa ve kullanıcı istediyse çıktı o yöneticiye ayrı mod olarak
+                // kurulur (FO76 yalnız Vortex); yönetici seçilmediyse yedek alınarak mod dosyalarına yazılır (eski davranış).
                 outputDirectory = Path.Combine(_appDataRoot, "ModTranslations", DateTime.Now.ToString("yyyyMMdd_HHmmss"));
-                addToManager = string.Empty;
                 installIndex = 0;
+                addToManager = ChkAddToManager.IsChecked == true
+                    ? (profile.GameType == GameType.Fallout76 || CmbManagerKind.SelectedIndex == 1 ? "Vortex" : "MO2")
+                    : string.Empty;
             }
 
             try
@@ -4079,7 +4082,8 @@ namespace BethesdaTrTranslator.App
                 var result = await runTask;
                 job.Cancellation.Token.ThrowIfCancellationRequested();
                 ModInPlaceResult? modInPlace = null;
-                if (modsOnly && !string.IsNullOrEmpty(result.Deployment.OutputFolder))
+                // Yönetici (MO2/Vortex) kuruluysa çıktı ayrı mod olarak kurulduğu için mod dosyalarının üzerine yazılmaz.
+                if (modsOnly && string.IsNullOrEmpty(addToManager) && !string.IsNullOrEmpty(result.Deployment.OutputFolder))
                 {
                     var inPlace = await Task.Run(() => ApplyModTranslationInPlace(selectedPlugins, result.Deployment.OutputFolder, profile, game.InstallPath));
                     modInPlace = inPlace;

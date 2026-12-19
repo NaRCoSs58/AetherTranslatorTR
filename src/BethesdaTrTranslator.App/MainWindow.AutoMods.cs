@@ -42,10 +42,22 @@ namespace BethesdaTrTranslator.App
 
         private void ApplyModsSectionVisibility(GameType type)
         {
-            var vis = type == GameType.Fallout76 ? Visibility.Collapsed : Visibility.Visible;
+            bool fo76 = type == GameType.Fallout76;
+            var vis = fo76 ? Visibility.Collapsed : Visibility.Visible;
             ChkIncludeMods.Visibility = vis;
             BtnStartMods.Visibility = vis;
             if (ModLibraryRow != null) ModLibraryRow.Visibility = vis;
+            if (BtnRestoreMods != null) BtnRestoreMods.Visibility = vis;
+            if (BtnLoot != null) BtnLoot.Visibility = vis;
+            if (ModTranslationCard != null) ModTranslationCard.Visibility = vis;
+
+            // Fallout 76 yalnız Vortex ile yönetilir (MO2 yok): yönetici seçimini Vortex'e sabitle.
+            if (CmbManagerKind != null && CmbManagerKind.Items.Count >= 2)
+            {
+                if (CmbManagerKind.Items[0] is System.Windows.Controls.ComboBoxItem mo2Item)
+                    mo2Item.IsEnabled = !fo76;
+                if (fo76) CmbManagerKind.SelectedIndex = 1;
+            }
         }
 
         private async Task RunAutoModsAsync()
