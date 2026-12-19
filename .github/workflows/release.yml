@@ -1,0 +1,49 @@
+name: Release
+
+# `v*` biçiminde bir etiket (ör. v2.5.6) gönderildiğinde çalışır.
+# Windows tek dosya EXE'yi derler ve otomatik olarak GitHub Release'e yükler.
+# Release sayfasında İndirme olarak: AetherTranslatorTR.exe + Source code (zip/tar.gz).
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release etiketi (ör. v2.5.6)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Restore
+        run: dotnet restore BethesdaTrTranslator.sln
+
+      - name: Build
+        run: dotnet build BethesdaTrTranslator.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests\BethesdaTrTranslator.Tests\BethesdaTrTranslator.Tests.csproj -c Release --no-build
+
+      - name: Publish single-file EXE
+        run: dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false -o publish\single
+
+      - name: Create Release and upload EXE
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: AetherTranslator TR ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: publish/single/AetherTranslatorTR.exe
