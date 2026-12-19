@@ -443,10 +443,34 @@ namespace BethesdaTrTranslator.App
                 {
                     EnsureTrayIcon();
                     _trayIcon!.Visible = true;
-                    _trayIcon.ShowBalloonTip(8000, title, text, error ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info);
+                    _trayIcon.ShowBalloonTip(8000, NoticeSafe(title, 60), NoticeSafe(text, 250), error ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info);
                 });
             }
             catch (Exception) { }
+        }
+
+        /// <summary>
+        /// Windows bildirim yazı tipi ✔ ❗ ⚠ gibi simgeleri ve emojileri çizemez, beyaz kutucuk gösterir.
+        /// Bunları düz metne çevirir, kalan simgeleri atar; Türkçe harfler korunur.
+        /// </summary>
+        private static string NoticeSafe(string? value, int max)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return " ";
+            string s = value.Replace("✔", "").Replace("✓", "").Replace("❗", "!").Replace("⚠", "Uyarı:")
+                            .Replace("—", "-").Replace("–", "-").Replace("…", "...").Replace("•", "-");
+            var sb = new System.Text.StringBuilder(s.Length);
+            foreach (char c in s)
+            {
+                if (char.IsSurrogate(c)) continue;
+                var cat = char.GetUnicodeCategory(c);
+                if (cat is System.Globalization.UnicodeCategory.OtherSymbol or System.Globalization.UnicodeCategory.PrivateUse
+                    or System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.Control && c != '\n') continue;
+                if (c > 0x24F && c != '₺') continue; // Latin + Türkçe dışı (Windows bildirim fontu gösteremez)
+                sb.Append(c);
+            }
+            string r = System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @"[ \t]{2,}", " ").Trim();
+            if (r.Length == 0) r = " ";
+            return r.Length > max ? r.Substring(0, max - 3) + "..." : r;
         }
 
         private void HideToTray()

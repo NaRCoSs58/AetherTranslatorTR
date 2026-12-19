@@ -248,6 +248,18 @@ namespace BethesdaTrTranslator.Core.Translation
                         }
                     }
 
+                    // 0. Kaynak zaten Türkçe (ör. daha önce çevrilmiş ya da elle düzeltilmiş mod menü dosyası):
+                    //    Türkçeyi İngilizce sanıp yeniden çevirmek metni bozar; olduğu gibi korunur.
+                    if (!string.IsNullOrEmpty(entry.InterfaceKey) &&
+                        entry.OriginalText.IndexOfAny("çğıöşüÇĞİÖŞÜ".ToCharArray()) >= 0)
+                    {
+                        entry.TranslatedText = entry.OriginalText;
+                        entry.Status = TranslationEntryStatus.Cached;
+                        entry.QualityValidated = true;
+                        state.GlossaryReady++;
+                        return state;
+                    }
+
                     // 1. Existing valid output check
                     if (entry.SourceKind != TextSourceKind.EmbeddedSubrecord &&
                         existingModByRelAndId.TryGetValue((entry.StringsFilePathInOutput, entry.StringId), out string? existingTr))
