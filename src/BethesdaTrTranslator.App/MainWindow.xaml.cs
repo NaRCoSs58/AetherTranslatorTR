@@ -2588,6 +2588,95 @@ namespace BethesdaTrTranslator.App
             if (_musicShuffleEnabled) await PlayRandomMusicTrackAsync();
         }
 
+        // Yapay zeka köprüsü: çevrilecek metinleri çıkar / çevirisini önbelleğe al. Köprünün önbelleği doldurduğu
+        // çeviriler, "Oyunu Çevir" / "Modları Çevir" çalıştığında normal güvenlik denetimlerinden geçerek yazılır.
+        private TranslationOptions BuildBridgeOptions(GameFamily family) => new()
+        {
+            TargetGameFamily = family,
+            CharacterProfile = "Neutral",
+            ApplicationLanguageCode = _userSettings.ApplicationLanguageCode,
+            TargetLanguageCode = _userSettings.TargetLanguageCode,
+            SkipSkyrimDragonLanguage = family == GameFamily.Skyrim,
+            ForceUtf8 = false
+        };
+
+        private string BridgeDir()
+        {
+            string dir = Path.Combine(string.IsNullOrEmpty(_activeWorkspaceIdentity) ? _appDataRoot : _activeWorkspaceIdentity, "AiBridge");
+            Directory.CreateDirectory(dir);
+            return dir;
+        }
+
+        private async void BtnAiBridgeExport_Click(object sender, RoutedEventArgs e)
+        {
+            var profile = _currentGame?.Profile;
+            if (_currentGame?.Found != true || profile == null || string.IsNullOrWhiteSpace(_currentGame.InstallPath))
+            { AiBridgeStatus.Text = "Önce portaldan kurulu bir oyun seçin."; return; }
+
+            AiBridgeStatus.Text = "Çevrilecek metinler çıkarılıyor…";
+            string installPath = _currentGame.InstallPath;
+            var family = GameCatalog.GetFamily(profile.GameType);
+            var options = BuildBridgeOptions(family);
+            var glossary = _glossary;
+            var cache = _cacheDb;
+            string outDir = BridgeDir();
+            var extra = _extraModFolders.ToList();
+            try
+            {
+                var res = await Task.Run(() => AiTranslationBridge.Export(profile, installPath, options, glossary, cache, outDir, modsOnly: false, extra));
+                if (res.LineCount == 0)
+                {
+                    AiBridgeStatus.Text = $"Çevrilecek yeni metin yok (önbellek/sözlükte {res.AlreadyCached:N0} satır zaten var).";
+                    return;
+                }
+                AiBridgeStatus.Text = $"{res.LineCount:N0} satır çıkarıldı ({res.AlreadyCached:N0} zaten hazır). Dosya: {Path.GetFileName(res.PromptPath)} — yapay zekaya çevirtip 'İçe Aktar' deyin.";
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{res.PromptPath}\"") { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                AiBridgeStatus.Text = "Dışa aktarma başarısız: " + ex.Message;
+                AppendLog("AI köprüsü dışa aktarma hatası: " + ex);
+            }
+        }
+
+        private async void BtnAiBridgeImport_Click(object sender, RoutedEventArgs e)
+        {
+            var profile = _currentGame?.Profile;
+            if (_currentGame?.Found != true || profile == null)
+            { AiBridgeStatus.Text = "Önce portaldan kurulu bir oyun seçin."; return; }
+
+            string outDir = BridgeDir();
+            string sourcePath = Path.Combine(outDir, AiTranslationBridge.SourceFileName);
+            if (!File.Exists(sourcePath))
+            { AiBridgeStatus.Text = "Önce 'Dışa Aktar' ile kaynak dosyası oluşturun."; return; }
+
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Yapay zekadan gelen çeviri dosyasını seçin",
+                Filter = "Çeviri dosyası|*.jsonl;*.txt|Tüm dosyalar|*.*",
+                InitialDirectory = outDir,
+                FileName = AiTranslationBridge.ResultFileName
+            };
+            if (dialog.ShowDialog(this) != true) return;
+
+            var family = GameCatalog.GetFamily(profile.GameType);
+            var options = BuildBridgeOptions(family);
+            var cache = _cacheDb;
+            string translated = dialog.FileName;
+            AiBridgeStatus.Text = "Çeviriler doğrulanıp önbelleğe yazılıyor…";
+            try
+            {
+                var res = await Task.Run(() => AiTranslationBridge.ImportToCache(options, cache, sourcePath, translated));
+                AiBridgeStatus.Text = $"{res.Imported:N0} çeviri önbelleğe eklendi. Reddedilen (bozuk etiket/boş): {res.SkippedInvalid:N0}, eşleşmeyen: {res.Unmatched:N0}. Şimdi 'Oyunu Çevir' / 'Modları Çevir' ile uygulanır.";
+                AppendLog($"AI köprüsü içe aktarma: {res.Imported} eklendi, {res.SkippedInvalid} reddedildi, {res.Unmatched} eşleşmedi.");
+            }
+            catch (Exception ex)
+            {
+                AiBridgeStatus.Text = "İçe aktarma başarısız: " + ex.Message;
+                AppendLog("AI köprüsü içe aktarma hatası: " + ex);
+            }
+        }
+
         private void SetMusicShuffleEnabled(bool enabled)
         {
             _musicShuffleEnabled = enabled;
