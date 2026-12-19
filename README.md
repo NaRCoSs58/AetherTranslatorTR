@@ -1,27 +1,70 @@
-# AetherTranslator TR v2.0 — Açık Kaynak Kodu
+# AetherTranslator TR
 
-Bethesda oyunları için geliştirilmiş çoklu motorlu Türkçe çeviri, etiket/değişken doğrulama, SWF Türkçe karakter yama ve mod paketleme aracı (.NET 6 / WPF).
+**Bethesda oyunları için Türkçe yama ve mod çeviri stüdyosu** (.NET 6 / WPF, Windows).
 
-## Gereksinimler
-- Windows 10 / 11 (x64)
-- .NET 6.0 SDK (`net6.0` ve `net6.0-windows`)
-- WebView2 Runtime (oyun içi isteğe bağlı müzik oynatıcı bileşeni için)
+Oyunun metinlerini (menüler, diyaloglar, eşyalar, kitaplar) ve kurduğun modların metinlerini Türkçeye çevirir. Türkçe karakterleri (ğ, ı, ş, İ…) kutucuk çıkmadan gösterir ve değişiklik yapmadan önce yedek alır.
 
-## Derleme ve Test
+![Oyun seçim ekranı](docs/screenshots/01_portal.png)
+
+## Desteklenen oyunlar
+
+| Oyun | Not |
+|---|---|
+| Skyrim (SE / AE / LE / VR) | Oyun + Creation Club + mod çevirisi |
+| Fallout 4 (Standard / GOTY / Next-Gen / VR) | Oyun + Creation Club + mod çevirisi |
+| Fallout 3, Fallout: New Vegas | Oyun çevirisi, font yaması |
+| Oblivion (Classic / Remastered) | Oyun çevirisi |
+| Fallout 76 | Oyun çevirisi (BA2) |
+
+Her oyunun mod çevirisi aynı sistemi kullanır, ancak şu an en çok Skyrim ve Fallout 4 ile denenmiştir.
+
+## Özellikler
+
+- **Oyun çevirisi:** Strings / ILStrings / DLStrings tabloları, eklenti (ESP/ESM/ESL) içi metinler, arayüz çevirileri.
+- **Mod çevirisi:** Vortex / MO2 ile kurulu modları tarar, mod adı ve kategorisine göre karar verir, orijinal dosyaları yedekleyip yerinde çevirir. MCM menü metinleri ve güvenli betik (.pex) metinleri dahil.
+- **Otomatik motor seçimi:** DeepL (kendi API anahtarın varsa), Bing ve Google birlikte kullanılır; kotası dolan veya hız sınırına takılan motor atlanır.
+- **Çeviri → kontrol → onarım:** Önce çeviri yapılır, sonra bozuk satırlar (yabancı alfabe, bozuk etiket, çevrilmemiş İngilizce) başka motorla onarılır. Sonunda kapsam raporu üretilir.
+- **Güvenlik kuralları:** FormID, EditorID, betik adı, anahtar kelime, dosya yolu ve etiketler çevrilmez. Yazılmadan önce yedek alınır; "Modları Kurtar" ve "Oyunu Kurtar" ile geri dönülür.
+- **Türkçe font yaması:** SWF / bitmap font üzerinde Türkçe karakter desteği.
+- **Mod Kütüphanesi:** Kurulu modları, Nexus resimleri ve "Çevrilecek / Türkçe çevirisi yapıldı" etiketleriyle listeler.
+- **Parça parça çeviri:** İş, işlemci sayısına göre parçalara bölünür; Windows bildirimleriyle ilerleme gösterilir.
+
+## Kurulum (kullanıcı)
+
+1. [Releases](../../releases) sayfasından `AetherTranslatorTR.exe` dosyasını indir (varsa).
+2. Çalıştır, oyununu seç, **Oyunu Çevir** ya da **Modları Çevir**'e bas.
+3. İstersen Ayarlar'dan kendi DeepL API anahtarını gir. Anahtar Windows DPAPI ile korunur, depoya veya dışarıya gönderilmez.
+
+## Derleme (geliştirici)
+
+Gereksinimler: Windows 10/11 x64, .NET 6 SDK, WebView2 Runtime.
+
 ```powershell
 dotnet restore
 dotnet build BethesdaTrTranslator.sln -c Release
 dotnet test tests\BethesdaTrTranslator.Tests\BethesdaTrTranslator.Tests.csproj -c Release --no-build
 ```
 
-## Tek Dosya (Self-Contained) EXE Yayınlama
+Tek dosya EXE:
+
 ```powershell
-dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o .\publish\single
+dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false -o .\publish\single
 ```
 
-## Proje Yapısı
-- `src/BethesdaTrTranslator.Core/` — BSA/BA2/STRINGS/ESP-ESM çözümleyiciler, çeviri boru hattı, sözlük & kalite denetçisi, SWF Türkçe font yaması, yedekleme ve mod paketleme
-- `src/BethesdaTrTranslator.App/` — WPF arayüzü, oyun temaları, ayar deposu ve müzik bileşeni
-- `tests/BethesdaTrTranslator.Tests/` — xUnit birim ve güvenlik gerileme testleri
-- `dictionaries/` — Oyunlara özel yerleşik Türkçe terim sözlükleri
-- `tools/UiAuditRunner/` — Otomatik arayüz denetim aracı
+## Proje yapısı
+
+- `src/BethesdaTrTranslator.Core/` — dosya biçimi çözümleyiciler (BSA/BA2/STRINGS/ESP), çeviri boru hattı, sözlük ve kalite denetimi, font yaması, yedekleme, mod yerinde yazıcı.
+- `src/BethesdaTrTranslator.App/` — WPF arayüzü, oyun temaları, Mod Kütüphanesi, ayarlar.
+- `tests/BethesdaTrTranslator.Tests/` — xUnit testleri.
+- `dictionaries/` — oyun sözlükleri.
+- `docs/` — ekran görüntüleri. Diğer notlar: `SURUM_NOTLARI.md`, `PLAN_TR_YAMA.md`.
+
+## Bilinen sınırlar
+
+- Ücretsiz çeviri motorları hız sınırı koyabilir; büyük mod listeleri yavaşlayabilir.
+- Fallout 76 için mod çevirisi henüz yok.
+- Çeviriler makine çevirisidir; kalite kontrolü olsa da oyunda gözden geçirilmelidir.
+
+## Lisans
+
+MIT — bkz. [LICENSE](LICENSE).
