@@ -598,46 +598,71 @@ namespace BethesdaTrTranslator.Core.Translation
             });
 
             var learned = new List<(string, string, string)>();
-            foreach (var group in leftovers.GroupBy(e => e.OriginalText))
+            var groups = leftovers.GroupBy(e => e.OriginalText).ToList();
+            int sweepDone = 0;
+            // Paralel (en fazla 4) ve satır başına zaman sınırı: tek bir takılan satır bütün işlemi bekletmesin.
+            using var sweepGate = new SemaphoreSlim(4);
+            var sweepTasks = groups.Select(async group =>
             {
-                ct.ThrowIfCancellationRequested();
-                string src = group.Key;
-                string? tr = null;
-                if ((cachedMap.TryGetValue(src, out var c1) || cachedIgnoreCase.TryGetValue(src.Trim(), out c1)) &&
-                    !string.IsNullOrWhiteSpace(c1) &&
-                    !string.Equals(c1.Trim(), src.Trim(), StringComparison.OrdinalIgnoreCase) &&
-                    !TranslationQualityGuard.HasMojibake(c1) &&
-                    !TranslationAuditor.LooksUntranslatedEnglish(src, c1, _glossary) &&
-                    TagProtector.ValidateTagParity(src, c1))
-                    tr = c1;
-
-                if (tr == null && src.Length > 120)
+                await sweepGate.WaitAsync(ct);
+                try
                 {
-                    // Uzun kitap/not: süslü baş harf resmini harfe çevirip sadece düz metin parçalarını çevir.
-                    try
+                    ct.ThrowIfCancellationRequested();
+                    string src = group.Key;
+                    string? tr = null;
+                    if ((cachedMap.TryGetValue(src, out var c1) || cachedIgnoreCase.TryGetValue(src.Trim(), out c1)) &&
+                        !string.IsNullOrWhiteSpace(c1) &&
+                        !string.Equals(c1.Trim(), src.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                        !TranslationQualityGuard.HasMojibake(c1) &&
+                        !TranslationAuditor.LooksUntranslatedEnglish(src, c1, _glossary) &&
+                        TagProtector.ValidateTagParity(src, c1))
+                        tr = c1;
+
+                    if (tr == null && src.Length > 120)
                     {
-                        string prepared = DropCapRx.Replace(src, "$1");
-                        string? seg = await SegmentedTranslator.TranslateAsync(prepared, _translator, null, ct);
-                        if (!string.IsNullOrWhiteSpace(seg) &&
-                            !TranslationQualityGuard.HasMojibake(seg) &&
-                            !TranslationAuditor.LooksUntranslatedEnglish(prepared, seg, _glossary) &&
-                            TagProtector.ValidateTagParity(prepared, seg))
-                            tr = seg;
+                        // Uzun kitap/not: süslü baş harf resmini harfe çevirip sadece düz metin parçalarını çevir.
+                        try
+                        {
+                            using var lineCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                            lineCts.CancelAfter(TimeSpan.FromSeconds(60));
+                            string prepared = DropCapRx.Replace(src, "$1");
+                            string? seg = await SegmentedTranslator.TranslateAsync(prepared, _translator, null, lineCts.Token);
+                            if (!string.IsNullOrWhiteSpace(seg) &&
+                                !TranslationQualityGuard.HasMojibake(seg) &&
+                                !TranslationAuditor.LooksUntranslatedEnglish(prepared, seg, _glossary) &&
+                                TagProtector.ValidateTagParity(prepared, seg))
+                                tr = seg;
+                        }
+                        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+                        catch (OperationCanceledException) { throw; }
+                        catch { }
                     }
-                    catch (OperationCanceledException) { throw; }
-                    catch { }
+                    if (tr != null)
+                    {
+                        foreach (var e in group)
+                        {
+                            e.TranslatedText = tr;
+                            e.Status = TranslationEntryStatus.Translated;
+                            e.QualityValidated = true;
+                            e.ErrorMessage = null;
+                        }
+                        lock (learned) learned.Add((src, tr, "full-sweep"));
+                    }
                 }
-                if (tr == null) continue;
-                foreach (var e in group)
+                finally
                 {
-                    e.TranslatedText = tr;
-                    e.Status = TranslationEntryStatus.Translated;
-                    e.QualityValidated = true;
-                    e.ErrorMessage = null;
+                    sweepGate.Release();
+                    int d = Interlocked.Increment(ref sweepDone);
+                    progress?.Report(new TranslationProgressReport
+                    {
+                        Phase = "[2] Tam Tarama — Kalan İngilizce Satırlar",
+                        Message = $"{d:N0}/{groups.Count:N0} satır işlendi",
+                        Completed = d,
+                        Total = groups.Count
+                    });
                 }
-                learned.Add((src, tr, "full-sweep"));
-            }
-
+            }).ToList();
+            await Task.WhenAll(sweepTasks);
             if (learned.Count > 0)
                 _cache.UpsertBatch(learned, cacheScope);
             
