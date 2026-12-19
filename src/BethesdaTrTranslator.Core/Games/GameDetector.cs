@@ -223,15 +223,16 @@ namespace BethesdaTrTranslator.Core.Games
 
         public static string GetVortexGameDomain(GameType gameType) => gameType switch
         {
-            GameType.SkyrimSE => "skyrimspecialedition",
+            GameType.SkyrimSE => "skyrimse",
             GameType.SkyrimLE => "skyrim",
             GameType.SkyrimVR => "skyrimvr",
             GameType.Fallout4 => "fallout4",
             GameType.Fallout4VR => "fallout4vr",
             GameType.Fallout76 => "fallout76",
             GameType.Fallout3 => "fallout3",
-            GameType.FalloutNV => "newvegas",
-            _ => "skyrimspecialedition"
+            GameType.FalloutNV => "falloutnv",
+            GameType.OblivionClassic => "oblivion",
+            _ => "skyrimse"
         };
 
         /// <summary>

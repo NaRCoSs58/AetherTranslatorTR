@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -204,7 +204,8 @@ namespace BethesdaTrTranslator.App
     [SupportedOSPlatform("windows10.0.17763")]
     internal sealed class YoutubeMusicPlayer : IDisposable
     {
-        private const string VirtualHost = "aethertranslator.local";
+        private string VirtualHost = "localhost";
+        private System.Net.HttpListener? _httpListener;
         private readonly WebView2 _view;
         private readonly string _userDataRoot;
         private readonly YoutubeMusicPlaylist _playlist;
@@ -218,6 +219,7 @@ namespace BethesdaTrTranslator.App
 
         public event Action? StateChanged;
         public event Action<string>? Error;
+        private static void Log(string m) { try { if (Environment.GetEnvironmentVariable("AETHER_MUSIC_TRACE") == "1") File.AppendAllText(Path.Combine(Path.GetTempPath(), "aether_music.log"), DateTime.Now.ToString("HH:mm:ss.fff") + " " + m + "\r\n"); } catch { } }
 
         public int ChapterIndex => _chapterIndex;
         public YoutubeMusicTrack CurrentTrack => _playlist.Tracks[_chapterIndex];
@@ -246,6 +248,7 @@ namespace BethesdaTrTranslator.App
         {
             if (_disposed || _initialized) return;
             _initialized = true;
+            Log("init " + _playlist.VideoId);
             try
             {
                 Directory.CreateDirectory(_userDataRoot);
@@ -253,22 +256,50 @@ namespace BethesdaTrTranslator.App
                 // (portal card / theme combo) could not auto-start its music.
                 var envOptions = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
                 var environment = await CoreWebView2Environment.CreateAsync(null, _userDataRoot, envOptions);
+                // WebView2 yalnızca ilk çalmada oluşturulur (açılışı ve menüyü yavaşlatmasın).
+                _view.Visibility = System.Windows.Visibility.Visible;
+                await _view.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
                 await _view.EnsureCoreWebView2Async(environment);
                 _view.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
                 _view.CoreWebView2.Settings.AreDevToolsEnabled = false;
                 _view.CoreWebView2.WebMessageReceived += CoreWebView2_WebMessageReceived;
                 _view.CoreWebView2.NavigationCompleted += (_, args) =>
                 {
+                    Log("nav success=" + args.IsSuccess + " " + args.WebErrorStatus);
                     if (!args.IsSuccess) Error?.Invoke("Müzik oynatıcısı sayfası açılamadı.");
                 };
-                _view.CoreWebView2.SetVirtualHostNameToFolderMapping(
-                    VirtualHost, _userDataRoot, CoreWebView2HostResourceAccessKind.DenyCors);
-                await File.WriteAllTextAsync(Path.Combine(_userDataRoot, "player.html"), CreatePlayerHtml(_playlist.VideoId));
-                _view.CoreWebView2.Navigate($"https://{VirtualHost}/player.html");
+                // YouTube rejects embeds from a fake virtual host (error 153); serve the page from a real http://localhost origin.
+                int port;
+                var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+                { probe.Start(); port = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port; probe.Stop(); }
+                VirtualHost = $"localhost:{port}";
+                string html = CreatePlayerHtml(_playlist.VideoId);
+                _httpListener = new System.Net.HttpListener();
+                _httpListener.Prefixes.Add($"http://localhost:{port}/");
+                _httpListener.Start();
+                var listener = _httpListener;
+                _ = Task.Run(async () =>
+                {
+                    byte[] body = System.Text.Encoding.UTF8.GetBytes(html);
+                    while (listener.IsListening)
+                    {
+                        try
+                        {
+                            var ctx = await listener.GetContextAsync();
+                            ctx.Response.ContentType = "text/html; charset=utf-8";
+                            ctx.Response.ContentLength64 = body.Length;
+                            await ctx.Response.OutputStream.WriteAsync(body);
+                            ctx.Response.Close();
+                        }
+                        catch { if (!listener.IsListening) break; }
+                    }
+                });
+                _view.CoreWebView2.Navigate($"http://{VirtualHost}/player.html");
             }
             catch (Exception ex)
             {
                 _initialized = false;
+                Log("init-fail " + ex);
                 Error?.Invoke($"WebView2 başlatılamadı: {ex.Message}");
             }
         }
@@ -400,8 +431,9 @@ namespace BethesdaTrTranslator.App
 
         private void CoreWebView2_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
         {
-            if (!e.Source.StartsWith($"https://{VirtualHost}/", StringComparison.OrdinalIgnoreCase)) return;
+            if (!e.Source.StartsWith($"http://{VirtualHost}/", StringComparison.OrdinalIgnoreCase)) return;
             string message = e.TryGetWebMessageAsString();
+            Log("msg " + message);
             switch (message)
             {
                 case "ready":
@@ -432,12 +464,12 @@ namespace BethesdaTrTranslator.App
             StateChanged?.Invoke();
         }
 
-        private static string CreatePlayerHtml(string videoId)
+        private string CreatePlayerHtml(string videoId)
         {
             const string html = @"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <style>html,body,#player{margin:0;width:100%;height:100%;background:#05070b;overflow:hidden}</style></head>
 <body><div id='player'></div><script>
-const videoId='__VIDEO_ID__'; const origin='https://__HOST__'; let player; let activeChapterStart=0; let activeChapterEnd=null;
+const videoId='__VIDEO_ID__'; const origin='http://__HOST__'; let player; let activeChapterStart=0; let activeChapterEnd=null;
 const send=(m)=>window.chrome.webview.postMessage(m);
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('player',{height:'100%',width:'100%',videoId,
  playerVars:{enablejsapi:1,origin,playsinline:1,rel:0,controls:1,autoplay:0},
@@ -456,6 +488,7 @@ window.setPlayerVolume=(value)=>{if(player)player.setVolume(value)};
         {
             if (_disposed) return;
             _disposed = true;
+            try { _httpListener?.Close(); } catch { }
             try
             {
                 if (_view.CoreWebView2 != null)

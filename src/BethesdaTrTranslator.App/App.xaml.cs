@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -55,6 +55,12 @@ namespace BethesdaTrTranslator.App
             _instanceMutex = new Mutex(initiallyOwned: true, @"Local\AetherTranslatorTR.SingleInstance", out _ownsMutex);
             if (!_ownsMutex)
             {
+                // A previous instance may still be shutting down (hidden window); wait for it instead of failing silently.
+                try { _ownsMutex = _instanceMutex.WaitOne(TimeSpan.FromSeconds(12)); }
+                catch (AbandonedMutexException) { _ownsMutex = true; }
+            }
+            if (!_ownsMutex)
+            {
                 MessageBox.Show("AetherTranslator TR zaten açık. Mevcut pencereyi kullanın.",
                     "AetherTranslator TR", MessageBoxButton.OK, MessageBoxImage.Information);
                 Shutdown(0);
@@ -81,7 +87,10 @@ namespace BethesdaTrTranslator.App
             base.OnStartup(e);
             var mainWindow = new MainWindow();
             MainWindow = mainWindow;
+            global::BethesdaTrTranslator.App.MainWindow.T("show-call");
             mainWindow.Show();
+            try { mainWindow.Activate(); } catch (Exception) { }
+            global::BethesdaTrTranslator.App.MainWindow.T("show-returned");
         }
 
         protected override void OnExit(ExitEventArgs e)

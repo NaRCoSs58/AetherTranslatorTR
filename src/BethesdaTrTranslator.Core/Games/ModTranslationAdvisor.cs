@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using BethesdaTrTranslator.Core.Formats;
+using BethesdaTrTranslator.Core.Models;
+
+namespace BethesdaTrTranslator.Core.Games
+{
+    public enum ModTextLanguage { Unknown, English, Turkish, NoText }
+
+    /// <summary>Result of the per-mod "should this be translated?" decision, with a plain-Turkish reason for the UI.</summary>
+    public sealed class ModTranslationDecision
+    {
+        public bool ShouldTranslate { get; init; }
+        /// <summary>Short verdict for badges: "ÇEVRİLECEK", "ZATEN TÜRKÇE", "ÇERÇEVE — ÇEVRİLMEZ", ...</summary>
+        public string Verdict { get; init; } = string.Empty;
+        /// <summary>Why (shown to the user).</summary>
+        public string Reason { get; init; } = string.Empty;
+        public ModTextLanguage Language { get; init; }
+        /// <summary>Visible text lines found in the mod's plugins (embedded + loose strings), 0 if unknown.</summary>
+        public int TextLines { get; init; }
+        public string LanguageLabel => Language switch
+        {
+            ModTextLanguage.English => "İngilizce",
+            ModTextLanguage.Turkish => "Türkçe",
+            ModTextLanguage.NoText => "Metin yok",
+            _ => "Bilinmiyor"
+        };
+    }
+
+    /// <summary>
+    /// Decides per mod whether translation is wanted: translation/language packs, script extenders/frameworks,
+    /// non-text categories (animation, ENB/ReShade, saves), mods without plugins, plugins without text and
+    /// already-Turkish mods are skipped. Everything else (content, weapons, armour, quests, spells, UI…) is translated.
+    /// Read-only.
+    /// </summary>
+    public static class ModTranslationAdvisor
+    {
+        /// <summary>Bethesda-shipped plugins that live in Data but are not mods (AE resource pack).</summary>
+        public static readonly HashSet<string> OfficialNonModPlugins = new(StringComparer.OrdinalIgnoreCase) { "_ResourcePack.esl" };
+
+        private const long MaxScanBytes = 96L * 1024 * 1024;
+
+        /// <summary>Category ids for frameworks/tools (Modders Resources, Utilities): no player-facing text worth translating.</summary>
+        private static readonly HashSet<int> FrameworkCategoryIds = new() { 39, 82 };
+
+        private static readonly Regex FrameworkCategoryNameRx = new(
+            @"^\s*(modders?'?s?\s*resources|utilities|script\s*extenders?)\s*,?\s*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        public static ModTranslationDecision Decide(ModMetadata meta, IReadOnlyList<string>? pluginFiles = null, GameType? gameType = null)
+        {
+            var plugins = (pluginFiles ?? meta.PluginFiles).ToList();
+            if (plugins.Count > 0 && plugins.All(p => OfficialNonModPlugins.Contains(Path.GetFileName(p))))
+                return Skip("RESMÎ DOSYA", "Bethesda'nın kendi dosyası (mod değil); oyun çevirisi kapsamında, mod çevirisinde dokunulmaz.");
+            bool translationPack = meta.IsTranslationMod; // dil paketi: dili ne olursa olsun taranır; Türkçe değilse Türkçeye çevrilir
+            if (meta.IsFramework)
+                return Skip("ÇERÇEVE — ÇEVRİLMEZ", $"Betik genişletici / altyapı modu ({meta.FrameworkReason}); metni yok, dokunulmaz.");
+            if (meta.IsNonTextCategory)
+                return Skip("METİN YOK", $"Kategori ({Cat(meta)}) oyunda yazı göstermez (animasyon / ENB / kayıt dosyası); dokunulmaz.");
+            // Fallout 4 category ids are not Skyrim's: match by the stored category name there (ids only for Skyrim).
+            bool fo4 = NexusCategoryTable.IsFallout4Domain(meta.GameDomain) || gameType is GameType.Fallout4 or GameType.Fallout4VR;
+            if (!meta.CategoryIsGuess &&
+                ((!fo4 && FrameworkCategoryIds.Contains(meta.CategoryId)) ||
+                 (meta.Category.Length > 0 && FrameworkCategoryNameRx.IsMatch(meta.Category))))
+                return Skip("ARAÇ / KAYNAK — ÇEVRİLMEZ", $"Kategori ({Cat(meta)}) modcu kaynağı / araç; oyuncuya yazı göstermez, dokunulmaz.");
+            if (plugins.Count == 0)
+                return Skip("EKLENTİ YOK", "Modda .esp/.esm/.esl yok (yalnızca DLL, doku, model, ses…); çevrilecek oyun metni yok.");
+
+            var (lang, lines) = DetectLanguage(plugins, gameType);
+            string cat = Cat(meta);
+            if (translationPack && lang == ModTextLanguage.Turkish && !HasInterfaceTextSources(plugins))
+                return Skip("ZATEN TÜRKÇE (ÇEVİRİ MODU)", $"Bu mod bir çeviri/dil paketi ({meta.Reason}) ve metinleri zaten Türkçe; tekrar çevrilmez.");
+            if (lang == ModTextLanguage.NoText && HasInterfaceTextSources(plugins))
+                return new ModTranslationDecision
+                {
+                    ShouldTranslate = true, Verdict = "ÇEVRİLECEK", Language = ModTextLanguage.Unknown,
+                    Reason = "Eklentide yazı yok ama modun arayüz/MCM çeviri dosyası veya arşivi (BSA) var → arayüz metinleri çevrilir."
+                };
+            // Plugin text is already Turkish but MCM/menu labels live in compiled scripts or interface files:
+            // never skip the mod; only the untranslated menu text is processed (Turkish lines stay as they are).
+            if (lang == ModTextLanguage.Turkish && HasInterfaceTextSources(plugins))
+                return new ModTranslationDecision
+                {
+                    ShouldTranslate = true, Verdict = "ÇEVRİLECEK", Language = lang, TextLines = lines,
+                    Reason = $"Eklenti metni Türkçe ({lines} satır) ama mod menü/MCM metinleri (betik / arayüz dosyaları) taranır; yalnızca İngilizce kalanlar çevrilir."
+                };
+            return lang switch
+            {
+                ModTextLanguage.Turkish => new ModTranslationDecision
+                {
+                    ShouldTranslate = false, Verdict = "ZATEN TÜRKÇE", Language = lang, TextLines = lines,
+                    Reason = $"Metinleri zaten Türkçe ({lines} satır); tekrar çevrilmez."
+                },
+                ModTextLanguage.NoText => new ModTranslationDecision
+                {
+                    ShouldTranslate = false, Verdict = "METİN YOK", Language = lang, TextLines = 0,
+                    Reason = "Eklentide oyuncunun göreceği yazı yok (yalnızca ayar/kayıt değişikliği); dokunulmaz."
+                },
+                _ => new ModTranslationDecision
+                {
+                    ShouldTranslate = true, Verdict = "ÇEVRİLECEK", Language = lang, TextLines = lines,
+                    Reason = lang == ModTextLanguage.English
+                        ? $"İngilizce oyun metni var ({lines} satır){(cat.Length > 0 ? $"; kategori: {cat}" : string.Empty)} → Türkçeye çevrilir."
+                        : $"Metin dili okunamadı (büyük/arşivli eklenti){(cat.Length > 0 ? $"; kategori: {cat}" : string.Empty)} → çeviri denenir, zaten Türkçe satırlar atlanır."
+                }
+            };
+        }
+
+        /// <summary>Loose Interface\Translations\&lt;plugin&gt;_*.txt or a same-named BSA/BA2 next to the plugin (may hold MCM text).</summary>
+        private static bool HasInterfaceTextSources(IEnumerable<string> plugins)
+        {
+            foreach (string p in plugins)
+            {
+                try
+                {
+                    string dir = Path.GetDirectoryName(p) ?? string.Empty;
+                    string b = Path.GetFileNameWithoutExtension(p);
+                    string tr = Path.Combine(dir, "Interface", "Translations");
+                    if (Directory.Exists(tr) && Directory.EnumerateFiles(tr, b + "_*.txt").Any()) return true;
+                    if (Directory.EnumerateFiles(dir, b + "*.bsa")
+                        .Any(a => Path.GetFileNameWithoutExtension(a).Equals(b, StringComparison.OrdinalIgnoreCase) ||
+                                  Path.GetFileNameWithoutExtension(a).StartsWith(b + " - ", StringComparison.OrdinalIgnoreCase)))
+                        return true;
+                    // Fallout 4 BA2s are mostly meshes/textures/sound ("<plugin> - Main.ba2"): count one only when it
+                    // really carries loose text (Interface\Translations\*.txt or Strings\*). Unreadable archive => assume text.
+                    foreach (string a in Directory.EnumerateFiles(dir, b + "*.ba2"))
+                    {
+                        string an = Path.GetFileNameWithoutExtension(a);
+                        if (!an.Equals(b, StringComparison.OrdinalIgnoreCase) && !an.StartsWith(b + " - ", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (Ba2HasTextFiles(a)) return true;
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
+            }
+            return false;
+        }
+
+        /// <summary>True when a BA2 lists Interface\Translations\*.txt or Strings\* files (or cannot be read).</summary>
+        public static bool Ba2HasTextFiles(string ba2Path)
+        {
+            try
+            {
+                using var ar = ArchiveFactory.Open(ba2Path);
+                foreach (var f in ar.Files)
+                {
+                    string v = f.VirtualPath.Replace('/', '\\').TrimStart('\\');
+                    if (v.StartsWith("interface\\translations\\", StringComparison.OrdinalIgnoreCase) && v.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) return true;
+                    if (v.StartsWith("strings\\", StringComparison.OrdinalIgnoreCase)) return true;
+                }
+                return false;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
+            {
+                return true;
+            }
+        }
+
+        private static string Cat(ModMetadata m) =>
+            m.CategoryLabel.Length == 0 ? string.Empty : m.CategoryLabel + (m.CategoryIsGuess ? " (tahmin)" : string.Empty);
+
+        private static ModTranslationDecision Skip(string verdict, string reason) =>
+            new() { ShouldTranslate = false, Verdict = verdict, Reason = reason };
+
+        // ------------------------------------------------------------------ language detection
+
+        private static readonly Regex WordRx = new(@"\p{L}+", RegexOptions.Compiled);
+        private static readonly HashSet<string> EnglishWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "of", "and", "to", "you", "your", "with", "is", "for", "this", "that", "from", "are", "will", "it", "on", "be", "an", "by", "into", "when", "has", "have"
+        };
+        private static readonly HashSet<string> TurkishWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "ve", "bir", "ile", "bu", "için", "icin", "olarak", "daha", "çok", "değil", "kılıç", "zırh", "büyü", "altın", "görev", "seni", "sen", "senin", "ben", "olan", "veya", "gibi"
+        };
+
+        /// <summary>Language of the visible text in the given plugins (and their loose Strings files).</summary>
+        public static (ModTextLanguage Language, int Lines) DetectLanguage(IEnumerable<string> pluginFiles, GameType? gameType)
+        {
+            var texts = new List<string>();
+            bool unreadable = false;
+            foreach (string plugin in pluginFiles)
+            {
+                try
+                {
+                    var fi = new FileInfo(plugin);
+                    if (!fi.Exists) continue;
+                    if (fi.Length > MaxScanBytes) { unreadable = true; continue; }
+                    // Latin-1 keeps every byte as one char, so UTF-8 and CP1254 Turkish letters can both be recognised.
+                    var result = PluginRecordCodec.Extract(plugin, Encoding.Latin1, gameType);
+                    texts.AddRange(result.EmbeddedEntries.Where(e => e.SubrecordType != "VMAD").Select(e => e.OriginalText));
+                    if (result.Header.IsLocalized)
+                    {
+                        bool any = false;
+                        string stringsDir = Path.Combine(fi.DirectoryName!, "Strings");
+                        string baseName = Path.GetFileNameWithoutExtension(plugin);
+                        if (Directory.Exists(stringsDir))
+                            foreach (string sf in Directory.GetFiles(stringsDir, baseName + "_*.*strings"))
+                            {
+                                if (!Regex.IsMatch(Path.GetFileName(sf), "_(english|turkish)\\.", RegexOptions.IgnoreCase)) continue;
+                                any = true;
+                                foreach (var e in StringsFileCodec.Read(File.ReadAllBytes(sf), StringsFileCodec.DetectKind(sf), Encoding.Latin1))
+                                    texts.Add(e.Text);
+                            }
+                        if (!any) unreadable = true; // strings live inside a BSA
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or IndexOutOfRangeException or OverflowException)
+                {
+                    unreadable = true;
+                }
+            }
+            return Classify(texts, unreadable);
+        }
+
+        /// <summary>Classifies Latin-1-decoded texts (exposed for tests).</summary>
+        public static (ModTextLanguage Language, int Lines) Classify(IReadOnlyList<string> latin1Texts, bool partiallyUnreadable = false)
+        {
+            int lines = 0, turkish = 0, english = 0;
+            foreach (string raw in latin1Texts)
+            {
+                if (string.IsNullOrWhiteSpace(raw)) continue;
+                string text = DecodeBest(raw);
+                var words = WordRx.Matches(text).Select(m => m.Value).ToList();
+                if (words.Count == 0) continue;
+                lines++;
+                bool tr = text.IndexOfAny(new[] { 'ı', 'İ', 'ş', 'Ş', 'ğ', 'Ğ' }) >= 0 || words.Any(TurkishWords.Contains);
+                bool en = words.Any(EnglishWords.Contains);
+                if (tr) turkish++;
+                else if (en || words.All(w => w.All(c => c < 128))) english++;
+            }
+            if (lines == 0) return (partiallyUnreadable ? ModTextLanguage.Unknown : ModTextLanguage.NoText, 0);
+            if (turkish >= Math.Max(1, (int)Math.Ceiling(lines * 0.4))) return (ModTextLanguage.Turkish, lines);
+            if (english > 0) return (ModTextLanguage.English, lines);
+            return (ModTextLanguage.Unknown, lines);
+        }
+
+        /// <summary>Re-reads a Latin-1 decoded string as UTF-8 when valid, otherwise as Windows-1254 (Turkish).</summary>
+        private static string DecodeBest(string latin1)
+        {
+            byte[] bytes = Encoding.Latin1.GetBytes(latin1);
+            if (bytes.All(b => b < 128)) return latin1;
+            try { return new UTF8Encoding(false, true).GetString(bytes); }
+            catch (DecoderFallbackException) { }
+            try
+            {
+                return CodePagesReady() ? Encoding.GetEncoding(1254).GetString(bytes) : latin1;
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { return latin1; }
+        }
+
+        private static bool _codePages;
+        private static bool CodePagesReady()
+        {
+            if (_codePages) return true;
+            try { Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); _codePages = true; }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { }
+            return _codePages;
+        }
+    }
+}

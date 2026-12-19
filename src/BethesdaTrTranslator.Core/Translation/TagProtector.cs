@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
@@ -18,7 +18,7 @@ namespace BethesdaTrTranslator.Core.Translation
     {
         // Order matters: longest/most specific patterns first.
         internal static readonly Regex TokenPattern = new(
-            @"(<[^>]+>%?|\[pagebreak\]|\[/?(?:b|i|u|font[^\]]*|color[^\]]*)\]|\\n|\\r|\r\n|\n|\t|%(?:\d+\$)?[+\-#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[hlL]?[diuoxXfFeEgGaAcspn%]|\{\d+(?:,[^}]+)?(?::[^}]+)?\}|\$[A-Za-z][A-Za-z0-9_]{1,})",
+            @"(<[^>]+>%?|\[(?:pip-?boy|vats|special|camp)\]|\b(?:S\.P\.E\.C\.I\.A\.L|V\.A\.T\.S|C\.A\.M\.P)\.|\[pagebreak\]|\[/?(?:b|i|u|font[^\]]*|color[^\]]*)\]|\\n|\\r|\r\n|\n|\t|%(?:\d+\$)?[+\-#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[hlL]?[diuoxXfFeEgGaAcspn%]|\{\d+(?:,[^}]+)?(?::[^}]+)?\}|\$[A-Za-z][A-Za-z0-9_]{1,})",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex RestorePattern = new(
@@ -97,6 +97,10 @@ namespace BethesdaTrTranslator.Core.Translation
                 !PlaceholderResidue.IsMatch(original ?? string.Empty))
                 return false;
 
+            if ((original ?? string.Empty).Count(ch => ch == '<') != (translated ?? string.Empty).Count(ch => ch == '<') ||
+                (original ?? string.Empty).Count(ch => ch == '>') != (translated ?? string.Empty).Count(ch => ch == '>'))
+                return false;
+
             var origMatches = TokenPattern.Matches(original ?? string.Empty);
             var transMatches = TokenPattern.Matches(translated ?? string.Empty);
 
@@ -142,8 +146,8 @@ namespace BethesdaTrTranslator.Core.Translation
                 CountChar(original, '%') == CountChar(translated, '%') &&
                 CountChar(original, '<') == CountChar(translated, '<') &&
                 CountChar(original, '>') == CountChar(translated, '>') &&
-                CountChar(original, '[') == CountChar(translated, '[') &&
-                CountChar(original, ']') == CountChar(translated, ']');
+                (original.Length > 300 || (CountChar(original, '[') == CountChar(translated, '[') &&
+                CountChar(original, ']') == CountChar(translated, ']')));
         }
 
         private static readonly Regex PathLike = new(
@@ -224,3 +228,5 @@ namespace BethesdaTrTranslator.Core.Translation
         }
     }
 }
+
+

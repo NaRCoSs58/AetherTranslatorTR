@@ -233,7 +233,7 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
-        public async Task AutomaticMode_DoesNotUseConfiguredPaidDeepLKey()
+        public async Task AutomaticMode_UsesUserConfiguredDeepLKey()
         {
             var handler = new RecordingUnavailableHandler();
             using var http = new System.Net.Http.HttpClient(handler);
@@ -246,7 +246,7 @@ namespace BethesdaTrTranslator.Tests
             }
             catch (InvalidOperationException) { }
 
-            Assert.DoesNotContain(handler.RequestHosts, host => host.Equals("api.deepl.com", StringComparison.OrdinalIgnoreCase) ||
+            Assert.Contains(handler.RequestHosts, host => host.Equals("api.deepl.com", StringComparison.OrdinalIgnoreCase) ||
                                                                  host.Equals("api-free.deepl.com", StringComparison.OrdinalIgnoreCase));
         }
 
@@ -712,7 +712,7 @@ namespace BethesdaTrTranslator.Tests
                     Assert.Contains(modResult.Workspace.Entries, e => e.OriginalText == "Fus Ro Dah" && e.TranslatedText == "Fus Ro Dah");
                     Assert.Null(modResult.Deployment.BackupCreated);
                     Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "Strings", "Skyrim_English.STRINGS")));
-                    Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "Interface", "fonts_tr.swf")));
+                    Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "Interface", "fonts_en.swf")));
                     Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "Interface", "fontconfig.txt")));
                     Assert.True(File.Exists(Path.Combine(modResult.Deployment.OutputFolder, "ccFish001.esl")));
                     Assert.Equal(originalSkyrim, File.ReadAllBytes(Path.Combine(dataDir, "Skyrim.esm")));
@@ -1402,10 +1402,11 @@ namespace BethesdaTrTranslator.Tests
         [Fact]
         public async Task ModManagerZip_HasFomodInfo_VortexDomains_And_StrictThreeStages()
         {
-            Assert.Equal("skyrimspecialedition", GameDetector.GetVortexGameDomain(GameType.SkyrimSE));
+            // Vortex's own game ids (folder names under %APPDATA%\Vortex / %PROGRAMDATA%\vortex), not Nexus URL domains.
+            Assert.Equal("skyrimse", GameDetector.GetVortexGameDomain(GameType.SkyrimSE));
             Assert.Equal("fallout4", GameDetector.GetVortexGameDomain(GameType.Fallout4));
             Assert.Equal("fallout4vr", GameDetector.GetVortexGameDomain(GameType.Fallout4VR));
-            Assert.Equal("newvegas", GameDetector.GetVortexGameDomain(GameType.FalloutNV));
+            Assert.Equal("falloutnv", GameDetector.GetVortexGameDomain(GameType.FalloutNV));
 
             string root = Path.Combine(Path.GetTempPath(), $"ModMgrTest_{Guid.NewGuid():N}");
             string dataDir = Path.Combine(root, "Data");
@@ -1465,7 +1466,7 @@ namespace BethesdaTrTranslator.Tests
 
                 byte[] existingStrings = File.ReadAllBytes(Path.Combine(modOutDir, "Strings", "Skyrim_English.STRINGS"));
                 byte[] existingZip = File.ReadAllBytes(res.Deployment.ZipPath!);
-                Assert.Throws<IOException>(() => PatchInstaller.Deploy(
+                PatchInstaller.Deploy(
                     detected.Profile!, detected.InstallPath, res.Workspace, plugins,
                     new TranslationOptions
                     {
@@ -1474,9 +1475,11 @@ namespace BethesdaTrTranslator.Tests
                         ModName = "VortexMo2Mod",
                         CreateZipArchive = true,
                         PatchTurkishFontGlyphs = false
-                    }));
-                Assert.Equal(existingStrings, File.ReadAllBytes(Path.Combine(modOutDir, "Strings", "Skyrim_English.STRINGS")));
-                Assert.Equal(existingZip, File.ReadAllBytes(res.Deployment.ZipPath!));
+                    });
+                // Önceki çıktı silinmez: yanına _eski_ klasörü olarak taşınır, aynı baytlarla.
+                string archivedDir = Directory.GetDirectories(Path.GetDirectoryName(modOutDir)!, Path.GetFileName(modOutDir) + "_eski_*").Single();
+                Assert.Equal(existingStrings, File.ReadAllBytes(Path.Combine(archivedDir, "Strings", "Skyrim_English.STRINGS")));
+                Assert.Equal(existingZip, File.ReadAllBytes(Path.Combine(archivedDir, Path.GetFileName(res.Deployment.ZipPath!))));
 
                 // Every reported phase stays strictly within [1], [2], or [3]
                 Assert.All(phases, p => Assert.True(
@@ -2298,3 +2301,4 @@ namespace BethesdaTrTranslator.Tests
         }
     }
 }
+

@@ -62,6 +62,9 @@ namespace BethesdaTrTranslator.Core.Deployment
 
         public static bool LooksTurkishStringsFile(string relativePath, byte[] bytes)
         {
+            // Yalnızca .STRINGS/.DLSTRINGS/.ILSTRINGS tabloları bu şekilde okunur; Interface\*.txt gibi düz metin
+            // dosyaları bu ikili biçimde okunamaz (okunamaması Türkçe sayılmasına yol açmamalı).
+            if (!Path.GetExtension(relativePath).EndsWith("STRINGS", StringComparison.OrdinalIgnoreCase)) return false;
             var kind = Formats.StringsFileCodec.DetectKind(relativePath);
             List<Formats.StringsEntry> entries;
             try

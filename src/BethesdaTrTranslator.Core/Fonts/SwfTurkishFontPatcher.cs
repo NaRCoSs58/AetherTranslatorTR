@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -32,6 +32,49 @@ namespace BethesdaTrTranslator.Core.Fonts
             0x015E, // Ş
             0x015F  // ş
         };
+
+        // Makes the hook of "J" read clearly as a J (not as a plain I) by raising the hook's tip; runs once (guarded by tip height).
+        private static byte[] DeepenJHook(byte[] shape, int coordScale)
+        {
+            try
+            {
+                var contours = SwfShapeCodec.DecodeContours(shape);
+                if (contours.Count != 1) return shape;
+                var c = contours[0];
+                var xs = new List<int> { c.StartX }; xs.AddRange(c.Segments.Select(s => s.Ax));
+                var ys = new List<int> { c.StartY }; ys.AddRange(c.Segments.Select(s => s.Ay));
+                int minY = ys.Min();
+                if (minY > -1000) return shape;
+                int upperLeft = int.MaxValue;
+                for (int i = 0; i < xs.Count; i++)
+                    if (ys[i] < minY / 2) upperLeft = Math.Min(upperLeft, xs[i]);
+                int raise = Math.Abs(minY) / 12;
+                // Hook tip = points left of the stem in the lower part; skip if already raised.
+                int tipTop = int.MinValue;
+                for (int i = 0; i < xs.Count; i++)
+                    if (xs[i] < upperLeft && ys[i] > minY / 2) tipTop = Math.Max(tipTop, -ys[i]);
+                int highest = int.MaxValue;
+                for (int i = 0; i < xs.Count; i++)
+                    if (xs[i] < upperLeft && ys[i] > minY / 2) highest = Math.Min(highest, ys[i]);
+                if (highest == int.MaxValue || highest < -raise * 2) return shape;
+
+                void Fix(ref int x, ref int y)
+                {
+                    if (x < upperLeft && y > minY / 2 && y < -raise / 2) y -= raise;
+                }
+                int sx = c.StartX, sy = c.StartY; Fix(ref sx, ref sy); c.StartX = sx; c.StartY = sy;
+                foreach (var seg in c.Segments)
+                {
+                    int ax = seg.Ax, ay = seg.Ay; Fix(ref ax, ref ay); seg.Ax = ax; seg.Ay = ay;
+                    if (seg.IsCurve) { int cx = seg.Cx, cy = seg.Cy; Fix(ref cx, ref cy); seg.Cx = cx; seg.Cy = cy; }
+                }
+                return SwfShapeCodec.EncodeContours(contours);
+            }
+            catch (Exception ex) when (ex is IOException or ArgumentException or IndexOutOfRangeException or InvalidOperationException)
+            {
+                return shape;
+            }
+        }
 
         public static bool ValidateStructure(byte[]? swfBytes)
         {
@@ -90,16 +133,16 @@ namespace BethesdaTrTranslator.Core.Fonts
             }
         }
 
-        public static (byte[] PatchedBytes, SwfPatchReport Report) PatchTurkishGlyphs(byte[] swfBytes)
+        public static (byte[] PatchedBytes, SwfPatchReport Report) PatchTurkishGlyphs(byte[] swfBytes, bool regenerate = false)
         {
-            try { return PatchTurkishGlyphsCore(swfBytes); }
+            try { return PatchTurkishGlyphsCore(swfBytes, regenerate); }
             catch (Exception ex) when (ex is IOException or ArgumentException or IndexOutOfRangeException or OverflowException)
             {
                 return (swfBytes ?? Array.Empty<byte>(), new SwfPatchReport { Message = $"SWF yapısı güvenli okunamadı; kaynak korunuyor ({ex.GetType().Name})." });
             }
         }
 
-        private static (byte[] PatchedBytes, SwfPatchReport Report) PatchTurkishGlyphsCore(byte[] swfBytes)
+        private static (byte[] PatchedBytes, SwfPatchReport Report) PatchTurkishGlyphsCore(byte[] swfBytes, bool regenerate)
         {
             var report = new SwfPatchReport();
             if (swfBytes == null || swfBytes.Length < 12)
@@ -160,7 +203,7 @@ namespace BethesdaTrTranslator.Core.Fonts
                 if (tagType == 48 || tagType == 75) // DefineFont2 or DefineFont3
                 {
                     report.FontsInspected++;
-                    var (newPayload, added, fontId, zoneSource) = PatchDefineFontTag(tagPayload, isDefineFont3: tagType == 75);
+                    var (newPayload, added, fontId, zoneSource) = PatchDefineFontTag(tagPayload, isDefineFont3: tagType == 75, regenerate);
                     if (added > 0 && zoneSource != null)
                     {
                         tagPayload = newPayload;
@@ -276,7 +319,7 @@ namespace BethesdaTrTranslator.Core.Fonts
             "daedric", "dwemer", "falmer", "mage script", "dragon", "symbol", "controller", "button", "unreadable"
         };
 
-        private static (byte[] Payload, int AddedCount, ushort FontId, int[]? ZoneSource) PatchDefineFontTag(byte[] payload, bool isDefineFont3)
+        private static (byte[] Payload, int AddedCount, ushort FontId, int[]? ZoneSource) PatchDefineFontTag(byte[] payload, bool isDefineFont3, bool regenerate)
         {
             if (payload.Length < 10)
                 return (payload, 0, 0, null);
@@ -400,6 +443,18 @@ namespace BethesdaTrTranslator.Core.Fonts
             if (hasLayout && (advances.Count != numGlyphs || bounds.Count != numGlyphs))
                 return (payload, 0, fontId, null);
 
+            // Re-generate Turkish glyphs from scratch: drop any previously added (possibly misplaced dot/cedilla/breve) versions first.
+            var keep = Enumerable.Range(0, codes.Count).ToList();
+            for (int i = codes.Count - 1; i >= 0; i--)
+            {
+                if (!regenerate || !TurkishCodes.Contains(codes[i])) continue;
+                shapes.RemoveAt(i); codes.RemoveAt(i); keep.RemoveAt(i);
+                if (hasLayout) { advances.RemoveAt(i); bounds.RemoveAt(i); }
+            }
+            indexByCode.Clear();
+            for (int i = 0; i < codes.Count; i++)
+                indexByCode[codes[i]] = i;
+
             int addedCount = 0;
             int coordScale = isDefineFont3 ? 20 : 1;
 
@@ -427,11 +482,17 @@ namespace BethesdaTrTranslator.Core.Fonts
                 pending.Add((targetCode, newShape, newAdvance, newBound, BaseGlyphIndex(targetCode, indexByCode)));
             }
 
+            if (regenerate && Encoding.ASCII.GetString(nameBytes, 0, nameLen).StartsWith("Futura", StringComparison.Ordinal)
+                && indexByCode.TryGetValue(0x4A, out int jIndex))
+            {
+                shapes[jIndex] = DeepenJHook(shapes[jIndex], coordScale);
+            }
+
             if (pending.Count == 0)
                 return (payload, 0, fontId, null);
 
             // zoneSource[newIndex] = original glyph index whose align-zone record that glyph uses.
-            var zoneSource = Enumerable.Range(0, codes.Count).ToList();
+            var zoneSource = keep.ToList();
             foreach (var g in pending.OrderBy(x => x.Code))
             {
                 // Keep the code table ascending (Flash/Scaleform expect a sorted table): insert before the first larger code.
@@ -443,7 +504,7 @@ namespace BethesdaTrTranslator.Core.Fonts
 
                 shapes.Insert(at, g.Shape);
                 codes.Insert(at, g.Code);
-                zoneSource.Insert(at, g.BaseIndex);
+                zoneSource.Insert(at, keep[g.BaseIndex]);
                 if (hasLayout)
                 {
                     advances.Insert(at, g.Advance);
@@ -729,12 +790,13 @@ namespace BethesdaTrTranslator.Core.Fonts
 
         private static SwfContour CreateBreveContour(SwfRect baseRect, int coordScale)
         {
-            int width = Math.Max(240 * coordScale / 20, (baseRect.XMax - baseRect.XMin) / 2);
+            int unit = Math.Max(60 * coordScale / 20, (baseRect.YMax - baseRect.YMin) / 14); // ~ stem width, keeps the breve visible at small sizes
+            int width = Math.Max(240 * coordScale / 20, (baseRect.XMax - baseRect.XMin) * 6 / 10);
             int halfW = width / 2;
             int cx = (baseRect.XMin + baseRect.XMax) / 2;
-            int thick = Math.Max(55 * coordScale / 20, width / 5);
-            int drop = Math.Max(70 * coordScale / 20, width / 4);
-            int bottomY = baseRect.YMin - Math.Max(45 * coordScale / 20, thick);
+            int thick = unit;
+            int drop = Math.Max(thick + unit / 2, width * 45 / 100);
+            int bottomY = baseRect.YMin - Math.Max(unit * 7 / 10, 30 * coordScale / 20);
             int topY = bottomY - drop;
 
             // Smooth U-shaped breve polygon
@@ -1171,3 +1233,5 @@ namespace BethesdaTrTranslator.Core.Fonts
         }
     }
 }
+
+

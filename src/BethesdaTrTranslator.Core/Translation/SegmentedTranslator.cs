@@ -19,11 +19,14 @@ namespace BethesdaTrTranslator.Core.Translation
     {
         /// <summary>Texts longer than this skip the doomed whole-text request and are segmented up front.</summary>
         public const int UpFrontThresholdChars = 2500;
-        public const int MaxPieceChars = 900;
+        public const int MaxPieceChars = 300;
         private const int MaxItemsPerRequest = 40;
         private const int MaxCharsPerRequest = 3500;
 
         private static readonly Regex SentenceBoundary = new(@"(?<=[.!?…][""')\]]?)\s+", RegexOptions.Compiled);
+
+        private static readonly Regex EnglishWord = new(@"\b(the|and|of|that|was|were|which|with|have|has|been|this|those|their|from|are|is|but|who|his|her|they|not)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static int CountEnglishWords(string s) => EnglishWord.Matches(s).Count;
 
         public static bool ShouldSegmentUpFront(string text) => text.Length > UpFrontThresholdChars;
 
@@ -72,15 +75,97 @@ namespace BethesdaTrTranslator.Core.Translation
                     chars += jobs[k + take].Masked.MaskedText.Length;
                     take++;
                 }
-                var response = await translator.TranslateBatchAsync(
-                    jobs.Skip(k).Take(take).Select(j => j.Masked.MaskedText).ToList(), ct);
-                if (response.Count != take) return null;
-                for (int r = 0; r < take; r++)
+                var texts = jobs.Skip(k).Take(take).Select(j => j.Masked.MaskedText).ToList();
+                IList<string> response;
+                try { response = await translator.TranslateBatchAsync(texts, ct); }
+                catch (OperationCanceledException) { throw; }
+                catch { response = new List<string>(); }
+                if (response.Count != take || response.Any(string.IsNullOrWhiteSpace))
                 {
-                    if (string.IsNullOrWhiteSpace(response[r])) return null;
-                    translated[k + r] = response[r];
+                    // Toplu istek bozuldu: parçaları tek tek dene; yine olmazsa yalnızca o parça İngilizce kalır (tüm kitap değil).
+                    var single = new List<string>(); int failedAll = 0; bool okAny = false;
+                    foreach (string text in texts)
+                    {
+                        string? got = null;
+                        for (int attempt = 0; attempt < 2 && got == null; attempt++)
+                        {
+                            try
+                            {
+                                var one = await translator.TranslateBatchAsync(new[] { text }, ct);
+                                if (one.Count == 1 && !string.IsNullOrWhiteSpace(one[0])) got = one[0];
+                            }
+                            catch (OperationCanceledException) { throw; }
+                            catch { }
+                        }
+                        if (got == null) failedAll++; else okAny = true;
+                        single.Add(got ?? text);
+                    }
+                    if (!okAny) return null;
+                    response = single;
                 }
+                for (int r = 0; r < take; r++)
+                    translated[k + r] = response[r];
                 k += take;
+            }
+
+            // Motor bazı parçaları aynen geri veriyor (İngilizce kalıyor): o parçayı cümle cümle yeniden dene.
+            for (int j = 0; j < jobs.Count; j++)
+            {
+                string srcPiece = jobs[j].Masked.MaskedText;
+                if (srcPiece.Length < 80) continue;
+                if (CountEnglishWords(translated[j]) < 3) continue;
+                var sentences = SentenceBoundary.Split(srcPiece).Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
+                if (sentences.Count < 1) continue;
+                var outSent = new List<string>();
+                foreach (string s in sentences)
+                {
+                    string got = s;
+                    if (s.Any(char.IsLetter))
+                    {
+                        for (int attempt = 0; attempt < 3; attempt++)
+                        {
+                            try
+                            {
+                                var one = await translator.TranslateBatchAsync(new[] { s }, ct);
+                                if (one.Count == 1 && !string.IsNullOrWhiteSpace(one[0]))
+                                {
+                                    got = one[0];
+                                    if (CountEnglishWords(got) < 2 || s.Length < 40) break;
+                                }
+                            }
+                            catch (OperationCanceledException) { throw; }
+                            catch { }
+                        }
+                    }
+                    if (s.Length >= 60 && CountEnglishWords(got) >= 2)
+                    {
+                        // Cümle hâlâ İngilizce: tire/virgül/noktalı virgül yan cümlelerine bölüp tek tek çevir.
+                        var clauses = Regex.Split(s, @"(?<=,|;)\s+|\s+-\s+").Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
+                        if (clauses.Count >= 2)
+                        {
+                            var outC = new List<string>();
+                            foreach (string c in clauses)
+                            {
+                                string cg = c;
+                                if (c.Any(char.IsLetter))
+                                {
+                                    try
+                                    {
+                                        var one = await translator.TranslateBatchAsync(new[] { c }, ct);
+                                        if (one.Count == 1 && !string.IsNullOrWhiteSpace(one[0])) cg = one[0];
+                                    }
+                                    catch (OperationCanceledException) { throw; }
+                                    catch { }
+                                }
+                                outC.Add(cg);
+                            }
+                            string joined = string.Join(" ", outC);
+                            if (CountEnglishWords(joined) < CountEnglishWords(got)) got = joined;
+                        }
+                    }
+                    outSent.Add(got);
+                }
+                translated[j] = string.Join(" ", outSent);
             }
 
             // Rebuild: pieces of one run are joined with single spaces, tags/line breaks come from the original.
@@ -131,3 +216,4 @@ namespace BethesdaTrTranslator.Core.Translation
         }
     }
 }
+

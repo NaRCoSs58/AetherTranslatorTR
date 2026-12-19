@@ -147,6 +147,10 @@ namespace BethesdaTrTranslator.Core.Models
         public string SourceLabel { get; set; } = "Oyun Data";
         /// <summary>Mod root folder when the plugin comes from MO2/Vortex; null for the game's Data folder.</summary>
         public string? SourceDirectory { get; set; }
+        /// <summary>Same plugin in the Vortex staging folder when FilePath is the deployed Data copy (hardlink or copy); null otherwise.</summary>
+        public string? StagingFilePath { get; set; }
+        /// <summary>Mod translation decision (mod plugins only): verdict + plain-Turkish reason.</summary>
+        public string ModVerdict { get; set; } = string.Empty;
         public List<string> LinkedArchivePaths { get; } = new();
         /// <summary>Nexus mod id / display name from meta.ini or download name (external mods only).</summary>
         public int NexusId { get; set; }

@@ -1,16 +1,16 @@
-fontlib "Interface\fonts_console.swf"
 fontlib "Interface\fonts_tr.swf"
+fontlib "Interface\fonts_console.swf"
 fontlib "Interface\fonts_en.swf"
-map "$ConsoleFont" = "Consolas" Normal
+map "$ConsoleFont" = "Futura Condensed Condensed Medium" Normal
 map "$StartMenuFont" = "Futura Condensed Condensed Medium" Normal
 map "$DialogueFont" = "Futura CondensedLight Condensed Light" Normal
 map "$EverywhereFont" = "Futura CondensedLight Condensed Light" Normal
 map "$EverywhereBoldFont" = "Futura Condensed Bold Condensed Bold" Bold
 map "$EverywhereMediumFont" = "Futura Condensed Condensed Medium" Normal
 map "$DragonFont" = "Dragon_script" Normal
-map "$SkyrimBooks" = "Futura CondensedLight Condensed Light" Normal
-map "$HandwrittenFont" = "Futura CondensedLight Condensed Light" Normal
-map "$HandwrittenBold" = "Futura CondensedLight Condensed Light" Normal
+map "$SkyrimBooks" = "SkyrimBooks_Gaelic" Normal
+map "$HandwrittenFont" = "SkyrimBooks_Handwritten_Bold" Normal
+map "$HandwrittenBold" = "SkyrimBooks_Handwritten_Bold" Normal
 map "$FalmerFont" = "Falmer" Normal
 map "$DwemerFont" = "Dwemer" Normal
 map "$DaedricFont" = "Daedric" Normal

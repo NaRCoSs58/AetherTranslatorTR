@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using BethesdaTrTranslator.Core.Models;
 
@@ -20,7 +20,9 @@ namespace BethesdaTrTranslator.Core.Formats
             "SPEL", "STAT", "TACT", "TERM", "TREE", "WATR", "WEAP", "WRLD",
             // Oblivion / Fallout 3 / New Vegas hair names and New Vegas-only records (challenges, weapon mods, recipes,
             // reputations, caravan cards/decks, casino chips/currency, ammo effects).
-            "HAIR", "CHAL", "IMOD", "RCPE", "RCCT", "REPU", "CMNY", "CCRD", "CDCK", "CSNO", "CHIP", "AMEF"
+            "HAIR", "CHAL", "IMOD", "RCPE", "RCCT", "REPU", "CMNY", "CCRD", "CDCK", "CSNO", "CHIP", "AMEF",
+            // Fallout 4: CLFM = paint/settlement color names (FULL lstrings verified in Fallout4.esm).
+            "CLFM"
             // NOTE: WOOP:FULL is intentionally excluded because it holds Dovahzul Dragon Shout words (e.g. Fus, Ro, Dah).
             // WOOP:TNAM holds the English meaning ("Force") and IS translated below.
         };
@@ -29,7 +31,9 @@ namespace BethesdaTrTranslator.Core.Formats
         {
             "ALCH", "AMMO", "ARMO", "AVIF", "BOOK", "BSGN", "CLAS", "CLOT", "ENCH",
             "FACT", "LSCR", "MESG", "MGEF", "MISC", "OMOD", "PERK", "QUST", "RACE",
-            "SCRL", "SHOU", "SKIL", "SPEL", "WEAP", "WOOP", "TERM", "CHAL", "IMOD"
+            "SCRL", "SHOU", "SKIL", "SPEL", "WEAP", "WOOP", "TERM", "CHAL", "IMOD",
+            // Fallout 4: workshop recipe (COBJ) description shown in the build menu.
+            "COBJ"
         };
 
         private static readonly HashSet<string> SafeRnamTypes = new(StringComparer.Ordinal)
@@ -45,7 +49,7 @@ namespace BethesdaTrTranslator.Core.Formats
             "KEYM", "LIGH", "LCTN", "CMPO", "OMOD", "LSCR", "LVLI", "MESG", "MGEF", "MISC", "MSTT", "NOTE", "NPC_", "PERK",
             "PROJ", "QUST", "RACE", "REFR", "REGN", "SCRL", "SGST", "SHOU", "SKIL", "SLGM", "SNCT",
             "SPEL", "STAT", "TACT", "TERM", "TREE", "WATR", "WEAP", "WOOP", "WRLD",
-            "HAIR", "CHAL", "IMOD", "RCPE", "RCCT", "REPU", "CMNY", "CCRD", "CDCK", "CSNO", "CHIP", "AMEF"
+            "HAIR", "CHAL", "IMOD", "RCPE", "RCCT", "REPU", "CMNY", "CCRD", "CDCK", "CSNO", "CHIP", "AMEF", "CLFM", "COBJ"
         };
 
         public static bool IsRelevantRecordType(string recordType) =>

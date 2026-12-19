@@ -27,6 +27,8 @@ namespace BethesdaTrTranslator.App
         public string MusicFolderPath { get; init; } = string.Empty;
         public bool MusicUseLocalFiles { get; init; }
         public bool MusicShuffleEnabled { get; init; }
+        public bool MinimizeToTray { get; init; }
+        public bool AutoTranslateMods { get; init; }
     }
 
     internal sealed class UserSettingsStore
@@ -52,6 +54,8 @@ namespace BethesdaTrTranslator.App
             public string MusicFolderPath { get; set; } = string.Empty;
             public bool MusicUseLocalFiles { get; set; }
             public bool MusicShuffleEnabled { get; set; }
+            public bool MinimizeToTray { get; set; }
+            public bool AutoTranslateMods { get; set; }
         }
 
         private readonly string _path;
@@ -125,7 +129,9 @@ namespace BethesdaTrTranslator.App
                     MusicVolume = Math.Clamp(stored.MusicVolume, 0.0, 1.0),
                     MusicFolderPath = stored.MusicFolderPath,
                     MusicUseLocalFiles = stored.MusicUseLocalFiles,
-                    MusicShuffleEnabled = stored.MusicShuffleEnabled
+                    MusicShuffleEnabled = stored.MusicShuffleEnabled,
+                    MinimizeToTray = stored.MinimizeToTray,
+                    AutoTranslateMods = stored.AutoTranslateMods
                 };
             }
             catch
@@ -142,7 +148,7 @@ namespace BethesdaTrTranslator.App
             string applicationLanguageCode = "tr-TR", string targetLanguageCode = "tr-TR",
             bool? musicEnabled = null, double? musicVolume = null,
             string? musicFolderPath = null, bool? musicUseLocalFiles = null,
-            bool? musicShuffleEnabled = null)
+            bool? musicShuffleEnabled = null, bool? minimizeToTray = null, bool? autoTranslateMods = null)
         {
             var previous = Load();
             var stored = new StoredSettings
@@ -165,7 +171,9 @@ namespace BethesdaTrTranslator.App
                 MusicVolume = Math.Clamp(musicVolume ?? previous.MusicVolume, 0.0, 1.0),
                 MusicFolderPath = musicFolderPath ?? previous.MusicFolderPath,
                 MusicUseLocalFiles = musicUseLocalFiles ?? previous.MusicUseLocalFiles,
-                MusicShuffleEnabled = musicShuffleEnabled ?? previous.MusicShuffleEnabled
+                MusicShuffleEnabled = musicShuffleEnabled ?? previous.MusicShuffleEnabled,
+                MinimizeToTray = minimizeToTray ?? previous.MinimizeToTray,
+                AutoTranslateMods = autoTranslateMods ?? previous.AutoTranslateMods
             };
 
             string? directory = Path.GetDirectoryName(_path);
@@ -194,7 +202,9 @@ namespace BethesdaTrTranslator.App
                 MusicVolume = stored.MusicVolume,
                 MusicFolderPath = stored.MusicFolderPath,
                 MusicUseLocalFiles = stored.MusicUseLocalFiles,
-                MusicShuffleEnabled = stored.MusicShuffleEnabled
+                MusicShuffleEnabled = stored.MusicShuffleEnabled,
+                MinimizeToTray = stored.MinimizeToTray,
+                AutoTranslateMods = stored.AutoTranslateMods
             };
         }
 

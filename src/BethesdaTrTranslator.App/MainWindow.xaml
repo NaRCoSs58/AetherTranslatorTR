@@ -550,7 +550,7 @@
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Margin="13,4,13,12">
-                                        <TextBlock Text="Sürümünü seç" Foreground="#B7C1CC" FontSize="12"/>
+                                        <TextBlock Text="Sürümünü seç" Visibility="Collapsed" Foreground="#B7C1CC" FontSize="12"/>
                                         <UniformGrid Columns="3" Margin="0,6,0,0">
                                             <Button x:Name="BtnPortalSkyrimSE" Content="SE / AE" Style="{StaticResource PortalChoiceButton}"
                                                     Margin="0,0,4,0" Click="PortalSkyrimSE_Click"/>
@@ -559,7 +559,7 @@
                                             <Button x:Name="BtnPortalSkyrimVR" Content="VR" Style="{StaticResource PortalChoiceButton}"
                                                     Margin="4,0,0,0" Click="PortalSkyrimVR_Click"/>
                                         </UniformGrid>
-                                        <TextBlock x:Name="PortalSkyrimStatus" Text="Taranıyor..." Foreground="#4ADE80"
+                                        <TextBlock x:Name="PortalSkyrimStatus" Text="" Foreground="#4ADE80"
                                                    FontSize="12" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </Grid>
@@ -586,11 +586,11 @@
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8">
                                         <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_logo.png"
                                                Height="70" Width="240" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                        <TextBlock Text="İki sürüm · bağımsız profiller" Foreground="#E6D9BF" FontSize="12"
+                                        <TextBlock Text="İki sürüm · bağımsız profiller" Visibility="Collapsed" Foreground="#E6D9BF" FontSize="12"
                                                    FontWeight="SemiBold" TextAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Margin="13,4,13,10">
-                                        <TextBlock Text="Bağımsız oyun profilleri" Foreground="#D3C2A2" FontSize="12"/>
+                                        <TextBlock Text="Bağımsız oyun profilleri" Visibility="Collapsed" Foreground="#D3C2A2" FontSize="12"/>
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Button x:Name="BtnPortalOblivionClassic" Grid.Column="0" Content="Classic · 2006"
@@ -602,9 +602,9 @@
                                         </Grid>
                                         <Grid Margin="0,5,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="PortalOblivionClassicStatus" Grid.Column="0" Text="Dosya seçilebilir"
+                                            <TextBlock x:Name="PortalOblivionClassicStatus" Grid.Column="0" Text=""
                                                        Foreground="#D6C7A5" FontSize="12" TextWrapping="Wrap"/>
-                                            <TextBlock x:Name="PortalOblivionRemasteredStatus" Grid.Column="1" Text="Salt okunur profil"
+                                            <TextBlock x:Name="PortalOblivionRemasteredStatus" Grid.Column="1" Text=""
                                                        Foreground="#D6C7A5" FontSize="12" TextWrapping="Wrap"/>
                                         </Grid>
                                     </StackPanel>
@@ -636,7 +636,7 @@
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Margin="13,4,13,12">
-                                        <TextBlock Text="Sürümünü seç" Foreground="#D8C785" FontSize="12"/>
+                                        <TextBlock Text="Sürümünü seç" Visibility="Collapsed" Foreground="#D8C785" FontSize="12"/>
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Button x:Name="BtnPortalFallout4" Grid.Column="0" Content="Next-Gen / GOTY"
@@ -644,7 +644,7 @@
                                             <Button x:Name="BtnPortalFallout4VR" Grid.Column="1" Content="VR"
                                                     Style="{StaticResource PortalChoiceButton}" Margin="4,0,0,0" Click="PortalFallout4VR_Click"/>
                                         </Grid>
-                                        <TextBlock x:Name="PortalFallout4Status" Text="Klasör seçilebilir" Foreground="#4ADE80"
+                                        <TextBlock x:Name="PortalFallout4Status" Text="" Foreground="#4ADE80"
                                                    FontSize="12" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </Grid>
@@ -675,7 +675,7 @@
                                         <TextBlock Text="FALLOUT 3" Foreground="#F0F2F4" FontSize="13.5" FontWeight="Bold"/>
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="PortalFallout3Status" Text="GOTY · Klasör seçilebilir" Foreground="#B9C4CE"
+                                            <TextBlock x:Name="PortalFallout3Status" Text="" Foreground="#B9C4CE"
                                                        FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             <Button x:Name="BtnPortalFallout3" Grid.Column="1" Content="Aç"
                                                     Style="{StaticResource PortalChoiceButton}" MinWidth="66" Click="PortalFallout3_Click"/>
@@ -709,7 +709,7 @@
                                         <TextBlock Text="FALLOUT: NEW VEGAS" Foreground="#F0E2CA" FontSize="13.5" FontWeight="Bold"/>
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="PortalFalloutNVStatus" Text="Ultimate · Klasör seçilebilir" Foreground="#C9B89F"
+                                            <TextBlock x:Name="PortalFalloutNVStatus" Text="" Foreground="#C9B89F"
                                                        FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             <Button x:Name="BtnPortalFalloutNV" Grid.Column="1" Content="Aç"
                                                     Style="{StaticResource PortalChoiceButton}" MinWidth="66" Click="PortalFalloutNV_Click"/>
@@ -736,7 +736,7 @@
                                         <TextBlock Text="FALLOUT 76" Foreground="#C8F4D9" FontSize="13.5" FontWeight="Bold"/>
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="PortalFallout76Status" Text="Çevrimiçi profil · yama kapalı"
+                                            <TextBlock x:Name="PortalFallout76Status" Text=""
                                                        Foreground="#A8C8B5" FontSize="12" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"/>
                                             <Button x:Name="BtnPortalFallout76" Grid.Column="1" Content="Aç"
@@ -951,9 +951,10 @@
                                 <!-- BOTTOM TELEMETRY & HOTKEYS (CLEAN HAIRLINE DIVIDED, NO NESTED BOXES) -->
                                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                                     <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,8"/>
-                                    <TextBlock Text="TUŞ ATAMALARI" Foreground="{DynamicResource AccentGold}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,2"/>
-                                    <TextBlock x:Name="SidebarHotkeysText" Text="[F1-F3] Menü • [F5] Tara • [E] Başlat • [F9] Slayt" Visibility="Collapsed"/>
-                                    <UniformGrid x:Name="SidebarHotkeysPanel" Columns="2" AutomationProperties.Name="Tuş atamaları" Margin="2,4,0,6"/>
+                                    <TextBlock Text="SÜRÜM NOTLARI" Foreground="{DynamicResource AccentGold}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,2"/>
+                                    <TextBlock x:Name="SidebarReleaseNotes" Text="v2.0" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,6"/>
+                                    <TextBlock x:Name="SidebarHotkeysText" Text="[E] Çevir • [ESC] Portal" Visibility="Collapsed"/>
+                                    <UniformGrid x:Name="SidebarHotkeysPanel" Columns="2" Visibility="Collapsed" AutomationProperties.Name="Tuş atamaları" Margin="2,4,0,6"/>
 
 
                                     <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,7"/>
@@ -970,10 +971,9 @@
                                 <StackPanel>
                                     <TextBlock Text="OYUN MENÜSÜ" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="8,2,0,6"/>
                                     <RadioButton x:Name="NavQuick" Content="TEK TIKLA ÇEVİR" Tag="M12,2 L20,12 L12,22 L4,12 Z M12,7 L16,12 L12,17 L8,12 Z" Style="{StaticResource HudNavButtonStyle}" IsChecked="True" Checked="Nav_Checked"/>
-                                    <Button x:Name="BtnPlayNav" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="▶ ÇEVİRİYİ BAŞLAT" Style="{StaticResource PrimaryGoldButton}" Padding="10,6" Margin="0,4,0,4" Click="BtnPlayNav_Click"/>
                     <RadioButton x:Name="NavFiles" Content="TARANAN DOSYA" Tag="M5,3 H14 L19,8 V21 H5 Z M14,3 V8 H19 M8,13 H16 M8,17 H13" Style="{StaticResource HudNavButtonStyle}" Checked="Nav_Checked"/>
                                     <RadioButton x:Name="NavGlossary" Visibility="Collapsed" Content="SÖZLÜK &amp; YEDEK" Tag="M3,5 C7,3.5 11,5 12,7 C13,5 17,3.5 21,5 V19 C17,17.5 13,19 12,21 C11,19 7,17.5 3,19 Z M12,7 V21" Style="{StaticResource HudNavButtonStyle}" Checked="Nav_Checked"/>
-                                    <RadioButton x:Name="NavMods" Content="MODLAR [F4]" Tag="M4,7 L12,3 L20,7 V17 L12,21 L4,17 Z M4,7 L12,11 L20,7 M12,11 V21" Style="{StaticResource HudNavButtonStyle}" GroupName="NavMods" Click="NavMods_Click"/>
+                                    <RadioButton x:Name="NavMods" Content="MOD KÜTÜPHANESİ" Tag="M4,7 L12,3 L20,7 V17 L12,21 L4,17 Z M4,7 L12,11 L20,7 M12,11 V21" Style="{StaticResource HudNavButtonStyle}" GroupName="NavMods" Click="NavMods_Click"/>
                     <RadioButton x:Name="NavHealth" Content="OYUN SAĞLIĞI / SAVE" Tag="M12,2 L20,5.5 V11.5 C20,16.8 16.6,20.8 12,22.5 C7.4,20.8 4,16.8 4,11.5 V5.5 Z M9,12 L11,14 L15,9.5" Style="{StaticResource HudNavButtonStyle}" Checked="Nav_Checked"/>
                                 </StackPanel>
                             </DockPanel>
@@ -1086,7 +1086,7 @@
                                                 <TextBlock Text="Hızlı Çeviri Motoru" Foreground="{DynamicResource AccentGold}"
                                                            FontFamily="{DynamicResource GameHeadingFont}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                                 <ComboBox x:Name="EngineCombo" Height="30" SelectedIndex="0" Margin="0,0,0,6" SelectionChanged="EngineCombo_SelectionChanged">
-                                                    <ComboBoxItem Content="Hibrit Turbo (Clients5 + 12 Bing LLM + Sözlük)"/>
+                                                    <ComboBoxItem Content="Otomatik (hangisi boşsa o: DeepL + Bing + Google)"/>
                                                     <ComboBoxItem Content="DeepL API + Hibrit (anahtar varsa kota kullanır)"/>
                                                     <ComboBoxItem Content="Bing LLM Pool (12 Oturum Bağlamsal Çeviri)"/>
                                                     <ComboBoxItem Content="Google Clients5 / AT (Çoklu Ayna Dizi Motoru)"/>
@@ -1118,18 +1118,26 @@
                                                 </CheckBox>
                                                 <CheckBox x:Name="ChkIncludeMods" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,3" Checked="IncludeMods_Changed" Unchecked="IncludeMods_Changed"
                                                           ToolTip="MO2 / Vortex ve Data klasöründeki modların eklenti, betik ve MCM metinleri çevrilir. Modların kendi dosyalarına dokunulmaz; çeviri ayrı bir mod olarak üretilir.">
-                                                    <TextBlock Text="Modları da Türkçe yap (MO2 / Vortex / Data) — mod dosyalarına dokunulmaz, ayrı mod üretilir" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Modları da Türkçe yap (MO2 / Vortex / Data) — küçük dosyalar yedeklenip değiştirilir, büyükler doğrudan yazılır" TextWrapping="Wrap"/>
                                                 </CheckBox>
-                                                <Grid Margin="0,0,0,2">
+                                                <Grid x:Name="ModLibraryRow" Margin="0,0,0,2">
+                                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
                                                     <Button local:ButtonIcon.Data="{StaticResource IconFolderPlus}" Content="Mod Kütüphanesi..." Style="{StaticResource SecondaryButton}" Padding="10,3" Click="BtnModLibrary_Click"
                                                             ToolTip="Vortex / MO2 ile kurulu modları görselleriyle, sürüm ve güncelleme durumuyla göster. Mod klasörü eklemek de buradan."/>
-                                                    <TextBlock x:Name="ModScanSummaryText" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="10.5"
+                                                    <ComboBox x:Name="ModSelectionModeCombo" Grid.Column="1" Margin="8,0,0,0" MinWidth="150" FontSize="11" SelectedIndex="0" SelectionChanged="ModSelectionModeCombo_SelectionChanged"
+                                                              ToolTip="Otomatik: çevrilebilir tüm modlar. Manuel: yalnızca Mod Kütüphanesi'nde işaretlediğiniz modlar.">
+                                                        <ComboBoxItem Content="Otomatik (hepsi)"/>
+                                                        <ComboBoxItem Content="Manuel (seçtiklerim)"/>
+                                                    </ComboBox>
+                                                    <TextBlock x:Name="ModScanSummaryText" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,3,0,0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="10.5"
                                                                Foreground="{DynamicResource TextSecondary}" Text=""/>
                                                 </Grid>
+                                                <Button x:Name="BtnLoot" Content="LOOT ile modları sırala..." Padding="10,3" Margin="0,4,0,0" HorizontalAlignment="Left" Click="BtnLoot_Click"
+                                                        ToolTip="LOOT'u bu oyun için açar: çakışmaları, uyarıları ve yükleme sırasını gösterir. Sıralayıp Uygula diyebilirsiniz."/>
                                             </StackPanel>
                                         </ContentControl>
 
@@ -1138,14 +1146,14 @@
                                                 <TextBlock Text="Kurulum Yöntemi &amp; Dil (MO2 / Vortex / Manuel)" Foreground="{DynamicResource AccentGold}"
                                                            FontFamily="{DynamicResource GameHeadingFont}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                                 <ComboBox x:Name="InstallModeCombo" Height="30" SelectedIndex="0" Margin="0,0,0,4" SelectionChanged="InstallModeCombo_SelectionChanged">
-                                                    <ComboBoxItem Content="Bağımsız mod klasörü + ZIP (MO2 / Vortex'te aç-kapa)"/>
                                                     <ComboBoxItem Content="Oyun dosyalarına kur (yedekli, onaylı)"/>
+                                                    <ComboBoxItem Content="Bağımsız mod klasörü + ZIP"/>
                                                 </ComboBox>
-                                                <TextBlock x:Name="InstallModeDescriptionText" Text="Bağımsız mod klasörü ve ZIP hazırlanır; oyuna uygulanmaz."
+                                                <TextBlock x:Name="InstallModeDescriptionText" Text="Çeviri sonunda oyun Data dosyalarına yedekli kurulum yapılır."
                                                            Foreground="{DynamicResource TextSecondary}" FontSize="10.5" TextWrapping="Wrap" Margin="1,0,0,5"/>
                                                 <StackPanel x:Name="AddToManagerPanel" Orientation="Horizontal" Margin="0,0,0,5">
-                                                    <CheckBox x:Name="ChkAddToManager" Content="Mod yöneticisine eklensin mi?" VerticalAlignment="Center" FontSize="11.5" Margin="0,0,8,0"/>
-                                                    <ComboBox x:Name="CmbManagerKind" Width="150" Height="26" SelectedIndex="0" IsEnabled="{Binding IsChecked, ElementName=ChkAddToManager}">
+                                                    <CheckBox x:Name="ChkAddToManager" Content="Mod yöneticisine eklensin mi?" VerticalAlignment="Center" FontSize="11.5" Margin="0,0,8,0" Checked="ManagerPref_Changed" Unchecked="ManagerPref_Changed"/>
+                                                    <ComboBox x:Name="CmbManagerKind" Width="150" Height="26" SelectedIndex="1" SelectionChanged="ManagerPref_Changed" IsEnabled="{Binding IsChecked, ElementName=ChkAddToManager}">
                                                         <ComboBoxItem Content="Mod Organizer 2"/>
                                                         <ComboBoxItem Content="Vortex"/>
                                                     </ComboBox>
@@ -1192,19 +1200,24 @@
                                                     <ColumnDefinition Width="Auto" MaxWidth="420"/>
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
-                                                    <TextBlock x:Name="MonitorPhaseText" Text="Hazır — Başlatmak için sağdaki butona basın" Foreground="{DynamicResource AccentGold}"
-                                                               FontFamily="{DynamicResource GameHeadingFont}" FontSize="13" FontWeight="Bold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                                    <Viewbox StretchDirection="DownOnly" Stretch="Uniform" HorizontalAlignment="Left"><TextBlock x:Name="MonitorPhaseText" Text="Hazır — Başlatmak için sağdaki butona basın" Foreground="{DynamicResource AccentGold}"
+                                                               FontFamily="{DynamicResource GameHeadingFont}" FontSize="13" FontWeight="Bold" TextWrapping="NoWrap" TextTrimming="None"/></Viewbox>
                                                     <TextBlock x:Name="MonitorDetailText" Text="Dosyalar taranır, çeviri ve kalite kontrolü yapılır, seçilen paket biçimi doğrulanır. Oyun otomatik başlatılmaz."
                                                                Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34" Margin="0,2,0,0"
                                                                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                                 </StackPanel>
-                                                <WrapPanel Grid.Column="1" Orientation="Horizontal" MaxWidth="420" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                    <Button x:Name="BtnStartTop" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="GÜVENLİ TEK TIK: ANALİZ • ÇEVİR • PAKETLE  [E]" Style="{StaticResource PrimaryGoldButton}" Padding="15,8" FontSize="12.5" Margin="0,2,0,2" Click="BtnStartTranslation_Click"/>
-                                                    <Button x:Name="BtnRetryMissing" local:ButtonIcon.Data="{StaticResource IconRetry}" Content="Sadece Eksik Satırları Tekrar Dene" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="7,2,0,2" Visibility="Collapsed" Click="BtnRetryMissing_Click"/>
-                                                    <Button x:Name="BtnCancelTop" local:ButtonIcon.Data="{StaticResource IconStop}" Content="Durdur" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="7,2,0,2" Visibility="Collapsed" Click="BtnCancelTranslation_Click"/>
-                                                    <Button x:Name="BtnUninstallTop" local:ButtonIcon.Data="{StaticResource IconRescue}" Content="Oyunu Kurtar" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="7,2,0,2" Click="BtnUninstallPatch_Click"
+                                                <Grid Grid.Column="1" Width="380" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                    <Button x:Name="BtnStartTop" Grid.Row="0" Grid.Column="0" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="OYUNU ÇEVİR  [E]" Style="{StaticResource PrimaryGoldButton}" Padding="8,6" FontSize="11" Margin="0,2,3,2" Click="BtnStartTranslation_Click"/>
+                                                    <Button x:Name="BtnStartMods" Grid.Row="0" Grid.Column="1" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="MODLARI ÇEVİR" Style="{StaticResource SecondaryButton}" Padding="8,6" FontSize="11" Margin="3,2,0,2" Click="BtnStartTranslation_Click"
+                                                            ToolTip="Sadece modların eklenti/betik/MCM metinlerini çevirir; oyun çevirisinden ayrıdır."/>
+                                                    <Button x:Name="BtnUninstallTop" Grid.Row="1" Grid.Column="0" local:ButtonIcon.Data="{StaticResource IconRescue}" Content="Oyunu Kurtar" Style="{StaticResource SecondaryButton}" Padding="8,6" FontSize="11" Margin="0,2,3,2" Click="BtnUninstallPatch_Click"
                                                             ToolTip="Yalnızca manifestte doğrulanmış Translator değişikliklerini geri alır"/>
-                                                </WrapPanel>
+                                                    <Button x:Name="BtnRestoreMods" Grid.Row="1" Grid.Column="1" local:ButtonIcon.Data="{StaticResource IconRescue}" Content="Modları Kurtar" Style="{StaticResource SecondaryButton}" Padding="8,6" FontSize="11" Margin="3,2,0,2" Click="BtnRestoreMods_Click" ToolTip="Mod çevirisinden önce alınan yedeği geri yükler"/>
+                                                    <Button x:Name="BtnRetryMissing" Grid.Row="2" Grid.ColumnSpan="2" local:ButtonIcon.Data="{StaticResource IconRetry}" Content="Sadece Eksik Satırları Tekrar Dene" Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="0,2,0,2" Visibility="Collapsed" Click="BtnRetryMissing_Click"/>
+                                                    <Button x:Name="BtnCancelTop" Grid.Row="2" Grid.ColumnSpan="2" local:ButtonIcon.Data="{StaticResource IconStop}" Content="Durdur" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,2,0,2" Visibility="Collapsed" Click="BtnCancelTranslation_Click"/>
+                                                </Grid>
                                             </Grid>
 
                                             <Grid>
@@ -1235,7 +1248,7 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Button Content="Yeniden Tara  [F5]" Style="{StaticResource SecondaryButton}" Click="BtnRescanPlugins_Click" Margin="0,0,8,4"/>
+                                    <Button Content="Yeniden Tara" Style="{StaticResource SecondaryButton}" Click="BtnRescanPlugins_Click" Margin="0,0,8,4"/>
                                     <Button Content="Tümünü Seç" Style="{StaticResource SecondaryButton}" Click="BtnSelectAllPlugins_Click" Margin="0,0,8,4"/>
                                     <Button Content="Seçimi Temizle" Style="{StaticResource SecondaryButton}" Click="BtnDeselectAllPlugins_Click" Margin="0,0,0,4"/>
                                 </WrapPanel>
@@ -1349,15 +1362,15 @@
                                         </Border>
                                         <WrapPanel Margin="0,0,0,8">
                                             <Button Content="Hızlı Analiz" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnHealthQuick_Click"/>
-                                            <Button Content="Derin Dosya Taraması" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnHealthDeep_Click"/>
-                                            <Button Content="Crash Kayıtları" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnHealthCrashes_Click"/>
+                                            <Button Visibility="Collapsed" Content="Derin Dosya Taraması" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnHealthDeep_Click"/>
+                                            <Button Visibility="Collapsed" Content="Crash Kayıtları" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnHealthCrashes_Click"/>
                                             <Button Content="Save Analizi" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,0,6" Click="BtnSaveAnalyze_Click"/>
                                             <Button x:Name="BtnHealthCancel" Content="Taramayı Durdur" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,0,6" Visibility="Collapsed" Click="BtnHealthCancel_Click"/>
                                         </WrapPanel>
                                         <WrapPanel Margin="0,0,0,8">
                                             <Button Content="Save Yedeği Oluştur" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnSaveBackup_Click"/>
-                                            <Button Content="Yedeği Ayrı Klasöre Çıkar" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnSaveRestore_Click"/>
-                                            <Button Content="Onarım Planı" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnRepairPlan_Click"/>
+                                            <Button Visibility="Collapsed" Content="Yedeği Ayrı Klasöre Çıkar" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnSaveRestore_Click"/>
+                                            <Button Visibility="Collapsed" Content="Onarım Planı" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,6" Click="BtnRepairPlan_Click"/>
                                             <Button Content="Oyunu Kurtar" Style="{StaticResource PrimaryGoldButton}" Padding="12,7" Margin="0,0,0,6" Click="BtnUninstallPatch_Click"/>
                                         </WrapPanel>
                                         <TextBlock x:Name="HealthStatusText" Text="Henüz tarama yapılmadı." Foreground="{DynamicResource TextPrimary}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,7"/>
@@ -1366,7 +1379,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="BULGULAR" Foreground="{DynamicResource AccentGold}" FontSize="12" FontWeight="Bold" Margin="0,0,0,4"/>
-                                        <DataGrid x:Name="HealthFindingsGrid" Height="230" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" HeadersVisibility="Column">
+                                        <DataGrid x:Name="HealthFindingsGrid" Height="230" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Background="{DynamicResource BgInput}" Foreground="#E6EAF2" BorderBrush="{DynamicResource BorderSubtle}" RowBackground="#101319" AlternatingRowBackground="#171B24" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2C2F3A" HeadersVisibility="Column">
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="Önem" Binding="{Binding Severity}" Width="78"/>
                                                 <DataGridTextColumn Header="Alan" Binding="{Binding Area}" Width="100"/>
@@ -1374,7 +1387,7 @@
                                             </DataGrid.Columns>
                                         </DataGrid>
                                         <TextBlock Text="SAVE DOSYALARI — YALNIZCA METADATA/HASH" Foreground="{DynamicResource AccentGold}" FontSize="12" FontWeight="Bold" Margin="0,10,0,4"/>
-                                        <DataGrid x:Name="HealthSavesGrid" Height="180" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" HeadersVisibility="Column">
+                                        <DataGrid x:Name="HealthSavesGrid" Height="180" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Background="{DynamicResource BgInput}" Foreground="#E6EAF2" BorderBrush="{DynamicResource BorderSubtle}" RowBackground="#101319" AlternatingRowBackground="#171B24" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2C2F3A" HeadersVisibility="Column">
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="Kayıt" Binding="{Binding FileName}" Width="160"/>
                                                 <DataGridTextColumn Header="Bayt" Binding="{Binding Length}" Width="80"/>
@@ -1522,7 +1535,7 @@
                             <Separator Margin="0,2,0,10"/>
                             <TextBlock Text="Çeviri motoru" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
                             <ComboBox x:Name="SettingsEngineCombo" SelectedIndex="0" Margin="0,0,0,12" SelectionChanged="SettingsEngineCombo_SelectionChanged">
-                                <ComboBoxItem Content="Hibrit çoklu motor"/>
+                                <ComboBoxItem Content="Otomatik (hangisi boşsa o)"/>
                                 <ComboBoxItem Content="DeepL API + hibrit (anahtarla kota kullanır)"/>
                                 <ComboBoxItem Content="Bing"/>
                                 <ComboBoxItem Content="Google"/>
@@ -1541,6 +1554,12 @@
                             </ComboBox>
                             <CheckBox x:Name="SettingsFallbackCheck" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10" Checked="EngineFallback_Changed" Unchecked="EngineFallback_Changed">
                                 <TextBlock Text="Tek motor hata verirse alternatif ücretsiz motorları kullan" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="SettingsMinimizeToTrayCheck" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
+                                <TextBlock Text="Kapatınca / küçültünce görev çubuğu tepsisine gizle (sağ tık: Göster / Çıkış)" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="SettingsAutoModsCheck" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
+                                <TextBlock Text="Modları otomatik Türkçeleştir (yeni ve güncellenen modlar açılışta ve arka planda çevrilir; oyun güncellenince yeniden kontrol edilir)" TextWrapping="Wrap"/>
                             </CheckBox>
                             <TextBlock Text="Etkin oyun için anlatım profili" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
                             <ComboBox x:Name="SettingsCharacterProfileCombo" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="SettingsCharacterProfileCombo_SelectionChanged">
@@ -1709,22 +1728,22 @@
                             </Border>
 
                             <Border x:Name="SkyrimYoutubePlayerFrame" Grid.Row="3" Height="190" Background="#05070B" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" Visibility="Collapsed">
-                                <wv2:WebView2 x:Name="SkyrimYoutubePlayer"/>
+                                
                             </Border>
                             <Border x:Name="Fallout4YoutubePlayerFrame" Grid.Row="3" Height="190" Background="#05070B" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" Visibility="Collapsed">
-                                <wv2:WebView2 x:Name="Fallout4YoutubePlayer"/>
+                                
                             </Border>
                             <Border x:Name="Fallout3YoutubePlayerFrame" Grid.Row="3" Height="190" Background="#05070B" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" Visibility="Collapsed">
-                                <wv2:WebView2 x:Name="Fallout3YoutubePlayer"/>
+                                
                             </Border>
                             <Border x:Name="FalloutNVYoutubePlayerFrame" Grid.Row="3" Height="190" Background="#05070B" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" Visibility="Collapsed">
-                                <wv2:WebView2 x:Name="FalloutNVYoutubePlayer"/>
+                                
                             </Border>
                             <Border x:Name="OblivionClassicYoutubePlayerFrame" Grid.Row="3" Height="190" Background="#05070B" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" Visibility="Collapsed">
-                                <wv2:WebView2 x:Name="OblivionClassicYoutubePlayer"/>
+                                
                             </Border>
                             <Border x:Name="Fallout76YoutubePlayerFrame" Grid.Row="3" Height="190" Background="#05070B" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" Visibility="Collapsed">
-                                <wv2:WebView2 x:Name="Fallout76YoutubePlayer"/>
+                                
                             </Border>
 
                             <!-- Track seek bar (local tracks or current Skyrim chapter) -->
@@ -1778,6 +1797,18 @@
                 </Grid>
 
             </Grid>
+
+<Canvas x:Name="MusicWebViewHost" Grid.RowSpan="99" Grid.ColumnSpan="99" ClipToBounds="True" IsHitTestVisible="False" Panel.ZIndex="-1">
+<wv2:WebView2 x:Name="SkyrimYoutubePlayer" Canvas.Left="-3000" Canvas.Top="0" Width="300" Height="220" Visibility="Collapsed"/>
+<wv2:WebView2 x:Name="Fallout4YoutubePlayer" Canvas.Left="-3000" Canvas.Top="0" Width="300" Height="220" Visibility="Collapsed"/>
+<wv2:WebView2 x:Name="Fallout3YoutubePlayer" Canvas.Left="-3000" Canvas.Top="0" Width="300" Height="220" Visibility="Collapsed"/>
+<wv2:WebView2 x:Name="FalloutNVYoutubePlayer" Canvas.Left="-3000" Canvas.Top="0" Width="300" Height="220" Visibility="Collapsed"/>
+<wv2:WebView2 x:Name="OblivionClassicYoutubePlayer" Canvas.Left="-3000" Canvas.Top="0" Width="300" Height="220" Visibility="Collapsed"/>
+<wv2:WebView2 x:Name="Fallout76YoutubePlayer" Canvas.Left="-3000" Canvas.Top="0" Width="300" Height="220" Visibility="Collapsed"/>
+</Canvas>
         </Grid>
     </Border>
 </Window>
+
+
+
