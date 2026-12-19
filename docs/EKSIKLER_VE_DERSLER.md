@@ -33,3 +33,12 @@
 - Mod menü dosyalarının (MCM, *_en.txt) asıl İngilizcesini Vortex indirme zip'inden al; yerindeki dosya çevrilmiş olabilir.
 - Tuş adları (K, Clear, Unbound) çevrilirken anlamına dikkat: "Atanmamış", "Temizle".
 - İş bitince: testler → yayınla (uygulamayı kapat, exe üstüne yaz) → GitHub'a gönder.
+
+## Gece notu (19.12.2026, geç saat) - YARIN BURADAN DEVAM
+- FO4 oyundan atma: Buffout 4 kuruldu, oyun YİNE çöktü. Yarın ilk iş: Documents\My Games\Fallout4\F4SE\crash-*.log (veya Buffout klasörü) dosyasını oku, suçlu modu bul.
+  Şüpheliler: EFF.esp (Unlimited Companion Framework) + Fusion Teams birlikte; MetricWeaponRange.dll (yüklenmiyor); 3dscopes/Scopes/Ak5C çakışması.
+- Çevirisi yapıldı sandığım ama doğrulanmamış: "Oyunu Çevir" yeniden çalıştırılmalı (stray ccbgsfo4030 strings dosyası silindi, yedeği ModBackups\stray_cc_strings).
+- Mod menü dosyaları (Fusion/Teams/DualWield) elle düzeltildi; programa "zaten Türkçe kaynağı yeniden çevirme" kuralı eklendi. Fusion'da kalan bozuk satırlar olabilir (ekran görüntüsüyle bak).
+- Windows bildirim kutucukları: metin temizleme eklendi, test edilmedi.
+- Yarın: Fallout New Vegas; önce kısa satır taraması ders listesi (yukarıdaki kontrol listesi).
+- Skyrim: Windows and Doors NG kapatıldı (hayalet NPC), Net Script Framework kapatıldı.
