@@ -469,10 +469,25 @@ namespace BethesdaTrTranslator.Core.Translation
             bool allowMyMemory = mode is TranslationEngineMode.AutoMultiEngine or TranslationEngineMode.DeepLAndHybrid or TranslationEngineMode.LingvaAndMyMemory;
 
             // 1. Official DeepL API v2 when configured & prioritized
-            if (useDeepL && mode == TranslationEngineMode.DeepLAndHybrid)
+            if (useDeepL)
             {
                 var dlRes = await TryDeepLOfficialBatchAsync(englishTexts, ct);
                 if (dlRes != null) return dlRes;
+            }
+
+            // Otomatik mod: kullanıcı anahtar girdiyse Google Cloud / Azure da dahil edilir; anahtar yoksa atlanır.
+            if (mode == TranslationEngineMode.AutoMultiEngine)
+            {
+                if (!string.IsNullOrWhiteSpace(_googleCloudApiKey))
+                {
+                    var gcRes = await TryGoogleCloudBatchAsync(englishTexts, _googleCloudApiKey, ct);
+                    if (gcRes != null) return gcRes;
+                }
+                if (!string.IsNullOrWhiteSpace(_azureTranslatorApiKey))
+                {
+                    var azRes = await TryAzureTranslatorBatchAsync(englishTexts, _azureTranslatorApiKey, _azureTranslatorRegion, ct);
+                    if (azRes != null) return azRes;
+                }
             }
 
             // 2. Load-balanced alternation across Bing LLM Pool & Google Clients5 Native Array in Hybrid mode
