@@ -17,6 +17,8 @@ namespace BethesdaTrTranslator.Core.Deployment
         /// <summary>Other copies of the same file (Vortex staging ↔ deployed Data). Hardlinks are detected and not written twice.</summary>
         public IReadOnlyList<string> LinkedCopies { get; init; } = Array.Empty<string>();
         public bool IsPlugin { get; init; }
+        /// <summary>F4SE/SKSE eklenti arayüz metni (UTF-16 "$ANAHTAR&lt;TAB&gt;değer"): yazmadan önce anahtar kümesi doğrulanır.</summary>
+        public bool IsPluginText { get; init; }
         /// <summary>The target may not exist yet (loose Interface\Translations file overriding the mod's BSA copy).</summary>
         public bool AllowCreate { get; init; }
         /// <summary>Plugin path whose translation this file belongs to (ledger bookkeeping).</summary>
@@ -139,6 +141,30 @@ namespace BethesdaTrTranslator.Core.Deployment
                     Add(new ModInPlaceTarget { OutputFile = f, TargetPath = Path.Combine(root, rel), AllowCreate = true });
                 }
             }
+            // F4SE / SKSE eklentilerinin arayüz metinleri (Data\F4SE\Plugins\<Mod>_en.txt): modun kendi dosyası yerinde çevrilir.
+            foreach (string pluginsSub in new[] { Path.Combine("F4SE", "Plugins"), Path.Combine("SKSE", "Plugins") })
+            {
+                string outPl = Path.Combine(outputFolder, pluginsSub);
+                if (!Directory.Exists(outPl)) continue;
+                foreach (string f in Directory.GetFiles(outPl, "*.txt"))
+                {
+                    string rel = Path.Combine(pluginsSub, Path.GetFileName(f));
+                    foreach (var p in plugins.Where(p => !string.IsNullOrEmpty(p.FilePath)))
+                    {
+                        string? staged = string.IsNullOrEmpty(p.SourceDirectory) ? null : Path.Combine(p.SourceDirectory!, rel);
+                        string deployed = Path.Combine(gameDataPath, rel);
+                        string? target = staged != null && File.Exists(staged) ? staged
+                            : IsUnder(p.FilePath, gameDataPath) && File.Exists(deployed) ? deployed : null;
+                        if (target == null) continue;
+                        var links = new List<string>();
+                        if (File.Exists(deployed) && !string.Equals(Path.GetFullPath(deployed), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
+                            links.Add(deployed);
+                        curOwner = p.FilePath;
+                        Add(new ModInPlaceTarget { OutputFile = f, TargetPath = target, LinkedCopies = links, IsPluginText = true });
+                        break;
+                    }
+                }
+            }
             return targets;
         }
 
@@ -167,6 +193,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 bool exists = File.Exists(t.TargetPath);
                 if (!exists && !t.AllowCreate) { Skip(result, t.TargetPath, "hedef dosya yok"); continue; }
                 if (t.IsPlugin && !ValidPluginReplacement(t.TargetPath, newBytes, gameType, dir, out string why)) { Skip(result, t.TargetPath, why); continue; }
+                if (t.IsPluginText && !ValidPluginTextReplacement(t.TargetPath, newBytes, out string whyText)) { Skip(result, t.TargetPath, whyText); continue; }
 
                 string newSha = Sha(newBytes);
                 var copies = new List<string> { t.TargetPath };
@@ -240,6 +267,25 @@ namespace BethesdaTrTranslator.Core.Deployment
                 }
             }
             return result;
+        }
+
+        private static bool ValidPluginTextReplacement(string originalPath, byte[] newBytes, out string why)
+        {
+            why = string.Empty;
+            try
+            {
+                var a = InterfaceTextCodec.Read(ReadShared(originalPath));
+                var b = InterfaceTextCodec.Read(newBytes);
+                var ka = a.Lines.Where(l => l.Key != null).Select(l => l.Key!).ToList();
+                var kb = b.Lines.Where(l => l.Key != null).Select(l => l.Key!).ToList();
+                if (!ka.SequenceEqual(kb, StringComparer.Ordinal)) { why = "arayüz metni anahtarları değişmiş; güvenlik için yazılmadı"; return false; }
+                var va = a.Lines.Where(l => l.Key != null).GroupBy(l => l.Key!).ToDictionary(g => g.Key, g => g.First().Value ?? string.Empty);
+                foreach (var l in b.Lines.Where(l => l.Key != null))
+                    if (!string.IsNullOrWhiteSpace(va[l.Key!]) && string.IsNullOrWhiteSpace(l.Value)) { why = "boş çeviri satırı; güvenlik için yazılmadı"; return false; }
+                return true;
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or ArgumentException)
+            { why = "arayüz metni doğrulanamadı: " + ex.Message; return false; }
         }
 
         private static bool ValidPluginReplacement(string originalPath, byte[] newBytes, GameType? gameType, string scratchDir, out string why)

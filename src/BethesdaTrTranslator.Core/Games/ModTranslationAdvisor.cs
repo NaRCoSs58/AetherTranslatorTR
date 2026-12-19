@@ -120,6 +120,10 @@ namespace BethesdaTrTranslator.Core.Games
                     string b = Path.GetFileNameWithoutExtension(p);
                     string tr = Path.Combine(dir, "Interface", "Translations");
                     if (Directory.Exists(tr) && Directory.EnumerateFiles(tr, b + "_*.txt").Any()) return true;
+                    // F4SE/SKSE eklenti arayüz metni (ör. B21_Teams.esp ↔ F4SE\Plugins\B21_Teams_en.txt).
+                    foreach (string sub in new[] { "F4SE", "SKSE" })
+                        if (File.Exists(Path.Combine(dir, sub, "Plugins", b + "_en.txt")) ||
+                            File.Exists(Path.Combine(dir, sub, "Plugins", b + "_english.txt"))) return true;
                     if (Directory.EnumerateFiles(dir, b + "*.bsa")
                         .Any(a => Path.GetFileNameWithoutExtension(a).Equals(b, StringComparison.OrdinalIgnoreCase) ||
                                   Path.GetFileNameWithoutExtension(a).StartsWith(b + " - ", StringComparison.OrdinalIgnoreCase)))
@@ -143,12 +147,23 @@ namespace BethesdaTrTranslator.Core.Games
         {
             try
             {
-                using var ar = ArchiveFactory.Open(ba2Path);
+                using var ar = ArchiveFactory.Open(ba2Path); int scriptsChecked = 0;
                 foreach (var f in ar.Files)
                 {
                     string v = f.VirtualPath.Replace('/', '\\').TrimStart('\\');
                     if (v.StartsWith("interface\\translations\\", StringComparison.OrdinalIgnoreCase) && v.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) return true;
                     if (v.StartsWith("strings\\", StringComparison.OrdinalIgnoreCase)) return true;
+                    // Derlenmiş betikte oyuncuya gösterilen (güvenle çevrilebilir) metin varsa o da kaynaktır (ör. bildirim mesajları).
+                    if (v.StartsWith("scripts\\", StringComparison.OrdinalIgnoreCase) && v.EndsWith(".pex", StringComparison.OrdinalIgnoreCase) &&
+                        scriptsChecked++ < 200)
+                    {
+                        try
+                        {
+                            var a = PexFileCodec.Analyze(PexFileCodec.Read(ar.ReadFile(f.VirtualPath)), System.Text.Encoding.UTF8);
+                            if (a.Translatable.Count > 0) return true;
+                        }
+                        catch (Exception ex) when (ex is InvalidDataException or IOException) { }
+                    }
                 }
                 return false;
             }

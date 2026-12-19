@@ -42,6 +42,18 @@ namespace BethesdaTrTranslator.Core.Deployment
 
     public static class PatchInstaller
     {
+        /// <summary>Betik metinlerinde orijinalin baştaki/sondaki boşlukları (birleştirme için şart) çeviride de korunur.</summary>
+        internal static string RestoreEdgeWhitespace(string original, string translated)
+        {
+            if (string.IsNullOrEmpty(original) || string.IsNullOrEmpty(translated)) return translated;
+            int lead = 0;
+            while (lead < original.Length && char.IsWhiteSpace(original[lead])) lead++;
+            int trail = 0;
+            while (trail < original.Length - lead && char.IsWhiteSpace(original[original.Length - 1 - trail])) trail++;
+            string core = translated.Trim();
+            return original.Substring(0, lead) + core + original.Substring(original.Length - trail);
+        }
+
         public static DeploymentResult Deploy(
             GameProfile profile,
             string gameInstallPath,
@@ -216,7 +228,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                         .Where(e => !string.IsNullOrWhiteSpace(e.TranslatedText) &&
                                     !string.Equals(e.TranslatedText, e.OriginalText, StringComparison.Ordinal) &&
                                     TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText))
-                        .ToDictionary(e => checked((int)e.StringId), e => e.TranslatedText);
+                        .ToDictionary(e => checked((int)e.StringId), e => RestoreEdgeWhitespace(e.OriginalText, e.TranslatedText));
                     if (map.Count == 0)
                         continue;
                     try
@@ -279,7 +291,10 @@ namespace BethesdaTrTranslator.Core.Deployment
             // 3a. Fallout 4: Türkçe dergi/çizgi roman dokuları (Nexus 33471) — ExtraPacks\Fallout4\Textures varsa loose olarak eklenir.
             // Yalnızca ana oyun çevirisinde (arayüz metni de varsa); salt-mod çalıştırmalarında 250 MB doku taşınmaz.
             if (profile.GameType == GameType.Fallout4 &&
-                workspace.Entries.Any(e => e.SourceKind == TextSourceKind.InterfaceText))
+                workspace.Entries.Any(e => e.SourceKind == TextSourceKind.InterfaceText &&
+                    !(e.StringsFilePathInOutput ?? string.Empty).StartsWith(@"F4SE\", StringComparison.OrdinalIgnoreCase) &&
+                    !(e.StringsFilePathInOutput ?? string.Empty).StartsWith(@"SKSE\", StringComparison.OrdinalIgnoreCase) &&
+                    !(e.StringsFilePathInOutput ?? string.Empty).StartsWith(@"Interface\Translations\", StringComparison.OrdinalIgnoreCase)))
             {
                 try
                 {

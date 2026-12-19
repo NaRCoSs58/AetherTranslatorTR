@@ -88,6 +88,39 @@ namespace BethesdaTrTranslator.Core.Games
                         if (!seenNames.Add(Path.GetFileName(mp))) continue;
                         AddPluginCandidate(mp, profile, ccList, modArchives, modLooseStrings, result, sourceTag: mod.Label, sourceDirectory: root);
                     }
+
+                    // Eklentisi (.esp) olmayan F4SE/SKSE modları (ör. Fusion Framework, Dual Wielding): arayüz metin dosyaları
+                    // (F4SE\Plugins\<Mod>_en.txt) için "taşıyıcı" kayıt eklenir; ESP gibi taranmaz, yalnızca bu metin çevrilir.
+                    if (!modPlugins.Any())
+                    {
+                        var txts = new List<string>();
+                        foreach (string sub in new[] { "F4SE", "SKSE" })
+                        {
+                            string pdir = Path.Combine(root, sub, "Plugins");
+                            if (!Directory.Exists(pdir)) continue;
+                            txts.AddRange(Directory.GetFiles(pdir, "*.txt").Where(f =>
+                                IsModTranslationFile(Path.Combine(sub, "Plugins", Path.GetFileName(f)))));
+                        }
+                        if (txts.Count > 0 && seenNames.Add(Path.GetFileName(txts[0])))
+                        {
+                            var info = ModMetadata.Read(root);
+                            var carrier = new DiscoveredPlugin
+                            {
+                                FilePath = txts[0],
+                                FileName = Path.GetFileName(txts[0]),
+                                Category = PluginCategory.Mod,
+                                Selected = true,
+                                SourceLabel = mod.Label,
+                                SourceDirectory = root,
+                                NexusId = info.NexusId,
+                                ModDisplayName = info.Name,
+                                ModVerdict = "ÇEVRİLECEK",
+                                ModNote = "ÇEVRİLECEK: Oyun içi menü metinleri (F4SE/SKSE eklenti arayüzü) Türkçeye çevrilir."
+                            };
+                            foreach (string extra in txts.Skip(1)) carrier.LooseStringsFiles.Add(extra);
+                            result.Add(carrier);
+                        }
+                    }
                 }
             }
 
@@ -363,7 +396,7 @@ namespace BethesdaTrTranslator.Core.Games
                     .Select(p => p.SourceDirectory!)
                     .Distinct(StringComparer.OrdinalIgnoreCase));
                 AddPapyrusScriptText(looseRoots, archiveScripts, encoding, workspace);
-                AddModTranslationFiles(looseRoots, archiveModTranslations, workspace);
+                AddModTranslationFiles(looseRoots, archiveModTranslations, workspace, dataPath);
             }
 
             int totalPlugins = pluginList.Count;
@@ -394,7 +427,10 @@ namespace BethesdaTrTranslator.Core.Games
                     new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = ioWorkers },
                     plugin =>
                     {
-                        var extractedPlugin = PluginRecordCodec.Extract(plugin.FilePath, encoding, profile.GameType);
+                        // Taşıyıcı kayıt (.txt): eklenti değil; metinleri AddModTranslationFiles ile alındı.
+                        var extractedPlugin = plugin.FilePath.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
+                            ? new PluginExtractionResult()
+                            : PluginRecordCodec.Extract(plugin.FilePath, encoding, profile.GameType);
                         var localEntries = new List<TranslatableEntry>();
                         var localStrings = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
                         var localStringSources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -608,6 +644,14 @@ namespace BethesdaTrTranslator.Core.Games
         /// <summary>Interface\Translations\&lt;Mod&gt;_ENGLISH.txt (Skyrim, SkyUI MCM) or _en.txt (Fallout 4 MCM).</summary>
         private static bool IsModTranslationFile(string virtualPath)
         {
+            // F4SE / SKSE eklentileri (ör. Fusion Framework): F4SE\Plugins\<Mod>_en.txt, aynı "$ANAHTAR<TAB>değer" biçimi.
+            if (virtualPath.StartsWith(@"F4SE\Plugins\", StringComparison.OrdinalIgnoreCase) ||
+                virtualPath.StartsWith(@"SKSE\Plugins\", StringComparison.OrdinalIgnoreCase))
+            {
+                string pn = Path.GetFileName(virtualPath);
+                return pn.EndsWith("_en.txt", StringComparison.OrdinalIgnoreCase) ||
+                       pn.EndsWith("_english.txt", StringComparison.OrdinalIgnoreCase);
+            }
             if (!virtualPath.StartsWith(@"Interface\Translations\", StringComparison.OrdinalIgnoreCase)) return false;
             string name = Path.GetFileName(virtualPath);
             return name.EndsWith("_ENGLISH.txt", StringComparison.OrdinalIgnoreCase) ||
@@ -617,7 +661,8 @@ namespace BethesdaTrTranslator.Core.Games
         private static void AddModTranslationFiles(
             IReadOnlyList<string> looseRoots,
             IReadOnlyDictionary<string, (string Archive, byte[] Bytes)> archived,
-            ExtractionWorkspace workspace)
+            ExtractionWorkspace workspace,
+            string dataRoot)
         {
             var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in archived)
@@ -627,13 +672,28 @@ namespace BethesdaTrTranslator.Core.Games
             foreach (string root in looseRoots)
             {
                 string dir = Path.Combine(root, "Interface", "Translations");
-                if (!Directory.Exists(dir)) continue;
-                foreach (string file in Directory.EnumerateFiles(dir, "*.txt", SearchOption.TopDirectoryOnly))
+                foreach (string file in Directory.Exists(dir) ? Directory.EnumerateFiles(dir, "*.txt", SearchOption.TopDirectoryOnly) : Array.Empty<string>())
                 {
                     string rel = Path.Combine("Interface", "Translations", Path.GetFileName(file));
                     if (!IsModTranslationFile(rel)) continue;
                     try { files[rel] = File.ReadAllBytes(file); }
                     catch (IOException) { }
+                }
+
+                // F4SE/SKSE eklenti metinleri: yalnızca mod klasörlerinde (oyunun Data klasöründe değil; orası ana oyun çevirisi).
+                if (string.Equals(Path.GetFullPath(root).TrimEnd('\\'), Path.GetFullPath(dataRoot).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    continue;
+                foreach (string sub in new[] { "F4SE", "SKSE" })
+                {
+                    string pdir = Path.Combine(root, sub, "Plugins");
+                    if (!Directory.Exists(pdir)) continue;
+                    foreach (string file in Directory.EnumerateFiles(pdir, "*.txt", SearchOption.TopDirectoryOnly))
+                    {
+                        string rel = Path.Combine(sub, "Plugins", Path.GetFileName(file));
+                        if (!IsModTranslationFile(rel)) continue;
+                        try { files[rel] = File.ReadAllBytes(file); }
+                        catch (IOException) { }
+                    }
                 }
             }
 

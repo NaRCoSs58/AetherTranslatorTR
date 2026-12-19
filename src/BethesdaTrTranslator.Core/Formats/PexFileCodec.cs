@@ -143,7 +143,8 @@ namespace BethesdaTrTranslator.Core.Formats
             // "$Key" literals are SkyUI translation keys resolved from Interface\Translations; edge
             // whitespace is lost by the translation pipeline and usually means concatenation.
             string text = s.GetString(idx, encoding);
-            return !text.StartsWith('$') && text == text.Trim();
+            // Kenar boşlukları ("Added to leveled lists: " + ad) çeviri sonrası PatchInstaller'da aynen geri eklenir.
+            return !text.StartsWith('$') && text.Trim().Length > 0;
         }
 
         /// <summary>
@@ -372,7 +373,10 @@ namespace BethesdaTrTranslator.Core.Formats
                     // sentence-level rewrite exists, and are listed in SkippedRisky.
                     var set = new HashSet<int>(Carried(args[1]));
                     set.UnionWith(Carried(args[2]));
-                    _s.RiskyLiteralIndices.UnionWith(set);
+                    // İstisna: "Etiket: " + değer kalıbı (ör. "Added to leveled lists: " + ad). Sözcük sırası
+                    // değişmediği için etiket parçası tek başına güvenle çevrilir; kenar boşluğu geri eklenir.
+                    foreach (int idx in set)
+                        if (!IsLabelFragment(idx)) _s.RiskyLiteralIndices.Add(idx);
                     flow[args[0].Index] = set;
                     return;
                 }
@@ -410,6 +414,17 @@ namespace BethesdaTrTranslator.Core.Formats
             }
 
             private string Text(int index) => Encoding.ASCII.GetString(_s.Strings[index]);
+
+            private bool IsLabelFragment(int index)
+            {
+                if (!_s.LiteralIndices.Contains(index)) return false;
+                string t = Text(index).Trim();
+                if (t.Length < 4 || !t.EndsWith(':')) return false;
+                if (t.IndexOfAny(new[] { '%', '{', '}', '<', '>', '[', ']', '$', '\\', '/' }) >= 0) return false;
+                int letters = 0;
+                foreach (char c in t) if (char.IsLetter(c)) letters++;
+                return letters >= 3;
+            }
 
             private Value ReadValue()
             {
