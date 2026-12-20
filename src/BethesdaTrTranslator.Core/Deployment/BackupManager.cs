@@ -515,9 +515,12 @@ namespace BethesdaTrTranslator.Core.Deployment
             if (File.Exists(destination))
             {
                 string existingHash = ComputeSha256(File.ReadAllBytes(destination));
-                if (!string.Equals(existingHash, expectedHash, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException($"Mevcut güvenilir İngilizce yedek farklı ve korunuyor: {relativePath}");
-                return;
+                if (string.Equals(existingHash, expectedHash, StringComparison.OrdinalIgnoreCase))
+                    return;
+                // Farklı eski kayıt (oyun/CC güncellemesi, önceki çalıştırmanın provenance'ı) silinmez:
+                // yanına zaman damgalı kopya olarak taşınır, yeni doğrulanmış içerik yazılır.
+                File.Move(destination, destination + ".eski_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff"));
+                _ = relativePath;
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
