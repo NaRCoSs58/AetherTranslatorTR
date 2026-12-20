@@ -1401,7 +1401,11 @@ namespace BethesdaTrTranslator.App
         private void ActivateGameWorkspace(GameDetectionResult result)
         {
             string identity = GetWorkspaceIdentity(result);
-            if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase)) return;
+            if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase))
+            {
+                UpdateTranslationControlAvailability();
+                return;
+            }
 
             _activeWorkspaceIdentity = identity;
             _activeGameScopeRoot = identity;
