@@ -1428,9 +1428,8 @@
                                                 <Ellipse Margin="3" Stroke="#3A404C" StrokeThickness="0.7"/>
                                                 <Ellipse Margin="7" Stroke="#2A2F38" StrokeThickness="0.7"/>
                                                 <Ellipse Width="26" Height="26" Fill="{DynamicResource AccentGold}"/>
-                                                <Image x:Name="MusicCompactGameIcon" Width="24" Height="24" Stretch="UniformToFill">
-                                                    <Image.Clip><EllipseGeometry Center="12,12" RadiusX="12" RadiusY="12"/></Image.Clip>
-                                                </Image>
+                                                <!-- Logo: kırpmadan, en-boy oranı korunarak plak etiketinin içine ortalanıp sığdırılır (18x18 kutu 26px dairenin içine taşmadan oturur). -->
+                                                <Image x:Name="MusicCompactGameIcon" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                 <Ellipse Width="4" Height="4" Fill="#0B0D11" Stroke="#FFF8E6" StrokeThickness="0.6"/>
                                             </Grid>
                                         </Border>
