@@ -264,6 +264,7 @@ namespace BethesdaTrTranslator.App
             SettingsAutoModsCheck.IsChecked = _userSettings.AutoTranslateMods;
             SettingsCompletionSoundCheck.IsChecked = _userSettings.CompletionSoundEnabled;
             SettingsSoundsPathText.Text = "Ses klasörü: " + _completionSound.SoundsFolder + "  (Skyrim.mp3, Fallout4.mp3, FalloutNV.mp3, Fallout3.mp3, Fallout76.mp3, OblivionClassic.mp3, OblivionRemastered.mp3)";
+            BuildCompletionSoundRows();
             ThemeFontCombo.SelectedIndex = _userSettings.UiFontFamily == "Theme" ? 0 : Math.Max(1, ThemeFontCombo.Items.Cast<ComboBoxItem>().ToList().FindIndex(i => string.Equals(i.Content?.ToString(), _userSettings.UiFontFamily, StringComparison.OrdinalIgnoreCase)));
             ThemeFontScaleSlider.Value = Math.Clamp(_userSettings.UiFontScale, 0.85, 1.25);
             _onlineTranslator.Configure(_userSettings.DeepLApiKey, _userSettings.GoogleCloudApiKey,
@@ -440,6 +441,44 @@ namespace BethesdaTrTranslator.App
         private bool _exitFromTray;
 
         /// <summary>Windows bildirimi (Eylem Merkezi'ne düşer); uygulama penceresini gizlemez.</summary>
+        private void BuildCompletionSoundRows()
+        {
+            SettingsSoundsPanel.Children.Clear();
+            var games = new (AppVisualMode Mode, string Name)[]
+            {
+                (AppVisualMode.Skyrim, "Skyrim"), (AppVisualMode.Fallout4, "Fallout 4"), (AppVisualMode.FalloutNV, "Fallout New Vegas"),
+                (AppVisualMode.Fallout3, "Fallout 3"), (AppVisualMode.Fallout76, "Fallout 76 (oyun güncellenince)"),
+                (AppVisualMode.OblivionClassic, "Oblivion"), (AppVisualMode.OblivionRemastered, "Oblivion Remastered")
+            };
+            foreach (var (mode, name) in games)
+            {
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
+                var label = new TextBlock { Width = 210, VerticalAlignment = VerticalAlignment.Center, FontSize = 11.5 };
+                label.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                void Refresh() => label.Text = name + (_completionSound.HasSound(mode) ? "  ✔" : "  (ses yok)");
+                Refresh();
+                var pick = new Button { Content = "Ses seç (MP3)", Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 0) };
+                pick.Click += (_, _) =>
+                {
+                    var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "MP3|*.mp3", Title = name + " tamamlanma sesi" };
+                    if (dlg.ShowDialog() != true) return;
+                    try { _completionSound.Import(mode, dlg.FileName); Refresh(); _completionSound.Play(mode); }
+                    catch (Exception ex) { System.Windows.MessageBox.Show(ex.Message, "Ses seç", MessageBoxButton.OK, MessageBoxImage.Warning); }
+                };
+                var test = new Button { Content = "▶", Padding = new Thickness(8, 2, 8, 2) };
+                test.Click += (_, _) => _completionSound.Play(mode);
+                row.Children.Add(label); row.Children.Add(pick); row.Children.Add(test);
+                SettingsSoundsPanel.Children.Add(row);
+            }
+            var open = new Button { Content = "Ses klasörünü aç", Padding = new Thickness(8, 2, 8, 2), HorizontalAlignment = System.Windows.HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+            open.Click += (_, _) =>
+            {
+                try { Directory.CreateDirectory(_completionSound.SoundsFolder); System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_completionSound.SoundsFolder) { UseShellExecute = true }); }
+                catch { }
+            };
+            SettingsSoundsPanel.Children.Add(open);
+        }
+
         private void ShowSystemNotice(string title, string text, bool error = false)
         {
             try

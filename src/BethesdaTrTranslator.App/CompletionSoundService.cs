@@ -38,6 +38,14 @@ namespace BethesdaTrTranslator.App
             _ => "Bethesda"
         };
 
+        public bool HasSound(AppVisualMode mode) => File.Exists(Path.Combine(_userRoot, FileKey(mode) + ".mp3"));
+
+        public void Import(AppVisualMode mode, string sourcePath)
+        {
+            Directory.CreateDirectory(_userRoot);
+            File.Copy(sourcePath, Path.Combine(_userRoot, FileKey(mode) + ".mp3"), overwrite: true);
+        }
+
         public void Play(AppVisualMode mode)
         {
             if (_disposed || !Enabled) return;
