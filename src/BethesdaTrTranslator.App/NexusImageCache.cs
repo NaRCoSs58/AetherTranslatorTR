@@ -81,13 +81,69 @@ internal static class NexusImageCache
                 }
         }
         catch (IOException) { }
+        var batch = BatchResolveAsync(domain, installedIds.Where(id => Cached(domain, id) == null).ToList());
+        lock (Batches) Batches[domain] = batch;
+        await batch;
         await Task.WhenAll(installedIds.Select(id => FetchAsync(domain, id)));
+    }
+
+    private static readonly Dictionary<string, Task> Batches = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Nexus'un herkese açık GraphQL API'si (anahtar/oturum gerekmez): tek istekte 50 modun resim adresi gelir,
+    /// resimler paralel indirilir. Resmi olmayan mod için ".none" işareti yazılır. Gizli tarayıcı yalnızca yedek yol kalır.
+    /// </summary>
+    private static async Task BatchResolveAsync(string domain, List<int> ids)
+    {
+        foreach (var chunk in ids.Chunk(50))
+        {
+            try
+            {
+                var body = JsonSerializer.Serialize(new
+                {
+                    query = "query($ids:[CompositeDomainWithIdInput!]!){legacyModsByDomain(ids:$ids){nodes{modId pictureUrl thumbnailUrl}}}",
+                    variables = new { ids = chunk.Select(i => new { gameDomain = domain, modId = i }) }
+                });
+                string json = string.Empty;
+                for (int attempt = 0; attempt < 3 && json.Length == 0; attempt++)
+                {
+                    try
+                    {
+                        using var resp = await Http.PostAsync("https://api-router.nexusmods.com/graphql",
+                            new StringContent(body, System.Text.Encoding.UTF8, "application/json")).ConfigureAwait(false);
+                        if (resp.IsSuccessStatusCode) json = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { await Task.Delay(400).ConfigureAwait(false); }
+                }
+                if (json.Length == 0) continue;
+                using var doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty("data", out var data) ||
+                    !data.TryGetProperty("legacyModsByDomain", out var l) || !l.TryGetProperty("nodes", out var nodes)) continue;
+                var jobs = new List<Task>();
+                foreach (var n in nodes.EnumerateArray())
+                {
+                    int id = n.GetProperty("modId").GetInt32();
+                    string? url = n.TryGetProperty("pictureUrl", out var p) && p.ValueKind == JsonValueKind.String ? p.GetString()
+                                : n.TryGetProperty("thumbnailUrl", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
+                    if (string.IsNullOrEmpty(url))
+                    {
+                        Directory.CreateDirectory(CacheDir);
+                        await File.WriteAllTextAsync(NonePath(domain, id), "yok").ConfigureAwait(false);
+                    }
+                    else jobs.Add(DownloadUrlAsync(domain, id, url));
+                }
+                await Task.WhenAll(jobs).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is JsonException or IOException or InvalidOperationException or KeyNotFoundException or UnauthorizedAccessException) { }
+        }
     }
 
     public static async Task<string?> FetchAsync(string domain, int id)
     {
         string? c = Cached(domain, id);
         if (c != null) return c;
+        Task? pending; lock (Batches) Batches.TryGetValue(domain, out pending);
+        if (pending != null) { try { await pending; } catch (Exception) { } c = Cached(domain, id); if (c != null) return c; }
         if (File.Exists(NonePath(domain, id)) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(NonePath(domain, id))).TotalDays < 7) return null;
         // Nexus oturumu/Cloudflare bu çalıştırmada düştüyse 10 dk boyunca gizli WebView tekrar döndürülmez.
         if (DateTime.UtcNow - _sessionFailedAt < TimeSpan.FromMinutes(10)) return null;
