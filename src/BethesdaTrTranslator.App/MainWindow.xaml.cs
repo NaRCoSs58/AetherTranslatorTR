@@ -443,6 +443,8 @@ namespace BethesdaTrTranslator.App
             {
                 Dispatcher.Invoke(() =>
                 {
+                    // Önce gerçek Windows bildirimi (Eylem Merkezi); olmazsa eski balon bildirimi.
+                    if (NotificationService.ShowToast(NoticeSafe(title, 80), NoticeSafe(text, 250))) return;
                     EnsureTrayIcon();
                     _trayIcon!.Visible = true;
                     _trayIcon.ShowBalloonTip(8000, NoticeSafe(title, 60), NoticeSafe(text, 250), error ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info);
@@ -4378,6 +4380,7 @@ namespace BethesdaTrTranslator.App
                             : $"Tamamlanmadı: {audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır";
                     // Başarılı / "oyuna kurulmadı" bilgi pencereleri gösterilmez (özet panelde ve günlükte kalır).
                     // Sonuç Windows bildirimi olarak gösterilir (açılır pencere yok).
+                    try { NotificationService.PlayCompletionSound(profile.GameType, _musicService.Volume); } catch { }
                     ShowSystemNotice(job.Card.GameName + " — " + (notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved);
                 }
             }

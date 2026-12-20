@@ -65,3 +65,5 @@
 - (20.12) NV ilk çeviri: 'Doğrudan kurulum ESM/ESP değiştiremez' hatası. Çözüm: FO3/NV/Oblivion'da Oyunu Çevir artık yalıtılmış mod çıktısı (+ZIP) üretir; Vortex/MO2'ye eklenir.
 
 - (20.12) İlerleme çubuğu: aşama başına sabit aralık ([1] 0-10, [2] 10-85, [3] 85-100), geri düşmez (sıfıra dönme düzeltildi) + geçen/kalan süre tahmini. Kalan süre = geçen/ilerleme; ilk 20 sn 'hesaplanıyor'. Uygulamada gerçek çeviriyle doğrulanmadı.
+
+- (20.12) Bildirim: gerçek Windows toast (AUMID kayıt defteri) + oyuna özel ~5 sn bitiş sesi (Sounds klasörü, orijinal mp3 kesilmeden, sonu kısılır). Test edilmedi; NV sesi baştan çalar (güzel bölüm ofseti ayarlanabilir).
