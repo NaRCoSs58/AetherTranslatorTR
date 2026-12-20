@@ -103,3 +103,16 @@ YAPILMADI / SIRADA (kullanıcı istedi):
 - (20.12 gece) Doğrulandı: Oyunu Çevir ve Modları Çevir aynı TranslationPipeline'ı kullanıyor (MainWindow tek RunAsync çağrısı) -> bugünkü tüm kurallar (parantezli seçenek, genel unvan, noktalı emir, yankı reddi, kısa satır) mod çevirisinde de geçerli.
 - YOL HARİTASI: Tek oyunculu oyunlar önce (Skyrim, FO4, NV, FO3, Oblivion). Fallout 76 en son ve en zor: online, sunucu dosyaları/güncellemeler çeviriyi ezer, BA2 Strings + her yamada yeniden kurulum gerekir.
 - YARIN: (1) Skyrim/FO4 'Oyunu Çevir' yeniden (silinen 52 yarım satır + yeni kurallar), (2) FO4 mod sistemi: uyumluluk/master/sürüm uyarısı, çökme şüphelisi tespiti, (3) FO3 ana menü GMST (NV ile aynı yöntem) programa, (4) README ekran görüntüleri.
+
+## 2026-12-20 Ajan denetimi (Skyrim / FO4 / NV / mod sistemi)
+KRİTİK: Modları Kurtar güncellenmiş modu eski sürüme döndürebilir (CombinedArmsNV) -> geri yüklemeden önce mevcut SHA = manifest NewSha kontrolü; yedekte bozuk zlib kaydı -> yedek alırken doğrula.
+YÜKSEK: [Activate] vb. tuş etiketleri ve [SURV=..] içi çevriliyor (Skyrim 354, FO4) -> korunan token.
+YÜKSEK: Türkçe (harfsiz) kaynak İngilizceye çevriliyor (~100) -> Türkçe kaynak tespiti, atla.
+YÜKSEK: Yarı İngilizce satırlar (Skyrim 35, FO4 19, NV ~10) -> karışık dil kontrolü + yeniden çeviri.
+YÜKSEK: Önbellekte 239 bozuk etiket (<Alias=Kurye>) -> önbelleğe yazmadan önce TagProtector doğrulaması.
+YÜKSEK: NV DLC ESM'leri plugins.txt'de yok -> kurulumdan sonra uyarı.
+YÜKSEK: ModInPlaceWriter dosya tarihini korumuyor (FNV/FO3/Oblivion yükleme sırası bozulur) -> tarih koru.
+YÜKSEK: Aynı NexusId'li kartlar resmi atlıyor -> paylaşsın; log Cached() da yazsın.
+YÜKSEK: Yabancı dilli çeviri modları çevriliyor (Advisor:58,74) -> atla.
+ORTA: BSA metin kontrolü yok (Advisor:127); NV yedeklerinde Türkçe kopya; Credits.txt orijinali kayıp; önbellekte oyun ayrımı yok.
+DÜŞÜK: Soruya dönen cümleler (78), yer adları çevrilmemiş (~900), Nexus .none işareti oturum hatasında yazılmıyor, "Font yaması kapalı" yanlış log, FO4 yanlış çeviriler (Courser->"Daha kaba").

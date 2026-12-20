@@ -25,6 +25,29 @@ namespace BethesdaTrTranslator.Core.Deployment
             public bool Existed { get; set; }
             public long OriginalLength { get; set; }
             public DateTime OriginalWriteUtc { get; set; }
+            // SHA-256 of the backed-up original and of the file we wrote. Empty in manifests from older versions.
+            public string OriginalSha256 { get; set; } = string.Empty;
+            public string InstalledSha256 { get; set; } = string.Empty;
+        }
+
+        private static string Sha(byte[] b) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(b));
+
+        private static bool SameUtc(DateTime a, DateTime b) => a.ToUniversalTime() == b.ToUniversalTime();
+
+        /// <summary>
+        /// True when the file at <paramref name="dst"/> is still what we installed (or already the original), i.e. the
+        /// user / Vortex / MO2 did not update it afterwards. Old manifests without hashes fall back to the plugin date,
+        /// which we always reset to the original on install (a mod update changes it).
+        /// </summary>
+        private static bool StillOurs(Record rec, string dst)
+        {
+            string cur = Sha(File.ReadAllBytes(dst));
+            if (!string.IsNullOrEmpty(rec.InstalledSha256))
+                return string.Equals(cur, rec.InstalledSha256, StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(cur, rec.OriginalSha256, StringComparison.OrdinalIgnoreCase);
+            if (IsPlugin(rec.Path) && rec.Existed)
+                return SameUtc(File.GetLastWriteTimeUtc(dst), rec.OriginalWriteUtc);
+            return true; // legacy non-plugin record: previous behaviour
         }
 
         private sealed class Manifest
@@ -78,8 +101,19 @@ namespace BethesdaTrTranslator.Core.Deployment
                         rec.OriginalWriteUtc = fi.LastWriteTimeUtc;
                         string b = System.IO.Path.Combine(backupData, rel);
                         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(b)!);
+                        byte[] orig = File.ReadAllBytes(target);
                         File.Copy(target, b, overwrite: false);
                         File.SetLastWriteTimeUtc(b, rec.OriginalWriteUtc);
+                        // Verify the copy; an unreadable/different backup must never become a restore source.
+                        byte[] saved;
+                        try { saved = File.ReadAllBytes(b); }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { saved = Array.Empty<byte>(); }
+                        if (!saved.AsSpan().SequenceEqual(orig))
+                        {
+                            try { File.Delete(b); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                            throw new IOException("Yedek dogrulanamadi (kopya kaynakla ayni degil): " + rel);
+                        }
+                        rec.OriginalSha256 = Sha(orig);
                     }
                     manifest.Files.Add(rec);
                 }
@@ -94,8 +128,10 @@ namespace BethesdaTrTranslator.Core.Deployment
                     Directory.CreateDirectory(System.IO.Path.GetDirectoryName(dst)!);
                     File.Copy(src, dst, overwrite: true);
                     if (IsPlugin(rec.Path) && rec.Existed) File.SetLastWriteTimeUtc(dst, rec.OriginalWriteUtc);
+                    rec.InstalledSha256 = Sha(File.ReadAllBytes(dst));
                     result.Copied++;
                 }
+                File.WriteAllText(System.IO.Path.Combine(backupDir, "manifest.json"), JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
 
                 result.BackupDirectory = backupDir;
                 result.RestoreBatPath = WriteRestoreScript(backupDir);
@@ -114,39 +150,82 @@ namespace BethesdaTrTranslator.Core.Deployment
         /// Böylece çeviri hep orijinal İngilizceden yapılır; daha önce kurulmuş Türkçe dosya kaynak alınmaz
         /// (aksi halde yarım kalan İngilizce satırlar "değişmeden onaylı" sayılıp atlanır). Yedek yoksa dokunmaz.
         /// </summary>
-        public static (int restored, string backup) RestoreEnglishOriginals(string gameInstallPath, string appDataRoot)
+        public static (int restored, string backup) RestoreEnglishOriginals(string gameInstallPath, string appDataRoot, Action<string>? log = null)
         {
             try
             {
                 string data = System.IO.Path.Combine(gameInstallPath, "Data");
                 string root = System.IO.Path.Combine(appDataRoot, "ModBackups");
                 if (!Directory.Exists(root)) return (0, string.Empty);
+                var manifests = new List<(string Dir, Manifest M)>();
                 foreach (string dir in Directory.GetDirectories(root, "*_plugin_oyun").OrderBy(d => System.IO.Path.GetFileName(d), StringComparer.Ordinal))
                 {
                     string mf = System.IO.Path.Combine(dir, "manifest.json");
                     if (!File.Exists(mf)) continue;
-                    var manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(mf));
+                    Manifest? manifest;
+                    try { manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(mf)); }
+                    catch (JsonException) { continue; }
                     if (manifest == null || !string.Equals(System.IO.Path.GetFullPath(manifest.GameDataPath).TrimEnd('\\'), System.IO.Path.GetFullPath(data).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
                         continue;
-                    int n = 0;
-                    foreach (var rec in manifest.Files.Where(r => r.Existed && IsPlugin(r.Path)))
+                    manifests.Add((dir, manifest));
+                }
+                if (manifests.Count == 0) return (0, string.Empty);
+
+                // Hashes of every Turkish file we ever installed: a "backup" with such a hash is not an English original.
+                var installed = new HashSet<string>(manifests.SelectMany(m => m.M.Files).Select(r => r.InstalledSha256)
+                    .Where(h => !string.IsNullOrEmpty(h)), StringComparer.OrdinalIgnoreCase);
+                var paths = manifests.SelectMany(m => m.M.Files).Where(r => r.Existed && IsPlugin(r.Path))
+                    .Select(r => r.Path).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                int n = 0;
+                foreach (string path in paths)
+                {
+                    string dst = System.IO.Path.Combine(data, path);
+                    if (!File.Exists(dst)) continue; // mod removed by the user: never resurrect it
+                    // Oldest usable backup per file; fall back to later backups when missing/corrupt/Turkish.
+                    Record? src = null; byte[]? srcBytes = null; string srcHash = string.Empty;
+                    var recs = new List<Record>();
+                    foreach (var (dir, m) in manifests)
                     {
-                        string b = System.IO.Path.Combine(dir, "Data", rec.Path);
-                        string dst = System.IO.Path.Combine(data, rec.Path);
+                        var rec = m.Files.FirstOrDefault(r => r.Existed && string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase));
+                        if (rec == null) continue;
+                        recs.Add(rec);
+                        if (src != null) continue;
+                        string b = System.IO.Path.Combine(dir, "Data", path);
                         if (!File.Exists(b)) continue;
-                        if (File.Exists(dst) && new FileInfo(dst).Length == new FileInfo(b).Length && File.ReadAllBytes(dst).AsSpan().SequenceEqual(File.ReadAllBytes(b))) continue;
-                        File.Copy(b, dst, overwrite: true);
-                        File.SetLastWriteTimeUtc(dst, rec.OriginalWriteUtc);
-                        n++;
+                        byte[] bb;
+                        try { bb = File.ReadAllBytes(b); }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                        string h = Sha(bb);
+                        if (!string.IsNullOrEmpty(rec.OriginalSha256) ? !string.Equals(h, rec.OriginalSha256, StringComparison.OrdinalIgnoreCase)
+                                                                      : rec.OriginalLength > 0 && bb.LongLength != rec.OriginalLength) continue;
+                        if (installed.Contains(h)) continue;
+                        src = rec; srcBytes = bb; srcHash = h;
                     }
-                    return (n, dir); // yalnızca en eski (orijinal) yedek
+                    if (src == null || srcBytes == null) continue;
+                    string cur = Sha(File.ReadAllBytes(dst));
+                    if (string.Equals(cur, srcHash, StringComparison.OrdinalIgnoreCase)) continue;
+                    DateTime curDate = File.GetLastWriteTimeUtc(dst);
+                    bool ours = installed.Contains(cur) ||
+                                recs.Any(r => string.IsNullOrEmpty(r.InstalledSha256) && SameUtc(curDate, r.OriginalWriteUtc));
+                    if (!ours)
+                    {
+                        log?.Invoke($"{path}: mod güncellenmiş, geri yükleme atlandı");
+                        continue;
+                    }
+                    File.WriteAllBytes(dst, srcBytes);
+                    File.SetLastWriteTimeUtc(dst, src.OriginalWriteUtc);
+                    n++;
+                }
+                {
+                    string dir = manifests[0].Dir; // en eski yedek klasörü (dosya bazında sonrakilere düşülür)
+                    return (n, dir);
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { log?.Invoke("Orijinal geri yükleme hatası: " + ex.Message); }
             return (0, string.Empty);
         }
 
-        public static (int restored, string error) Restore(string backupDir)
+        public static (int restored, string error) Restore(string backupDir, Action<string>? log = null)
         {
             try
             {
@@ -159,11 +238,26 @@ namespace BethesdaTrTranslator.Core.Deployment
                     string b = System.IO.Path.Combine(backupDir, "Data", rec.Path);
                     if (rec.Existed && File.Exists(b))
                     {
-                        File.Copy(b, dst, overwrite: true);
+                        if (File.Exists(dst) && !StillOurs(rec, dst))
+                        {
+                            log?.Invoke($"{rec.Path}: mod güncellenmiş, geri yükleme atlandı");
+                            continue;
+                        }
+                        byte[] bb = File.ReadAllBytes(b);
+                        if (!string.IsNullOrEmpty(rec.OriginalSha256) && !string.Equals(Sha(bb), rec.OriginalSha256, StringComparison.OrdinalIgnoreCase))
+                        {
+                            log?.Invoke($"{rec.Path}: yedek bozuk, geri yükleme atlandı");
+                            continue;
+                        }
+                        File.WriteAllBytes(dst, bb);
                         if (IsPlugin(rec.Path)) File.SetLastWriteTimeUtc(dst, rec.OriginalWriteUtc);
                         n++;
                     }
-                    else if (!rec.Existed && File.Exists(dst)) { File.Delete(dst); n++; }
+                    else if (!rec.Existed && File.Exists(dst))
+                    {
+                        if (!StillOurs(rec, dst)) { log?.Invoke($"{rec.Path}: dosya sonradan değişmiş, silinmedi"); continue; }
+                        File.Delete(dst); n++;
+                    }
                 }
                 return (n, string.Empty);
             }
@@ -180,6 +274,7 @@ namespace BethesdaTrTranslator.Core.Deployment
 @"$ErrorActionPreference='Stop'
 $b=$PSScriptRoot; $m=Get-Content (Join-Path $b 'manifest.json') -Raw | ConvertFrom-Json
 foreach($r in $m.Files){ $dst=Join-Path $m.GameDataPath $r.Path; $src=Join-Path (Join-Path $b 'Data') $r.Path
+  if($r.InstalledSha256 -and (Test-Path -LiteralPath $dst)){ $h=(Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash; if($h -ne $r.InstalledSha256 -and $h -ne $r.OriginalSha256){ Write-Host ('Atlandi (mod guncellenmis): ' + $r.Path); continue } }
   if($r.Existed -and (Test-Path -LiteralPath $src)){ Copy-Item -LiteralPath $src -Destination $dst -Force; if($r.Path -match '\.(esm|esp)$'){ (Get-Item -LiteralPath $dst).LastWriteTimeUtc=[datetime]$r.OriginalWriteUtc } }
   elseif(-not $r.Existed -and (Test-Path -LiteralPath $dst)){ Remove-Item -LiteralPath $dst -Force } }
 Write-Host 'Orijinal dosyalar geri yüklendi.'

@@ -381,12 +381,18 @@ namespace BethesdaTrTranslator.Core.Deployment
                     .OrderBy(d => d, StringComparer.Ordinal).LastOrDefault()
                 : null;
 
+        // FNV/FO3/Oblivion load order follows file dates: keep the original LastWriteTime across write and restore.
         private static void WriteInPlace(string path, byte[] bytes)
         {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Read);
-            fs.SetLength(0);
-            fs.Write(bytes, 0, bytes.Length);
-            fs.Flush(true);
+            DateTime stamp = File.GetLastWriteTimeUtc(path);
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Read))
+            {
+                fs.SetLength(0);
+                fs.Write(bytes, 0, bytes.Length);
+                fs.Flush(true);
+            }
+            try { File.SetLastWriteTimeUtc(path, stamp); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
         private static byte[] ReadShared(string path)

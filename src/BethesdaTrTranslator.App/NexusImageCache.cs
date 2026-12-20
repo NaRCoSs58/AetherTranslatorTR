@@ -22,6 +22,7 @@ internal static class NexusImageCache
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
     private static Window? _host;
     private static WebView2? _view;
+    private static DateTime _sessionFailedAt = DateTime.MinValue;
 
     private static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
     private static string CacheDir => Path.Combine(Root, "ModImages");
@@ -88,9 +89,12 @@ internal static class NexusImageCache
         string? c = Cached(domain, id);
         if (c != null) return c;
         if (File.Exists(NonePath(domain, id)) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(NonePath(domain, id))).TotalDays < 7) return null;
+        // Nexus oturumu/Cloudflare bu çalıştırmada düştüyse 10 dk boyunca gizli WebView tekrar döndürülmez.
+        if (DateTime.UtcNow - _sessionFailedAt < TimeSpan.FromMinutes(10)) return null;
         await Parallel.WaitAsync();
         try
         {
+            if (DateTime.UtcNow - _sessionFailedAt < TimeSpan.FromMinutes(10)) return null;
             c = Cached(domain, id);
             if (c != null) return c;
             await Gate.WaitAsync();
@@ -98,7 +102,7 @@ internal static class NexusImageCache
             var core = _view?.CoreWebView2;
             if (core == null) return null;
             _session ??= OpenSessionAsync(core);
-            if (!await _session) { _session = null; return null; }
+            if (!await _session) { _session = null; _sessionFailedAt = DateTime.UtcNow; return null; }
 
             // Hızlı yol: nexusmods.com sayfasının içinden (aynı oturum/çerez) mod sayfası getirilir; sayfa açılmaz.
             string expr = "(async()=>{try{const r=await fetch('/" + domain + "/mods/" + id + "',{credentials:'include'});const t=await r.text();" +

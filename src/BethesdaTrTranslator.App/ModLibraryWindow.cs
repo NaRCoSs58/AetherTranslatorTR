@@ -263,7 +263,9 @@ public sealed class ModLibraryWindow : Window
     private static string WebUtility(string s) => System.Net.WebUtility.HtmlDecode(s);
 
     // Kartlarda aynı resim iki kez gösterilmez: ilk kart alır, sonrakiler kendine özgü kapak alır.
-    private readonly HashSet<string> _usedImages = new(StringComparer.OrdinalIgnoreCase);
+    // resim (yol/içerik anahtarı) → sahibi ("id:<NexusId>" ya da "path:<yol>"); aynı sahip paylaşabilir.
+    private readonly Dictionary<string, string> _usedImages = new(StringComparer.OrdinalIgnoreCase);
+    private bool UsedByOther(string k, string owner) => _usedImages.TryGetValue(k, out var o) && !string.Equals(o, owner, StringComparison.OrdinalIgnoreCase);
     // Resmi henüz gelmemiş kartlar: pencere açıkken düzenli olarak yeniden denenir.
     private readonly List<(ModMetadata Meta, Image Target, Border NameTag, int Tries)> _pendingImages = new();
     private System.Windows.Threading.DispatcherTimer? _imageRetryTimer;
@@ -307,13 +309,15 @@ public sealed class ModLibraryWindow : Window
             try { src = await next(); } catch (Exception ex) { ImgLog($"{meta.Name}: kaynak hatası {ex.Message}"); src = null; }
             // Eski taramaya ait (yenilenmiş/atılmış) kart: hiçbir şeyi işaretlemeden çık.
             if (gen != _generation) return;
-            if (string.IsNullOrEmpty(src) || _usedImages.Contains(src)) continue;
+            if (string.IsNullOrEmpty(src)) continue;
+            string owner = meta.NexusId > 0 ? "id:" + meta.NexusId : "path:" + src;
+            if (UsedByOther(src, owner)) { ImgLog($"{meta.Name}: başka modun resmi, atlandı {src}"); continue; }
             var bmp = await Task.Run(() => LoadFrozen(src));
             if (gen != _generation) return;
             if (bmp == null) { ImgLog($"{meta.Name}: çözülemedi {src}"); continue; }
             string key = ImageKey(src, bmp);
-            if (_usedImages.Contains(key)) continue;
-            _usedImages.Add(src); _usedImages.Add(key);
+            if (UsedByOther(key, owner)) { ImgLog($"{meta.Name}: aynı içerik başka modda, atlandı"); continue; }
+            _usedImages[src] = owner; _usedImages[key] = owner;
             try
             {
                 if (target.Dispatcher.CheckAccess()) { target.Source = bmp; nameTag.Visibility = Visibility.Collapsed; }
@@ -324,7 +328,7 @@ public sealed class ModLibraryWindow : Window
             return;
         }
         if (gen != _generation) return;
-        ImgLog($"{meta.Name}: resim yok (id={meta.NexusId}, url={(meta.PictureUrl.Length > 0)}, yerel={(meta.ImagePath.Length > 0)})");
+        ImgLog($"{meta.Name}: resim yok (id={meta.NexusId}, önbellek={(meta.NexusId > 0 && NexusImageCache.Cached(domain, meta.NexusId) != null)}, url={(meta.PictureUrl.Length > 0)}, yerel={(meta.ImagePath.Length > 0)})");
         // Gelmedi (ağ yok, Nexus oturumu açılmadı...): pencere açıkken birkaç kez yeniden denenir.
         if (meta.NexusId > 0 || meta.PictureUrl.Length > 0)
         {

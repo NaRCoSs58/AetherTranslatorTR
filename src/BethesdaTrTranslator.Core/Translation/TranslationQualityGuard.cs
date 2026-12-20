@@ -102,7 +102,19 @@ namespace BethesdaTrTranslator.Core.Translation
                 return QualityVerdict.Clean;
             }
 
+            // Kaynak zaten Türkçe (ASCII'leştirilmiş Türkçe dahil): çevrilmez, olduğu gibi korunur.
+            if (TurkishTextHeuristics.LooksTurkish(originalEnglish))
+            {
+                normalizedTurkish = originalEnglish;
+                return QualityVerdict.Clean;
+            }
+
             if (string.IsNullOrWhiteSpace(normalizedTurkish))
+                return QualityVerdict.NeedsRetranslation;
+
+            // İfade soruya dönmüş veya Türkçe cümlede İngilizce artık parça kalmış.
+            if (TurkishTextHeuristics.StatementTurnedIntoQuestion(originalEnglish, normalizedTurkish) ||
+                TurkishTextHeuristics.HasMixedEnglishClause(normalizedTurkish))
                 return QualityVerdict.NeedsRetranslation;
 
             // Motor çevirmeden İngilizceyi aynen döndürdüyse kabul edilmez (yarım Türkçe kalmasın).

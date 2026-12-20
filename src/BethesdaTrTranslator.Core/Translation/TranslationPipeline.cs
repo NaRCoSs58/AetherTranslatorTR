@@ -97,6 +97,23 @@ namespace BethesdaTrTranslator.Core.Translation
             return EnglishWordRx.Matches(t).Count >= 2;
         }
 
+        /// <summary>
+        /// Önbelleğe yazma/okuma kapısı: etiket/değişkenleri kaynağa birebir eşit olmayan, Türkçe kaynağı
+        /// başka metne çeviren, karışık dilli veya ifadeyi soruya çeviren kayıtlar önbelleğe girmez/kullanılmaz.
+        /// </summary>
+        internal static bool IsCacheSafe(string source, string translated)
+        {
+            if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(translated)) return false;
+            if (!TagProtector.ValidateTagParity(source, translated)) return false;
+            if (TurkishTextHeuristics.LooksTurkish(source)) return string.Equals(source, translated, StringComparison.Ordinal);
+            if (TurkishTextHeuristics.HasMixedEnglishClause(translated)) return false;
+            if (TurkishTextHeuristics.StatementTurnedIntoQuestion(source, translated)) return false;
+            return true;
+        }
+
+        internal static List<(string, string, string)> CacheSafe(IEnumerable<(string Source, string Translated, string Engine)> items) =>
+            items.Where(i => IsCacheSafe(i.Source, i.Translated)).Select(i => (i.Source, i.Translated, i.Engine)).ToList();
+
         private bool OutputIntact(string original, string translated) =>
             TagProtector.ValidateTagParity(original, translated) && _names.Preserved(original, translated);
 
@@ -218,7 +235,7 @@ namespace BethesdaTrTranslator.Core.Translation
             var cachedMap = _cache.LoadForSources(entriesList.Select(e => e.OriginalText), cacheScope);
             // Motorun İngilizceyi aynen geri verdiği kayıtlar "çeviri" sayılmaz: çok kelimeli İngilizce satır yeniden çevrilir.
             foreach (var kv in cachedMap.ToList())
-                if (IsUntranslatedEcho(kv.Key, kv.Value)) cachedMap.Remove(kv.Key);
+                if (IsUntranslatedEcho(kv.Key, kv.Value) || !IsCacheSafe(kv.Key, kv.Value)) cachedMap.Remove(kv.Key);
             // Kısa satır taraması: önbellekteki bilinen kısa-satır hatalarını (mastar, marka adı) otomatik onarır.
             var shortFixes = new List<(string, string, string)>();
             foreach (var kv in cachedMap.ToList())
@@ -229,7 +246,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 }
             if (shortFixes.Count > 0)
             {
-                _cache.UpsertBatch(shortFixes, TranslationContextProfile.CacheScope(options));
+                _cache.UpsertBatch(CacheSafe(shortFixes), TranslationContextProfile.CacheScope(options));
                 progress?.Report(new TranslationProgressReport
                 {
                     Phase = "[1] Sistem 1 — Kısa Satır Taraması",
@@ -427,7 +444,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 });
 
             if (fixedInPlaceCache.Count > 0)
-                _cache.UpsertBatch(fixedInPlaceCache, cacheScope);
+                _cache.UpsertBatch(CacheSafe(fixedInPlaceCache), cacheScope);
 
             foreach (var p in selectedPlugins)
             {
@@ -747,7 +764,7 @@ namespace BethesdaTrTranslator.Core.Translation
             }).ToList();
             await Task.WhenAll(sweepTasks);
             if (learned.Count > 0)
-                _cache.UpsertBatch(learned, cacheScope);
+                _cache.UpsertBatch(CacheSafe(learned), cacheScope);
             
         }
 
@@ -1311,7 +1328,7 @@ namespace BethesdaTrTranslator.Core.Translation
             while (buffer.TryDequeue(out var item))
                 toWrite.Add(item);
             if (toWrite.Count > 0)
-                _cache.UpsertBatch(toWrite, targetCacheScope);
+                _cache.UpsertBatch(CacheSafe(toWrite), targetCacheScope);
         }
 
         private async Task<int> FlushCacheBufferAsync(
@@ -1328,7 +1345,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (toWrite.Count == 0) return 0;
                 try
                 {
-                    await Task.Run(() => _cache.UpsertBatch(toWrite, targetCacheScope));
+                    await Task.Run(() => _cache.UpsertBatch(CacheSafe(toWrite), targetCacheScope));
                     return toWrite.Count;
                 }
                 catch

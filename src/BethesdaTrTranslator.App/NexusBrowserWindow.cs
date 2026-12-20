@@ -26,11 +26,14 @@ public sealed class NexusBrowserWindow : Window
     public static string DomainFor(string gameName)
     {
         string g = (gameName ?? string.Empty).ToLowerInvariant();
-        if (g.Contains("skyrim")) return g.Contains("special") || g.Contains("se") || g.Contains("vr") || g.Contains("anniversary") ? "skyrimspecialedition" : "skyrim";
-        if (g.Contains("fallout 4") || g.Contains("fallout4")) return "fallout4";
-        if (g.Contains("vegas")) return "newvegas";
-        if (g.Contains("fallout 3") || g.Contains("fallout3")) return "fallout3";
-        if (g.Contains("76")) return "fallout76";
+        var words = new System.Collections.Generic.HashSet<string>(System.Text.RegularExpressions.Regex.Split(g, "[^a-z0-9]+"));
+        if (g.Contains("skyrim"))
+            return words.Contains("special") || words.Contains("se") || words.Contains("ae") || words.Contains("vr")
+                || words.Contains("anniversary") || words.Contains("skyrimse") || words.Contains("skyrimvr") ? "skyrimspecialedition" : "skyrim";
+        if (words.Contains("fallout4") || g.Contains("fallout 4")) return "fallout4";
+        if (g.Contains("new vegas") || words.Contains("falloutnv") || words.Contains("nv")) return "newvegas";
+        if (words.Contains("fallout3") || g.Contains("fallout 3")) return "fallout3";
+        if (words.Contains("fallout76") || g.Contains("fallout 76")) return "fallout76";
         if (g.Contains("oblivion")) return g.Contains("remaster") ? "oblivionremastered" : "oblivion";
         return "skyrimspecialedition";
     }

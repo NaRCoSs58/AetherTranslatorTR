@@ -177,7 +177,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 foreach (string scope in new[] { TranslationContextProfile.CacheScope(options) }
                              .Concat(extraScopes ?? Enumerable.Empty<string>())
                              .Distinct(StringComparer.Ordinal))
-                    cache.UpsertBatch(upserts, scope);
+                    cache.UpsertBatch(TranslationPipeline.CacheSafe(upserts), scope);
             result.Imported = upserts.Count;
             return result;
         }

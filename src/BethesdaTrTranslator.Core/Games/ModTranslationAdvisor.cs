@@ -55,7 +55,7 @@ namespace BethesdaTrTranslator.Core.Games
             var plugins = (pluginFiles ?? meta.PluginFiles).ToList();
             if (plugins.Count > 0 && plugins.All(p => OfficialNonModPlugins.Contains(Path.GetFileName(p))))
                 return Skip("RESMÎ DOSYA", "Bethesda'nın kendi dosyası (mod değil); oyun çevirisi kapsamında, mod çevirisinde dokunulmaz.");
-            bool translationPack = meta.IsTranslationMod; // dil paketi: dili ne olursa olsun taranır; Türkçe değilse Türkçeye çevrilir
+            bool translationPack = meta.IsTranslationMod; // dil paketi: Türkçe değilse (başka dilin çevirisi) atlanır
             if (meta.IsFramework)
                 return Skip("ÇERÇEVE — ÇEVRİLMEZ", $"Betik genişletici / altyapı modu ({meta.FrameworkReason}); metni yok, dokunulmaz.");
             if (meta.IsNonTextCategory)
@@ -73,6 +73,8 @@ namespace BethesdaTrTranslator.Core.Games
             string cat = Cat(meta);
             if (translationPack && lang == ModTextLanguage.Turkish && !HasInterfaceTextSources(plugins))
                 return Skip("ZATEN TÜRKÇE (ÇEVİRİ MODU)", $"Bu mod bir çeviri/dil paketi ({meta.Reason}) ve metinleri zaten Türkçe; tekrar çevrilmez.");
+            if (translationPack && lang != ModTextLanguage.Turkish)
+                return Skip("ÇEVİRİ MODU — ATLANDI", $"Bu mod başka bir dilin çeviri/dil paketi ({meta.Reason}); asıl mod çevrilir, bu paket atlanır.");
             if (lang == ModTextLanguage.NoText && HasInterfaceTextSources(plugins))
                 return new ModTranslationDecision
                 {
@@ -124,10 +126,13 @@ namespace BethesdaTrTranslator.Core.Games
                     foreach (string sub in new[] { "F4SE", "SKSE" })
                         if (File.Exists(Path.Combine(dir, sub, "Plugins", b + "_en.txt")) ||
                             File.Exists(Path.Combine(dir, sub, "Plugins", b + "_english.txt"))) return true;
-                    if (Directory.EnumerateFiles(dir, b + "*.bsa")
-                        .Any(a => Path.GetFileNameWithoutExtension(a).Equals(b, StringComparison.OrdinalIgnoreCase) ||
-                                  Path.GetFileNameWithoutExtension(a).StartsWith(b + " - ", StringComparison.OrdinalIgnoreCase)))
-                        return true;
+                    // Aynı adlı BSA yalnızca içinde gerçekten metin (Strings\*, Interface\Translations\*.txt, betik) varsa sayılır.
+                    foreach (string a in Directory.EnumerateFiles(dir, b + "*.bsa"))
+                    {
+                        string an = Path.GetFileNameWithoutExtension(a);
+                        if (!an.Equals(b, StringComparison.OrdinalIgnoreCase) && !an.StartsWith(b + " - ", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (BsaHasTextFiles(a)) return true;
+                    }
                     // Fallout 4 BA2s are mostly meshes/textures/sound ("<plugin> - Main.ba2"): count one only when it
                     // really carries loose text (Interface\Translations\*.txt or Strings\*). Unreadable archive => assume text.
                     foreach (string a in Directory.EnumerateFiles(dir, b + "*.ba2"))
@@ -141,6 +146,9 @@ namespace BethesdaTrTranslator.Core.Games
             }
             return false;
         }
+
+        /// <summary>BSA için aynı kontrol (ArchiveFactory BSA'yı da açar; okunamazsa metin var sayılır).</summary>
+        public static bool BsaHasTextFiles(string bsaPath) => Ba2HasTextFiles(bsaPath);
 
         /// <summary>True when a BA2 lists Interface\Translations\*.txt or Strings\* files (or cannot be read).</summary>
         public static bool Ba2HasTextFiles(string ba2Path)
