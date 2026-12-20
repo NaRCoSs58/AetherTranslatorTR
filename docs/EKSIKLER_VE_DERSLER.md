@@ -99,3 +99,7 @@ YAPILMADI / SIRADA (kullanıcı istedi):
 - (20.12 akşam) Skyrim/FO4 önbellek denetimi: Skyrim 170.169 kayıt, FO4 173.325 kayıt. Yarı İngilizce / çevrilmemiş cümle olarak silinen: Skyrim 34, FO4 18 (yeniden 'Oyunu Çevir' ile düzelir). Yankı kuralı daraltıldı (özel adlar sonsuz döngüye girmesin). Mod dosyaları tek tek oyunda doğrulanmadı. YARIN: NV kalan kuralları programa ekle, Skyrim/FO4 Oyunu Çevir yeniden, mod sistemi.
 
 - (20.12 gece) Kalıcı kurallar programa eklendi (tüm oyunlar): parantezli oyuncu/terminal seçenekleri çevrilir (parantez korunur, Alias=/::/debug hariç); genel unvanlar (NCR Ranger vb.) ad korumasından çıkar; 'Wait.'->'Bekle.' noktalı kısa emirler; motorun İngilizce yankısı reddedilir. 11 yeni test (491 geçti).
+
+- (20.12 gece) Doğrulandı: Oyunu Çevir ve Modları Çevir aynı TranslationPipeline'ı kullanıyor (MainWindow tek RunAsync çağrısı) -> bugünkü tüm kurallar (parantezli seçenek, genel unvan, noktalı emir, yankı reddi, kısa satır) mod çevirisinde de geçerli.
+- YOL HARİTASI: Tek oyunculu oyunlar önce (Skyrim, FO4, NV, FO3, Oblivion). Fallout 76 en son ve en zor: online, sunucu dosyaları/güncellemeler çeviriyi ezer, BA2 Strings + her yamada yeniden kurulum gerekir.
+- YARIN: (1) Skyrim/FO4 'Oyunu Çevir' yeniden (silinen 52 yarım satır + yeni kurallar), (2) FO4 mod sistemi: uyumluluk/master/sürüm uyarısı, çökme şüphelisi tespiti, (3) FO3 ana menü GMST (NV ile aynı yöntem) programa, (4) README ekran görüntüleri.
