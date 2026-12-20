@@ -72,3 +72,5 @@
 - Program ZIP/klasör üretmişti ama oyuna KURMAMIŞTI; oyun İngilizce kaldı. Yeni: FO3/NV/Oblivion'da 'Oyunu Çevir' çeviri %100 onaylanınca yedekli kurar (PluginGameInstaller; ESM tarihleri korunur, Aether_Geri_Al.bat). Başarısızsa 'OYUNA KURULAMADI, oyun hâlâ İngilizce' yazar.
 - Topluluk yaması (Nexus 77290) yapısı: FalloutNV-TR.esp/DeadMoney-TR.esp/HonestHearts-TR.esp (override ESP), değiştirilmiş LonesomeRoad/OldWorldBlues.esm, Menus\*.xml (arayüz), textures (tabela/fontlar), Credits.txt, Fallout.ini'de collodin fontları (Karakter düzeltme).
 - AÇIK: Menus\*.xml (ana menü Continue/New/Load...) çevrisi programda yok -> eklenecek. Oyunda doğrulanmadı.
+
+- (20.12) NV yasal metin + jenerik = Data\Credits.txt/CreditsWacky.txt (komutlara dokunmadan çevrilir, cp1254, kişisel teşekkür notları atlanır). Ana menü yazıları ESM GMST içinde (çevrildi). Kalan: Menus\*.xml gerekirse, Fallout 3 aynı yöntem.

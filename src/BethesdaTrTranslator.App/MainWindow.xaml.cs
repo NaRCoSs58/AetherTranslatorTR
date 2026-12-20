@@ -4282,6 +4282,27 @@ namespace BethesdaTrTranslator.App
                 if (!modsOnly && profile.GameType is GameType.Fallout3 or GameType.FalloutNV or GameType.OblivionClassic &&
                     !string.IsNullOrEmpty(result.Deployment.OutputFolder) && result.Audit.IsZeroErrorComplete)
                 {
+                    // Yasal uyarı + jenerik (Data\Credits*.txt): komutlara dokunmadan unvan/yasal metin çevrilir.
+                    foreach (string cf in new[] { "Credits.txt", "CreditsWacky.txt" })
+                    {
+                        string src = Path.Combine(game.InstallPath, "Data", cf);
+                        if (profile.GameType == GameType.OblivionClassic || !File.Exists(src)) continue;
+                        try
+                        {
+                            job.Card.Phase = "Jenerik ve yasal metin"; job.Card.Detail = cf + " çevriliyor…";
+                            var (changed, lines) = await CreditsFileTranslator.TranslateAsync(src,
+                                async batch => await _onlineTranslator.TranslateBatchAsync(batch, job.Cancellation.Token), job.Cancellation.Token);
+                            if (changed > 0)
+                            {
+                                CreditsFileTranslator.Save(Path.Combine(result.Deployment.OutputFolder!, cf), lines);
+                                AppendTranslationJobLog(job, $"{cf}: {changed} satır Türkçeleştirildi.");
+                            }
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            AppendTranslationJobLog(job, $"{cf} çevrilemedi: {ex.Message}");
+                        }
+                    }
                     string[] procs = profile.GameType == GameType.Fallout3 ? new[] { "Fallout3" } : profile.GameType == GameType.FalloutNV ? new[] { "FalloutNV" } : new[] { "Oblivion" };
                     if (procs.Any(p => System.Diagnostics.Process.GetProcessesByName(p).Length > 0))
                         pluginInstall = new PluginInstallResult { Error = "Oyun şu an açık; kapatıp 'Oyunu Çevir'e tekrar basın." };

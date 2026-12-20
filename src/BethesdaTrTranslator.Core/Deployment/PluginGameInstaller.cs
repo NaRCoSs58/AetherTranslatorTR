@@ -52,6 +52,9 @@ namespace BethesdaTrTranslator.Core.Deployment
                     string rel = System.IO.Path.GetRelativePath(outputFolder, full);
                     string name = System.IO.Path.GetFileName(rel);
                     if (name.StartsWith("Aether_", StringComparison.OrdinalIgnoreCase) || rel.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+                    bool rootFile = rel.IndexOf(System.IO.Path.DirectorySeparatorChar) < 0;
+                    if (rootFile && name.StartsWith("Credits", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+                    { files.Add(rel); continue; }
                     if (IsPlugin(rel) && rel.IndexOf(System.IO.Path.DirectorySeparatorChar) < 0 || rel.StartsWith("textures" + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
                         || rel.StartsWith("menus" + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                         files.Add(rel);
