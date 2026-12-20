@@ -103,9 +103,15 @@ namespace BethesdaTrTranslator.App
                 _switcherOptions = GameProfileCombo.Items.OfType<GameFamilyOption>()
                     .OrderByDescending(o => _switcherPlay.TryGetValue(o.Family, out long v) ? v : 0).ToList();
                 _switcherPage = 0;
+                SizeChanged -= SwitcherWindowSizeChanged; SizeChanged += SwitcherWindowSizeChanged;
                 RenderGameSwitcher();
             }
             catch (Exception) { }
+        }
+
+        private void SwitcherWindowSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (Math.Abs(e.NewSize.Height - e.PreviousSize.Height) > 1) RenderGameSwitcher();
         }
 
         private void GameSwitcherPage_Click(object sender, RoutedEventArgs e)
@@ -122,6 +128,8 @@ namespace BethesdaTrTranslator.App
             bool multi = _switcherOptions.Count > SwitcherPageSize;
             GameSwitcherPrev.Visibility = GameSwitcherNext.Visibility = multi ? Visibility.Visible : Visibility.Collapsed;
             var current = GameProfileCombo.SelectedItem as GameFamilyOption;
+            // Pencere yüksekliğine göre kart boyu: soldaki boşluğu doldurur.
+            double cardH = Math.Clamp(150 + (ActualHeight - 966) / 2.0, 90, 280);
             foreach (var opt in _switcherOptions.Skip(_switcherPage * SwitcherPageSize).Take(SwitcherPageSize))
             {
                 var family = opt.Family;
@@ -142,7 +150,7 @@ namespace BethesdaTrTranslator.App
                 {
                     Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90)
                 };
-                var grid = new Grid { Height = 104 };
+                var grid = new Grid { Height = cardH };
                 grid.Children.Add(hero); grid.Children.Add(shade); grid.Children.Add(label);
                 var btn = new Button
                 {
