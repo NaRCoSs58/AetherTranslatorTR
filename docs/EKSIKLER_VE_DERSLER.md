@@ -74,3 +74,14 @@
 - AÇIK: Menus\*.xml (ana menü Continue/New/Load...) çevrisi programda yok -> eklenecek. Oyunda doğrulanmadı.
 
 - (20.12) NV yasal metin + jenerik = Data\Credits.txt/CreditsWacky.txt (komutlara dokunmadan çevrilir, cp1254, kişisel teşekkür notları atlanır). Ana menü yazıları ESM GMST içinde (çevrildi). Kalan: Menus\*.xml gerekirse, Fallout 3 aynı yöntem.
+
+## Tam istek denetimi (20.12 öğleden sonra) - HİÇ UNUTULMAYACAK LİSTE
+Yapıldı: oyun seçimi kilitlenmiyor; sol altta oyun geçiş simgeleri (Steam süresine göre); kısa oyun adı + "Mod Çevirisi"; müzik dışarıdan ses varken çalmaz; sade bildirim (simge + kısa metin + ses); çalışan oyuna dönünce düğme durumu yenilenir; ilerleme/süre; NV kurulum+Credits.
+YAPILMADI / SIRADA (kullanıcı istedi):
+1. Özel oyun simgeleri: Oblivion portal, FO3 Power Armor/Enclave, FO4 yıldırım ya da Atomic Boy (şimdilik müzik rozetleri).
+2. Mod uyumluluk kontrolü tamamlanacak: mod sürümü <-> oyun sürümü uyarısı, master eksik, "bu mod sorunlu" uyarısı, hangi modun hangisini ezdiği (çakışma) raporu.
+3. Mod günlüğü: çöken oyunda hangi mod şüpheli, otomatik tespit (çökme kaydı yoksa F4SE/olay günlüğü + son eklenen modlar).
+4. FO4 çökme (kayıt/yeni oyun/seviye atlama) nedeni bilinmiyor; modsuz Türkçe yama testi bekliyor. Takipçi modu: UCF Next Gen Update (Nexus 111008) önerildi.
+5. NV: topluluk yaması (77290) çevirilerini önbelleğe tohumlama (hız); Menus\*.xml çevirisi.
+6. Eski notlar: FO76 Quick Configuration, MO2/Vortex otomatik profil tespiti, mod çeviri ayrı kutu, sürüme göre otomatik güncelleme, Creation Kit, altyazı zamanlama, canlı MCP bağlantısı, Skyrim tam inceleme.
+7. Toast/ses/ilerleme süresi gerçek çeviride henüz doğrulanmadı.
