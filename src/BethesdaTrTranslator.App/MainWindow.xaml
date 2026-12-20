@@ -950,12 +950,6 @@
 
                                 <!-- BOTTOM TELEMETRY & HOTKEYS (CLEAN HAIRLINE DIVIDED, NO NESTED BOXES) -->
                                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                                    <DockPanel Margin="2,0,0,4" LastChildFill="False">
-                                        <Button x:Name="GameSwitcherNext" DockPanel.Dock="Right" Content="›" Width="22" Height="20" Padding="0" FontSize="14" Style="{StaticResource SecondaryButton}" Click="GameSwitcherPage_Click" Tag="1" ToolTip="Diğer oyunlar"/>
-                                        <Button x:Name="GameSwitcherPrev" DockPanel.Dock="Right" Content="‹" Width="22" Height="20" Padding="0" FontSize="14" Margin="0,0,3,0" Style="{StaticResource SecondaryButton}" Click="GameSwitcherPage_Click" Tag="-1" ToolTip="Önceki oyunlar"/>
-                                        <TextBlock Text="OYUNLAR" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" VerticalAlignment="Center"/>
-                                    </DockPanel>
-                                    <UniformGrid x:Name="GameSwitcherPanel" Columns="2" Margin="0,0,0,8"/>
                                     <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,8"/>
                                     <TextBlock Text="SÜRÜM NOTLARI" Foreground="{DynamicResource AccentGold}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,2"/>
                                     <TextBlock x:Name="SidebarReleaseNotes" Text="v2.0" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,6"/>
@@ -974,7 +968,18 @@
                                 </StackPanel>
 
                                 <!-- RPG OPEN NAVIGATION MENU -->
-                                <StackPanel>
+                                <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <Grid Grid.Row="1" Margin="0,10,0,6">
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                    <DockPanel Margin="2,0,0,4" LastChildFill="False">
+                                        <Button x:Name="GameSwitcherNext" DockPanel.Dock="Right" Content="›" Width="22" Height="20" Padding="0" FontSize="14" Style="{StaticResource SecondaryButton}" Click="GameSwitcherPage_Click" Tag="1" ToolTip="Diğer oyunlar"/>
+                                        <Button x:Name="GameSwitcherPrev" DockPanel.Dock="Right" Content="‹" Width="22" Height="20" Padding="0" FontSize="14" Margin="0,0,3,0" Style="{StaticResource SecondaryButton}" Click="GameSwitcherPage_Click" Tag="-1" ToolTip="Önceki oyunlar"/>
+                                        <TextBlock Text="OYUNLAR" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <UniformGrid x:Name="GameSwitcherPanel" Grid.Row="1" Columns="2" Rows="2"/>
+                                </Grid>
+                                <StackPanel Grid.Row="0">
                                     <TextBlock Text="OYUN MENÜSÜ" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="8,2,0,6"/>
                                     <RadioButton x:Name="NavQuick" Content="TEK TIKLA ÇEVİR" Tag="M12,2 L20,12 L12,22 L4,12 Z M12,7 L16,12 L12,17 L8,12 Z" Style="{StaticResource HudNavButtonStyle}" IsChecked="True" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavFiles" Content="TARANAN DOSYA" Tag="M5,3 H14 L19,8 V21 H5 Z M14,3 V8 H19 M8,13 H16 M8,17 H13" Style="{StaticResource HudNavButtonStyle}" Checked="Nav_Checked"/>
@@ -982,6 +987,7 @@
                                     <RadioButton x:Name="NavMods" Content="MOD KÜTÜPHANESİ" Tag="M4,7 L12,3 L20,7 V17 L12,21 L4,17 Z M4,7 L12,11 L20,7 M12,11 V21" Style="{StaticResource HudNavButtonStyle}" GroupName="NavMods" Click="NavMods_Click"/>
                     <RadioButton x:Name="NavHealth" Content="OYUN SAĞLIĞI / SAVE" Tag="M12,2 L20,5.5 V11.5 C20,16.8 16.6,20.8 12,22.5 C7.4,20.8 4,16.8 4,11.5 V5.5 Z M9,12 L11,14 L15,9.5" Style="{StaticResource HudNavButtonStyle}" Checked="Nav_Checked"/>
                                 </StackPanel>
+                                </Grid>
                             </DockPanel>
                         </Border>
 

@@ -128,8 +128,6 @@ namespace BethesdaTrTranslator.App
             bool multi = _switcherOptions.Count > SwitcherPageSize;
             GameSwitcherPrev.Visibility = GameSwitcherNext.Visibility = multi ? Visibility.Visible : Visibility.Collapsed;
             var current = GameProfileCombo.SelectedItem as GameFamilyOption;
-            // Pencere yüksekliğine göre kart boyu: soldaki boşluğu doldurur.
-            double cardH = Math.Clamp(150 + (ActualHeight - 966) / 2.0, 90, 280);
             foreach (var opt in _switcherOptions.Skip(_switcherPage * SwitcherPageSize).Take(SwitcherPageSize))
             {
                 var family = opt.Family;
@@ -150,11 +148,11 @@ namespace BethesdaTrTranslator.App
                 {
                     Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90)
                 };
-                var grid = new Grid { Height = cardH };
+                var grid = new Grid();
                 grid.Children.Add(hero); grid.Children.Add(shade); grid.Children.Add(label);
                 var btn = new Button
                 {
-                    Content = grid, Margin = new Thickness(3), Padding = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand,
+                    Content = grid, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,Margin = new Thickness(3), Padding = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand,
                     Background = Brushes.Transparent, BorderThickness = new Thickness(family == current?.Family ? 2 : 1),
                     ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
                     Tag = family
