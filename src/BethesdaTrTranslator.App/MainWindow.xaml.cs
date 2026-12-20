@@ -3627,6 +3627,7 @@ namespace BethesdaTrTranslator.App
             if (GameProfileCombo.SelectedItem is GameFamilyOption opt)
             {
                 if (!_startupDetectionDone) return; // startup: game detection runs after the window is shown
+                Dispatcher.BeginInvoke(new Action(() => { if (GameSwitcherPanel != null && GameSwitcherPanel.Children.Count > 0) RenderGameSwitcher(); }));
                 if (_isUiInitialized && !_suppressGameThemeChange)
                 {
                     ApplyVisualTheme(ResolveFamilyVisualMode(opt.Family), animate: true);

@@ -78,45 +78,89 @@ namespace BethesdaTrTranslator.App
             return result;
         }
 
-        /// <summary>Sol alttaki küçük oyun geçiş düğmeleri; en çok oynanan oyun başta.</summary>
+        private List<GameFamilyOption> _switcherOptions = new();
+        private Dictionary<GameFamily, long> _switcherPlay = new();
+        private int _switcherPage;
+        private const int SwitcherPageSize = 4;
+
+        private static string SwitcherHeroUri(GameFamily family) => family switch
+        {
+            GameFamily.Skyrim => "skyrim_hero.jpg",
+            GameFamily.Fallout4 => "fallout4_hero.jpg",
+            GameFamily.Fallout76 => "fallout76_hero.jpg",
+            GameFamily.Fallout3 => "fallout3_hero.jpg",
+            GameFamily.FalloutNV => "fallout_nv_hero.jpg",
+            _ => "oblivion_hero.jpg"
+        };
+
+        /// <summary>Sol alttaki resimli oyun kartları: sayfada 4 oyun, en çok oynanan başta.</summary>
         private void BuildGameSwitcher()
         {
             try
             {
                 if (GameSwitcherPanel == null || GameProfileCombo.Items.Count == 0) return;
-                var play = ReadSteamPlaytimes();
-                var options = GameProfileCombo.Items.OfType<GameFamilyOption>()
-                    .OrderByDescending(o => play.TryGetValue(o.Family, out long v) ? v : 0).ToList();
-                GameSwitcherPanel.Children.Clear();
-                foreach (var opt in options)
-                {
-                    var family = opt.Family;
-                    long mins = play.TryGetValue(family, out long pm) ? pm : 0;
-                    var img = new Image
-                    {
-                        Width = 30, Height = 30, Stretch = Stretch.Uniform,
-                        Source = new BitmapImage(new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + SwitcherIconUri(family)))
-                    };
-                    RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-                    var btn = new Button
-                    {
-                        Content = img, Width = 38, Height = 38, Margin = new Thickness(2),
-                        Padding = new Thickness(3), Cursor = System.Windows.Input.Cursors.Hand,
-                        Background = Brushes.Transparent, BorderThickness = new Thickness(1),
-                        ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
-                        Tag = family
-                    };
-                    btn.SetResourceReference(Control.BorderBrushProperty, "BorderSubtle");
-                    btn.Click += (s, _) =>
-                    {
-                        var target = GameProfileCombo.Items.OfType<GameFamilyOption>().FirstOrDefault(o => o.Family == family);
-                        if (target != null && !ReferenceEquals(GameProfileCombo.SelectedItem, target))
-                            GameProfileCombo.SelectedItem = target;
-                    };
-                    GameSwitcherPanel.Children.Add(btn);
-                }
+                _switcherPlay = ReadSteamPlaytimes();
+                _switcherOptions = GameProfileCombo.Items.OfType<GameFamilyOption>()
+                    .OrderByDescending(o => _switcherPlay.TryGetValue(o.Family, out long v) ? v : 0).ToList();
+                _switcherPage = 0;
+                RenderGameSwitcher();
             }
             catch (Exception) { }
+        }
+
+        private void GameSwitcherPage_Click(object sender, RoutedEventArgs e)
+        {
+            int dir = int.Parse((string)((Button)sender).Tag);
+            int pages = Math.Max(1, (_switcherOptions.Count + SwitcherPageSize - 1) / SwitcherPageSize);
+            _switcherPage = (_switcherPage + dir + pages) % pages;
+            RenderGameSwitcher();
+        }
+
+        private void RenderGameSwitcher()
+        {
+            GameSwitcherPanel.Children.Clear();
+            bool multi = _switcherOptions.Count > SwitcherPageSize;
+            GameSwitcherPrev.Visibility = GameSwitcherNext.Visibility = multi ? Visibility.Visible : Visibility.Collapsed;
+            var current = GameProfileCombo.SelectedItem as GameFamilyOption;
+            foreach (var opt in _switcherOptions.Skip(_switcherPage * SwitcherPageSize).Take(SwitcherPageSize))
+            {
+                var family = opt.Family;
+                long mins = _switcherPlay.TryGetValue(family, out long pm) ? pm : 0;
+                var hero = new Image
+                {
+                    Stretch = Stretch.UniformToFill,
+                    Source = new BitmapImage(new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + SwitcherHeroUri(family)))
+                };
+                RenderOptions.SetBitmapScalingMode(hero, BitmapScalingMode.HighQuality);
+                var label = new TextBlock
+                {
+                    Text = ShortGameName(family), Foreground = Brushes.White, FontSize = 10.5, FontWeight = FontWeights.Bold,
+                    TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
+                    Margin = new Thickness(2, 0, 2, 3)
+                };
+                var shade = new Border
+                {
+                    Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90)
+                };
+                var grid = new Grid { Height = 62 };
+                grid.Children.Add(hero); grid.Children.Add(shade); grid.Children.Add(label);
+                var btn = new Button
+                {
+                    Content = grid, Margin = new Thickness(2), Padding = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand,
+                    Background = Brushes.Transparent, BorderThickness = new Thickness(family == current?.Family ? 2 : 1),
+                    ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
+                    Tag = family
+                };
+                btn.SetResourceReference(Control.BorderBrushProperty, family == current?.Family ? "AccentGold" : "BorderSubtle");
+                btn.Click += (s, _) =>
+                {
+                    var target = GameProfileCombo.Items.OfType<GameFamilyOption>().FirstOrDefault(o => o.Family == family);
+                    if (target != null && !ReferenceEquals(GameProfileCombo.SelectedItem, target))
+                        GameProfileCombo.SelectedItem = target;
+                    RenderGameSwitcher();
+                };
+                GameSwitcherPanel.Children.Add(btn);
+            }
         }
     }
 }
