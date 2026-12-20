@@ -32,6 +32,31 @@ internal static class NexusImageCache
         return File.Exists(p) && new FileInfo(p).Length > 1024 ? p : null;
     }
 
+    /// <summary>
+    /// Vortex'in kaydettiği resim adresini (Nexus CDN) doğrudan indirir ve önbelleğe yazar; sayfa/oturum gerekmez.
+    /// id &gt; 0 ise Nexus önbelleğiyle aynı dosyaya yazılır (sonraki açılışta anında gelir).
+    /// </summary>
+    public static async Task<string?> DownloadUrlAsync(string domain, int id, string url)
+    {
+        if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return null;
+        string name = id > 0 ? $"{domain}_{id}.jpg"
+            : "url_" + Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(url))).Substring(0, 16) + ".jpg";
+        string path = Path.Combine(CacheDir, name);
+        if (File.Exists(path) && new FileInfo(path).Length > 1024) return path;
+        try
+        {
+            byte[] bytes = await Http.GetByteArrayAsync(url).ConfigureAwait(false);
+            if (bytes.Length <= 2048) return null;
+            Directory.CreateDirectory(CacheDir);
+            await File.WriteAllBytesAsync(path, bytes).ConfigureAwait(false);
+            return path;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     private static readonly SemaphoreSlim Parallel = new(4, 4);
     private static Task<bool>? _session;
 

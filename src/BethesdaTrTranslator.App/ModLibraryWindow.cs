@@ -69,6 +69,8 @@ public sealed class ModLibraryWindow : Window
     {
         _summary.Text = "Modlar taranıyor...";
         _cards.Children.Clear();
+        _usedImages.Clear();
+        _pendingImages.Clear();
         List<(ManagedMod Mod, ModMetadata Meta, long Size, ModTranslationDecision Decision)> items;
         try
         {
@@ -259,65 +261,133 @@ public sealed class ModLibraryWindow : Window
 
     private static string WebUtility(string s) => System.Net.WebUtility.HtmlDecode(s);
 
-    private static UIElement BuildImage(ManagedMod mod, ModMetadata meta, string gameName)
+    // Kartlarda aynı resim iki kez gösterilmez: ilk kart alır, sonrakiler kendine özgü kapak alır.
+    private readonly HashSet<string> _usedImages = new(StringComparer.OrdinalIgnoreCase);
+    // Resmi henüz gelmemiş kartlar: pencere açıkken düzenli olarak yeniden denenir.
+    private readonly List<(ModMetadata Meta, Image Target, Border NameTag, int Tries)> _pendingImages = new();
+    private System.Windows.Threading.DispatcherTimer? _imageRetryTimer;
+
+    private UIElement BuildImage(ManagedMod mod, ModMetadata meta, string gameName)
     {
         var frame = new Border { CornerRadius = new CornerRadius(4), ClipToBounds = true, Background = Brush("#1C1E26"), VerticalAlignment = VerticalAlignment.Top };
         // Her kartta 16:9 sabit oran: resim tam sığar, hepsi eşit boyda.
         frame.SizeChanged += (_, e) => { if (e.WidthChanged) frame.Height = e.NewSize.Width * 9.0 / 16.0; };
-        // Yerel resim yoksa Vortex'in kaydettiği Nexus resim adresi (yalnızca resim dosyası; API sorgusu yok).
-        string domain = NexusBrowserWindow.DomainFor(gameName);
-        string picture = meta.ImagePath.Length > 0 ? meta.ImagePath
-            : meta.NexusId > 0 && NexusImageCache.Cached(domain, meta.NexusId) is { } cached ? cached
-            : meta.PictureUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? meta.PictureUrl : string.Empty;
-        var fb = new Image { Source = FallbackArt(gameName), Stretch = Stretch.Uniform };
-        // Resim yokken oyun kapağı + modun adı görünür; gerçek resim gelince ad etiketi kalkar.
+        // Resim gelene kadar moda özgü renkli kapak + modun adı (her mod farklı görünür; aynı resim tekrarlanmaz).
+        var art = new Image { Stretch = Stretch.UniformToFill };
+        var placeholder = PlaceholderArt(meta.Name, gameName);
         var nameTag = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(170, 0, 0, 0)), VerticalAlignment = VerticalAlignment.Bottom, Padding = new Thickness(8, 4, 8, 4),
             Child = new TextBlock { Text = meta.Name, Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 40 }
         };
-        var holder = new Grid(); holder.Children.Add(fb); holder.Children.Add(nameTag);
+        var holder = new Grid(); holder.Children.Add(placeholder); holder.Children.Add(art); holder.Children.Add(nameTag);
         frame.Child = holder;
-        if (picture.Length > 0)
-        {
-            // Önce kapak resmi anında görünür; gerçek resim arka planda çözülüp dondurulur ve değişir.
-            _ = Task.Run(() => LoadFrozen(picture)).ContinueWith(t =>
-            {
-                if (t.Result is { } b) fb.Dispatcher.BeginInvoke(new Action(() => { fb.Source = b; nameTag.Visibility = Visibility.Collapsed; }));
-            }, TaskContinuationOptions.OnlyOnRanToCompletion);
-            return frame;
-        }
-        if (meta.NexusId > 0)
-        {
-            // Gerçek Nexus resmini arka planda indir; gelince kartın resmini değiştir.
-            _ = NexusImageCache.FetchAsync(domain, meta.NexusId).ContinueWith(t =>
-            {
-                if (t.Result is not { } path) return;
-                if (LoadFrozen(path) is { } b) fb.Dispatcher.BeginInvoke(new Action(() => { fb.Source = b; nameTag.Visibility = Visibility.Collapsed; }));
-            }, TaskContinuationOptions.OnlyOnRanToCompletion);
-        }
+        _ = ApplyImageAsync(meta, art, nameTag, 0);
         return frame;
     }
 
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, BitmapImage?> _imgCache = new();
-
-    // Arka plan iş parçacığında çözülür, dondurulur, bellekte saklanır (ikinci açılış anında).
-    private static BitmapImage? LoadFrozen(string src) => _imgCache.GetOrAdd(src, s =>
+    /// <summary>Sırayla: moddaki yerel resim → disk önbelleği → Vortex resim adresi (doğrudan indirme) → Nexus sayfası.</summary>
+    private async Task ApplyImageAsync(ModMetadata meta, Image target, Border nameTag, int tries)
     {
+        string domain = NexusBrowserWindow.DomainFor(_gameName);
+        var candidates = new List<Func<Task<string?>>>();
+        if (meta.ImagePath.Length > 0) candidates.Add(() => Task.FromResult<string?>(meta.ImagePath));
+        if (meta.NexusId > 0) candidates.Add(() => Task.FromResult(NexusImageCache.Cached(domain, meta.NexusId)));
+        if (meta.PictureUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            candidates.Add(() => NexusImageCache.DownloadUrlAsync(domain, meta.NexusId, meta.PictureUrl));
+        if (meta.NexusId > 0) candidates.Add(() => NexusImageCache.FetchAsync(domain, meta.NexusId));
+
+        foreach (var next in candidates)
+        {
+            string? src;
+            try { src = await next(); } catch (Exception) { src = null; }
+            if (string.IsNullOrEmpty(src) || _usedImages.Contains(src)) continue;
+            var bmp = await Task.Run(() => LoadFrozen(src));
+            if (bmp == null) continue;
+            string key = ImageKey(src, bmp);
+            if (!_usedImages.Add(src) || !_usedImages.Add(key)) continue;
+            target.Source = bmp;
+            nameTag.Visibility = Visibility.Collapsed;
+            return;
+        }
+        // Gelmedi (ağ yok, Nexus oturumu açılmadı...): pencere açıkken birkaç kez yeniden denenir.
+        if (meta.NexusId > 0 || meta.PictureUrl.Length > 0)
+        {
+            _pendingImages.Add((meta, target, nameTag, tries + 1));
+            EnsureImageRetryTimer();
+        }
+    }
+
+    private void EnsureImageRetryTimer()
+    {
+        if (_imageRetryTimer != null) return;
+        _imageRetryTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(25) };
+        _imageRetryTimer.Tick += (_, _) =>
+        {
+            var batch = _pendingImages.Where(p => p.Tries <= 6).ToList();
+            _pendingImages.Clear();
+            foreach (var p in batch) _ = ApplyImageAsync(p.Meta, p.Target, p.NameTag, p.Tries);
+            if (batch.Count == 0) { _imageRetryTimer?.Stop(); _imageRetryTimer = null; }
+        };
+        _imageRetryTimer.Start();
+        Closed += (_, _) => { _imageRetryTimer?.Stop(); _imageRetryTimer = null; };
+    }
+
+    // Aynı resmin farklı yollardan gelen kopyalarını da yakalamak için boyut tabanlı anahtar.
+    private static string ImageKey(string src, BitmapSource bmp)
+    {
+        long len = 0;
+        try { if (File.Exists(src)) len = new FileInfo(src).Length; } catch (IOException) { }
+        return $"#{bmp.PixelWidth}x{bmp.PixelHeight}:{len}";
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, BitmapImage> _imgCache = new();
+
+    // Arka plan iş parçacığında dosyadan çözülür, dondurulur, bellekte saklanır. Başarısızlık saklanmaz (sonra yeniden denenir).
+    private static BitmapImage? LoadFrozen(string src)
+    {
+        if (_imgCache.TryGetValue(src, out var hit)) return hit;
         try
         {
+            if (!File.Exists(src)) return null;
+            byte[] data = File.ReadAllBytes(src);
             var bmp = new BitmapImage();
             bmp.BeginInit();
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.DecodePixelWidth = 480;
-            bmp.UriSource = new Uri(s);
+            bmp.StreamSource = new MemoryStream(data);
             bmp.EndInit();
-            if (bmp.IsDownloading) return null;
             bmp.Freeze();
+            _imgCache[src] = bmp;
             return bmp;
         }
-        catch (Exception ex) when (ex is NotSupportedException or IOException or UriFormatException or InvalidOperationException) { return null; }
-    });
+        catch (Exception ex) when (ex is NotSupportedException or IOException or UriFormatException or InvalidOperationException
+                                      or ArgumentException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { return null; }
+    }
+
+    /// <summary>Resmi olmayan mod için moda özgü kapak: adından türetilen renk + soluk oyun görseli (her kart farklı).</summary>
+    private static UIElement PlaceholderArt(string name, string gameName)
+    {
+        int h = 0; foreach (char c in name) h = unchecked(h * 31 + c);
+        double hue = (uint)h % 360;
+        Color a = FromHsl(hue, 0.45, 0.30), b = FromHsl((hue + 40) % 360, 0.55, 0.12);
+        var g = new Grid { Background = new LinearGradientBrush(a, b, 35) };
+        if (FallbackArt(gameName) is { } art) g.Children.Add(new Image { Source = art, Stretch = Stretch.UniformToFill, Opacity = 0.18 });
+        string initials = string.Concat(name.Split(new[] { ' ', '-', '_', '.' }, StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsLetterOrDigit(w[0])).Take(3).Select(w => char.ToUpperInvariant(w[0])));
+        g.Children.Add(new TextBlock
+        {
+            Text = initials, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 24)
+        });
+        return g;
+    }
+
+    private static Color FromHsl(double h, double s, double l)
+    {
+        double c = (1 - Math.Abs(2 * l - 1)) * s, x = c * (1 - Math.Abs(h / 60 % 2 - 1)), m = l - c / 2;
+        (double r, double g, double b) = h < 60 ? (c, x, 0d) : h < 120 ? (x, c, 0d) : h < 180 ? (0d, c, x) : h < 240 ? (0d, x, c) : h < 300 ? (x, 0d, c) : (c, 0d, x);
+        return Color.FromRgb((byte)((r + m) * 255), (byte)((g + m) * 255), (byte)((b + m) * 255));
+    }
 
     private static ImageSource? FallbackArt(string gameName)
     {

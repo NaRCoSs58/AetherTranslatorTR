@@ -157,12 +157,17 @@ namespace BethesdaTrTranslator.Core.Games
                     string p = Path.Combine(modDirectory, sub);
                     if (Directory.Exists(p)) dirs.Add(p);
                 }
+                // Oyunun kendi Data klasörü bir "mod klasörü" değildir: oradaki resim her moda aynı resmi verirdi.
+                if (string.Equals(Path.GetFileName(modDirectory.TrimEnd('\\', '/')), "Data", StringComparison.OrdinalIgnoreCase))
+                    return string.Empty;
                 string? fallback = null;
                 foreach (string d in dirs)
                     foreach (string f in Directory.EnumerateFiles(d, "*", SearchOption.TopDirectoryOnly))
                     {
                         string ext = Path.GetExtension(f).ToLowerInvariant();
                         if (ext is not (".png" or ".jpg" or ".jpeg" or ".bmp")) continue;
+                        // Küçük simgeler (fomod/araç ikonları) kapak resmi değildir.
+                        try { if (new FileInfo(f).Length < 8 * 1024) continue; } catch (IOException) { continue; }
                         if (ImageNameRx.IsMatch(Path.GetFileNameWithoutExtension(f))) return f;
                         fallback ??= f;
                     }
