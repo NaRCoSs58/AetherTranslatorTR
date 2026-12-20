@@ -45,13 +45,15 @@ namespace BethesdaTrTranslator.Core.Translation
             // "-ing" ile biten kaynaklar (konu başlıkları: "Saving humanity") mastar kalır.
             if (WordCount(src) <= 2 && !src.Split(' ').Any(w => w.EndsWith("ing", StringComparison.OrdinalIgnoreCase)))
             {
-                string t = translation.Trim();
+                string full = translation.Trim();
+                string punct = full.Length > 0 && ".!?".IndexOf(full[^1]) >= 0 ? full[^1].ToString() : string.Empty;
+                string t = punct.Length > 0 ? full[..^1] : full;
                 if (WordCount(t) <= 3 && (t.EndsWith("mek", StringComparison.OrdinalIgnoreCase) || t.EndsWith("mak", StringComparison.OrdinalIgnoreCase)))
                 {
                     string last = t.Split(' ').Last();
                     if (!NounExceptions.Contains(last) && last.Length >= 5 && !IsLikelyNoun(src))
                     {
-                        string result = t.Substring(0, t.Length - 3);
+                        string result = t.Substring(0, t.Length - 3) + punct;
                         if (!string.Equals(result, translation, StringComparison.Ordinal)) { fixedTr = result; return true; }
                     }
                 }

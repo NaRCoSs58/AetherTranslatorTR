@@ -68,6 +68,24 @@ namespace BethesdaTrTranslator.Core.Translation
             @"\b(the|you|your|you're|you've|and|of|to|is|are|was|were|have|has|this|that|with|for|not|never|mind|what|where|who|items?|added|inventory|been|will|can|don't|it's|I'm|I)\b",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
 
+        private static readonly System.Text.RegularExpressions.Regex BracketOptionRx = new(@"^<([^<>]+)>$", System.Text.RegularExpressions.RegexOptions.Compiled);
+        private static readonly System.Text.RegularExpressions.Regex BracketDebugRx = new(@"(?i)debug|do not translate|topic|node|placeholder|::|\\|/|=|^\s*(br|p|i|b|u|font)\b", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        /// <summary>"&lt;Say nothing.&gt;" gibi tamamen parantezli görünen seçenekten iç metni çıkarır; etiket/geliştirici notuysa false.</summary>
+        internal static bool TryUnwrapBracketedOption(string text, out string inner)
+        {
+            inner = string.Empty;
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            var m = BracketOptionRx.Match(text.Trim());
+            if (!m.Success) return false;
+            string s = m.Groups[1].Value.Trim();
+            if (s.Length < 3 || BracketDebugRx.IsMatch(s) || s.Count(char.IsLetter) < 3) return false;
+            if (s.IndexOf(' ') < 0 && !char.IsUpper(s[0])) return false; // <br>, <alias> gibi tek kelimelik etiketler
+            if (s.IndexOfAny("çğıöşüÇĞİÖŞÜ".ToCharArray()) >= 0) return false;
+            inner = s;
+            return true;
+        }
+
         /// <summary>Önbellekteki çeviri aslında İngilizcenin aynısıysa (motor çevirmeden geri vermiş) true.</summary>
         internal static bool IsUntranslatedEcho(string source, string translated)
         {
@@ -190,6 +208,12 @@ namespace BethesdaTrTranslator.Core.Translation
             var existingModByRelAndId = LoadExistingValidOutputStrings(profile, options, gameInstallPath);
             var analysis = new AnalysisReport { TotalScanned = workspace.Entries.Count };
             var entriesList = workspace.Entries;
+            // "<Say nothing.>" / "<Log Off>": tamamı köşeli parantezli oyuncu seçenekleri etiket değil, görünen metindir.
+            // Parantezler çeviri boyunca çıkarılır (motor etiket sanıp atlamasın), yazmadan önce geri eklenir.
+            var bracketed = new HashSet<TranslatableEntry>();
+            foreach (var e in entriesList)
+                if (TryUnwrapBracketedOption(e.OriginalText, out string inner)) { e.OriginalText = inner; bracketed.Add(e); }
+
             string cacheScope = TranslationContextProfile.CacheScope(options);
             var cachedMap = _cache.LoadForSources(entriesList.Select(e => e.OriginalText), cacheScope);
             // Motorun İngilizceyi aynen geri verdiği kayıtlar "çeviri" sayılmaz: çok kelimeli İngilizce satır yeniden çevrilir.
@@ -451,6 +475,13 @@ namespace BethesdaTrTranslator.Core.Translation
 
             if (_translator is KeylessOnlineTranslator statsTranslator)
                 audit.EngineStatsSummary = statsTranslator.GetTelemetrySummary();
+
+            foreach (var e in bracketed)
+            {
+                e.OriginalText = "<" + e.OriginalText + ">";
+                string t = string.IsNullOrWhiteSpace(e.TranslatedText) ? e.OriginalText : e.TranslatedText.Trim();
+                e.TranslatedText = t.StartsWith("<") && t.EndsWith(">") ? t : "<" + t.Trim('<', '>', ' ') + ">";
+            }
 
             var coverage = CoverageReportBuilder.Build(workspace.Entries);
             coverage.GameLabel = profile.DisplayName;

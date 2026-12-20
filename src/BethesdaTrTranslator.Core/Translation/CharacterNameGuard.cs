@@ -100,6 +100,16 @@ namespace BethesdaTrTranslator.Core.Translation
         public static bool ShouldKeepOriginal(TranslatableEntry entry, TranslationOptions options, TurkishGlossary? glossary = null) =>
             options.ProtectCharacterNames &&
             entry.IsCharacterNameCandidate &&
+            !IsGenericTitle(entry.OriginalText) &&
             ContainsProperNameToken(entry.OriginalText, glossary);
+
+        // "NCR Ranger", "Legion Recruit", "Dead Yangtze Camp Survivor": kişi adı değil, unvan/rol; çevrilir.
+        // "Colonel Royez" gibi unvan + ad ise ad korunur (motor yalnızca unvanı çevirir), bu yüzden kişi adı içerenler hariç.
+        private static readonly System.Text.RegularExpressions.Regex GenericRoleRx = new(
+            @"\b(Ranger|Trooper|Soldier|Guard|Guardsman|Survivor|Raider|Legionary|Recruit|Veteran|Scout|Sniper|Mercenary|Prospector|Scavenger|Settler|Citizen|Robot|Ghoul|Patrol|Fiend|Worker|Engineer|Medic|Trader|Merchant|Bouncer|Thug|Bandit|Hunter|Warrior|Villager|Farmer|Miner|Beggar|Courier|Lobotomite|Bot|Turret|Sentry|Gunner|Synth|Minuteman|Wastelander|Guardian|Thief|Assassin|Vampire|Draugr|Necromancer|Mage|Apprentice|Soldier|Legionnaire|Sentinel|Watchman)s?\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        internal static bool IsGenericTitle(string text) =>
+            !string.IsNullOrWhiteSpace(text) && text.Contains(' ') && GenericRoleRx.IsMatch(text);
     }
 }
