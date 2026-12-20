@@ -2192,7 +2192,11 @@ namespace BethesdaTrTranslator.App
             if (MusicPlayGameIcon != null && !string.Equals(MusicPlayGameIcon.Source?.ToString(), iconUri, StringComparison.OrdinalIgnoreCase))
                 MusicPlayGameIcon.Source = new BitmapImage(new Uri(iconUri));
             if (MusicCompactGameIcon != null && !string.Equals(MusicCompactGameIcon.Source?.ToString(), iconUri, StringComparison.OrdinalIgnoreCase))
-                MusicCompactGameIcon.Source = new BitmapImage(new Uri(iconUri));
+            {
+                var compactIcon = new BitmapImage(new Uri(iconUri));
+                MusicCompactGameIcon.Source = compactIcon;
+                FitMusicCompactIcon(compactIcon);
+            }
             if (MusicWaveBarsPanel != null)
             {
                 EnsureMusicWaveBars();
@@ -2338,6 +2342,19 @@ namespace BethesdaTrTranslator.App
             AppVisualMode.Fallout76 => "Fallout 76",
             _ => "Bethesda"
         };
+
+        // Logoyu plak etiketindeki (26px) altın dairenin içine, oranını koruyarak ve köşeleri taşmadan sığdırır:
+        // çizilen dikdörtgenin köşegeni <= 23px olacak şekilde ölçekler (yatay/dikey/kare hepsi için).
+        private void FitMusicCompactIcon(BitmapImage img)
+        {
+            if (MusicCompactGameIcon == null) return;
+            const double maxDiag = 23.0;
+            double pw = img.PixelWidth, ph = img.PixelHeight;
+            if (pw <= 0 || ph <= 0) { MusicCompactGameIcon.Width = MusicCompactGameIcon.Height = 16; return; }
+            double k = maxDiag / Math.Sqrt(pw * pw + ph * ph);
+            MusicCompactGameIcon.Width = Math.Max(4, pw * k);
+            MusicCompactGameIcon.Height = Math.Max(4, ph * k);
+        }
 
         private static string GetMusicIconUri(AppVisualMode mode) => mode switch
         {
