@@ -59,3 +59,5 @@
 - Kullanıcı: Desert Eagle (Combined Arms, Dank_GunLLInject betikleri) eklenince oyun çöküyormuş - güçlü şüpheli; yarın CombinedArmsNV.esp ve Türkçe .pex dosyalarını (Data\Scripts\Dank_GunLLInject*.pex) ilk iş test et (yedek: aether_mcm_trial\out\scripts orijinalleri Vortex'te).
 
 - (20.12) Mod uyumluluk kontrolü eklendi: Sağlık taramasında F4SE/SKSE kaydından 'uyumsuz / sürüm verisi yok' DLL'ler 'Eklenti uyumu' olarak listelenir (kayıt okuma, salt okunur). Kalan: master eksik/sürüm kontrolü, kısa satır otomatik taraması (hâlâ elle).
+
+- (20.12) Otomatik kısa satır taraması eklendi (ShortLineRepair): çeviri başında önbellekteki ≤2 kelimelik mastar hataları ve marka adı bozulmaları otomatik düzeltilir. Sınır: 'Clear→Temiz' gibi anlam hataları hâlâ sözlük/AI köprüsüyle elle.

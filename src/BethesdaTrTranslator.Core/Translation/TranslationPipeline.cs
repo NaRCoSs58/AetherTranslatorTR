@@ -177,6 +177,25 @@ namespace BethesdaTrTranslator.Core.Translation
             var entriesList = workspace.Entries;
             string cacheScope = TranslationContextProfile.CacheScope(options);
             var cachedMap = _cache.LoadForSources(entriesList.Select(e => e.OriginalText), cacheScope);
+            // Kısa satır taraması: önbellekteki bilinen kısa-satır hatalarını (mastar, marka adı) otomatik onarır.
+            var shortFixes = new List<(string, string, string)>();
+            foreach (var kv in cachedMap.ToList())
+                if (ShortLineRepair.TryFix(kv.Key, kv.Value, out string shortFixed))
+                {
+                    cachedMap[kv.Key] = shortFixed;
+                    shortFixes.Add((kv.Key, shortFixed, "short-line-repair"));
+                }
+            if (shortFixes.Count > 0)
+            {
+                _cache.UpsertBatch(shortFixes, TranslationContextProfile.CacheScope(options));
+                progress?.Report(new TranslationProgressReport
+                {
+                    Phase = "[1] Sistem 1 — Kısa Satır Taraması",
+                    Message = $"{shortFixes.Count:N0} kısa satır (mastar/marka adı) otomatik düzeltildi.",
+                    Completed = 0,
+                    Total = 1
+                });
+            }
             var cachedIgnoreCase = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in cachedMap)
                 cachedIgnoreCase.TryAdd(kv.Key.Trim(), kv.Value);
