@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -150,8 +150,18 @@ namespace BethesdaTrTranslator.App
             }
 
             ReloadPlaylistForMode(mode);
+            _pendingAutoPlay = false; _autoStarted = false;
             if (autoPlay && _isEnabled && _volume > 0.001 && _playlist.Count > 0)
-                PlayAtIndex(0);
+            {
+                if (ExternalAudioProbe?.Invoke() == true)
+                {
+                    // Başka bir uygulama (ör. YouTube) ses çıkarıyor: müzik kapalı kalır, ses kesilince kendiliğinden başlar.
+                    _pendingAutoPlay = true;
+                    Stop();
+                    StateChanged?.Invoke();
+                }
+                else { PlayAtIndex(0); _autoStarted = true; }
+            }
             else
             {
                 Stop();
@@ -159,8 +169,42 @@ namespace BethesdaTrTranslator.App
             }
         }
 
+        /// <summary>Başka bir uygulamanın ses çıkarıp çıkarmadığını söyler (null = denetleme yok).</summary>
+        public Func<bool>? ExternalAudioProbe { get; set; }
+        private bool _pendingAutoPlay;
+        private bool _autoStarted;
+        private int _quietTicks;
+        private DateTime _lastProbeUtc = DateTime.MinValue;
+
+        /// <summary>Saniyede bir çağrılır. Kendiliğinden başlayan müzik, dışarıdan ses gelince durur; ses kesilince devam eder.</summary>
+        public void PollExternalAudio()
+        {
+            if (_disposed || ExternalAudioProbe == null || !(_pendingAutoPlay || (_autoStarted && _isPlaying))) return;
+            if ((DateTime.UtcNow - _lastProbeUtc).TotalSeconds < 1.5) return;
+            _lastProbeUtc = DateTime.UtcNow;
+            bool other = ExternalAudioProbe();
+            if (_autoStarted && _isPlaying && other)
+            {
+                Pause();
+                _pendingAutoPlay = true; _autoStarted = false; _quietTicks = 0;
+                return;
+            }
+            if (_pendingAutoPlay)
+            {
+                _quietTicks = other ? 0 : _quietTicks + 1;
+                if (_quietTicks >= 3 && _isEnabled && _playlist.Count > 0)
+                {
+                    _pendingAutoPlay = false; _quietTicks = 0;
+                    PlayAtIndex(_trackIndex); _autoStarted = true;
+                }
+            }
+        }
+
+        private void ManualControl() { _pendingAutoPlay = false; _autoStarted = false; }
+
         public void TogglePlayPause()
         {
+            ManualControl();
             if (_disposed || _currentMode == AppVisualMode.Bethesda) return;
             if (_isPlaying)
             {
@@ -196,6 +240,7 @@ namespace BethesdaTrTranslator.App
 
         public void NextTrack()
         {
+            ManualControl();
             if (_disposed || _playlist.Count == 0) return;
             _isEnabled = true;
             PlayAtIndex(GetNextTrackIndex());
@@ -203,6 +248,7 @@ namespace BethesdaTrTranslator.App
 
         public void PreviousTrack()
         {
+            ManualControl();
             if (_disposed || _playlist.Count == 0) return;
             _isEnabled = true;
             int prev = (_trackIndex - 1 + _playlist.Count) % _playlist.Count;
@@ -211,6 +257,7 @@ namespace BethesdaTrTranslator.App
 
         public void SelectTrack(int index)
         {
+            ManualControl();
             if (_disposed || _playlist.Count == 0 || index < 0 || index >= _playlist.Count) return;
             _isEnabled = true;
             PlayAtIndex(index);

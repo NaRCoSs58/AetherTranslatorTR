@@ -196,6 +196,7 @@ namespace BethesdaTrTranslator.App
                 _musicService.SetUserMusicRoot(_userSettings.MusicFolderPath);
             _musicService.Configure(_userSettings.MusicEnabled, _userSettings.MusicVolume);
             _musicService.StateChanged += UpdateMusicUi;
+            _musicService.ExternalAudioProbe = AudioActivityProbe.OtherAppPlaying;
             _skyrimYoutubePlayer = new YoutubeMusicPlayer(SkyrimYoutubePlayer, _appDataRoot, "Skyrim", GameYoutubePlaylists.Skyrim);
             _fallout4YoutubePlayer = new YoutubeMusicPlayer(Fallout4YoutubePlayer, _appDataRoot, "Fallout4", GameYoutubePlaylists.Fallout4);
             _fallout3YoutubePlayer = new YoutubeMusicPlayer(Fallout3YoutubePlayer, _appDataRoot, "Fallout3", GameYoutubePlaylists.Fallout3);
@@ -444,7 +445,13 @@ namespace BethesdaTrTranslator.App
                 Dispatcher.Invoke(() =>
                 {
                     // Önce gerçek Windows bildirimi (Eylem Merkezi); olmazsa eski balon bildirimi.
-                    if (NotificationService.ShowToast(NoticeSafe(title, 80), NoticeSafe(text, 250))) return;
+                    // Sade bildirim: oyun simgesi + kısa başlık/metin (ses ayrıca çalınır).
+                    string? icon = NotificationService.ExtractIcon(new Uri(GetMusicIconUri(_activeVisualMode)));
+                    string shortText = NoticeSafe(text, 250);
+                    int cut = shortText.IndexOfAny(new[] { '\r', '\n' });
+                    if (cut > 0) shortText = shortText.Substring(0, cut);
+                    if (shortText.Length > 70) shortText = shortText.Substring(0, 67) + "...";
+                    if (NotificationService.ShowToast(NoticeSafe(title, 60), shortText, icon)) return;
                     EnsureTrayIcon();
                     _trayIcon!.Visible = true;
                     _trayIcon.ShowBalloonTip(8000, NoticeSafe(title, 60), NoticeSafe(text, 250), error ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info);
@@ -2446,7 +2453,11 @@ namespace BethesdaTrTranslator.App
             });
         }
 
-        private async void MusicUiTimer_Tick(object? sender, EventArgs e) => await RefreshMusicProgressAsync();
+        private async void MusicUiTimer_Tick(object? sender, EventArgs e)
+        {
+            try { _musicService.PollExternalAudio(); } catch { }
+            await RefreshMusicProgressAsync();
+        }
 
         private async Task RefreshMusicProgressAsync()
         {

@@ -35,13 +35,35 @@ namespace BethesdaTrTranslator.App
             catch (Exception) { }
         }
 
-        public static bool ShowToast(string title, string text)
+        /// <summary>Paket içi bir görseli (pack URI) diske çıkarıp yolunu verir; bildirimde oyun simgesi için.</summary>
+        public static string? ExtractIcon(Uri packUri)
+        {
+            try
+            {
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "Icons");
+                Directory.CreateDirectory(dir);
+                string path = Path.Combine(dir, Path.GetFileName(packUri.AbsolutePath));
+                if (!File.Exists(path))
+                {
+                    var info = System.Windows.Application.GetResourceStream(packUri);
+                    if (info == null) return null;
+                    using var src = info.Stream; using var dst = File.Create(path);
+                    src.CopyTo(dst);
+                }
+                return path;
+            }
+            catch (Exception) { return null; }
+        }
+
+        public static bool ShowToast(string title, string text, string? iconPath = null)
         {
             try
             {
                 EnsureRegistered();
                 var doc = new XmlDocument();
-                doc.LoadXml("<toast><visual><binding template=\"ToastGeneric\"><text>" + SecurityElement.Escape(title) +
+                string logo = !string.IsNullOrEmpty(iconPath) && File.Exists(iconPath)
+                    ? "<image placement=\"appLogoOverride\" src=\"" + SecurityElement.Escape(new Uri(iconPath).AbsoluteUri) + "\"/>" : "";
+                doc.LoadXml("<toast><visual><binding template=\"ToastGeneric\">" + logo + "<text>" + SecurityElement.Escape(title) +
                             "</text><text>" + SecurityElement.Escape(text) + "</text></binding></visual><audio silent=\"true\"/></toast>");
                 ToastNotificationManager.CreateToastNotifier(Aumid).Show(new ToastNotification(doc));
                 return true;
