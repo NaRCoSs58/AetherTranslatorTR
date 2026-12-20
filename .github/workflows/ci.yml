@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
+
+      - name: Restore
+        run: dotnet restore tests\BethesdaTrTranslator.Tests\BethesdaTrTranslator.Tests.csproj
+
+      - name: Build Core + App
+        run: |
+          dotnet build src\BethesdaTrTranslator.Core\BethesdaTrTranslator.Core.csproj -c Release --nologo
+          dotnet build src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c Release --nologo
+
+      - name: Test
+        # InstalledGameFact testleri AETHER_SKYRIM_* ortam değişkenleri yoksa kendiliğinden atlanır.
+        run: dotnet test tests\BethesdaTrTranslator.Tests\BethesdaTrTranslator.Tests.csproj -c Release --nologo --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: TestResults/*.trx

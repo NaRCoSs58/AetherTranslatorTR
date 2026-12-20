@@ -10,7 +10,26 @@ namespace BethesdaTrTranslator.App
     /// </summary>
     internal static class AudioActivityProbe
     {
+        private static volatile bool _lastResult;
+        private static int _probeRunning;
+
+        /// <summary>
+        /// UI iş parçacığını bloklamaz: WASAPI taraması arka planda yapılır, son bilinen sonuç döner.
+        /// </summary>
         public static bool OtherAppPlaying()
+        {
+            if (System.Threading.Interlocked.Exchange(ref _probeRunning, 1) == 0)
+            {
+                System.Threading.Tasks.Task.Run(() =>
+                {
+                    try { _lastResult = ProbeNow(); }
+                    finally { System.Threading.Interlocked.Exchange(ref _probeRunning, 0); }
+                });
+            }
+            return _lastResult;
+        }
+
+        private static bool ProbeNow()
         {
             try
             {

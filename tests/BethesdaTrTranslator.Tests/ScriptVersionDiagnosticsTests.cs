@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -12,7 +12,7 @@ public sealed class ScriptVersionDiagnosticsTests
 {
     private const string Game = @"C:\Program Files (x86)\Steam\steamapps\common\Skyrim Special Edition";
 
-    [Fact]
+    [DiagnosticFact]
     public void WhichArchiveVersionWasTranslated()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -37,7 +37,7 @@ public sealed class ScriptVersionDiagnosticsTests
         foreach (var a in archives) a.R!.Dispose();
     }
 
-    [Fact]
+    [DiagnosticFact]
     public void DumpResourcePackStrings()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -68,7 +68,7 @@ public sealed class ScriptVersionDiagnosticsTests
         File.WriteAllText(Path.Combine(Path.GetTempPath(), "aether_strdump.txt"), sb.ToString());
     }
 
-    [Fact]
+    [DiagnosticFact]
     public void ExtractOriginalResourcePack()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -81,7 +81,7 @@ public sealed class ScriptVersionDiagnosticsTests
         }
     }
 
-    [Fact]
+    [DiagnosticFact]
     public void ReencodeQuarantinedResourcePackDeduped()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -92,7 +92,7 @@ public sealed class ScriptVersionDiagnosticsTests
         File.WriteAllBytes(Path.Combine(Path.GetTempPath(), "aether_resourcepack_dedup.STRINGS"), StringsFileCodec.Write(entries, StringsFileKind.Strings, enc));
     }
 
-    [Fact]
+    [DiagnosticFact]
     public void CompareFormatTokensBaseTables()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -132,7 +132,7 @@ public sealed class ScriptVersionDiagnosticsTests
     }
 
     /// <summary>Kurulu oyunun credits.txt görev başlıklarını çevrimiçi çevirmenle çevirir (ad soyadlar dokunulmaz).</summary>
-    [Fact]
+    [DiagnosticFact]
     public async System.Threading.Tasks.Task WriteTurkishCredits()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -158,7 +158,7 @@ public sealed class ScriptVersionDiagnosticsTests
     }
 
     /// <summary>Karantinadaki ham tablolarımızı uygulamanın motor güvenliği kapısından geçirir (onar / İngilizceye dön).</summary>
-    [Fact]
+    [DiagnosticFact]
     public void WriteRepairedBaseTables()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -192,7 +192,7 @@ public sealed class ScriptVersionDiagnosticsTests
     }
 
     /// <summary>Kurulu tabloların satır satır Türkçe kapsamı: çevrilmiş / İngilizce kalmış / çevrilmesi gerekmeyen / motor-güvensiz.</summary>
-    [Fact]
+    [DiagnosticFact]
     public void MeasureInstalledCoverage()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -232,7 +232,7 @@ public sealed class ScriptVersionDiagnosticsTests
         File.WriteAllText(Path.Combine(Path.GetTempPath(), "aether_untranslated.tsv"), untranslated.ToString());
     }
 
-    [Fact]
+    [DiagnosticFact]
     public void CompareTagsAgainstReferencePatch()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -264,7 +264,7 @@ public sealed class ScriptVersionDiagnosticsTests
         File.WriteAllText(Path.Combine(Path.GetTempPath(), "aether_refcmp.txt"), sb.ToString());
     }
 
-    [Fact]
+    [DiagnosticFact]
     public void WriteSanitizedBaseTables()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -69,7 +69,7 @@ public sealed class ModLibraryWindow : Window
     {
         _summary.Text = "Modlar taranıyor...";
         _cards.Children.Clear();
-        _generation++;
+        int myGen = ++_generation;
         _usedImages.Clear();
         _pendingImages.Clear();
         List<(ManagedMod Mod, ModMetadata Meta, long Size, ModTranslationDecision Decision)> items;
@@ -90,15 +90,27 @@ public sealed class ModLibraryWindow : Window
         }
 
         _ = NexusImageCache.SyncAsync(NexusBrowserWindow.DomainFor(_gameName), items.Where(i => i.Meta.NexusId > 0).Select(i => i.Meta.NexusId).Distinct().ToList());
-        _translatedNames = LoadTranslatedNames(_gameType);
+        if (myGen != _generation) return;
+        var gameTypeForNames = _gameType;
+        var translatedNames = await Task.Run(() => LoadTranslatedNames(gameTypeForNames));
+        if (myGen != _generation) return; // bu sırada yeni bir yenileme başladı
+        _translatedNames = translatedNames;
         int upd = items.Count(i => i.Mod.HasUpdate);
         int on = items.Count(i => i.Mod.Enabled);
         int tr = items.Count(i => i.Decision.ShouldTranslate && i.Mod.Enabled && !i.Meta.PluginFiles.Any(p => _translatedNames.Contains(System.IO.Path.GetFileName(p))));
         _summary.Text = items.Count == 0
             ? "Vortex / MO2 / Data klasöründe mod bulunamadı. Taşınabilir kurulum için \"Mod klasörü ekle\" kullanın."
             : $"{items.Count} mod ({on} oyunda etkin) • {tr} tanesi çevrilecek • {upd} güncelleme var • Güncelleme MO2/Vortex içinden yapılır.";
-        foreach (var (mod, meta, size, decision) in items)
+        // Kartlar 12'şerli gruplar halinde eklenir; aralarda UI boşta kalır, pencere hemen tepki verir.
+        const int batchSize = 12;
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (myGen != _generation || !IsLoaded) return;
+            var (mod, meta, size, decision) = items[i];
             _cards.Children.Add(BuildCard(mod, meta, size, decision));
+            if ((i + 1) % batchSize == 0)
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+        }
     }
 
     // Aynı mod için tarama sonucu bellekte tutulur (klasör/eklenti değişmedikçe); ikinci açılış anında olur.

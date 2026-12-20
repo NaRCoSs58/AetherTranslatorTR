@@ -101,7 +101,7 @@ namespace BethesdaTrTranslator.App
         private readonly YoutubeMusicPlayer _falloutNVYoutubePlayer;
         private readonly YoutubeMusicPlayer _oblivionClassicYoutubePlayer;
         private readonly YoutubeMusicPlayer _fallout76YoutubePlayer;
-        private readonly DispatcherTimer _musicUiTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+        private readonly DispatcherTimer _musicUiTimer = new() { Interval = TimeSpan.FromSeconds(2) };
         private bool _syncingMusicSliders;
         private bool _loadingMusicTrackPicker;
         private string? _lastMusicIconUri;
@@ -442,8 +442,10 @@ namespace BethesdaTrTranslator.App
         {
             try
             {
-                Dispatcher.Invoke(() =>
+                Dispatcher.BeginInvoke(() =>
                 {
+                  try
+                  {
                     // Önce gerçek Windows bildirimi (Eylem Merkezi); olmazsa eski balon bildirimi.
                     // Sade bildirim: oyun simgesi + kısa başlık/metin (ses ayrıca çalınır).
                     string? icon = NotificationService.ExtractIcon(new Uri(GetMusicIconUri(gameType.HasValue ? ResolveFamilyVisualMode(GameCatalog.GetFamily(gameType.Value)) : _activeVisualMode)));
@@ -455,6 +457,8 @@ namespace BethesdaTrTranslator.App
                     EnsureTrayIcon();
                     _trayIcon!.Visible = true;
                     _trayIcon.ShowBalloonTip(8000, NoticeSafe(title, 60), NoticeSafe(text, 250), error ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info);
+                  }
+                  catch (Exception) { }
                 });
             }
             catch (Exception) { }
@@ -553,11 +557,15 @@ namespace BethesdaTrTranslator.App
             // Let the window paint first; heavy startup work runs right after so the app feels instant.
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             T("idle");
-            LoadDictionaries();
+            var startupSw = System.Diagnostics.Stopwatch.StartNew();
+            await LoadDictionariesAsync();
+            long tDict = startupSw.ElapsedMilliseconds;
             T("dicts-done");
             InitializePortalCards();
+            long tCards = startupSw.ElapsedMilliseconds;
             T("cards-done");
             await RefreshPortalDetectionBadgesAsync();
+            long tDetect = startupSw.ElapsedMilliseconds;
             T("detect-done");
             _isUiInitialized = true;
             _startupDetectionDone = true;
@@ -577,6 +585,7 @@ namespace BethesdaTrTranslator.App
                 try { GameProfileCombo_SelectionChanged(GameProfileCombo, null!); } finally { _suppressGameThemeChange = prevSuppress; }
             }
             StartAutoModTimer();
+            AppendLog($"Açılış süresi: sözlük {tDict} ms, portal kartları {tCards - tDict} ms, oyun algılama {tDetect - tCards} ms, kalan {startupSw.ElapsedMilliseconds - tDetect} ms (toplam {startupSw.ElapsedMilliseconds} ms, işlem başlangıcından {_traceSw.ElapsedMilliseconds} ms).");
             AppendLog($"Sistem donanımı: {Environment.ProcessorCount} mantıksal çekirdek • Hibrit Turbo Motor (Clients5 + 12 Bing LLM + Google-AT + DeepL) 3 aşamalı boru hattı hazır.");
         }
         private List<GameDetectionResult> _cachedPortalDetections = new();
@@ -1025,7 +1034,8 @@ namespace BethesdaTrTranslator.App
             PlayGameEntranceAnimation(visualMode);
 
             var hit = _cachedPortalDetections.FirstOrDefault(d => d.Profile?.GameType == exactGameType)
-                      ?? GameDetector.AutoDetectAll().FirstOrDefault(d => d.Profile?.GameType == exactGameType);
+                      // Açılış taraması bittiyse önbellek kesin: kurulu olmayan oyunda tüm diskleri UI'da yeniden tarama.
+                      ?? (_startupDetectionDone ? null : GameDetector.AutoDetectAll().FirstOrDefault(d => d.Profile?.GameType == exactGameType));
 
             if (hit != null)
             {
@@ -1035,7 +1045,7 @@ namespace BethesdaTrTranslator.App
             {
                 _currentGame = new GameDetectionResult { Found = false, Profile = profile, StatusMessage = "Kurulum bulunamadı; klasör seçilebilir." };
                 ActivatePortalWorkspace();
-                GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
+                GameFoundDot.Fill = (TryFindResource("StatusRed") as Brush ?? Brushes.IndianRed);
                 GameStatusPill.Text = "Kurulu Değil";
                 GameFoundTitle.Text = $"{profile.DisplayName} — Klasör Seçin";
                 GamePathDisplay.Text = "Otomatik bulunamadıysa 'Klasör Seç' butonuyla oyun klasörünü seçin.";
@@ -1098,8 +1108,11 @@ namespace BethesdaTrTranslator.App
         private void BtnCloseSettings_Click(object sender, RoutedEventArgs e) =>
             PanelSettingsOverlay.Visibility = Visibility.Collapsed;
 
-        private void BtnSaveSettings_Click(object sender, RoutedEventArgs e)
+        private bool _settingsSaveRunning;
+
+        private async void BtnSaveSettings_Click(object sender, RoutedEventArgs e)
         {
+            if (_settingsSaveRunning) return;
             bool wasMusicPlaying = _musicService.IsPlaying;
             string musicRoot = SettingsMusicFolderPath.Text.Trim();
             if (string.IsNullOrWhiteSpace(musicRoot))
@@ -1114,16 +1127,33 @@ namespace BethesdaTrTranslator.App
                 System.Windows.MessageBox.Show($"Müzik klasörü yolu geçersiz:\n{ex.Message}", "MP3 Ayarı", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            _userSettings = _userSettingsStore.Save(SettingsDeepLApiKey.Password, SettingsEngineCombo.SelectedIndex,
-                SettingsGoogleCloudApiKey.Password, SettingsAzureApiKey.Password, SettingsAzureRegion.Text,
-                SettingsQualityCombo.SelectedIndex, SettingsFallbackCheck.IsChecked == true,
-                _accentColorHex, _backgroundColorHex, _textColorHex,
-                ThemeFontCombo.SelectedIndex == 0 ? "Theme" : (ThemeFontCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Theme", ThemeFontScaleSlider.Value,
-                _userSettings.ApplicationLanguageCode, _userSettings.TargetLanguageCode,
-                musicFolderPath: musicRoot, musicUseLocalFiles: SettingsMusicUseLocalFiles.IsChecked == true,
-                musicShuffleEnabled: _musicShuffleEnabled,
-                minimizeToTray: SettingsMinimizeToTrayCheck.IsChecked == true,
-                autoTranslateMods: SettingsAutoModsCheck.IsChecked == true);
+            // UI değerleri burada okunur; şifreleme + JSON yazımı arka planda yapılır (UI donmaz).
+            string deepL = SettingsDeepLApiKey.Password, google = SettingsGoogleCloudApiKey.Password,
+                azure = SettingsAzureApiKey.Password, azureRegion = SettingsAzureRegion.Text;
+            int engineIdx = SettingsEngineCombo.SelectedIndex, qualityIdx = SettingsQualityCombo.SelectedIndex;
+            bool fallback = SettingsFallbackCheck.IsChecked == true;
+            string accent = _accentColorHex, background = _backgroundColorHex, text = _textColorHex;
+            string font = ThemeFontCombo.SelectedIndex == 0 ? "Theme" : (ThemeFontCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Theme";
+            double fontScale = ThemeFontScaleSlider.Value;
+            string appLang = _userSettings.ApplicationLanguageCode, targetLang = _userSettings.TargetLanguageCode;
+            bool useLocal = SettingsMusicUseLocalFiles.IsChecked == true, shuffle = _musicShuffleEnabled;
+            bool tray = SettingsMinimizeToTrayCheck.IsChecked == true, autoMods = SettingsAutoModsCheck.IsChecked == true;
+            _settingsSaveRunning = true;
+            try
+            {
+                _userSettings = await Task.Run(() => _userSettingsStore.Save(deepL, engineIdx,
+                    google, azure, azureRegion, qualityIdx, fallback,
+                    accent, background, text, font, fontScale, appLang, targetLang,
+                    musicFolderPath: musicRoot, musicUseLocalFiles: useLocal,
+                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods));
+            }
+            catch (Exception ex)
+            {
+                SettingsDeepLStatus.Text = "Ayarlar kaydedilemedi: " + ex.Message;
+                return;
+            }
+            finally { _settingsSaveRunning = false; }
+            if (_isClosing) return;
             StartAutoModTimer();
             ApplyUserAppearance();
             EngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
@@ -1290,10 +1320,30 @@ namespace BethesdaTrTranslator.App
 
         private void LoadDictionaries()
         {
-            _glossary = new TurkishGlossary();
-            int embedded = _glossary.LoadEmbeddedForFamily(GameFamily.Skyrim);
+            var (glossary, embedded, report) = BuildDefaultGlossary();
+            ApplyLoadedGlossary(glossary, embedded, report);
+        }
+
+        /// <summary>Açılışta sözlük (gömülü + dictionaries klasörü) arka planda okunur.</summary>
+        private async Task LoadDictionariesAsync()
+        {
+            var (glossary, embedded, report) = await Task.Run(BuildDefaultGlossary);
+            if (_isClosing) return;
+            ApplyLoadedGlossary(glossary, embedded, report);
+        }
+
+        private static (TurkishGlossary Glossary, int Embedded, GlossaryLoadReport Report) BuildDefaultGlossary()
+        {
+            var glossary = new TurkishGlossary();
+            int embedded = glossary.LoadEmbeddedForFamily(GameFamily.Skyrim);
             string exeDirDict = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dictionaries");
-            var report = _glossary.LoadFromDirectory(exeDirDict, GameFamily.Skyrim);
+            var report = glossary.LoadFromDirectory(exeDirDict, GameFamily.Skyrim);
+            return (glossary, embedded, report);
+        }
+
+        private void ApplyLoadedGlossary(TurkishGlossary glossary, int embedded, GlossaryLoadReport report)
+        {
+            _glossary = glossary;
 
             RefreshGlossaryGrid(TxtGlossarySearch?.Text ?? string.Empty);
             GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
@@ -1325,7 +1375,7 @@ namespace BethesdaTrTranslator.App
             {
                 _currentGame = null;
                 ActivatePortalWorkspace();
-                GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
+                GameFoundDot.Fill = (TryFindResource("StatusRed") as Brush ?? Brushes.IndianRed);
                 GameStatusPill.Text = "Oyun Bulunamadı";
                 GameFoundTitle.Text = "Seçili oyun otomatik tespit edilemedi";
                 GamePathDisplay.Text = "Sağdaki 'Klasör Seç' butonundan oyunun klasörünü seçebilirsiniz.";
@@ -1347,7 +1397,7 @@ namespace BethesdaTrTranslator.App
             if (!result.Found || result.Profile == null)
             {
                 ActivatePortalWorkspace();
-                GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
+                GameFoundDot.Fill = (TryFindResource("StatusRed") as Brush ?? Brushes.IndianRed);
                 GameStatusPill.Text = "Bulunamadı";
                 GameFoundTitle.Text = "Oyun doğrulanamadı";
                 GamePathDisplay.Text = result.StatusMessage;
@@ -2463,6 +2513,8 @@ namespace BethesdaTrTranslator.App
         private async void MusicUiTimer_Tick(object? sender, EventArgs e)
         {
             try { _musicService.PollExternalAudio(); } catch { }
+            // Gizli/simge durumundaki pencerede ilerleme çubuğu güncellenmez (WebView2 sorgusu boşa çalışmasın).
+            if (!IsVisible || WindowState == WindowState.Minimized) return;
             await RefreshMusicProgressAsync();
         }
 
@@ -3639,7 +3691,7 @@ namespace BethesdaTrTranslator.App
                 if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null ||
                     GameCatalog.GetFamily(_currentGame.Profile.GameType) != opt.Family)
                 {
-                    var foundForFamily = _cachedPortalDetections.Count > 0 ? GameCatalog.GetProfilesForFamily(opt.Family).Select(p => _cachedPortalDetections.FirstOrDefault(r => r.Profile?.GameType == p.GameType)).FirstOrDefault(r => r != null) : GameDetector.AutoDetectForFamily(opt.Family);
+                    var foundForFamily = _cachedPortalDetections.Count > 0 ? GameCatalog.GetProfilesForFamily(opt.Family).Select(p => _cachedPortalDetections.FirstOrDefault(r => r.Profile?.GameType == p.GameType)).FirstOrDefault(r => r != null) : (_startupDetectionDone ? null : GameDetector.AutoDetectForFamily(opt.Family));
                     if (foundForFamily != null)
                     {
                         ApplyDetectedGame(foundForFamily);
@@ -3649,7 +3701,7 @@ namespace BethesdaTrTranslator.App
                         _currentGame = null;
                         ResetHealthView();
                         ActivatePortalWorkspace();
-                        GameFoundDot.Fill = (SolidColorBrush)FindResource("StatusRed");
+                        GameFoundDot.Fill = (TryFindResource("StatusRed") as Brush ?? Brushes.IndianRed);
                         GameStatusPill.Text = "Kurulu Değil";
                         GameFoundTitle.Text = $"{opt.DisplayName} bulunamadı";
                         GamePathDisplay.Text = "Bilgisayarınızda kuruluysa 'Klasör Seç' ile klasörü gösterebilirsiniz.";
@@ -4268,7 +4320,7 @@ namespace BethesdaTrTranslator.App
                 job.Card.Phase = "Çeviri başlıyor";
                 job.Card.Detail = "Dosyalar taranıyor…";
 
-                var progress = new Progress<TranslationProgressReport>(rep =>
+                var progress = new CoalescingProgress<TranslationProgressReport>(Dispatcher, rep =>
                 {
                     if (!CanUpdateWindow) return;
                     job.Card.Phase = rep.Phase;
@@ -4298,7 +4350,9 @@ namespace BethesdaTrTranslator.App
                         job.LastLoggedPhase = rep.Phase;
                         AppendTranslationJobLog(job, $"[{rep.Phase}] {rep.Message}");
                     }
-                });
+                }, (rep, prev) => prev == null
+                    || !string.Equals(prev.Phase, rep.Phase, StringComparison.Ordinal)
+                    || (rep.Total > 0 && rep.Completed >= rep.Total));
 
                 var pipeline = new TranslationPipeline(job.Glossary, job.Cache, _onlineTranslator);
                 var runTask = Task.Run(() => pipeline.RunAsync(
@@ -4677,22 +4731,51 @@ namespace BethesdaTrTranslator.App
 
         private void AppendLog(string message)
         {
-            string? destinationLog = _activeGameLogPath;
-            Dispatcher.BeginInvoke(() =>
-            {
-                string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
-                _logLines.Enqueue(line);
-                while (_logLines.Count > 200)
-                    _logLines.Dequeue();
+            // Birleştirilmiş günlük: her satır için TextBox'ı yeniden kurmak ve UI iş parçacığında dosyaya
+            // yazmak yerine satırlar kuyruğa alınır, tek bir arka plan önceliğinde boşaltılır; dosya G/Ç arka planda.
+            DateTime now = DateTime.Now;
+            _pendingLog.Enqueue((now, message, _activeGameLogPath));
+            if (System.Threading.Interlocked.Exchange(ref _logFlushScheduled, 1) == 0)
+                Dispatcher.BeginInvoke(FlushPendingLog, DispatcherPriority.Background);
+        }
 
-                LogConsole.Text = string.Join(Environment.NewLine, _logLines);
-                LogConsole.ScrollToEnd();
-                if (!string.IsNullOrWhiteSpace(destinationLog))
+        private readonly System.Collections.Concurrent.ConcurrentQueue<(DateTime Time, string Message, string? Path)> _pendingLog = new();
+        private int _logFlushScheduled;
+        private static readonly object LogFileLock = new();
+        private Task _logWriteChain = Task.CompletedTask;
+
+        private void FlushPendingLog()
+        {
+            System.Threading.Interlocked.Exchange(ref _logFlushScheduled, 0);
+            var fileLines = new List<(string Path, string Line)>();
+            bool any = false;
+            while (_pendingLog.TryDequeue(out var item))
+            {
+                any = true;
+                _logLines.Enqueue($"[{item.Time:HH:mm:ss}] {item.Message}");
+                if (!string.IsNullOrWhiteSpace(item.Path))
+                    fileLines.Add((item.Path!, $"[{item.Time:O}] {item.Message}{Environment.NewLine}"));
+            }
+            if (!any) return;
+            while (_logLines.Count > 200)
+                _logLines.Dequeue();
+            LogConsole.Text = string.Join(Environment.NewLine, _logLines);
+            LogConsole.ScrollToEnd();
+            if (fileLines.Count > 0)
+            {
+                // Zincirleme: dosyaya yazım sırası korunur.
+                _logWriteChain = _logWriteChain.ContinueWith(_ =>
                 {
-                    try { File.AppendAllText(destinationLog, $"[{DateTime.Now:O}] {message}{Environment.NewLine}"); }
-                    catch { /* Logging must not interrupt translation or deployment. */ }
-                }
-            });
+                    lock (LogFileLock)
+                    {
+                        foreach (var group in fileLines.GroupBy(f => f.Path))
+                        {
+                            try { File.AppendAllText(group.Key, string.Concat(group.Select(g => g.Line))); }
+                            catch { /* Logging must not interrupt translation or deployment. */ }
+                        }
+                    }
+                }, TaskScheduler.Default);
+            }
         }
     }
 }

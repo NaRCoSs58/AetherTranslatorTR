@@ -10,7 +10,7 @@ namespace BethesdaTrTranslator.Tests;
 /// <summary>Opt-in (AETHER_DIAG=1): inspects an existing community Turkish patch BSA for reference.</summary>
 public sealed class RefPatchDiagnosticsTests
 {
-    [Fact]
+    [DiagnosticFact]
     public void ListReferencePatch()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;

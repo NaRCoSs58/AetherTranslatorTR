@@ -22,7 +22,7 @@ public sealed class InstalledPatchDiagnosticsTests
 
     private const string Data = @"C:\Program Files (x86)\Steam\steamapps\common\Skyrim Special Edition\Data";
 
-    [Fact]
+    [DiagnosticFact]
     public void DiagnoseInstalledSkyrimPatch()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -97,7 +97,7 @@ public sealed class InstalledPatchDiagnosticsTests
         foreach (var a in archives) a.Dispose();
     }
 
-    [Fact]
+    [DiagnosticFact]
     public void PatchOriginalSkyrimFontWithCurrentPatcher()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;
@@ -121,7 +121,7 @@ public sealed class InstalledPatchDiagnosticsTests
         Assert.DoesNotContain("MISMATCH", log.ToString());
     }
 
-    [Fact]
+    [DiagnosticFact]
     public void DescribeReferenceTurkishFonts()
     {
         if (Environment.GetEnvironmentVariable("AETHER_DIAG") != "1") return;

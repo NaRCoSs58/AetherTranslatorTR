@@ -99,14 +99,38 @@ namespace BethesdaTrTranslator.App
             try
             {
                 if (GameSwitcherPanel == null || GameProfileCombo.Items.Count == 0) return;
-                _switcherPlay = ReadSteamPlaytimes();
+                // Steam localconfig.vdf taraması (özyinelemeli dizin + büyük dosya regex) UI'ı dondurmasın:
+                // önce mevcut/önbellek süreleriyle çiz, sonra arka planda oku ve yeniden sırala.
+                if (_steamPlaytimeCache != null) _switcherPlay = _steamPlaytimeCache;
                 _switcherOptions = GameProfileCombo.Items.OfType<GameFamilyOption>()
                     .OrderByDescending(o => _switcherPlay.TryGetValue(o.Family, out long v) ? v : 0).ToList();
                 _switcherPage = 0;
                 SizeChanged -= SwitcherWindowSizeChanged; SizeChanged += SwitcherWindowSizeChanged;
                 RenderGameSwitcher();
+                if (_steamPlaytimeCache == null && !_steamPlaytimeLoading)
+                    _ = LoadSteamPlaytimesAsync();
             }
             catch (Exception) { }
+        }
+
+        private static Dictionary<GameFamily, long>? _steamPlaytimeCache;
+        private bool _steamPlaytimeLoading;
+
+        private async System.Threading.Tasks.Task LoadSteamPlaytimesAsync()
+        {
+            _steamPlaytimeLoading = true;
+            try
+            {
+                var play = await System.Threading.Tasks.Task.Run(ReadSteamPlaytimes);
+                _steamPlaytimeCache = play;
+                if (_isClosing || GameSwitcherPanel == null) return;
+                _switcherPlay = play;
+                _switcherOptions = GameProfileCombo.Items.OfType<GameFamilyOption>()
+                    .OrderByDescending(o => _switcherPlay.TryGetValue(o.Family, out long v) ? v : 0).ToList();
+                RenderGameSwitcher();
+            }
+            catch (Exception) { }
+            finally { _steamPlaytimeLoading = false; }
         }
 
         private void SwitcherWindowSizeChanged(object sender, SizeChangedEventArgs e)
