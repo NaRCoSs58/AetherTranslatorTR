@@ -75,7 +75,8 @@ namespace BethesdaTrTranslator.Core.Translation
             string t = source.Trim();
             if (t.IndexOf(' ') < 0) return false; // tek kelime: özel ad / kısaltma olabilir
             if (t.IndexOfAny("çğıöşüÇĞİÖŞÜ".ToCharArray()) >= 0) return false;
-            return EnglishWordRx.IsMatch(t) || t.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 3;
+            // Yalnızca İngilizce cümle kalıbı (the/you/is...) içerenler: "Ivarstead Vilemyr Inn" gibi özel adlar sonsuz yeniden çeviriye girmesin.
+            return EnglishWordRx.Matches(t).Count >= 2;
         }
 
         private bool OutputIntact(string original, string translated) =>
