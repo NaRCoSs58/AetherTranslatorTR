@@ -4182,6 +4182,13 @@ namespace BethesdaTrTranslator.App
                     return;
                 }
 
+                if (!modsOnly && profile.GameType is GameType.Fallout3 or GameType.FalloutNV or GameType.OblivionClassic)
+                {
+                    // Kaynak hep orijinal İngilizce olsun: önceki kurulumun Türkçe dosyası kaynak alınırsa İngilizce kalanlar atlanır.
+                    var (restored, fromBackup) = await Task.Run(() => PluginGameInstaller.RestoreEnglishOriginals(game.InstallPath, _appDataRoot));
+                    if (restored > 0) AppendLog($"Çeviri kaynağı orijinal İngilizce dosyalara döndürüldü ({restored} dosya, yedek: {fromBackup}).");
+                }
+
                 if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase))
                 {
                     BtnRetryMissing.Visibility = Visibility.Collapsed;

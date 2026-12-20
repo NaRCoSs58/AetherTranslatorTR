@@ -64,6 +64,20 @@ namespace BethesdaTrTranslator.Core.Translation
         internal static readonly ConcurrentDictionary<int, (string Stage, DateTime At)> DebugStages = new();
         private static int _debugBatchCounter;
 
+        private static readonly System.Text.RegularExpressions.Regex EnglishWordRx = new(
+            @"\b(the|you|your|you're|you've|and|of|to|is|are|was|were|have|has|this|that|with|for|not|never|mind|what|where|who|items?|added|inventory|been|will|can|don't|it's|I'm|I)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        /// <summary>Önbellekteki çeviri aslında İngilizcenin aynısıysa (motor çevirmeden geri vermiş) true.</summary>
+        internal static bool IsUntranslatedEcho(string source, string translated)
+        {
+            if (string.IsNullOrWhiteSpace(source) || !string.Equals(source.Trim(), translated?.Trim(), StringComparison.Ordinal)) return false;
+            string t = source.Trim();
+            if (t.IndexOf(' ') < 0) return false; // tek kelime: özel ad / kısaltma olabilir
+            if (t.IndexOfAny("çğıöşüÇĞİÖŞÜ".ToCharArray()) >= 0) return false;
+            return EnglishWordRx.IsMatch(t) || t.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 3;
+        }
+
         private bool OutputIntact(string original, string translated) =>
             TagProtector.ValidateTagParity(original, translated) && _names.Preserved(original, translated);
 
@@ -177,6 +191,9 @@ namespace BethesdaTrTranslator.Core.Translation
             var entriesList = workspace.Entries;
             string cacheScope = TranslationContextProfile.CacheScope(options);
             var cachedMap = _cache.LoadForSources(entriesList.Select(e => e.OriginalText), cacheScope);
+            // Motorun İngilizceyi aynen geri verdiği kayıtlar "çeviri" sayılmaz: çok kelimeli İngilizce satır yeniden çevrilir.
+            foreach (var kv in cachedMap.ToList())
+                if (IsUntranslatedEcho(kv.Key, kv.Value)) cachedMap.Remove(kv.Key);
             // Kısa satır taraması: önbellekteki bilinen kısa-satır hatalarını (mastar, marka adı) otomatik onarır.
             var shortFixes = new List<(string, string, string)>();
             foreach (var kv in cachedMap.ToList())

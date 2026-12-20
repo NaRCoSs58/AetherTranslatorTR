@@ -105,6 +105,10 @@ namespace BethesdaTrTranslator.Core.Translation
             if (string.IsNullOrWhiteSpace(normalizedTurkish))
                 return QualityVerdict.NeedsRetranslation;
 
+            // Motor çevirmeden İngilizceyi aynen döndürdüyse kabul edilmez (yarım Türkçe kalmasın).
+            if (TranslationPipeline.IsUntranslatedEcho(originalEnglish, normalizedTurkish))
+                return QualityVerdict.NeedsRetranslation;
+
             if (HasMojibake(normalizedTurkish) ||
                 LeakedMarkerRx.IsMatch(normalizedTurkish) ||
                 ErrorPayloadRx.IsMatch(normalizedTurkish))

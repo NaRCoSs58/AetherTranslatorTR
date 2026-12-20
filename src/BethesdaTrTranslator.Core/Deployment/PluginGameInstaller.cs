@@ -109,6 +109,43 @@ namespace BethesdaTrTranslator.Core.Deployment
             }
         }
 
+        /// <summary>
+        /// Çeviriden önce oyunun ESM/ESP dosyalarını İLK yedekteki orijinal İngilizce hallerine döndürür.
+        /// Böylece çeviri hep orijinal İngilizceden yapılır; daha önce kurulmuş Türkçe dosya kaynak alınmaz
+        /// (aksi halde yarım kalan İngilizce satırlar "değişmeden onaylı" sayılıp atlanır). Yedek yoksa dokunmaz.
+        /// </summary>
+        public static (int restored, string backup) RestoreEnglishOriginals(string gameInstallPath, string appDataRoot)
+        {
+            try
+            {
+                string data = System.IO.Path.Combine(gameInstallPath, "Data");
+                string root = System.IO.Path.Combine(appDataRoot, "ModBackups");
+                if (!Directory.Exists(root)) return (0, string.Empty);
+                foreach (string dir in Directory.GetDirectories(root, "*_plugin_oyun").OrderBy(d => System.IO.Path.GetFileName(d), StringComparer.Ordinal))
+                {
+                    string mf = System.IO.Path.Combine(dir, "manifest.json");
+                    if (!File.Exists(mf)) continue;
+                    var manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(mf));
+                    if (manifest == null || !string.Equals(System.IO.Path.GetFullPath(manifest.GameDataPath).TrimEnd('\\'), System.IO.Path.GetFullPath(data).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    int n = 0;
+                    foreach (var rec in manifest.Files.Where(r => r.Existed && IsPlugin(r.Path)))
+                    {
+                        string b = System.IO.Path.Combine(dir, "Data", rec.Path);
+                        string dst = System.IO.Path.Combine(data, rec.Path);
+                        if (!File.Exists(b)) continue;
+                        if (File.Exists(dst) && new FileInfo(dst).Length == new FileInfo(b).Length && File.ReadAllBytes(dst).AsSpan().SequenceEqual(File.ReadAllBytes(b))) continue;
+                        File.Copy(b, dst, overwrite: true);
+                        File.SetLastWriteTimeUtc(dst, rec.OriginalWriteUtc);
+                        n++;
+                    }
+                    return (n, dir); // yalnızca en eski (orijinal) yedek
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
+            return (0, string.Empty);
+        }
+
         public static (int restored, string error) Restore(string backupDir)
         {
             try
