@@ -160,6 +160,7 @@ namespace BethesdaTrTranslator.App
                         string msg = report.Translated > 0
                             ? $"{profile.DisplayName}: {report.Translated} mod otomatik Türkçeleştirildi."
                             : $"{profile.DisplayName} güncellenmiş; yamayı yeniden kurmanız önerilir.";
+                        try { _completionSound.Play(ResolveFamilyVisualMode(family)); } catch { }
                         try { AppendLog(msg); } catch { } // yalnızca günlüğe; kullanıcıya bildirim gösterilmez
                     }
                 }

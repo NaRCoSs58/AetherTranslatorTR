@@ -1564,6 +1564,10 @@
                             <CheckBox x:Name="SettingsAutoModsCheck" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
                                 <TextBlock Text="Modları otomatik Türkçeleştir (yeni ve güncellenen modlar açılışta ve arka planda çevrilir; oyun güncellenince yeniden kontrol edilir)" TextWrapping="Wrap"/>
                             </CheckBox>
+                            <CheckBox x:Name="SettingsCompletionSoundCheck" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,4">
+                                <TextBlock Text="Yama / mod çevirisi bitince oyuna özel 'görev tamamlandı' sesini çal (müzik çalardan bağımsız)" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <TextBlock x:Name="SettingsSoundsPathText" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
                             <TextBlock Text="Etkin oyun için anlatım profili" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
                             <ComboBox x:Name="SettingsCharacterProfileCombo" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="SettingsCharacterProfileCombo_SelectionChanged">
                                 <ComboBoxItem Content="Nötr anlatım"/><ComboBoxItem Content="Kahramansı"/><ComboBoxItem Content="Resmî / askerî"/><ComboBoxItem Content="Samimi / gündelik"/>
