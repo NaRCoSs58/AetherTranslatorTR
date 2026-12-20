@@ -4278,6 +4278,20 @@ namespace BethesdaTrTranslator.App
                 finally { try { if (self != null) self.PriorityClass = System.Diagnostics.ProcessPriorityClass.Normal; } catch { } }
                 var result = await runTask;
                 job.Cancellation.Token.ThrowIfCancellationRequested();
+                PluginInstallResult? pluginInstall = null;
+                if (!modsOnly && profile.GameType is GameType.Fallout3 or GameType.FalloutNV or GameType.OblivionClassic &&
+                    !string.IsNullOrEmpty(result.Deployment.OutputFolder) && result.Audit.IsZeroErrorComplete)
+                {
+                    string[] procs = profile.GameType == GameType.Fallout3 ? new[] { "Fallout3" } : profile.GameType == GameType.FalloutNV ? new[] { "FalloutNV" } : new[] { "Oblivion" };
+                    if (procs.Any(p => System.Diagnostics.Process.GetProcessesByName(p).Length > 0))
+                        pluginInstall = new PluginInstallResult { Error = "Oyun şu an açık; kapatıp 'Oyunu Çevir'e tekrar basın." };
+                    else
+                        pluginInstall = await Task.Run(() => PluginGameInstaller.Install(result.Deployment.OutputFolder!, game.InstallPath, _appDataRoot,
+                            m => AppendTranslationJobLog(job, m)));
+                    AppendTranslationJobLog(job, pluginInstall.Success
+                        ? $"Oyuna kuruldu: {pluginInstall.Copied} dosya. Yedek: {pluginInstall.BackupDirectory}"
+                        : $"OYUNA KURULAMADI: {pluginInstall.Error}");
+                }
                 ModInPlaceResult? modInPlace = null;
                 if (modsOnly && !string.IsNullOrEmpty(result.Deployment.OutputFolder))
                 {
@@ -4351,7 +4365,12 @@ namespace BethesdaTrTranslator.App
                         ? postflightHasCritical ? "⚠ YAMA SONRASI KRİTİK SAĞLIK BULGUSU — TAMAMLANDI SAYILMADI" : "⚠ ÇEVİRİLER DENETİMDEN GEÇTİ; UYARI VAR"
                         : $"⚠ YAMA TAMAMLANMADI ({audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır)";
                 var dep = result.Deployment;
-                bool notInstalled = dep.Mode != InstallMode.DirectInstall && !dep.InstalledToMo2 && !dep.InstalledToVortex;
+                bool notInstalled = dep.Mode != InstallMode.DirectInstall && !dep.InstalledToMo2 && !dep.InstalledToVortex && pluginInstall?.Success != true;
+                if (pluginInstall?.Success == true)
+                    outcome = $"✔ OYUNA KURULDU — {pluginInstall.Copied} dosya Data klasörüne yazıldı; orijinaller yedekte: {pluginInstall.BackupDirectory} " +
+                              $"(geri almak için içindeki Aether_Geri_Al.bat). Oyunu açıp gerçekten Türkçe olduğunu kontrol edin; bu program oyunu başlatmadı.\n" + outcome;
+                else if (pluginInstall != null)
+                    outcome = $"❗ OYUNA KURULAMADI: {pluginInstall.Error} Oyun hâlâ İngilizce.\n" + outcome;
                 if (notInstalled)
                     outcome = "❗ OYUNA KURULMADI — oyun bu dosyaları görmez. Oyunda görmek için Kurulum yönetiminden " +
                               "\"Oyun dosyasına kur\" seçip tekrar Başlat'a basın (önbellekten birkaç dakikada biter, önce yedek alınır) " +

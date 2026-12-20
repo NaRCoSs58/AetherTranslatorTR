@@ -67,3 +67,8 @@
 - (20.12) İlerleme çubuğu: aşama başına sabit aralık ([1] 0-10, [2] 10-85, [3] 85-100), geri düşmez (sıfıra dönme düzeltildi) + geçen/kalan süre tahmini. Kalan süre = geçen/ilerleme; ilk 20 sn 'hesaplanıyor'. Uygulamada gerçek çeviriyle doğrulanmadı.
 
 - (20.12) Bildirim: gerçek Windows toast (AUMID kayıt defteri) + oyuna özel ~5 sn bitiş sesi (Sounds klasörü, orijinal mp3 kesilmeden, sonu kısılır). Test edilmedi; NV sesi baştan çalar (güzel bölüm ofseti ayarlanabilir).
+
+## New Vegas bulguları (20.12)
+- Program ZIP/klasör üretmişti ama oyuna KURMAMIŞTI; oyun İngilizce kaldı. Yeni: FO3/NV/Oblivion'da 'Oyunu Çevir' çeviri %100 onaylanınca yedekli kurar (PluginGameInstaller; ESM tarihleri korunur, Aether_Geri_Al.bat). Başarısızsa 'OYUNA KURULAMADI, oyun hâlâ İngilizce' yazar.
+- Topluluk yaması (Nexus 77290) yapısı: FalloutNV-TR.esp/DeadMoney-TR.esp/HonestHearts-TR.esp (override ESP), değiştirilmiş LonesomeRoad/OldWorldBlues.esm, Menus\*.xml (arayüz), textures (tabela/fontlar), Credits.txt, Fallout.ini'de collodin fontları (Karakter düzeltme).
+- AÇIK: Menus\*.xml (ana menü Continue/New/Load...) çevrisi programda yok -> eklenecek. Oyunda doğrulanmadı.
