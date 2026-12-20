@@ -61,7 +61,7 @@ public sealed class ModLibraryWindow : Window
             Content = _cards
         });
         Content = root;
-        Loaded += async (_, _) => await RefreshAsync();
+        Loaded += async (_, _) => { PageTransition.SlideIn(root); await RefreshAsync(); };
         Closed += (_, _) => NexusImageCache.Shutdown();
     }
 

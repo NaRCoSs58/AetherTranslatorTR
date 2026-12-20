@@ -44,7 +44,7 @@ namespace BethesdaTrTranslator.App
 
             if (important)
             {
-                _dispatcher.BeginInvoke(() => _handler(value), DispatcherPriority.Normal);
+                _dispatcher.BeginInvoke(() => _handler(value), DispatcherPriority.Background); // Normal > Input: fazla rapor tıklamaları bekletiyordu
                 return;
             }
 

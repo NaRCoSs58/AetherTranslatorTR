@@ -170,6 +170,9 @@ namespace BethesdaTrTranslator.App
         public MainWindow()
         {
             T("ctor-start");
+            // Çeviri sırasında süreç BelowNormal'a düşürülür ve çeviri işçileri tüm çekirdekleri doldurur;
+            // UI iş parçacığı işçilerle eşit öncelikte kalınca tıklamalar saniyelerce gecikir. UI'yi öne al.
+            try { System.Threading.Thread.CurrentThread.Priority = System.Threading.ThreadPriority.Highest; } catch { }
             InitializeComponent();
             ModSelectionModeCombo.SelectedIndex = ModSelectionStore.Manual ? 1 : 0;
             T("initcomp-done");
@@ -928,7 +931,15 @@ namespace BethesdaTrTranslator.App
                 int index = (_portalCardSlideIndices[mode] + 1) % slides.Count;
                 _portalCardSlideIndices[mode] = index;
                 image.Source = _artworkService.LoadImage(slides[index]);
+                PrefetchArtwork(slides[(index + 1) % slides.Count]);
             }
+        }
+
+        // Bir sonraki slayt resmi arka planda çözülür (2560px decode UI iş parçacığını kilitlemesin).
+        private void PrefetchArtwork(Uri uri)
+        {
+            var svc = _artworkService;
+            _ = Task.Run(() => { try { svc.LoadImage(uri); } catch { } });
         }
 
         private async Task RefreshPortalCardArtworkAsync(CancellationToken token)
@@ -2995,6 +3006,7 @@ namespace BethesdaTrTranslator.App
                 return;
             _slideIndex = (_slideIndex + 1) % _activeSlides.Count;
             ApplyBackdropSlide(_activeSlides[_slideIndex], immediate: false);
+            PrefetchArtwork(_activeSlides[(_slideIndex + 1) % _activeSlides.Count]);
         }
 
         private void ApplyBackdropSlide(Uri slideUri, bool immediate)
@@ -3568,7 +3580,10 @@ namespace BethesdaTrTranslator.App
             if (ModSelectionModeCombo != null) ModSelectionStore.Manual = ModSelectionModeCombo.SelectedIndex == 1;
         }
 
-        private void BtnModLibrary_Click(object sender, RoutedEventArgs e)
+        private void BtnModLibrary_Click(object sender, RoutedEventArgs e) =>
+            PageTransition.Measure("Mod kütüphanesi", OpenModLibraryCore, AppendLog);
+
+        private void OpenModLibraryCore()
         {
             if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null)
             {
@@ -3660,6 +3675,11 @@ namespace BethesdaTrTranslator.App
         private void Nav_Checked(object sender, RoutedEventArgs e)
         {
             if (PanelQuick == null) return;
+            PageTransition.Measure("Menü geçişi", NavSwitchCore, AppendLog);
+        }
+
+        private void NavSwitchCore()
+        {
 
             PanelQuick.Visibility = NavQuick.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
             PanelFiles.Visibility = NavFiles.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -3670,10 +3690,7 @@ namespace BethesdaTrTranslator.App
                 : NavFiles.IsChecked == true ? PanelFiles
                 : NavGlossary.IsChecked == true ? PanelGlossary : PanelHealth;
             if (NavHealth.IsChecked == true) UpdateHealthCapabilities();
-            if (FindResource("PanelFadeIn") is System.Windows.Media.Animation.Storyboard sb)
-            {
-                sb.Begin(activePanel);
-            }
+            PageTransition.SlideIn(activePanel);
         }
 
         private void GameProfileCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -492,8 +492,9 @@ namespace BethesdaTrTranslator.Core.Translation
 
             // 2. Load-balanced alternation across Bing LLM Pool & Google Clients5 Native Array in Hybrid mode
             //    so neither endpoint receives 100% of burst traffic alone!
-            bool preferBingFirst = mode == TranslationEngineMode.BingOnly ||
-                                   (allowBing && allowGoogle && (Interlocked.Increment(ref _hybridCursor) & 1) == 0);
+            // Ölçüm (docs/CEVIRI_MOTORU_TESTI.md): Clients5 ~12 satır/sn, Bing ~2 satır/sn. Clients5 sağlıklı ve
+            // yavaşlatılmamışken önce o denenir; yalnızca Google kısıtlama (pacing) altındayken yük Bing ile paylaşılır.
+            bool preferBingFirst = ShouldPreferBingFirst(mode, allowBing, allowGoogle);
 
             if (preferBingFirst)
             {
@@ -608,6 +609,18 @@ namespace BethesdaTrTranslator.Core.Translation
             }
             return singleResults;
         }
+
+        internal bool ShouldPreferBingFirst(TranslationEngineMode mode, bool allowBing, bool allowGoogle)
+        {
+            if (mode == TranslationEngineMode.BingOnly) return true;
+            if (!allowBing || !allowGoogle) return false;
+            if (!IsClients5Healthy) return true;
+            if (Volatile.Read(ref _clients5IntervalMs) <= 0) return false;
+            return (Interlocked.Increment(ref _hybridCursor) & 1) == 0;
+        }
+
+        /// <summary>Test kancası: Clients5 kısıtlama/hata durumunu taklit eder.</summary>
+        internal void SimulateClients5FailureForTest(bool throttled) => Clients5Failed(throttled);
 
         public async Task<List<string>> TranslateBatchWithContextAsync(IReadOnlyList<string> englishTexts, TranslationEngineMode mode, string context, CancellationToken ct = default)
         {

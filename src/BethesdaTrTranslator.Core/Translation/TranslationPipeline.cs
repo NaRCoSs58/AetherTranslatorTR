@@ -627,6 +627,7 @@ namespace BethesdaTrTranslator.Core.Translation
                     string t = (res[j] ?? string.Empty).Trim().Trim('.', '"');
                     if (string.IsNullOrWhiteSpace(t) || t.Length > 40 || TranslationQualityGuard.HasMojibake(t)) continue;
                     if (t.Equals(phrases[chunk[j]].Src, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!IsCacheSafe(phrases[chunk[j]].Src, t) || TranslationAuditor.LooksUntranslatedEnglish(phrases[chunk[j]].Src, t, _glossary)) continue;
                     var ti = System.Globalization.CultureInfo.GetCultureInfo("tr-TR").TextInfo;
                     string name = phrases[chunk[j]].Name;
                     map[chunk[j]] = name.Length == 0 ? ti.ToTitleCase(t) : ti.ToTitleCase(t) + " " + name;
@@ -715,7 +716,8 @@ namespace BethesdaTrTranslator.Core.Translation
                         !string.Equals(c1.Trim(), src.Trim(), StringComparison.OrdinalIgnoreCase) &&
                         !TranslationQualityGuard.HasMojibake(c1) &&
                         !TranslationAuditor.LooksUntranslatedEnglish(src, c1, _glossary) &&
-                        TagProtector.ValidateTagParity(src, c1))
+                        TagProtector.ValidateTagParity(src, c1) &&
+                        IsCacheSafe(src, c1))
                         tr = c1;
 
                     if (tr == null && src.Length > 120)
@@ -730,7 +732,8 @@ namespace BethesdaTrTranslator.Core.Translation
                             if (!string.IsNullOrWhiteSpace(seg) &&
                                 !TranslationQualityGuard.HasMojibake(seg) &&
                                 !TranslationAuditor.LooksUntranslatedEnglish(prepared, seg, _glossary) &&
-                                TagProtector.ValidateTagParity(prepared, seg))
+                                TagProtector.ValidateTagParity(prepared, seg) &&
+                                IsCacheSafe(prepared, seg))
                                 tr = seg;
                         }
                         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
