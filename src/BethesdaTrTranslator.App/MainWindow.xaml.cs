@@ -53,6 +53,8 @@ namespace BethesdaTrTranslator.App
         private sealed class TranslationJobContext
         {
             public bool Failed { get; set; }
+            public double OverallPct { get; set; }
+            public DateTime StartUtc { get; } = DateTime.UtcNow;
             public string Identity { get; init; } = string.Empty;
             public GameDetectionResult Game { get; init; } = null!;
             public List<DiscoveredPlugin> Plugins { get; init; } = null!;
@@ -3990,6 +3992,42 @@ namespace BethesdaTrTranslator.App
             }
         }
 
+        /// <summary>
+        /// Genel ilerleme: aşama başına sabit aralık ([1] 0-10, [2] 10-85, [3] 85-100). Aşama içi yüzde bu aralığa
+        /// yerleştirilir ve hiçbir zaman geri düşmez, böylece her yeni alt aşamada çubuk sıfıra dönmez.
+        /// </summary>
+        private static double ComputeOverallProgress(TranslationJobContext job, TranslationProgressReport rep)
+        {
+            string phase = rep.Phase ?? string.Empty;
+            (double lo, double hi) = phase.StartsWith("[3]", StringComparison.Ordinal) ? (85.0, 100.0)
+                : phase.StartsWith("[2]", StringComparison.Ordinal) ? (10.0, 85.0)
+                : (0.0, 10.0);
+            double within = rep.Total <= 0 ? 0 : Math.Clamp(rep.Completed / (double)rep.Total, 0, 1);
+            double value = lo + (hi - lo) * within;
+            if (rep.Total > 0 && rep.Completed >= rep.Total && phase.StartsWith("[3]", StringComparison.Ordinal) &&
+                phase.Contains("ONAY", StringComparison.OrdinalIgnoreCase))
+                value = 100;
+            if (value > job.OverallPct) job.OverallPct = Math.Min(100, value);
+            return job.OverallPct;
+        }
+
+        private static string FormatEta(TranslationJobContext job, double overallPct)
+        {
+            double elapsed = (DateTime.UtcNow - job.StartUtc).TotalSeconds;
+            if (overallPct >= 99.5) return $" • Geçen {FormatDuration(elapsed)}";
+            if (overallPct < 3 || elapsed < 20) return $" • Geçen {FormatDuration(elapsed)} • süre hesaplanıyor";
+            double remaining = elapsed / overallPct * (100 - overallPct);
+            return $" • Geçen {FormatDuration(elapsed)} • Kalan ≈ {FormatDuration(remaining)}";
+        }
+
+        private static string FormatDuration(double seconds)
+        {
+            var ts = TimeSpan.FromSeconds(Math.Max(0, seconds));
+            if (ts.TotalHours >= 1) return $"{(int)ts.TotalHours} sa {ts.Minutes} dk";
+            if (ts.TotalMinutes >= 1) return $"{(int)ts.TotalMinutes} dk {ts.Seconds} sn";
+            return $"{ts.Seconds} sn";
+        }
+
         private async void BtnStartTranslation_Click(object sender, RoutedEventArgs e)
         {
             if (_currentGame?.Found != true || _currentGame.Profile == null)
@@ -4199,7 +4237,8 @@ namespace BethesdaTrTranslator.App
                     if (!CanUpdateWindow) return;
                     job.Card.Phase = rep.Phase;
                     job.Card.Detail = rep.Message;
-                    job.Card.Percentage = rep.Percentage;
+                    double overall = ComputeOverallProgress(job, rep);
+                    job.Card.Percentage = overall;
                     UpdatePortalTranslationStrip();
                     DateTime now = DateTime.UtcNow;
                     bool phaseChanged = !string.Equals(job.LastLoggedPhase, rep.Phase, StringComparison.Ordinal);
@@ -4212,8 +4251,8 @@ namespace BethesdaTrTranslator.App
                     {
                         MonitorPhaseText.Text = job.Card.GameName + " — " + GetFriendlyProgressLabel(rep.Phase);
                         MonitorDetailText.Text = GetFriendlyProgressLabel(rep.Message);
-                        MonitorProgress.Value = rep.Percentage;
-                        MonitorPercentText.Text = $"{rep.Percentage:0.0}%";
+                        MonitorProgress.Value = overall;
+                        MonitorPercentText.Text = $"%{overall:0.0}{FormatEta(job, overall)}";
                         FooterStatusText.Text = $"{GetFriendlyProgressLabel(rep.Phase)}: {GetFriendlyProgressLabel(rep.Message)}";
                         FooterProgressText.Text = rep.Total > 0 ? $"{rep.Completed}/{rep.Total}" : string.Empty;
                         UpdateStageBadges(rep.Phase);
@@ -4417,7 +4456,7 @@ namespace BethesdaTrTranslator.App
                 MonitorPhaseText.Text = activeJob.Card.GameName + " — " + GetFriendlyProgressLabel(activeJob.Card.Phase);
                 MonitorDetailText.Text = GetFriendlyProgressLabel(activeJob.Card.Detail);
                 MonitorProgress.Value = activeJob.Card.Percentage;
-                MonitorPercentText.Text = $"{activeJob.Card.Percentage:0.0}%";
+                MonitorPercentText.Text = $"%{activeJob.Card.Percentage:0.0}{FormatEta(activeJob, activeJob.Card.Percentage)}";
             }
         }
 
