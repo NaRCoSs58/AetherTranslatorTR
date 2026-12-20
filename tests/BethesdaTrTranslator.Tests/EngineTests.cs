@@ -1103,12 +1103,15 @@ namespace BethesdaTrTranslator.Tests
                     Language = "en",
                     IsTrustedGameArchive = true
                 };
-                var ex = Assert.Throws<InvalidDataException>(() => BackupManager.CreateBackup(
+                // Eşleşmeyen gevşek dosya kurulumu durdurmaz: silinmeden "_eski_gevsek" klasörüne taşınır.
+                BackupManager.CreateBackup(
                     root, "Skyrim", new[] { rel }, GameType.SkyrimSE, "1.7.104.0",
-                    new Dictionary<string, VerifiedLocalizationSource>(StringComparer.OrdinalIgnoreCase) { [rel] = source }));
+                    new Dictionary<string, VerifiedLocalizationSource>(StringComparer.OrdinalIgnoreCase) { [rel] = source });
 
-                Assert.Contains("eşleşmiyor", ex.Message, StringComparison.OrdinalIgnoreCase);
-                Assert.Equal(localized, File.ReadAllBytes(target));
+                Assert.False(File.Exists(target));
+                string moved = Directory.GetFiles(BackupManager.GetBackupRoot(root), "*.STRINGS", SearchOption.AllDirectories)
+                    .Single(f => f.Contains("_eski_gevsek", StringComparison.OrdinalIgnoreCase));
+                Assert.Equal(localized, File.ReadAllBytes(moved));
             }
             finally
             {

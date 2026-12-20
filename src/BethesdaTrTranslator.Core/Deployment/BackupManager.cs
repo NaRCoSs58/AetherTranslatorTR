@@ -268,7 +268,13 @@ namespace BethesdaTrTranslator.Core.Deployment
                 if (isStringsFile && LocalizationSourceValidator.LooksTurkishStringsFile(relPath, source.Bytes))
                     throw new InvalidDataException($"İngilizce kaynakta Türkçe içerik bulundu: {relPath}. Yedek oluşturulmadı.");
                 if (exists && !string.Equals(ComputeSha256(File.ReadAllBytes(srcPath)), sourceHash, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException($"Kurulu {relPath} dosyası doğrulanmış BSA kaynağıyla eşleşmiyor. Güvenli yedek/kurulum durduruldu.");
+                {
+                    // Eski/yabancı gevşek dosya (önceki yama, mod kalıntısı): silinmez, ayrı klasöre taşınır;
+                    // oyun BSA'daki doğrulanmış orijinali kullanır ve kurulum durmaz.
+                    string stray = Path.Combine(GetBackupRoot(gameInstallPath), backupId + "_eski_gevsek", "Data", relPath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(stray)!);
+                    File.Move(srcPath, stray);
+                }
             }
 
             Directory.CreateDirectory(backupDir);
