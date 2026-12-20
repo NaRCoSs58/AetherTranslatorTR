@@ -561,6 +561,7 @@ namespace BethesdaTrTranslator.App
             T("detect-done");
             _isUiInitialized = true;
             _startupDetectionDone = true;
+            BuildGameSwitcher();
             if (Environment.GetEnvironmentVariable("AETHER_IMG_TEST") is { Length: > 0 } imgIds)
                 _ = Task.Run(async () =>
                 {
@@ -4115,7 +4116,7 @@ namespace BethesdaTrTranslator.App
                 Glossary = glossarySnapshot,
                 Cache = jobCache,
                 ActivityLogPath = Path.Combine(identity, "activity.log"),
-                Card = new TranslationJobCard { GameName = profile.DisplayName }
+                Card = new TranslationJobCard { GameName = ShortGameName(family) + (modsOnly ? " — Mod Çevirisi" : "") }
             };
             _translationJobs.Add(identity, job);
             _translationJobCards.Add(job.Card);
@@ -4494,7 +4495,7 @@ namespace BethesdaTrTranslator.App
             bool currentRunning = _isRunning;
             BtnStartTop.IsEnabled = !currentRunning;
             BtnStartMods.IsEnabled = !currentRunning;
-            GameProfileCombo.IsEnabled = !currentRunning;
+            GameProfileCombo.IsEnabled = true; // çeviri sürerken de oyunlar arası geçiş serbest
             EngineCombo.IsEnabled = QualityProfileCombo.IsEnabled = ChkEngineFallback.IsEnabled = CharacterProfileCombo.IsEnabled = !currentRunning;
             SettingsEngineCombo.IsEnabled = SettingsQualityCombo.IsEnabled = SettingsFallbackCheck.IsEnabled = SettingsCharacterProfileCombo.IsEnabled = !currentRunning;
             BtnOpenSettingsPortal.IsEnabled = BtnOpenSettingsWorkspace.IsEnabled = true;

@@ -768,12 +768,12 @@
                                                     CornerRadius="5" Padding="8,5" Margin="3,2">
                                                 <Grid>
                                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                                    <DockPanel Grid.Row="0" LastChildFill="False">
-                                                        <TextBlock Text="{Binding GameName}" Foreground="#F1F5F9" FontSize="10.5"
-                                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
-                                                        <TextBlock Text="{Binding Phase}" DockPanel.Dock="Right" Foreground="#E9C96F"
-                                                                   FontSize="10.5" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="130"/>
-                                                    </DockPanel>
+                                                    <StackPanel Grid.Row="0">
+                                                        <TextBlock Text="{Binding GameName}" Foreground="#F1F5F9" FontSize="11.5"
+                                                                   FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding Phase}" Foreground="#E9C96F"
+                                                                   FontSize="10.5" TextWrapping="Wrap"/>
+                                                    </StackPanel>
                                                     <ProgressBar Grid.Row="1" Minimum="0" Maximum="100" Value="{Binding Percentage}"
                                                                  Height="4" Margin="0,4,0,3" Background="#26303A" Foreground="#D4B46A"/>
                                                     <TextBlock Grid.Row="2" Text="{Binding Detail}" Foreground="#B9C4CE" FontSize="10.5"
@@ -950,6 +950,8 @@
 
                                 <!-- BOTTOM TELEMETRY & HOTKEYS (CLEAN HAIRLINE DIVIDED, NO NESTED BOXES) -->
                                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                    <TextBlock Text="OYUNLAR" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,4"/>
+                                    <WrapPanel x:Name="GameSwitcherPanel" Margin="0,0,0,8"/>
                                     <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,8"/>
                                     <TextBlock Text="SÜRÜM NOTLARI" Foreground="{DynamicResource AccentGold}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,2"/>
                                     <TextBlock x:Name="SidebarReleaseNotes" Text="v2.0" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,6"/>
