@@ -148,12 +148,12 @@ namespace BethesdaTrTranslator.App
                 {
                     Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90)
                 };
-                var grid = new Grid();
+                var grid = new Grid { ClipToBounds = true };
                 grid.Children.Add(hero); grid.Children.Add(shade); grid.Children.Add(label);
                 var btn = new Button
                 {
                     Content = grid, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,Margin = new Thickness(3), Padding = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand,
-                    Background = Brushes.Transparent, BorderThickness = new Thickness(family == current?.Family ? 2 : 1),
+                    Background = Brushes.Transparent, BorderThickness = new Thickness(2),
                     ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
                     Tag = family
                 };
