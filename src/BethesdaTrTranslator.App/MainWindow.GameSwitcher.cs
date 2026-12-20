@@ -132,33 +132,29 @@ namespace BethesdaTrTranslator.App
             {
                 var family = opt.Family;
                 long mins = _switcherPlay.TryGetValue(family, out long pm) ? pm : 0;
-                var hero = new Image
-                {
-                    Stretch = Stretch.UniformToFill,
-                    Source = new BitmapImage(new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + SwitcherHeroUri(family)))
-                };
-                RenderOptions.SetBitmapScalingMode(hero, BitmapScalingMode.HighQuality);
+                var heroSrc = new BitmapImage(new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + SwitcherHeroUri(family)));
                 var label = new TextBlock
                 {
                     Text = ShortGameName(family), Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.Bold,
                     TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
                     Margin = new Thickness(3, 0, 3, 6)
                 };
-                var shade = new Border
+                // Resim kartın tamamını kaplar (fırça olarak): her kart aynı hücre boyunda, resim oranı farkı boşluk bırakmaz.
+                var grid = new Grid
                 {
-                    Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90)
+                    Background = new ImageBrush(heroSrc) { Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Center, AlignmentY = AlignmentY.Center }
                 };
-                var grid = new Grid { ClipToBounds = true };
-                grid.Children.Add(hero); grid.Children.Add(shade); grid.Children.Add(label);
-                var btn = new Button
+                grid.Children.Add(new Border { Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90) });
+                grid.Children.Add(label);
+                var btn = new Border
                 {
-                    Content = grid, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,Margin = new Thickness(3), Padding = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand,
-                    Background = Brushes.Transparent, BorderThickness = new Thickness(2),
+                    Child = grid, Margin = new Thickness(3), BorderThickness = new Thickness(2), Cursor = System.Windows.Input.Cursors.Hand,
+                    HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
                     ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
                     Tag = family
                 };
-                btn.SetResourceReference(Control.BorderBrushProperty, family == current?.Family ? "AccentGold" : "BorderSubtle");
-                btn.Click += (s, _) =>
+                btn.SetResourceReference(Border.BorderBrushProperty, family == current?.Family ? "AccentGold" : "BorderSubtle");
+                btn.MouseLeftButtonUp += (s, _) =>
                 {
                     var target = GameProfileCombo.Items.OfType<GameFamilyOption>().FirstOrDefault(o => o.Family == family);
                     if (target != null && !ReferenceEquals(GameProfileCombo.SelectedItem, target))
