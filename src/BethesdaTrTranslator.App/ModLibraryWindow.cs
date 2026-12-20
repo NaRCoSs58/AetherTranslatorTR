@@ -300,22 +300,39 @@ public sealed class ModLibraryWindow : Window
         foreach (var next in candidates)
         {
             string? src;
-            try { src = await next(); } catch (Exception) { src = null; }
+            try { src = await next(); } catch (Exception ex) { ImgLog($"{meta.Name}: kaynak hatası {ex.Message}"); src = null; }
             if (string.IsNullOrEmpty(src) || _usedImages.Contains(src)) continue;
             var bmp = await Task.Run(() => LoadFrozen(src));
-            if (bmp == null) continue;
+            if (bmp == null) { ImgLog($"{meta.Name}: çözülemedi {src}"); continue; }
             string key = ImageKey(src, bmp);
             if (!_usedImages.Add(src) || !_usedImages.Add(key)) continue;
-            target.Source = bmp;
-            nameTag.Visibility = Visibility.Collapsed;
+            try
+            {
+                if (target.Dispatcher.CheckAccess()) { target.Source = bmp; nameTag.Visibility = Visibility.Collapsed; }
+                else await target.Dispatcher.InvokeAsync(() => { target.Source = bmp; nameTag.Visibility = Visibility.Collapsed; });
+            }
+            catch (Exception ex) { ImgLog($"{meta.Name}: gösterilemedi {ex.Message}"); continue; }
             return;
         }
+        ImgLog($"{meta.Name}: resim yok (id={meta.NexusId}, url={(meta.PictureUrl.Length > 0)}, yerel={(meta.ImagePath.Length > 0)})");
         // Gelmedi (ağ yok, Nexus oturumu açılmadı...): pencere açıkken birkaç kez yeniden denenir.
         if (meta.NexusId > 0 || meta.PictureUrl.Length > 0)
         {
             _pendingImages.Add((meta, target, nameTag, tries + 1));
             EnsureImageRetryTimer();
         }
+    }
+
+    private static readonly object ImgLogLock = new();
+    private static void ImgLog(string line)
+    {
+        try
+        {
+            lock (ImgLogLock)
+                File.AppendAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "mod_resim.log"),
+                    $"[{DateTime.Now:HH:mm:ss}] {line}{Environment.NewLine}");
+        }
+        catch (IOException) { }
     }
 
     private void EnsureImageRetryTimer()
