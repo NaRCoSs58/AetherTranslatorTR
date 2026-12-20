@@ -1,4 +1,4 @@
-<Application x:Class="BethesdaTrTranslator.App.App"
+﻿<Application x:Class="BethesdaTrTranslator.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
@@ -349,7 +349,7 @@
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentGoldHover}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource BtnHoverText}"/>
+                                <Setter Property="Foreground" Value="#060709"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Trigger.EnterActions>
