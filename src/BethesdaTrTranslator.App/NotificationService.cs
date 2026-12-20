@@ -73,7 +73,9 @@ namespace BethesdaTrTranslator.App
 
         private static string? SoundFor(GameType type) => type switch
         {
-            GameType.SkyrimSE or GameType.SkyrimLE or GameType.SkyrimVR or GameType.OblivionClassic or GameType.OblivionRemastered => "skyrim.mp3",
+            GameType.SkyrimSE or GameType.SkyrimLE or GameType.SkyrimVR => "skyrim.mp3",
+            GameType.OblivionClassic => "oblivion_classic.mp3",
+            GameType.OblivionRemastered => "oblivion_remastered.mp3",
             GameType.Fallout3 => "fallout3.mp3",
             GameType.FalloutNV => "falloutnv.mp3",
             GameType.Fallout4 or GameType.Fallout4VR => "fallout4.mp3",
