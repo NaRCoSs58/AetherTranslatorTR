@@ -105,6 +105,7 @@ namespace BethesdaTrTranslator.Core.Translation
         {
             if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(translated)) return false;
             if (!TagProtector.ValidateTagParity(source, translated)) return false;
+            if (TranslationCacheDb.IsKnownBadPair(source, translated)) return false;
             if (TurkishTextHeuristics.LooksTurkish(source)) return string.Equals(source, translated, StringComparison.Ordinal);
             if (TurkishTextHeuristics.HasMixedEnglishClause(translated)) return false;
             if (TurkishTextHeuristics.StatementTurnedIntoQuestion(source, translated)) return false;

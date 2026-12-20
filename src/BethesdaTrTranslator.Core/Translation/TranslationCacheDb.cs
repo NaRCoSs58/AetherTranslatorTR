@@ -89,6 +89,77 @@ namespace BethesdaTrTranslator.Core.Translation
             index.ExecuteNonQuery();
         }
 
+        /// <summary>Bilinen yanlış önbellek eşleşmeleri (kaynak → hatalı hedef); yüklenmez, bakımda silinir.</summary>
+        public static readonly IReadOnlyList<(string Source, string BadTarget)> KnownBadPairs = new[]
+        {
+            ("Courser", "Daha kaba"),
+            ("synth", "sentez"),
+            ("Synth", "Sentez"),
+            ("hip-fire", "kalça ateşi"),
+            ("Hip-fire", "Kalça ateşi"),
+        };
+
+        public static bool IsKnownBadPair(string source, string translated)
+        {
+            foreach (var (s, t) in KnownBadPairs)
+                if (string.Equals(source?.Trim(), s, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(translated?.Trim(), t, StringComparison.CurrentCultureIgnoreCase))
+                    return true;
+            return false;
+        }
+
+        /// <summary>Önbellek satırı güvenli değil mi (Türkçe→başka, etiket uyumsuz, karışık dil, İngilizce yankı, kara liste)?</summary>
+        public static bool IsUnsafeRow(string source, string translated) =>
+            IsKnownBadPair(source, translated) ||
+            TranslationPipeline.IsUntranslatedEcho(source, translated) ||
+            !TranslationPipeline.IsCacheSafe(source, translated);
+
+        /// <summary>
+        /// Bakım: güvensiz satırları siler. Silmeden önce yanına zaman damgalı .yedek kopyası alınır.
+        /// Silinen satır sayısını döndürür (dosya yoksa 0).
+        /// </summary>
+        public static int PurgeUnsafe(string dbPath)
+        {
+            if (!File.Exists(dbPath)) return 0;
+            using var connection = OpenConnection(dbPath);
+            using (var cp = connection.CreateCommand())
+            {
+                cp.CommandText = "PRAGMA wal_checkpoint(TRUNCATE)";
+                cp.ExecuteNonQuery();
+            }
+            var toDelete = new List<(string Hash, string Lang)>();
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.CommandText = "SELECT source_hash, target_lang, source_text, translated_text FROM translations";
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                    if (IsUnsafeRow(r.GetString(2), r.GetString(3))) toDelete.Add((r.GetString(0), r.GetString(1)));
+            }
+            if (toDelete.Count == 0) { SqliteConnection.ClearPool(connection); return 0; }
+
+            string backup = dbPath + "." + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".yedek";
+            using (var bk = connection.CreateCommand())
+            {
+                bk.CommandText = "VACUUM INTO $p";
+                bk.Parameters.AddWithValue("$p", backup);
+                bk.ExecuteNonQuery();
+            }
+            if (!File.Exists(backup)) throw new IOException("Önbellek yedeği alınamadı: " + backup);
+
+            using (var tx = connection.BeginTransaction())
+            {
+                using var del = connection.CreateCommand();
+                del.Transaction = tx;
+                del.CommandText = "DELETE FROM translations WHERE source_hash = $h AND target_lang = $l";
+                var ph = del.Parameters.Add("$h", SqliteType.Text);
+                var pl = del.Parameters.Add("$l", SqliteType.Text);
+                foreach (var (h, l) in toDelete) { ph.Value = h; pl.Value = l; del.ExecuteNonQuery(); }
+                tx.Commit();
+            }
+            SqliteConnection.ClearPool(connection);
+            return toDelete.Count;
+        }
+
         public int GetEntryCount()
         {
             lock (_gate)

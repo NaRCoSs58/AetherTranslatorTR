@@ -1125,7 +1125,7 @@
                                                 <CheckBox x:Name="ChkSkipDragon" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,4" Checked="SkyrimDragonProtection_Changed" Unchecked="SkyrimDragonProtection_Changed">
                                                     <TextBlock Text="Skyrim: özgün Dovahzul'u koru; normal diyalogları çevir" TextWrapping="Wrap"/>
                                                 </CheckBox>
-                                                <CheckBox x:Name="ChkFontGlyphPatch" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,5">
+                                                <CheckBox x:Name="ChkFontGlyphPatch" IsChecked="True" Checked="WorkspaceToggle_Changed" Unchecked="WorkspaceToggle_Changed" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,5">
                                                     <TextBlock Text="Orijinal fonta Türkçe harf (ğ, ı, ş) ekle — Kare kutucuk önler" TextWrapping="Wrap"/>
                                                 </CheckBox>
                                                 <CheckBox x:Name="ChkIncludeMods" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,3" Checked="IncludeMods_Changed" Unchecked="IncludeMods_Changed"
@@ -1172,7 +1172,7 @@
                                                 </StackPanel>
                                                 <TextBlock x:Name="ModManagerStatusText" Text="Mod Yöneticisi kontrol ediliyor..." Foreground="{DynamicResource TextSecondary}"
                                                            FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,5"/>
-                                                <ComboBox x:Name="LanguageStrategyCombo" Height="28" SelectedIndex="0" Margin="0,0,0,6">
+                                                <ComboBox x:Name="LanguageStrategyCombo" Height="28" SelectedIndex="0" SelectionChanged="WorkspaceToggle_Changed" Margin="0,0,0,6">
                                                     <ComboBoxItem Content="İngilizceyi Türkçe Yap (_English.STRINGS)"/>
                                                     <ComboBoxItem Content="Yeni Dil Ekle (_Turkish + sLanguage=TURKISH)"/>
                                                 </ComboBox>
@@ -1221,7 +1221,7 @@
                                                 <Grid Grid.Column="1" Width="380" HorizontalAlignment="Right" VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                                    <CheckBox x:Name="ChkAlsoTranslateMods" Grid.Row="3" Grid.ColumnSpan="2" IsChecked="True" FontSize="11" Margin="2,3,0,0"
+                                                    <CheckBox x:Name="ChkAlsoTranslateMods" Grid.Row="3" Grid.ColumnSpan="2" IsChecked="True" Checked="WorkspaceToggle_Changed" Unchecked="WorkspaceToggle_Changed" FontSize="11" Margin="2,3,0,0"
                                                               Content="Oyunu Çevir'e basınca modları da çevir (ikisi bir arada)"
                                                               ToolTip="Oyun çevirisi bitince mod çevirisi otomatik başlar."/>
                                                     <Button x:Name="BtnStartTop" Grid.Row="0" Grid.Column="0" local:ButtonIcon.Data="{StaticResource IconPlay}" Content="OYUNU ÇEVİR  [E]" Style="{StaticResource PrimaryGoldButton}" Padding="8,6" FontSize="11" Margin="0,2,3,2" Click="BtnStartTranslation_Click"/>

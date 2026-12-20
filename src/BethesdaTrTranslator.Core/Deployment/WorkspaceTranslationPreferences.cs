@@ -14,11 +14,21 @@ namespace BethesdaTrTranslator.Core.Deployment
         public bool LiteraryBookTranslation { get; set; }
         public bool FalloutNoteTranslation { get; set; } = true;
         public bool SkipSkyrimDragonLanguage { get; set; } = true;
+        // Oyun başına kalıcı arayüz seçimleri; null = henüz kaydedilmedi (mevcut değer korunur).
+        public bool? EngineSaved { get; set; }
+        public int? InstallModeIndex { get; set; }
+        public int? LanguageStrategyIndex { get; set; }
+        public bool? FontGlyphPatch { get; set; }
+        public bool? IncludeMods { get; set; }
+        public bool? AlsoTranslateMods { get; set; }
+        public bool? AddToManager { get; set; }
+        public int? ManagerKindIndex { get; set; }
     }
 
     public static class WorkspaceTranslationPreferencesStore
     {
         private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+        private static readonly object SaveLock = new();
 
         public static string GetPath(GameType gameType, string installPath, string? appDataRoot = null) =>
             Path.Combine(GameDataIsolation.GetScopeRoot(gameType, installPath, appDataRoot), "settings", "translation-profile.json");
@@ -56,11 +66,22 @@ namespace BethesdaTrTranslator.Core.Deployment
                     ? preferences.CharacterProfile : "Neutral",
                 LiteraryBookTranslation = preferences.LiteraryBookTranslation,
                 FalloutNoteTranslation = preferences.FalloutNoteTranslation,
-                SkipSkyrimDragonLanguage = preferences.SkipSkyrimDragonLanguage
+                SkipSkyrimDragonLanguage = preferences.SkipSkyrimDragonLanguage,
+                EngineSaved = preferences.EngineSaved,
+                InstallModeIndex = preferences.InstallModeIndex is int im ? Math.Clamp(im, 0, 1) : null,
+                LanguageStrategyIndex = preferences.LanguageStrategyIndex is int ls ? Math.Clamp(ls, 0, 1) : null,
+                FontGlyphPatch = preferences.FontGlyphPatch,
+                IncludeMods = preferences.IncludeMods,
+                AlsoTranslateMods = preferences.AlsoTranslateMods,
+                AddToManager = preferences.AddToManager,
+                ManagerKindIndex = preferences.ManagerKindIndex is int mk ? Math.Clamp(mk, 0, 1) : null
             };
             string tempPath = path + ".tmp";
-            File.WriteAllText(tempPath, JsonSerializer.Serialize(safe, JsonOptions));
-            File.Move(tempPath, path, overwrite: true);
+            lock (SaveLock)
+            {
+                File.WriteAllText(tempPath, JsonSerializer.Serialize(safe, JsonOptions));
+                File.Move(tempPath, path, overwrite: true);
+            }
         }
     }
 }

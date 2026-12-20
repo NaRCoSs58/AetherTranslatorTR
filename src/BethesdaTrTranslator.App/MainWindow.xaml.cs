@@ -278,9 +278,7 @@ namespace BethesdaTrTranslator.App
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             TxtOutputFolder.Text = baseDir.Contains("_xTranslator", StringComparison.OrdinalIgnoreCase)
                 ? Path.Combine(baseDir, "ModOutput")
-                : Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                    "AetherTranslator_Mod_Ciktisi");
+                : OutputFolderPolicy.GetDefault("Modlar");
 
             // Taranan dosyalar listesi yalnızca oyun/DLC/Creation Club dosyalarını gösterir; modlar Mod Kütüphanesi'ndedir.
             var pluginView = System.Windows.Data.CollectionViewSource.GetDefaultView(_plugins);
@@ -341,6 +339,8 @@ namespace BethesdaTrTranslator.App
 
         private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
         {
+            _prefsSaveTimer?.Stop();
+            FlushWorkspacePreferences(); // kapanırken oyun ayarı kaybolmasın
             if (_allowFinalClose) return;
             if (_userSettings.MinimizeToTray && !_exitFromTray && !_closeStarted)
             {
@@ -1206,6 +1206,12 @@ namespace BethesdaTrTranslator.App
                 0 => "Çeviri sonunda oyun Data dosyalarına yedekli kurulum yapılır.",
                 _ => "Çıktı biçimini seçin."
             };
+            if (!_loadingWorkspacePreferences) SaveWorkspaceTranslationPreferences();
+        }
+
+        private void WorkspaceToggle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_loadingWorkspacePreferences && _isUiInitialized) SaveWorkspaceTranslationPreferences();
         }
 
         private void QualityProfileCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1273,8 +1279,17 @@ namespace BethesdaTrTranslator.App
         {
             var activeProfile = _currentGame?.Profile;
             if (_loadingWorkspacePreferences || _currentGame?.Found != true || activeProfile == null || string.IsNullOrWhiteSpace(_currentGame.InstallPath)) return;
-            WorkspaceTranslationPreferencesStore.Save(activeProfile.GameType, _currentGame.InstallPath, new WorkspaceTranslationPreferences
+            // Değerler şimdi (UI thread) alınır; disk yazımı debounce ile arka planda yapılır.
+            var snapshot = new WorkspaceTranslationPreferences
             {
+                EngineSaved = true,
+                InstallModeIndex = InstallModeCombo.SelectedIndex,
+                LanguageStrategyIndex = LanguageStrategyCombo.SelectedIndex,
+                FontGlyphPatch = ChkFontGlyphPatch.IsChecked == true,
+                IncludeMods = ChkIncludeMods.IsChecked == true,
+                AlsoTranslateMods = ChkAlsoTranslateMods.IsChecked == true,
+                AddToManager = ChkAddToManager.IsChecked == true,
+                ManagerKindIndex = CmbManagerKind.SelectedIndex,
                 EngineSelectionIndex = Math.Clamp(EngineCombo.SelectedIndex, 0, 7),
                 QualityProfileSelectionIndex = Math.Clamp(QualityProfileCombo.SelectedIndex, 0, 4),
                 AllowAutomaticFallback = ChkEngineFallback.IsChecked == true,
@@ -1285,7 +1300,35 @@ namespace BethesdaTrTranslator.App
                     ChkFalloutNotes.IsChecked == true,
                 SkipSkyrimDragonLanguage = (activeProfile.GameType is GameType.SkyrimSE or GameType.SkyrimLE or GameType.SkyrimVR) &&
                     ChkSkipDragon.IsChecked == true
-            }, _appDataRoot);
+            };
+            var gameType = activeProfile.GameType;
+            string installPath = _currentGame.InstallPath;
+            lock (_pendingPrefsLock) _pendingPrefs = (gameType, installPath, snapshot);
+            if (_prefsSaveTimer == null)
+            {
+                _prefsSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+                _prefsSaveTimer.Tick += (_, _) =>
+                {
+                    _prefsSaveTimer!.Stop();
+                    _ = Task.Run(FlushWorkspacePreferences);
+                };
+            }
+            _prefsSaveTimer.Stop();
+            _prefsSaveTimer.Start();
+        }
+
+        private readonly object _pendingPrefsLock = new();
+        private (GameType Game, string Install, WorkspaceTranslationPreferences Prefs)? _pendingPrefs;
+        private DispatcherTimer? _prefsSaveTimer;
+
+        /// <summary>Bekleyen oyun ayarını diske yazar (arka planda veya kapanışta senkron çağrılabilir).</summary>
+        private void FlushWorkspacePreferences()
+        {
+            (GameType Game, string Install, WorkspaceTranslationPreferences Prefs)? item;
+            lock (_pendingPrefsLock) { item = _pendingPrefs; _pendingPrefs = null; }
+            if (item is not { } p) return;
+            try { WorkspaceTranslationPreferencesStore.Save(p.Game, p.Install, p.Prefs, _appDataRoot); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
         private async void BtnTestDeepL_Click(object sender, RoutedEventArgs e)
@@ -1521,11 +1564,19 @@ namespace BethesdaTrTranslator.App
             GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
             LblGlossaryScanInfo.Text = $"Dahili + {builtInReport.ExternalFilesScanned + externalFiles} dosya";
 
-            string defaultOutput = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                $"AetherTranslator_{result.Profile.GameType}_{Path.GetFileName(result.InstallPath)}_Cikti");
+            // Varsayılan çıktı: Desktop\AetherTranslatorTR_Ciktilar\<Oyun>. Çıkarılmış USB / masaüstü kökü / eski
+            // masaüstü klasörü kayıtlıysa varsayılana dönülür ve kayıt güncellenir (mevcut dosyalara dokunulmaz).
             string outputSettingsPath = Path.Combine(identity, "output_folder.txt");
-            string storedOutput = File.Exists(outputSettingsPath) ? File.ReadAllText(outputSettingsPath).Trim() : string.Empty;
-            TxtOutputFolder.Text = Directory.Exists(storedOutput) ? storedOutput : defaultOutput;
+            string storedOutput = string.Empty;
+            try { if (File.Exists(outputSettingsPath)) storedOutput = File.ReadAllText(outputSettingsPath).Trim(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            string resolvedOutput = OutputFolderPolicy.Resolve(storedOutput, result.Profile.GameType.ToString(), out bool outputReplaced);
+            TxtOutputFolder.Text = resolvedOutput;
+            if (outputReplaced && !string.IsNullOrEmpty(storedOutput))
+            {
+                try { SaveGameWorkspaceSetting("output_folder.txt", resolvedOutput); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
             _lastUnresolvedLineCount = _unresolvedByWorkspace.TryGetValue(identity, out int unresolved) ? unresolved : 0;
             if (_lastUnresolvedLineCount > 0)
             {
@@ -1540,6 +1591,7 @@ namespace BethesdaTrTranslator.App
         private void LoadWorkspaceTranslationPreferences(GameDetectionResult result)
         {
             if (result.Profile == null || string.IsNullOrWhiteSpace(result.InstallPath)) return;
+            FlushWorkspacePreferences(); // önceki oyunun bekleyen ayarı kaybolmasın
             string path = WorkspaceTranslationPreferencesStore.GetPath(result.Profile.GameType, result.InstallPath, _appDataRoot);
             var preferences = File.Exists(path)
                 ? WorkspaceTranslationPreferencesStore.Load(result.Profile.GameType, result.InstallPath, _appDataRoot)
@@ -1552,8 +1604,24 @@ namespace BethesdaTrTranslator.App
             _loadingWorkspacePreferences = true;
             try
             {
-                EngineCombo.SelectedIndex = 0; // her oyunda Otomatik Mod
-                SettingsEngineCombo.SelectedIndex = 0;
+                // Oyun için kaydedilmiş motor varsa geri yüklenir; ilk kez açılan oyunda Otomatik Mod.
+                int engineIndex = preferences.EngineSaved == true ? preferences.EngineSelectionIndex : 0;
+                EngineCombo.SelectedIndex = engineIndex;
+                SettingsEngineCombo.SelectedIndex = engineIndex;
+                if (preferences.InstallModeIndex is int installMode) InstallModeCombo.SelectedIndex = installMode;
+                if (preferences.LanguageStrategyIndex is int langMode) LanguageStrategyCombo.SelectedIndex = langMode;
+                if (preferences.FontGlyphPatch is bool fontPatch) ChkFontGlyphPatch.IsChecked = fontPatch;
+                if (preferences.AlsoTranslateMods is bool alsoMods) ChkAlsoTranslateMods.IsChecked = alsoMods;
+                _workspaceOwnsModPrefs = preferences.IncludeMods.HasValue || preferences.AddToManager.HasValue;
+                if (preferences.IncludeMods is bool includeMods)
+                    ChkIncludeMods.IsChecked = includeMods;
+                _loadingManagerPref = true;
+                try
+                {
+                    if (preferences.AddToManager is bool addToManager) ChkAddToManager.IsChecked = addToManager;
+                    if (preferences.ManagerKindIndex is int managerKind) CmbManagerKind.SelectedIndex = managerKind;
+                }
+                finally { _loadingManagerPref = false; }
                 QualityProfileCombo.SelectedIndex = preferences.QualityProfileSelectionIndex;
                 SettingsQualityCombo.SelectedIndex = preferences.QualityProfileSelectionIndex;
                 ChkEngineFallback.IsChecked = preferences.AllowAutomaticFallback;
@@ -1609,7 +1677,7 @@ namespace BethesdaTrTranslator.App
                 _cacheDatabases[portalIdentity] = _cacheDb;
             }
             LoadDictionaries();
-            TxtOutputFolder.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "AetherTranslator_Mod_Ciktisi");
+            TxtOutputFolder.Text = OutputFolderPolicy.GetDefault("Modlar");
             _lastUnresolvedLineCount = 0;
             BtnRetryMissing.Visibility = Visibility.Collapsed;
             UpdateTranslationControlAvailability();
@@ -3502,7 +3570,8 @@ namespace BethesdaTrTranslator.App
         {
             if (_modSourceSettingsLoaded) return;
             _modSourceSettingsLoaded = true;
-            LoadManagerPref();
+            bool workspaceOwns = _workspaceOwnsModPrefs; // oyun başına kayıt varsa global değer onu ezmez
+            if (!workspaceOwns) LoadManagerPref();
             try
             {
                 if (!File.Exists(ModSourceSettingsPath)) return;
@@ -3510,13 +3579,14 @@ namespace BethesdaTrTranslator.App
                 if (s == null) return;
                 _extraModFolders.Clear();
                 _extraModFolders.AddRange(s.ExtraFolders.Where(Directory.Exists));
-                ChkIncludeMods.IsChecked = s.IncludeMods;
+                if (!workspaceOwns) ChkIncludeMods.IsChecked = s.IncludeMods;
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
         }
 
         private string ManagerPrefPath => Path.Combine(_appDataRoot, "manager_pref.txt");
         private bool _loadingManagerPref;
+        private bool _workspaceOwnsModPrefs;
 
         private void LoadManagerPref()
         {
@@ -3535,6 +3605,7 @@ namespace BethesdaTrTranslator.App
         private void ManagerPref_Changed(object sender, RoutedEventArgs e)
         {
             if (_loadingManagerPref || !_isUiInitialized || CmbManagerKind == null || ChkAddToManager == null) return;
+            SaveWorkspaceTranslationPreferences();
             try
             {
                 Directory.CreateDirectory(_appDataRoot);
@@ -3556,6 +3627,7 @@ namespace BethesdaTrTranslator.App
 
         private void IncludeMods_Changed(object sender, RoutedEventArgs e)
         {
+            if (_isUiInitialized && !_loadingWorkspacePreferences) SaveWorkspaceTranslationPreferences();
             if (!_isUiInitialized || !_modSourceSettingsLoaded) return;
             bool on = ChkIncludeMods.IsChecked == true;
             if (ChkIncludeModsSettings != null && ChkIncludeModsSettings.IsChecked != on) ChkIncludeModsSettings.IsChecked = on;

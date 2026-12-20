@@ -7,6 +7,7 @@ using BethesdaTrTranslator.Core.Formats;
 using BethesdaTrTranslator.Core.Fonts;
 using BethesdaTrTranslator.Core.Models;
 using BethesdaTrTranslator.Core.Deployment;
+using BethesdaTrTranslator.Core.Translation;
 
 namespace BethesdaTrTranslator.Core.Games
 {
@@ -540,6 +541,20 @@ namespace BethesdaTrTranslator.Core.Games
                    name.Equals("Translate_en.txt", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>Gevşek Translate_*.txt önceki Türkçe kurulumdan kalmış mı (değerlerin belirgin kısmı Türkçe)?</summary>
+        internal static bool LooksTurkishInterfaceText(byte[] bytes)
+        {
+            try
+            {
+                var values = InterfaceTextCodec.Read(bytes).Lines
+                    .Where(l => l.Key != null && !string.IsNullOrWhiteSpace(l.Value)).Select(l => l.Value!).ToList();
+                if (values.Count == 0) return false;
+                int tr = values.Count(v => TurkishTextHeuristics.LooksTurkish(v));
+                return tr >= 3 && tr * 20 >= values.Count; // ≥%5 Türkçe satır
+            }
+            catch { return false; }
+        }
+
         private static void AddEnglishInterfaceText(
             GameProfile profile,
             string dataPath,
@@ -551,21 +566,27 @@ namespace BethesdaTrTranslator.Core.Games
             string preferredName = fallout ? "Translate_en.txt" : "Translate_ENGLISH.txt";
             string alternateName = fallout ? "Translate_ENGLISH.txt" : "Translate_en.txt";
             string interfaceDir = Path.Combine(dataPath, "Interface");
-            string? selectedName = new[] { preferredName, alternateName }.FirstOrDefault(name =>
-                File.Exists(Path.Combine(interfaceDir, name)) || archived.ContainsKey(name));
-            if (selectedName == null) return;
-
+            // İngilizce kaynak her zaman resmî arşiv kopyasıdır; Data\Interface'taki gevşek dosya önceki Türkçe
+            // kurulumumuzdan kalmış olabilir (kökeni doğrulanamaz → yedek durur). Gevşek kopya yalnızca arşivde
+            // hiç yoksa ve Türkçe görünmüyorsa kullanılır.
+            string? selectedName = new[] { preferredName, alternateName }.FirstOrDefault(name => archived.ContainsKey(name));
             byte[] bytes;
-            string loosePath = Path.Combine(interfaceDir, selectedName);
-            if (File.Exists(loosePath))
-                bytes = File.ReadAllBytes(loosePath); // Loose Data files correctly override archived resources.
-            else
+            if (selectedName != null)
+            {
                 bytes = archived[selectedName].Bytes;
+            }
+            else
+            {
+                selectedName = new[] { preferredName, alternateName }.FirstOrDefault(name => File.Exists(Path.Combine(interfaceDir, name)));
+                if (selectedName == null) return;
+                bytes = File.ReadAllBytes(Path.Combine(interfaceDir, selectedName));
+                if (LooksTurkishInterfaceText(bytes)) return;
+            }
 
             string relativePath = Path.Combine("Interface", selectedName);
             workspace.OriginalStringsFileBytes[relativePath] = bytes;
             // Yedek/kurulum için kökeni doğrulanabilir olsun: bayt'lar resmî arşivden geliyorsa kaynak olarak kaydedilir.
-            if (!File.Exists(loosePath) && archived.TryGetValue(selectedName, out var arch) && File.Exists(arch.Archive))
+            if (archived.TryGetValue(selectedName, out var arch) && File.Exists(arch.Archive))
             {
                 var ai = new FileInfo(arch.Archive);
                 workspace.OriginalStringsSources[relativePath] = new VerifiedLocalizationSource
@@ -610,7 +631,11 @@ namespace BethesdaTrTranslator.Core.Games
             if (!profile.IsFullTranslationSupported) return;
             byte[]? bytes = archived.TryGetValue(CreditsTextCodec.FileName, out var a) ? a.Bytes : null;
             string loose = Path.Combine(dataPath, "Interface", CreditsTextCodec.FileName);
-            if (bytes == null && File.Exists(loose)) bytes = File.ReadAllBytes(loose);
+            if (bytes == null && File.Exists(loose))
+            {
+                bytes = File.ReadAllBytes(loose);
+                if (CreditsTextCodec.ReadHeadings(bytes).Count(h => TurkishTextHeuristics.LooksTurkish(h.Item2)) >= 3) return;
+            }
             if (bytes == null) return;
 
             string relativePath = Path.Combine("Interface", CreditsTextCodec.FileName);
