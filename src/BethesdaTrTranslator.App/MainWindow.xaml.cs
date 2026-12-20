@@ -1100,6 +1100,7 @@ namespace BethesdaTrTranslator.App
 
         private void BtnSaveSettings_Click(object sender, RoutedEventArgs e)
         {
+            bool wasMusicPlaying = _musicService.IsPlaying;
             string musicRoot = SettingsMusicFolderPath.Text.Trim();
             if (string.IsNullOrWhiteSpace(musicRoot))
                 musicRoot = Path.Combine(_appDataRoot, "Music");
@@ -1131,7 +1132,8 @@ namespace BethesdaTrTranslator.App
             CharacterProfileCombo.SelectedIndex = SettingsCharacterProfileCombo.SelectedIndex;
             SaveWorkspaceTranslationPreferences();
             SettingsMusicFolderPath.Text = musicRoot;
-            SetMusicMode(_musicService.CurrentMode, autoPlay: false);
+            // Ayarları kaydetmek çalan müziği kesmesin: çalıyorduysa yeniden başlat.
+            SetMusicMode(_musicService.CurrentMode, autoPlay: wasMusicPlaying);
             _onlineTranslator.Configure(_userSettings.DeepLApiKey, _userSettings.GoogleCloudApiKey,
                 _userSettings.AzureTranslatorApiKey, _userSettings.AzureTranslatorRegion,
                 _userSettingsStore.TryReserveMyMemoryCharacters);
