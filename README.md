@@ -30,7 +30,7 @@ Her oyunun mod çevirisi aynı sistemi kullanır, ancak şu an en çok Skyrim ve
 - **Yapay Zeka Köprüsü:** Çevrilecek metinleri dosyaya çıkarıp herhangi bir yapay zekaya (Claude, ChatGPT, Gemini…) çevirtir veya motorun çevirilerini yapay zekaya kontrol ettirir; sonuç doğrulanıp önbelleğe alınır.
 - **Parça parça çeviri:** İş, işlemci sayısına göre parçalara bölünür; Windows bildirimleriyle ilerleme gösterilir.
 
-## v2.1 yenilikleri
+## v2.0 güncellemeleri
 
 - **Fallout 3 / New Vegas / Oblivion:** Çeviri her zaman orijinal İngilizce dosyalardan yapılır, eklentiler yedeklenip oyuna kurulur (tarih/yükleme sırası korunur), geri alma betiği yazılır. Kurulamazsa açıkça "oyun hâlâ İngilizce" denir.
 - **Dürüst kalite kontrolü:** Motorun çevirmeden İngilizce döndürdüğü satırlar kabul edilmez, yeniden çevrilir.
