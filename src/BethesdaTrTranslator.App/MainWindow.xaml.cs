@@ -438,7 +438,7 @@ namespace BethesdaTrTranslator.App
         private bool _exitFromTray;
 
         /// <summary>Windows bildirimi (Eylem Merkezi'ne düşer); uygulama penceresini gizlemez.</summary>
-        private void ShowSystemNotice(string title, string text, bool error = false)
+        private void ShowSystemNotice(string title, string text, bool error = false, GameType? gameType = null)
         {
             try
             {
@@ -446,7 +446,7 @@ namespace BethesdaTrTranslator.App
                 {
                     // Önce gerçek Windows bildirimi (Eylem Merkezi); olmazsa eski balon bildirimi.
                     // Sade bildirim: oyun simgesi + kısa başlık/metin (ses ayrıca çalınır).
-                    string? icon = NotificationService.ExtractIcon(new Uri(GetMusicIconUri(_activeVisualMode)));
+                    string? icon = NotificationService.ExtractIcon(new Uri(GetMusicIconUri(gameType.HasValue ? ResolveFamilyVisualMode(GameCatalog.GetFamily(gameType.Value)) : _activeVisualMode)));
                     string shortText = NoticeSafe(text, 250);
                     int cut = shortText.IndexOfAny(new[] { '\r', '\n' });
                     if (cut > 0) shortText = shortText.Substring(0, cut);
@@ -4440,7 +4440,7 @@ namespace BethesdaTrTranslator.App
                     // Başarılı / "oyuna kurulmadı" bilgi pencereleri gösterilmez (özet panelde ve günlükte kalır).
                     // Sonuç Windows bildirimi olarak gösterilir (açılır pencere yok).
                     try { NotificationService.PlayCompletionSound(profile.GameType, _musicService.Volume); } catch { }
-                    ShowSystemNotice(job.Card.GameName + " — " + (notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved);
+                    ShowSystemNotice(job.Card.GameName + " — " + (notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved, profile.GameType);
                 }
             }
             catch (OperationCanceledException)
