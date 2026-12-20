@@ -4075,7 +4075,11 @@ namespace BethesdaTrTranslator.App
             int engineIndex = EngineCombo.SelectedIndex;
             int qualityIndex = QualityProfileCombo.SelectedIndex;
             int characterIndex = CharacterProfileCombo.SelectedIndex;
-            int installIndex = 1; // "OYUNU ÇEVİR" her zaman oyuna (yedekli) kurar; yalnızca mod çevirisi ayrı çıktı üretir.
+            int installIndex = 1; // "OYUNU ÇEVİR" oyuna (yedekli) kurar; yalnızca mod çevirisi ayrı çıktı üretir.
+            // Metni .esm/.esp içinde taşıyan oyunlar (Fallout 3 / New Vegas / Oblivion) doğrudan oyuna kurulamaz:
+            // ana oyun dosyalarına dokunmamak için yalıtılmış mod çıktısı (+ZIP, Vortex/MO2) üretilir.
+            if (profile.GameType is GameType.Fallout3 or GameType.FalloutNV or GameType.OblivionClassic)
+                installIndex = 0;
             int languageIndex = LanguageStrategyCombo.SelectedIndex;
             bool useFallback = ChkEngineFallback.IsChecked == true;
             bool literaryBooks = ChkLiteraryBooks.IsChecked == true;

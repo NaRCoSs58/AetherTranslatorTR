@@ -61,3 +61,5 @@
 - (20.12) Mod uyumluluk kontrolü eklendi: Sağlık taramasında F4SE/SKSE kaydından 'uyumsuz / sürüm verisi yok' DLL'ler 'Eklenti uyumu' olarak listelenir (kayıt okuma, salt okunur). Kalan: master eksik/sürüm kontrolü, kısa satır otomatik taraması (hâlâ elle).
 
 - (20.12) Otomatik kısa satır taraması eklendi (ShortLineRepair): çeviri başında önbellekteki ≤2 kelimelik mastar hataları ve marka adı bozulmaları otomatik düzeltilir. Sınır: 'Clear→Temiz' gibi anlam hataları hâlâ sözlük/AI köprüsüyle elle.
+
+- (20.12) NV ilk çeviri: 'Doğrudan kurulum ESM/ESP değiştiremez' hatası. Çözüm: FO3/NV/Oblivion'da Oyunu Çevir artık yalıtılmış mod çıktısı (+ZIP) üretir; Vortex/MO2'ye eklenir.
