@@ -269,11 +269,11 @@ namespace BethesdaTrTranslator.Core.Deployment
                     throw new InvalidDataException($"İngilizce kaynakta Türkçe içerik bulundu: {relPath}. Yedek oluşturulmadı.");
                 if (exists && !string.Equals(ComputeSha256(File.ReadAllBytes(srcPath)), sourceHash, StringComparison.OrdinalIgnoreCase))
                 {
-                    // Eski/yabancı gevşek dosya (önceki yama, mod kalıntısı): silinmez, ayrı klasöre taşınır;
-                    // oyun BSA'daki doğrulanmış orijinali kullanır ve kurulum durmaz.
+                    // Eski/yabancı gevşek dosya (önceki yama, mod kalıntısı): YERİNDE KALIR (kurulum yarıda kalırsa
+                    // oyun Türkçesiz/fontsuz kalmasın), kopyası ayrı klasöre alınır; kurulum üzerine yazar.
                     string stray = Path.Combine(GetBackupRoot(gameInstallPath), backupId + "_eski_gevsek", "Data", relPath);
                     Directory.CreateDirectory(Path.GetDirectoryName(stray)!);
-                    File.Move(srcPath, stray);
+                    File.Copy(srcPath, stray, overwrite: true);
                 }
             }
 
@@ -308,9 +308,6 @@ namespace BethesdaTrTranslator.Core.Deployment
                     if (isStringsFile &&
                         LocalizationSourceValidator.LooksTurkishStringsFile(relPath, source.Bytes))
                         throw new InvalidDataException($"İngilizce kaynakta Türkçe içerik bulundu: {relPath}. Yedek oluşturulmadı.");
-                    if (exists && !string.Equals(ComputeSha256(File.ReadAllBytes(srcPath)), sourceHash, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException($"Kurulu {relPath} dosyası doğrulanmış BSA kaynağıyla eşleşmiyor. Güvenli yedek/kurulum durduruldu.");
-
                     record.TrustedSourceSha256 = sourceHash;
                     record.TrustedSourceArchive = source.ArchivePath;
                     record.TrustedSourceEntry = source.ArchiveEntry;

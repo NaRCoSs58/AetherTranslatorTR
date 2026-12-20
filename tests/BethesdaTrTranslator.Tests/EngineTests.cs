@@ -1108,7 +1108,7 @@ namespace BethesdaTrTranslator.Tests
                     root, "Skyrim", new[] { rel }, GameType.SkyrimSE, "1.7.104.0",
                     new Dictionary<string, VerifiedLocalizationSource>(StringComparer.OrdinalIgnoreCase) { [rel] = source });
 
-                Assert.False(File.Exists(target));
+                Assert.Equal(localized, File.ReadAllBytes(target)); // yerinde kalır
                 string moved = Directory.GetFiles(BackupManager.GetBackupRoot(root), "*.STRINGS", SearchOption.AllDirectories)
                     .Single(f => f.Contains("_eski_gevsek", StringComparison.OrdinalIgnoreCase));
                 Assert.Equal(localized, File.ReadAllBytes(moved));
