@@ -4191,7 +4191,7 @@ namespace BethesdaTrTranslator.App
                     try
                     {
                         var esms = Directory.EnumerateFiles(Path.Combine(game.InstallPath, "Data"), "*.esm").Select(Path.GetFileName).OfType<string>();
-                        var off = PluginActivationChecker.FindInactiveTranslatedPlugins(game.GameType, game.InstallPath, esms);
+                        var off = PluginActivationChecker.FindInactiveTranslatedPlugins(profile.GameType, game.InstallPath, esms);
                         if (off.Count > 0) AppendLog($"UYARI: Şu DLC/eklentiler oyunda kapalı, Türkçesi görünmez — Vortex/MO2'den etkinleştirin: {string.Join(", ", off)}");
                     }
                     catch (IOException) { }
