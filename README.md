@@ -12,7 +12,7 @@ Oyunun metinlerini (menüler, diyaloglar, eşyalar, kitaplar) ve kurduğun modla
 |---|---|
 | Skyrim (SE / AE / LE / VR) | Oyun + Creation Club + mod çevirisi |
 | Fallout 4 (Standard / GOTY / Next-Gen / VR) | Oyun + Creation Club + mod çevirisi |
-| Fallout 3, Fallout: New Vegas | Oyun çevirisi, font yaması |
+| Fallout 3, Fallout: New Vegas | Oyun + DLC çevirisi, yedekli otomatik kurulum, jenerik/yasal metin (Credits.txt) |
 | Oblivion (Classic / Remastered) | Oyun çevirisi |
 | Fallout 76 | Oyun çevirisi (BA2) |
 
@@ -29,6 +29,17 @@ Her oyunun mod çevirisi aynı sistemi kullanır, ancak şu an en çok Skyrim ve
 - **Mod Kütüphanesi:** Kurulu modları, Nexus resimleri ve "Çevrilecek / Türkçe çevirisi yapıldı" etiketleriyle listeler.
 - **Yapay Zeka Köprüsü:** Çevrilecek metinleri dosyaya çıkarıp herhangi bir yapay zekaya (Claude, ChatGPT, Gemini…) çevirtir veya motorun çevirilerini yapay zekaya kontrol ettirir; sonuç doğrulanıp önbelleğe alınır.
 - **Parça parça çeviri:** İş, işlemci sayısına göre parçalara bölünür; Windows bildirimleriyle ilerleme gösterilir.
+
+## v2.1 yenilikleri
+
+- **Fallout 3 / New Vegas / Oblivion:** Çeviri her zaman orijinal İngilizce dosyalardan yapılır, eklentiler yedeklenip oyuna kurulur (tarih/yükleme sırası korunur), geri alma betiği yazılır. Kurulamazsa açıkça "oyun hâlâ İngilizce" denir.
+- **Dürüst kalite kontrolü:** Motorun çevirmeden İngilizce döndürdüğü satırlar kabul edilmez, yeniden çevrilir.
+- **Kısa satır taraması:** ≤2 kelimelik düğme/etiket hataları (mastar, marka adları) çeviri başında otomatik düzeltilir.
+- **Oyun ve modlar birlikte:** "Oyunu Çevir" isteğe bağlı olarak ardından modları da çevirir.
+- **Arayüz:** Sol menüde resimli oyun kartları (Steam oyun süresine göre sıralı), çeviri sürerken oyunlar arası geçiş, ilerleme yüzdesi + geçen/kalan süre.
+- **Bildirim:** Windows bildirimi (oyun simgesi) + oyuna özel kısa bitiş sesi; müzik başka uygulama ses çalarken kendiliğinden başlamaz.
+- **Mod Kütüphanesi:** Resimler indirilip önbelleğe alınır, gelmeyenler yeniden denenir, aynı resim iki kartta gösterilmez.
+- **Sağlık taraması:** F4SE/SKSE günlüğünden oyun sürümüyle uyumsuz/yüklenmeyen eklentileri listeler.
 
 ## Kurulum (kullanıcı)
 
