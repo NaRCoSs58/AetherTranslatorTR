@@ -87,3 +87,5 @@ YAPILMADI / SIRADA (kullanıcı istedi):
 7. Toast/ses/ilerleme süresi gerçek çeviride henüz doğrulanmadı.
 
 - (20.12) Hız planı: NV topluluk yaması (77290) satırları yalnızca İngilizcesi birebir eşleşirse önbelleğe alınacak (sürüm uyumu), eksikler motorla. Ücretsiz anahtarlı kotalar: Azure F0 2M karakter/ay, DeepL Free 500K/ay, Google Cloud 500K/ay (kullanıcı hesap açıp anahtar girer). Yandex anahtarsız denenebilir. Yerel motor (NLLB/OPUS-MT/Argos, ekran çevirisi) yeni laptopta.
+
+- (20.12) NV önbelleğine topluluk yamasından 56.851 satır eklendi (FormID+kayıt+alan eşleşmesi, orijinal İngilizce yedekten, etiket/sayı kontrolü). Atlananlar: 1.264 sürüm farkı, 1.999 etiket/sayı uyuşmaz, 3.745 çelişen. DB yedeği translation_cache.db.yedek_20261220.
