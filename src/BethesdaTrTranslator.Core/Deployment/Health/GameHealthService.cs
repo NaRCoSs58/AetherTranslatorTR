@@ -150,12 +150,55 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
                         report.Findings.Add(Finding(HealthSeverity.Critical, "Base plugin", $"Required base plugin is missing: {basePlugin}.", "Review the game installation using its official platform verifier.", Path.Combine(data, basePlugin)));
 
                 InspectArchives(data, profile.ArchiveExtension, report);
+                InspectScriptExtenderLog(profile, report);
                 if (deep) InspectPlugins(profile, installPath, report);
             }
 
             if (!report.Findings.Any())
                 report.Findings.Add(Finding(HealthSeverity.Information, "Install", "No basic installation issue was detected.", "This is not equivalent to an official platform integrity check."));
             return report;
+        }
+
+        /// <summary>
+        /// Mod/oyun sürüm uyumluluğu: F4SE/SKSE son açılış kaydında "yüklenemedi / sürümle uyumsuz / sürüm verisi yok"
+        /// diyen eklenti DLL'lerini bulur. Salt okunur; hiçbir dosyaya dokunmaz.
+        /// </summary>
+        private static void InspectScriptExtenderLog(GameProfile profile, GameHealthReport report)
+        {
+            string? folder, sub, logName;
+            switch (profile.GameType)
+            {
+                case GameType.Fallout4: folder = "Fallout4"; sub = "F4SE"; logName = "f4se.log"; break;
+                case GameType.SkyrimSE: folder = "Skyrim Special Edition"; sub = "SKSE"; logName = "skse64.log"; break;
+                case GameType.SkyrimVR: folder = "Skyrim VR"; sub = "SKSE"; logName = "sksevr.log"; break;
+                case GameType.SkyrimLE: folder = "Skyrim"; sub = "SKSE"; logName = "skse.log"; break;
+                default: return;
+            }
+            string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string logPath = Path.Combine(docs, "My Games", folder, sub, logName);
+            if (!File.Exists(logPath)) return;
+            try
+            {
+                var rx = new System.Text.RegularExpressions.Regex(
+                    @"plugin\s+(?<n>[^\s(]+\.dll)\s*\(.*?\)\s*(?<why>disabled[^\r\n]*|no version data[^\r\n]*|couldn't load[^\r\n]*|failed[^\r\n]*|not loaded[^\r\n]*)",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string line in File.ReadAllLines(logPath))
+                {
+                    var m = rx.Match(line);
+                    if (!m.Success || !seen.Add(m.Groups["n"].Value)) continue;
+                    string why = m.Groups["why"].Value.Trim();
+                    bool noVersion = why.IndexOf("no version data", StringComparison.OrdinalIgnoreCase) >= 0;
+                    report.Findings.Add(Finding(HealthSeverity.Warning, "Eklenti uyumu",
+                        $"{m.Groups["n"].Value}: oyun/{sub} sürümüyle çalışmıyor ({why}).",
+                        noVersion
+                            ? "Bu DLL yüklenmiyor (genellikle eski ya da bu oyun sürümü için derlenmemiş). Modun yeni sürümünü kur ya da modu kaldır."
+                            : "Oyun güncellenmiş olabilir; modun bu oyun sürümü için yeni sürümünü kur ya da modu kaldır.",
+                        logPath));
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         private static void InspectRemasteredPakInventory(string installPath, GameHealthReport report)

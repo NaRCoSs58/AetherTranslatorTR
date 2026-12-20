@@ -57,3 +57,5 @@
 - (20.12 gece) Buffout 4 NG 1.38.5 kuruldu ama F4SE hâlâ 'disabled, incompatible with current version of the game' (oyun 1.11.240). Buffout bu oyun sürümünü desteklemiyor.
   Yarın: Nexus'ta Buffout 4 NG sayfasında 1.11.240 için ayrı dosya/sürüm var mı bak; yoksa alternatif: 'Crash Logger'/'Trainwreck' (1.11.x destekli) veya Windows olay günlüğü + oyun sonrası F4SE kayıtları. 'Evet' (oyundan çık) uyarısı bu DLL yüzünden çıkıyor; Buffout kaldırılırsa uyarı da kalkar.
 - Kullanıcı: Desert Eagle (Combined Arms, Dank_GunLLInject betikleri) eklenince oyun çöküyormuş - güçlü şüpheli; yarın CombinedArmsNV.esp ve Türkçe .pex dosyalarını (Data\Scripts\Dank_GunLLInject*.pex) ilk iş test et (yedek: aether_mcm_trial\out\scripts orijinalleri Vortex'te).
+
+- (20.12) Mod uyumluluk kontrolü eklendi: Sağlık taramasında F4SE/SKSE kaydından 'uyumsuz / sürüm verisi yok' DLL'ler 'Eklenti uyumu' olarak listelenir (kayıt okuma, salt okunur). Kalan: master eksik/sürüm kontrolü, kısa satır otomatik taraması (hâlâ elle).
