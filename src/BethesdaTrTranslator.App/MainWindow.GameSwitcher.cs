@@ -134,19 +134,19 @@ namespace BethesdaTrTranslator.App
                 RenderOptions.SetBitmapScalingMode(hero, BitmapScalingMode.HighQuality);
                 var label = new TextBlock
                 {
-                    Text = ShortGameName(family), Foreground = Brushes.White, FontSize = 10.5, FontWeight = FontWeights.Bold,
+                    Text = ShortGameName(family), Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.Bold,
                     TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
-                    Margin = new Thickness(2, 0, 2, 3)
+                    Margin = new Thickness(3, 0, 3, 6)
                 };
                 var shade = new Border
                 {
                     Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90)
                 };
-                var grid = new Grid { Height = 62 };
+                var grid = new Grid { Height = 104 };
                 grid.Children.Add(hero); grid.Children.Add(shade); grid.Children.Add(label);
                 var btn = new Button
                 {
-                    Content = grid, Margin = new Thickness(2), Padding = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand,
+                    Content = grid, Margin = new Thickness(3), Padding = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand,
                     Background = Brushes.Transparent, BorderThickness = new Thickness(family == current?.Family ? 2 : 1),
                     ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
                     Tag = family
