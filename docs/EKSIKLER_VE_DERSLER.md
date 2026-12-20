@@ -85,3 +85,5 @@ YAPILMADI / SIRADA (kullanıcı istedi):
 5. NV: topluluk yaması (77290) çevirilerini önbelleğe tohumlama (hız); Menus\*.xml çevirisi.
 6. Eski notlar: FO76 Quick Configuration, MO2/Vortex otomatik profil tespiti, mod çeviri ayrı kutu, sürüme göre otomatik güncelleme, Creation Kit, altyazı zamanlama, canlı MCP bağlantısı, Skyrim tam inceleme.
 7. Toast/ses/ilerleme süresi gerçek çeviride henüz doğrulanmadı.
+
+- (20.12) Hız planı: NV topluluk yaması (77290) satırları yalnızca İngilizcesi birebir eşleşirse önbelleğe alınacak (sürüm uyumu), eksikler motorla. Ücretsiz anahtarlı kotalar: Azure F0 2M karakter/ay, DeepL Free 500K/ay, Google Cloud 500K/ay (kullanıcı hesap açıp anahtar girer). Yandex anahtarsız denenebilir. Yerel motor (NLLB/OPUS-MT/Argos, ekran çevirisi) yeni laptopta.
