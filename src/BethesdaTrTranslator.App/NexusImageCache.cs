@@ -93,7 +93,8 @@ internal static class NexusImageCache
         {
             c = Cached(domain, id);
             if (c != null) return c;
-            await EnsureAsync();
+            await Gate.WaitAsync();
+            try { await EnsureAsync(); } finally { Gate.Release(); }
             var core = _view?.CoreWebView2;
             if (core == null) return null;
             _session ??= OpenSessionAsync(core);
@@ -103,7 +104,9 @@ internal static class NexusImageCache
             string expr = "(async()=>{try{const r=await fetch('/" + domain + "/mods/" + id + "',{credentials:'include'});const t=await r.text();" +
                 "const m=t.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/)||t.match(/content=\"([^\"]+)\"\\s+property=\"og:image\"/);return m?m[1]:'';}catch(e){return ''}})()";
             string req = JsonSerializer.Serialize(new { expression = expr, awaitPromise = true, returnByValue = true });
-            string res = await core.CallDevToolsProtocolMethodAsync("Runtime.evaluate", req);
+            var call = core.CallDevToolsProtocolMethodAsync("Runtime.evaluate", req);
+            if (await Task.WhenAny(call, Task.Delay(15000)) != call) return null; // takılmasın
+            string res = await call;
             string url = string.Empty;
             using (var doc = JsonDocument.Parse(res))
                 if (doc.RootElement.TryGetProperty("result", out var r1) && r1.TryGetProperty("value", out var v1)) url = v1.GetString() ?? string.Empty;
@@ -175,6 +178,6 @@ internal static class NexusImageCache
     public static void Shutdown()
     {
         try { _host?.Close(); } catch (InvalidOperationException) { }
-        _host = null; _view = null;
+        _host = null; _view = null; _session = null;
     }
 }

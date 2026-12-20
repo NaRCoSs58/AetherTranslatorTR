@@ -69,6 +69,7 @@ public sealed class ModLibraryWindow : Window
     {
         _summary.Text = "Modlar taranıyor...";
         _cards.Children.Clear();
+        _generation++;
         _usedImages.Clear();
         _pendingImages.Clear();
         List<(ManagedMod Mod, ModMetadata Meta, long Size, ModTranslationDecision Decision)> items;
@@ -287,8 +288,11 @@ public sealed class ModLibraryWindow : Window
     }
 
     /// <summary>Sırayla: moddaki yerel resim → disk önbelleği → Vortex resim adresi (doğrudan indirme) → Nexus sayfası.</summary>
+    private int _generation;
+
     private async Task ApplyImageAsync(ModMetadata meta, Image target, Border nameTag, int tries)
     {
+        int gen = _generation;
         string domain = NexusBrowserWindow.DomainFor(_gameName);
         var candidates = new List<Func<Task<string?>>>();
         if (meta.ImagePath.Length > 0) candidates.Add(() => Task.FromResult<string?>(meta.ImagePath));
@@ -301,19 +305,25 @@ public sealed class ModLibraryWindow : Window
         {
             string? src;
             try { src = await next(); } catch (Exception ex) { ImgLog($"{meta.Name}: kaynak hatası {ex.Message}"); src = null; }
+            // Eski taramaya ait (yenilenmiş/atılmış) kart: hiçbir şeyi işaretlemeden çık.
+            if (gen != _generation) return;
             if (string.IsNullOrEmpty(src) || _usedImages.Contains(src)) continue;
             var bmp = await Task.Run(() => LoadFrozen(src));
+            if (gen != _generation) return;
             if (bmp == null) { ImgLog($"{meta.Name}: çözülemedi {src}"); continue; }
             string key = ImageKey(src, bmp);
-            if (!_usedImages.Add(src) || !_usedImages.Add(key)) continue;
+            if (_usedImages.Contains(key)) continue;
+            _usedImages.Add(src); _usedImages.Add(key);
             try
             {
                 if (target.Dispatcher.CheckAccess()) { target.Source = bmp; nameTag.Visibility = Visibility.Collapsed; }
                 else await target.Dispatcher.InvokeAsync(() => { target.Source = bmp; nameTag.Visibility = Visibility.Collapsed; });
             }
             catch (Exception ex) { ImgLog($"{meta.Name}: gösterilemedi {ex.Message}"); continue; }
+            ImgLog($"{meta.Name}: gösterildi");
             return;
         }
+        if (gen != _generation) return;
         ImgLog($"{meta.Name}: resim yok (id={meta.NexusId}, url={(meta.PictureUrl.Length > 0)}, yerel={(meta.ImagePath.Length > 0)})");
         // Gelmedi (ağ yok, Nexus oturumu açılmadı...): pencere açıkken birkaç kez yeniden denenir.
         if (meta.NexusId > 0 || meta.PictureUrl.Length > 0)
