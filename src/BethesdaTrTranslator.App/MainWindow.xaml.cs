@@ -443,10 +443,12 @@ namespace BethesdaTrTranslator.App
                 {
                     EnsureTrayIcon();
                     _trayIcon!.Visible = true;
+                    _trayIcon.BalloonTipClicked -= TrayBalloonClicked;
+                    _trayIcon.BalloonTipClicked += TrayBalloonClicked;
                     _trayIcon.ShowBalloonTip(8000, NoticeSafe(title, 60), NoticeSafe(text, 250), error ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info);
                 });
             }
-            catch (Exception) { }
+            catch (Exception ex) { try { AppendLog("Bildirim gösterilemedi: " + ex.Message); } catch { } }
         }
 
         /// <summary>
@@ -479,6 +481,8 @@ namespace BethesdaTrTranslator.App
             _trayIcon!.Visible = true;
             Hide();
         }
+
+        private void TrayBalloonClicked(object? sender, EventArgs e) => RestoreFromTray();
 
         private void EnsureTrayIcon()
         {
@@ -4031,10 +4035,14 @@ namespace BethesdaTrTranslator.App
 
             // Oyun çevirisi ve mod çevirisi ayrı düğmelerle başlatılır.
             bool modsOnly = ReferenceEquals(sender, BtnStartMods);
+            if (!modsOnly) DisableAlsoTranslateModsIfNoMods(profile.GameType);
             var selectedPlugins = _plugins.Where(p => p.Selected && IsModPlugin(p) == modsOnly && (!modsOnly || ModSelectionStore.Allows(p.FilePath, p.SourceDirectory))).ToList();
             if (selectedPlugins.Count == 0)
             {
-                System.Windows.MessageBox.Show(modsOnly ? "Çevrilecek seçili mod eklentisi yok. Mod Kütüphanesi'nden mod klasörü ekleyin." : "Çevrilecek en az bir oyun eklentisi seçin.", "Seçim Yok", MessageBoxButton.OK, MessageBoxImage.Warning);
+                if (modsOnly)
+                    ShowSystemNotice("Mod çevirisi", "Çevrilecek seçili mod eklentisi yok. Mod Kütüphanesi'nden mod klasörü ekleyin.", true);
+                else
+                    System.Windows.MessageBox.Show("Çevrilecek en az bir oyun eklentisi seçin.", "Seçim Yok", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -4195,7 +4203,9 @@ namespace BethesdaTrTranslator.App
                     if (!CanUpdateWindow) return;
                     job.Card.Phase = rep.Phase;
                     job.Card.Detail = rep.Message;
-                    job.Card.Percentage = rep.Percentage;
+                    // Çeviri bittikten sonraki paketleme/test aşamaları (Total=1, Completed=0) çubuğu sıfıra çekmesin.
+                    double pct = rep.Phase.StartsWith("[3]", StringComparison.Ordinal) ? 100.0 : rep.Percentage;
+                    job.Card.Percentage = pct;
                     UpdatePortalTranslationStrip();
                     DateTime now = DateTime.UtcNow;
                     bool phaseChanged = !string.Equals(job.LastLoggedPhase, rep.Phase, StringComparison.Ordinal);
@@ -4208,8 +4218,8 @@ namespace BethesdaTrTranslator.App
                     {
                         MonitorPhaseText.Text = job.Card.GameName + " — " + GetFriendlyProgressLabel(rep.Phase);
                         MonitorDetailText.Text = GetFriendlyProgressLabel(rep.Message);
-                        MonitorProgress.Value = rep.Percentage;
-                        MonitorPercentText.Text = $"{rep.Percentage:0.0}%";
+                        MonitorProgress.Value = pct;
+                        MonitorPercentText.Text = $"{pct:0.0}%";
                         FooterStatusText.Text = $"{GetFriendlyProgressLabel(rep.Phase)}: {GetFriendlyProgressLabel(rep.Message)}";
                         FooterProgressText.Text = rep.Total > 0 ? $"{rep.Completed}/{rep.Total}" : string.Empty;
                         UpdateStageBadges(rep.Phase);
@@ -4326,8 +4336,16 @@ namespace BethesdaTrTranslator.App
                 {
                     AuditSummaryText.Text = summary;
                     AuditSummaryText.Visibility = Visibility.Visible;
-                    MonitorProgress.Value = audit.TotalEntries <= 0 ? 0 : Math.Clamp(audit.VerifiedZeroError * 100.0 / audit.TotalEntries, 0, 100);
-                    MonitorPercentText.Text = $"Doğrulanan {audit.VerifiedZeroError:N0}/{audit.TotalEntries:N0}";
+                    if (translationApproved)
+                    {
+                        MonitorProgress.Value = 100;
+                        MonitorPercentText.Text = "100.0%";
+                    }
+                    else
+                    {
+                        MonitorProgress.Value = audit.TotalEntries <= 0 ? 0 : Math.Clamp(audit.VerifiedZeroError * 100.0 / audit.TotalEntries, 0, 100);
+                        MonitorPercentText.Text = $"Doğrulanan {audit.VerifiedZeroError:N0}/{audit.TotalEntries:N0}";
+                    }
                     MonitorPhaseText.Text = runApproved
                         ? "✔ Çeviri denetimi ve paket dosyası doğrulaması tamamlandı; oyun başlatılmadı"
                         : translationApproved
@@ -4335,8 +4353,9 @@ namespace BethesdaTrTranslator.App
                             : $"Tamamlanmadı: {audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır";
                     // Başarılı / "oyuna kurulmadı" bilgi pencereleri gösterilmez (özet panelde ve günlükte kalır).
                     // Sonuç Windows bildirimi olarak gösterilir (açılır pencere yok).
-                    ShowSystemNotice(job.Card.GameName + " — " + (notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved);
                 }
+                // Oyun/çalışma alanı hangisi açık olursa olsun, bitiş Windows bildirimi olarak düşer.
+                ShowSystemNotice(job.Card.GameName + " — " + (notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved);
             }
             catch (OperationCanceledException)
             {
@@ -4359,6 +4378,11 @@ namespace BethesdaTrTranslator.App
                 // "Oyun + modlar birlikte": oyun çevirisi başarıyla bitince mod çevirisi otomatik başlar.
                 bool chainMods = !modsOnly && !job.Failed && ChkAlsoTranslateMods.IsChecked == true
                                  && !job.Cancellation.IsCancellationRequested;
+                if (chainMods && !HasSelectedModPlugins())
+                {
+                    chainMods = false;
+                    DisableAlsoTranslateModsIfNoMods(game.Profile.GameType);
+                }
                 _translationJobs.Remove(identity);
                 _translationJobCards.Remove(job.Card);
                 job.Cancellation.Dispose();
@@ -4371,6 +4395,17 @@ namespace BethesdaTrTranslator.App
                     _ = Dispatcher.BeginInvoke(new Action(() => BtnStartTranslation_Click(BtnStartMods, new RoutedEventArgs())));
                 }
             }
+        }
+
+        private bool HasSelectedModPlugins() =>
+            _plugins.Any(p => p.Selected && IsModPlugin(p) && ModSelectionStore.Allows(p.FilePath, p.SourceDirectory));
+
+        /// <summary>"Modları da çevir" açıkken MO2/Vortex mod listesi bulunamazsa seçeneği kapatır; yalnız oyun çevrilir.</summary>
+        private void DisableAlsoTranslateModsIfNoMods(GameType gameType)
+        {
+            if (ChkAlsoTranslateMods.IsChecked != true || HasSelectedModPlugins()) return;
+            ChkAlsoTranslateMods.IsChecked = false;
+            ShowSystemNotice("Mod çevirisi kapatıldı", "MO2 veya Vortex mod listesi bulunamadı; yalnızca oyun çevrilecek.");
         }
 
         private static TurkishGlossary CloneGlossary(TurkishGlossary source, GameFamily family)

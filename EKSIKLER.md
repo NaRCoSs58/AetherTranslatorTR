@@ -102,3 +102,8 @@ Durum etiketleri: [YAPILDI] bu oturumda kodda değişti · [DOĞRULANMADI] kod o
   3. Gereksiz: Daedric/Dwemer/Controller Buttons gibi süs/simge fontlarına da Türkçe glif ekleniyor.
 - Düzeltme: glifleri koda göre sıralı ekle (şekil, ofset, advance, bounds, align-zone birlikte), AlignZones'a temel harfin kaydını kopyala, süs fontlarını atla; `ValidateStructure` ve GameCompatibilityTester bu iki kuralı denetlesin; birim testi ekle.
 - Kullanıcıda kurulu yama: `Skyrim Special Edition\BethesdaTrTranslator_ElleKurulum_20261215_215245\Turkce_Yamayi_Kaldir.bat` ile kaldırılabilir.
+## Yama sonu düzeltmeleri (2026-12-20, kullanıcı bildirdi)
+- Düzeltildi: "Oyunu Çevir'e basınca modları da çevir" açıkken MO2/Vortex mod listesi (seçili mod eklentisi) yoksa seçenek otomatik kapanır, yalnız oyun çevrilir; kısa Windows bildirimi gösterilir. "Seçim Yok" mod uyarısı artık MessageBox değil bildirim.
+- Düzeltildi: Paketleme/test aşamaları (`[3]`) ilerleme çubuğunu %0'a çekiyordu (Completed=0/Total=1). Artık %100'de kalır; yama onaylanınca bitişte de %100.
+- Düzeltildi: Bitiş bildirimi yalnızca yama işinin çalışma alanı açıkken gösteriliyordu; artık her zaman gösterilir, tıklanınca pencere açılır, hata günlüğe yazılır.
+- [AÇIK] Windows'ta Odak Yardımı/Rahatsız Etme açıksa balon bildirimi görünmeyebilir; gerçek Windows'ta doğrulanmadı (bu ortamda derleme/çalıştırma yapılamadı).
