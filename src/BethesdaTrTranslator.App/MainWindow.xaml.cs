@@ -2345,13 +2345,13 @@ namespace BethesdaTrTranslator.App
 
         private static string GetMusicIconUri(AppVisualMode mode) => mode switch
         {
-            AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_seal_metallic.png",
-            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_logo.png",
+            AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_skyrim.png",
+            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_oblivion.png",
             AppVisualMode.Fallout4 => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_vaultboy_icon.png",
-            AppVisualMode.Fallout3 => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout3_logo.png",
-            AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout_nv_logo.png",
-            AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout76_logo.png",
-            _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_seal_metallic.png"
+            AppVisualMode.Fallout3 => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_fo3.png",
+            AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_nv.png",
+            AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_fo76.png",
+            _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_skyrim.png"
         };
 
         private void EnsureMusicWaveBars()
