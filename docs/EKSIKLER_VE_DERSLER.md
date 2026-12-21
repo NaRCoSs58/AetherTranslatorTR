@@ -124,3 +124,5 @@ DÜŞÜK: Soruya dönen cümleler (78), yer adları çevrilmemiş (~900), Nexus 
 - Topluluk dosyaları dağıtılmaz; hafıza yalnızca kullanıcının makinesinde üretilir.
 - YAPILACAK: uygulama içinden (Ayarlar → topluluk yaması seç) çalıştırma; FO3 yaması yok; FO76 kaynakları bekleniyor.
 - Bildirimler sıraya alındı (4 sn ara), aynı oyunun oyun+mod sonucu tek bildirim. Nexus'ta resmi olmayan modlar boşuna tekrar denenmez, kapak gösterilir.
+- (21.12) Simple Relationships MCM İngilizce: mod uygulamada HİÇ çevrilmemişti (defter/yedek kaydı yok). Ayrıca betik çevirisi dar kalıyordu: SR_MCM.pex'te 92 metinden 54'ü. Yeni: MCM betiğinde yalnızca aynı betik içinde == ile karşılaştırılan/diziye konan sayfa adları ve menü seçenekleri çevrilir; birleştirilen cümleler ("Page {0} / {1}") bütün çevrilip parçalara bölünür (değişken sırası değişirse dokunulmaz). SR_MCM: 67 metin + 6 cümle. Kalan: renk etiketiyle (<font>) birleştirilen 2 cümle.
+- Araç: tools/ModAudit <dosya.pex|.esp> — betikte çevrilen/atlanan metinler ve atlanma nedeni; eklentinin dili.
