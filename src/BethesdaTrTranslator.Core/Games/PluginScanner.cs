@@ -816,9 +816,12 @@ namespace BethesdaTrTranslator.Core.Games
             foreach (var kv in scripts.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
             {
                 if (kv.Value == null) continue;
-                var script = PexFileCodec.Read(kv.Value);
-                workspace.OriginalScriptBytes[kv.Key] = kv.Value;
+                PexScript script;
+                try { script = PexFileCodec.Read(kv.Value); }
+                catch (InvalidDataException) { continue; } // okunamayan betik oyuna bırakılır
                 var analysis = PexFileCodec.Analyze(script, encoding);
+                if (analysis.Translatable.Count == 0 && analysis.Templates.Count == 0) continue;
+                workspace.OriginalScriptBytes[kv.Key] = kv.Value;
                 // Birleştirilerek gösterilen cümleler bütün olarak çevrilir; kurulumda parçalara bölünür.
                 int ti = 0;
                 foreach (var tpl in analysis.Templates)

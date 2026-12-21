@@ -91,6 +91,7 @@ namespace BethesdaTrTranslator.App
                     if (_translationJobs.Count > 0) return;
 
                     GameFamily family = GameCatalog.GetFamily(profile.GameType);
+                    await EnsureWorkspaceGlossaryAsync();
                     var glossary = CloneGlossary(_glossary, family);
                     string identity = GetWorkspaceIdentity(game);
                     if (!_cacheDatabases.TryGetValue(identity, out var cache))

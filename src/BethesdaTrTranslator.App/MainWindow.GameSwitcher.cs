@@ -85,12 +85,14 @@ namespace BethesdaTrTranslator.App
 
         private static string SwitcherHeroUri(GameFamily family) => family switch
         {
-            GameFamily.Skyrim => "skyrim_hero.jpg",
-            GameFamily.Fallout4 => "fallout4_hero.jpg",
-            GameFamily.Fallout76 => "fallout76_hero.jpg",
-            GameFamily.Fallout3 => "fallout3_hero.jpg",
-            GameFamily.FalloutNV => "fallout_nv_hero.jpg",
-            _ => "oblivion_hero.jpg"
+            // Kart oranına (≈6:5) göre önceden kırpılmış resimler: kutucuğa tam oturur, odak (karakter) ortada.
+            GameFamily.Skyrim => "tile_skyrim.jpg",
+            GameFamily.Fallout4 => "tile_fallout4.jpg",
+            GameFamily.Fallout76 => "tile_fallout76.jpg",
+            GameFamily.Fallout3 => "tile_fallout3.jpg",
+            GameFamily.FalloutNV => "tile_fallout_nv.jpg",
+            GameFamily.OblivionRemastered => "tile_oblivion_remastered.jpg",
+            _ => "tile_oblivion_classic.jpg"
         };
 
         /// <summary>Sol alttaki resimli oyun kartları: sayfada 4 oyun, en çok oynanan başta.</summary>

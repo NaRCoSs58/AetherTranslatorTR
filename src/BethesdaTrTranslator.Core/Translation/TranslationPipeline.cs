@@ -507,6 +507,7 @@ namespace BethesdaTrTranslator.Core.Translation
             AcceptLongBooks(workspace.Entries);
             await TurkishizeEpithetNamesAsync(workspace.Entries, ct);
             ResolveRemainingFailures(workspace.Entries, audit, progress);
+            UppercaseEngineCasedFields(workspace.Entries, family);
             metrics.QualityControl += finalAuditStopwatch.Elapsed;
             metrics.UnresolvedLines = audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining;
 

@@ -297,7 +297,16 @@ namespace BethesdaTrTranslator.App
                     BtnWinMax.Content = WindowState == WindowState.Maximized ? "❐" : "□";
             };
             SourceInitialized += (_, _) => { T("srcinit"); WindowMaximizeFix.Attach(this); T("srcinit-done"); };
-            ContentRendered += (_, _) => T("content-rendered");
+            ContentRendered += (_, _) =>
+            {
+                T("content-rendered");
+                // Açılış bitene kadar yapılan tıklamalar (pencere gelmeden basılan / kuyrukta bekleyen) yok sayılır:
+                // açılışta kendiliğinden "Taranan Dosya" ya da "Mod Kütüphanesi"ne geçilmez, "Tek Tıkla Çevir" ekranı kalır.
+                Dispatcher.BeginInvoke(new Action(() => { _inputReadyTick = Environment.TickCount; if (NavQuick != null) NavQuick.IsChecked = true; }),
+                    System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            };
+            PreviewMouseDown += (_, e) => { if (_inputReadyTick == 0 || unchecked(e.Timestamp - _inputReadyTick) < 0) e.Handled = true; };
+            PreviewMouseUp += (_, e) => { if (_inputReadyTick == 0 || unchecked(e.Timestamp - _inputReadyTick) < 0) e.Handled = true; };
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
             Closed += (_, _) =>
@@ -437,6 +446,17 @@ namespace BethesdaTrTranslator.App
             return LogConsole.Text;
         }
 
+        private int _inputReadyTick;
+        private Task<(TurkishGlossary Glossary, int Embedded, int Files, List<string> Warnings)>? _glossaryTask;
+
+        /// <summary>Arka planda kurulan oyun sözlüğü hazır olana kadar bekler (çeviri başlamadan).</summary>
+        private async Task EnsureWorkspaceGlossaryAsync()
+        {
+            var task = _glossaryTask;
+            if (task == null) return;
+            try { var r = await task; if (ReferenceEquals(task, _glossaryTask)) _glossary = r.Glossary; }
+            catch (Exception ex) { AppendLog($"Sözlük yüklenemedi: {ex.Message}"); }
+        }
         private System.Windows.Forms.NotifyIcon? _trayIcon;
         private bool _exitFromTray;
 
@@ -614,6 +634,7 @@ namespace BethesdaTrTranslator.App
             _isUiInitialized = true;
             _startupDetectionDone = true;
             BuildGameSwitcher();
+            T("switcher-built");
             if (Environment.GetEnvironmentVariable("AETHER_IMG_TEST") is { Length: > 0 } imgIds)
                 _ = Task.Run(async () =>
                 {
@@ -628,7 +649,9 @@ namespace BethesdaTrTranslator.App
                 _suppressGameThemeChange = true;
                 try { GameProfileCombo_SelectionChanged(GameProfileCombo, null!); } finally { _suppressGameThemeChange = prevSuppress; }
             }
+            T("profile-selected");
             StartAutoModTimer();
+            T("automod-started");
             AppendLog($"Açılış süresi: sözlük {tDict} ms, portal kartları {tCards - tDict} ms, oyun algılama {tDetect - tCards} ms, kalan {startupSw.ElapsedMilliseconds - tDetect} ms (toplam {startupSw.ElapsedMilliseconds} ms, işlem başlangıcından {_traceSw.ElapsedMilliseconds} ms).");
             AppendLog($"Sistem donanımı: {Environment.ProcessorCount} mantıksal çekirdek • Hibrit Turbo Motor (Clients5 + 12 Bing LLM + Google-AT + DeepL) 3 aşamalı boru hattı hazır.");
         }
@@ -1499,7 +1522,7 @@ namespace BethesdaTrTranslator.App
                 return;
             }
 
-            ActivateGameWorkspace(result);
+            T("adg-start"); ActivateGameWorkspace(result); T("adg-workspace");
 
             var targetFamily = GameCatalog.GetFamily(result.Profile.GameType);
             bool prevSuppress = _suppressGameThemeChange;
@@ -1531,10 +1554,10 @@ namespace BethesdaTrTranslator.App
             if (!_suppressGameThemeChange && _isUiInitialized)
                 ApplyVisualTheme(ResolveGameVisualMode(result.Profile.GameType), animate: true);
 
-            UpdateModManagerStatus(result.Profile);
-            RescanCurrentGamePlugins();
-            RefreshBackupsList();
-            UpdateHealthCapabilities();
+            T("adg-theme"); UpdateModManagerStatus(result.Profile); T("adg-manager");
+            RescanCurrentGamePlugins(); T("adg-rescan");
+            RefreshBackupsList(); T("adg-backups");
+            UpdateHealthCapabilities(); T("adg-health");
             AppendLog($"Oyun bulundu: {result.Profile.DisplayName} ({result.EditionLabel}) -> {result.InstallPath}");
             UpdateTranslationControlAvailability();
         }
@@ -1565,45 +1588,60 @@ namespace BethesdaTrTranslator.App
                 _cacheDb = CreateCacheDb(_activeCachePath);
                 _cacheDatabases[identity] = _cacheDb;
             }
-            _activeGameLogPath = Path.Combine(identity, "activity.log");
+            T("aw-cache"); _activeGameLogPath = Path.Combine(identity, "activity.log");
             _customGlossaryPath = Path.Combine(identity, "custom_glossary.json");
             _externalGlossaryPathFile = Path.Combine(identity, "external_glossary_path.txt");
-            LoadWorkspaceTranslationPreferences(result);
+            LoadWorkspaceTranslationPreferences(result); T("aw-prefs");
             GameFamily family = GameCatalog.GetFamily(result.Profile!.GameType);
-            _glossary = new TurkishGlossary();
-            int embedded = _glossary.LoadEmbeddedForFamily(family);
-            string exeDirDict = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dictionaries");
-            var builtInReport = _glossary.LoadFromDirectory(exeDirDict, family);
-
-            if (File.Exists(_customGlossaryPath))
+            // Sözlük (Skyrim ~66 bin terim) arka planda kurulur: pencere açılışı beklemez.
+            // Çeviri başlarken EnsureWorkspaceGlossaryAsync ile hazır olması beklenir.
+            string glossaryIdentity = identity;
+            string customPath = _customGlossaryPath, externalPathFile = _externalGlossaryPathFile;
+            _glossaryTask = Task.Run(() =>
             {
-                try
+                var g = new TurkishGlossary();
+                int emb = g.LoadEmbeddedForFamily(family);
+                var rep = g.LoadFromDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dictionaries"), family);
+                var warnings = new List<string>();
+                if (File.Exists(customPath))
                 {
-                    var custom = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(_customGlossaryPath));
-                    if (custom != null)
-                        foreach (var term in custom) _glossary.AddOrUpdate(term.Key, term.Value);
-                }
-                catch (Exception ex) { AppendLog($"Bu oyun için özel sözlük okunamadı: {ex.Message}"); }
-            }
-
-            int externalFiles = 0;
-            if (File.Exists(_externalGlossaryPathFile))
-            {
-                try
-                {
-                    string externalPath = File.ReadAllText(_externalGlossaryPathFile).Trim();
-                    if (Directory.Exists(externalPath))
+                    try
                     {
-                        var external = _glossary.LoadFromDirectory(externalPath, family);
-                        externalFiles = external.ExternalFilesScanned;
+                        var custom = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(customPath));
+                        if (custom != null) foreach (var term in custom) g.AddOrUpdate(term.Key, term.Value);
                     }
+                    catch (Exception ex) { warnings.Add($"Bu oyun için özel sözlük okunamadı: {ex.Message}"); }
                 }
-                catch (Exception ex) { AppendLog($"Bu oyun için dış sözlük okunamadı: {ex.Message}"); }
-            }
-            _glossary.RebuildPhraseRules();
-            RefreshGlossaryGrid(TxtGlossarySearch?.Text ?? string.Empty);
-            GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
-            LblGlossaryScanInfo.Text = $"Dahili + {builtInReport.ExternalFilesScanned + externalFiles} dosya";
+                int ext = 0;
+                if (File.Exists(externalPathFile))
+                {
+                    try
+                    {
+                        string externalPath = File.ReadAllText(externalPathFile).Trim();
+                        if (Directory.Exists(externalPath)) ext = g.LoadFromDirectory(externalPath, family).ExternalFilesScanned;
+                    }
+                    catch (Exception ex) { warnings.Add($"Bu oyun için dış sözlük okunamadı: {ex.Message}"); }
+                }
+                g.RebuildPhraseRules();
+                return (g, emb, rep.ExternalFilesScanned + ext, warnings);
+            });
+            var glossaryTask = _glossaryTask;
+            _ = glossaryTask.ContinueWith(t =>
+            {
+                if (t.Status != TaskStatus.RanToCompletion || _isClosing) return;
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (!ReferenceEquals(glossaryTask, _glossaryTask) || _activeWorkspaceIdentity != glossaryIdentity) return;
+                    var (g, emb, files, warnings) = t.Result;
+                    _glossary = g;
+                    foreach (var w in warnings) AppendLog(w);
+                    RefreshGlossaryGrid(TxtGlossarySearch?.Text ?? string.Empty);
+                    GlossaryPillText.Text = $"Sözlük: {g.Count:N0} terim";
+                    LblGlossaryScanInfo.Text = $"Dahili + {files} dosya";
+                    AppendLog($"Sözlük hazır: {g.Count:N0} terim (dahili {emb}, dosya {files}).");
+                }));
+            }, TaskScheduler.Default);
+            GlossaryPillText.Text = "Sözlük yükleniyor…";
 
             // Varsayılan çıktı: Desktop\AetherTranslatorTR_Ciktilar\<Oyun>. Çıkarılmış USB / masaüstü kökü / eski
             // masaüstü klasörü kayıtlıysa varsayılana dönülür ve kayıt güncellenir (mevcut dosyalara dokunulmaz).
@@ -1625,7 +1663,7 @@ namespace BethesdaTrTranslator.App
                 BtnRetryMissing.Visibility = Visibility.Visible;
             }
             else BtnRetryMissing.Visibility = Visibility.Collapsed;
-            AppendLog($"{result.Profile.DisplayName} için ayrı çalışma alanı açıldı; dahili sözlük: {embedded}, özel/dış sözlük dosyası: {externalFiles}.");
+            AppendLog($"{result.Profile.DisplayName} için ayrı çalışma alanı açıldı; sözlük arka planda yükleniyor.");
             UpdateTranslationControlAvailability();
         }
 
@@ -1652,7 +1690,8 @@ namespace BethesdaTrTranslator.App
                 if (preferences.InstallModeIndex is int installMode) InstallModeCombo.SelectedIndex = installMode;
                 if (preferences.LanguageStrategyIndex is int langMode) LanguageStrategyCombo.SelectedIndex = langMode;
                 if (preferences.FontGlyphPatch is bool fontPatch) ChkFontGlyphPatch.IsChecked = fontPatch;
-                if (preferences.AlsoTranslateMods is bool alsoMods) ChkAlsoTranslateMods.IsChecked = alsoMods;
+                // Her oyunun kendi değeri: kaydı yoksa varsayılan (açık); önceki oyunun değeri bu oyuna taşınmaz.
+                ChkAlsoTranslateMods.IsChecked = preferences.AlsoTranslateMods ?? true;
                 _workspaceOwnsModPrefs = preferences.IncludeMods.HasValue || preferences.AddToManager.HasValue;
                 if (preferences.IncludeMods is bool includeMods)
                     ChkIncludeMods.IsChecked = includeMods;
@@ -3506,7 +3545,39 @@ namespace BethesdaTrTranslator.App
                 return;
 
             LoadModSourceSettings();
-            var scanned = PluginScanner.ScanPlugins(_currentGame.Profile, _currentGame.InstallPath, _extraModFolders);
+            // Dosya taraması (BSA/BA2 + MO2/Vortex) arka planda: pencere donmaz. Çeviri başlarken EnsurePluginsScannedAsync beklenir.
+            var game = _currentGame;
+            var profile = game.Profile;
+            var extra = _extraModFolders.ToList();
+            var scanTask = Task.Run(() => PluginScanner.ScanPlugins(profile, game.InstallPath, extra));
+            _pluginScanTask = scanTask;
+            ModScanSummaryText.Text = "Dosyalar taranıyor…";
+            _ = scanTask.ContinueWith(t => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!ReferenceEquals(scanTask, _pluginScanTask) || !ReferenceEquals(game, _currentGame)) return;
+                if (t.Status != TaskStatus.RanToCompletion) { ModScanSummaryText.Text = "Dosya taraması başarısız: " + t.Exception?.GetBaseException().Message; return; }
+                ApplyScannedPlugins(t.Result);
+            })), TaskScheduler.Default);
+        }
+
+        private Task<List<DiscoveredPlugin>>? _pluginScanTask;
+
+        /// <summary>Arka plan dosya taraması bitene kadar bekler (çeviri/mod işlemi başlamadan).</summary>
+        private async Task EnsurePluginsScannedAsync()
+        {
+            var task = _pluginScanTask;
+            if (task == null) return;
+            try
+            {
+                var result = await task;
+                if (ReferenceEquals(task, _pluginScanTask) && _plugins.Count == 0 && result.Count > 0) ApplyScannedPlugins(result);
+            }
+            catch (Exception ex) { AppendLog($"Dosya taraması başarısız: {ex.Message}"); }
+        }
+
+        private void ApplyScannedPlugins(List<DiscoveredPlugin> scanned)
+        {
+            if (_currentGame?.Profile == null) return;
             // Taranan dosyaların hepsi varsayılan AÇIK; yalnızca çerçeve/çeviri modları tarayıcı tarafından kapalı bırakılır.
             if (ChkIncludeMods.IsChecked != true)
             {
@@ -3888,7 +3959,7 @@ namespace BethesdaTrTranslator.App
             if (string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(tr)) return;
 
             _glossary.AddOrUpdate(en, tr);
-            _glossary.RebuildPhraseRules();
+            T("aw-glossary-loaded"); _glossary.RebuildPhraseRules(); T("aw-phrase");
             if (!string.IsNullOrWhiteSpace(_customGlossaryPath))
             {
                 var savedTerms = File.Exists(_customGlossaryPath)
@@ -4272,6 +4343,7 @@ namespace BethesdaTrTranslator.App
 
             // Oyun çevirisi ve mod çevirisi ayrı düğmelerle başlatılır.
             bool modsOnly = ReferenceEquals(sender, BtnStartMods);
+            await EnsurePluginsScannedAsync();
             var selectedPlugins = _plugins.Where(p => p.Selected && IsModPlugin(p) == modsOnly && (!modsOnly || ModSelectionStore.Allows(p.FilePath, p.SourceDirectory))).ToList();
             if (selectedPlugins.Count == 0)
             {
@@ -4291,6 +4363,7 @@ namespace BethesdaTrTranslator.App
             }
 
             GameFamily family = GameCatalog.GetFamily(profile.GameType);
+            await EnsureWorkspaceGlossaryAsync();
             var glossarySnapshot = CloneGlossary(_glossary, family);
             if (!_cacheDatabases.TryGetValue(identity, out var jobCache))
             {
