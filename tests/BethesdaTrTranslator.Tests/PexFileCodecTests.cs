@@ -49,6 +49,19 @@ namespace BethesdaTrTranslator.Tests
             Assert.Equal(bigEndian, script.IsBigEndian);
         }
 
+        [Fact]
+        public void McmScript_PageNamesComparedInSameScript_AreTranslatable()
+        {
+            var b = new PexBuilder(bigEndian: true);
+            b.CallStatic("ski_configbase", "noop", Lit("x"));                 // betik SKI_ConfigBase'e dayanıyor
+            b.CmpEq("::temp0", Id("page"), Lit("Settings"));                   // OnPageReset: page == "Settings"
+            b.CallStatic("storageutil", "setintvalue", None(), Lit("Debug"), Int(1)); // veri anahtarı: riskli kalır
+            b.CmpEq("::temp1", Id("page"), Lit("Debug"));
+            var analysis = PexFileCodec.Analyze(PexFileCodec.Read(b.Build()), Utf8);
+            Assert.Contains(analysis.Translatable, t => t.Text == "Settings");
+            Assert.DoesNotContain(analysis.Translatable, t => t.Text == "Debug");
+        }
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]

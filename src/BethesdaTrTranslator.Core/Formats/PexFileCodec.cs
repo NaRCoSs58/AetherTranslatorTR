@@ -19,6 +19,12 @@ namespace BethesdaTrTranslator.Core.Formats
         internal HashSet<int> UiLiteralIndices { get; } = new();
         /// <summary>Literals that also reach a data sink (comparison, non-UI call, property, array, return...).</summary>
         internal HashSet<int> RiskyLiteralIndices { get; } = new();
+        /// <summary>Yalnızca karşılaştırma (==) veya dizi elemanı olarak kullanılan sabitler. MCM betiğinde
+        /// sayfa adları/menü seçenekleri böyledir: dizge tablosu paylaşıldığı için çevirisi betik içinde tutarlı kalır.</summary>
+        internal HashSet<int> SoftLiteralIndices { get; } = new();
+        public bool IsMcmScript { get; internal set; }
+        /// <summary>Tanı: sabitin neden riskli sayıldığı (işlem kodu/çağrı adı).</summary>
+        public Dictionary<int, string> RiskReasons { get; } = new();
 
         public bool IsBigEndian { get; init; }
         public ushort GameId { get; init; }
@@ -50,7 +56,7 @@ namespace BethesdaTrTranslator.Core.Formats
     /// </summary>
     public static class PexFileCodec
     {
-        private const byte OpAssign = 13, OpCast = 14, OpCallMethod = 23, OpCallParent = 24, OpCallStatic = 25, OpStrCat = 27;
+        private const byte OpCmpEq = 15, OpArraySetElement = 33, OpAssign = 13, OpCast = 14, OpCallMethod = 23, OpCallParent = 24, OpCallStatic = 25, OpStrCat = 27;
 
         // (fixed args, has varargs) per opcode, index = opcode (Champollion Instruction.cpp).
         private static readonly (int Args, bool VarArgs)[] OpInfo =
@@ -117,6 +123,16 @@ namespace BethesdaTrTranslator.Core.Formats
             }
         }
 
+        // MCM menü/sayfa metni gibi görünen sabit: harf içerir, yol/anahtar/biçim kodu değildir.
+        private static bool LooksLikeUiText(string t)
+        {
+            string s = t.Trim();
+            if (s.Length < 2 || s.StartsWith('$')) return false;
+            if (s.IndexOfAny(new[] { '\\', '/', '<', '>', '{', '}', '_', '=' }) >= 0) return false;
+            int letters = 0; foreach (char c in s) if (char.IsLetter(c)) letters++;
+            return letters >= 2 && char.IsUpper(s.First(char.IsLetter));
+        }
+
         public static PexAnalysis Analyze(PexScript script, Encoding encoding)
         {
             var analysis = new PexAnalysis();
@@ -138,7 +154,10 @@ namespace BethesdaTrTranslator.Core.Formats
 
         private static bool IsTranslatable(PexScript s, int idx, Encoding encoding)
         {
-            if (!s.UiLiteralIndices.Contains(idx) || s.RiskyLiteralIndices.Contains(idx) || s.StructuralIndices.Contains(idx))
+            bool ui = s.UiLiteralIndices.Contains(idx) || (s.IsMcmScript && s.SoftLiteralIndices.Contains(idx) && LooksLikeUiText(s.GetString(idx, encoding)));
+            // MCM dışı betikte karşılaştırma/dizi kullanımı eskisi gibi risklidir (dış veriyle eşleşebilir).
+            if (!s.IsMcmScript && s.SoftLiteralIndices.Contains(idx)) return false;
+            if (!ui || s.RiskyLiteralIndices.Contains(idx) || s.StructuralIndices.Contains(idx))
                 return false;
             // "$Key" literals are SkyUI translation keys resolved from Interface\Translations; edge
             // whitespace is lost by the translation pipeline and usually means concatenation.
@@ -229,6 +248,7 @@ namespace BethesdaTrTranslator.Core.Formats
 
                 if (_p != _b.Length)
                     throw new InvalidDataException($"Unexpected trailing data at offset {_p} (file length {_b.Length}).");
+                _s.IsMcmScript = _s.Strings.Any(b => Encoding.ASCII.GetString(b).Equals("SKI_ConfigBase", StringComparison.OrdinalIgnoreCase));
                 return _s;
             }
 
@@ -381,6 +401,21 @@ namespace BethesdaTrTranslator.Core.Formats
                     return;
                 }
 
+                // == karşılaştırması ve dizi elemanı ataması: "yumuşak" kullanım (yalnızca MCM betiğinde çevrilir).
+                if (op == OpCmpEq)
+                {
+                    _s.SoftLiteralIndices.UnionWith(Carried(args[1]));
+                    _s.SoftLiteralIndices.UnionWith(Carried(args[2]));
+                    if (args[0].IsIdentifier) flow.Remove(args[0].Index);
+                    return;
+                }
+                if (op == OpArraySetElement)
+                {
+                    _s.SoftLiteralIndices.UnionWith(Carried(args[2]));
+                    _s.RiskyLiteralIndices.UnionWith(Carried(args[1]));
+                    return;
+                }
+
                 int[]? uiParams = null;
                 bool neutral = false;
                 if (op == OpCallStatic && args[0].IsIdentifier && args[1].IsIdentifier)
@@ -399,7 +434,7 @@ namespace BethesdaTrTranslator.Core.Formats
                     var carried = Carried(varArgs[i]);
                     if (carried.Count == 0 || neutral) continue;
                     if (uiParams != null && Array.IndexOf(uiParams, i) >= 0) _s.UiLiteralIndices.UnionWith(carried);
-                    else _s.RiskyLiteralIndices.UnionWith(carried);
+                    else { _s.RiskyLiteralIndices.UnionWith(carried); foreach (int c in carried) _s.RiskReasons.TryAdd(c, "call:" + (args[0].IsIdentifier ? Text(args[op == OpCallStatic ? 1 : 0].Index) : op.ToString()) + "#" + i); }
                 }
 
                 int dest = DestArg.TryGetValue(op, out int d) ? d : -1;
