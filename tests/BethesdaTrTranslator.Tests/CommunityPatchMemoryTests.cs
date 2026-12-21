@@ -57,3 +57,26 @@ namespace BethesdaTrTranslator.Tests
         }
     }
 }
+
+namespace BethesdaTrTranslator.Tests
+{
+    public class MixedNameGuardTests
+    {
+        [Xunit.Theory]
+        [Xunit.InlineData("Vera's Skeleton", true)]
+        [Xunit.InlineData("Father Elijah", true)]
+        [Xunit.InlineData("Dean Hologram", true)]
+        [Xunit.InlineData("Rose of Sharon Cassidy", false)]
+        [Xunit.InlineData("Christine", false)]
+        public void MixedNames_AreTranslatedWithNameTokensProtected(string name, bool mixed)
+        {
+            Xunit.Assert.Equal(mixed, BethesdaTrTranslator.Core.Translation.CharacterNameGuard.HasGenericContentWord(name, null));
+        }
+
+        [Xunit.Fact]
+        public void PossessiveIsStrippedFromProperToken()
+        {
+            Xunit.Assert.Equal(new[] { "Vera" }, BethesdaTrTranslator.Core.Translation.CharacterNameGuard.ProperTokens("Vera's Skeleton", null));
+        }
+    }
+}

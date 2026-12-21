@@ -56,8 +56,46 @@ namespace BethesdaTrTranslator.Core.Translation
             "dog", "hound", "horse", "chicken", "cow", "goat",
             // descriptors / creature words seen on unique actors in the real game data
             "armored", "ghostly", "apparition", "sphere", "centurion", "animunculus", "mudcrab", "guardian",
-            "reclamation", "demented", "manic", "foul", "relentless", "putrid", "laborer"
+            "reclamation", "demented", "manic", "foul", "relentless", "putrid", "laborer",
+            // aile/unvan ve NV/FO3 benzersiz aktör adlarında görülen genel sözcükler
+            "father", "mother", "sister", "brother", "uncle", "aunt", "grandpa", "grandma", "son", "daughter",
+            "hologram", "narrator", "alarm", "dude", "morsel", "corpse", "body", "remains", "announcer",
+            "irate", "rancorous", "catty", "malefic", "tasty", "tasteee"
         };
+
+        // Bağlaçlar: ad parçalarını birleştirir ("Rose of Sharon Cassidy"), tek başına "genel" sayılmaz.
+        private static readonly HashSet<string> Connectors = new(StringComparer.OrdinalIgnoreCase) { "the", "of", "a", "an", "and", "in", "at", "from" };
+
+        /// <summary>
+        /// Adın içindeki özel ad sözcükleri (Vera, Elijah, Ida). "Vera's Skeleton" gibi ad + genel sözcük karışımlarında
+        /// tüm satır korunmaz: yalnızca bu sözcükler korunur, gerisi çevrilir ("Vera'nın İskeleti", "Peder Elijah").
+        /// </summary>
+        public static List<string> ProperTokens(string text, TurkishGlossary? glossary)
+        {
+            var list = new List<string>();
+            foreach (Match m in WordRx.Matches(text ?? ""))
+            {
+                string w = StripPossessive(m.Value.Trim('\'', '-'));
+                if (w.Length < 2 || Connectors.Contains(w)) continue;
+                if (w.Contains('\'') || !IsGenericToken(w, glossary)) list.Add(w);
+            }
+            return list;
+        }
+
+        /// <summary>Satırda ad dışında çevrilmesi gereken genel bir sözcük (iskelet, peder, hologram...) var mı?</summary>
+        public static bool HasGenericContentWord(string text, TurkishGlossary? glossary)
+        {
+            foreach (Match m in WordRx.Matches(text ?? ""))
+            {
+                string w = StripPossessive(m.Value.Trim('\'', '-'));
+                if (w.Length == 0 || Connectors.Contains(w) || w.Contains('\'')) continue;
+                if (IsGenericToken(w, glossary)) return true;
+            }
+            return false;
+        }
+
+        private static string StripPossessive(string w) =>
+            w.EndsWith("'s", StringComparison.OrdinalIgnoreCase) && w.Length > 2 ? w[..^2] : w;
 
         public static bool ContainsProperNameToken(string text) => ContainsProperNameToken(text, null);
 
@@ -76,6 +114,8 @@ namespace BethesdaTrTranslator.Core.Translation
             foreach (Match m in WordRx.Matches(text))
             {
                 string w = m.Value.Trim('\'', '-');
+                if (w.Length == 0) continue;
+                w = StripPossessive(w);                       // Vera's → Vera (iyelik eki ad işareti değil)
                 if (w.Length == 0) continue;
                 if (w.Contains('\'')) return true;              // J'zargo, M'aiq
                 if (w.Contains('-'))
@@ -101,7 +141,9 @@ namespace BethesdaTrTranslator.Core.Translation
             options.ProtectCharacterNames &&
             entry.IsCharacterNameCandidate &&
             !IsGenericTitle(entry.OriginalText) &&
-            ContainsProperNameToken(entry.OriginalText, glossary);
+            ContainsProperNameToken(entry.OriginalText, glossary) &&
+            // Ad + genel sözcük ("Vera's Skeleton", "Father Elijah"): satır çevrilir, ad sözcükleri ayrıca korunur.
+            !HasGenericContentWord(entry.OriginalText, glossary);
 
         // "NCR Ranger", "Legion Recruit", "Dead Yangtze Camp Survivor": kişi adı değil, unvan/rol; çevrilir.
         // "Colonel Royez" gibi unvan + ad ise ad korunur (motor yalnızca unvanı çevirir), bu yüzden kişi adı içerenler hariç.

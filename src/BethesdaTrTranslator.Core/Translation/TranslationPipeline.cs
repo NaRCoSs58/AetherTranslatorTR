@@ -213,6 +213,13 @@ namespace BethesdaTrTranslator.Core.Translation
                 ? new ProtectedNameSet(workspace.Entries
                     .Where(e => CharacterNameGuard.ShouldKeepOriginal(e, options, _glossary))
                     .Select(e => e.OriginalText)
+                    // Ad + genel sözcük karışık adlarda ("Vera's Skeleton") yalnızca ad sözcükleri korunur.
+                    .Concat(workspace.Entries
+                        .Where(e => options.ProtectCharacterNames && e.IsCharacterNameCandidate
+                                    && CharacterNameGuard.HasGenericContentWord(e.OriginalText, _glossary)
+                                    && CharacterNameGuard.ContainsProperNameToken(e.OriginalText, _glossary))
+                        .SelectMany(e => CharacterNameGuard.ProperTokens(e.OriginalText, _glossary))
+                        .Where(w => w.Length >= 3))
                     .Concat(family == GameFamily.Skyrim && options.SkipSkyrimDragonLanguage
                         ? workspace.Entries.SelectMany(e => ContentAnalyzer.CollectMixedDovahzulWords(e.OriginalText))
                         : Array.Empty<string>()))
