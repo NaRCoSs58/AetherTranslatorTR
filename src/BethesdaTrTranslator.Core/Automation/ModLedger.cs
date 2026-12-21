@@ -22,7 +22,7 @@ namespace BethesdaTrTranslator.Core.Automation
 
     public sealed class ModLedgerData
     {
-        public int Version { get; set; } = 2;
+        public int Version { get; set; } = 3;
         public string GameExeSignature { get; set; } = string.Empty;
         public DateTime GameExeCheckedUtc { get; set; }
         public Dictionary<string, ModLedgerEntry> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -71,7 +71,8 @@ namespace BethesdaTrTranslator.Core.Automation
                 Data = new ModLedgerData(); // corrupt ledger: worst case we re-evaluate mods (backups still taken)
             }
             // v2: menu/MCM scripts are now processed too; earlier done-records are re-evaluated once.
-            if (Data.Version < 2) { Data.Mods = new(); Data.Version = 2; }
+            // v3: MCM sayfa adları, renkli/birleştirilmiş cümleler, betikler arası bildirim fonksiyonları ve Skyrim görev adı büyük harfi.
+            if (Data.Version < 3) { Data.Mods = new(); Data.Version = 3; }
             if (Data.Mods == null || Data.Mods.Comparer != StringComparer.OrdinalIgnoreCase)
                 Data.Mods = new Dictionary<string, ModLedgerEntry>(Data.Mods ?? new(), StringComparer.OrdinalIgnoreCase);
         }

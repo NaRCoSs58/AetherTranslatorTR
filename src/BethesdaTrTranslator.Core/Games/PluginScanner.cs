@@ -306,7 +306,7 @@ namespace BethesdaTrTranslator.Core.Games
                                 // recorded so a later archive's text-free version overrides an earlier one.
                                 byte[] pexBytes = reader.ReadFile(entry.VirtualPath);
                                 if (IsMcmScript(pexBytes)) lock (archiveGate) workspace.McmScriptNames.Add(Path.GetFileNameWithoutExtension(entry.VirtualPath));
-                                localScripts.Add((entry.VirtualPath, TryFindScriptText(pexBytes, encoding) ? pexBytes : null));
+                                localScripts.Add((entry.VirtualPath, pexBytes));
                             }
                             else if (entry.VirtualPath.StartsWith(@"Strings\", StringComparison.OrdinalIgnoreCase) &&
                                 StringsExtensions.Any(ext => entry.VirtualPath.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
@@ -773,7 +773,8 @@ namespace BethesdaTrTranslator.Core.Games
         {
             try
             {
-                return PexFileCodec.Analyze(PexFileCodec.Read(pex), encoding).Translatable.Count > 0;
+                var a = PexFileCodec.Analyze(PexFileCodec.Read(pex), encoding);
+                return a.Translatable.Count > 0 || a.Templates.Count > 0;
             }
             catch (InvalidDataException)
             {
@@ -803,12 +804,15 @@ namespace BethesdaTrTranslator.Core.Games
                     {
                         byte[] bytes = File.ReadAllBytes(file);
                         if (IsMcmScript(bytes)) workspace.McmScriptNames.Add(Path.GetFileNameWithoutExtension(file));
-                        scripts[rel] = TryFindScriptText(bytes, encoding) ? bytes : null;
+                        // Metinsiz betik de tutulur: başka betiğin kullandığı ekran-yazdırma fonksiyonunu tanımlayabilir.
+                        scripts[rel] = bytes;
                     }
                     catch (IOException) { scripts[rel] = null; }
                 }
             }
 
+            // Önce betikler arası ekran-yazdırma fonksiyonları (UINotifyPlayer gibi) bulunur.
+            PexFileCodec.PrepareCrossScriptWrappers(scripts.Values.Where(v => v != null).Select(v => v!));
             foreach (var kv in scripts.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
             {
                 if (kv.Value == null) continue;

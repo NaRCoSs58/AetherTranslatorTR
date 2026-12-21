@@ -33,6 +33,8 @@ namespace BethesdaTrTranslator.Core.Formats
         internal HashSet<int> TemplateFragmentIndices { get; } = new();
         /// <summary>Doğrulanmış cümle şablonları.</summary>
         public List<int[]> Templates { get; } = new();
+        /// <summary>Bu betikte bulunan, parametresini ekrana yazan fonksiyonlar (ad → parametre sıraları).</summary>
+        public Dictionary<string, int[]> UiWrappers { get; } = new(StringComparer.OrdinalIgnoreCase);
 
         public bool IsBigEndian { get; init; }
         public ushort GameId { get; init; }
@@ -77,7 +79,7 @@ namespace BethesdaTrTranslator.Core.Formats
     /// </summary>
     public static class PexFileCodec
     {
-        private const byte OpCmpEq = 15, OpArraySetElement = 33, OpAssign = 13, OpCast = 14, OpCallMethod = 23, OpCallParent = 24, OpCallStatic = 25, OpStrCat = 27;
+        private const byte OpReturn = 26, OpCmpEq = 15, OpArraySetElement = 33, OpAssign = 13, OpCast = 14, OpCallMethod = 23, OpCallParent = 24, OpCallStatic = 25, OpStrCat = 27;
 
         // (fixed args, has varargs) per opcode, index = opcode (Champollion Instruction.cpp).
         private static readonly (int Args, bool VarArgs)[] OpInfo =
@@ -131,6 +133,33 @@ namespace BethesdaTrTranslator.Core.Formats
         {
             "debug.trace", "debug.tracestack", "debug.traceuser", "debug.traceconditional", "debug.tracefunction"
         };
+
+        private static Dictionary<string, int[]> s_externalWrappers = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly object s_wrapGate = new();
+
+        /// <summary>
+        /// Bir modun tüm betiklerinde, başka betikten çağrılan ekran-yazdırma fonksiyonlarını bulur
+        /// (ör. FrameworkScript.UINotifyPlayer(msg) → Debug.Notification) ve sonraki Read çağrılarında kullanılmak üzere ayarlar.
+        /// Tarama ve kurulum aynı küme ile çalışmalıdır (aynı süreçte, tarama önce).
+        /// </summary>
+        public static void PrepareCrossScriptWrappers(IEnumerable<byte[]> scripts)
+        {
+            var list = scripts.ToList();
+            // Birikimli: aynı süreçte taranan tüm modların fonksiyonları tutulur; kurulumdaki yeniden okuma aynı sonucu verir.
+            Dictionary<string, int[]> found;
+            lock (s_wrapGate) found = new Dictionary<string, int[]>(s_externalWrappers, StringComparer.OrdinalIgnoreCase);
+            for (int round = 0; round < 4; round++)
+            {
+                int before = found.Count;
+                foreach (var raw in list)
+                {
+                    try { foreach (var kv in Read(raw).UiWrappers) found[kv.Key] = kv.Value; }
+                    catch (InvalidDataException) { }
+                }
+                lock (s_wrapGate) s_externalWrappers = new Dictionary<string, int[]>(found, StringComparer.OrdinalIgnoreCase);
+                if (found.Count == before) break;
+            }
+        }
 
         public static PexScript Read(byte[] raw)
         {
@@ -311,7 +340,11 @@ namespace BethesdaTrTranslator.Core.Formats
             private bool _be;
             private PexScript _s = null!;
 
-            public Reader(byte[] raw) { _b = raw; }
+            public Reader(byte[] raw)
+            {
+                _b = raw;
+                lock (s_wrapGate) foreach (var kv in s_externalWrappers) _wrappers[kv.Key] = kv.Value;
+            }
 
             public PexScript ReadScript()
             {
@@ -343,6 +376,9 @@ namespace BethesdaTrTranslator.Core.Formats
 
                 if (_p != _b.Length)
                     throw new InvalidDataException($"Unexpected trailing data at offset {_p} (file length {_b.Length}).");
+                AnalyzeFunctions();
+                foreach (var fn in _fns.Where(f => f.Name >= 0))
+                    if (_wrappers.TryGetValue(Text(fn.Name), out var w)) _s.UiWrappers[Text(fn.Name)] = w;
                 ValidateTemplates();
                 _s.IsMcmScript = _s.Strings.Any(b => Encoding.ASCII.GetString(b).Equals("SKI_ConfigBase", StringComparison.OrdinalIgnoreCase));
                 return _s;
@@ -427,7 +463,7 @@ namespace BethesdaTrTranslator.Core.Formats
                 {
                     Name();
                     int fns = U16();
-                    for (int j = 0; j < fns; j++) { Name(); ReadFunction(); }
+                    for (int j = 0; j < fns; j++) { int fn = Index(); _s.StructuralIndices.Add(fn); ReadFunction(fn); }
                 }
                 if (!_be && _s.GameId == 3)
                 {
@@ -438,17 +474,24 @@ namespace BethesdaTrTranslator.Core.Formats
                 }
             }
 
-            private void ReadFunction()
+            private sealed class FnBody
             {
+                public int Name = -1;
+                public List<int> Params = new();
+                public List<(byte Op, Value[] Args, Value[] VarArgs)> Ins = new();
+            }
+            private readonly List<FnBody> _fns = new();
+
+            private void ReadFunction(int nameIdx = -1)
+            {
+                var body = new FnBody { Name = nameIdx };
+                _fns.Add(body);
                 Name(); Name(); _p += 4; _p += 1; // return type, doc, user flags, flags
                 int pars = U16();
-                for (int i = 0; i < pars; i++) { Name(); Name(); }
+                for (int i = 0; i < pars; i++) { int pn = Index(); _s.StructuralIndices.Add(pn); body.Params.Add(pn); Name(); }
                 int locals = U16();
                 for (int i = 0; i < locals; i++) { Name(); Name(); }
 
-                // Per-function forward data flow: which literals may a variable hold?
-                var flow = new Dictionary<int, HashSet<int>>();
-                _parts.Clear();
                 int count = U16();
                 for (int n = 0; n < count; n++)
                 {
@@ -465,7 +508,44 @@ namespace BethesdaTrTranslator.Core.Formats
                         varArgs = new Value[c.Int];
                         for (int i = 0; i < c.Int; i++) varArgs[i] = ReadValue();
                     }
-                    Track(op, args, varArgs, flow);
+                    body.Ins.Add((op, args, varArgs));
+                }
+            }
+
+            // Betik içi fonksiyonlar: parametresini ekrana yazan "sarmalayıcılar" (ör. UINotifyPlayer(msg) → Debug.Notification)
+            // ve döndürdüğü sabitler. Önce bunlar bulunur (sabit nokta), sonra asıl izleme yapılır.
+            private readonly Dictionary<string, int[]> _wrappers = new(StringComparer.OrdinalIgnoreCase);
+            private readonly Dictionary<string, HashSet<int>> _returns = new(StringComparer.OrdinalIgnoreCase);
+            private bool _dry;
+            private HashSet<int> _dryUi = new(), _dryRet = new();
+
+            private void AnalyzeFunctions()
+            {
+                _dry = true;
+                for (int round = 0; round < 6; round++)
+                {
+                    bool changed = false;
+                    foreach (var fn in _fns.Where(f => f.Name >= 0))
+                    {
+                        _dryUi = new HashSet<int>(); _dryRet = new HashSet<int>();
+                        var flow = new Dictionary<int, HashSet<int>>(); _parts.Clear();
+                        for (int i = 0; i < fn.Params.Count; i++) flow[fn.Params[i]] = new HashSet<int> { -(1000 + i) };
+                        foreach (var (op, args, va) in fn.Ins) Track(op, args, va, flow);
+                        string name = Text(fn.Name);
+                        if (_dryUi.Count > 0)
+                        {
+                            var arr = _dryUi.OrderBy(x => x).ToArray();
+                            if (!_wrappers.TryGetValue(name, out var old) || !old.SequenceEqual(arr)) { _wrappers[name] = arr; changed = true; }
+                        }
+                        if (_dryRet.Count > 0 && (!_returns.TryGetValue(name, out var oldR) || !oldR.SetEquals(_dryRet))) { _returns[name] = _dryRet; changed = true; }
+                    }
+                    if (!changed) break;
+                }
+                _dry = false;
+                foreach (var fn in _fns)
+                {
+                    var flow = new Dictionary<int, HashSet<int>>(); _parts.Clear();
+                    foreach (var (op, args, va) in fn.Ins) Track(op, args, va, flow);
                 }
             }
 
@@ -501,7 +581,7 @@ namespace BethesdaTrTranslator.Core.Formats
                     // İstisna: "Etiket: " + değer kalıbı (ör. "Added to leveled lists: " + ad). Sözcük sırası
                     // değişmediği için etiket parçası tek başına güvenle çevrilir; kenar boşluğu geri eklenir.
                     // Riskli sayılması şablon doğrulamasına (ReadScript sonu) ertelenir.
-                    _s.StrCatFragments.UnionWith(set);
+                    if (!_dry) _s.StrCatFragments.UnionWith(set.Where(x => x >= 0));
                     flow[args[0].Index] = set;
                     var joined = Parts(args[1]); joined.AddRange(Parts(args[2]));
                     _parts[args[0].Index] = joined;
@@ -511,15 +591,19 @@ namespace BethesdaTrTranslator.Core.Formats
                 // == karşılaştırması ve dizi elemanı ataması: "yumuşak" kullanım (yalnızca MCM betiğinde çevrilir).
                 if (op == OpCmpEq)
                 {
-                    _s.SoftLiteralIndices.UnionWith(Carried(args[1]));
-                    _s.SoftLiteralIndices.UnionWith(Carried(args[2]));
+                    if (!_dry) { _s.SoftLiteralIndices.UnionWith(Carried(args[1]).Where(x => x >= 0)); _s.SoftLiteralIndices.UnionWith(Carried(args[2]).Where(x => x >= 0)); }
                     if (args[0].IsIdentifier) flow.Remove(args[0].Index);
                     return;
                 }
                 if (op == OpArraySetElement)
                 {
-                    _s.SoftLiteralIndices.UnionWith(Carried(args[2]));
-                    _s.RiskyLiteralIndices.UnionWith(Carried(args[1]));
+                    if (!_dry) { _s.SoftLiteralIndices.UnionWith(Carried(args[2]).Where(x => x >= 0)); _s.RiskyLiteralIndices.UnionWith(Carried(args[1]).Where(x => x >= 0)); }
+                    return;
+                }
+                if (op == OpReturn)
+                {
+                    // Döndürülen sabit: kullanım yeri çağıranda izlenir (çağrı sonucu değişkene akar).
+                    if (_dry) _dryRet.UnionWith(Carried(args[0]).Where(x => x >= 0));
                     return;
                 }
 
@@ -535,6 +619,10 @@ namespace BethesdaTrTranslator.Core.Formats
                 {
                     UiMethodCalls.TryGetValue(Text(args[0].Index), out uiParams);
                 }
+                string? callee = op == OpCallStatic && args[1].IsIdentifier ? Text(args[1].Index)
+                    : (op == OpCallMethod || op == OpCallParent) && args[0].IsIdentifier ? Text(args[0].Index) : null;
+                if (callee != null && _wrappers.TryGetValue(callee, out var wrap))
+                    uiParams = uiParams == null ? wrap : uiParams.Union(wrap).ToArray();
 
                 for (int i = 0; i < varArgs.Length; i++)
                 {
@@ -542,9 +630,11 @@ namespace BethesdaTrTranslator.Core.Formats
                     if (carried.Count == 0 || neutral) continue;
                     if (uiParams != null && Array.IndexOf(uiParams, i) >= 0)
                     {
+                        if (_dry) { foreach (int c in carried) if (c <= -1000) _dryUi.Add(-c - 1000); continue; }
                         _s.UiLiteralIndices.UnionWith(carried);
                         if (varArgs[i].IsIdentifier && _parts.TryGetValue(varArgs[i].Index, out var tp)) _s.RawTemplates.Add(tp.ToArray());
                     }
+                    else if (_dry) continue;
                     else { _s.RiskyLiteralIndices.UnionWith(carried); foreach (int c in carried) _s.RiskReasons.TryAdd(c, "call:" + (args[0].IsIdentifier ? Text(args[op == OpCallStatic ? 1 : 0].Index) : op.ToString()) + "#" + i); }
                 }
 
@@ -553,10 +643,14 @@ namespace BethesdaTrTranslator.Core.Formats
                 {
                     if (i == dest) continue;
                     if ((op == OpCallMethod || op == OpCallParent || op == OpCallStatic) && i <= 1) continue; // names/self
-                    _s.RiskyLiteralIndices.UnionWith(Carried(args[i]));
+                    if (!_dry) _s.RiskyLiteralIndices.UnionWith(Carried(args[i]).Where(x => x >= 0));
                 }
                 if (dest >= 0 && args[dest].IsIdentifier)
-                { flow.Remove(args[dest].Index); _parts.Remove(args[dest].Index); } // overwritten by a non-literal result
+                {
+                    flow.Remove(args[dest].Index); _parts.Remove(args[dest].Index);
+                    // Betik içi fonksiyonun döndürdüğü sabitler çağrı sonucuna akar.
+                    if (callee != null && _returns.TryGetValue(callee, out var rets)) flow[args[dest].Index] = new HashSet<int>(rets);
+                } // overwritten by a non-literal result
             }
 
             private string Text(int index) => Encoding.ASCII.GetString(_s.Strings[index]);

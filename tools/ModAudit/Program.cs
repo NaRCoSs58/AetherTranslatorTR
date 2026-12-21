@@ -1,5 +1,6 @@
 using System.Text;
 using BethesdaTrTranslator.Core.Formats;
+if (args[0] == "--scan") { Scan.Run(args[1]); return; }
 if (args[0] == "--e2e") { await E2E.Run(args[1]); return; }
 if (args[0].EndsWith(".esp", StringComparison.OrdinalIgnoreCase)) { LangProbe.Run(args[0]); return; }
 foreach (var f in args)

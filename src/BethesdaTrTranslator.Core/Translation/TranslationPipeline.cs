@@ -101,6 +101,25 @@ namespace BethesdaTrTranslator.Core.Translation
         /// Önbelleğe yazma/okuma kapısı: etiket/değişkenleri kaynağa birebir eşit olmayan, Türkçe kaynağı
         /// başka metne çeviren, karışık dilli veya ifadeyi soruya çeviren kayıtlar önbelleğe girmez/kullanılmaz.
         /// </summary>
+        private static readonly System.Globalization.CultureInfo TrCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+
+        /// <summary>
+        /// Skyrim arayüzü görev adlarını (QUST:FULL) Flash toUpperCase ile büyütür; bu Türkçe i/ı'yı bilmez
+        /// ("SıNıRSıZ", "EVCIL"). Topluluk yaması gibi adlar Türkçe kurallarla önceden BÜYÜK yazılır: İ/I doğru çıkar.
+        /// </summary>
+        internal static void UppercaseEngineCasedFields(IEnumerable<TranslatableEntry> entries, GameFamily family)
+        {
+            if (family != GameFamily.Skyrim) return;
+            foreach (var e in entries)
+            {
+                if (e.RecordType != "QUST" || e.SubrecordType != "FULL" || string.IsNullOrWhiteSpace(e.TranslatedText)) continue;
+                // Arayüz zaten büyütür; önceden büyütmek görünümü değiştirmez, yalnızca i/ı'yı düzeltir (çevrilmemiş/Türkçe kaynak da dahil).
+                // <Alias=...> gibi etiketler ve [pagebreak] dokunulmadan kalır.
+                e.TranslatedText = System.Text.RegularExpressions.Regex.Replace(e.TranslatedText, @"(<[^<>]*>|\[[^\[\]]*\])|([^<\[]+)",
+                    m => m.Groups[2].Success ? m.Value.ToUpper(TrCulture) : m.Value);
+            }
+        }
+
         internal static bool IsCacheSafe(string source, string translated)
         {
             if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(translated)) return false;

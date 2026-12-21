@@ -43,3 +43,17 @@ namespace BethesdaTrTranslator.Tests
         }
     }
 }
+
+namespace BethesdaTrTranslator.Tests
+{
+    public class QuestNameCasingTests
+    {
+        [Xunit.Fact]
+        public void SkyrimQuestNames_AreUppercasedWithTurkishRules_TagsUntouched()
+        {
+            var e = new BethesdaTrTranslator.Core.Models.TranslatableEntry { RecordType = "QUST", SubrecordType = "FULL", OriginalText = "Unbound", TranslatedText = "Sınırsız <Alias=Player> evcil" };
+            BethesdaTrTranslator.Core.Translation.TranslationPipeline.UppercaseEngineCasedFields(new[] { e }, BethesdaTrTranslator.Core.Models.GameFamily.Skyrim);
+            Xunit.Assert.Equal("SINIRSIZ <Alias=Player> EVCİL", e.TranslatedText);
+        }
+    }
+}
