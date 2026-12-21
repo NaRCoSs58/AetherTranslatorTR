@@ -50,6 +50,26 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void ConcatenatedSentence_IsTranslatedAsTemplateAndSplitBack()
+        {
+            var b = new PexBuilder(bigEndian: true);
+            b.StrCat("::temp0", Lit("Are you sure you want to delete "), Id("name"));
+            b.StrCat("::temp1", Id("::temp0"), Lit("?"));
+            b.CallMethod("ShowMessage", Id("self"), Id("::temp1"), Int(1));
+            var script = PexFileCodec.Read(b.Build());
+            var analysis = PexFileCodec.Analyze(script, Utf8);
+            var tpl = Assert.Single(analysis.Templates);
+            Assert.Equal("Are you sure you want to delete {0}?", tpl.Text);
+            Assert.True(PexFileCodec.TrySplitTemplate(tpl.Parts, "{0} silinsin mi?", out var frags));
+            byte[] patched = PexFileCodec.ApplyTranslations(script, frags, Utf8);
+            var again = PexFileCodec.Read(patched);
+            Assert.Equal("", again.GetString(tpl.Parts[0], Utf8));
+            Assert.Equal(" silinsin mi?", again.GetString(tpl.Parts[2], Utf8));
+            // Değişken sırası bozulursa bölünmez.
+            Assert.False(PexFileCodec.TrySplitTemplate(new[] { 1, -1, 2, -1 }, "{1} ve {0}", out _));
+        }
+
+        [Fact]
         public void McmScript_PageNamesComparedInSameScript_AreTranslatable()
         {
             var b = new PexBuilder(bigEndian: true);

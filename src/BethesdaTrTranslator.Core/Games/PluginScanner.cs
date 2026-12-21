@@ -814,7 +814,24 @@ namespace BethesdaTrTranslator.Core.Games
                 if (kv.Value == null) continue;
                 var script = PexFileCodec.Read(kv.Value);
                 workspace.OriginalScriptBytes[kv.Key] = kv.Value;
-                foreach (var text in PexFileCodec.Analyze(script, encoding).Translatable)
+                var analysis = PexFileCodec.Analyze(script, encoding);
+                // Birleştirilerek gösterilen cümleler bütün olarak çevrilir; kurulumda parçalara bölünür.
+                int ti = 0;
+                foreach (var tpl in analysis.Templates)
+                {
+                    workspace.Entries.Add(new TranslatableEntry
+                    {
+                        UniqueKey = $"PEX::{kv.Key}::T::{tpl.Key}",
+                        PluginFileName = "Scripts",
+                        SourceKind = TextSourceKind.PapyrusScript,
+                        StringsFilePathInOutput = kv.Key,
+                        StringId = 0x40000000u + (uint)ti++,
+                        RecordType = "PEX",
+                        SubrecordType = "PEXT",
+                        OriginalText = tpl.Text
+                    });
+                }
+                foreach (var text in analysis.Translatable)
                 {
                     workspace.Entries.Add(new TranslatableEntry
                     {

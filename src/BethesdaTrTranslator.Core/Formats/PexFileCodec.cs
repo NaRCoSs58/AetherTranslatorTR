@@ -25,6 +25,14 @@ namespace BethesdaTrTranslator.Core.Formats
         public bool IsMcmScript { get; internal set; }
         /// <summary>Tanı: sabitin neden riskli sayıldığı (işlem kodu/çağrı adı).</summary>
         public Dictionary<int, string> RiskReasons { get; } = new();
+        /// <summary>Birleştirmeyle (StrCat) kurulup oyuncuya gösterilen cümleler: sabit index ya da -1 (değişken).</summary>
+        internal List<int[]> RawTemplates { get; } = new();
+        /// <summary>StrCat ile birleştirilen sabitler.</summary>
+        internal HashSet<int> StrCatFragments { get; } = new();
+        /// <summary>Doğrulanmış bir cümle şablonunun parçası olan sabitler (yalnızca şablon olarak çevrilir).</summary>
+        internal HashSet<int> TemplateFragmentIndices { get; } = new();
+        /// <summary>Doğrulanmış cümle şablonları.</summary>
+        public List<int[]> Templates { get; } = new();
 
         public bool IsBigEndian { get; init; }
         public ushort GameId { get; init; }
@@ -41,8 +49,19 @@ namespace BethesdaTrTranslator.Core.Formats
         public string Text { get; init; } = string.Empty;
     }
 
+    public sealed class PexTemplate
+    {
+        /// <summary>Sabit dizge index'i ya da -1 (değişken). Çeviri anahtarı olarak da kullanılır.</summary>
+        public int[] Parts { get; init; } = Array.Empty<int>();
+        /// <summary>"Remove {0} from the Ignore List?" biçiminde cümle.</summary>
+        public string Text { get; init; } = string.Empty;
+        public string Key => string.Join(",", Parts);
+    }
+
     public sealed class PexAnalysis
     {
+        /// <summary>Birleştirilerek gösterilen cümleler: bütün olarak çevrilip parçalara geri bölünür.</summary>
+        public List<PexTemplate> Templates { get; } = new();
         public List<PexText> Translatable { get; } = new();
         /// <summary>String literals left untouched because they are not proven to be player-visible only.</summary>
         public List<PexText> SkippedRisky { get; } = new();
@@ -138,7 +157,7 @@ namespace BethesdaTrTranslator.Core.Formats
             var analysis = new PexAnalysis();
             foreach (int idx in script.LiteralIndices.OrderBy(i => i))
             {
-                if (script.StructuralIndices.Contains(idx))
+                if (script.StructuralIndices.Contains(idx) || script.TemplateFragmentIndices.Contains(idx))
                     continue;
                 string text = script.GetString(idx, encoding);
                 if (string.IsNullOrWhiteSpace(text))
@@ -148,6 +167,12 @@ namespace BethesdaTrTranslator.Core.Formats
                     analysis.Translatable.Add(item);
                 else
                     analysis.SkippedRisky.Add(item);
+            }
+            foreach (var parts in script.Templates)
+            {
+                var sb = new StringBuilder(); int v = 0;
+                foreach (int p in parts) sb.Append(p < 0 ? "{" + v++ + "}" : script.GetString(p, encoding));
+                analysis.Templates.Add(new PexTemplate { Parts = parts, Text = sb.ToString() });
             }
             return analysis;
         }
@@ -174,7 +199,7 @@ namespace BethesdaTrTranslator.Core.Formats
         {
             foreach (int idx in translations.Keys)
             {
-                if (idx < 0 || idx >= script.Strings.Count || !IsTranslatable(script, idx, encoding))
+                if (idx < 0 || idx >= script.Strings.Count || !(IsTranslatable(script, idx, encoding) || script.TemplateFragmentIndices.Contains(idx)))
                     throw new InvalidOperationException($"String table entry {idx} is not a player-visible literal and must not be changed.");
             }
 
@@ -191,6 +216,31 @@ namespace BethesdaTrTranslator.Core.Formats
             }
             ms.Write(script.Raw, script.StringTableEnd, script.Raw.Length - script.StringTableEnd);
             return ms.ToArray();
+        }
+
+        /// <summary>
+        /// Çevrilmiş şablonu ("{0} kişisini Yoksayma Listesinden çıkar?") sabit parçalara böler. Değişkenler
+        /// aynı sırada kalmalı (bayt kodu sırayı değiştiremez); kalmazsa false (cümle İngilizce kalmaz, yeniden çevrilir).
+        /// </summary>
+        public static bool TrySplitTemplate(IReadOnlyList<int> parts, string translated, out Dictionary<int, string> fragments)
+        {
+            fragments = new Dictionary<int, string>();
+            var ph = System.Text.RegularExpressions.Regex.Matches(translated, @"\{(\d+)\}");
+            int vars = parts.Count(p => p < 0);
+            if (ph.Count != vars) return false;
+            for (int i = 0; i < ph.Count; i++) if (ph[i].Groups[1].Value != i.ToString()) return false;
+            var segs = new List<string>(); int pos = 0;
+            foreach (System.Text.RegularExpressions.Match m in ph) { segs.Add(translated.Substring(pos, m.Index - pos)); pos = m.Index + m.Length; }
+            segs.Add(translated.Substring(pos));
+            int seg = 0; var placed = new bool[segs.Count];
+            foreach (int p in parts)
+            {
+                if (p < 0) { seg++; continue; }
+                if (placed[seg]) return false;
+                fragments[p] = segs[seg]; placed[seg] = true;
+            }
+            for (int i = 0; i < segs.Count; i++) if (!placed[i] && segs[i].Trim().Length > 0) return false;
+            return true;
         }
 
         private static void WriteU16(Stream s, ushort v, bool bigEndian)
@@ -248,6 +298,7 @@ namespace BethesdaTrTranslator.Core.Formats
 
                 if (_p != _b.Length)
                     throw new InvalidDataException($"Unexpected trailing data at offset {_p} (file length {_b.Length}).");
+                ValidateTemplates();
                 _s.IsMcmScript = _s.Strings.Any(b => Encoding.ASCII.GetString(b).Equals("SKI_ConfigBase", StringComparison.OrdinalIgnoreCase));
                 return _s;
             }
@@ -352,6 +403,7 @@ namespace BethesdaTrTranslator.Core.Formats
 
                 // Per-function forward data flow: which literals may a variable hold?
                 var flow = new Dictionary<int, HashSet<int>>();
+                _parts.Clear();
                 int count = U16();
                 for (int n = 0; n < count; n++)
                 {
@@ -372,6 +424,12 @@ namespace BethesdaTrTranslator.Core.Formats
                 }
             }
 
+            private readonly Dictionary<int, List<int>> _parts = new();
+
+            private List<int> Parts(Value v) =>
+                v.IsLiteral ? new List<int> { v.Index }
+                : v.IsIdentifier && _parts.TryGetValue(v.Index, out var p) ? new List<int>(p) : new List<int> { -1 };
+
             private void Track(byte op, Value[] args, Value[] varArgs, Dictionary<int, HashSet<int>> flow)
             {
                 HashSet<int> Carried(Value v)
@@ -384,6 +442,8 @@ namespace BethesdaTrTranslator.Core.Formats
                 if (op == OpAssign || op == OpCast)
                 {
                     flow[args[0].Index] = new HashSet<int>(Carried(args[1]));
+                    if (args[1].IsIdentifier && _parts.TryGetValue(args[1].Index, out var cp)) _parts[args[0].Index] = new List<int>(cp);
+                    else _parts.Remove(args[0].Index);
                     return;
                 }
                 if (op == OpStrCat)
@@ -395,9 +455,11 @@ namespace BethesdaTrTranslator.Core.Formats
                     set.UnionWith(Carried(args[2]));
                     // İstisna: "Etiket: " + değer kalıbı (ör. "Added to leveled lists: " + ad). Sözcük sırası
                     // değişmediği için etiket parçası tek başına güvenle çevrilir; kenar boşluğu geri eklenir.
-                    foreach (int idx in set)
-                        if (!IsLabelFragment(idx)) _s.RiskyLiteralIndices.Add(idx);
+                    // Riskli sayılması şablon doğrulamasına (ReadScript sonu) ertelenir.
+                    _s.StrCatFragments.UnionWith(set);
                     flow[args[0].Index] = set;
+                    var joined = Parts(args[1]); joined.AddRange(Parts(args[2]));
+                    _parts[args[0].Index] = joined;
                     return;
                 }
 
@@ -433,7 +495,11 @@ namespace BethesdaTrTranslator.Core.Formats
                 {
                     var carried = Carried(varArgs[i]);
                     if (carried.Count == 0 || neutral) continue;
-                    if (uiParams != null && Array.IndexOf(uiParams, i) >= 0) _s.UiLiteralIndices.UnionWith(carried);
+                    if (uiParams != null && Array.IndexOf(uiParams, i) >= 0)
+                    {
+                        _s.UiLiteralIndices.UnionWith(carried);
+                        if (varArgs[i].IsIdentifier && _parts.TryGetValue(varArgs[i].Index, out var tp)) _s.RawTemplates.Add(tp.ToArray());
+                    }
                     else { _s.RiskyLiteralIndices.UnionWith(carried); foreach (int c in carried) _s.RiskReasons.TryAdd(c, "call:" + (args[0].IsIdentifier ? Text(args[op == OpCallStatic ? 1 : 0].Index) : op.ToString()) + "#" + i); }
                 }
 
@@ -445,10 +511,37 @@ namespace BethesdaTrTranslator.Core.Formats
                     _s.RiskyLiteralIndices.UnionWith(Carried(args[i]));
                 }
                 if (dest >= 0 && args[dest].IsIdentifier)
-                    flow.Remove(args[dest].Index); // overwritten by a non-literal result
+                { flow.Remove(args[dest].Index); _parts.Remove(args[dest].Index); } // overwritten by a non-literal result
             }
 
             private string Text(int index) => Encoding.ASCII.GetString(_s.Strings[index]);
+
+            /// <summary>
+            /// Şablon doğrulaması: her sabit parça tek bir cümleye aittir, başka yerde veri olarak kullanılmaz,
+            /// iki sabit yan yana gelmez ve en az bir değişken vardır. Geçemeyen birleştirme parçaları eskisi gibi riskli kalır.
+            /// </summary>
+            private void ValidateTemplates()
+            {
+                var unique = _s.RawTemplates.GroupBy(p => string.Join(",", p)).Select(g => g.First()).ToList();
+                var useCount = new Dictionary<int, int>();
+                foreach (var p in unique) foreach (int x in p.Where(x => x >= 0)) useCount[x] = useCount.GetValueOrDefault(x) + 1;
+                foreach (var p in unique)
+                {
+                    bool ok = p.Any(x => x < 0) && p.Any(x => x >= 0 && Text(x).Any(char.IsLetter));
+                    for (int i = 0; ok && i < p.Length; i++)
+                    {
+                        if (p[i] < 0) continue;
+                        if (i > 0 && p[i - 1] >= 0) ok = false;
+                        else if (useCount[p[i]] != 1 || _s.RiskyLiteralIndices.Contains(p[i]) || _s.SoftLiteralIndices.Contains(p[i])
+                                 || _s.StructuralIndices.Contains(p[i]) || Text(p[i]).Contains('$')) ok = false;
+                    }
+                    if (!ok) continue;
+                    _s.Templates.Add(p);
+                    foreach (int x in p.Where(x => x >= 0)) _s.TemplateFragmentIndices.Add(x);
+                }
+                foreach (int idx in _s.StrCatFragments)
+                    if (!_s.TemplateFragmentIndices.Contains(idx) && !IsLabelFragment(idx)) _s.RiskyLiteralIndices.Add(idx);
+            }
 
             private bool IsLabelFragment(int index)
             {

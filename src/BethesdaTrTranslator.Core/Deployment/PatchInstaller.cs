@@ -224,11 +224,21 @@ namespace BethesdaTrTranslator.Core.Deployment
                 {
                     if (!workspace.OriginalScriptBytes.TryGetValue(group.Key, out byte[]? pexBytes))
                         continue;
-                    var map = group
+                    var usable = group
                         .Where(e => !string.IsNullOrWhiteSpace(e.TranslatedText) &&
                                     !string.Equals(e.TranslatedText, e.OriginalText, StringComparison.Ordinal) &&
-                                    TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText))
+                                    TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText)).ToList();
+                    var map = usable.Where(e => e.SubrecordType != "PEXT")
                         .ToDictionary(e => checked((int)e.StringId), e => RestoreEdgeWhitespace(e.OriginalText, e.TranslatedText));
+                    // Cümle şablonları: "{0} kişisini listeden çıkar?" → sabit parçalara bölünür; değişken sırası
+                    // değişmişse bölünemez ve parçalar özgün kalır (betik mantığı asla değişmez).
+                    foreach (var e in usable.Where(e => e.SubrecordType == "PEXT"))
+                    {
+                        int[] parts = e.UniqueKey.Substring(e.UniqueKey.LastIndexOf("::T::", StringComparison.Ordinal) + 5)
+                            .Split(',').Select(int.Parse).ToArray();
+                        if (PexFileCodec.TrySplitTemplate(parts, e.TranslatedText, out var frags))
+                            foreach (var kv in frags) map[kv.Key] = kv.Value;
+                    }
                     if (map.Count == 0)
                         continue;
                     try
