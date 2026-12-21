@@ -137,3 +137,9 @@ DÜŞÜK: Soruya dönen cümleler (78), yer adları çevrilmemiş (~900), Nexus 
 - (21.12) Sol oyun kartları: kart oranına önceden kırpılmış tile_*.jpg; Oblivion Klasik (2006 ekran görüntüsü) ve Remastered (yeni sanat) ayrı resim.
 - (21.12) ÖNEMLİ: önbellek oyun başına (Games\<Oyun>\<kimlik>\translation_cache.db). Topluluk hafızası ilk seferde kök önbelleğe yazılmıştı (kullanılmıyor); FO4 (117.409) ve Skyrim (68.137) oyun önbelleklerine yeniden yazıldı. Yedekler: *.yedek_20261221.
 - Araç: tools/ModAudit --scan <Data> — gevşek + tüm BSA/BA2 içindeki betikler; Skyrim: 20.082 betik, 192 metinli, 641 metin + 128 cümle çevriliyor; kalan adayların çoğu geliştirici kayıt/hata metni veya eklenti adı.
+
+### 21.12 akşam kontrolü (kullanıcının yaptığı çeviriler)
+- Skyrim %100 (96.147 satır), 4 hata: CREDITS "THE ELDER SCROLLS V: SKYRIM" (oyun adı, kalabilir), "What do you mean by \"discreet.\"" (tırnak içinde nokta doğrulamayı bozuyor), "La la la, do do do..." (şarkı ünlemi).
+- FO4 %100 (169.623), 6 hata: "Hotel Rexford" x3 (yer adı → "Rexford Oteli" olmalı; isim koruması yanlış), "Confessor Martin" (→ "Günah Çıkarıcı Martin"), "Why is this happening" (noktasız kısa cümle), uzun INFO cümlesi.
+- NV %100 (86.683), 5 hata: "Terminal 1/2/3" (sayı+tek kelime doğrulama), "Who are you anyway." , "138.u84d.983.we.r" (kod, atlanmalı).
+- DERS: başarısızların çoğu "güvenli çeviri doğrulanamadı" = doğrulayıcı aşırı sıkı. Yarın: kısa/numaralı satırlar ve tırnaklı cümleler için doğrulama gevşetilecek, kod benzeri TERM satırları teknik sayılacak, "Hotel X"/"Confessor X" karışık isim kuralına girecek.
