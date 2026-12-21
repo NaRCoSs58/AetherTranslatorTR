@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -440,8 +440,49 @@ namespace BethesdaTrTranslator.App
         private System.Windows.Forms.NotifyIcon? _trayIcon;
         private bool _exitFromTray;
 
-        /// <summary>Windows bildirimi (Eylem Merkezi'ne düşer); uygulama penceresini gizlemez.</summary>
+        private sealed class PendingNotice { public string Title = ""; public string Text = ""; public bool Error; public GameType? Game; }
+        private readonly List<PendingNotice> _noticeQueue = new();
+        private readonly object _noticeLock = new();
+        private bool _noticePumpRunning;
+        private const int NoticeGapMs = 4000;
+
+        /// <summary>
+        /// Windows bildirimi (Eylem Merkezi'ne düşer). Bildirimler sıraya alınır ve aralarında
+        /// birkaç saniye bırakılarak tek tek gösterilir; aynı oyunun henüz gösterilmemiş bildirimi
+        /// varsa (ör. oyun çevirisi + mod çevirisi birlikte bitti) ikisi tek bildirimde birleşir.
+        /// </summary>
         private void ShowSystemNotice(string title, string text, bool error = false, GameType? gameType = null)
+        {
+            lock (_noticeLock)
+            {
+                var same = gameType.HasValue ? _noticeQueue.Find(n => n.Game == gameType) : null;
+                if (same != null)
+                {
+                    if (!same.Title.Contains(title, StringComparison.Ordinal)) same.Title += " + " + title;
+                    same.Text += " | " + text;
+                    same.Error |= error;
+                }
+                else _noticeQueue.Add(new PendingNotice { Title = title, Text = text, Error = error, Game = gameType });
+                if (_noticePumpRunning) return;
+                _noticePumpRunning = true;
+            }
+            _ = System.Threading.Tasks.Task.Run(async () =>
+            {
+                while (true)
+                {
+                    PendingNotice next;
+                    lock (_noticeLock)
+                    {
+                        if (_noticeQueue.Count == 0) { _noticePumpRunning = false; return; }
+                        next = _noticeQueue[0]; _noticeQueue.RemoveAt(0);
+                    }
+                    ShowSystemNoticeNow(next.Title, next.Text, next.Error, next.Game);
+                    await System.Threading.Tasks.Task.Delay(NoticeGapMs).ConfigureAwait(false);
+                }
+            });
+        }
+
+        private void ShowSystemNoticeNow(string title, string text, bool error, GameType? gameType)
         {
             try
             {
@@ -455,7 +496,7 @@ namespace BethesdaTrTranslator.App
                     string shortText = NoticeSafe(text, 250);
                     int cut = shortText.IndexOfAny(new[] { '\r', '\n' });
                     if (cut > 0) shortText = shortText.Substring(0, cut);
-                    if (shortText.Length > 70) shortText = shortText.Substring(0, 67) + "...";
+                    if (shortText.Length > 120) shortText = shortText.Substring(0, 117) + "...";
                     if (NotificationService.ShowToast(NoticeSafe(title, 60), shortText, icon)) return;
                     EnsureTrayIcon();
                     _trayIcon!.Visible = true;
