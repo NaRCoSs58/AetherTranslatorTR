@@ -116,3 +116,11 @@ YÜKSEK: Aynı NexusId'li kartlar resmi atlıyor -> paylaşsın; log Cached() da
 YÜKSEK: Yabancı dilli çeviri modları çevriliyor (Advisor:58,74) -> atla.
 ORTA: BSA metin kontrolü yok (Advisor:127); NV yedeklerinde Türkçe kopya; Credits.txt orijinali kayıp; önbellekte oyun ayrımı yok.
 DÜŞÜK: Soruya dönen cümleler (78), yer adları çevrilmemiş (~900), Nexus .none işareti oturum hatasında yazılmıyor, "Font yaması kapalı" yanlış log, FO4 yanlış çeviriler (Courser->"Daha kaba").
+
+## 21.12 — Çeviri kalitesi: topluluk yaması hafızası
+- Yeni: Core/Translation/CommunityPatchMemory + tools/CommunitySeeder. Oyunun ORİJİNAL İngilizce STRINGS'i ile eski topluluk yamasının Türkçe STRINGS'i dize kimliğiyle eşlenir; etiket/sayı/baş-son boşluğu tutmayan, çevrilmemiş ve çelişen satırlar alınmaz. Dize başına kodlama: UTF-8, değilse cp1254 (þ/ý/ð bozukluğu biter).
+- Yerel önbelleğe yazıldı (engine=community-tm): FO4 (Nexus 81731) 119.288 satır (%100 kimlik eşleşmesi), Skyrim (70113) 70.660 satır. Eksi 2.264 bağlam satırı (" Çalınabilir" gibi). Yedek: translation_cache.db.yedek_20261221_community.
+- Örnek: "Toy Rocketship" → "Oyuncak Roket", "Spin the mobile" → "Dönenceyi çevir".
+- Topluluk dosyaları dağıtılmaz; hafıza yalnızca kullanıcının makinesinde üretilir.
+- YAPILACAK: uygulama içinden (Ayarlar → topluluk yaması seç) çalıştırma; FO3 yaması yok; FO76 kaynakları bekleniyor.
+- Bildirimler sıraya alındı (4 sn ara), aynı oyunun oyun+mod sonucu tek bildirim. Nexus'ta resmi olmayan modlar boşuna tekrar denenmez, kapak gösterilir.
