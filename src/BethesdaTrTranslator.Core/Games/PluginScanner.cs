@@ -351,12 +351,16 @@ namespace BethesdaTrTranslator.Core.Games
                                     archiveStringSources[vpath] = arch;
                                 }
                             }
-                            foreach (var (vpath, bytes) in localInterface)
+                            // Mod arşivindeki Translate_*.txt / credits.txt asla İngilizce kaynak olmaz (kökeni doğrulanamaz → kurulum durur).
+                            if (IsTrustedOfficialArchive(arch, profile, installPath, creationPlugins))
                             {
-                                string name = Path.GetFileName(vpath);
-                                if (!archiveInterfaceFiles.TryGetValue(name, out var existing) ||
-                                    string.Compare(arch, existing.Archive, StringComparison.OrdinalIgnoreCase) < 0)
-                                    archiveInterfaceFiles[name] = (bytes, arch);
+                                foreach (var (vpath, bytes) in localInterface)
+                                {
+                                    string name = Path.GetFileName(vpath);
+                                    if (!archiveInterfaceFiles.TryGetValue(name, out var existing) ||
+                                        PreferInterfaceArchive(arch, existing.Archive, profile))
+                                        archiveInterfaceFiles[name] = (bytes, arch);
+                                }
                             }
                             if (foundFont != null && workspace.OriginalFontSwfBytes == null && SwfTurkishFontPatcher.ValidateStructure(foundFont))
                             {
@@ -884,7 +888,16 @@ namespace BethesdaTrTranslator.Core.Games
             return null;
         }
 
-        private static bool IsTrustedOfficialArchive(
+        /// <summary>Arayüz metni kaynağı seçimi: oyunun arayüz arşivi (FontArchiveName) her zaman önce gelir; sonra ad sırası.</summary>
+        internal static bool PreferInterfaceArchive(string candidate, string existing, GameProfile profile)
+        {
+            bool c = string.Equals(Path.GetFileName(candidate), profile.FontArchiveName, StringComparison.OrdinalIgnoreCase);
+            bool e = string.Equals(Path.GetFileName(existing), profile.FontArchiveName, StringComparison.OrdinalIgnoreCase);
+            if (c != e) return c;
+            return string.Compare(candidate, existing, StringComparison.OrdinalIgnoreCase) < 0;
+        }
+
+        internal static bool IsTrustedOfficialArchive(
             string archivePath,
             GameProfile profile,
             string installPath,
