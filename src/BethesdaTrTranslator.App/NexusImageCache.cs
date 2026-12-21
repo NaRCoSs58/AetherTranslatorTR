@@ -62,6 +62,9 @@ internal static class NexusImageCache
     private static Task<bool>? _session;
 
     private static string NonePath(string domain, int id) => Path.Combine(CacheDir, $"{domain}_{id}.none");
+    /// <summary>Nexus bu modun resmi olmadığını son 7 günde bildirdiyse true (yeniden denemeye gerek yok).</summary>
+    public static bool IsKnownNone(string domain, int id) =>
+        id > 0 && File.Exists(NonePath(domain, id)) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(NonePath(domain, id))).TotalDays < 7;
 
     /// <summary>
     /// Kurulu modların resimlerini kendiliğinden indirir; artık kurulu olmayan modların resimlerini (ve "resim yok" işaretlerini) siler.
