@@ -56,6 +56,18 @@ namespace BethesdaTrTranslator.Core.Games
             if (plugins.Count > 0 && plugins.All(p => OfficialNonModPlugins.Contains(Path.GetFileName(p))))
                 return Skip("RESMÎ DOSYA", "Bethesda'nın kendi dosyası (mod değil); oyun çevirisi kapsamında, mod çevirisinde dokunulmaz.");
             bool translationPack = meta.IsTranslationMod; // dil paketi: Türkçe değilse (başka dilin çevirisi) atlanır
+            // Sıfır atlama: eklentide oyuncuya görünen İngilizce metin varsa kategori / çerçeve / çeviri-modu tahmini
+            // ne derse desin mod çevrilir (ör. Convenient Horses "Accept Sign / Cancel" mesajları İngilizce kalıyordu).
+            if (plugins.Count > 0)
+            {
+                var (earlyLang, earlyLines) = DetectLanguage(plugins, gameType);
+                if (earlyLang == ModTextLanguage.English && earlyLines > 0)
+                    return new ModTranslationDecision
+                    {
+                        ShouldTranslate = true, Verdict = "ÇEVRİLECEK", Language = earlyLang, TextLines = earlyLines,
+                        Reason = $"İngilizce oyun metni var ({earlyLines} satır) → Türkçeye çevrilir."
+                    };
+            }
             if (meta.IsFramework)
                 return Skip("ÇERÇEVE — ÇEVRİLMEZ", $"Betik genişletici / altyapı modu ({meta.FrameworkReason}); metni yok, dokunulmaz.");
             if (meta.IsNonTextCategory)

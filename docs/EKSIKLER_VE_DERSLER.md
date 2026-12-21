@@ -143,3 +143,5 @@ DÜŞÜK: Soruya dönen cümleler (78), yer adları çevrilmemiş (~900), Nexus 
 - FO4 %100 (169.623), 6 hata: "Hotel Rexford" x3 (yer adı → "Rexford Oteli" olmalı; isim koruması yanlış), "Confessor Martin" (→ "Günah Çıkarıcı Martin"), "Why is this happening" (noktasız kısa cümle), uzun INFO cümlesi.
 - NV %100 (86.683), 5 hata: "Terminal 1/2/3" (sayı+tek kelime doğrulama), "Who are you anyway." , "138.u84d.983.we.r" (kod, atlanmalı).
 - DERS: başarısızların çoğu "güvenli çeviri doğrulanamadı" = doğrulayıcı aşırı sıkı. Yarın: kısa/numaralı satırlar ve tırnaklı cümleler için doğrulama gevşetilecek, kod benzeri TERM satırları teknik sayılacak, "Hotel X"/"Confessor X" karışık isim kuralına girecek.
+
+- DERS 21.12: Convenient Horses dahil 33 Skyrim eklentisi hiç çevrilmemişti; kategori/çerçeve tahmini İngilizce metinli modu atlatıyordu. Artık İngilizce metin varsa mod her durumda çevrilir. Görünmez U+200B karakterleri kare yapıyordu; her çeviriden silinir.
