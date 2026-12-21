@@ -232,13 +232,21 @@ namespace BethesdaTrTranslator.Core.Deployment
                         .ToDictionary(e => checked((int)e.StringId), e => RestoreEdgeWhitespace(e.OriginalText, e.TranslatedText));
                     // Cümle şablonları: "{0} kişisini listeden çıkar?" → sabit parçalara bölünür; değişken sırası
                     // değişmişse bölünemez ve parçalar özgün kalır (betik mantığı asla değişmez).
+                    var pexScript = PexFileCodec.Read(pexBytes);
+                    var proposals = new Dictionary<int, List<string>>();
                     foreach (var e in usable.Where(e => e.SubrecordType == "PEXT"))
                     {
                         int[] parts = e.UniqueKey.Substring(e.UniqueKey.LastIndexOf("::T::", StringComparison.Ordinal) + 5)
                             .Split(',').Select(int.Parse).ToArray();
-                        if (PexFileCodec.TrySplitTemplate(parts, e.TranslatedText, out var frags))
-                            foreach (var kv in frags) map[kv.Key] = kv.Value;
+                        var texts = parts.Select(p => p < 0 ? null : pexScript.GetString(p, encoding)).ToList();
+                        if (PexFileCodec.TrySplitTemplate(parts, texts, e.TranslatedText, out var frags))
+                            foreach (var kv in frags)
+                                (proposals.TryGetValue(kv.Key, out var l) ? l : proposals[kv.Key] = new List<string>()).Add(kv.Value);
                     }
+                    // Aynı parça birden çok cümlede ("Remove " + ad + ...) kullanılıyorsa: Türkçede yüklem sonda
+                    // olduğundan çoğunlukla boş öneki seçilir; yoksa en sık öneri.
+                    foreach (var kv in proposals)
+                        map[kv.Key] = kv.Value.Contains("") ? "" : kv.Value.GroupBy(v => v).OrderByDescending(g => g.Count()).First().Key;
                     if (map.Count == 0)
                         continue;
                     try

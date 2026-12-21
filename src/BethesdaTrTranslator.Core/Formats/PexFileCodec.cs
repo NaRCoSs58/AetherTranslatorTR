@@ -26,7 +26,7 @@ namespace BethesdaTrTranslator.Core.Formats
         /// <summary>Tanı: sabitin neden riskli sayıldığı (işlem kodu/çağrı adı).</summary>
         public Dictionary<int, string> RiskReasons { get; } = new();
         /// <summary>Birleştirmeyle (StrCat) kurulup oyuncuya gösterilen cümleler: sabit index ya da -1 (değişken).</summary>
-        internal List<int[]> RawTemplates { get; } = new();
+        public List<int[]> RawTemplates { get; } = new();
         /// <summary>StrCat ile birleştirilen sabitler.</summary>
         internal HashSet<int> StrCatFragments { get; } = new();
         /// <summary>Doğrulanmış bir cümle şablonunun parçası olan sabitler (yalnızca şablon olarak çevrilir).</summary>
@@ -62,6 +62,8 @@ namespace BethesdaTrTranslator.Core.Formats
     {
         /// <summary>Birleştirilerek gösterilen cümleler: bütün olarak çevrilip parçalara geri bölünür.</summary>
         public List<PexTemplate> Templates { get; } = new();
+        /// <summary>Şablon parçaları tek başına (şablon bölünemezse yedek çeviri için).</summary>
+        public List<PexText> TemplateFragments { get; } = new();
         public List<PexText> Translatable { get; } = new();
         /// <summary>String literals left untouched because they are not proven to be player-visible only.</summary>
         public List<PexText> SkippedRisky { get; } = new();
@@ -142,6 +144,11 @@ namespace BethesdaTrTranslator.Core.Formats
             }
         }
 
+        private static readonly System.Text.RegularExpressions.Regex MarkupRx =
+            new(@"^(\s*(<[^<>]*>|&[A-Za-z]+;|&#\d+;)\s*)+$", System.Text.RegularExpressions.RegexOptions.Compiled);
+        /// <summary>Yalnızca biçim etiketi (renk/yazı tipi) ya da HTML varlığı içeren sabit: çevrilmez, aynen korunur.</summary>
+        public static bool IsMarkup(string text) => text.Length > 0 && MarkupRx.IsMatch(text);
+
         // MCM menü/sayfa metni gibi görünen sabit: harf içerir, yol/anahtar/biçim kodu değildir.
         private static bool LooksLikeUiText(string t)
         {
@@ -174,6 +181,8 @@ namespace BethesdaTrTranslator.Core.Formats
                 foreach (int p in parts) sb.Append(p < 0 ? "{" + v++ + "}" : script.GetString(p, encoding));
                 analysis.Templates.Add(new PexTemplate { Parts = parts, Text = sb.ToString() });
             }
+            foreach (int idx in script.TemplateFragmentIndices.OrderBy(i => i))
+                analysis.TemplateFragments.Add(new PexText { Index = idx, Text = script.GetString(idx, encoding) });
             return analysis;
         }
 
@@ -220,9 +229,10 @@ namespace BethesdaTrTranslator.Core.Formats
 
         /// <summary>
         /// Çevrilmiş şablonu ("{0} kişisini Yoksayma Listesinden çıkar?") sabit parçalara böler. Değişkenler
-        /// aynı sırada kalmalı (bayt kodu sırayı değiştiremez); kalmazsa false (cümle İngilizce kalmaz, yeniden çevrilir).
+        /// aynı sırada kalmalı (bayt kodu sırayı değiştiremez). Renk/biçim etiketi parçaları aynen kalır;
+        /// çeviride grubun başında/sonunda aynen bulunmaları gerekir. <paramref name="partTexts"/>: parça metinleri (değişken için null).
         /// </summary>
-        public static bool TrySplitTemplate(IReadOnlyList<int> parts, string translated, out Dictionary<int, string> fragments)
+        public static bool TrySplitTemplate(IReadOnlyList<int> parts, IReadOnlyList<string?> partTexts, string translated, out Dictionary<int, string> fragments)
         {
             fragments = new Dictionary<int, string>();
             var ph = System.Text.RegularExpressions.Regex.Matches(translated, @"\{(\d+)\}");
@@ -232,17 +242,52 @@ namespace BethesdaTrTranslator.Core.Formats
             var segs = new List<string>(); int pos = 0;
             foreach (System.Text.RegularExpressions.Match m in ph) { segs.Add(translated.Substring(pos, m.Index - pos)); pos = m.Index + m.Length; }
             segs.Add(translated.Substring(pos));
-            int seg = 0; var placed = new bool[segs.Count];
-            foreach (int p in parts)
+
+            // Parçaları değişkenlere göre gruplara ayır: grup k = k. değişkenden önceki sabitler.
+            var groups = new List<List<int>> { new() };
+            for (int i = 0; i < parts.Count; i++)
             {
-                if (p < 0) { seg++; continue; }
-                if (placed[seg]) return false;
-                fragments[p] = segs[seg]; placed[seg] = true;
+                if (parts[i] < 0) groups.Add(new List<int>());
+                else groups[^1].Add(i);
             }
-            for (int i = 0; i < segs.Count; i++) if (!placed[i] && segs[i].Trim().Length > 0) return false;
+            for (int g = 0; g < groups.Count; g++)
+            {
+                string seg = segs[g];
+                var items = groups[g];
+                int textPos = items.FindIndex(i => !IsMarkup(partTexts[i] ?? ""));
+                // Baştaki etiketler
+                int lead = textPos < 0 ? items.Count : textPos;
+                for (int k = 0; k < lead; k++)
+                {
+                    string m = partTexts[items[k]] ?? "";
+                    int at = seg.IndexOf(m.Trim(), StringComparison.Ordinal);
+                    if (at < 0 || seg.Substring(0, at).Trim().Length > 0 && textPos < 0) return false;
+                    if (at < 0) return false;
+                    if (textPos < 0) { seg = seg.Substring(at + m.Trim().Length); continue; }
+                    if (seg.Substring(0, at).Trim().Length > 0) return false;
+                    seg = seg.Substring(at + m.Trim().Length);
+                }
+                // Sondaki etiketler
+                for (int k = items.Count - 1; k > textPos && textPos >= 0; k--)
+                {
+                    string m = (partTexts[items[k]] ?? "").Trim();
+                    int at = seg.LastIndexOf(m, StringComparison.Ordinal);
+                    if (at < 0 || seg.Substring(at + m.Length).Trim().Length > 0) return false;
+                    seg = seg.Substring(0, at);
+                }
+                if (textPos < 0) { if (seg.Trim().Length > 0) return false; continue; }
+                string original = partTexts[items[textPos]] ?? "";
+                // Etiket kenarındaki boşlukları özgün parçadaki gibi koru.
+                if (lead > 0 && !original.StartsWith(' ')) seg = seg.TrimStart();
+                if (textPos < items.Count - 1 && !original.EndsWith(' ')) seg = seg.TrimEnd();
+                fragments[parts[items[textPos]]] = seg;
+            }
             return true;
         }
 
+        /// <summary>Geriye dönük: etiket parçası olmayan şablonlar için.</summary>
+        public static bool TrySplitTemplate(IReadOnlyList<int> parts, string translated, out Dictionary<int, string> fragments) =>
+            TrySplitTemplate(parts, parts.Select(p => p < 0 ? null : "x").ToList(), translated, out fragments);
         private static void WriteU16(Stream s, ushort v, bool bigEndian)
         {
             if (bigEndian) { s.WriteByte((byte)(v >> 8)); s.WriteByte((byte)v); }
@@ -523,23 +568,22 @@ namespace BethesdaTrTranslator.Core.Formats
             private void ValidateTemplates()
             {
                 var unique = _s.RawTemplates.GroupBy(p => string.Join(",", p)).Select(g => g.First()).ToList();
-                var useCount = new Dictionary<int, int>();
-                foreach (var p in unique) foreach (int x in p.Where(x => x >= 0)) useCount[x] = useCount.GetValueOrDefault(x) + 1;
                 foreach (var p in unique)
                 {
-                    bool ok = p.Any(x => x < 0) && p.Any(x => x >= 0 && Text(x).Any(char.IsLetter));
+                    bool ok = p.Any(x => x < 0) && p.Any(x => x >= 0 && !IsMarkup(Text(x)) && Text(x).Any(char.IsLetter));
+                    int textInGroup = 0;
                     for (int i = 0; ok && i < p.Length; i++)
                     {
-                        if (p[i] < 0) continue;
-                        if (i > 0 && p[i - 1] >= 0) ok = false;
-                        else if (useCount[p[i]] != 1 || _s.RiskyLiteralIndices.Contains(p[i]) || _s.SoftLiteralIndices.Contains(p[i])
-                                 || _s.StructuralIndices.Contains(p[i]) || Text(p[i]).Contains('$')) ok = false;
+                        if (p[i] < 0) { textInGroup = 0; continue; }
+                        if (IsMarkup(Text(p[i]))) continue; // <font ...>, </font>, &amp; : aynen kalır
+                        // Değişkenler arasındaki grupta en fazla bir metin parçası olabilir (bölünebilmesi için).
+                        if (++textInGroup > 1 || _s.RiskyLiteralIndices.Contains(p[i]) || _s.SoftLiteralIndices.Contains(p[i])
+                            || _s.StructuralIndices.Contains(p[i]) || Text(p[i]).Contains('$')) ok = false;
                     }
                     if (!ok) continue;
                     _s.Templates.Add(p);
-                    foreach (int x in p.Where(x => x >= 0)) _s.TemplateFragmentIndices.Add(x);
-                }
-                foreach (int idx in _s.StrCatFragments)
+                    foreach (int x in p.Where(x => x >= 0 && !IsMarkup(Text(x)))) _s.TemplateFragmentIndices.Add(x);
+                }                foreach (int idx in _s.StrCatFragments)
                     if (!_s.TemplateFragmentIndices.Contains(idx) && !IsLabelFragment(idx)) _s.RiskyLiteralIndices.Add(idx);
             }
 

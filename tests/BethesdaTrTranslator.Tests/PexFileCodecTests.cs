@@ -70,6 +70,19 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void ColoredSentence_SplitsAroundUnchangedFontTags()
+        {
+            var parts = new[] { 1, 2, -1, 3 };
+            var texts = new string?[] { "Love: ", "<font color='#FF5555'>", null, "</font>" };
+            Assert.True(PexFileCodec.TrySplitTemplate(parts, texts, "Sevgi: <font color='#FF5555'>{0}</font>", out var f));
+            Assert.Equal("Sevgi: ", f[1]);
+            Assert.False(f.ContainsKey(2));
+            Assert.False(f.ContainsKey(3));
+            // Etiket kaybolduysa bölünmez.
+            Assert.False(PexFileCodec.TrySplitTemplate(parts, texts, "Sevgi: {0}", out _));
+        }
+
+        [Fact]
         public void McmScript_PageNamesComparedInSameScript_AreTranslatable()
         {
             var b = new PexBuilder(bigEndian: true);
