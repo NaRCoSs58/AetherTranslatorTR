@@ -200,7 +200,25 @@ namespace BethesdaTrTranslator.Core.Models
         public string EditorId { get; init; } = string.Empty;
         public int SubrecordOccurrenceIndex { get; init; }
         public string OriginalText { get; set; } = string.Empty;
-        public string TranslatedText { get; set; } = string.Empty;
+        private string _translatedText = string.Empty;
+        /// <summary>Çeviri motorlarının eklediği görünmez karakterler (U+200B vb.) oyun fontunda kare çıkar; burada temizlenir.</summary>
+        public string TranslatedText
+        {
+            get => _translatedText;
+            set => _translatedText = StripInvisible(value);
+        }
+
+        public static string StripInvisible(string? s)
+        {
+            if (string.IsNullOrEmpty(s)) return s ?? string.Empty;
+            if (s.IndexOfAny(InvisibleChars) < 0) return s;
+            var sb = new System.Text.StringBuilder(s.Length);
+            foreach (char c in s)
+                if (Array.IndexOf(InvisibleChars, c) < 0) sb.Append(c);
+            return System.Text.RegularExpressions.Regex.Replace(sb.ToString(), "(?<=\\S)  +(?=\\S)", " ");
+        }
+
+        private static readonly char[] InvisibleChars = { '\u200B', '\u200C', '\u200D', '\u2060', '\uFEFF', '\u00AD' };
         public TranslationEntryStatus Status { get; set; } = TranslationEntryStatus.Pending;
         public string? ErrorMessage { get; set; }
         public bool QualityValidated { get; set; }
