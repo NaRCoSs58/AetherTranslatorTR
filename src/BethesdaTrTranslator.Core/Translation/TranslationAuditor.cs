@@ -160,7 +160,8 @@ namespace BethesdaTrTranslator.Core.Translation
                             break;
                     }
 
-                    if (!string.IsNullOrWhiteSpace(entry.OriginalText) && string.IsNullOrWhiteSpace(entry.TranslatedText))
+                    if (!string.IsNullOrWhiteSpace(entry.OriginalText) && string.IsNullOrWhiteSpace(entry.TranslatedText) &&
+                        !(entry.QualityValidated && entry.TranslatedText == " "))
                     {
                         entry.QualityValidated = false;
                         state.EmptyErrors++;

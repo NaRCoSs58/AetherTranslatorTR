@@ -231,7 +231,7 @@ namespace BethesdaTrTranslator.Core.Translation
             // Parantezler çeviri boyunca çıkarılır (motor etiket sanıp atlamasın), yazmadan önce geri eklenir.
             var bracketed = new HashSet<TranslatableEntry>();
             foreach (var e in entriesList)
-                if (!(e.RecordType == "GMST" && GamebryoUiText.TryGetCurated(e.EditorId, e.OriginalText, out _)) &&
+                if (!GamebryoUiText.TryGetCurated(e, out _) &&
                     TryUnwrapBracketedOption(e.OriginalText, out string inner)) { e.OriginalText = inner; bracketed.Add(e); }
 
             string cacheScope = TranslationContextProfile.CacheScope(options);
@@ -290,7 +290,7 @@ namespace BethesdaTrTranslator.Core.Translation
                         return state;
                     }
 
-                    var disposition = entry.RecordType == "GMST" && GamebryoUiText.TryGetCurated(entry.EditorId, entry.OriginalText, out string curatedText)
+                    var disposition = GamebryoUiText.TryGetCurated(entry, out string curatedText)
                         ? ContentDisposition.Translate
                         : ContentAnalyzer.Classify(entry, options.SkipSkyrimDragonLanguage, family);
                     if (disposition == ContentDisposition.SkipDragonOrNonEnglish)
@@ -314,6 +314,18 @@ namespace BethesdaTrTranslator.Core.Translation
 
                     state.AddPluginTranslate(entry.PluginFileName);
 
+                    // 0. Tüm oyunların menü yazıları: elle hazırlanmış, anahtar + İngilizce metinle eşleşen karşılık.
+                    if (GamebryoUiText.TryGetCurated(entry, out string uiTr))
+                    {
+                        entry.TranslatedText = uiTr;
+                        bool keep = string.Equals(uiTr, entry.OriginalText, StringComparison.Ordinal);
+                        entry.Status = keep ? TranslationEntryStatus.SkippedUntouched : TranslationEntryStatus.GlossaryMatched;
+                        if (keep) entry.SkipReason = TranslationSkipReason.CodeOrTechnical;
+                        entry.QualityValidated = true;
+                        state.GlossaryReady++;
+                        return state;
+                    }
+
                     // 0. Fallout 4 menü anahtarları: topluluk yaması referansı (kalite denetiminden geçerse kullanılır).
                     if (family == GameFamily.Fallout4 && entry.SourceKind == TextSourceKind.InterfaceText &&
                         !string.IsNullOrEmpty(entry.InterfaceKey) &&
@@ -329,18 +341,6 @@ namespace BethesdaTrTranslator.Core.Translation
                             state.GlossaryReady++;
                             return state;
                         }
-                    }
-
-                    // 0. Fallout 3 / New Vegas / Oblivion menü yazıları: elle hazırlanmış, anahtar + İngilizce metinle eşleşen karşılık.
-                    if (entry.RecordType == "GMST" && GamebryoUiText.TryGetCurated(entry.EditorId, entry.OriginalText, out string uiTr))
-                    {
-                        entry.TranslatedText = uiTr;
-                        bool keep = string.Equals(uiTr, entry.OriginalText, StringComparison.Ordinal);
-                        entry.Status = keep ? TranslationEntryStatus.SkippedUntouched : TranslationEntryStatus.GlossaryMatched;
-                        if (keep) entry.SkipReason = TranslationSkipReason.CodeOrTechnical;
-                        entry.QualityValidated = true;
-                        state.GlossaryReady++;
-                        return state;
                     }
 
                     // 0. Kaynak zaten Türkçe (ör. daha önce çevrilmiş ya da elle düzeltilmiş mod menü dosyası):
@@ -516,6 +516,8 @@ namespace BethesdaTrTranslator.Core.Translation
                 string t = string.IsNullOrWhiteSpace(e.TranslatedText) ? e.OriginalText : e.TranslatedText.Trim();
                 e.TranslatedText = t.StartsWith("<") && t.EndsWith(">") ? t : "<" + t.Trim('<', '>', ' ') + ">";
             }
+
+            MenuTextFitter.Apply(workspace.Entries);
 
             var coverage = CoverageReportBuilder.Build(workspace.Entries);
             coverage.GameLabel = profile.DisplayName;

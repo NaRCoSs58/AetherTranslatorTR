@@ -137,3 +137,10 @@ AÇIK KALANLAR:
 8. Resme gömülü yazılar (NV yasal ekranı, bazı afiş ve yükleme dokuları) çevrilemez; ayrı görsel düzenleme ister.
 9. Önceki listeden sürenler: mod çakışma raporu, çöken oyunda şüpheli mod tespiti, mod sürümü <-> oyun sürümü uyarısı, FO76 Quick Configuration, yapay zekâ bağlantısı, sürüm notları içeriği.
 - Açılış ve oyuna giriş: sözlük kurulumu ve mod taraması arka plana alındı (15 MB dış sözlükle arayüz ~3,8 sn donuyordu, şimdi ~0,2 sn).
+
+### Menü yazılarının kutuya sığması (2026-12-22)
+- Skyrim bekleme ekranındaki tarih kutudan taşıyordu: "PM" → "ÖĞLEDEN SONRA", " of " → "ile ilgili". Artık "24. Son Cemre", "ÖS".
+- Skyrim/Fallout 4 menü yazıları (GMST ve `$` anahtarları) da `dictionaries/gamebryo_ui_tr.txt` içindeki kısa karşılıkları kullanır.
+- `MenuTextFitter`: sınır İngilizce uzunluk × 1,35 + 3 harf. Bilinen uzun kalıplar kısaltılır; metin kesilmez, fonta dokunulmaz.
+- Metin tablosu yazılırken baştaki/sondaki boşluk korunur; aksi halde oyun sözcükleri yapıştırıyordu.
+- Kalan: sınır harf sayısına göredir, gerçek kutu genişliği ölçülmez. Mod menülerinde yalnızca kalıp kısaltması çalışır.

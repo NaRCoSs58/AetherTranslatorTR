@@ -135,6 +135,8 @@ namespace BethesdaTrTranslator.Core.Translation
             if (string.IsNullOrEmpty(translated) || string.Equals(original, translated, StringComparison.Ordinal))
                 return true;
             original ??= string.Empty;
+            // Tuş ayarlarında görünen "<NOT BOUND>" etiket değil, okunan metindir.
+            if (original == "<NOT BOUND>") return true;
             // Dosya yolu / motor tanımlayıcısı hiç değişmemeli: Skyrim GMST sFirstPersonSkeleton
             // ("Actors\Character\_1stPerson\Skeleton.NIF") çevrilince kayıt yüklenirken oyun çöküyordu.
             if (IsEnginePathOrIdentifier(original))

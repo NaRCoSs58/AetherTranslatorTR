@@ -48,13 +48,36 @@ namespace BethesdaTrTranslator.Core.Formats
             if (string.IsNullOrEmpty(editorId) || string.IsNullOrWhiteSpace(english)) return false;
             if (!Curated.Value.TryGetValue(CuratedKey(editorId, Hash(english)), out string? t)) return false;
             if (t == "=") { turkish = english; return true; }
+            if (t == "\\s") { turkish = " "; return true; } // " of " gibi bağlaçlar: Türkçede yalnızca boşluk kalır
             int lead = english.Length - english.TrimStart().Length;
             int trail = english.Length - english.TrimEnd().Length;
             turkish = english[..lead] + t.Replace("\\n", "\n").Replace("\\s", " ") + english[(english.Length - trail)..];
             return true;
         }
 
-        private static string CuratedKey(string id, string hash) => id.ToLowerInvariant() + "|" + hash;
+        /// <summary>Tüm oyunlar için: GMST adı (Skyrim/Fallout 4'te metin tablosu bağlamından) ya da "$" menü anahtarıyla arar.</summary>
+        public static bool TryGetCurated(TranslatableEntry entry, out string turkish)
+        {
+            turkish = string.Empty;
+            string id = CuratedId(entry);
+            return id.Length > 0 && TryGetCurated(id, entry.OriginalText, out turkish);
+        }
+
+        private const string LocalizedGmst = "GMST:DATA (";
+
+        private static string CuratedId(TranslatableEntry e)
+        {
+            string type = e.RecordType ?? string.Empty;
+            if (type == "GMST") return e.EditorId ?? string.Empty; // Oblivion strings.xml satırları da böyle gelir
+            if (e.SourceKind == TextSourceKind.InterfaceText) return e.InterfaceKey ?? string.Empty;
+            return type.StartsWith(LocalizedGmst, StringComparison.Ordinal) ? type[LocalizedGmst.Length..].TrimEnd(')') : string.Empty;
+        }
+
+        /// <summary>Menüde, düğmede ya da kısa oyun iletisinde görünen metin mi?</summary>
+        public static bool IsMenuText(TranslatableEntry e) =>
+            e.SourceKind == TextSourceKind.InterfaceText || (e.RecordType ?? string.Empty).StartsWith("GMST", StringComparison.Ordinal);
+
+        private static string CuratedKey(string id, string hash) => id.Trim().ToLowerInvariant() + "|" + hash;
 
         internal static string Hash(string text)
         {

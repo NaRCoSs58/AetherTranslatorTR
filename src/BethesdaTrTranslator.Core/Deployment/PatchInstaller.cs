@@ -43,6 +43,10 @@ namespace BethesdaTrTranslator.Core.Deployment
     public static class PatchInstaller
     {
         /// <summary>Betik metinlerinde orijinalin baştaki/sondaki boşlukları (birleştirme için şart) çeviride de korunur.</summary>
+        // Oyun bu parçaları yan yana ekler ("24." + " of " + "Last Seed"); baştaki/sondaki boşluk düşerse sözcükler yapışır.
+        internal static string KeepEdges(string original, string translated) =>
+            string.IsNullOrWhiteSpace(translated) ? translated : RestoreEdgeWhitespace(original, translated);
+
         internal static string RestoreEdgeWhitespace(string original, string translated)
         {
             if (string.IsNullOrEmpty(original) || string.IsNullOrEmpty(translated)) return translated;
@@ -119,9 +123,9 @@ namespace BethesdaTrTranslator.Core.Deployment
                     foreach (var item in rebuilt)
                     {
                         if (translatedById.TryGetValue(item.Id, out string? trText) &&
-                            !string.IsNullOrWhiteSpace(trText))
+                            !string.IsNullOrEmpty(trText) && !string.IsNullOrWhiteSpace(item.Text))
                         {
-                            item.Text = trText;
+                            item.Text = KeepEdges(item.Text, trText);
                         }
                     }
                     if (options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage)
@@ -139,15 +143,15 @@ namespace BethesdaTrTranslator.Core.Deployment
                         ? group.Where(e => e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error))
                         : group;
                     rebuilt = outputEntries
-                        .Where(e => !string.IsNullOrWhiteSpace(e.TranslatedText) || string.IsNullOrWhiteSpace(e.OriginalText))
+                        .Where(e => !string.IsNullOrEmpty(e.TranslatedText) || string.IsNullOrWhiteSpace(e.OriginalText))
                         .Select(e => new StringsEntry
                         {
                             Id = e.StringId,
                             Text = e.Status is TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error ||
-                                !e.QualityValidated || string.IsNullOrWhiteSpace(e.TranslatedText) ||
+                                !e.QualityValidated || string.IsNullOrEmpty(e.TranslatedText) ||
                                 !TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText)
                                 ? e.OriginalText
-                                : e.TranslatedText
+                                : KeepEdges(e.OriginalText, e.TranslatedText)
                         })
                         .ToList();
                 }

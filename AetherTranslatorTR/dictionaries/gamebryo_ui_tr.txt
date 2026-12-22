@@ -1,0 +1,2495 @@
+# Fallout 3 / New Vegas / Oblivion: oyunun kendi içindeki menü ve arayüz yazıları (GMST).
+# ANAHTAR<TAB>İngilizce metnin FNV-1a özeti<TAB>Türkçe  ('=' : bilerek değiştirilmez)
+sAMTime	1fd50d13	ÖÖ
+sAbortText	4ae73c99	Durdur
+sAbortText	e7e2d315	&Durdur
+sAccept	50b26149	Kabul Et
+sAchieveSMMasterDesc	fa902ead	Süper Mutant öldürüyorsun -- hem de çok.
+sAchieveSMMasterName	b13c403c	Mutant Ustası
+sAchieveSMMenaceDesc	16d6b6e8	Süper Mutantları etkisiz hale getirmen dillere destan; onlara karşı saldırılarına bonus sağlıyor.
+sAchieveSMMenaceName	11446915	Mutant Belası
+sActionMapping	28a7528d	Tuş Atamaları
+sActionPointsAttack	8ba9331d	Saldır
+sActionPointsCrouch	c0a230ab	Çömel
+sActionPointsDrop	108524ac	Bırak
+sActionPointsHeal	ba97377b	İyileş
+sActionPointsPunch	456d3e43	Yumruk
+sActionPointsReload	1a43a2ac	Doldur
+sActionPointsShoot	2c743315	Atış
+sActionPointsShort	3ad53794	AP
+sActionPointsStand	1b04a4c3	Ayağa Kalk
+sActionPointsSwitchWeapon	dd7647f3	Silah Değiştir
+sActionPointsThrow	2033e7cf	Fırlat
+sActionPointsToggleWeaponDrawn	7cdd4f0f	Silahı Çek/Kaldır
+sActivateCreatureCalmed	c67e781a	Yaratık sakinleşmiş, karşılık veremez.
+sActivateNPCCalmed	3a2c1210	sakinleşmiş, karşılık veremez.
+sActivationChoiceMessage	98c753db	Ne yapmak istersin?
+sActiveMineDescription	881c63cf	Etkin
+sActorFade	3f6f20b8	Karakter Mesafesi
+sAddAnEffect	02ac285e	Büyü oluşturmak için en az bir etki eklemelisin.
+sAddIngredient	96d0a6a3	Malzeme Ekle
+sAddItemtoInventory	0b2656e5	eklendi
+sAddItemtoSpellList	0b2656e5	eklendi
+sAddText	9dc3aa14	Ekle
+sAddedEffects	012782eb	Eklenen Etkiler
+sAlignEvil	6fc6dfe7	Kötü
+sAlignGood	7a8c7df8	İyi
+sAlignNeutral	e9330778	Tarafsız
+sAlignVeryEvil	c2f08139	Çok Kötü
+sAlignVeryGood	5ce52542	Çok İyi
+sAllCardsText	38fd9203	Tüm Kartlar
+sAlreadyPlacedMine	b32dd10b	Bu düşmana zaten etkin bir mayın yerleştirildi.
+sAmber	0126dba0	KEHRİBAR
+sAmmoEffectCondition	e520f4be	Silah DRM
+sAmmoEffectDAM	3505e441	HSR
+sAmmoEffectDR	0544a632	Hedef HD
+sAmmoEffectDT	ff449cc0	Hedef HE
+sAmmoEffectFatigue	ff331771	Hedef Yorgunluğu
+sAmmoEffectSpread	a3461cf0	Silah Dağılımı
+sAnimationCanNotEquipArmor	762fdc23	Saldırırken zırh değiştiremezsin.
+sAnimationCanNotEquipWeapon	d0ca1995	Saldırırken silah değiştiremezsin.
+sAnimationCanNotUnequip	d0ca1995	Saldırırken silah değiştiremezsin.
+sAntePotText	7f55d1a0	Ortadaki Para:
+sAntiAliasing	5cbc1c8c	Kenar Yumuşatma
+sAntiCheatTimeRemainingText	007e2f36	Kalan Süre:
+sAreaText	1db5d664	Alan
+sArmor	84b84174	Zırh
+sArmorLowCond	9534ebd5	Zırhının durumu tehlikeli derecede kötü.
+sArmorWeightHeavy	b9d577e0	Ağır
+sArmorWeightLight	8ad2f8cf	Hafif
+sArmorWeightMedium	09be5f96	Orta
+sAttributeDamaged	8785c674	hasar gördü
+sAttributeDrained	09246d35	emiliyor
+sAttributeNameAgility	1878a5d8	Çeviklik
+sAttributeNameEndurance	86216f46	Dayanıklılık
+sAttributeNameIntelligence	ae1e75e2	Zekâ
+sAttributeNameLuck	773c3f90	Şans
+sAttributeNamePersonality	471764c3	Kişilik
+sAttributeNameSpeed	0a6b8020	Hız
+sAttributeNameStrength	da4d03d0	Güç
+sAttributeNameWillpower	7738020e	İrade
+sAttributeText	62fa988f	Nitelik
+sAttributesCount	9ba4794d	%d puan dağıt
+sAttributesTitle	192b76c0	ÖZELLİKLER: %d/%d Puan Verildi
+sAudio	88971439	Ses
+sAudioNote	9b0ae715	Ses Dosyası
+sAutoAttempt	d1cdd9df	Otomatik Dene
+sAutoLoading	efaa00e8	Otomatik yükleniyor...
+sAutoMatchText	bbdd3e03	Otomatik Eşleştir
+sAutoSaveDisabledDueToLackOfSpace	88935835	Kayıt alanı dolu. Otomatik kayıt kapatılıyor.
+sAutoSaveDisabledLoadAnyways	54706562	Seçilen depolama aygıtında ilerlemeyi\nkaydedecek yer yok. Otomatik kayıt\nkapatılacak. Yüklemeye devam edilsin mi?
+sAutoSaving	d7477d4a	Kaydediliyor...
+sAutosaveAbbrev	54a83616	OTO
+sAutosaveCorruptMessage	afe8d006	Otomatik kayıt içeriği hasarlı. Üzerine yazmak ister misin?
+sBack	c2954bc2	Geri
+sBald	937030ec	Kel
+sBeard	c8887d35	Sakal
+sBeardcheeks	ddf06091	Yanak sakalı açık/koyu
+sBeardcircle	6bdf9c0c	Çember sakal açık/koyu
+sBeardflushed	1028e35f	Sakal kızıl/soluk
+sBeardgoatee	736bc2cb	Keçi sakalı açık/koyu
+sBeardlight	89c5882e	Sakal açık/koyu
+sBeardmoustache	3ffa16db	Bıyık açık/koyu
+sBetMax	179a3242	En Çok Bahis
+sBetText	c5b360bc	Bahis
+sBlackjackAntiCheatText	cb5ddfd4	Krupiye, hileye karşı önlem olarak desteleri değiştiriyor.
+sBlacktext	2b043744	Siyah
+sBladeOneHand	7ce4db47	Kesici - Tek El
+sBladeTwoHand	826259a5	Kesici - Çift El
+sBloom	b6e9217c	Işıma
+sBlue	e9dd1fed	Mavi
+sBluntOneHand	c25b7f60	Ezici - Tek El
+sBluntTwoHand	5b5a59da	Ezici - Çift El
+sBrightness	f884324a	Parlaklık
+sBroken	e79d668b	[Kilitli - Kırık]
+sBrow	cc577c3b	Kaş
+sBrowRidge	40885e51	Kaş çıkıntısı yüksek/alçak
+sBrowRidgeInner	d08b8aa2	İç kaş çıkıntısı yukarı/aşağı
+sBrowRidgeOuter	2a5dca05	Dış kaş çıkıntısı yukarı/aşağı
+sButton	33881a91	Düğme
+sButtonLocked	acc01306	Bu düğmenin ataması değiştirilemez
+sCWheelBackUp	6c59605b	Geri Çekil
+sCWheelBeAggressive	b0366f50	Saldırgan Ol
+sCWheelBePassive	85b360d5	Sakin Ol
+sCWheelFollowMe	85941526	Beni Takip Et
+sCWheelKeepDistance	b5338393	Mesafeni Koru
+sCWheelOpenInventory	83918625	Envanteri Aç
+sCWheelStayClose	7bbddc84	Yakın Dur
+sCWheelTalkTo	a35a240c	Konuş
+sCWheelTitle	8c601d6d	Yoldaş Komutları
+sCWheelUseMelee	42ba5698	Yakın Dövüş
+sCWheelUseRanged	9144319f	Menzilli Kullan
+sCWheelUseStimpak	c1c23927	Stimpak Kullan
+sCWheelWaitHere	61e48dde	Burada Bekle
+sCameraPitch	0ce13ede	Y'yi Ters Çevir
+sCanNotEquipWornEnchantment	1b6b0edc	Bu büyülü eşyayı şu anda kuşanamazsın.
+sCanNotEquipWornEnchantment	97ed27bc	Bu eşyayı şu anda kuşanamazsın.
+sCanNotReadBook	43db9a33	Çatışma sırasında kitap okuyamazsın!
+sCanNotSummonInWater	eaafda6c	Suyun içindeyken çağırma yapılamaz
+sCanNotTrainAnymore	6f026d4d	Bu seviyedeki eğitim sınırına ulaştın.
+sCanNotTrainHigher	732d4004	Bu kişi seni daha fazla eğitemez.
+sCancel	35afca3b	İptal
+sCancelBarter	680bada0	Takas iptal edilsin mi?
+sCancelRecipe	4ac7214c	Tarif iptal mi?
+sCantChangeResolution	9793068d	Çözünürlüğü değiştirmek için önce açık oyunu kapatmalısın.
+sCantEquipBrokenItem	67341b8b	Kırık eşyalar tamir edilmeden kuşanılamaz.
+sCantEquipGeneric	b7448f06	Bu eşyayı kuşanamazsın.
+sCantEquipPowerArmor	2f5c35dc	Bunu kuşanmak için güç zırhı eğitimi gerekir.
+sCantHotkeyBrokenItem	1a85bd96	Kırık eşyalara kısayol atayamazsın.
+sCantHotkeyItem	ca605fa7	Bu eşyaya kısayol atayamazsın.
+sCantQuickLoad	91d64cb6	Oyun duraklatılmışken hızlı yükleme yapamazsın.
+sCantQuickSave	840ba7ff	Oyun duraklatılmışken hızlı kayıt yapamazsın.
+sCantRaiseAnyAttributes	fcf3b1a4	Kusursuz olan geliştirilemez. Niteliklerin olabilecek en yüksek düzeyde.
+sCantRemoveWornItem	880f0c8f	Giyili eşya çıkarılamıyor.
+sCantRepairPastMax	4930f6ce	%.0f%s ÜZERİNE TAMİR EDİLEMEZ
+sCantSaveNow	04c080dc	Şu anda kaydedemezsin.
+sCantUnequipGeneric	680c64a1	Bu eşyayı çıkaramazsın.
+sCaravanBiggestAnteText	fc514cf9	Kazanılan En Büyük Para:
+sCaravanLossesText	4ba5980d	Bugüne Dek Kayıp:
+sCaravanPressAnyKeyText	2dceb958	Devam Etmek İçin Bir Düğmeye Bas
+sCaravanWinLossText	71acca42	Kazanma/Kaybetme Toplamı:
+sCaravanWinningsText	63353f97	Bugüne Dek Kazanç:
+sCaravanYouLoseText	13cfde2c	Kaybettin!
+sCaravanYouWinText	469e98a1	Kazandın!
+sCardCountText	41a737dc	Caravan oynamak için en az 30 kartın olmalı.
+sCardsInDeckText	76fc4b92	Destedeki Kartlar:
+sCasinoChipText	96385f0f	fiş
+sCasinoEarningsText	c3cbff14	Kazanç:
+sCauterize	eb32b6a2	Dağlama aleti
+sChallengeComplete	f5bed20f	Meydan Okuma Tamamlandı
+sChallengeDamage	24ae36de	Hasar Meydan Okumaları
+sChallengeKill	083c5bc5	Öldürme Meydan Okumaları
+sChallengeOther	5f96f7e9	Diğer Meydan Okumalar
+sChallengeProgress	900ed465	Meydan Okuma İlerlemesi
+sChallengeToggle	a324b657	Meydan Okumalar
+sChangeItemSelection	5970a0ee	Eşya Seçimini Değiştir
+sCheekblush	ef5f2e9f	Yanak allığı açık/kırmızı
+sCheekboneslow	3f9f318f	Elmacık alçak/yüksek
+sCheekbonesshallow	6144a1c8	Elmacık kemikleri silik/belirgin
+sCheekbonesthin	9f03313f	Elmacık kemikleri dar/geniş
+sCheeks	ce34f192	Yanaklar
+sCheeksconcave	26ffa78b	Yanaklar içbükey/dışbükey
+sCheeksround	459bd214	Yanaklar dolgun/çökük
+sChemsAddicted	a407b31c	%s bağımlısı oldun.
+sChemsWithdrawal	2f52ed7c	%s yoksunluğu çekiyorsun.
+sChemsWornOff	e0b4e4fe	%s etkisini yitirdi.
+sChestDamagedMessage	ecf4c214	Göğsün hasar gördü.
+sChin	0c662e71	Çene
+sChinforward	2cb65d44	Çene ileri/geri
+sChinpronounced	faa5f849	Çene belirgin/çekik
+sChinretracted	345fd055	Çene içeride/çıkık
+sChinshallow	121f0328	Çene sığ/derin
+sChinsmall	6396fe52	Çene küçük/büyük
+sChintall	50584789	Çene uzun/kısa
+sChinwide	d938ac16	Çene geniş/dar
+sChipCountText	285f94aa	Fişler:
+sChoose	73c66160	Seç
+sClass	ab3e0bff	sınıf
+sClassMenuPrompt	c42ffd1e	Özel sınıfın için bir ad gir:
+sClassSpecialization	77c43b76	Uzmanlık:
+sCloseButton	cd86acc3	Kapat
+sColor	c7ec30ba	Saç Rengi
+sCombatName	65715141	Savaş
+sCommsTabText	5675f954	Radyo
+sComplexion	c107b3d3	Ten Rengi
+sComputersAddedNote	11a12dcd	Not Eklendi: %s
+sComputersBack	c2954bc2	Geri
+sComputersHeader1	c913d9e2	ROBCO ENDÜSTRİ BİRLEŞİK İŞLETİM SİSTEMİ
+sComputersHeader2	6fe39b7c	TELİF HAKKI 2075-2077 ROBCO ENDÜSTRİ
+sComputersLogon	fdd194cb	YÖNETİCİ GİRİŞİ
+sComputersWelcome	fdb08a73	SERVER1 hizmetine hoş geldin
+sConfirmBirthsign1	4c041cf0	Doğum burcun bu olsun mu:
+sConfirmBuySpell	0bc006d7	Satın almak istediğine emin misin:
+sConfirmChoice1	52f0b7d7	Seçimini onaylıyor musun:
+sConfirmChoice2	49f1383b	Seçimini onaylıyor musun:
+sConfirmContinue	bdc8366d	Son kayıttan devam edilsin mi?
+sConfirmDelete	028feaed	Bu kayıt silinsin mi?
+sConfirmLoad	16c3e324	Bu kayıt yüklensin mi?
+sConfirmNew	39a5eab1	Yeni oyun başlasın mı?
+sConfirmQuit	3e0b92b7	Çıkmak istediğine emin misin?
+sConfirmRecharge	b0f61898	Bu eşyayı şarj etme ücreti:
+sConfirmRepair	2dd3a200	Bu eşyayı tamir ücreti:
+sConfirmRepairAll	5b57bf08	Tüm eşyaları tamir ücreti:
+sConfirmSave	73fc4ea5	Bu kaydın üzerine yazılsın mı?
+sConfirmWarning	1ec90725	UYARI:  Kaydedilmemiş tüm ilerleme kaybolacak.
+sContainerItemsTitle	c8d2dcdf	Envanter
+sContinue	ab43d664	Devam Et
+sContinueLastSave	bdc8366d	Son kayıttan devam edilsin mi?
+sContinuePlayingAfterCredits	46728322	Fallout: New Vegas'ı bitirdiğin için tebrikler! Hoover Barajı savaşından önceki bir kaydı yüklemek ister misin? (Hayır dersen ana menüye dönersin).
+sContinueText	745ee1d2	Program çalışmaya devam etsin mi?
+sContractedDisease	9461e65d	Yakalandığın hastalık:
+sControllerOption	e67f1903	Klavye/fareye dönmek için Ayarlar menüsünün Kontroller bölümünden 360 kumandasını kapat.
+sControls	f6f22637	Kontroller
+sControlsMenuConfirmReset1	3c3d9373	Hepsini sıfırla:
+sControlsMenuConfirmReset2	3448e74c	atamaları varsayılana dönsün mü
+sControlsMenuInstructions1	d6afed8f	Bas:
+sControlsMenuInstructions2	18f98ef4	bu eyleme atamak istediğin düğme.
+sCorruptContentMessage	8afe722b	İndirilen içeriğin bir kısmı bozuk olduğundan yüklenemedi.
+sCreate	990de47d	Oluştur
+sCreaturesDontYield	8b76a062	Yaratıklar teslim olmayı asla kabul etmez!
+sCrew	0f9ade75	Yapımcılar
+sCrew	15f02898	Ekip
+sCrimeTypeAttack	8ba9331d	Saldırı
+sCrimeTypeMurder	14d84eba	Cinayet
+sCrimeTypePickpocket	e64f135a	Yankesicilik
+sCrimeTypeSteal	b5407a00	Hırsızlık
+sCrimeTypeStealHorse	4fe41f25	At Hırsızlığı
+sCrimeTypeTrespass	eb3a4676	İzinsiz Giriş
+sCriticalStrike	66a0e32f	Kritik vuruş:
+sCrosshair	49f3f003	Nişangâh
+sCurrentAnteText	59948c94	Şu Anki Orta Para:
+sCurrentBetText	60a1176d	Şu Anki Bahis:
+sCurrentObjective	2bd7d9d1	GEÇERLİ HEDEF
+sCurrentSoul	66a321e3	Şu Anki Ruh Seviyesi
+sCustomClassDefaultName	30dab75b	Maceracı
+sCustomColor	39c5877d	Özel renk
+sData	c407fae5	VERİ
+sDayFredas	172a5188	=
+sDayFriday	bc09cf52	Cuma
+sDayLoredas	31ac88b7	=
+sDayMiddas	a37277ff	=
+sDayMonday	3a56e759	Pazartesi
+sDayMorndas	b6f1f97b	=
+sDaySaturday	0e68b936	Cumartesi
+sDaySundas	d6f06f6b	=
+sDaySunday	d0f065f9	Pazar
+sDayThursday	99eb4fd7	Perşembe
+sDayTirdas	13604460	=
+sDayTuesday	fe18fbb0	Salı
+sDayTurdas	0bfdda1c	=
+sDayWednesday	e8239b77	Çarşamba
+sDealText	14c048af	Dağıt
+sDecrease	54696761	Azalt
+sDecreaseBetText	e8d27dd2	Bahsi Azalt
+sDefaultCellName	3af68f9d	Yaban
+sDefaultMessage	23d2cab4	VARSAYILAN İLETİ METNİ
+sDefaultPlayerName	72e9cda3	Oyuncu Adı
+sDefaults	c29fa477	Varsayılanlar
+sDehydrationDecrease	c300697f	Susuzluk seviyen azaldı
+sDehydrationIncrease	1990972b	Susuzluk seviyen arttı
+sDehydrationNotSick	b1decbe6	Artık susuzluk çekmiyorsun
+sDelete	5797ea6a	Sil
+sDeleteSaveGame	7e06d484	Bu kaydı silmek istediğine emin misin?
+sDeleteSuccessful	b87b65fb	Kayıt silindi.
+sDerivedAttributeNameEncumbrance	364885ce	Yük
+sDerivedAttributeNameFatigue	5cc421fe	Yorgunluk
+sDerivedAttributeNameHealth	986145af	Sağlık
+sDerivedAttributeNameMagicka	5c30b82c	Magicka
+sDevice	bdcbb413	Aygıt
+sDeviceGamepad	4c62bc19	Xbox 360 Kumandası
+sDeviceJoystick	144592cf	Oyun Kolu
+sDeviceKeyboard	27d1a714	Klavye
+sDeviceMouse	2b1d9b64	Fare
+sDeviceRemoved	c5e2638f	Seçtiğin kayıt aygıtı artık kullanılamıyor.  Bir sonraki kayıtta yeni bir aygıt seçmen gerekecek.  O zamana dek otomatik kayıt kapalı.
+sDialogSubtitles	faf34fbc	Diyalog Altyazıları
+sDifficulty	8520a210	Zorluk
+sDisableHelp	6845b11e	Yardımı Kapat
+sDisableXBoxController	5d131f7c	360 Kumandası
+sDisarmMine	a401b3c6	Mayını Sök
+sDiscardCardText	52ffa745	Kartı At
+sDiscardSelectedText	5e0ff0e2	Seçileni At
+sDiscardTrackText	870361f2	Sırayı At
+sDiscoveredText	d26ca718	Keşfettiğin yer:
+sDisplay	5a05d9b5	Görüntü
+sDone	8dd31791	Tamam
+sDoubleDownText	d659c5a4	İkiye Katla
+sDownloads	539307de	İndirmeler
+sDownloads	ef8122ac	İndirilebilir İçerik
+sDownloadsAvailable	908eb40f	Yeni İçerik Var
+sDownloadsNotAvail	5a3686c6	Yeni İçerik Yok
+sDropEquippedItemWarning	657e991f	Şu anki eylemin bitmeden kuşandığın eşyayı bırakamazsın.
+sDropQuestItemWarning	46b7ed76	Görev eşyalarını envanterinden çıkaramazsın.
+sDuplicateName	2b8fd18f	Bu adda bir büyü zaten var.
+sDurationText	d4c7492d	Süre
+sEffectAlreadyAdded	796fc5b2	Bu etki zaten eklendi.  Bunun yerine etkiyi düzenle.
+sEffectsVolume	592fdd05	Efektler
+sEmpty	6849b256	[BOŞ]
+sEnableHelp	20f0ebed	Yardımı Aç
+sEnchantedItem	a17d4bf2	büyülü eşya
+sEnchantmentSuccess	d6c0f34e	Tebrikler!  Yeni bir büyülü eşya oluşturdun.
+sEnterName	799c42fd	Karakter adını gir.
+sEntryInstructions1	3b93f5c5	Ad gir:
+sEntryInstructions2	77006354	oluşturmak istediğin.
+sEquipItemOnPlayer	7d252b2b	kuşanıldı
+sEquipItemOnPlayer	a4eba380	oyuncuya kuşandırıldı
+sEssentialCharacterDown	e993690c	baygın düştü.
+sEvenText	51bc2351	Çift
+sExit	34ce44a5	Çıkış
+sExitGameAffirm	8c8f02d5	Oyundan Çık
+sExitGameQuestion	63e39761	Oyundan çıkılsın mı?
+sExplosive	f07174d4	PATLAYICI
+sEyebrows	db06206d	Kaşlar
+sEyebrowsdark	0b8490d4	Kaşlar koyu/açık
+sEyebrowslow	03bdd074	Kaşlar alçak/yüksek
+sEyebrowslower	9f6fcb55	Alt kaşlar açık/koyu
+sEyebrowsouter	838e0cc7	Dış kaşlar açık/koyu
+sEyebrowsthick	531d77ae	Kaşlar kalın/ince
+sEyebrowsuppert	dd826698	Üst kaşlar koyu/açık
+sEyebrowsvery	d5193a50	Kaşlar çok ince/kalın
+sEyelidslight	d829c10d	Göz kapakları açık/koyu
+sEyelidspale	aa89c3f0	Göz kapakları soluk/kızıl
+sEyeliner	5d7a4523	Göz kalemi açık/koyu
+sEyeliner	650d1a9e	Göz Kalemi
+sEyes	aacd536b	Gözler
+sEyesTex	5e867774	Göz tonları
+sEyesdark	5b69d2f6	Gözler koyu kahve/açık mavi
+sEyesdown	119b1ba7	Gözler aşağı/yukarı
+sEyeshadow	6988d797	Göz farı açık/koyu
+sEyesocketsbruised	9fbbc283	Göz çukurları mor/parlak
+sEyesocketsdark	cace0dd7	Göz çukurları koyu/açık
+sEyessmall	134bff34	Gözler küçük/büyük
+sEyestilt	b369ad9e	Gözler içe/dışa eğik
+sEyestogether	e3d4703a	Gözler yakın/ayrık
+sEyeswhites	f10d629e	Göz akı donuk/parlak
+sFace	94122cfc	Yüz
+sFacebrow	f5f60ec2	Yüz kaş/burun/çene oranı
+sFaceforehead	b665972e	Yüz alın/burun kökü/burun oranı
+sFaceheavy	592e5550	Yüz dolgun/zayıf
+sFaceround	e70b6cfe	Yüz yuvarlak/çökük
+sFacethin	c9ebbb27	Yüz dar/geniş
+sFastTravelHorseatGate	55d829d8	Atın şehir kapısının dışındaki ahırda.
+sFastTravelNoTravelHealthDamage	e3fead85	Sağlık hasarı alırken hızlı seyahat edemezsin
+sFemale	d8a26cb9	Kadın
+sFileNotFound	f2d5de96	Dosya yok
+sFilter	f4a9c097	Süzgeç
+sFindingContentMessage	adcdd169	İçerik aranıyor.  Lütfen bekle.
+sFinsihBetText	6e26f07d	Bahsi Bitir
+sFirstDozenText	5a92482f	İlk On İki
+sFloraFailureMessage	1af525a6	İşe yarar bir şey bulamadın.
+sFloraSuccessMessage	c2d93f46	%s topladın.
+sFootstepsVolume	bac95023	Ayak Sesi
+sForceLock	1213b3c3	Kilidi Zorla
+sForehead	0c1867f5	Alın
+sForeheadsmall	9de5de9e	Alın küçük/büyük
+sForeheadtall	a150b905	Alın uzun/kısa
+sForeheadtilt	dcc59b0d	Alın öne/arkaya eğik
+sForfeitGameText	7a97f212	Oyundan Çekil
+sFrenziedByPlayerMessage	d284e5b6	Çıldırdı
+sFullHealth	69fc614c	Sağlığın zaten tam.
+sGFWLive	881c63cf	Etkin
+sGamblingBannedText	37197a13	Bu kumarhanede kumar oynaman yasaklandı.
+sGamblingBrokeText	202c3671	Bu oyunu oynamadan önce fiş satın almalısın.
+sGamblingMinWinText	020fa9b4	Bu oyunu oynayacak kadar bu kumarhanede kazanmadın.
+sGameplay	a7446715	Oynanış
+sGender	a72c0ba0	Cinsiyet
+sGeneralFace	a8ce824b	Genel(Yüz)
+sGeneralSkin	c2775427	Genel(Ten)
+sGeneralSubtitles	d3e2386a	Genel Altyazılar
+sGetAllConfiscatedItems	d5b4fcd9	Muhafızların el koyduğu tüm eşyalarını geri aldın.
+sGiveAway	3b45db36	Bağışla
+sGold	ec66d793	altın
+sGotAwayWithStealing	03bffa64	çalma işinden sıyrıldı
+sGoverningAttribute	c6069840	Bağlı Nitelik:
+sGrassFade	19951689	Çimen Mesafesi
+sGreen	a953c75c	Yeşil
+sHUDColor	af0d7265	Gösterge Rengi
+sHUDHealth	781f57c5	SĞL
+sHUDOpacity	162ff503	Gösterge Opaklığı
+sHUDQuestCompleted	84a60e58	TAMAMLANDI:
+sHUDRads	1cd86ea1	Rad
+sHUDUseKey	2cb667ab	Anahtarı Kullan
+sHackIneligible	637d89ca	Bu terminale sızmak için %s becerin %d olmalı.
+sHackingAccessing1	6f7c6014	Lütfen bekle
+sHackingAccessing2	e484c093	sisteme
+sHackingAccessing3	4988be3e	erişiliyor.
+sHackingCorrect	15e39af1	doğru
+sHackingDenied	82dbb612	Giriş reddedildi
+sHackingDudRemoved	09fa8bb4	Yanlış silindi.
+sHackingGranted	a3033d9c	Tam eşleşme!
+sHackingHeader	50be697c	ROBCO ENDÜSTRİ (TM) TERMLINK PROTOKOLÜ
+sHackingHeader2	b10b365a	PAROLAYI GİR
+sHackingHeader3	633d04e7	KALAN DENEME:
+sHackingIntro01	e5008089	ROBCO ENDÜSTRİ (TM) TERMLINK'E HOŞ GELDİN
+sHackingIntro02	d6165f57	=
+sHackingIntro03	320f93a0	=
+sHackingIntro04	1f2e776d	=
+sHackingIntro05	d5462301	=
+sHackingIntro06	a775ebc8	Robco Endüstri(TM) MF Önyükleme Aracısı v2.3.0 başlatılıyor
+sHackingIntro07	e3561a53	=
+sHackingIntro08	3f03ace4	=
+sHackingIntro09	d857e549	Telif Hakkı 2201-2203 Robco End.
+sHackingIntro10	a57cdbd5	Üst Bellek: 64 KB
+sHackingIntro11	59a6cda8	=
+sHackingIntro12	ecc4f933	Bakım Modu
+sHackingIntro13	b1948d9e	=
+sHackingLockout1	d00984cd	Kilitlenme
+sHackingLockout2	06136db8	sürüyor.
+sHackingLockout3	c57fe3bd	TERMİNAL KİLİTLENDİ
+sHackingLockout4	a9db4327	LÜTFEN BİR YÖNETİCİYE BAŞVUR
+sHackingSecurityReset	d7b127a2	GÜVENLİK SIFIRLANDI...
+sHackingToleranceReset1	fec5f5b5	Deneme hakkı
+sHackingToleranceReset2	4a196b4a	yenilendi.
+sHackingWarning	e4da260d	!!! UYARI: KİLİTLENMEK ÜZERE !!!
+sHair	54e455d9	Saç
+sHardcore	cfed0c3e	Zorlu Mod
+sHeadDamagedMessage	60cda8bb	Başın hasar gördü.
+sHealth	986145af	Sağlık
+sHeavyArmorNoJump	93b7d4e8	Ağır zırhın zıplamana engel oluyor.
+sHeavyArmorSink	504e979d	Ağır zırhın seni dibe çekiyor.
+sHelp	b89df01a	Yardım
+sHigh	be0a061d	Yüksek
+sHitPointsShort	70eb52e5	HP
+sHolidayEmperorsBirthday	eaa760fe	İmparator'un Doğum Günü
+sHolidayFirstPlanting	8dcf40a0	İlk Ekim
+sHolidayHarvestsEnd	a206e531	Hasat Sonu
+sHolidayJestersDay	e5bcc348	Soytarı Günü
+sHolidayMerchantsFestival	b76378fd	Tüccar Şenliği
+sHolidayMidYearCelebration	608d23da	Yıl Ortası Kutlaması
+sHolidayNewLifeFestival	2754770f	Yeni Yaşam Şenliği
+sHolidayNorthWindsPrayer	adac5097	Kuzey Rüzgârı Duası
+sHolidayOldLifeFestival	86673a18	Eski Yaşam Şenliği
+sHolidaySecondPlanting	0efe4adc	İkinci Ekim
+sHolidaySouthWindsPrayer	e7a741e5	Güney Rüzgârı Duası
+sHolidaySunsRest	85005adb	Güneş Dinlencesi
+sHolidayTalesAndTallows	2c4b8839	Masallar ve Mumlar
+sHolidayWarriorsFestival	c6494499	Savaşçı Şenliği
+sHolidayWitchesFestival	fee0d747	Cadı Şenliği
+sHotKeyString	34080dcb	Kısayol Tuşu
+sHour	b6032c0f	saat
+sHours	02ff0734	saat
+sHowMany	9868eebd	Kaç tane?
+sHowManyWait	8d891d7f	Süre seç:
+sHungerDecrease	3f43e42b	Açlık seviyen azaldı
+sHungerIncrease	4096100f	Açlık seviyen arttı
+sHungerNotSick	f5dbad6a	Artık açlık çekmiyorsun
+sIgnoreText	09426317	&Yoksay
+sIgnoreText	c4542563	Yoksay
+sImageNote	71c9d3e8	Resim Dosyası
+sImpossibleLock	a0f5d5e0	Bu kilit maymuncukla açılamaz. Anahtar gerekiyor.
+sInaccessible	ed86f866	[ERİŞİLEMEZ]
+sIncrease	2548314d	Artır
+sIncreaseBetText	d6354dde	Bahsi Artır
+sIngredientFail	6c4c046b	Malzemenin etkisi olmadı.
+sIngredients	14f4d7a7	Malzemeler
+sInvalidPickpocket	ab2e8b33	Yankesicilik yaparken içine eşya koyamazsın.
+sInventoryAid	a3bcf7c1	Yardım
+sInventoryAmmo	607cdaef	CEPHANE
+sInventoryAmmoTab	607cdaef	CEPHANE
+sInventoryApparel	65c75c66	Giysiler
+sInventoryArmorClass	47c4f3c4	Zırh Sınıfı
+sInventoryCaps	254f55f8	Kapak
+sInventoryCondition	87649b10	DRM
+sInventoryDamage	3505e441	HSR
+sInventoryDamagePerSecond	66dfcf1e	SBH
+sInventoryDamageResistance	26ce5c53	HD
+sInventoryDamageThreshold	2cce65c5	HE
+sInventoryDrop	108524ac	Bırak
+sInventoryEffects	592fdd05	Efektler
+sInventoryEquip	e5847a33	Kuşan
+sInventoryHotKey	34080dcb	Kısayol Tuşu
+sInventoryItems	e245042f	EŞYALAR
+sInventoryMisc	df71ca29	Çeşitli
+sInventoryMod	44a37323	Mod
+sInventoryName	52ba8a26	AD
+sInventoryQuantity	70b7f2f3	ADET
+sInventoryRepair	5618d0d4	Tamir Et
+sInventoryStrReq	0525e8b0	GÜÇ
+sInventoryUnequip	d0e77e5a	Çıkar
+sInventoryUse	ba1c5c94	Kullan
+sInventoryValue	1700735c	DĞR
+sInventoryWeapons	56d7d556	Silahlar
+sInventoryWeight	59f7faa3	Ağ
+sInventoryWeightUpper	59f7faa3	Ağ
+sItemFade	ced32914	Eşya Mesafesi
+sJawNeck	f5899a85	Çene-boyun eğimi yüksek/alçak
+sJawline	b5f041b4	Çene hattı içbükey/dışbükey
+sJawretracted	3e1a0a9d	Çene içeride/çıkık
+sJawwide	ff1b946e	Çene geniş/dar
+sJournalTitleActive	749560a5	Etkin Görev
+sJournalTitleCompleted	9d6f0d29	Tamamlanan Görevler
+sJournalTitleCompletedDetails	d183bb41	Tamamlanan Görev Ayrıntısı
+sJournalTitleCurrent	d93be3a1	Geçerli Görevler
+sJoyDown	a4995035	Aşağı
+sJoyDownLeft	cd06e4ab	Aş-Sol
+sJoyDownRight	98b2a6b0	Aş-Sağ
+sJoyLeft	92773890	Sol
+sJoyRight	1e9e9f85	Sağ
+sJoyUp	42f35940	Yukarı
+sJoyUpLeft	cd2d6bbe	Yu-Sol
+sJoyUpRight	a332e071	Yu-Sağ
+sJunk	eb20faab	Hurda
+sKBABNTC2	3ddf62d0	=
+sKBAdd	42df6aaf	=
+sKBApps	53d91aad	=
+sKBBack	6120d7cc	Geri Sil
+sKBCalculator	3d1ddef4	Hesap
+sKBCapital	254f55f8	Caps Lock
+sKBDecimal	3ddf62d0	=
+sKBDelete	5797ea6a	Sil
+sKBDivide	3edf6463	=
+sKBDown	a4995035	Aşağı
+sKBEnd	cf93764a	End
+sKBEsc	caa03a5e	Esc
+sKBHome	52f50eae	Home
+sKBInsert	0f317948	Insert
+sKBLControl	9fb4764b	Sol Ctrl
+sKBLMenu	25579d91	Sol Alt
+sKBLShift	26c81c8a	Sol Shift
+sKBLWin	209aeeab	Sol Win
+sKBLeft	92773890	Sol
+sKBMail	53707c4e	Posta
+sKBMediaSelect	3e892b4d	Seç
+sKBMediaStop	4b7f7705	Dur
+sKBMultiply	41df691c	=
+sKBMute	3f609f74	Sessiz
+sKBMyComputer	6884b98e	Bilgisayar
+sKBNext	602736ae	PgDn
+sKBNextTrack	dce2da08	Sonraki
+sKBNumPadComma	3fdf65f6	=
+sKBNumPadEnter	a049a1e8	=
+sKBNumPadEquals	30df4e59	=
+sKBNumlock	70fcf553	Num
+sKBNumpad0	3bdf5faa	=
+sKBNumpad1	3cdf613d	=
+sKBNumpad2	39df5c84	=
+sKBNumpad3	3adf5e17	=
+sKBNumpad4	37df595e	=
+sKBNumpad5	38df5af1	=
+sKBNumpad6	35df5638	=
+sKBNumpad7	36df57cb	=
+sKBNumpad8	33df5312	=
+sKBNumpad9	34df54a5	=
+sKBPause	44f9bf2d	Pause
+sKBPlayPause	29ab6f83	Oynat
+sKBPower	c749a5e6	Güç
+sKBPrevtrack	361021d0	Önceki
+sKBPrior	50024ca5	PgUp
+sKBRControl	7502ea41	Sağ Ctrl
+sKBRMenu	e47deaa3	Sağ Alt
+sKBRShift	ed95553c	Sağ Shift
+sKBRWin	1df67de9	Sağ Win
+sKBReturn	aff863ad	Enter
+sKBRight	1e9e9f85	Sağ
+sKBScroll	25dca54c	Scroll
+sKBSleep	2fa62ca8	Uyku
+sKBSpace	c1c43225	Boşluk
+sKBStop	4b7f7705	Dur
+sKBSubtract	40df6789	=
+sKBSysRq	d4699f1f	PrntScrn
+sKBTab	fb8358ec	Tab
+sKBUnlabeled	e3676101	Etiketsiz
+sKBUp	42f35940	Yukarı
+sKBVolumeDown	b54602f9	Ses -
+sKBVolumeUp	b746061f	Ses +
+sKBWake	30d9b92d	Uyandır
+sKBWebBack	0b06edc0	Web <-
+sKBWebFavorites	23844ada	Favori
+sKBWebForward	9bdcf0fc	Web ->
+sKBWebHome	72645431	Web
+sKBWebRefresh	0815aad4	Yenile
+sKBWebSearch	c646a2c9	Ara
+sKBWebStop	1ee07f8b	Web Dur
+sKarmaMajorGained	3e40cf00	Büyük Karma Kazancı
+sKarmaMajorLost	79210cfc	Büyük Karma Kaybı
+sKarmaMinorGained	c3b69c0c	Küçük Karma Kazancı
+sKarmaMinorLost	58b83910	Küçük Karma Kaybı
+sKarmicTitleEvil01	f57a6770	Sığınak Haylazı
+sKarmicTitleEvil02	7cee7f35	Sığınak Kaçağı
+sKarmicTitleEvil03	c83e4bae	Fırsatçı
+sKarmicTitleEvil04	dcde20d2	Talancı
+sKarmicTitleEvil05	1e2a8bf0	Kodaman
+sKarmicTitleEvil06	89e91f24	Yağmacı
+sKarmicTitleEvil07	f80999e1	Çorakların Korsanı
+sKarmicTitleEvil08	79a61fa4	Soyguncu
+sKarmicTitleEvil09	7bd398b2	Şehir İstilacısı
+sKarmicTitleEvil10	8e5e7ca3	İşe Yaramaz
+sKarmicTitleEvil11	9a8faa28	Başkent Suç Lordu
+sKarmicTitleEvil12	4a1d4d42	Kirleten
+sKarmicTitleEvil13	14a31222	Sığınak Öcüsü
+sKarmicTitleEvil14	23314084	Savaş Habercisi
+sKarmicTitleEvil15	ca896bec	Şehir Hurafesi
+sKarmicTitleEvil16	e70e5449	Çorakların Kötüsü
+sKarmicTitleEvil17	03b3acf5	İblis
+sKarmicTitleEvil18	036aae01	Çorak Toprak Yıkıcısı
+sKarmicTitleEvil19	7ddb256e	Kötülüğün Ta Kendisi
+sKarmicTitleEvil20	629b483b	İnsanlığın Belası
+sKarmicTitleEvil21	629b483b	İnsanlığın Belası
+sKarmicTitleEvil22	629b483b	İnsanlığın Belası
+sKarmicTitleEvil23	629b483b	İnsanlığın Belası
+sKarmicTitleEvil24	629b483b	İnsanlığın Belası
+sKarmicTitleEvil25	629b483b	İnsanlığın Belası
+sKarmicTitleEvil26	629b483b	İnsanlığın Belası
+sKarmicTitleEvil27	629b483b	İnsanlığın Belası
+sKarmicTitleEvil28	629b483b	İnsanlığın Belası
+sKarmicTitleEvil29	629b483b	İnsanlığın Belası
+sKarmicTitleEvil30	629b483b	İnsanlığın Belası
+sKarmicTitleGood01	99a028be	Sığınak Koruyucusu
+sKarmicTitleGood02	8aa91402	Sığınak Şehidi
+sKarmicTitleGood03	3c8c9c4d	Nöbetçi
+sKarmicTitleGood04	d2ee4e1a	Savunucu
+sKarmicTitleGood05	d2e5c278	Saygın Kişi
+sKarmicTitleGood06	35596387	Barış Koruyucusu
+sKarmicTitleGood07	880477e1	Çorakların Korucusu
+sKarmicTitleGood08	da70ff51	Koruyucu
+sKarmicTitleGood09	04c3deb5	Şehir İntikamcısı
+sKarmicTitleGood10	65cec211	Örnek İnsan
+sKarmicTitleGood11	f79e151c	Başkent Savaşçısı
+sKarmicTitleGood12	66e148fc	Paladin
+sKarmicTitleGood13	71e2399c	Sığınak Efsanesi
+sKarmicTitleGood14	661d542b	Barış Elçisi
+sKarmicTitleGood15	80fffd50	Şehir Efsanesi
+sKarmicTitleGood16	aec89304	Çorakların Kahramanı
+sKarmicTitleGood17	06b57b0d	Erdem Timsali
+sKarmicTitleGood18	38fcccb4	Çorak Toprak Kurtarıcısı
+sKarmicTitleGood19	0ae08f8a	Aziz
+sKarmicTitleGood20	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood21	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood22	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood23	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood24	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood25	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood26	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood27	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood28	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood29	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleGood30	eb2b6a7f	İnsanlığın Son Umudu
+sKarmicTitleNeutral01	fee2a790	Sığınak Sakini
+sKarmicTitleNeutral02	08998b52	Sığınak Asisi
+sKarmicTitleNeutral03	6c95946a	Arayan
+sKarmicTitleNeutral04	68102063	Gezgin
+sKarmicTitleNeutral05	a3489d4b	Vatandaş
+sKarmicTitleNeutral06	30dab75b	Maceracı
+sKarmicTitleNeutral07	e2665c30	Çorakların Serserisi
+sKarmicTitleNeutral08	7f2288db	Paralı Asker
+sKarmicTitleNeutral09	a4e65b14	Şehir Korucusu
+sKarmicTitleNeutral10	3fac8c77	Gözlemci
+sKarmicTitleNeutral11	89ac9127	Başkent Meclis Üyesi
+sKarmicTitleNeutral12	2db571df	Muhafız
+sKarmicTitleNeutral13	385d08ce	Sığınak Torunu
+sKarmicTitleNeutral14	0c003114	Hayatta Kalmanın Zirvesi
+sKarmicTitleNeutral15	6439a613	Şehir Miti
+sKarmicTitleNeutral16	c1b6874b	Çorakların Yolcusu
+sKarmicTitleNeutral17	b486c8be	Seyirci
+sKarmicTitleNeutral18	a749ae4c	Çorak Toprak Gözcüsü
+sKarmicTitleNeutral19	bb1959c0	Üstün İnsan
+sKarmicTitleNeutral20	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral21	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral22	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral23	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral24	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral25	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral26	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral27	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral28	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral29	7cb2d828	İnsanlığın Simgesi
+sKarmicTitleNeutral30	7cb2d828	İnsanlığın Simgesi
+sKeyLocked	b0327503	Bu tuşun ataması değiştirilemez
+sKeyring	338b3526	Anahtarlık
+sKillCamMode	8510ac1d	Ölüm Kamerası Modu
+sKillCamModeCinematic	c04cee0e	Sinematik
+sKillCamModePlayer	73220a31	Oyuncu Görünümü
+sKnownEffects	27935dda	Bilinen Etkiler
+sLanguage	0c8a6cbb	DİL
+sLarge	f18b9f54	Büyük
+sLeaveMarker	faee7e0d	Bırak Kalsın
+sLeftArmDamagedMessage	4599a5be	Sol kolun sakatlandı.
+sLeftLegDamagedMessage	75664f50	Sol bacağın sakatlandı.
+sLength	cc5e1935	Uzunluk
+sLevelAbbrev	4155597d	Seviye
+sLevelPopUpText	39e4f868	Seviye atlamak için sınıfının ana becerilerinde ilerle.
+sLevelProgress	f1bd03b8	Seviye İlerlemesi
+sLevelUp	4075bd92	SEVİYE ATLA
+sLevelUp10	da5fb251	Bugün yeni bir amaçla uyandın. Artık başarısızlıktan korkmuyorsun. Başarısızlık, yeni bir şey öğrenme fırsatından başka bir şey değil.
+sLevelUp13	c34dc610	İnanılmaz bir şey. Dün zor olan bugün kolay. İyi bir gece uykusu yetti; dünün gizemleri bugünün ustalıkları oldu.
+sLevelUp14	b69e1058	Bugün enerji ve fikir dolu uyandın; bir gecede her şeyin değiştiğini nedense biliyorsun. Bir gün neleri değiştiriyor.
+sLevelUp16	950baf68	Kendini fazla zorluyor, fazla düşünüyordun. Rahatla. İçgüdülerine güven. Kendin ol. Küçük şeyleri yap, büyükler kendiliğinden hallolur.
+sLevelUp2	ef71de52	Hayatın boyunca bir rüyadaymış gibi sürüklendiğini fark ettin. Son birkaç günün sınavlarıyla yüzleşince birdenbire canlandın.
+sLevelUp3	def3b781	Başarının sırrını kavramaya başladığını fark ettin. Mesele yalnızca odaklanmak.
+sLevelUp5	6cc399cc	Yaptığın her şey biraz daha kolay, daha içgüdüsel, daha doyurucu. Sanki birdenbire keskin duyular ve içgüdüler kazandın.
+sLevelUp7	c5db884e	Kendini zorlamaya devam etmeye karar verdin. Belki de sandığından fazlası var sende.
+sLevelUp8	d519ef9e	İşin sırrı çok çalışmak gibi görünüyor, evet, ama bir tür kör tutku, bir ilham da var.
+sLevelUp9	67685ede	Demek böyle oluyormuş. Adım adım ilerliyorsun, başını bir kaldırıyorsun ve birden oradasın. Tam da hep olmak istediğin yerde.
+sLevelUpPerkCounter	b228db99	1 AVANTAJ SEÇ
+sLevelUpPerkCounterPl	f274f958	%d AVANTAJ SEÇ
+sLevelUpSkillCounter	38e8ee0c	1 BECERİ PUANI VER
+sLevelUpSkillCounterPl	2319f483	%d BECERİ PUANI VER
+sLevelUpTitleText	df3022eb	%d. SEVİYEYE HOŞ GELDİN
+sLightFade	fd08ad6b	Işık Mesafesi
+sLips	762b5203	Dudaklar
+sLipsflushed	4cad3345	Dudaklar kızıl/soluk
+sLipstickdarkblue	eea671ce	Ruj koyu mavi/açık kırmızı
+sLipstickdarkred	25d5b3b6	Ruj koyu kırmızı/açık mavi
+sLoad	68afa209	Yükle
+sLoadFromMainMenu	7be464d8	Bu oyunu yüklemek istediğine emin misin?
+sLoadSavedGame	12bf6de0	Kayıtlı Oyunu Yükle
+sLoadScreenTypeDataTextureSpaceHint	778e4541	* Konum/boyutlar 1280 x 960 doku alanına göredir!
+sLoadThisGame	16c3e324	Bu kayıt yüklensin mi?
+sLoadWhilePlaying	0c33a1b1	Bu oyunu yüklemek istediğine emin misin?  Kaydedilmemiş tüm ilerleme kaybolacak.
+sLoading	17b11033	Yükleniyor...
+sLoadingArea	7921892a	Bölge yükleniyor...
+sLoadingContentMessage	671f4ee9	Ek içerik yükleniyor. Lütfen bekle.
+sLoadingLOD	3aa46b29	Uzak manzara yükleniyor...
+sLocalMapTabText	ec99476e	Yerel Harita
+sLockBroken	5694ea66	Kilit kırıldı.
+sLockLevelNameAverage	48078dc8	Orta
+sLockLevelNameEasy	6c33113b	Kolay
+sLockLevelNameHard	64efa7fc	Zor
+sLockLevelNameImpossible	75a08576	Anahtar Gerekli
+sLockLevelNameVeryEasy	9bc84de5	Çok Kolay
+sLockLevelNameVeryHard	a09a0b16	Çok Zor
+sLockLevelText	71629654	Kilit Seviyesi
+sLocked	406a5eb3	Kilitli
+sLockedContainer	3174a645	Kilitli.  Anahtar ya da maymuncuk gerekiyor.
+sLockpickSkillText	d8baefd2	Kilit Açma Becerisi
+sLockpickSkillTooLow	013a1ffd	Bu kilidi açmak için kilit açma becerin %d olmalı.
+sLockpickingTitle	fd015725	KİLİT AÇMA
+sLook	69960bb6	Bak
+sLostController	2ef0bd44	Xbox 360 kumandasının bağlantısı kesildi. Klavye/fare kullanmak için Tamam'a tıkla ya da kumandayı yeniden bağlayıp A düğmesine bas.
+sLuckyWinText	847ffcd3	Şansın yaver gitti. Kazandın
+sMadeAt	cde096d3	Yapıldığı yer ...
+sMagicAlreadyFull	58dc4fbf	Magicka'n en üst düzeyde olduğu için Welkynd Taşı dolu kaldı.
+sMagicCastConstant	65c75c66	Giysiler
+sMagicCastInsufficientMagicka	efaf158f	Yeterli Magicka'n yok
+sMagicCastInsufficientSkill	39136fb7	Beceri seviyen çok düşük
+sMagicCastMultipleBoundEffects	80095dc7	Bu tür bir bağlı eşyan zaten var
+sMagicCastOnce	25dca54c	Scroll
+sMagicCastOnce	80a936fc	(kullanılmıyor)
+sMagicCastPowerUsed	d6d385a5	Güçler günde yalnızca bir kez kullanılabilir
+sMagicCastRangedUnderwater	77324111	Su altında menzilli büyü yapamazsın
+sMagicCastSilenced	df8711b9	Şu anda susturulmuş durumdasın
+sMagicCastWhenStrikes	b7c10361	Silah
+sMagicCastWhenUsed	0d19a971	Asa
+sMagicCastWhenUsed	80a936fc	(kullanılmıyor)
+sMagicCostliestEffectRequires	68e4d675	Gereken:
+sMagicCostliestEffectSkillOf	a63d0ea3	Beceri:
+sMagicEffectItemAbsorb	fc714a98	Em
+sMagicEffectItemCreateLock	990de47d	Oluştur
+sMagicEffectItemDamage	2df7d460	Hasar
+sMagicEffectItemDrain	86103bb9	Tüket
+sMagicEffectItemFeet	5922da17	ft
+sMagicEffectItemFor	acf38390	süre:
+sMagicEffectItemFortify	7ffcc106	Güçlendir
+sMagicEffectItemIn	41387a9e	alan:
+sMagicEffectItemLock	71b42d62	Kilitle
+sMagicEffectItemOn	61342fd0	hedef:
+sMagicEffectItemPointsPlural	54764a76	puan
+sMagicEffectItemPointsSingular	5d4e6d01	puan
+sMagicEffectItemRestore	0ff87f71	Yenile
+sMagicEffectItemSecondsPlural	5f54ded3	sn
+sMagicEffectItemSecondsSingular	bb26f5b2	sn
+sMagicEffectItemUpToLevel	6384186b	en fazla seviye
+sMagicEffectResisted	36c66bbf	etkiye direnildi
+sMagicName	b960112c	Büyü
+sMagicProjectileTypeBall	9b703d84	Küre
+sMagicProjectileTypeBolt	35767466	Ok
+sMagicProjectileTypeFog	047e09df	Sis
+sMagicProjectileTypeSpray	c805050a	Püskürtme
+sMagicRangeSelf	e4898197	Kendi
+sMagicRangeStrike	6e42926f	Vuruş
+sMagicRangeTarget	8b67f168	Hedef
+sMagicRangeTouch	0f44fb78	Dokunuş
+sMagicSchool	6460ae18	Büyü Okulu
+sMagicSchoolAlteration	6ba56de0	Değişim
+sMagicSchoolConjuration	4191742d	Çağırma
+sMagicSchoolDestruction	36d50063	Yıkım
+sMagicSchoolIllusion	5ec0d2ee	İllüzyon
+sMagicSchoolMysticism	ec853ff3	Mistisizm
+sMagicSchoolRestoration	4aafeb5f	Yenileme
+sMagicTypeAbility	ff93d931	Yetenek
+sMagicTypeAddiction	dda63cce	Bağımlılık
+sMagicTypeDisease	b31a5d05	Hastalık
+sMagicTypeEnchantment	007d2482	Büyüleme
+sMagicTypeEnchantment	6cc07543	Nesne Etkisi
+sMagicTypeLesserPower	e530565e	Küçük Güç
+sMagicTypeLevelled	0fd9eafa	Seviyeli Karakter Etkisi
+sMagicTypePoison	bc3e60d1	Zehir
+sMagicTypePotion	ab56150a	İksir
+sMagicTypePower	c749a5e6	Güç
+sMagicTypeSpell	2b009fc3	Karakter Etkisi
+sMagicTypeSpell	3858ec69	Büyü
+sMagicTypeWortcraft	851a7c59	Bitki Sanatı
+sMagnitudeIsLevelText	717303ae	Hedef Seviyesi
+sMagnitudeText	b127a615	Büyüklük
+sMain	51707928	Ana
+sMainMenu	6373783f	Ana Menü
+sMaintainItem	27314094	Bakım Yap
+sMakeActiveQuest	aaaf63ed	Etkin Görev Yap
+sMakeDefaults	f4763ed4	Bunlar varsayılan ayarların olsun mu?
+sMale	487d36f0	Erkek
+sMapMarkerAdded	5dfb5e5b	Harita işareti eklendi.
+sMapMarkerNotFound	3eadd6c4	Bu yeri henüz bulmadın.
+sMasterVolume	a116b053	Ana Ses
+sMaxPotionsExceeded	7260ca84	Şu anda daha fazla iksir içemezsin.
+sMedicineSkill	f90e1118	Tıp becerisi
+sMeditate	41a593c6	Dinlenip öğrendiklerin üzerine düşünmelisin.
+sMedium	09be5f96	Orta
+sMenuDisplayAutosaveName	ef32b9f3	Otomatik Kayıt
+sMenuDisplayDayString	4954229d	Gün
+sMenuDisplayLevelString	4155597d	Seviye
+sMenuDisplayNewSave	8fd025fe	Yeni Kayıt
+sMenuDisplayNoSaves	473f763c	Kayıtlı oyun yok.
+sMenuDisplayPlayTime	f50e31f0	Oynama Süresi
+sMenuDisplayQuicksaveName	34ca3e99	Hızlı Kayıt
+sMenuDisplaySave	4d2d5d68	Kaydet
+sMenuDisplayShortXBoxSaveMessage	1ee0c88f	Kaydediliyor...
+sMenuDisplayUnknownLocationString	fdda9bbc	Bilinmeyen Yer
+sMenuDisplayXBoxFailSaveSettings	99450892	Ayarların kaydedilemedi. Oyuncu Profilin kullanılamıyor. Lütfen depolama aygıtlarını denetle.
+sMenuDisplayXBoxSaveMessage	51e86040	İçerik kaydediliyor.\nLütfen konsolunu kapatma.
+sMenuDisplayXBoxSaveMessage	7e1150ba	İçerik kaydediliyor. Lütfen konsolunu kapatma.
+sMerchantNoGold	b6295efc	Tüccarın yeterli kapağı yok.
+sMerchantNoGold	e08f3a85	Tüccarın yeterli altını yok.
+sMiscActiveQuests	7d16a408	Etkin Görevler:
+sMiscApprenticeSkills	1c155aa2	Çırak Düzeyi Beceriler:
+sMiscArtifactsFound	4792d6ca	Bulunan Kutsal Emanetler:
+sMiscBounty	04308e14	Ödül:
+sMiscCharge	ed90e891	Şarj
+sMiscConstantEffect	e8324c7a	Sürekli Etki
+sMiscDaysAsAVampire	ec69f4db	Vampir Olarak Geçen Gün:
+sMiscDaysJailed	fb0dae3b	Hapiste Geçen Gün:
+sMiscDiseasesContracted	dbb5a6fd	Yakalanılan Hastalıklar:
+sMiscExpertSkills	79f0ed99	Uzman Beceriler:
+sMiscFame	5120a0bc	Şöhret:
+sMiscGameDaysPlayed	26282c7c	Geçen Gün:
+sMiscHighLockLevel	93e8c46a	Açılan En Yüksek Kilit Seviyesi:
+sMiscHorsesOwned	27267f94	Sahip Olunan Atlar:
+sMiscHoursSlept	16191784	Uyunan Saat:
+sMiscHoursWaited	5820823a	Beklenen Saat:
+sMiscHousesOwned	ae8333a9	Sahip Olunan Evler:
+sMiscInfamy	6ef7fe51	Kötü Şöhret:
+sMiscIngredientsEaten	a2aea650	Yenen Malzemeler:
+sMiscJokesTold	8cac1462	Yapılan Şakalar:
+sMiscJourneymanSkills	81721e95	Kalfa Düzeyi Beceriler:
+sMiscLargestBounty	4d1538f0	En Yüksek Ödül:
+sMiscMasterSkills	88e4a58b	Usta Düzeyi Beceriler:
+sMiscNirnrootsFound	8dc8a6ad	Bulunan Nirnroot:
+sMiscNoviceSkills	eb515943	Acemi Beceriler:
+sMiscNumAssaults	f06c3895	Saldırılar:
+sMiscNumBooksRead	086bda17	Okunan Kitaplar:
+sMiscNumHorsesStolen	2936b19c	Çalınan Atlar:
+sMiscNumKills	cc186a68	Öldürülen Yaratıklar:
+sMiscNumLocksPicked	96d1d115	Açılan Kilitler:
+sMiscNumMurders	fbd5f183	Cinayetler:
+sMiscNumPersonKills	9275dc9f	Öldürülen İnsanlar:
+sMiscNumPicksBroken	cc7ce9bd	Kırılan Maymuncuklar:
+sMiscNumPocketsPicked	665a0cbb	Yankesicilikle Alınan:
+sMiscNumSkillBooksRead	8b4731d6	Okunan Beceri Kitapları:
+sMiscNumThefts	b8e2465c	Çalınan Eşyalar:
+sMiscNumTrespasses	635fe13c	İzinsiz Girişler:
+sMiscOblivionGatesShut	24dd1447	Kapatılan Oblivion Kapıları:
+sMiscPeopleFedOn	9d55b99b	Isırılan Boyunlar:
+sMiscPlayerDeadLoadOption	1a43a2ac	Doldur
+sMiscPlayerDeadMenuOption	6373783f	Ana Menü
+sMiscPlayerDeadMessage	9b75dffc	Son kayıt yeniden yüklensin mi?
+sMiscPlayerDeadMessage	be6bfbbc	En son kayıt yeniden yükleniyor
+sMiscPotionsMade	3927db42	Yapılan İksirler:
+sMiscQuestsCompleted	fe7e390b	Tamamlanan Görevler:
+sMiscSkillAdvances	245771eb	Beceri Artışları:
+sMiscSoulsTrapped	b97b9767	Hapsedilen Ruhlar:
+sMiscStoresInvestedIn	c40d6d76	Yatırım Yapılan Dükkânlar:
+sMiscTimesCured	992e4ea8	İyileşme Sayısı:
+sMiscTrainingSessions	fe2c2e72	Eğitim Dersleri:
+sMiscUnknownEffect	0cb8f8ef	(Bilinmeyen Etki)
+sMiscUses	e1a63fa5	Kullanım
+sMissingName	8973ca4a	=
+sMissingSpellName	c7f4f050	Önce bu büyü için geçerli bir ad girmelisin.
+sModEffects	e02902d0	MODLAR
+sMonthApril	98dbac97	Nisan
+sMonthAugust	5ddb609c	Ağustos
+sMonthDecember	662dcc9e	Aralık
+sMonthEveningStar	f79edb09	Akşam Yıldızı
+sMonthFebruary	fca77633	Şubat
+sMonthFirstSeed	cabc163e	İlk Tohum
+sMonthFrostFall	458916d6	Ayaz Düşüşü
+sMonthJanuary	9d2cfb7d	Ocak
+sMonthJuly	011ca01f	Temmuz
+sMonthJune	e920f785	Haziran
+sMonthLastSeed	b56897c6	Son Tohum
+sMonthMarch	c0846390	Mart
+sMonthMay	3ba7e226	Mayıs
+sMonthMorningStar	48098209	Sabah Yıldızı
+sMonthNovember	3ea53a3f	Kasım
+sMonthOctober	ecf21807	Ekim
+sMonthSecondSeed	42c2703a	İkinci Tohum
+sMonthSeptember	c212b600	Eylül
+sMonthSunsDawn	c5699013	Güneş Şafağı
+sMonthSunsDusk	4659a94c	Güneş Alacası
+sMonthSunsHeight	4ae2039e	Güneş Doruğu
+sMouseButton3	67ed2eb0	Düğme 3
+sMouseButton4	6eed39b5	Düğme 4
+sMouseButton5	6ded3822	Düğme 5
+sMouseButton6	6ced368f	Düğme 6
+sMouseButton7	6bed34fc	Düğme 7
+sMouseButton8	72ed4001	Düğme 8
+sMouseLeftButton	349b86cf	Fare1
+sMouseLeftButton	a08fd63a	Sol Tuş
+sMouseMiddleButton	a8a29c9c	Tekerlek
+sMouseRightButton	359b8862	Fare2
+sMouseRightButton	b630531c	Sağ Tuş
+sMouseSensitivity	4e2acc8f	Fare Hassasiyeti
+sMouth	4620047c	Ağız
+sMouthChin	c30cfadb	Ağız-çene arası kısa/uzun
+sMouthLips	7d6a5b3d	Ağız(Dudaklar)
+sMouthdrawn	47db906c	Ağız gergin/büzük
+sMouthhappy	a8ea8bf1	Ağız mutlu/üzgün
+sMouthhigh	381e98b1	Ağız yüksek/alçak
+sMouthlipsdeflated	85e9617d	Dudaklar ince/şişkin
+sMouthlipslarge	af5f9c3d	Dudaklar büyük/küçük
+sMouthlipspuckered	cdc5de72	Dudaklar büzük/çekik
+sMouthprotruding	c9d31387	Ağız çıkık/içeride
+sMouthtilt	d8a28279	Ağız yukarı/aşağı eğik
+sMouthunderbite	7b4e30dd	Alt çene önde/üst çene önde
+sMove	7f2c2a34	Hareket Et
+sMoveMarker	eaa3d881	Taşı
+sMoveMarkerQuestion	6acc82b3	İşaretini taşımak mı, kaldırmak mı istersin?
+sMusicVolume	584a1d74	Müzik
+sMustRestart	0c8961b5	Bu ayarın geçerli olması için Fallout 3'ten çıkıp yeniden başlatmalısın.
+sMustRestart	c67112b7	Bu ayarın geçerli olması için Oblivion'dan çıkıp yeniden başlatmalısın.
+sNPCOutOfMoneyText	f6d9d4e7	bahis oynayacak parası yok.
+sName	52ba8a26	AD
+sNamePotion	2434d535	İksire Ad Ver
+sNares	79534cdd	Burun küçük/büyük
+sNasolabiallines	7e61a0f3	Burun-dudak çizgileri açık/koyu
+sNavigate	79f11ca6	Gezin
+sNetTotalText	5877f898	Net Toplam:
+sNewGame	9aad9c31	Yeni Oyun
+sNewSave	51c9c83c	[YENİ KAYIT]
+sNext	dce2da08	Sonraki
+sNextChallenge	2d62854b	Sonraki Meydan Okuma Türü
+sNoCharge	00068f09	Büyülü eşyanın yeterli şarjı yok.
+sNoCharge	970f1f61	Eşyanın yeterli şarjı yok.
+sNoChildUse	2fd60817	Çocuklar bunu kullanamaz.
+sNoDevice	bf804ff6	Etkin aygıt bulunamadı
+sNoDeviceSelected	bee185ee	Bir depolama aygıtı seçmedin.  Kaydedebilmek için bir tane seçmelisin.  O zamana dek otomatik kayıt kapalı.
+sNoEatQuestItem	2b0210a3	Görev eşyalarını yiyemezsin.
+sNoFX	819c06c9	Büyüleme yapmak için en az bir etki eklemelisin.
+sNoFastTravelAlarm	ab36dd48	Muhafızlar peşindeyken hızlı seyahat edemezsin.
+sNoFastTravelCell	3be3fd92	Bu yerden hızlı seyahat edemezsin.
+sNoFastTravelCombat	7e21ff85	Çatışma sırasında hızlı seyahat edemezsin!
+sNoFastTravelHostileActorsNear	e77e0452	Yakında düşman varken hızlı seyahat edemezsin.
+sNoFastTravelInAir	f6af1f2a	Zıplarken ya da düşerken hızlı seyahat edemezsin.
+sNoFastTravelOverencumbered	89f86b0e	Aşırı yüklüyken hızlı seyahat edemezsin.
+sNoFastTravelScriptBlock	6af49792	Bu yerden hızlı seyahat şu anda yapılamıyor.
+sNoFastTravelUndiscovered	e01c6dd4	Bu yeri henüz keşfetmedin.
+sNoItem	f3a40db1	Önce büyülenecek bir eşya seçmelisin.
+sNoItemsToRecharge	49deb66f	Şarj edilmesi gereken eşyan yok.
+sNoItemsToRepair	fc67fb60	Tamir edilecek eşya yok
+sNoJumpWarning	048bbb0b	Havadayken eşya bırakamazsın.
+sNoLockPick	dae8e76e	Hiç saç tokan yok.
+sNoLockPickIfCrimeAlert	1dd56445	Muhafızlar peşindeyken kilit açamazsın.
+sNoMoreFollowers	fc8820fa	Çok fazla takipçin var.
+sNoName	8d6ab791	Önce bu büyüleme için geçerli bir ad girmelisin.
+sNoNameCharacter	e133e793	Önce geçerli bir ad girmelisin.
+sNoPickPocketAgain	1c6c1b4c	seni zaten yakaladı.
+sNoProfileSelected	2688cce2	Bir Oyuncu Profiline giriş yapmadın.  Kaydedebilmek için bir profile giriş yapıp depolama aygıtı seçmelisin.  O zamana dek otomatik kayıt kapalı.
+sNoRace	f7b92893	IRK YOK
+sNoRepairHostileActorsNear	6a78c565	Yakında düşman varken eşya tamir edemezsin.
+sNoRepairInCombat	c8db28da	Çatışmadayken eşya tamir edemezsin.
+sNoRepairMagic	4cefeb45	Büyülü eşyaları yalnızca kalfa ya da daha üst düzey bir zırh ustası tamir edebilir.
+sNoRestart	bc70e81d	Hayır, oynamaya devam et.
+sNoSaves	005ca74e	[KAYIT BULUNAMADI]
+sNoSitOnOwnedFurniture	d81e801f	Sahipli mobilyaya oturamazsın.
+sNoSleepCombat	260c8502	Çatışmadayken uyuyamazsın.
+sNoSleepHostileActorsNear	4c079b25	Yakında düşman varken uyuyamazsın.
+sNoSleepInOwnedBed	363c40a6	Sahipli bir yatakta uyuyamazsın.
+sNoSleepInRadiation	f31ad01f	Radyasyon alırken uyuyamazsın.
+sNoSleepTakingHealthDamage	07707e46	Sağlık hasarı alırken uyuyamazsın.
+sNoSleepTrespass	091bb5ae	İzinsiz girdiğin yerde uyuyamazsın.
+sNoSpareParts	6eb4552b	KULLANILABİLİR YEDEK PARÇA YOK
+sNoTalkFleeing	ca138af2	canını kurtarmak için kaçıyor.
+sNoTalkUnConscious	e993690c	baygın.
+sNoText	0216a5ae	&Hayır
+sNoText	61e6be1a	Hayır
+sNoWaitHostilActorsNear	04e67475	Yakında düşman varken bekleyemezsin.
+sNoWaitInAir	3f864b06	Havadayken bekleyemezsin.
+sNoWaitInAir	d597a19f	Havadayken bekleyemezsin.
+sNoWaitInCell	ba3df07a	Bu yerde bekleyemezsin.
+sNoWaitInCombat	07e9288a	Çatışmadayken bekleyemezsin.
+sNoWaitInJail	98a48414	Cezanı çekmek için hapishane yatağında uyumalısın.
+sNoWaitInRadiation	e978a3d7	Radyasyon alırken bekleyemezsin.
+sNoWaitTakingHealthDamage	b13d308e	Sağlık hasarı alırken bekleyemezsin.
+sNoWaitTrespass	7951b6f6	İzinsiz girdiğin yerde bekleyemezsin.
+sNoWaitUnderWater	7658906a	Su altında bekleyemezsin.
+sNoWaitWhileAlarmSounding	e5ab5aa0	Burada bekleyemezsin. Senin için alarm çalıyor.
+sNone	304ff7fb	Yok
+sNormal	58de2772	Normal
+sNormalWeaponsResisted	3de300f0	Saldırının etkisi olmadı.
+sNose	1433f56a	Burun
+sNoseTex	652fcc44	Burun tonları
+sNosebridgeshallow	39771daa	Burun kemeri sığ/derin
+sNosebridgeshort	fd885cd8	Burun kemeri kısa/uzun
+sNosedown	fec7283e	Burun aşağı/yukarı
+sNoseflat	0a08f385	Burun yassı/sivri
+sNosenostrilssmall	8f055101	Burun küçük/büyük
+sNosenostrilswide	f35c7931	Burun delikleri geniş/dar
+sNosenostriltilt	8109cadc	Burun deliği eğimi aşağı/yukarı
+sNoseregion	44ecf6d3	Burun bölgesi içbükey/dışbükey
+sNoseselliondown	76b25bf4	Burun kökü aşağı/yukarı
+sNosesellionlower	d97d95ac	Alt burun kökü sığ/derin
+sNosesellionshallow	81e0d17b	Burun kökü sığ/derin
+sNosesellionthin	3644bb53	Burun kökü dar/geniş
+sNoseshort	221c1f43	Burun kısa/uzun
+sNosetilt	90c55979	Burun eğimi aşağı/yukarı
+sNotEnoughCaps	950c35e9	Yeterli kapağın yok.
+sNotEnoughGold	6195a3f6	Yeterli altının yok.
+sNotEnoughRoomWarning	7d004e6e	Bu nesneyi bırakacak kadar yer yok.
+sNotSupported	58c5dd9a	şu durumda desteklenmiyor:
+sNotesTabText	0ff01b6a	Notlar
+sNoviceSkillLevelText	ec5da78f	Bu beceriyi temel düzeyde kavradın.
+sNumberAbbrev	523d6bdc	No.
+sOKText	85e4b82f	Tamam
+sOKText	fe1460cb	&Tamam
+sObjectFade	d3fe9a38	Nesne Mesafesi
+sObjectInUse	43a4490c	Bu nesneyi şu anda başkası kullanıyor.
+sObjectLODFade	1cef9cc9	Uzak Nesne Mesafesi
+sOblivionCaps	2b1f953b	OBLIVION
+sOddtext	0fcb34fe	Tek
+sOffButtonText	0dc6b4aa	Kapalı
+sOfferRefused	8b3cf5ad	Teklif reddedildi
+sOldDownloadsAvailable	3f8e1dce	Mevcut İçeriği Göster
+sOnButtonText	61342fd0	hedef:
+sOpenWithKey	ab7e24ea	%s ile açıldı.
+sOpenedContainer	943386b6	Anahtarla açtın.
+sOutOfLockpicks	b2cd80f6	Maymuncuğun kalmadı.
+sOutOfLockpicks	f996073f	Maymuncuğun kalmadı.
+sOverEncumbered	c2f4bbae	Koşamayacak kadar çok yük taşıyorsun.
+sPCControlsTextNone	4f2a060e	Kontroller menüsünden bir düğme ata
+sPCControlsTextNone	b71f5d1e	ATANMADI
+sPCControlsTextPrefix	876fffdd	bas
+sPCControlsTriggerPrefix	812d107e	çek
+sPCMenuHintRMB	3e6a0e95	Sağ Tık)
+sPMTime	23fff466	ÖS
+sPS3DPad	89c39651	Yön Düğmesi
+sPS3DPadDown	3eb739d2	Yön Düğmesi Aşağı
+sPS3DPadDown	4bd8daa1	Yön Tuşu Aşağı
+sPS3DPadLeft	0986093c	Yön Tuşu Sol
+sPS3DPadLeft	c63d54b7	Yön Düğmesi Sol
+sPS3DPadRight	214db109	Yön Tuşu Sağ
+sPS3DPadRight	a1ea66a8	Yön Düğmesi Sağ
+sPS3DPadUp	89811814	Yön Yukarı
+sPS3DPadUp	cf81c137	Yön Düğmesi Yukarı
+sPS3DPadX	65ce6d31	Yön Tuşu Sol/Sağ
+sPS3DPadX	be74dbba	Yön Düğmesi Sol/Sağ
+sPS3DPadY	720dedf4	Yön Düğmesi Yukarı/Aşağı
+sPS3DPadY	ad7a5d71	Yön Tuşu Yukarı/Aşağı
+sPS3LThumbDown	5853dbe7	Sol Çubuk Aşağı
+sPS3LThumbLeft	fb5f4452	Sol Çubuk Sol
+sPS3LThumbRight	c2d20e7f	Sol Çubuk Sağ
+sPS3LThumbUp	4ed7379e	Sol Çubuk Yukarı
+sPS3LThumbX	0d9c75d9	Sol Çubuk Sol / Sağ
+sPS3LThumbY	8deae78d	Sol Çubuk Yukarı / Aşağı
+sPS3RThumbDown	240f505e	Sağ Çubuk Aşağı
+sPS3RThumbLeft	35f05b93	Sağ Çubuk Sol
+sPS3RThumbRight	f872f11c	Sağ Çubuk Sağ
+sPS3RThumbUp	5c915a4b	Sağ Çubuk Yukarı
+sPS3RThumbX	c398625c	Sağ Çubuk Sol / Sağ
+sPS3RThumbY	49898f96	Sağ Çubuk Yukarı / Aşağı
+sPS3SelectBtn	3e892b4d	Seç
+sPS3StartBtn	0ae8097f	Start
+sPS3UnboundBtn	b71f5d1e	ATANMADI
+sPartCrippledByPlayerMessage	54e1aac4	Sakatlandı
+sPauseText	44f9bf2d	Pause
+sPayoutListText	6492fd65	Ödeme Listesi
+sPayoutText	68d8fea3	Ödeme
+sPick	639bee18	Kilidi Aç
+sPickpocket	e64f135a	Yankesicilik
+sPickpocketFail	499fdbe3	Yankesicilik yaparken yakalandın.
+sPicksRemainingText	704f6f8b	Saç Tokası
+sPipboyColor	2e99b142	Pip-Boy Rengi
+sPlaceBetText	37483d03	Bahis Koy
+sPlaceCardText	a8da7b4a	Kart Koy
+sPlaceMarker	2e77ab1e	İşaret Koy
+sPlayAudio	7e5e9ead	Sesi Oynat
+sPlayCaravanText	7535e9d1	Caravan Oyna
+sPlayTime	f50e31f0	Oynama Süresi
+sPlayer	2c99c300	oyuncu
+sPlayerLeavingBorderRegion	f2856b1f	O yöne gidemezsin.
+sPlayerOutOfMoneyText	0dd987b5	Caravan oynayacak paran yok.
+sPleaseStandBy	305f4cd4	LÜTFEN BEKLEYİN
+sPoisonAlreadyPoisonedMessage	c6a57644	Bu silah zaten zehirli.
+sPoisonBowConfirmMessage	e4e84c83	Sonraki atışını zehirlemek ister misin:
+sPoisonConfirmMessage	90a36c27	Zehirlemek ister misin:
+sPoisonNoWeaponMessage	272f937a	Zehirlemek için önce bir silah kuşanmalısın.
+sPoisonNoWeaponMessage	4fd91aa2	Önce zehirlenebilen bir silah kuşanmalısın.
+sPoisonStaffsNotAllowedMessage	95089033	Asalar zehirlenemez.
+sPotion	ab56150a	İksir
+sPotionFailed	57f6822f	İksirin başarısız oldu ve malzemelerin boşa gitti
+sPotionSucceded	d06fa8da	Yeni bir iksir hazırladın
+sPressControl	1e1cefc5	Bu eylem için yeni tuşa bas
+sPressStart	0ba9a2c6	[START] düğmesine bas
+sPressStart	b7784c10	START'a bas
+sPrevChallenge	5795d433	Önceki Meydan Okuma Türü
+sPrevious	ead1fb48	Önceki
+sQuantity	2bf732f8	Adet
+sQuestAddedText	3ed14723	Görev eklendi
+sQuestCompletedText	f4418b60	Görev tamamlandı
+sQuestFailed	ba6c2612	Görev BAŞARISIZ
+sQuestUpdatedText	27d24e76	Görev güncellendi
+sQuestsTabText	07c9d1ea	Görevler
+sQuickKeyCantEquipBound	baebc845	Bağlı eşyaya hızlı tuş atanamaz.
+sQuickKeyConsumed	b0d11d43	tüketildi.
+sQuickKeySelectedString	18cc533a	kuşanıldı.
+sQuickKeyString	7a8cbe93	Kısayol
+sQuickKeyUnSelectedString	8370fc03	çıkarıldı.
+sQuickKeyUsedString	399622ba	kullanıldı.
+sQuickLoading	7c82886e	Hızlı yükleniyor...
+sQuickSaving	15488c98	Hızlı kaydediliyor...
+sQuicksaveAbbrev	9fa3651c	HIZLI
+sQuit	c7b3d356	Çık
+sQuitCaravanText	46020a24	Şimdi çıkarsan yatırdığın parayı kaybedersin. Bu maçtan çekilmek istediğine emin misin?
+sQuitPastMainMenu	d6824b90	Oyundan çıkmak istediğine emin misin?  Kaydedilmemiş tüm ilerleme kaybolacak.
+sRSMCharacter	8b3aa710	karakter
+sRSMConfirmDone	318019f3	Seçimin bu olsun mu:
+sRSMConfirmRandomize	86325c9c	Baş rastgele olsun mu?
+sRSMCustom	9525b78e	Özel
+sRSMCustomize	34bdb0b8	Özelleştir
+sRSMEyeColor	5dcbc2b1	Göz Rengi
+sRSMEyeSockets	1762f6f4	Göz Çukurları
+sRSMEyelids	ae2fa094	Göz Kapakları
+sRSMFace	94122cfc	Yüz
+sRSMFacialHair	848fdb87	Sakal ve Bıyık
+sRSMGeneral	5561fd0b	Genel
+sRSMHair	54e455d9	Saç
+sRSMHairColor	c7ec30ba	Saç Rengi
+sRSMHairStyle	172f179c	Saç Stili
+sRSMMisc	df71ca29	Çeşitli
+sRSMPreset	9f50a94c	Hazır Ayar:
+sRSMRace	0ee9a1b8	Irk
+sRSMRandomize	9450dd5c	Rastgele
+sRSMSex	34b1b187	Cinsiyet
+sRSMShapeOption01	dfde220c	Yüksek/Alçak
+sRSMShapeOption02	aedd7472	Yukarı/Aşağı (iç)
+sRSMShapeOption03	90316aaf	Yukarı/Aşağı (dış)
+sRSMShapeOption04	506f4b92	Alçak/Yüksek
+sRSMShapeOption05	dc96bd8d	Silik/Belirgin
+sRSMShapeOption06	329a7f58	Dar/Geniş
+sRSMShapeOption07	185dfb48	İçbükey/Dışbükey
+sRSMShapeOption08	58906a45	Dolgun/Çökük
+sRSMShapeOption09	8f872092	İleri/Geri
+sRSMShapeOption10	36ec734a	Geniş/Çekik
+sRSMShapeOption11	c3baf017	İçeride/Çıkık
+sRSMShapeOption12	096ef0da	Sığ/Derin
+sRSMShapeOption13	b8076328	Küçük/Büyük
+sRSMShapeOption14	321c3bfb	Uzun/Kısa
+sRSMShapeOption15	794efd08	Geniş/Dar
+sRSMShapeOption16	ccc9c4c3	Aşağı/Yukarı
+sRSMShapeOption18	fd3d669a	İçe/Dışa Eğik
+sRSMShapeOption19	30ed1e4e	Yakın/Ayrık
+sRSMShapeOption20	e9bbe684	Kaş-Burun-Çene
+sRSMShapeOption21	0ef5195b	Alın-Burun
+sRSMShapeOption22	13f95427	Dolgun/Zayıf
+sRSMShapeOption27	58c0e0bb	Öne/Arkaya Eğik
+sRSMShapeOption30	ab96ed0d	Eğim Yüksek/Alçak
+sRSMShapeOption32	e6cd73d5	Gergin/Büzük
+sRSMShapeOption33	76c0ec4e	Mutlu/Üzgün
+sRSMShapeOption35	6b08fc94	İnce/Şişkin
+sRSMShapeOption36	8ec1e0d8	Büyük/Küçük
+sRSMShapeOption37	83f050b1	Büzük/Çekik
+sRSMShapeOption38	e8caeea0	Dışbükey/İçbükey
+sRSMShapeOption39	8263f1ec	Yukarı/Aşağı Eğik
+sRSMShapeOption40	d13615a8	Alt/Üst Çene Önde
+sRSMShapeOption41	6311d055	Ağız-Çene Arası
+sRSMShapeOption42	b3e74e75	Kemer Derinliği
+sRSMShapeOption43	d5decd8c	Kemer Uzunluğu
+sRSMShapeOption45	52da3326	Yassı/Sivri
+sRSMShapeOption46	aca3a5b7	Delik Eğimi
+sRSMShapeOption47	0c077051	Delik Boyutu
+sRSMShapeOption48	acef6cfe	Delikler Geniş/Dar
+sRSMShapeOption50	31bf6588	Burun Kökü Yüksekliği
+sRSMShapeOption51	99d6c5f0	Burun Kökü Derinliği
+sRSMShapeOption53	d18ee419	Burun Kökü Genişliği
+sRSMShapeOption54	aed27848	Kısa/Uzun
+sRSMShapeOption55	c2eb99aa	Aşağı/Yukarı Eğik
+sRSMToneOption01	36e2ec84	Kızarık
+sRSMToneOption02	b7e323dc	Açık/Koyu
+sRSMToneOption03	6b095b77	Yanaklar Açık/Koyu
+sRSMToneOption04	6911def2	Çember Açık/Koyu
+sRSMToneOption05	823d2d25	Keçi Sakalı Açık/Koyu
+sRSMToneOption06	33cd32fc	Bıyık
+sRSMToneOption07	6bcc9e75	Allık Açık/Kırmızı
+sRSMToneOption08	35b45212	Mor/Parlak
+sRSMToneOption09	8e523242	Koyu/Açık
+sRSMToneOption10	55b58bdc	Kalın/İnce
+sRSMToneOption11	ae0b0ed2	Çok İnce/Kalın
+sRSMToneOption12	49b78318	Açık/Koyu (Alt)
+sRSMToneOption13	f0ea2912	Açık/Koyu (Dış)
+sRSMToneOption14	387bda5d	Koyu/Açık (Üst)
+sRSMToneOption15	bcca1025	Soluk/Kızıl
+sRSMToneOption16	64e87619	Göz Kalemi Açık/Koyu
+sRSMToneOption17	39b2b08a	Far Açık/Koyu
+sRSMToneOption18	bc2eeb0f	Koyu Kahve/Açık Mavi
+sRSMToneOption19	1d88892a	Göz Akı Donuk/Parlak
+sRSMToneOption20	aae98dcd	Koyu Kırmızı/Açık Mavi
+sRSMToneOption21	aa7e8b11	Koyu Mavi/Açık Kırmızı
+sRSMToneOption22	84175c0e	Burun-Dudak Çizgileri
+sRSMToneOption23	79534cdd	Burun küçük/büyük
+sRSMToneOption24	534f5a2a	Gölge
+sRSMToneOption25	21b487ea	Mavi Ton
+sRSMToneOption26	adf67f36	Sarı Ton
+sRace	0ee9a1b8	Irk
+sRaceDescription	fa23e0c2	Irk Açıklaması
+sRadiationDecrease	db454dcb	Radyasyon seviyen azaldı
+sRadiationIncrease	b05868af	Radyasyon seviyen arttı
+sRadiationNotSick	9111522a	Artık radyasyon hastası değilsin
+sRadiationSick	959698e0	Yakalandığın hastalık:
+sRadioSignalLost	fa234913	%s sinyali kayboldu.
+sRadioStationDiscovered	62b7581f	%s sinyali bulundu.
+sRadioVolume	5675f954	Radyo
+sRadsPerSecond	afdbf272	RAD/SN
+sRaiseText	04b55ec3	Artır
+sRandom	4115d182	Rastgele
+sRandomDoorTeleportFailureMessage	5a9cc300	Bu kapı hiçbir yere açılmıyor.
+sRandomizeFace	e0eee3ee	Yüz rastgele olsun mu?
+sRangeText	a311e772	Menzil
+sRanksText	b53018dc	Rütbeler
+sRecipes	9492e814	TARİFLER
+sRedeemCode	10fe1936	Kodu Gir
+sRemaining	184e0683	kaldı
+sRemoteActivation	98c77ad7	Bu nesne başka bir yerden çalıştırılıyor.
+sRemoveBetText	ffbb308e	Bahsi Kaldır
+sRemoveItemfromInventory	3ff7ffdb	çıkarıldı
+sRemoveMarker	7ad9c91a	Kaldır
+sRemoveText	21a5901d	Kaldır
+sRepNegativeGain	37c93531	İtibar Kaybı
+sRepPositiveGain	87e2fd51	İtibar Kazancı
+sRepTitlePosNoneNegNoneDesc	11724cab	İnsanlar seni, hakkında fikir yürütecek kadar tanımıyor.
+sRepTitlePosNoneNegOne	ac98fe50	Dışlanan
+sRepTitlePosNoneNegThree	da5c4ebf	Lanetlenen
+sRepTitlePosNoneNegTwo	dcb0b0b3	Nefret Edilen
+sRepTitlePosNoneNegTwoDesc	9c5fc3b3	Kötü biri olduğun duyuldu; insanların çoğu senden açıkça nefret ediyor.
+sRepTitlePosOneNegNone	41d09a60	Kabul Gören
+sRepTitlePosOneNegNoneDesc	7e1c3da1	İnsanlar yardımseverliğin sayesinde seni kabullendi.
+sRepTitlePosOneNegOne	b9a8ef98	Karışık
+sRepTitlePosOneNegOneDesc	0208a1d7	Biraz iyi, biraz kötü; insanlar seni henüz çözemedi.
+sRepTitlePosOneNegThree	5dcf8836	Merhametli Haydut
+sRepTitlePosOneNegTwo	2f229f20	Alaycı Serseri
+sRepTitlePosOneNegTwoDesc	183973f2	Topluluğa bir miktar iyiliğin dokunsa da insanlar hâlâ serseri olduğunu düşünüyor.
+sRepTitlePosThreeNegNone	42031f1d	El Üstünde Tutulan
+sRepTitlePosThreeNegOne	16d14005	İyi Huylu Yaramaz
+sRepTitlePosThreeNegOneDesc	3423ff24	Topluluğun iyi kalpli dostu olarak ünün, karanlık yanını gölgede bırakıyor.
+sRepTitlePosThreeNegThree	8fcdd9df	Çılgın Çocuk
+sRepTitlePosThreeNegThreeDesc	d4fb0946	Ne yapacağı belli olmayan çılgın davranışların insanların aklını karıştırıyor, senden uzak duruyorlar.
+sRepTitlePosThreeNegTwo	05306fab	Karanlık Kahraman
+sRepTitlePosTwoNegNone	b5a6cfb6	Sevilen
+sRepTitlePosTwoNegNoneDesc	57df2944	İyiliklerin kulaktan kulağa yayıldı; insanlar seni seviyor.
+sRepTitlePosTwoNegOne	ee1eebdd	Güler Yüzlü Baş Belası
+sRepTitlePosTwoNegThree	3c7cea1b	Yumuşak Kalpli Şeytan
+sRepTitlePosTwoNegThreeDesc	018a35a8	Çoğu kişi şeytanın ta kendisi olduğunu söylüyor ama çok iyilik yaptığını da kabul ediyor.
+sRepTitlePosTwoNegTwo	40fd4e4f	Öngörülemez
+sRepTitlePosTwoNegTwoDesc	7ab067f3	Kimse bu öngörülemez huyunu nasıl yorumlayacağını bilmiyor ama güçlü bir iz bıraktın.
+sRepair	5618d0d4	Tamir Et
+sRepairAll	d626bd67	Hepsini tamir et
+sRepairAllItems	894b7f4d	Hepsini Tamir Et (%d)
+sRepairCost	3ae7ad6c	Ücret: %d kapak
+sRepairItem	5618d0d4	Tamir Et
+sRepairServicesTitle	62d47434	Tamir Hizmetleri
+sRepairSkill	9527f191	Tamir Becerisi
+sRepairSkillTooLow	f9864579	%d%s TAMİR BECERİSİ GEREKLİ
+sReplace	e4d54f63	Değiştir
+sRequirementsText	907efa93	Gerek
+sReset	0ac8a560	Sıfırla
+sResetFace	3e774bba	Yüz sıfırlansın mı?
+sResetToDefaults	ee7ae375	Tuş atamaların varsayılana döndürülsün mü?
+sResolution	aee818af	Çözünürlük
+sRestartBecauseContentRemoved	9467a18c	İndirilen içerik kaldırıldığı için oyun şimdi yeniden başlatılmalı.
+sRestartSignedOut	956917b2	Profilinden çıkış yaptın, ana menüye döneceksin.
+sRestartToUseNewContent	a2f0325d	Yeni içerik eklendi.  Kullanmak için yeniden başlatman gerekir.  Kaydedilmemiş tüm ilerleme kaybolacak.
+sRestartToUseProfileContent	ac9dedd7	Bu profile bağlı indirilen içeriği kullanmak için yeniden başlatman gerekir.
+sRetryText	62a29e45	&Tekrar Dene
+sRetryText	8036af59	Tekrar Dene
+sReturn	cc01b1df	Dön
+sRewardXP	3ed6a833	Kazanılan Deneyim Puanı
+sRightArmDamagedMessage	9db3a067	Sağ kolun sakatlandı.
+sRightLegDamagedMessage	e8d6c951	Sağ bacağın sakatlandı.
+sRumble	bba606c9	Titreşim
+sSave	4d2d5d68	Kaydet
+sSaveFailed	e6b82899	Kayıt başarısız.
+sSaveGame	538b912a	Oyunu Kaydet
+sSaveGameContentIsMissing	50c99779	Bu kayıt artık bulunmayan içeriğe bağlı. Bazı nesneler kullanılamayabilir. Yüklemeye devam edilsin mi?
+sSaveGameCorrupt	e8e672f2	Bozuk
+sSaveGameCorruptMenuMessage	abf6dc9e	Kayıt bozuk olduğu için yüklenemiyor.
+sSaveGameDeviceError	d5da45bf	Aygıta erişilirken hata oluştu.  Lütfen yeniden dene.
+sSaveGameIsCorrupt	623eb38b	Kayıt bozuk.  Oyuna dönülüyor.
+sSaveGameNoLongerAvailable	8dd25af1	Kayıt artık yok.  Oyuna dönülüyor.
+sSaveGameNoMasterFilesFound	18654a4d	Bu kayıttaki ana dosyaların hiçbiri yüklü değil.  Oyuna dönülüyor.
+sSaveGameOutOfDiskSpace	6709fe08	Seçilen depolama aygıtında yeterli alan yok. Lütfen başka bir aygıt seç ya da kayıtlı içeriğinin bir kısmını sil.
+sSaveGameOutOfDiskSpace	6c6e9772	%s aygıtında yeterli disk alanı yok.  Lütfen başka bir aygıt seç ya da verilerinin bir kısmını sil.
+sSaveGameXboxContentIsMissing	155faeb9	Bu kayıt artık bulunmayan indirilebilir içeriğe bağlı. Bazı nesneler kullanılamayabilir. Yüklemeye devam edilsin mi?
+sSaveNotAvailable	0a46e48a	Bu kayıt artık yok.
+sSaveNotAvailable	fc44ee25	Geçerli kayıt bulunamadı.
+sSaveOnRest	3772f415	Dinlenirken Kaydet
+sSaveOnTravel	c20b8057	Seyahatte Kaydet
+sSaveOnWait	26bd044a	Beklerken Kaydet
+sSaveOverSaveGame	56b536e4	Bu kaydın üzerine yazmak istediğine emin misin?
+sSaveSuccessful	d1c9e050	Kayıt başarılı.
+sSavesRemaining	cf603b14	kayıt kullanıldı.
+sScrollEquipped	18cc533a	kuşanıldı.
+sSearch	c646a2c9	Ara
+sSeasonFall	7b00bc80	Sonbahar
+sSeasonSpring	d643be8c	İlkbahar
+sSeasonSummer	42f6a154	Yaz
+sSeasonWinter	0acedc2c	Kış
+sSecondDozenText	e7174731	2. On İki
+sSelect	3e892b4d	Seç
+sSelectCardText	351fcdf1	Kart Seç
+sSelectItemToRepair	d759b66b	TAMİRDE KULLANILACAK EŞYAYI SEÇ
+sSelfRange	e4898197	Kendi
+sSell	5c4ccd05	SAT
+sServeTimeQuestion	f88d8af0	Cezanı çekmek ister misin?
+sSetMarkerQuestion	a9cfa018	İşaretini koymak ister misin?
+sSettings	4b058728	Ayarlar
+sSexFemale	d8a26cb9	Kadın
+sSexFemalePossessive	f4b48d8c	onun
+sSexFemalePronoun	e92df9e1	o
+sSexMale	487d36f0	Erkek
+sSexMalePossessive	fdd2b0cb	onun
+sSexMalePronoun	5c3ae3b6	o
+sShadowFade	9055ef5d	Gölge Mesafesi
+sShape	4380ddc6	Biçim
+sShowActiveNotes	97c712b9	Etkin Görev Notlarını Göster
+sShowAllNotes	823b6992	Tüm Notları Göster
+sShowLocation	e909cd23	Yeri Göster
+sSigilStoneCharge	a61e4531	Şarj:
+sSigilStoneConstantEffect	331f905c	Sürekli etki.
+sSkillDecreased	810e999a	becerisi azaldı
+sSkillDescAcrobatics	0aad805c	Akrobasi Açıklaması
+sSkillDescAlchemy	5de4cd9e	Simya Açıklaması
+sSkillDescAlteration	86982cca	Değişim Açıklaması
+sSkillDescArmorer	0ab753cd	Zırhçılık Açıklaması
+sSkillDescAthletics	a1312d58	Atletizm Açıklaması
+sSkillDescBlade	bed197d7	Kesici Silah Açıklaması
+sSkillDescBlock	4c022138	Blok Açıklaması
+sSkillDescBlunt	dc88be42	Ezici Silah Açıklaması
+sSkillDescConjuration	8aea30db	Çağırma Açıklaması
+sSkillDescDestruction	438a680d	Yıkım Açıklaması
+sSkillDescHandToHand	6d51b738	Çıplak El Açıklaması
+sSkillDescHeavyArmor	645cb0a9	Ağır Zırh Açıklaması
+sSkillDescIllusion	f113436c	İllüzyon Açıklaması
+sSkillDescLightArmor	b37cdebe	Hafif Zırh Açıklaması
+sSkillDescMarksman	92679fa5	Nişancılık Açıklaması
+sSkillDescMercantile	20574099	Ticaret Açıklaması
+sSkillDescMysticism	16b3949d	Mistisizm Açıklaması
+sSkillDescRestoration	8a1a96c1	Yenileme Açıklaması
+sSkillDescSecurity	c7cd9ae5	Çilingirlik Açıklaması
+sSkillDescSneak	e52fb109	Gizlilik Açıklaması
+sSkillDescSpeechcraft	1e6c487d	Hitabet Açıklaması
+sSkillIncreased	3c8df9c2	becerisi arttı
+sSkillIncreasedNum	2f69183f	%s %d arttı
+sSkillLevel	205b8ac5	Seviye:
+sSkillLevelApprentice	9b544d1a	Çırak
+sSkillLevelExpert	8a10e111	Uzman
+sSkillLevelJourneyman	a978e8bd	Kalfa
+sSkillLevelMaster	a116b053	Ana Ses
+sSkillLevelNovice	bc45cd7b	Acemi
+sSkillLevelTooLow	5893d1b9	Beceri seviyen bu büyüyü oluşturacak kadar yüksek değil
+sSkillNameAcrobatics	e1286cde	Akrobasi
+sSkillNameAlchemy	a05d01fc	Simya
+sSkillNameAlteration	6ba56de0	Değişim
+sSkillNameArmorer	34b6ada3	Zırhçılık
+sSkillNameAthletics	f258c9e2	Atletizm
+sSkillNameBlade	30fd84f1	Kesici Silah
+sSkillNameBlock	bd074002	Blokla
+sSkillNameBlunt	bdfe7738	Ezici Silah
+sSkillNameConjuration	4191742d	Çağırma
+sSkillNameDestruction	36d50063	Yıkım
+sSkillNameHandToHand	56f0b602	Çıplak El
+sSkillNameHeavyArmor	8402c747	Ağır Zırh
+sSkillNameIllusion	5ec0d2ee	İllüzyon
+sSkillNameLightArmor	2264de5c	Hafif Zırh
+sSkillNameMarksman	7c31571b	Nişancılık
+sSkillNameMercantile	0e9589f7	Ticaret
+sSkillNameMysticism	ec853ff3	Mistisizm
+sSkillNameRestoration	4aafeb5f	Yenileme
+sSkillNameSecurity	c2fe21db	Çilingirlik
+sSkillNameSneak	a16dc167	Gizlen
+sSkillNameSpeechcraft	f8101813	Hitabet
+sSkillRequirement	0320fb85	Beceri Gereksinimi
+sSkillText	6fd141d6	Beceri
+sSkillsCount	2ff4c37d	%d Beceri İşaretle
+sSkillsTitle	c6978757	BECERİLER:  %d/%d Seçildi
+sSkin	b397b1d8	Ten
+sSkinflushed	1a926678	Ten kızarık/soluk
+sSkinshade	86e75188	Ten tonu koyu/açık
+sSkintintorange	f987992e	Ten rengi turuncu/mavi
+sSkintintpurple	81b15cde	Ten rengi mor/sarı
+sSleep	2fa62ca8	Uyku
+sSleepDeprevationDecrease	9c42e73e	Uykusuzluk seviyen azaldı
+sSleepDeprevationIncrease	bf73f72e	Uykusuzluk seviyen arttı
+sSleepDeprevationNotSick	5dbf40b5	Artık uykusuzluk çekmiyorsun
+sSlotPressAnyButtonText	2bc51591	Devam etmek için geçerli bir slot makinesi düğmesine bas.
+sSlotsFull	6418939b	Yapabileceğin seçimlerin hepsini zaten yaptın.
+sSmall	4880662c	Küçük
+sSneakAttackCriticalStrike	893959fb	Gizli kritik vuruş:
+sSneakCaution	071f3102	[DİKKAT]
+sSneakDanger	5c0e71cc	[TEHLİKE]
+sSneakDetected	632f9e9b	[FARK EDİLDİN]
+sSneakHidden	53db653d	[GİZLİ]
+sSort	8459a7f1	Sırala
+sSortMethod	8459a7f1	Sırala
+sSoulCaptured	08126739	Bir ruh yakaladın!
+sSoulLevelNameCommon	936e7e94	Sıradan
+sSoulLevelNameGrand	4710bfdd	Yüce
+sSoulLevelNameGreater	96ddac39	Büyük
+sSoulLevelNameLesser	4eb4e7af	Küçük
+sSoulLevelNamePetty	9d4d5be5	Önemsiz
+sSpecNameCombat	65715141	Savaş
+sSpecNameMagic	b960112c	Büyü
+sSpecNameStealth	96b60c1c	Gizlilik
+sSpecularityFade	2e4ce832	Parlama Mesafesi
+sSpeechChallengeFailure	215e1122	[BAŞARISIZ]
+sSpeechChallengeSuccess	84581770	[BAŞARILI]
+sSpeedDescription	5b118324	=
+sSpell	3858ec69	Büyü
+sSpellEffectiveness	9501badf	Büyü etkinliği
+sSpellmakingRequire	68e4d675	Gereken:
+sSpellmakingRequire2	39121103	beceri:
+sSpellmakingSuccess	82bcfe03	Tebrikler!  Yeni bir büyü oluşturdun.
+sSpinText	8bbb8d39	Çevir
+sSplitText	16a15383	Böl
+sStaff	0d19a971	Asa
+sStartANewGame	39a5eab1	Yeni oyun başlasın mı?
+sStartNewGame	8cfee852	Yeni oyun başlasın mı?
+sStats	d29a598c	DURUM
+sStatsAP	3ad53794	AP
+sStatsAddicted	4bfb9628	BAĞIMLI
+sStatsAlcohol	a6d772bd	Alkol
+sStatsBody	428a1095	Beden
+sStatsCNDAbbrev	87649b10	DRM
+sStatsCondition	cca3205e	Durum
+sStatsCrippled	54e1aac4	Sakatlandı
+sStatsEFFAbbrev	fd30851c	ETK
+sStatsEffects	592fdd05	Efektler
+sStatsFODAbbrev	e5cd8af2	AÇL
+sStatsGeneral	5561fd0b	Genel
+sStatsHP	70eb52e5	HP
+sStatsLMBAbbrev	8d3189f0	UZV
+sStatsLVLAbbrev	7d69c951	SVY
+sStatsLimbs	d7897d4e	Uzuvlar
+sStatsNoEffects	0f896436	DURUM ETKİSİ YOK
+sStatsPerks	7c2a088a	Avantajlar
+sStatsRADAbbrev	93d93e88	RAD
+sStatsRadResist	e7d319aa	RAD DİRENCİ
+sStatsRadiation	4377b128	Radyasyon
+sStatsSkills	ab6a56bf	Beceriler
+sStatsStatus	005ef20f	Durum
+sStatsXP	7113f555	DP
+sStatsXPMax	1c599279	EN ÇOK
+sStayText	46676a40	Kal
+sSteal	b5407a00	Çal
+sStealHorse	b54570f9	Bu atı çalmak ister misin?
+sStealthName	96b60c1c	Gizlilik
+sStimpak	1b3ecaf4	Stimpak
+sStopAudio	cc713a1b	Sesi Durdur
+sStyle	5467ec76	Stil
+sSuccessfulSneakAttackEnd	d94b4273	kat hasar!
+sSuccessfulSneakAttackMain	784cd832	Gizli saldırı:
+sSummonedCreatureFit	e38576d8	Çağrılan yaratık çağırma alanına sığmıyor.
+sSurgery	d6bce118	Ameliyat
+sSurrenderText	efe12ecd	Pes Et
+sSwitch	a1980497	Bunu etkin görevim yap
+sSwitchHandsText	fad61eeb	El Değiştir
+sSwitchLimbs	217638c0	Uzuv Değiştir
+sSystemSaveAbbrev	46331af6	SİS
+sTakeAll	c5bc8579	Hepsini Al
+sTargetRange	8b67f168	Hedef
+sTargetTypeActivate	3b8f0190	Etkinleştir
+sTargetTypeApply	ca77bbdb	Uygula
+sTargetTypeBrew	bc3f5e25	Demle
+sTargetTypeCrown	96d3996f	Konuş
+sTargetTypeDrink	e76ec231	İç
+sTargetTypeEat	d17325c5	Ye
+sTargetTypeEquip	e5847a33	Kuşan
+sTargetTypeHorse	856f58af	Bin
+sTargetTypeOpen	538b10e9	Aç
+sTargetTypeOpenDoor	538b10e9	Aç
+sTargetTypeRead	4f0befe5	Oku
+sTargetTypeRecharge	f490eabc	Şarj Et
+sTargetTypeRepair	5618d0d4	Tamir Et
+sTargetTypeSit	28bc2bff	Otur
+sTargetTypeSleep	2fa62ca8	Uyku
+sTargetTypeTake	8cdbd876	Al
+sTargetTypeTalk	96d3996f	Konuş
+sTargetTypeUnequip	d0e77e5a	Çıkar
+sTargetTypeVampire	ee151c88	Beslen/Konuş
+sTeammateOverencumbered	26b5c12e	daha fazla taşıyamaz.
+sTerminalLocked	a092b34d	Bu bilgisayara sızamazsın.
+sTerminalServerText1	5f3a9c2f	-Sunucu 1-
+sTerminalServerText10	ddc8ba73	-Sunucu 10-.
+sTerminalServerText2	df422174	-Sunucu 2-
+sTerminalServerText3	633f1fa9	-Sunucu 3-
+sTerminalServerText4	e346a4ee	-Sunucu 4-
+sTerminalServerText5	bf442dab	-Sunucu 5-
+sTerminalServerText6	5f4be550	-Sunucu 6-
+sTerminalServerText7	43497aa5	-Sunucu 7-
+sTerminalServerText8	6329595a	-Sunucu 8-
+sTerminalServerText9	3f26e217	-Sunucu 9-
+sTextNote	5fd1b03c	Metin Dosyası
+sTextureSize	b6262bd5	Doku Boyutu
+sTheElderScrolls	20be796e	The Elder Scrolls
+sThirdDozenText	209386ba	3. On İki
+sTitleText	9fbcfd50	Yeni seviyene yükseldin:
+sTone	dc9f2da1	Ton
+sTopicAddedText	0877579e	Yeni konu
+sTotalBetText	ce64e3dc	Toplam Bahis:
+sTotalCardsText	26d1bfa4	Toplam Kart:
+sTotalFundsText	aed46179	Toplam Para:
+sTouchRange	6e42926f	Vuruş
+sTraitMenuCounter	16f236c2	%d ÖZELLİK KALDI
+sTraitMenuCounterSingular	b781a211	%d ÖZELLİK KALDI
+sTraitMenuTitleText	0215bcc8	EN FAZLA %d ÖZELLİK SEÇ
+sTraitMenuTitleTextSingular	87a78a41	%d ÖZELLİK SEÇ
+sTraitNameAggression	962ae74d	Saldırganlık
+sTraitNameConfidence	c1522ef1	Güven
+sTraitNameEnergy	17278db5	Enerji
+sTraitNameResponsibility	ed34a9bb	Sorumluluk
+sTraitsCount	ba69dfeb	En fazla %d özellik seç
+sTraitsTitle	7efe4074	İSTEĞE BAĞLI ÖZELLİKLER:  %d/%d Seçildi
+sTransact	225bd3e7	İşlem Yap
+sTravel	2c74f119	Seyahat Et
+sTravelQuestion	f47e7519	Seyahat etmek ister misin:
+sTreeLODFade	023a9c00	Uzak Ağaç Mesafesi
+sTrueIronSights	634242a1	Gerçek Nişangâh
+sTune	eae94cb3	Ayarla
+sTurnedOn	4a9f46c2	açıkken
+sTwoToOneText	ca56dfdd	2'ye 1
+sUActnAMmoSwap	c1308226	Cephane Değiştir
+sUActnActivate	3b8f0190	Etkinleştir
+sUActnAutomove	ae77631f	Otomatik Yürü
+sUActnBack	c2954bc2	Geri
+sUActnBlock	bd074002	Blokla
+sUActnCast	2a519c6e	Büyü Yap
+sUActnCrouch	a16dc167	Gizlen
+sUActnForward	e50883ba	İleri
+sUActnGrab	21c6d85f	Tut
+sUActnHotKey1	9501cf68	Kısayol 1
+sUActnHotKey2	9801d421	Kısayol 2
+sUActnHotKey3	9701d28e	Kısayol 3
+sUActnHotKey4	9a01d747	Kısayol 4
+sUActnHotKey5	9901d5b4	Kısayol 5
+sUActnHotKey6	9c01da6d	Kısayol 6
+sUActnHotKey7	9b01d8da	Kısayol 7
+sUActnHotKey8	8e01c463	Kısayol 8
+sUActnJump	0e1ef32d	Zıpla
+sUActnMenumode	2edb7f18	Günlük
+sUActnMenumode	4cd57731	Pip-Boy
+sUActnQuick1	83031a97	Hızlı 1
+sUActnQuick2	84031c2a	Hızlı 2
+sUActnQuick3	85031dbd	Hızlı 3
+sUActnQuick4	7e0312b8	Hızlı 4
+sUActnQuick5	7f03144b	Hızlı 5
+sUActnQuick6	800315de	Hızlı 6
+sUActnQuick7	81031771	Hızlı 7
+sUActnQuick8	7a030c6c	Hızlı 8
+sUActnQuickload	63b61680	Hızlı Yükle
+sUActnQuickmenu	07df81eb	Hızlı Menü
+sUActnQuicksave	34ca3e99	Hızlı Kayıt
+sUActnRdyitem	66656be0	Silahı Hazırla
+sUActnRdyitem	d1386b08	Hazırla/Doldur
+sUActnRestmenu	0bd501c0	Bekle
+sUActnRun	8d57e66a	Koş
+sUActnSldleft	4bcb9ae7	Sola Kay
+sUActnSldleft	a3232b5f	Sola Kay
+sUActnSldright	251bda98	Sağa Kay
+sUActnSldright	e1ae1d90	Sağa Kay
+sUActnTogglepov	5da2b462	Görünümü Değiştir
+sUActnTogglerun	413da2e9	Hep Koş
+sUActnUse	8ba9331d	Saldır
+sUActnVats	34a17fb5	VATS
+sUnequipItemOnPlayer	3e521900	çıkarıldı
+sUnluckyLoseText	10abf9d7	Şansın yaver gitmedi. Kaybettin
+sVATSMessageLowAP	b1dd9521	Düşük
+sVATSMessageNoAmmo	dab7e794	Yeterli cephanen yok.
+sVATSMessageZeroChance	ace1ff46	Vurma şansın sıfır.
+sVDSGManual	0971a805	VDSG KILAVUZU
+sVDSGPlate	978a1e3d	VDSG Levhası
+sValue	d147f96a	Değer
+sVampireFeed	2b61b245	Beslen
+sVampireFeedQuestion	1979e7f9	Bu masum kasabalıya ne yapmak istersin?
+sVampireTalk	96d3996f	Konuş
+sVatsAimed	c8e06017	Nişanlı
+sVatsAiming	d209657a	Nişan
+sVatsBodyPart	13ff40a2	Vücut Bölgesi
+sVatsSelect	3e892b4d	Seç
+sVatsTarget	8b67f168	Hedef
+sVatsUnarmedAttack1	fd3b685d	Aparkat
+sVatsUnarmedAttack2	b663d53b	Çapraz
+sVatsUnarmedAttackGround	60d6f4ba	Tepele
+sVersionNumber	23a80715	Sürüm Bilgisi
+sVideo	5b67c80c	Video
+sVideoChange	49267292	Yeni çözünürlüğün geçerli olması için Oblivion'dan çıkıp yeniden başlatmalısın.
+sVideoChange	e642eab4	Yeni çözünürlüğün geçerli olması için Fallout 3'ten çıkıp yeniden başlatmalısın.
+sViewAll	e7c3d42b	Hepsini Göster
+sViewDistance	66dfa5e3	Görüş Mesafesi
+sVirtueNameBounty	27535626	Ödül
+sVirtueNameFame	a80341ee	Şöhret
+sVirtueNameInfamy	ce107f31	Kötü Şöhret
+sVoiceVolume	27d1a499	Konuşma
+sWait	0bd501c0	Bekle
+sWeaponBreak	405dcb23	Silahın kırıldı.
+sWeaponLowCond	ee3f861a	Silahının durumu tehlikeli derecede kötü.
+sWeaponTypeHandToHandMelee	961fd68b	Yakın Dövüş - Çıplak El
+sWeaponTypeOneHandGrenade	3670c59d	El Bombası
+sWeaponTypeOneHandMelee	6317bfa1	Yakın Dövüş - Tek El
+sWeaponTypeOneHandMine	e56984d6	Mayın
+sWeaponTypeOneHandPistol	2b9d7f76	Tabanca
+sWeaponTypeOneHandPistolEnergy	d1c257f0	Enerji Tabancası
+sWeaponTypeOneHandThrown	93759dfe	Yakın Dövüş - Fırlatma
+sWeaponTypeTwoHandAutomatic	616a6784	Otomatik
+sWeaponTypeTwoHandHandle	a2497dc5	Kollu Silah
+sWeaponTypeTwoHandLauncher	df9244b1	Fırlatıcı
+sWeaponTypeTwoHandMelee	b107c637	Yakın Dövüş - Çift El
+sWeaponTypeTwoHandRifle	b1751b11	Tüfek
+sWeaponTypeTwoHandRifleEnergy	176b1767	Enerji Tüfeği
+sWeight	993014d9	Ağırlık
+sWelkyndStoneMessage	cd8d636e	Magicka'nı yenilemek için bir Welkynd Taşı'nın gücünü kullandın ve taş tükendi.
+sWhite	aa3d6206	BEYAZ
+sWinLossText	6bb7607d	Kazanç/Kayıp:
+sWorldMapTabText	3f2ef8c5	Dünya Haritası
+sXBBackBtn	c2954bc2	Geri
+sXBDPad	5166508b	Yön Tuşu
+sXBDPadDown	4bd8daa1	Yön Tuşu Aşağı
+sXBDPadLeft	0986093c	Yön Tuşu Sol
+sXBDPadRight	214db109	Yön Tuşu Sağ
+sXBDPadUp	89811814	Yön Yukarı
+sXBDPadX	655e3e97	Yön Tuşu Sol / Sağ
+sXBDPadY	97476d87	Yön Tuşu Yukarı / Aşağı
+sXBLThumbDown	5853dbe7	Sol Çubuk Aşağı
+sXBLThumbLeft	fb5f4452	Sol Çubuk Sol
+sXBLThumbRight	c2d20e7f	Sol Çubuk Sağ
+sXBLThumbUp	4ed7379e	Sol Çubuk Yukarı
+sXBLThumbX	0d9c75d9	Sol Çubuk Sol / Sağ
+sXBLThumbY	8deae78d	Sol Çubuk Yukarı / Aşağı
+sXBRThumbDown	240f505e	Sağ Çubuk Aşağı
+sXBRThumbLeft	35f05b93	Sağ Çubuk Sol
+sXBRThumbRight	f872f11c	Sağ Çubuk Sağ
+sXBRThumbUp	5c915a4b	Sağ Çubuk Yukarı
+sXBRThumbX	c398625c	Sağ Çubuk Sol / Sağ
+sXBRThumbY	49898f96	Sağ Çubuk Yukarı / Aşağı
+sXBStartBtn	0ae8097f	Start
+sXBUnboundBtn	b71f5d1e	ATANMADI
+sXBox360Controller	4c62bc19	Xbox 360 Kumandası
+sXSensitivity	2c83da75	X Hassasiyeti
+sXboxA	7592eab8	A düğmesine bas
+sXboxB	6e2e3487	B düğmesine bas
+sXboxBack	b6d4601e	Back düğmesine bas
+sXboxDPadDown	53c95c23	yön tuşunu aşağı it
+sXboxDPadLeft	57b59e7e	yön tuşunu sola it
+sXboxDPadRight	e0be6c53	yön tuşunu sağa it
+sXboxDPadUp	ebdcf362	yön tuşunu yukarı it
+sXboxDPadX	ba5f11c5	yön tuşunu sola ya da sağa it
+sXboxDPadY	69b1da11	yön tuşunu yukarı ya da aşağı it
+sXboxLBumper	2e8c4b7b	sol tampona bas
+sXboxLThumb	437b9121	sol çubuğa bas
+sXboxLThumbDown	a7335e74	sol çubuğu aşağı it
+sXboxLThumbLeft	bbd93dd9	sol çubuğu sola it
+sXboxLThumbRight	f721fdba	sol çubuğu sağa it
+sXboxLThumbUp	2873f275	sol çubuğu yukarı it
+sXboxLThumbX	2bb340d4	sol çubuğu sola ya da sağa it
+sXboxLThumbY	df609e1a	sol çubuğu yukarı ya da aşağı it
+sXboxLTrigger	1432bdae	sol tetiği çek
+sXboxNone	4f2a060e	Kontroller menüsünden bir düğme ata
+sXboxRBumper	32f12648	sağ tampona bas
+sXboxRThumb	6fbc842a	sağ çubuğa bas
+sXboxRThumbDown	ae94716f	sağ çubuğu aşağı it
+sXboxRThumbLeft	e52a438a	sağ çubuğu sola it
+sXboxRThumbRight	303041d7	sağ çubuğu sağa it
+sXboxRThumbUp	672658e6	sağ çubuğu yukarı it
+sXboxRThumbX	8962fce1	sağ çubuğu sola ya da sağa it
+sXboxRThumbY	e4b7fb8d	sağ çubuğu yukarı ya da aşağı it
+sXboxRTrigger	d44c3fdb	sağ tetiği çek
+sXboxStart	dae3ec31	Start düğmesine bas
+sXboxX	06f38e99	X düğmesine bas
+sXboxY	e2231a60	Y düğmesine bas
+sYSensitivity	271e3226	Y Hassasiyeti
+sYesRestart	fa6a48d0	Evet, oyunu yeniden başlat.
+sYesText	5e8a9a64	&Evet
+sYesText	b3a43630	Evet
+sYesToAllText	17228042	&Hepsine Evet
+sYesToAllText	5d620b7e	Hepsine evet
+sYieldAccepted	a4826e56	teslim olmanı kabul ediyor.
+sYieldRejected	e35da596	teslim olmanı reddediyor!
+sYouBreakEvenText	ef3a6725	Başa baş kaldın
+sYouLose	4dcf9d65	Kaybettin
+sYouWin	39ad2d5a	Kazandın
+sYour	67d07dca	Senin
+xml:_exit	34ce44a5	Çıkış
+xml:_remove	21a5901d	Kaldır
+xml:_done	8dd31791	Tamam
+xml:_continue	ab43d664	Devam Et
+xml:_new	8b242db1	Yeni Oyun
+xml:_load	68afa209	Yükle
+xml:_options	353e0d45	Seçenekler
+xml:_credits	0f9ade75	Yapımcılar
+xml:_destruction	36d50063	Yıkım
+xml:_prev	361021d0	Önceki
+xml:_take	8cdbd876	Al
+xml:_next	dce2da08	Sonraki
+xml:_breath	f76c27e7	Nefes
+xml:_weapons	56d7d556	Silahlar
+xml:_apparel	65c75c66	Giysiler
+xml:_alchemy	a05d01fc	Simya
+xml:_misc	df71ca29	Çeşitli
+xml:_strength	da4d03d0	Güç
+xml:_intelligence	ae1e75e2	Zekâ
+xml:_willpower	7738020e	İrade
+xml:_agility	1878a5d8	Çeviklik
+xml:_speed	0a6b8020	Hız
+xml:_endurance	86216f46	Dayanıklılık
+xml:_personality	471764c3	Kişilik
+xml:_luck	773c3f90	Şans
+xml:_loading	17b11033	Yükleniyor...
+xml:_close	cd86acc3	Kapat
+xml:_locklevel	ec32cf2a	Kilit Seviyesi:
+xml:_picksleft	05be51e0	Kalan Maymuncuk:
+xml:_playerskill	f26ac684	Beceri:
+xml:_timestrained	ea4c04ba	Bu Seviyede Alınan Eğitim:
+xml:_text	3e142d5e	Metin
+xml:_haggle	5f90048b	Pazarlık
+xml:_disposition	05ab69aa	Tutum:
+xml:_mercantile	2a951534	Ticaret Becerisi:
+xml:_easy	6c33113b	Kolay
+xml:_hard	64efa7fc	Zor
+xml:_buyingitemsat	01929fce	Eşya Alış Oranı
+xml:_sellingitemsat	b28d8f8c	Eşya Satış Oranı
+xml:_ok	65e485cf	Tamam
+xml:_cancel	35afca3b	İptal
+xml:_acrobatic	5dace219	Akrobasi
+xml:_howmany	897eff9d	Kaç Tane?
+xml:_hammers	dd01effc	Çekiçler
+xml:_hour	b6032c0f	saat
+xml:_rest	6ae989b7	Dinlen
+xml:_trainerskill	d8433fdf	Eğitmen Becerisi:
+xml:_skilllevel	9b8a21de	Beceri Seviyesi:
+xml:_cost	f0e08746	Ücret:
+xml:_create	990de47d	Oluştur
+xml:_warning	37c4fc8f	Uyarı
+xml:_topic	68501b64	Konu
+xml:_train	1e127109	Eğit
+xml:_train	885f2857	Eğitim
+xml:_havenogreeting	edf457c0	SELAMLAMAM YOK
+xml:_applicableeffects	3ba04616	Uygulanabilir Etkiler
+xml:_addedeffects	012782eb	Eklenen Etkiler
+xml:_effectname	a9ce9e17	Etki Adı
+xml:_magnitude	106a9bfd	Büyüklük:
+xml:_area	234075fa	Alan:
+xml:_duration	0cb80f35	Süre:
+xml:_range	fd2f1658	Menzil:
+xml:_delete	5797ea6a	Sil
+xml:_maxpersuasion	a4c867bf	Olası Artış:
+xml:_demand	839d22de	Talep Et
+xml:_bribe	b4d149c5	Rüşvet Ver
+xml:_rotate	ec0a0a2a	Döndür
+xml:_knowneffects	27935dda	Bilinen Etkiler
+xml:_spellnameenter	69e724ac	Büyüye Ad Ver
+xml:_greaterpower	cd13594c	Büyük Güç
+xml:_lesserpower	e530565e	Küçük Güç
+xml:_spells	cdfbacee	Büyüler
+xml:_scrolls	d958222d	Parşömenler
+xml:_back	c2954bc2	Geri
+xml:_activeeffects	2e96eb2d	Etkin Etkiler
+xml:_nomap	0982ac29	BU BÖLGENİN HARİTASI YOK
+xml:_quickkey	2e012d43	Kısayol X
+xml:_quickkey	7a8cbe93	Kısayol
+xml:_testing	0535d93b	Deneme
+xml:_race	0ee9a1b8	Irk
+xml:_birthsign	915a8f8b	Doğum Burcu
+xml:_class	50f97d9f	Sınıf
+xml:_level	4155597d	Seviye
+xml:_health	986145af	Sağlık
+xml:_magicka	5c30b82c	Magicka
+xml:_fatigue	5cc421fe	Yorgunluk
+xml:_minorskills	b25e3bd8	Yan Beceriler
+xml:_levelprogress	8133f48e	Sonraki Seviyeye İlerleme
+xml:_nextrank	22eeaac4	Sonraki Rütbe:
+xml:_button	33881a91	Düğme
+xml:_mastervolume	7482fd1b	Ana Ses:
+xml:_voicevolume	2f520bad	Konuşma Sesi:
+xml:_effectvolume	efc9b8ec	Efekt Sesi:
+xml:_footstepvolume	9f0d624b	Ayak Sesi:
+xml:_musicvolume	50bf8fec	Müzik Sesi:
+xml:_device	bdcbb413	Aygıt
+xml:_mousesensitivity	c26040ef	Fare Hassasiyeti:
+xml:_joysticksensitivity	7acb2dda	Oyun Kolu Hassasiyeti:
+xml:_verticalsensitivity	7fb35096	Dikey Hassasiyet:
+xml:_horizontalsensitivity	ec0b6704	Yatay Hassasiyet:
+xml:_inverty	2a9600ec	Y'yi Ters Çevir:
+xml:_onoff	43413612	Açık/Kapalı
+xml:_swapstickcontrols	abfb3ad8	Çubukları Değiştir
+xml:_leftstick	f3a28bde	Sol Çubuk:
+xml:_rightstick	2f67e7d9	Sağ Çubuk:
+xml:_difficulty	bc5f481e	Zorluk:
+xml:_generalsubtitles	dd1ea5f0	Genel Altyazılar:
+xml:_dialoguesubtitles	3e5e4af8	Diyalog Altyazıları:
+xml:_crosshair	a40329bb	Nişangâh:
+xml:_saveonrest	86533f9d	Dinlenirken Kaydet:
+xml:_saveonwait	a529e6f0	Beklerken Kaydet:
+xml:_saveontravel	7ec6c037	Seyahatte Kaydet:
+xml:_return	cc01b1df	Dön
+xml:_save	4d2d5d68	Kaydet
+xml:_gameplay	a7446715	Oynanış
+xml:_video	5b67c80c	Görüntü
+xml:_audio	88971439	Ses
+xml:_controls	f6f22637	Kontroller
+xml:_quit	c7b3d356	Çık
+xml:_resolutionlist	d6389099	Çözünürlük Listesi
+xml:_resolution	ec5eb28f	Çözünürlük:
+xml:_change	a1de2fdd	Değiştir
+xml:_distantlod	93874767	Uzak Arazi:
+xml:_self_shadows	876fb734	Karakter Gölgeleri:
+xml:_grass_shadows	4a65a3a9	Çimende Gölgeler:
+xml:_canopyshadows	7665151c	Ağaç Gölgeleri:
+xml:_texturesize	ad17293d	Doku Boyutu:
+xml:_treelod	f00d9ef1	Ağaç Mesafesi:
+xml:_actorlod	5df02ca6	Karakter Mesafesi:
+xml:_itemlod	c469d36a	Eşya Mesafesi:
+xml:_objectlod	bbcc7126	Nesne Mesafesi:
+xml:_attributedescription	2b15a2f1	Nitelik Açıklaması
+xml:_theapprentice	b9a0dd43	Çırak
+xml:_theatronach	01965124	Atronach
+xml:_thelady	e6d5e3cc	Leydi
+xml:_thelord	12c9ea43	Lord
+xml:_thelover	188fd662	Âşık
+xml:_themage	c05c33ea	Büyücü
+xml:_theritual	8d88c363	Ayin
+xml:_theserpent	78288e4f	Yılan
+xml:_theshadow	0d6fd610	Gölge
+xml:_thesteed	65ae1243	Küheylan
+xml:_thethief	c76a585c	Hırsız
+xml:_thetower	b25f7f49	Kule
+xml:_thewarrior	32f0b29e	Savaşçı
+xml:_birthsigndescription	e415f335	Doğum Burcu Açıklaması
+xml:_specialization	4d835848	Uzmanlık
+xml:_combat	65715141	Savaş
+xml:_favored	c9a45ea6	Öne Çıkan
+xml:_name	3a556774	Ad:
+xml:_attributes	cc7ed4b4	Nitelikler
+xml:_majorskills	5ac227e4	Ana Beceriler
+xml:_selectclass	242290ad	Bir sınıf seç ya da kendi sınıfını oluştur.
+xml:_hair	86733459	Saç:
+xml:_bald	ef9ce0e2	Kel:
+xml:_eyes	323a2883	Gözler:
+xml:_age	d0f33c72	Yaş:
+xml:_complexion	c82037cb	Ten Rengi:
+xml:_gender	c456436e	Cinsiyet:
+xml:_style	2b98fba4	Stil:
+xml:_red	a7133632	Kırmızı:
+xml:_green	f4e2e592	Yeşil:
+xml:_blue	fe191f75	Mavi:
+xml:_length	c721729d	Uzunluk:
+xml:_random	4115d182	Rastgele
+xml:_undo	71fd4acf	Geri Al
+xml:_reset	0ac8a560	Sıfırla
+xml:_armorer	34b6ada3	Zırhçılık
+xml:_magic	b960112c	Büyü
+xml:_stealth	96b60c1c	Gizlilik
+xml:_specializationdescription	5c76b512	Uzmanlık Açıklaması
+xml:_threeattributes	ca45090d	Artırılacak 3 Nitelik Seç
+xml:_map	44a7f051	Harita
+xml:_questadded	8b621913	"Görev Eklendi"
+xml:_questtitlename	76b19363	Görev Adı
+xml:_questdate	d9354683	Görev Tarihi
+xml:_questtextparagraph	dabde20e	Görev Metni
+xml:_start	0ae8097f	Başla
+xml:_missing	0923ab1e	Eksik Metin
+xml:_ingredients	14f4d7a7	Malzemeler
+xml:_effects	592fdd05	Etkiler
+xml:_septimsfor	e36710bd	altın:
+xml:_spellname	c56320f2	Büyü Adı (Değiştirmek İçin Tıkla)
+xml:_enchanteditem	a7d96820	Büyülü eşya (Değiştirmek için tıkla)
+xml:_additem	849079b3	Eşya Ekle
+xml:_addsoulgem	3923d394	Ruh Taşı Ekle
+xml:_sigilstoneeffects	715d1a1e	Mühür taşı etkileri:
+xml:_effectsapplied	0248dbfc	Uygulanacak etkiler:
+xml:_charge	a61e4531	Şarj:
+xml:_cannotpersuade	349ac8ab	Tutum En Üst Düzeyde
+xml:_anyfurther	31a5222f	daha fazla.
+xml:_nameenchantment	3514aa0d	Büyülü Eşyaya Ad Ver
+xml:_attribute	857e64ef	Nitelik:
+xml:_skill	f26ac684	Beceri:
+xml:_move	7f2c2a34	Hareket Et
+xml:_look	69960bb6	Bak
+xml:_equip	e5847a33	Kuşan
+xml:_unequip	d0e77e5a	Çıkar
+xml:_drop	108524ac	Bırak
+xml:_defaults	c29fa477	Varsayılanlar
+xml:_none	304ff7fb	Yok
+xml:_actionmapping	b6673615	Tuş Atamaları:
+xml:_grab	21c6d85f	Tut
+xml:_takeall	c5bc8579	Hepsini Al
+xml:_history	7d96597f	Geçmiş
+xml:_activate	3b8f0190	Etkinleştir
+xml:_setmarker	33ef66fb	İşaret Koy
+xml:_travel	2c74f119	Seyahat Et
+xml:_customclass	fc2832ba	Özel Sınıf
+xml:_savemenuinstructions	07385251	Yeni Kayıt'ı ya da üzerine yazılacak kaydı seç.  Silmek için Shift ile tıkla.
+xml:_loadmenuinstructions	52cfe404	Yüklenecek kaydı seç.  Silmek için Shift ile tıkla.
+xml:_addingredient	96d0a6a3	Malzeme Ekle
+xml:_pressstart	7a261710	Start'a Bas
+xml:_soul	61ce964c	Ruh:
+xml:_apparatuses	5b9a1cda	Simya Aletleri
+xml:_potions	3183cd7b	İksirler
+xml:_books	d9d036b1	Kitaplar
+xml:_keys	602b32ed	Anahtarlar
+xml:_stones	cefb6ccb	Taşlar
+xml:_paused	de281feb	Duraklatıldı
+xml:_repairall	d626bd67	Hepsini tamir et
+xml:_rumble	595cf089	Titreşim:
+xml:_restquestion	6c08cc20	Ne kadar dinlenmek istersin?
+xml:_waitquestion	2e149e25	Ne kadar beklemek istersin?
+xml:_downloaded_content	def0befd	İndirilen İçerik:
+xml:_view	5e4baa18	Göster
+xml:_repair	5618d0d4	Tamir Et
+xml:_skills	ab6a56bf	Beceriler
+xml:_factions	3312ca18	Loncalar
+xml:_move_tab	584fe398	Taşı/Sekme
+xml:_scroll_map	9c2a9aca	Haritayı Kaydır
+xml:_gamma	a81b6650	Parlaklık:
+xml:_persuade	a01d5750	İkna Et
+xml:_barter	a7004f1d	Takas
+xml:_buy_spell	9b558005	Büyü Satın Al
+xml:_recharge	f490eabc	Şarj Et
+xml:_grass	7eece32e	Çimen Mesafesi:
+xml:_widescreen	cd3a1e09	(*) Geniş ekran
+xml:_constant_effect	e8324c7a	Sürekli Etki
+xml:_viewdist	cb12149b	Görüş Mesafesi:
+xml:_distbuild	6b256fab	Uzak Binalar:
+xml:_disttrees	748a7933	Uzak Ağaçlar:
+xml:_intshad	3055058d	İç Mekân Gölgeleri:
+xml:_extshad	7b16da9b	Dış Mekân Gölgeleri:
+xml:_speclight	52d213de	Parlama Mesafesi:
+xml:_hdr	edbc075b	HDR Işıklandırma:
+xml:_water_detail	8c5f63f1	Su Ayrıntısı:
+xml:_water_reflections	f3b567e0	Su Yansımaları:
+xml:_water_displacement	a8f823b3	Su Dalgaları:
+xml:_window_reflections	05eb254b	Pencere Yansımaları:
+xml:_hair_detail	888d0d10	Saç Ayrıntısı:
+xml:_blood	31bea347	Kan İzleri:
+xml:_antialiasing	b2213282	Kenar Yumuşatma:
+xml:_bloom	74a1de3e	Işıma:
+xml:_shadowfiltering	5019aefb	Gölge Süzme:
+xml:_s	f60c4582	.
+xml:_dayoftheweek	391dbeb1	=
+xml:_monthdayyear	f35d805a	=
+xml:_ingredientone	1245e1e6	=
+xml:_ingredienttwo	db6e75bc	=
+xml:_ingredientthree	6f20ef4e	=
+xml:_ingredientfour	b926e5b6	=
+xml:_dummynotice	6376c4cd	=
+xml:_dispositionbonus	bc1f4dde	=
+sOnButtonText	60e47df0	Açık
+sPotion	bdfad7ea	iksir
+sSell	de897825	Sat
+sSpell	a96fc6c9	büyü
+sUActnQuickload	e65e5ea0	Hızlı Yükle
+sUActnQuicksave	9ba9d5b9	Hızlı Kayıt
+sGFWLive	45424caf	=
+sInventoryAmmoTab	dbc759cf	Cephane
+sInventoryEffects	a51e2c05	ETKİLER
+sInventoryWeightUpper	39f7c843	AĞ
+sName	0fe07306	Ad
+sRepair	b2c4c374	ONAR
+sRSMBlueAbbrev	16dd4dad	M:
+sRSMGreenAbbrev	14d07e94	Y:
+sRSMRedAbbrev	17045d1d	K:
+sRSMToneOption23	cf0e269d	Burun Küçük/Büyük
+sSexFemale	928ef299	kadın
+sSexMale	e19d9fd0	erkek
+sSleep	89eabb08	uyu
+sStartANewGame	b16e0171	Yeni oyun başlasın mı?
+sStatsCrippled	f2cbc924	SAKAT
+sStatsSpecial	b28c622e	=
+sStatsH20Abbrev	2bbdeffd	SU
+sWait	892e4ca0	bekle
+sWheel	7c4c1f4c	=
+sXBStartBtn	0d94a63f	=
+sPlural	667b8f9f	\s
+sPluralPlain	f60c4582	\s
+# Skyrim / Fallout 4: kutuya sığan kısa menü karşılıkları ('\s' : yalnızca boşluk)
+sOf	69343c68	\s
+sTimePM	23fff466	ÖS
+sTimeAM	1fd50d13	ÖÖ
+sFirstOrdSuffix	4b522242	.
+sSecondOrdSuffix	593661cf	.
+sThirdOrdSuffix	595476e3	.
+sDefaultOrdSuffix	41454691	.
+sTimeHours	ab34e1d4	Saat
+sTimeSpanAfternoon	ac247217	öğleden sonra
+sTimeSpanMidnight	05ba6b01	gece yarısı
+sTimeSpanSunrise	9779ec84	gün doğumu
+sTimeSpanSunset	34db4107	gün batımı
+sMonthNovember	4659a94c	Gün Batışı
+sMonthSeptember	a946500f	Kalp Ateşi
+sMonthOctober	250bb408	Ayaz Düşümü
+sHide	9e3264ad	POST
+sQuitAlchemy	0d08d812	Simyadan çıkılsın mı?
+sMagicGuideNoPath	58bffa0d	Doğrudan yol yok.
+sSmithingConfirm	c372ee00	Bu eşya geliştirilsin mi?
+sConstructibleMenuConfirm	98a83f7c	Bu eşya üretilsin mi?
+sLackRequiredPerkToImproveMagical	5a57d549	Büyülü eşya geliştirme kazanımın yok
+sLackRequiredPerksToImprove	a0ba1e50	Bunu geliştirecek yeteneğin yok
+sLackRequiredSkillToImprove	09a890ac	Bu eşyayı geliştirecek becerin yok
+sLackRequiredToImprove	810989cd	Bu eşyayı geliştirecek malzemen yok
+sNoFastTravelDefault	f3bd75cf	Şu anda hızlı seyahat edemezsin.
+sNoWaitDefault	f8425dba	Şu anda bekleyemezsin.
+sNoSleepDefault	e52bc552	Şu anda uyuyamazsın.
+sWood	871c4da8	AHŞAP
+sGlass	99cf79cb	CAM
+sEbony	78f9fb32	ABANOZ
+sImperial	768e84fc	İMPARATORLUK
+sPotions	5aea26bb	İKSİRLER
+sSoulGems	fa3be5e6	RUH TAŞLARI
+sShouts	26ae90c3	NİDALAR
+sFavorites	e2a2dfba	FAVORİLER
+sPowers	17b22e2f	GÜÇLER
+sApparel	09c19b26	GİYSİLER
+sAlteration	326d1e80	BAŞKALAŞIM
+sConjuration	7dd5a3ad	ÇAĞRI
+sIllusion	e4e9ec4e	YANILSAMA
+sEnchantInsufficientCharge	6a234c24	Tılsım için güç yetersiz
+sEnchantMustChooseItems	4349be94	Eşya, tılsım ve ruh taşı seç
+sSoulLevel	4405dd30	%s Ruh ile dolu
+sMagicEffectNotApplied	7e38f9c6	%s, %s etkisine direndi.
+sNoArrows	812e5689	Kuşanılmış ok yok.
+sCrimeTypeEscape	75045afe	Hapisten Kaçış
+sCrimeTypeWerewolf	ee7fcaad	Kurtadama Dönüşme
+sEffectsListDisplayMins	7089d7ac	dk
+sDragonSoulAcquired	5a6d330f	Ejderha Ruhu Emildi
+sStealFrom	702e200c	<font color='#FF0000'>Şuradan çal:</font>
+sQuitEnchanting	dfd65c56	Tılsımdan çıkılsın mı?
+sSaveGameOldVersion	b941ec67	ESKİ KAYIT
+sLockLevelNameVeryEasy	bc45cd7b	Acemi
+sLockLevelNameEasy	9b544d1a	Çırak
+sLockLevelNameAverage	2bd33a93	Kalfa
+sLockLevelNameHard	8a10e111	Uzman
+sLockLevelNameVeryHard	a116b053	Usta
+sNoviceDisplayName	bc45cd7b	Acemi
+sApprenticeDisplayName	9b544d1a	Çırak
+sJourneymanDisplayName	2bd33a93	Kalfa
+sExpertDisplayName	8a10e111	Uzman
+sMasterDisplayName	a116b053	Usta
+sExpert	8a10e111	Uzman
+sMaster	a116b053	Usta
+sDamage	2df7d460	Hasar
+sArmorRating	5aae59f9	Zırh Puanı
+sAlchemy	a05d01fc	Simya
+sMagicDeliveryTargetActor	4834dae9	Hedef Kişi
+sMagicDeliveryTouch	73ac94c3	Temas
+sMagicDeliveryAimed	c8e06017	Nişanlı
+sMagicFireAndForget	58cb6115	Fırlat ve Unut
+sServeSentenceQuestion	0e8e6bbb	Cezanı hapiste çekmek ister misin?
+sSmithingMenuDescription	dd51f28b	Geliştirilecek eşyayı seç
+sConstructibleMenuDescription	6e4c269d	Üretilecek eşyayı seç
+sAlchemyMenuDescription	f128b2e7	İksir için malzemeleri birleştir
+sUnlock	9c799975	Kilidi Aç
+sOn	80e4b050	AÇIK
+sShoutAdded	16453114	Kudret Sözcüğü Öğrenildi
+sNoChargeItems	cb6d2ae8	Tılsımı doldurulacak eşya yok
+sContainerStealChance	78279dd7	ÇALMA ŞANSI
+sContainerPlaceChance	fdbd42c7	KOYMA ŞANSI
+sAllegiance	c58b5e28	Bağlılık
+sDiscoveredText	a6227fcf	keşfedildi
+sGenderFemale	928ef299	kadın
+sFastTravelConfirm	4171371f	Hızlı seyahat: %s?
+sOptional	fdd15019	İsteğe Bağlı
+sSkillIncreased	1ab98478	%s Arttı: %i
+sCreatedPotionNamePrefix	878dad5f	İksir:
+sCreatedPoisonNamePrefix	edbcb5a6	Zehir:
+sBounty	27535626	Ödül
+sLevelUpAvailable	719187f9	Seviye atlayabilirsin.
+sTo	41f59644	Hedef:
+sDaySunday	d6f06f6b	Pazar
+sParticleArrayAttachExcludeList	6c9ac9df	=
+sRSMCheekboneHeight	ee493f7a	Elmacık Yüksekliği
+sRSMCheekboneWidth	805f6db7	Elmacık Genişliği
+sRSMJawWidth	8fc7549d	Çene Eni
+sRSMJawHeight	96228474	Çene Boyu
+sLearningEnchantments	3f77ba3f	Tılsım Öğrenme
+sArmorEnchantments	b59493ea	ZIRH TILSIMLARI
+sWeaponEnchantments	c89641b5	SİLAH TILSIMLARI
+sPlayerDisarmedMessage	3bfc5d0e	Silahın düşürüldü!
+sDragon	76bd901e	EJDERHA
+sWorkshopWire	7387c0b8	Kablo
+sWireDisplayName	7387c0b8	Kablo
+sIn	40e8c8be	Giriş
+sOut	0da660ff	Çıkış
+sModdedString	4eeb28cc	Modlu
+sConfirmDeleteContent	956c6688	Bu DLC silinsin mi?
+sNoFastTravelSurvivalMode	4594a4c5	Buraya hızlı seyahat edemezsin.
+sWorkshopScrapPrompt	366ba797	Hurda yap?
+sWorkshopAutExitCanceledMessage	de4c0cbe	Atölyeden otomatik çıkış iptal.
+sWNPCSendTo	614a329e	GÖNDER: %s
+sConfirmContainerTakeAll	f37c6abe	Hepsi alınsın mı?
+sMiscStatCoresEjected	4ec1cf67	Atılan Çekirdek
+sMiscStatMoneyShots	85afa9ba	Vurgun Atışlar
+sMiscStatSuppyLinesCreated	8e52c3c5	Kurulan İkmal Hattı
+sMiscStatInvestmentsMade	989a66ba	Yapılan Yatırım
+sMiscStatLegendaryEnemiesKilled	9ebc9e1b	Öldürülen Efsanevi Düşman
+sMiscStatGrandSlams	5b51819b	Tam Vuruşlar
+sMiscStatGrimReaperSprints	1b792fc4	Azrail Koşuları
+sHUDFailed_UpperCase	d7e8fab4	BAŞARISIZ
+sHUDFailed	5579c3d4	Başarısız
+sHUDLevelUp	2c59a0c9	SEVİYE ATLA!
+sNextRankAvailableText	f21a8c90	SONRAKİ KADEME HAZIR!
+sMiscStatPantsExploded	51ad94a0	Patlatılan Pantolon
+sMiscStatSynthsKilled	874f9a0f	Öldürülen Synth
+sMiscStatItemsStolen	f7c1098e	Çalınan Eşya
+sMiscStatBackstabs	f3d7c3eb	Sırttan Vuruşlar
+sMiscStatCreaturesKilled	6e6c0cc2	Öldürülen Yaratık
+sWorkshopMenuScrapText	f2eff00d	HURDASI:
+sDisram	cde55977	Sök
+sMiscStatFatmanDeaths	d8128be3	Fat Man Ölümleri
+sMiscStatLocksPicked	ce5f2b8d	Açılan Kilit
+sDialogResponseNegative	0b58cd5a	Olumsuz
+sMiscStatItemsScrapped	8a8dd17f	Hurdalanan Eşya
+sMiscStatTrespasses	4f714f6e	İzinsiz Girişler
+sMiscStatMMQuestsCompleted	33b4e10b	Biten Minutemen Görevi
+sMiscStatPocketsPicked	2e753bd4	Karıştırılan Cep
+sMiscStatSpeechSuccesses	698df079	Başarılı İkna
+sMiscStatSkillBooksRead	412149f4	Bulunan Dergi
+sWorkshopScrapItemPrompt	7c2ea6c3	Hurda yap: %s?
+sMiscStatWeaponsDisarmed	284ad5f9	Düşürülen Silah
+sMiscStatPlantsHarvested	1fc5da17	Toplanan Bitki
+sMiscStatObjectsBuilt	02b4b5bf	İnşa Edilen Nesne
+sWorkshopItemsUsed	108c0af5	Kullanılan Eşyalar:
+sWorkshopItemStored	37dd6018	Eşya Tezgâha kondu.
+sMiscStatParalyzingPunches	d71acb16	Felç Eden Yumruk
+sMiscStatCapsFound	34e7bcbc	Bulunan Kapak
+sPADisallowed	a787010b	Güç Zırhındayken bunu yapamazsın.
+sWorkshopStoreItemPrompt	35f9382c	Atölyeye kaldır: %s?
+sItemCardAMMO	5b9b0daf	mermi
+sMiscStatSideQuestsCompleted	5a4c7178	Biten Yan Görev
+sWorkshopMenuRepairText	996b5934	ONARIM:
+sWorkshopMenuBuildText	95903dcd	MALZEME:
+sDefaultPlayerAddressFileMiss	cf71b0f9	Hanımefendi
+sDefaultPlayerAddressDisplayMiss	cf71b0f9	Hanımefendi
+sDefaultPlayerAddressFileFemale	3483d339	Hanımefendi
+sDefaultPlayerAddressDisplayFemale	4f8b7f8e	Hanımefendi
+sDefaultPlayerAddressFileMale	26bc28d9	Efendim
+sDefaultPlayerAddressDisplayMale	26bc28d9	Efendim
+sMiscStatTimesAddicted	66cd9f2f	Bağımlılık Sayısı
+sMiscStatPeopleKilled	57dad07f	Öldürülen İnsan
+sMiscStatStimpaksTaken	995fe7e6	Kullanılan Stimpak
+sMiscStatMiscObjectivesCompleted	021223ca	Biten Çeşitli Görev
+sEnterNameGeneric	6b8b746e	Ad gir.
+sHolotape	753ab009	Holobant
+sEjectTape	c984f09e	Holobandı Çıkar
+sTerminalChooseHolotape	4a63955f	Yüklenecek Holobandı Seç
+sTerminalNoHolotapes	365bf074	Üzerinde hiç holobant yok.
+sPleaseWaitHolotape	bd2c45f2	Holobant yükleniyor. Lütfen bekle...
+sTerminalLoadHolotape	f3f8c15f	Holobant Yükle
+sStopTape	ea9e67bf	Bandı Durdur
+sPlayTape	92074bc9	Bandı Çal
+sInvestConfirm	86ee9334	%u kapak yatırılsın mı?
+sPARequred	f16b903d	Bunun için Güç Zırhında olmalısın.
+sInvestedInStore	38f35a4a	Bu dükkâna yatırım yaptın.
+sDialogResponseNeutral	e9330778	Tarafsız
+sItemCardCharge	c0ca2371	şarj
+sCantFavoriteItem	3cb47529	Bu eşyayı favorilere ekleyemezsin.
+sMiscStatDungeonsCleared	1136224b	Temizlenen Yer
+sHUDCommandMove	41d0c56b	Git
+sHUDCommandAssign	b7e9e5ec	Ata
+sHUDCommandEnter	aff863ad	Gir
+sHUDRads	99fdf2c1	RAD
+sPANoPowerExitPrompt	367633a6	Güç yok. Çıkmak için [Activate] basılı tut.
+sPipboyUnavailable	3fbef6e6	Pip-Boy kullanılamıyor.
+sInventoryPlayerArmor	26ce5c53	HD
+sItemCardAR	471cad93	hd
+sItemCardDR	471cad93	hd
+sMiscStatRadXTaken	11796dc6	Kullanılan Rad-X
+sMiscStatRadAwayTaken	42910f59	Kullanılan RadAway
+sScrapItem	4ff0f93e	Hurda yapılsın mı?
+sAutoLockPickTerminal	84a8e971	Bu, terminalden açılır.
+sCantEquipMods	583c7e34	Modlar yalnızca tezgâhta takılır.
+sCantPlaceItemInContainer	c8b6e857	Bunu buraya koyamazsın.
+sMiscStatMysteriousStrangerVisits	f4bd1091	Gizemli Yabancı Ziyareti
+sMenuDispalyHourAbbreviation	ed0c3757	sa
+sMenuDispalyMinuteAbbreviation	e80c2f78	dk
+sMenuDispalyDayAbbreviation	e10c2473	g
+sMenuDispalyDays	f691d28a	gün
+sMenuDispalyHours	02ff0734	saat
+sMenuDispalyMinutes	adbcc5ee	dakika
+sCantFindQuickLoad	707ada5a	Hızlı kayıt bulunamadı.
+sMiscStatInstQuestsCompleted	a724c7ce	Biten Enstitü Görevi
+sMiscStatChemsTaken	469aae66	Alınan İlaç
+sMiscStatChemsCrafted	e2f524ca	Üretilen İlaç
+sMiscStatFoodCooked	6c187c5e	Pişirilen Yemek
+sMiscStatFoodEaten	e3732d40	Yenen Yemek
+sMiscStatJunkCollected	d86d9ee4	Toplanan Hurda
+sKinectAllyTooFarToTrade	34547220	Yoldaşın takas için çok uzakta.
+sConfirmExitWorkshopMessage	7d1addfd	Atölye modundan çıkılsın mı?
+sWorkshopNotEnoughCopper	1ef21823	Kablo çekmek için bakırın yetersiz.
+sWorkshopCanBuildNoMore	b05dd9f4	Daha fazla inşa edilemez.
+sModMenuCannotDetach	ca5ff067	Mod sökülemez.
+sModMenuNone	304ff7fb	Yok
+sModMenuCannotBuild	c085a7a4	Gereksinimler eksik.
+sMiscStatWeaponsImproved	f039f8ed	Üretilen Silah Modu
+sMiscStatArmorImproved	408998fe	Üretilen Zırh Modu
+sWorkshopMenuPromptText	38daaeb4	Atölye menüsü: [TogglePOV] basılı tut.
+sMiscStatRobotsKilled	97175dad	Öldürülen Robot
+sMiscStatRRQuestsCompleted	e60337ab	Biten Demiryolu Görevi
+sMiscStatHappiness	98ab53b6	Mutluluk
+sWorkshopRatingHappiness	98ab53b6	Mutluluk
+sWorkshopNPCCommandFail	8e2709fa	Bu kişiye emir veremezsin.
+sMiscStatCorpsesEaten	d7fb631f	Yenen Ceset
+sWorkshopWallItemsStored	406c413c	Bağlı eşyalar Tezgâha kondu.
+sMiscStatComputersHacked	14b38467	Hacklenen Bilgisayar
+sMiscStatBoSQuestsCompleted	70c41dbf	Biten Çelik Kardeşliği Görevi
+sMiscStatChestsLooted	73ae680e	Yağmalanan Sandık
+sWorkshopContainerContentsTransferred	a5ed5946	İçindekiler Tezgâha aktarıldı.
+sMiscStatQuestsCompleted	a7477593	Biten Görev
+sMiscStatHoursWaiting	e8c49d03	Beklenen Saat
+sHackingError	f38d9cf1	Hata
+sMiscStatLocationsDiscovered	dc766a07	Keşfedilen Yer
+sMiscStatSandmanKills	02754e9c	Uykuda Öldürme
+sLockLevelNameBarred	f7995959	Sürgülü
+sMiscStatFusionCoresConsumed	0bf09b3e	Harcanan Füzyon Çekirdeği
+sModMenuNoArmorToMod	2bffbc8f	Modlanacak zırhın yok.
+sModMenuNoWeaponsToMod	9dd2dad9	Modlanacak silahın yok.
+sInventoryPlayerMoneySingularList	529f8571	Şişe Kapağı
+sInventoryPlayerMoneySingularLabel	027455bb	kapak
+sMiscStatSneakAttacks	93f7bd2a	Sinsi Saldırılar
+sHUDDrink	c608e390	SU\nİÇ
+sNoNeedToRepairMessage	0f51f29c	Bu eşyanın onarımı gerekmiyor.
+sPleaseWaitLogin	e1f9ec13	Sisteme giriliyor. Lütfen bekle...
+sQuestTitle	2476f2ca	GÖREVLER
+sCantEquipNonPA	13f1ffb1	Güç Zırhındayken bunu kuşanamazsın.
+sCantEquipPA	146bb8d6	Bunu kuşanmak için Güç Zırhında olmalısın.
+sWorkshopNPCConfirmNewHome	d0f522c9	Yeni ev: %s. Onaylıyor musun?
+sHackingKeyOnly	0f20467b	Terminal için gereken: %s
+sWorkshopCannotRepairItemPrompt	3851587e	Onarım malzemen yok: %s
+sMiscStatMostCapsCarried	eb3532c1	En Çok Taşınan Kapak
+sHUDCommandAttack	8ba9331d	Saldır
+sAutoLockPickNoKey	fba6d7ba	Bu, başka yerden açılır.
+sMiscStatMinesDisarmed	bd4b23be	Sökülen Mayın
+sTerminalLockout	43cbfa5a	Terminal seni kilitledi.
+sRequirementsNone	ada7afdb	yok
+sMiscStatBobbleheadsCollected	09cb46eb	Toplanan Bobblehead
+sHackingLockout	a8d05f6a	Kilitlenme Başladı
+sMiscStatAnimalsKilled	8a8a6193	Öldürülen Hayvan
+sMiscStatMainQuestsCompleted	da61a80e	Biten Ana Görev
+sNoAmmo	1d9a4940	Gereken mermi yok.
+sCantEquipAttackCondition	7484a8e4	Silah kuşanılamaz, kolun yaralı.
+sWorkshopNPCConfirmDefault	ae0fccfa	Yolculuk onaylansın mı?
+sHUDCommandCall	c67c8f52	Emir Ver
+sImmortalModeDeath	1a7676fd	Oyuncu ölmüş olurdu.
+sInventoryPlayerMoney	254f55f8	Kapak
+sWorkshopRepairItemPrompt	c77c5eb7	Onar: %s. Gereken:
+sMiscStatWorkshopsUnlocked	90bdfc6e	Açılan Atölye
+sModMenuNoPowerArmorToMod	1af7786e	Güç Zırhında modlanacak parça yok.
+sItemCardMax	b420180b	En çok %s
+sAutoLockPickInaccessible	7ff436f0	Bu açılamaz.
+sMiscStatRobotsDisabled	d571ab9c	Hacklenen Robot
+sMiscStatPeople	8390060e	İnsanlar
+sMiscStatTurretsKilled	e644d645	Yok Edilen Taret
+sMiscStatDaysPassed	8db3df2e	Geçen Gün
+sExitWorkbenchMenu	bd6daa26	Çıkılsın mı?
+sSpeechChallengeFailed	5910c006	İkna girişimi başarısız.
+sLockLevelNameTerminal	7e566c83	Terminal Gerekli
+sHackingTriesReset	b0118a41	Hak Sıfırlandı.
+sHackingDudRemoved	d752b7d4	Yanlış Silindi.
+sCannotScrap	438565f4	Bu eşya hurdaya çıkarılamaz.
+sLevelUpPromptText	f6f7d5be	Yetenek tablosu için [Pipboy] basılı tut.
+sHackingGateFail	289259d5	Daha yüksek Hacker yeteneği gerekli.
+sWorkshopNPCConfirmCaravan	f2777db5	İkmal hattı kurulsun mu: %s?
+sAutoLockPickNoPicks	954e7736	Tel tokan yok.
+sOutOfLockpicks	157faa23	Tel tokan bitti.
+sAutoLockPickKeyOnly	56b406a9	Yalnızca %s ile açılır.
+sAutoLockPickDoor	2c3ae05a	Kapının kilidini açtın.
+sAutoLockPickContainer	ec07df2b	Kabın kilidini açtın.
+sPropModNameWeapfAttackActionPointCost	be56ec82	AP Bedeli
+sPropModNameWeapuAimModelRecoilShotsForRunaway	9a8a4951	Tepme Öncesi Atış
+sPropModNameWeapfReloadSpeed	988c06ef	Doldurma Hızı
+sPropModNameWeapfAimModelBaseStability	75aa0908	Denge
+sPropModNameWeapfAimModelRecoilHipMult	75be6734	Kalçadan Tepme
+sPropModNameWeapfAimModelMaxConeDegrees	bb9c8bee	Dağılım
+sTerminalHeader	59ba0ec9	ROBCO Industries (TM) Termlink'e Hoş Geldin
+sNoBatteryMessage	0332946f	Çalışması için Füzyon Çekirdeği gerekli.
+sHUDArmorRating	06d76f19	ZIRH PUANI
+sCharGenControlsDisabled	747e3f70	Ellerin bağlı.
+sTeammateCantGiveOutfit	d2c767cf	Yoldaşında o zırh zaten var.
+sFalmer	4f205b30	FALMER
+sDwarven	8f842dcc	CÜCE
+sSteel	7745e6e4	ÇELİK
+sLeather	e5cb9fc6	DERİ
+sStudded	2a3c1fac	ÇİVİLİ
+sEnchantMustChooseItems	a7173ece	Eşya, tılsım ve ruh taşı seç.
+sRSMConfirmDestruction	506c1bcd	Hazır görünüm değişsin mi? Değişiklikler kaybolur.
+sEffectsListDisplayMin	c98f4557	dk
+sEffectsListDisplaySec	bb26f5b2	sn
+sEffectsListDisplaySecs	5f54ded3	sn
+sEffectsListDisplaySecsShort	f60c4582	sn
+sRSMChinForward	beba2888	Çene Yakınlığı
+sRSMJawForward	c5df4560	Alt Çene Yakınlığı
+sRSMBrowForward	3fc6066e	Kaş Yakınlığı
+sRSMMouthForward	50356b39	Ağız Yakınlığı
+sRSMEyeWidth	82aeb64a	Göz Genişliği
+sRSMEyeHeight	803348e5	Göz Yüksekliği
+sRSMEyeDepth	ad927a07	Göz Derinliği
+sRSMEyeTypes	0bfb836b	Göz Şekli
+sRSMEyeSocketUpperColor	148afbee	Göz Farı
+sRSMEyeSocketLowerColor	45d6443f	Göz Altı Rengi
+sRSMNoseTypes	a89c859e	Burun Şekli
+sRSMBrowTypes	a9be26e9	Kaş Şekli
+sRSMFacialHairPresets	848fdb87	Sakal
+sRSMFacialHairColorPresets	65d26058	Sakal Rengi
+sRSMHairColorPresets	c7ec30ba	Saç Rengi
+sRSMCheekColorLower	a60420b7	Alt Yanak Rengi
+sRSMConfirm	cfdb402b	Karakterin bitti mi?
+sFood	7aa2a8c9	YİYECEK
+sScrolls	41f2efed	TOMARLAR
+sWeapons	0d75cad6	SİLAHLAR
+sArmor	c20a7674	ZIRH
+sMisc	64274b49	ÇEŞİTLİ
+sAllItems	55619224	HEPSİ
+sIngredients	481cf827	MALZEMELER
+sIngredient	b64aee6e	Malzeme
+sConstructibleMenuDescription	54e0ebc9	Üretilecek eşyayı seç.
+sSmithingMenuDescription	0d00f9bf	Geliştirilecek eşyayı seç.
+sDisableXBoxController	1895484e	Devam için oyun kumandası bağla.
+sSneakDetected	3eb8a3e3	FARK EDİLDİN
+sMagicDeliveryStrike	6e42926f	Darbe
+sGotAwayWithStealing	3137027e	çaldığı yanına kaldı.
+sSneakAttack	f1ded9e2	Sinsi saldırı:
+sEnchanting	098054ce	Tılsımlama
+sEnchantment	007d2482	Tılsım
+sMagicTypeScroll	25dca54c	Tomar
+sMagicEnchantmentTypeScroll	25dca54c	Tomar
+sMagicEnchantmentTypeStaff	0d19a971	Asa
+sMagicTypeStaffEnchantment	33ece4f4	Asa Tılsımı
+sAutoSavingLong	d7477d4a	Kaydediliyor...
+sVATSMessageLowAP	a311630b	AP Yetersiz
+sSaveGameCorrupt	2209c435	KAYIT BOZUK
+sMiscPlayerDeadMessage	55fd06d6	Son kayıt yükleniyor.
+sCreated	fd98a12f	Üretildi.
+sHarvest	f4d07cb2	Topla
+sRequirementsText	6f3d5e5d	Gereken:
+sDiscoveredIngredientEffectEating	7d8f91f5	%s keşfedildi: %s
+sCanNotTrainAnymore	2efbdfbe	Eğitim için seviye atlamalısın.
+sFailedActivation	5cfc894a	Bunu şu anda kullanamazsın.
+sAddCrimeGold	c7c2be49	ceza eklendi:
+sRemoveCrimeGold	41b2edc6	ceza silindi:
+sPCRelationshipPositiveChangeText	0f8c5df8	artık senin
+sPCRelationshipNegativeChangeText	0c548ac4	artık şu değil:
+sEquipItemOnPlayer	0682b8df	kuşanıldı.
+sAttack	8ba9331d	Saldır
+sOff	2e1505ea	KAPALI
+sItemTooHeavy	6ae396ac	Bu eşya taşınamayacak kadar ağır.
+sMagicEnhanceWeaponWeaponEnchanted	f830cf97	Silahın zaten tılsımlı.
+sMagicCastInsufficientItemCharge	b77dc882	Eşyanın gücü yetersiz.
+sMagicCastInsufficientMagicka	f19f0c73	Büyü gücün yetersiz.
+sOwned	8922a21e	Sahipli
+sCleared	87d09c07	Temizlendi.
+sRewardXP	08eaa5a7	Kazanılan Deneyim Puanı.
+sEnterItemName	55e84227	Eşya adını gir.
+sEnchantItem	556077fe	Tılsımlansın mı?
+sConfirmAttribute	aa2b31e0	%s arttırılsın mı?
+sNoWaitWarnToLeave	11ef7f4a	Gitmen istenirken bekleyemezsin.
+sNoSleepWarnToLeave	526302e2	Gitmen istenirken uyuyamazsın.
+sDisenchant	a2315a6c	Tılsımı Boz
+sEnchantInsufficientCharge	1f90b3be	Tılsım için güç yetersiz.
+sOrcish	9d7dc8e7	ORK
+sLackRequiredPerkToImproveMagical	9f44f125	Büyülü eşya geliştirme yeteneğin yok.
+sNotAllowedToUseAutoDoorsWhileonHorse	027c9a8d	Kapıdan geçmek için attan in.
+sWorkshopOutsideBuildableAreaMessage	1fb8ce3a	İnşa alanı dışındasın. Atölyeden çıkış: %.0f sn.
+sCannotBuildMessage	45fadc24	Bunu üretecek gereksinimlerin yok.
+sCannotRepairMessage	0c5a0e27	Bunu onaracak gereksinimlerin yok.
+sLackRequiredToCreate	7493c475	Bunu üretecek malzemen yok.
+sLackRequiredToImprove	05041059	Bunu geliştirecek malzemen yok.
+sLackRequiredSkillToImprove	b65b7ca6	Bunu geliştirecek becerin yok.
+$ TO PLACE	fdbd42c7	KOYMA ŞANSI
+$ TO STEAL	78279dd7	ÇALMA ŞANSI
+$Auto-Move	99b99440	Oto. Koşu
+$Autosave Timer	bcec3296	Oto. Kayıt Aralığı
+$Backstabs	f3d7c3eb	Sırttan Vuruşlar
+$Bookmarked	78593530	İŞARETLİ
+$Brawls Won	16387064	Kazanılan Kavga
+$BUY	ea8af88b	AL
+$Buy	cada780b	Al
+$By: 	93f8368a	Yapan:
+$ByWhom: 	93f8368a	Yapan:
+$CREATION CLUB NEWS	2c431c18	YENİLİKLER
+$CreationsSurePromptDisable	7ecc0baf	Şunu kapatmak istiyor musun:
+$DisableMod	fe508d03	Kapat
+$Following	eaccf104	Ekleniyor...
+$HK32	32dfb858	EP
+$Hours Waiting	e8c49d03	Beklenen Saat
+$Insulation Rating	51fb1be9	Sıcaklık Puanı
+$Jail Escapes	ab26b655	Hapisten Kaçış
+$LEVEL UP	4075bd92	SEVİYE ATLA
+$LoadOrderEnabledIndicator	d5f3dd09	Etkin: %d / %d
+$Master	a116b053	Usta
+$Very Hard	a116b053	Usta
+$Mod_LibraryDisable	fe508d03	Kapat
+$Mod_Reorder	3ee197e8	Sırala
+$Reorder	3ee197e8	Sırala
+$Mouse_Toggle POV	7c9bd049	Fare Bakış Açısı
+$NEW	aad4ae31	YENİ
+$NewsOptInMessage	5675f656	Bethesda haberleri gönderilsin!
+$NX_EnableMotionControls	89daf902	Hareketle Kontrolü Aç
+$NX_SaveDataTransferNotEnoughSpace	cf37044e	Kayıt aktarmak için yeterli yer yok.
+$NX_UseLeftHandedMouse	e3ee2fe3	Solak Fare Kullan
+$Owned	8b316e1e	SAHİPLİ
+$RECHARGE	731e0b1c	DOLDUR
+$ReportModCat_GeneralAbuse	cc7a35c1	Genel İstismar
+$ReportModCat_Misplaced	f67a8245	Yanlış Yerde
+$Rest how long?	9f05aefa	Kaç saat uyunsun?
+$Wait how long?	7abba599	Kaç saat beklensin?
+$Save on Wait	8bf6936a	Beklerken Kaydet
+$SaveGameMissingContentActivate	e109f8d5	Etkinleştirilsin mi?
+$SaveGameMissingContentDownload	8644bcbe	İndirilsin mi?
+$Shouts Unlocked	d8901090	Açılan Nidalar
+$Showing results for: 	7271960d	Sonuçlar:
+$Steal	b5407a00	Çal
+$Toggle Always Run	8b95890b	Hep Koş Aç/Kapa
+$Toggle POV	a21c27c0	Bakış Açısı
+$Trespasses	4f714f6e	İzinsiz Girişler
+$Unfollowing	d5b2b045	Çıkarılıyor...
+$ Used	eaa64dd0	Kullanıldı
+$View All	47c6cb4b	TÜMÜ
+$NO GALLERY	4491a360	GALERİ YOK
+$Queued...	6c22a5ea	Sırada...
+$AUTO BUILD	54a83616	OTO
+$AutoMove	99b99440	Oto. Koşu
+$BODY PART	7bdc3ea2	BÖLGE
+$BuildConfirm1	8bb2744a	Şununla üret:
+$CHANGESEX	68ba6279	CİNSİYET
+$Change sex	e7967479	Cinsiyet
+$ConfirmNew	39a5eab1	Yeni oyun başlasın mı?
+$CreateAcct_BNET_DNS_ERROR	abf1bc65	DNS hatası oluştu.
+$Creation Purchase Failed	d4ae72c4	Satın Alma Başarısız
+$CREDITS	90ed8475	YAPIMCILAR
+$DisableAllMods	2409a775	Tüm Modları Kapat
+$EnableMod	8614a9ee	Aç
+$Favorites:	f9c77280	Favoriler:
+$Follow	7c6c19ed	Favorile
+$HOLD UP	8fc62015	KALDIR
+$INSTALLED CONTENT	c409d8c1	YÜKLÜ
+$InventoryCategoryAid	836d1381	YARDIM
+$InventoryCategoryAidMine	69639f85	YARDIMIM
+$InventoryCategoryMods	e02902d0	MODLAR
+$Invert Y	0ce13ede	Y'yi Ters Çevir
+$Load this game? All unsaved progress will be lost.	dada78e5	Bu kayıt yüklensin mi? Kaydedilmemiş ilerleme kaybolur.
+$Log	a1dd7bf1	Kayıt
+$MoreFromAuthor	8bfdde85	Yapımcının diğerleri
+$OVERALL	42cea59a	Genel
+$Owned	8922a21e	Sahipli
+$PLACE	d8c24e5c	KOY
+$Place	9ad2489c	Koy
+$RADS	99fdf2c1	RAD
+$Reloading	bd690ecc	Yükleniyor
+$RENAME	203bf453	ADLANDIR
+$Reporting...	72acbe21	Bildiriliyor...
+$Reported	49845bca	Bildirildi
+$Save over this game?	aad31385	Üzerine kaydedilsin mi?
+$SCAR	16d81f2c	YARA
+$SettingDifficultyGuideText_HC	48dc2281	Zorluk, hasarı ve Efsanevi düşman çıkma ihtimalini etkiler. Hayatta Kalma'da hızlı seyahat yoktur, yalnızca uyuyunca kaydedilir. Ayrıntılar Yardım'daki "Hayatta Kalma" başlığında.
+$SetToSurvivalConfirmMessage	d2e4aa02	Hayatta Kalma ek zorluklar getirir: hızlı seyahat yok, yalnızca uyuyunca kayıt, daha ölümcül dövüş, hastalık, yorgunluk ve fazlası. Ayrıntılar Yardım'daki "Hayatta Kalma" başlığında.
+$SleepPrompt	75edaaa7	Uyku süresi:
+$WaitPrompt	edc3eb8f	Süre:
+$SORT_ACC	0bb148f5	SIRALA (İSA)
+$SORT_WT	919eb921	SIRALA (AĞ)
+$TimeFilterAll	9ee7ca0f	Zamana Göre (Tümü)
+$TimeFilterWeek	d92ebd94	Zamana Göre (Hafta)
+$TOGGLE	d55af6c5	AÇ/KAPA
+$Toggle Edit2	52988717	Yerleştirme
+$TRADE	bc72ac39	TAKAS
+$UNASSIGNED	0a0d6422	GÖREVSİZ
+$Unfollow	ccc53ed6	Favoriden Çıkar
+$UNLOAD ALL	00dece75	HEPSİNİ BOŞALT
+$VDSGPrepend	fa5d0417	VDSG Katalog No.
+$Waiting for data...	ad93b2cc	Oyun verisi yükleniyor...
+$WS_Food	bd7cbfe9	Yiyecek
+$Quick Stats	5ca0dc9f	Özet Bilgi
+$QuickStats	5ca0dc9f	Özet Bilgi
+$NX_ChangeUser	f48a8a54	Hesap Değiştir
+$Food Eaten	e3732d40	Yenen Yemek
+sRSMNameWarning	0c48c7d8	%s ile başlansın mı?
