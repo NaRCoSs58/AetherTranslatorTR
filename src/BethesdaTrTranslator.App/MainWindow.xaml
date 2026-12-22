@@ -540,10 +540,10 @@
                                         <Border CornerRadius="8"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40070A10" Offset="0"/><GradientStop Color="#700A0D13" Offset="0.5"/><GradientStop Color="#F0090C12" Offset="1"/></LinearGradientBrush></Border.Background></Border>
                                         <Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.55"><GradientStop Color="#308FA3B8" Offset="0"/><GradientStop Color="#108FA3B8" Offset="0.55"/><GradientStop Color="#008FA3B8" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
-                                    <Grid Grid.Row="0" Margin="9,12,9,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid Grid.Row="0" Margin="9,12,9,0">
                                         <Viewbox Grid.Column="0" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#808FA3B8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalSkyrimSE" MouseLeftButtonUp="PortalCover_Click" ToolTip="Skyrim Special / Anniversary Edition"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_skyrim_se.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
-<Viewbox Grid.Column="1" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#808FA3B8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalSkyrimLE" MouseLeftButtonUp="PortalCover_Click" ToolTip="Skyrim (2011)"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_skyrim_le.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
-<Viewbox Grid.Column="2" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#808FA3B8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalSkyrimVR" MouseLeftButtonUp="PortalCover_Click" ToolTip="Skyrim VR"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_skyrim_vr.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+
+
 </Grid>
                                     <StackPanel Grid.Row="1" Margin="9,10,9,12">
                                         <UniformGrid Rows="1">
@@ -593,9 +593,9 @@
                                         <Border CornerRadius="8"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40070A10" Offset="0"/><GradientStop Color="#700A0D13" Offset="0.5"/><GradientStop Color="#F0090C12" Offset="1"/></LinearGradientBrush></Border.Background></Border>
                                         <Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.55"><GradientStop Color="#3038BDF8" Offset="0"/><GradientStop Color="#1038BDF8" Offset="0.55"/><GradientStop Color="#0038BDF8" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
-                                    <Grid Grid.Row="0" Margin="9,12,9,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid Grid.Row="0" Margin="9,12,9,0">
                                         <Viewbox Grid.Column="0" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#8038BDF8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalFallout4" MouseLeftButtonUp="PortalCover_Click" ToolTip="Fallout 4"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_fallout4.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
-<Viewbox Grid.Column="1" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#8038BDF8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalFallout4VR" MouseLeftButtonUp="PortalCover_Click" ToolTip="Fallout 4 VR"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_fallout4_vr.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+
 </Grid>
                                     <StackPanel Grid.Row="1" Margin="9,10,9,12">
                                         <UniformGrid Rows="1">
