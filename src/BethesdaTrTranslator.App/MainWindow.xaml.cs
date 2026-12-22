@@ -125,6 +125,8 @@ namespace BethesdaTrTranslator.App
         private AppVisualMode? _selectedPortalMode;
         private readonly Random _kenBurnsRng = new();
         private readonly ObservableCollection<DiscoveredPlugin> _plugins = new();
+        /// <summary>_plugins listesinin ait olduğu oyun klasörü; başka oyunun mod listesiyle çeviri başlatılmasını önler.</summary>
+        private string _pluginsGamePath = string.Empty;
         private readonly ObservableCollection<GlossaryRow> _glossaryRows = new();
         private readonly ObservableCollection<TranslationJobCard> _translationJobCards = new();
         private readonly Dictionary<string, TranslationJobContext> _translationJobs = new(StringComparer.OrdinalIgnoreCase);
@@ -3417,6 +3419,7 @@ namespace BethesdaTrTranslator.App
             _plugins.Clear();
             foreach (var p in scanned)
                 _plugins.Add(p);
+            _pluginsGamePath = game.InstallPath;
 
             int mo2 = _plugins.Count(p => p.SourceLabel.StartsWith("MO2", StringComparison.Ordinal));
             int vortex = _plugins.Count(p => p.SourceLabel.StartsWith("Vortex", StringComparison.Ordinal));
@@ -3608,7 +3611,9 @@ namespace BethesdaTrTranslator.App
                 () => ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)
                     .Concat(ModManagerLocator.DiscoverDataMods(profile, installPath)).ToList(),
                 () => BtnAddModFolder_Click(this, new RoutedEventArgs()),
-                profile.GameType)
+                profile.GameType,
+                () => MissingModFinder.Find(profile, installPath,
+                    ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)))
             { Owner = this };
             win.Show();
         }
@@ -4172,6 +4177,12 @@ namespace BethesdaTrTranslator.App
 
             // Oyun çevirisi ve mod çevirisi ayrı düğmelerle başlatılır.
             bool modsOnly = ReferenceEquals(sender, BtnStartMods);
+            if (_plugins.Count > 0 && !string.Equals(_pluginsGamePath, game.InstallPath, StringComparison.OrdinalIgnoreCase))
+            {
+                System.Windows.MessageBox.Show("Oyun az önce değiştirildi; dosyalar bu oyun için yeniden taranıyor. Birkaç saniye sonra tekrar başlatın.", "Dosyalar Taranıyor", MessageBoxButton.OK, MessageBoxImage.Information);
+                _ = RescanCurrentGamePluginsAsync();
+                return;
+            }
             var selectedPlugins = _plugins.Where(p => p.Selected && IsModPlugin(p) == modsOnly && (!modsOnly || ModSelectionStore.Allows(p.FilePath, p.SourceDirectory))).ToList();
             if (selectedPlugins.Count == 0)
             {

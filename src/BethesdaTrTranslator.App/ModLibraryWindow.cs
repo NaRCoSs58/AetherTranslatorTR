@@ -27,8 +27,9 @@ public sealed class ModLibraryWindow : Window
 
     private readonly BethesdaTrTranslator.Core.Models.GameType? _gameType;
 
-    public ModLibraryWindow(string gameName, Func<List<ManagedMod>> loader, Action addFolder, BethesdaTrTranslator.Core.Models.GameType? gameType = null)
+    public ModLibraryWindow(string gameName, Func<List<ManagedMod>> loader, Action addFolder, BethesdaTrTranslator.Core.Models.GameType? gameType = null, Func<List<MissingMod>>? findMissing = null)
     {
+        _findMissing = findMissing;
         _gameType = gameType;
         _gameName = gameName;
         _loader = loader;
@@ -44,6 +45,11 @@ public sealed class ModLibraryWindow : Window
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         DockPanel.SetDock(buttons, Dock.Right);
         buttons.Children.Add(MakeButton("Nexus'ta gözat", (_, _) => new NexusBrowserWindow(_gameName) { Owner = this }.Show()));
+        if (_findMissing != null && gameType is { } gt)
+        {
+            _missingButton = MakeButton("Eksik modlar", (_, _) => new MissingModsWindow(GameCatalog.GetByType(gt), _findMissing) { Owner = this }.Show());
+            buttons.Children.Add(_missingButton);
+        }
         var modeBox = new ComboBox { Margin = new Thickness(8, 0, 0, 0), MinWidth = 170, VerticalContentAlignment = VerticalAlignment.Center };
         modeBox.Items.Add("Otomatik (hepsi çevrilir)"); modeBox.Items.Add("Manuel (işaretlediklerim)");
         modeBox.SelectedIndex = ModSelectionStore.Manual ? 1 : 0;
@@ -65,8 +71,22 @@ public sealed class ModLibraryWindow : Window
         Closed += (_, _) => NexusImageCache.Shutdown();
     }
 
+    private readonly Func<List<MissingMod>>? _findMissing;
+    private readonly Button? _missingButton;
+
+    private async Task CountMissingAsync()
+    {
+        if (_missingButton == null || _findMissing == null) return;
+        int n;
+        try { n = (await Task.Run(_findMissing)).Count; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
+        _missingButton.Content = n == 0 ? "Eksik mod yok" : $"Eksik modlar ({n})";
+        if (n > 0) _missingButton.Foreground = Brush("#FCD34D"); else _missingButton.ClearValue(ForegroundProperty);
+    }
+
     private async Task RefreshAsync()
     {
+        _ = CountMissingAsync();
         _summary.Text = "Modlar taranıyor...";
         _cards.Children.Clear();
         int myGen = ++_generation;

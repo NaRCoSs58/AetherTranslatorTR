@@ -292,7 +292,7 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             try
             {
                 var plugins = PluginScanner.ScanPlugins(profile, installPath)
-                    .Where(p => !p.FilePath.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)).ToList(); // F4SE metin taşıyıcıları eklenti değildir
+                    .Where(p => !p.IsTextCarrier).ToList(); // F4SE metin taşıyıcıları eklenti değildir
                 var available = new HashSet<string>(plugins.Select(p => p.FileName), StringComparer.OrdinalIgnoreCase);
                 var missing = new List<string>();
                 int unreadable = 0;

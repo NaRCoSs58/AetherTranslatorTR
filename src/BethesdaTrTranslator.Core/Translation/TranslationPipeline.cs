@@ -235,10 +235,12 @@ namespace BethesdaTrTranslator.Core.Translation
                     TryUnwrapBracketedOption(e.OriginalText, out string inner)) { e.OriginalText = inner; bracketed.Add(e); }
 
             string cacheScope = TranslationContextProfile.CacheScope(options);
+            // Çeviri hafızasından öğrenilen yazım denetimi: düşmüş Türkçe harf, zaten Türkçe satır, yarım İngilizce çıktı.
+            var spelling = await Task.Run(() => new TurkishSpelling(_cache.LoadAllForLanguage(cacheScope)), ct);
             var cachedMap = _cache.LoadForSources(entriesList.Select(e => e.OriginalText), cacheScope);
             // Motorun İngilizceyi aynen geri verdiği kayıtlar "çeviri" sayılmaz: çok kelimeli İngilizce satır yeniden çevrilir.
             foreach (var kv in cachedMap.ToList())
-                if (IsUntranslatedEcho(kv.Key, kv.Value) || !IsCacheSafe(kv.Key, kv.Value)) cachedMap.Remove(kv.Key);
+                if (IsUntranslatedEcho(kv.Key, kv.Value) || !IsCacheSafe(kv.Key, kv.Value) || spelling.IsHalfEnglish(kv.Key, kv.Value)) cachedMap.Remove(kv.Key);
             // Kısa satır taraması: önbellekteki bilinen kısa-satır hatalarını (mastar, marka adı) otomatik onarır.
             var shortFixes = new List<(string, string, string)>();
             foreach (var kv in cachedMap.ToList())
@@ -341,6 +343,18 @@ namespace BethesdaTrTranslator.Core.Translation
                             state.GlossaryReady++;
                             return state;
                         }
+                    }
+
+                    // 0. Modun kendisi Türkçe (harfleri düşmüş olsa bile): motora verilirse İngilizceye dönüyordu. Yalnız yazımı onarılır.
+                    if (spelling.IsTurkishSource(entry.OriginalText))
+                    {
+                        cachedMap.TryGetValue(entry.OriginalText, out string? earlier);
+                        string repaired = spelling.RepairTurkishSource(entry.OriginalText, earlier);
+                        entry.TranslatedText = TagProtector.IsEngineSafe(entry.OriginalText, repaired) ? repaired : entry.OriginalText;
+                        entry.Status = TranslationEntryStatus.Cached;
+                        entry.QualityValidated = true;
+                        state.GlossaryReady++;
+                        return state;
                     }
 
                     // 0. Kaynak zaten Türkçe (ör. daha önce çevrilmiş ya da elle düzeltilmiş mod menü dosyası):
@@ -517,6 +531,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 e.TranslatedText = t.StartsWith("<") && t.EndsWith(">") ? t : "<" + t.Trim('<', '>', ' ') + ">";
             }
 
+            TextPolisher.Apply(workspace.Entries, spelling);
             MenuTextFitter.Apply(workspace.Entries);
 
             var coverage = CoverageReportBuilder.Build(workspace.Entries);

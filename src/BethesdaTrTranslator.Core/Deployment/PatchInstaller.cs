@@ -167,6 +167,20 @@ namespace BethesdaTrTranslator.Core.Deployment
             {
                 if (!workspace.OriginalStringsFileBytes.TryGetValue(group.Key, out byte[]? originalBytes))
                     throw new InvalidDataException($"Interface Translate kaynağı korunmamış: {group.Key}");
+                if (MenuJsonCodec.IsMenuJson(group.Key))
+                {
+                    var texts = group
+                        .Where(e => e.QualityValidated && e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error) &&
+                            TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText))
+                        .ToDictionary(e => checked((int)e.StringId), e => KeepEdges(e.OriginalText, e.TranslatedText));
+                    byte[] menu = MenuJsonCodec.Write(originalBytes, group.Key, texts);
+                    if (menu.AsSpan().SequenceEqual(originalBytes)) continue;
+                    generatedFiles[group.Key] = menu;
+                    if (group.Key.Contains("SKSEMenuFramework", StringComparison.OrdinalIgnoreCase) &&
+                        workspace.OriginalStringsFileBytes.TryGetValue(MenuJsonCodec.MenuFrameworkIni, out byte[]? ini))
+                        generatedFiles[MenuJsonCodec.MenuFrameworkIni] = MenuJsonCodec.EnableTurkishGlyphs(ini);
+                    continue;
+                }
                 if (CreditsTextCodec.IsCreditsPath(group.Key))
                 {
                     // Krediler: yalnızca görev başlıkları; dil stratejisinden bağımsız aynı adla (credits.txt) yazılır.

@@ -104,14 +104,19 @@ namespace BethesdaTrTranslator.Core.Games
                             txts.AddRange(Directory.GetFiles(pdir, "*.txt").Where(f =>
                                 IsModTranslationFile(Path.Combine(sub, Path.GetFileName(f)))));
                         }
+                        txts.AddRange(MenuJsonCodec.FindIn(root).Select(f => f.Full));
                         if (txts.Count > 0 && ModMetadata.Read(root).IsTranslationMod) txts.Clear(); // başka dilin çeviri paketi
-                        if (txts.Count > 0 && seenNames.Add(Path.GetFileName(txts[0])))
+                        // "config.json" her MCM modunda aynıdır; mod klasörünün adıyla ayrılır.
+                        string carrierName = txts.Count == 0 ? string.Empty
+                            : Path.GetFileName(txts[0]).Equals("config.json", StringComparison.OrdinalIgnoreCase)
+                                ? Path.GetFileName(Path.GetDirectoryName(txts[0])) + ".config.json" : Path.GetFileName(txts[0]);
+                        if (txts.Count > 0 && seenNames.Add(carrierName))
                         {
                             var info = ModMetadata.Read(root);
                             var carrier = new DiscoveredPlugin
                             {
                                 FilePath = txts[0],
-                                FileName = Path.GetFileName(txts[0]),
+                                FileName = carrierName,
                                 Category = PluginCategory.Mod,
                                 Selected = true,
                                 SourceLabel = mod.Label,
@@ -435,8 +440,8 @@ namespace BethesdaTrTranslator.Core.Games
                     new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = ioWorkers },
                     plugin =>
                     {
-                        // Taşıyıcı kayıt (.txt): eklenti değil; metinleri AddModTranslationFiles ile alındı.
-                        var extractedPlugin = plugin.FilePath.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
+                        // Taşıyıcı kayıt (.txt / .json): eklenti değil; metinleri AddModTranslationFiles ile alındı.
+                        var extractedPlugin = plugin.IsTextCarrier
                             ? new PluginExtractionResult()
                             : PluginRecordCodec.Extract(plugin.FilePath, encoding, profile.GameType);
                         var localEntries = new List<TranslatableEntry>();
@@ -796,6 +801,8 @@ namespace BethesdaTrTranslator.Core.Games
                 }
             }
 
+            AddMenuJsonFiles(looseRoots, workspace, dataRoot);
+
             foreach (var kv in files.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
             {
                 InterfaceTextDocument document;
@@ -821,6 +828,40 @@ namespace BethesdaTrTranslator.Core.Games
                 }
                 if (any)
                     workspace.OriginalStringsFileBytes[kv.Key] = kv.Value;
+            }
+        }
+
+        /// <summary>Oyun içi mod yöneticilerinin JSON menüleri (MCM Helper, Fallout 4 MCM, SKSE Menu Framework).</summary>
+        private static void AddMenuJsonFiles(IReadOnlyList<string> looseRoots, ExtractionWorkspace workspace, string dataRoot)
+        {
+            foreach (string root in looseRoots)
+            {
+                if (string.Equals(Path.GetFullPath(root).TrimEnd('\\'), Path.GetFullPath(dataRoot).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    continue;
+                foreach (var (rel, file) in MenuJsonCodec.FindIn(root))
+                {
+                    byte[] bytes;
+                    try { bytes = File.ReadAllBytes(file); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                    var texts = MenuJsonCodec.Read(bytes, rel);
+                    if (texts.Count == 0) continue;
+                    workspace.Entries.RemoveAll(e => string.Equals(e.StringsFilePathInOutput, rel, StringComparison.OrdinalIgnoreCase));
+                    foreach (var t in texts)
+                        workspace.Entries.Add(new TranslatableEntry
+                        {
+                            UniqueKey = $"MENUJSON::{rel}::{t.Index}",
+                            PluginFileName = "Interface",
+                            SourceKind = TextSourceKind.InterfaceText,
+                            StringsFilePathInOutput = rel,
+                            StringId = (uint)t.Index,
+                            RecordType = "INTERFACE",
+                            OriginalText = t.Value
+                        });
+                    workspace.OriginalStringsFileBytes[rel] = bytes;
+                    string ini = Path.Combine(root, MenuJsonCodec.MenuFrameworkIni);
+                    if (rel.Contains("SKSEMenuFramework", StringComparison.OrdinalIgnoreCase) && File.Exists(ini))
+                        workspace.OriginalStringsFileBytes[MenuJsonCodec.MenuFrameworkIni] = File.ReadAllBytes(ini);
+                }
             }
         }
 

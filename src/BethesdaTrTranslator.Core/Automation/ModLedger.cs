@@ -22,7 +22,7 @@ namespace BethesdaTrTranslator.Core.Automation
 
     public sealed class ModLedgerData
     {
-        public int Version { get; set; } = 2;
+        public int Version { get; set; } = 3;
         public string GameExeSignature { get; set; } = string.Empty;
         public DateTime GameExeCheckedUtc { get; set; }
         public Dictionary<string, ModLedgerEntry> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -72,6 +72,8 @@ namespace BethesdaTrTranslator.Core.Automation
             }
             // v2: menu/MCM scripts are now processed too; earlier done-records are re-evaluated once.
             if (Data.Version < 2) { Data.Mods = new(); Data.Version = 2; }
+            // v3: oyun içi mod yöneticisi menüleri (JSON), Türkçe yazım onarımı ve harf düzeni eklendi; modlar bir kez yeniden denetlenir.
+            if (Data.Version < 3) { Data.Mods = new(); Data.Version = 3; }
             if (Data.Mods == null || Data.Mods.Comparer != StringComparer.OrdinalIgnoreCase)
                 Data.Mods = new Dictionary<string, ModLedgerEntry>(Data.Mods ?? new(), StringComparer.OrdinalIgnoreCase);
         }

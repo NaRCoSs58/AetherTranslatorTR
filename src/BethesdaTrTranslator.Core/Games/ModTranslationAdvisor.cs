@@ -56,7 +56,7 @@ namespace BethesdaTrTranslator.Core.Games
             if (plugins.Count > 0 && plugins.All(p => OfficialNonModPlugins.Contains(Path.GetFileName(p))))
                 return Skip("RESMÎ DOSYA", "Bethesda'nın kendi dosyası (mod değil); oyun çevirisi kapsamında, mod çevirisinde dokunulmaz.");
             bool translationPack = meta.IsTranslationMod; // dil paketi: Türkçe değilse (başka dilin çevirisi) atlanır
-            if (meta.IsFramework)
+            if (meta.IsFramework && !(meta.ModDirectory.Length > 0 && MenuJsonCodec.FindIn(meta.ModDirectory).Any()))
                 return Skip("ÇERÇEVE — ÇEVRİLMEZ", $"Betik genişletici / altyapı modu ({meta.FrameworkReason}); metni yok, dokunulmaz.");
             // Fallout 4 category ids are not Skyrim's: match by the stored category name there (ids only for Skyrim).
             bool fo4 = NexusCategoryTable.IsFallout4Domain(meta.GameDomain) || gameType is GameType.Fallout4 or GameType.Fallout4VR;
@@ -127,6 +127,8 @@ namespace BethesdaTrTranslator.Core.Games
             try
             {
                 foreach (string root in new[] { modDirectory, Path.Combine(modDirectory, "Data") })
+                {
+                    if (MenuJsonCodec.FindIn(root).Any()) return true;
                     foreach (string sub in new[] { @"Interface\Translations", @"F4SE\Plugins", @"SKSE\Plugins" })
                     {
                         string dir = Path.Combine(root, sub);
@@ -134,6 +136,7 @@ namespace BethesdaTrTranslator.Core.Games
                                 f.EndsWith("_en.txt", StringComparison.OrdinalIgnoreCase) || f.EndsWith("_english.txt", StringComparison.OrdinalIgnoreCase)))
                             return true;
                     }
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             return false;

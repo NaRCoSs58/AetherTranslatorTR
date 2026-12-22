@@ -139,6 +139,8 @@ namespace BethesdaTrTranslator.Core.Models
         public string FilePath { get; set; } = string.Empty;
         public string FileName { get; set; } = string.Empty;
         public string BaseName => System.IO.Path.GetFileNameWithoutExtension(FileName);
+        /// <summary>Eklentisi olmayan menü modunun metin dosyası (.txt / .json); ESP gibi okunmaz.</summary>
+        public bool IsTextCarrier => FilePath.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) || FilePath.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
         public PluginCategory Category { get; set; }
         public bool IsLocalized { get; set; }
         public bool IsEslFlagged { get; set; }

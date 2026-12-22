@@ -19,6 +19,8 @@ namespace BethesdaTrTranslator.Core.Deployment
         public bool IsPlugin { get; init; }
         /// <summary>F4SE/SKSE eklenti arayüz metni (UTF-16 "$ANAHTAR&lt;TAB&gt;değer"): yazmadan önce anahtar kümesi doğrulanır.</summary>
         public bool IsPluginText { get; init; }
+        /// <summary>Oyun içi mod menüsü JSON dosyası: yazmadan önce anahtar düzeninin aynı kaldığı doğrulanır.</summary>
+        public bool IsMenuJson { get; init; }
         /// <summary>The target may not exist yet (loose Interface\Translations file overriding the mod's BSA copy).</summary>
         public bool AllowCreate { get; init; }
         /// <summary>Plugin path whose translation this file belongs to (ledger bookkeeping).</summary>
@@ -60,6 +62,9 @@ namespace BethesdaTrTranslator.Core.Deployment
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string curOwner = string.Empty;
             void Add(ModInPlaceTarget t) { if (seen.Add(Path.GetFullPath(t.TargetPath))) { t.OwnerPlugin = curOwner; targets.Add(t); } }
+
+            // Oyun değiştirilirken başka oyunun mod listesi gelebilir; o dosyalar bu oyunun Data klasörüne yazılmaz.
+            plugins = plugins.Where(p => !BelongsToAnotherGame(p.FilePath, gameDataPath)).ToList();
 
             foreach (var p in plugins)
             {
@@ -187,7 +192,38 @@ namespace BethesdaTrTranslator.Core.Deployment
                     }
                 }
             }
+            // Oyun içi mod yöneticisi menüleri (JSON) ve Türkçe harf ayarı: yalnızca modun kendi dosyası değişir, yeni dosya eklenmez.
+            foreach (string f in MenuJsonCodec.FindIn(outputFolder).Select(x => x.Full).Append(Path.Combine(outputFolder, MenuJsonCodec.MenuFrameworkIni)).Where(File.Exists))
+            {
+                string rel = Path.GetRelativePath(outputFolder, f);
+                foreach (var p in plugins.Where(p => !string.IsNullOrEmpty(p.FilePath) && !string.IsNullOrEmpty(p.SourceDirectory)))
+                {
+                    string own = new[] { Path.Combine(p.SourceDirectory!, rel), Path.Combine(p.SourceDirectory!, "Data", rel) }.FirstOrDefault(File.Exists) ?? string.Empty;
+                    if (own.Length == 0) continue;
+                    string deployed = Path.Combine(gameDataPath, rel);
+                    curOwner = p.FilePath;
+                    Add(new ModInPlaceTarget
+                    {
+                        OutputFile = f, TargetPath = own, IsMenuJson = f.EndsWith(".json", StringComparison.OrdinalIgnoreCase),
+                        LinkedCopies = File.Exists(deployed) ? new[] { deployed } : Array.Empty<string>()
+                    });
+                    break;
+                }
+            }
             return targets;
+        }
+
+        /// <summary>Eklenti, hedeften farklı bir oyunun Data klasöründe mi duruyor?</summary>
+        public static bool BelongsToAnotherGame(string pluginPath, string gameDataPath)
+        {
+            if (string.IsNullOrEmpty(pluginPath) || string.IsNullOrEmpty(gameDataPath) || IsUnder(pluginPath, gameDataPath)) return false;
+            string? dir = Path.GetDirectoryName(Path.GetFullPath(pluginPath));
+            if (dir == null || !Path.GetFileName(dir).Equals("Data", StringComparison.OrdinalIgnoreCase)) return false;
+            string? otherRoot = Path.GetDirectoryName(dir);
+            string? library = otherRoot == null ? null : Path.GetDirectoryName(otherRoot);
+            string? myLibrary = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(gameDataPath).TrimEnd('\\')));
+            bool sameLibrary = library != null && string.Equals(library, myLibrary, StringComparison.OrdinalIgnoreCase);
+            return sameLibrary || BethesdaTrTranslator.Core.Games.GameCatalog.AllProfiles.Any(g => g.ExecutableNames.Any(x => File.Exists(Path.Combine(otherRoot!, x))));
         }
 
         private static bool IsUnder(string path, string dir) =>
@@ -215,6 +251,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 bool exists = File.Exists(t.TargetPath);
                 if (!exists && !t.AllowCreate) { Skip(result, t.TargetPath, "hedef dosya yok"); continue; }
                 if (t.IsPlugin && !ValidPluginReplacement(t.TargetPath, newBytes, gameType, dir, out string why)) { Skip(result, t.TargetPath, why); continue; }
+                if (t.IsMenuJson && !MenuJsonCodec.SameShape(ReadShared(t.TargetPath), newBytes)) { Skip(result, t.TargetPath, "menü dosyasının düzeni değişmiş; güvenlik için yazılmadı"); continue; }
                 if (t.IsPluginText && !ValidPluginTextReplacement(t.TargetPath, newBytes, out string whyText)) { Skip(result, t.TargetPath, whyText); continue; }
 
                 string newSha = Sha(newBytes);

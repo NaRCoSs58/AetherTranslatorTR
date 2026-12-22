@@ -144,3 +144,11 @@ AÇIK KALANLAR:
 - `MenuTextFitter`: sınır İngilizce uzunluk × 1,35 + 3 harf. Bilinen uzun kalıplar kısaltılır; metin kesilmez, fonta dokunulmaz.
 - Metin tablosu yazılırken baştaki/sondaki boşluk korunur; aksi halde oyun sözcükleri yapıştırıyordu.
 - Kalan: sınır harf sayısına göredir, gerçek kutu genişliği ölçülmez. Mod menülerinde yalnızca kalıp kısaltması çalışır.
+
+### Oyun içi mod menüleri, harf düzeni, eksik modlar (2026-12-22)
+- `MenuJsonCodec`: `MCM\Config\<Mod>\config.json` (MCM Helper, Fallout 4 MCM) ve `SKSEMenuFrameworkStrings*.json` hiç taranmıyordu → çevriliyor. Yalnızca görünen metin değişir; `$ANAHTAR` ve metin olarak saklanan seçenekler ellenmez.
+- SKSE Menu Framework Türkçe harfleri `EnableTurkish = true` olmadan yüklemez; çeviriyle birlikte açılır.
+- `TurkishSpelling` / `TextPolisher`: düşmüş Türkçe harf onarımı, yarı İngilizce hafıza satırlarının atılması, kaynağı zaten Türkçe olan modun İngilizceye dönmemesi, büyük/küçük harfin İngilizce düzenine uyması. Ders: ünlü uyumu "-abil-", "-ki" ve "saat/dikkat/metal" gibi kelimelere uygulanmaz.
+- `MissingModFinder`: modların istediği ama bulunmayan ana dosya, betik genişletici ve Address Library listelenir (Mod Kütüphanesi → Eksik modlar). İndirmeyi kullanıcı onaylar, kurulumu mod yöneticisi yapar.
+- Hata: oyun değiştirilirken eski oyunun mod listesiyle çeviri başlatılabiliyordu; Skyrim'in 147 dosyası Fallout 4 Data'ya yazılmıştı. Artık liste oyunla eşleşmiyorsa başlatılmaz, başka oyunun eklentisi de yazılmaz.
+- Kalan: mod sesi tamamlama / Türkçe dublaj (sonraki iş). DLL içine gömülü (JSON/TXT kullanmayan) mod menüleri çevrilemez.

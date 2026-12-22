@@ -27,6 +27,8 @@ Her oyunun mod çevirisi aynı sistemi kullanır, ancak şu an en çok Skyrim ve
 - **Güvenlik kuralları:** FormID, EditorID, betik adı, anahtar kelime, dosya yolu ve etiketler çevrilmez. Yazılmadan önce yedek alınır; "Modları Kurtar" ve "Oyunu Kurtar" ile geri dönülür.
 - **Türkçe font yaması:** SWF / bitmap font üzerinde Türkçe karakter desteği.
 - **Mod Kütüphanesi:** Kurulu modları, Nexus resimleri ve "Çevrilecek / Türkçe çevirisi yapıldı" etiketleriyle listeler.
+- **Eksik modlar:** Kurulu modların istediği ama bulunmayan dosyaları listeler; kapalı modu açar, inmiş arşivi Vortex'e verir ya da Nexus sayfasını açar.
+- **Oyun içi mod menüleri:** MCM Helper, Fallout 4 MCM ve SKSE Menu Framework yazıları da çevrilir.
 - **Yapay Zeka Köprüsü:** Çevrilecek metinleri dosyaya çıkarıp herhangi bir yapay zekaya (Claude, ChatGPT, Gemini…) çevirtir veya motorun çevirilerini yapay zekaya kontrol ettirir; sonuç doğrulanıp önbelleğe alınır.
 - **Parça parça çeviri:** İş, işlemci sayısına göre parçalara bölünür; Windows bildirimleriyle ilerleme gösterilir.
 
