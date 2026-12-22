@@ -186,7 +186,7 @@ namespace BethesdaTrTranslator.App
                     DrawCroppedCoverIcon(dc, "fallout76_cover.jpg", Color.FromRgb(74, 222, 128), new Rect(0.24, 0.08, 0.52, 0.84));
                     break;
                 case AppVisualMode.Fallout3:
-                    DrawCroppedCoverIcon(dc, "fallout3_cover.jpg", Color.FromRgb(127, 214, 208), new Rect(0.24, 0.08, 0.54, 0.86));
+                    DrawCroppedCoverIcon(dc, "fallout3_cover.jpg", Color.FromRgb(164, 190, 150), new Rect(0.24, 0.08, 0.54, 0.86));
                     break;
                 case AppVisualMode.FalloutNV:
                     DrawCroppedCoverIcon(dc, "fallout_nv_cover.jpg", Color.FromRgb(255, 138, 43), new Rect(0.54, 0.04, 0.44, 0.74));

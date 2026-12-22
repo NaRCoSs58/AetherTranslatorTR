@@ -293,6 +293,8 @@
                                 <GradientStop Color="#00000000" Offset="1.0"/>
                             </LinearGradientBrush>
                         </Border.Background>
+                        <!-- Işık soldan sağa ve geri kayar; rengi seçili oyundan gelir. -->
+                        <Border.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True" Timeline.DesiredFrameRate="30"><DoubleAnimation Storyboard.TargetName="TitleBarBottomGlow" Storyboard.TargetProperty="Offset" From="0.06" To="0.94" Duration="0:0:6"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Border.Triggers>
                     </Border>
                 </Grid>
             </Border>
@@ -492,11 +494,11 @@
                                             </LinearGradientBrush>
                                         </Rectangle.Fill>
                                     </Rectangle>
-                                    <Rectangle x:Name="PortalHeaderShimmer" Width="220" Height="2" HorizontalAlignment="Left" Opacity="0.75" Visibility="Collapsed">
+                                    <Rectangle x:Name="PortalHeaderShimmer" Width="220" Height="2" HorizontalAlignment="Left" Opacity="1">
                                         <Rectangle.Fill>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                                 <GradientStop Color="#00FFFFFF" Offset="0.0"/>
-                                                <GradientStop Color="#CCFFF2C6" Offset="0.5"/>
+                                                <GradientStop x:Name="PortalShimmerStop" Color="#FFF2C6" Offset="0.5"/>
                                                 <GradientStop Color="#00FFFFFF" Offset="1.0"/>
                                             </LinearGradientBrush>
                                         </Rectangle.Fill>
@@ -528,223 +530,150 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- Skyrim: all editions stay inside one game card. -->
-                            <Border x:Name="BtnCardSkyrim" Grid.Row="0" Grid.Column="0" MaxHeight="300" Margin="7"
-                                    Background="{StaticResource PortalCardSkyrimBg}" BorderBrush="#52606D" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
-                                <Grid ClipToBounds="True">
-                                    <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
+                            <!-- Bütün oyunlar aynı düzende: her sürümün kendi kapağı, altında kendi düğmesi. -->
+                            <Border x:Name="BtnCardSkyrim" Grid.Row="0" Grid.Column="0" MaxHeight="330" Margin="7"
+                                    Background="{StaticResource PortalCardSkyrimBg}" BorderBrush="#52606D" BorderThickness="1" CornerRadius="9">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Border CornerRadius="8">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#35050910" Offset="0"/>
-                                                    <GradientStop Color="#54070A10" Offset="0.43"/>
-                                                    <GradientStop Color="#F20A0F16" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#387DD3FC" Offset="0"/><GradientStop Color="#127DD3FC" Offset="0.55"/><GradientStop Color="#007DD3FC" Offset="1"/></RadialGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8" Opacity="0.34"><Border.Background><ImageBrush Stretch="UniformToFill"><ImageBrush.ImageSource><BitmapImage UriSource="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_hero.jpg" DecodePixelWidth="800"/></ImageBrush.ImageSource></ImageBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40070A10" Offset="0"/><GradientStop Color="#700A0D13" Offset="0.5"/><GradientStop Color="#F0090C12" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.55"><GradientStop Color="#308FA3B8" Offset="0"/><GradientStop Color="#108FA3B8" Offset="0.55"/><GradientStop Color="#008FA3B8" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
-                                    <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="10,10,10,4">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                                            <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_seal_metallic.png"
-                                                   Height="58" Width="58" Margin="0,0,10,0" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                            <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_logo.png"
-                                                   Height="58" Width="190" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="1" Margin="13,4,13,12">
-                                        <TextBlock Text="Sürümünü seç" Visibility="Collapsed" Foreground="#B7C1CC" FontSize="12"/>
-                                        <UniformGrid Columns="3" Margin="0,6,0,0">
-                                            <Button x:Name="BtnPortalSkyrimSE" Content="SE / AE" Style="{StaticResource PortalChoiceButton}"
-                                                    Margin="0,0,4,0" Click="PortalSkyrimSE_Click"/>
-                                            <Button x:Name="BtnPortalSkyrimLE" Content="Legendary" Style="{StaticResource PortalChoiceButton}"
-                                                    Margin="2,0" Click="PortalSkyrimLE_Click"/>
-                                            <Button x:Name="BtnPortalSkyrimVR" Content="VR" Style="{StaticResource PortalChoiceButton}"
-                                                    Margin="4,0,0,0" Click="PortalSkyrimVR_Click"/>
-                                        </UniformGrid>
-                                        <TextBlock x:Name="PortalSkyrimStatus" Text="" Foreground="#4ADE80"
-                                                   FontSize="12" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <Grid Grid.Row="0" Margin="9,12,9,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Viewbox Grid.Column="0" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#808FA3B8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalSkyrimSE" MouseLeftButtonUp="PortalCover_Click" ToolTip="Skyrim Special / Anniversary Edition"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_skyrim_se.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+<Viewbox Grid.Column="1" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#808FA3B8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalSkyrimLE" MouseLeftButtonUp="PortalCover_Click" ToolTip="Skyrim (2011)"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_skyrim_le.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+<Viewbox Grid.Column="2" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#808FA3B8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalSkyrimVR" MouseLeftButtonUp="PortalCover_Click" ToolTip="Skyrim VR"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_skyrim_vr.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+</Grid>
+                                    <StackPanel Grid.Row="1" Margin="9,10,9,12">
+                                        <UniformGrid Rows="1">
+                                            <Button x:Name="BtnPortalSkyrimSE" Content="SE / AE" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalSkyrimSE_Click"/>
+<Button x:Name="BtnPortalSkyrimLE" Content="Legendary" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalSkyrimLE_Click"/>
+<Button x:Name="BtnPortalSkyrimVR" Content="VR" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalSkyrimVR_Click"/>
+</UniformGrid>
+                                        <Grid Margin="0,7,0,0">
+                                            <TextBlock x:Name="PortalSkyrimStatus" Grid.Column="0" Text="" Foreground="#C9D1DB" FontSize="12" FontWeight="SemiBold" Margin="5,0,2,0" TextTrimming="CharacterEllipsis"/>
+</Grid>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <!-- One Oblivion card, with two independent edition profiles. -->
-                            <Border x:Name="BtnCardOblivion" Grid.Row="0" Grid.Column="1" MaxHeight="300" Margin="7"
-                                    Background="{StaticResource PortalCardOblivionBg}" BorderBrush="#5E5038" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
-                                <Grid ClipToBounds="True">
-                                    <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
+                            <Border x:Name="BtnCardOblivion" Grid.Row="0" Grid.Column="1" MaxHeight="330" Margin="7"
+                                    Background="{StaticResource PortalCardOblivionBg}" BorderBrush="#5E5038" BorderThickness="1" CornerRadius="9">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Border CornerRadius="8">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#4207090D" Offset="0"/>
-                                                    <GradientStop Color="#55090B10" Offset="0.45"/>
-                                                    <GradientStop Color="#F20C1118" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#38D8BC78" Offset="0"/><GradientStop Color="#12D8BC78" Offset="0.55"/><GradientStop Color="#00D8BC78" Offset="1"/></RadialGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8" Opacity="0.34"><Border.Background><ImageBrush Stretch="UniformToFill"><ImageBrush.ImageSource><BitmapImage UriSource="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_classic_hero.jpg" DecodePixelWidth="800"/></ImageBrush.ImageSource></ImageBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40070A10" Offset="0"/><GradientStop Color="#700A0D13" Offset="0.5"/><GradientStop Color="#F0090C12" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.55"><GradientStop Color="#30D8BC78" Offset="0"/><GradientStop Color="#10D8BC78" Offset="0.55"/><GradientStop Color="#00D8BC78" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
-                                    <!-- Her sürümün kendi oyun kapağı, kendi düğmesinin üstünde. -->
-                                    <Grid Grid.Row="0" Margin="13,12,13,0" VerticalAlignment="Center">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <Viewbox Grid.Column="0" MaxHeight="148" Stretch="Uniform"><Border Width="99" Height="148" CornerRadius="4" BorderBrush="#66D8BC78" BorderThickness="1" ToolTip="Oblivion (2006)">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_classic_cover.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                            </Border.Background>
-                                        </Border></Viewbox>
-                                        <Viewbox Grid.Column="1" MaxHeight="148" Stretch="Uniform"><Border Width="99" Height="148" CornerRadius="4" BorderBrush="#66D8BC78" BorderThickness="1" ToolTip="Oblivion Remastered (2025)">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_remastered_cover.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                            </Border.Background>
-                                        </Border></Viewbox>
-                                    </Grid>
-                                    <StackPanel Grid.Row="1" Margin="13,4,13,10">
-                                        <TextBlock Text="Bağımsız oyun profilleri" Visibility="Collapsed" Foreground="#D3C2A2" FontSize="12"/>
-                                        <Grid Margin="0,6,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                            <Button x:Name="BtnPortalOblivionClassic" Grid.Column="0" Content="Classic · 2006"
-                                                    Style="{StaticResource PortalChoiceButton}" Margin="0,0,4,0"
-                                                    Click="PortalOblivionClassic_Click"/>
-                                            <Button x:Name="BtnPortalOblivionRemastered" Grid.Column="1" Content="Remastered · 2025"
-                                                    Style="{StaticResource PortalChoiceButton}" Margin="4,0,0,0"
-                                                    Click="PortalOblivionRemastered_Click"/>
-                                        </Grid>
-                                        <Grid Margin="0,5,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="PortalOblivionClassicStatus" Grid.Column="0" Text=""
-                                                       Foreground="#D6C7A5" FontSize="12" TextWrapping="Wrap"/>
-                                            <TextBlock x:Name="PortalOblivionRemasteredStatus" Grid.Column="1" Text=""
-                                                       Foreground="#D6C7A5" FontSize="12" TextWrapping="Wrap"/>
-                                        </Grid>
+                                    <Grid Grid.Row="0" Margin="9,12,9,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Viewbox Grid.Column="0" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#80D8BC78" BorderThickness="1" Cursor="Hand" Tag="BtnPortalOblivionClassic" MouseLeftButtonUp="PortalCover_Click" ToolTip="Oblivion (2006)"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_classic_cover.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+<Viewbox Grid.Column="1" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#80D8BC78" BorderThickness="1" Cursor="Hand" Tag="BtnPortalOblivionRemastered" MouseLeftButtonUp="PortalCover_Click" ToolTip="Oblivion Remastered (2025)"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/oblivion_remastered_cover.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+</Grid>
+                                    <StackPanel Grid.Row="1" Margin="9,10,9,12">
+                                        <UniformGrid Rows="1">
+                                            <Button x:Name="BtnPortalOblivionClassic" Content="Classic · 2006" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalOblivionClassic_Click"/>
+<Button x:Name="BtnPortalOblivionRemastered" Content="Remastered · 2025" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalOblivionRemastered_Click"/>
+</UniformGrid>
+                                        <Grid Margin="0,7,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="PortalOblivionClassicStatus" Grid.Column="0" Text="" Foreground="#C9D1DB" FontSize="12" FontWeight="SemiBold" Margin="5,0,2,0" TextTrimming="CharacterEllipsis"/>
+<TextBlock x:Name="PortalOblivionRemasteredStatus" Grid.Column="1" Text="" Foreground="#C9D1DB" FontSize="12" FontWeight="SemiBold" Margin="5,0,2,0" TextTrimming="CharacterEllipsis"/>
+</Grid>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <!-- Fallout 4 stays one card; Vault Boy is the existing icon asset. -->
-                            <Border x:Name="BtnCardFallout4" Grid.Row="0" Grid.Column="2" MaxHeight="300" Margin="7"
-                                    Background="{StaticResource PortalCardFallout4Bg}" BorderBrush="#806A2D" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
-                                <Grid ClipToBounds="True">
-                                    <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
+                            <Border x:Name="BtnCardFallout4" Grid.Row="0" Grid.Column="2" MaxHeight="330" Margin="7"
+                                    Background="{StaticResource PortalCardFallout4Bg}" BorderBrush="#806A2D" BorderThickness="1" CornerRadius="9">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Border CornerRadius="8">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#26050A12" Offset="0"/>
-                                                    <GradientStop Color="#59080D17" Offset="0.42"/>
-                                                    <GradientStop Color="#F10A0F16" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#3838BDF8" Offset="0"/><GradientStop Color="#1238BDF8" Offset="0.55"/><GradientStop Color="#0038BDF8" Offset="1"/></RadialGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8" Opacity="0.34"><Border.Background><ImageBrush Stretch="UniformToFill"><ImageBrush.ImageSource><BitmapImage UriSource="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_hero.jpg" DecodePixelWidth="800"/></ImageBrush.ImageSource></ImageBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40070A10" Offset="0"/><GradientStop Color="#700A0D13" Offset="0.5"/><GradientStop Color="#F0090C12" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.55"><GradientStop Color="#3038BDF8" Offset="0"/><GradientStop Color="#1038BDF8" Offset="0.55"/><GradientStop Color="#0038BDF8" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
-                                    <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_logo.png"
-                                                   Height="70" Width="240" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="1" Margin="13,4,13,12">
-                                        <TextBlock Text="Sürümünü seç" Visibility="Collapsed" Foreground="#D8C785" FontSize="12"/>
-                                        <Grid Margin="0,6,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                            <Button x:Name="BtnPortalFallout4" Grid.Column="0" Content="Next-Gen / GOTY"
-                                                    Style="{StaticResource PortalChoiceButton}" Margin="0,0,4,0" Click="PortalFallout4_Click"/>
-                                            <Button x:Name="BtnPortalFallout4VR" Grid.Column="1" Content="VR"
-                                                    Style="{StaticResource PortalChoiceButton}" Margin="4,0,0,0" Click="PortalFallout4VR_Click"/>
-                                        </Grid>
-                                        <TextBlock x:Name="PortalFallout4Status" Text="" Foreground="#4ADE80"
-                                                   FontSize="12" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <Grid Grid.Row="0" Margin="9,12,9,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Viewbox Grid.Column="0" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#8038BDF8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalFallout4" MouseLeftButtonUp="PortalCover_Click" ToolTip="Fallout 4"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_fallout4.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+<Viewbox Grid.Column="1" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#8038BDF8" BorderThickness="1" Cursor="Hand" Tag="BtnPortalFallout4VR" MouseLeftButtonUp="PortalCover_Click" ToolTip="Fallout 4 VR"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_fallout4_vr.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+</Grid>
+                                    <StackPanel Grid.Row="1" Margin="9,10,9,12">
+                                        <UniformGrid Rows="1">
+                                            <Button x:Name="BtnPortalFallout4" Content="Next-Gen / GOTY" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalFallout4_Click"/>
+<Button x:Name="BtnPortalFallout4VR" Content="VR" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalFallout4VR_Click"/>
+</UniformGrid>
+                                        <Grid Margin="0,7,0,0">
+                                            <TextBlock x:Name="PortalFallout4Status" Grid.Column="0" Text="" Foreground="#C9D1DB" FontSize="12" FontWeight="SemiBold" Margin="5,0,2,0" TextTrimming="CharacterEllipsis"/>
+</Grid>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <!-- Fallout 3 slideshow: existing local stills, one visible image at a time. -->
-                            <Border x:Name="BtnCardFallout3" Grid.Row="1" Grid.Column="0" MaxHeight="300" Margin="7"
-                                    Background="{StaticResource PortalCardFallout3Bg}" BorderBrush="#2F5F66" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
-                                <Grid ClipToBounds="True">
-                                    <Grid.RowDefinitions><RowDefinition Height="1.9*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
-                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False"><Border CornerRadius="8">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#50060A10" Offset="0"/>
-                                                    <GradientStop Color="#28080C12" Offset="0.45"/>
-                                                    <GradientStop Color="#D40A0F16" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#387FD6D0" Offset="0"/><GradientStop Color="#127FD6D0" Offset="0.55"/><GradientStop Color="#007FD6D0" Offset="1"/></RadialGradientBrush></Border.Background></Border></Grid>
-                                    <Grid Grid.Row="0" ClipToBounds="True">
-                                        
-                                        <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout3_logo.png"
-                                               Height="66" Width="230" Stretch="Uniform" HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <Border x:Name="BtnCardFallout3" Grid.Row="1" Grid.Column="0" MaxHeight="330" Margin="7"
+                                    Background="{StaticResource PortalCardFallout3Bg}" BorderBrush="#5E6B58" BorderThickness="1" CornerRadius="9">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False">
+                                        <Border CornerRadius="8" Opacity="0.34"><Border.Background><ImageBrush Stretch="UniformToFill"><ImageBrush.ImageSource><BitmapImage UriSource="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout3_hero.jpg" DecodePixelWidth="800"/></ImageBrush.ImageSource></ImageBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40070A10" Offset="0"/><GradientStop Color="#700A0D13" Offset="0.5"/><GradientStop Color="#F0090C12" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.55"><GradientStop Color="#30A4BE96" Offset="0"/><GradientStop Color="#10A4BE96" Offset="0.55"/><GradientStop Color="#00A4BE96" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
-                                    <StackPanel Grid.Row="1" Margin="13,8,13,12" VerticalAlignment="Center">
-                                        <TextBlock Text="FALLOUT 3" Foreground="#F0F2F4" FontSize="13.5" FontWeight="Bold"/>
-                                        <Grid Margin="0,6,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="PortalFallout3Status" Text="" Foreground="#B9C4CE"
-                                                       FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                            <Button x:Name="BtnPortalFallout3" Grid.Column="1" Content="Aç"
-                                                    Style="{StaticResource PortalChoiceButton}" MinWidth="66" Click="PortalFallout3_Click"/>
-                                        </Grid>
+                                    <Grid Grid.Row="0" Margin="9,12,9,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Viewbox Grid.Column="0" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#80A4BE96" BorderThickness="1" Cursor="Hand" Tag="BtnPortalFallout3" MouseLeftButtonUp="PortalCover_Click" ToolTip="Fallout 3"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_fallout3.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+</Grid>
+                                    <StackPanel Grid.Row="1" Margin="9,10,9,12">
+                                        <UniformGrid Rows="1">
+                                            <Button x:Name="BtnPortalFallout3" Content="GOTY · 2008" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalFallout3_Click"/>
+</UniformGrid>
+                                        <Grid Margin="0,7,0,0">
+                                            <TextBlock x:Name="PortalFallout3Status" Grid.Column="0" Text="" Foreground="#C9D1DB" FontSize="12" FontWeight="SemiBold" Margin="5,0,2,0" TextTrimming="CharacterEllipsis"/>
+</Grid>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <!-- New Vegas slideshow: its own existing local images and profile. -->
-                            <Border x:Name="BtnCardFalloutNV" Grid.Row="1" Grid.Column="1" MaxHeight="300" Margin="7"
-                                    Background="{StaticResource PortalCardFalloutNVBg}" BorderBrush="#944814" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
-                                <Grid ClipToBounds="True">
-                                    <Grid.RowDefinitions><RowDefinition Height="1.9*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
-                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False"><Border CornerRadius="8">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#4A0A0604" Offset="0"/>
-                                                    <GradientStop Color="#270A0806" Offset="0.45"/>
-                                                    <GradientStop Color="#D40F1115" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#38FF8A2B" Offset="0"/><GradientStop Color="#12FF8A2B" Offset="0.55"/><GradientStop Color="#00FF8A2B" Offset="1"/></RadialGradientBrush></Border.Background></Border></Grid>
-                                    <Grid Grid.Row="0" ClipToBounds="True">
-                                        
-                                        <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout_nv_logo.png"
-                                               Height="66" Width="240" Stretch="Uniform" HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <Border x:Name="BtnCardFalloutNV" Grid.Row="1" Grid.Column="1" MaxHeight="330" Margin="7"
+                                    Background="{StaticResource PortalCardFalloutNVBg}" BorderBrush="#944814" BorderThickness="1" CornerRadius="9">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False">
+                                        <Border CornerRadius="8" Opacity="0.34"><Border.Background><ImageBrush Stretch="UniformToFill"><ImageBrush.ImageSource><BitmapImage UriSource="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout_nv_hero.jpg" DecodePixelWidth="800"/></ImageBrush.ImageSource></ImageBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40070A10" Offset="0"/><GradientStop Color="#700A0D13" Offset="0.5"/><GradientStop Color="#F0090C12" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.55"><GradientStop Color="#30FF8A2B" Offset="0"/><GradientStop Color="#10FF8A2B" Offset="0.55"/><GradientStop Color="#00FF8A2B" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
-                                    <StackPanel Grid.Row="1" Margin="13,8,13,12" VerticalAlignment="Center">
-                                        <TextBlock Text="FALLOUT: NEW VEGAS" Foreground="#F0E2CA" FontSize="13.5" FontWeight="Bold"/>
-                                        <Grid Margin="0,6,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="PortalFalloutNVStatus" Text="" Foreground="#C9B89F"
-                                                       FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                            <Button x:Name="BtnPortalFalloutNV" Grid.Column="1" Content="Aç"
-                                                    Style="{StaticResource PortalChoiceButton}" MinWidth="66" Click="PortalFalloutNV_Click"/>
-                                        </Grid>
+                                    <Grid Grid.Row="0" Margin="9,12,9,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Viewbox Grid.Column="0" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#80FF8A2B" BorderThickness="1" Cursor="Hand" Tag="BtnPortalFalloutNV" MouseLeftButtonUp="PortalCover_Click" ToolTip="Fallout: New Vegas"><Border.Background><ImageBrush ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_fallout_nv.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+</Grid>
+                                    <StackPanel Grid.Row="1" Margin="9,10,9,12">
+                                        <UniformGrid Rows="1">
+                                            <Button x:Name="BtnPortalFalloutNV" Content="Ultimate · 2010" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalFalloutNV_Click"/>
+</UniformGrid>
+                                        <Grid Margin="0,7,0,0">
+                                            <TextBlock x:Name="PortalFalloutNVStatus" Grid.Column="0" Text="" Foreground="#C9D1DB" FontSize="12" FontWeight="SemiBold" Margin="5,0,2,0" TextTrimming="CharacterEllipsis"/>
+</Grid>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <!-- Fallout 76 uses one existing cover image and a clear online-safe label. -->
-                            <Border x:Name="BtnCardFallout76" Grid.Row="1" Grid.Column="2" MaxHeight="300" Margin="7"
-                                    Background="{StaticResource PortalCardFallout76Bg}" BorderBrush="#3C8064" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
-                                <Grid ClipToBounds="True">
-                                    <Grid.RowDefinitions><RowDefinition Height="1.9*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
-                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False"><Border Background="#35070B10" CornerRadius="8"/><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#3834D399" Offset="0"/><GradientStop Color="#1234D399" Offset="0.55"/><GradientStop Color="#0034D399" Offset="1"/></RadialGradientBrush></Border.Background></Border></Grid>
-                                    <Grid Grid.Row="0" ClipToBounds="True">
-                                        
-                                        <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout76_logo.png"
-                                               Height="66" Width="230" Stretch="Uniform" HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <Border x:Name="BtnCardFallout76" Grid.Row="1" Grid.Column="2" MaxHeight="330" Margin="7"
+                                    Background="{StaticResource PortalCardFallout76Bg}" BorderBrush="#3C8064" BorderThickness="1" CornerRadius="9">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False">
+                                        <Border CornerRadius="8" Opacity="0.34"><Border.Background><ImageBrush x:Name="PortalFallout76Art" Stretch="UniformToFill"><ImageBrush.ImageSource><BitmapImage UriSource="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout76_hero.jpg" DecodePixelWidth="800"/></ImageBrush.ImageSource></ImageBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40070A10" Offset="0"/><GradientStop Color="#700A0D13" Offset="0.5"/><GradientStop Color="#F0090C12" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+                                        <Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.55"><GradientStop Color="#3034D399" Offset="0"/><GradientStop Color="#1034D399" Offset="0.55"/><GradientStop Color="#0034D399" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
-                                    <StackPanel Grid.Row="1" Margin="13,8,13,12" VerticalAlignment="Center">
-                                        <TextBlock Text="FALLOUT 76" Foreground="#C8F4D9" FontSize="13.5" FontWeight="Bold"/>
-                                        <Grid Margin="0,6,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="PortalFallout76Status" Text=""
-                                                       Foreground="#A8C8B5" FontSize="12" VerticalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                            <Button x:Name="BtnPortalFallout76" Grid.Column="1" Content="Aç"
-                                                    Style="{StaticResource PortalChoiceButton}" MinWidth="66" Click="PortalFallout76_Click"/>
-                                        </Grid>
+                                    <Grid Grid.Row="0" Margin="9,12,9,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Viewbox Grid.Column="0" MaxHeight="200" Margin="4,0" Stretch="Uniform"><Border Width="100" Height="150" CornerRadius="4" BorderBrush="#8034D399" BorderThickness="1" Cursor="Hand" Tag="BtnPortalFallout76" MouseLeftButtonUp="PortalCover_Click" ToolTip="Fallout 76"><Border.Background><ImageBrush x:Name="PortalFallout76Cover" ImageSource="pack://application:,,,/AetherTranslatorTR;component/Assets/portal_fallout76.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border></Viewbox>
+</Grid>
+                                    <StackPanel Grid.Row="1" Margin="9,10,9,12">
+                                        <UniformGrid Rows="1">
+                                            <Button x:Name="BtnPortalFallout76" Content="Çevrimiçi · 2018" Style="{StaticResource PortalChoiceButton}" Margin="4,0" Click="PortalFallout76_Click"/>
+</UniformGrid>
+                                        <Grid Margin="0,7,0,0">
+                                            <TextBlock x:Name="PortalFallout76Status" Grid.Column="0" Text="" Foreground="#C9D1DB" FontSize="12" FontWeight="SemiBold" Margin="5,0,2,0" TextTrimming="CharacterEllipsis"/>
+</Grid>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -1045,7 +974,7 @@
                                 <Grid Grid.Row="1" Margin="0,8,0,0" Height="2" ClipToBounds="True">
                                     <Rectangle Height="1" VerticalAlignment="Center" Fill="{DynamicResource AccentGold}" Opacity="0.55"/>
                                     <Rectangle Width="180" Height="2" HorizontalAlignment="Left" Opacity="0.72" IsHitTestVisible="False">
-                                        <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop Color="#DDFFFFFF" Offset="0.5"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Rectangle.Fill>
+                                        <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop x:Name="WorkspaceShimmerStop" Color="#DDFFFFFF" Offset="0.5"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Rectangle.Fill>
                                         <Rectangle.RenderTransform><TranslateTransform x:Name="WorkspaceHeaderShimmerSlide" X="-200"/></Rectangle.RenderTransform>
                                         <Rectangle.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever"><DoubleAnimation Storyboard.TargetName="WorkspaceHeaderShimmerSlide" Storyboard.TargetProperty="X" From="-220" To="980" Duration="0:0:4.6"/></Storyboard></BeginStoryboard></EventTrigger></Rectangle.Triggers>
                                     </Rectangle>

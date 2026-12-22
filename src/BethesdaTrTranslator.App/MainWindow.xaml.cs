@@ -290,11 +290,14 @@ namespace BethesdaTrTranslator.App
             SourceInitialized += (_, _) => { T("srcinit"); WindowMaximizeFix.Attach(this); T("srcinit-done"); };
             ContentRendered += (_, _) => T("content-rendered");
             Loaded += MainWindow_Loaded;
+            _onlineArtTimer.Tick += (_, _) => _ = RefreshOnlineGameArtAsync();
+            Loaded += (_, _) => { ShowOnlineGameArt(); _onlineArtTimer.Start(); _ = RefreshOnlineGameArtAsync(); };
             Closing += MainWindow_Closing;
             Closed += (_, _) =>
             {
                 _windowClosed = true;
                 _backdropTimer.Stop();
+                _onlineArtTimer.Stop();
                 _artworkSyncCts?.Cancel();
                 _artworkSyncCts?.Dispose();
                 _musicUiTimer.Stop();
@@ -631,7 +634,7 @@ namespace BethesdaTrTranslator.App
                 (Mode: AppVisualMode.Skyrim, Card: BtnCardSkyrim, Hero: "skyrim_hero.jpg", Base: Color.FromRgb(0x47, 0x55, 0x69), Hover: Color.FromRgb(0x7D, 0xD3, 0xFC), AmbientA: Color.FromArgb(0x42, 0x7D, 0xD3, 0xFC), AmbientB: Color.FromArgb(0x2C, 0xE7, 0xC8, 0x73), HeaderGlow: Color.FromArgb(0xFF, 0xE7, 0xC8, 0x73)),
                 (Mode: AppVisualMode.OblivionClassic, Card: BtnCardOblivion, Hero: "oblivion_classic_hero.jpg", Base: Color.FromRgb(0x5E, 0x50, 0x38), Hover: Color.FromRgb(0xD8, 0xBC, 0x78), AmbientA: Color.FromArgb(0x3A, 0xD8, 0xBC, 0x78), AmbientB: Color.FromArgb(0x26, 0x8A, 0x7A, 0x5C), HeaderGlow: Color.FromArgb(0xFF, 0xD8, 0xBC, 0x78)),
                 (Mode: AppVisualMode.Fallout4, Card: BtnCardFallout4, Hero: "fallout4_hero.jpg", Base: Color.FromRgb(0x80, 0x6A, 0x2D), Hover: Color.FromRgb(0xFA, 0xCC, 0x15), AmbientA: Color.FromArgb(0x3E, 0x38, 0xBD, 0xF8), AmbientB: Color.FromArgb(0x2E, 0xFA, 0xCC, 0x15), HeaderGlow: Color.FromArgb(0xFF, 0xFA, 0xCC, 0x15)),
-                (Mode: AppVisualMode.Fallout3, Card: BtnCardFallout3, Hero: "fallout3_hero.jpg", Base: Color.FromRgb(0x2F, 0x5F, 0x66), Hover: Color.FromRgb(0x7F, 0xD6, 0xD0), AmbientA: Color.FromArgb(0x38, 0x5F, 0xB8, 0xBC), AmbientB: Color.FromArgb(0x24, 0x94, 0xA3, 0xB8), HeaderGlow: Color.FromArgb(0xFF, 0x7F, 0xD6, 0xD0)),
+                (Mode: AppVisualMode.Fallout3, Card: BtnCardFallout3, Hero: "fallout3_hero.jpg", Base: Color.FromRgb(0x5E, 0x6B, 0x58), Hover: Color.FromRgb(0xA4, 0xBE, 0x96), AmbientA: Color.FromArgb(0x38, 0x86, 0x9C, 0x7A), AmbientB: Color.FromArgb(0x24, 0x9A, 0xA3, 0x92), HeaderGlow: Color.FromArgb(0xFF, 0xA4, 0xBE, 0x96)),
                 (Mode: AppVisualMode.FalloutNV, Card: BtnCardFalloutNV, Hero: "fallout_nv_hero.jpg", Base: Color.FromRgb(0x94, 0x48, 0x14), Hover: Color.FromRgb(0xFF, 0x8A, 0x2B), AmbientA: Color.FromArgb(0x40, 0xFF, 0x8A, 0x2B), AmbientB: Color.FromArgb(0x28, 0xC2, 0x41, 0x0C), HeaderGlow: Color.FromArgb(0xFF, 0xFF, 0x8A, 0x2B)),
                 (Mode: AppVisualMode.Fallout76, Card: BtnCardFallout76, Hero: "fallout76_hero.jpg", Base: Color.FromRgb(0x3C, 0x80, 0x64), Hover: Color.FromRgb(0x34, 0xD3, 0x99), AmbientA: Color.FromArgb(0x3C, 0x34, 0xD3, 0x99), AmbientB: Color.FromArgb(0x24, 0x10, 0xB9, 0x81), HeaderGlow: Color.FromArgb(0xFF, 0x34, 0xD3, 0x99)),
             };
@@ -727,7 +730,16 @@ namespace BethesdaTrTranslator.App
 
             PortalAmbientStopA?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ambientA, animationDuration));
             PortalAmbientStopB?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ambientB, animationDuration));
-            PortalHeaderGlowStop?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(glow, animationDuration));
+            if (hasPalette)
+            {
+                PortalHeaderGlowStop?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(glow, animationDuration));
+                PortalShimmerStop?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(Lighten(glow), animationDuration));
+            }
+            else
+            {
+                PortalHeaderGlowStop?.BeginAnimation(GradientStop.ColorProperty, GameColourCycle(c => c));
+                PortalShimmerStop?.BeginAnimation(GradientStop.ColorProperty, GameColourCycle(Lighten));
+            }
             if (PortalHeaderBorder?.BorderBrush is SolidColorBrush headerBrush)
                 headerBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(border, animationDuration));
 
@@ -738,6 +750,25 @@ namespace BethesdaTrTranslator.App
                 PortalSkyrimAtmosphere.BeginAnimation(OpacityProperty,
                     new DoubleAnimation(targetOpacity, animationDuration) { EasingFunction = ease });
             }
+        }
+
+        private static Color Lighten(Color c) => Color.FromRgb((byte)(c.R + (255 - c.R) / 2), (byte)(c.G + (255 - c.G) / 2), (byte)(c.B + (255 - c.B) / 2));
+
+        /// <summary>Oyun seçilmemişken üst çizgi sırayla bütün oyunların renginden geçer.</summary>
+        private ColorAnimationUsingKeyFrames GameColourCycle(Func<Color, Color> shade)
+        {
+            var cycle = new ColorAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever };
+            var colours = _portalPalettes.Values.Select(p => shade(p.HeaderGlow)).ToList();
+            for (int i = 0; i <= colours.Count && colours.Count > 0; i++)
+                cycle.KeyFrames.Add(new LinearColorKeyFrame(colours[i % colours.Count], KeyTime.FromTimeSpan(TimeSpan.FromSeconds(i * 2.5))));
+            return cycle;
+        }
+
+        /// <summary>Kapağa basmak altındaki düğmeye basmakla aynıdır.</summary>
+        private void PortalCover_Click(object sender, MouseButtonEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is string name && FindName(name) is Button { IsEnabled: true } button)
+                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
         private BitmapImage? TryGetPortalHero(string assetName)
@@ -782,7 +813,7 @@ namespace BethesdaTrTranslator.App
                 AppVisualMode.OblivionClassic => (0.972, 0.972, 0.0, 22.0, 620, Color.FromArgb(0x5A, 0xD8, 0xBC, 0x78), Color.FromArgb(0x38, 0x8A, 0x7A, 0x5C)),
                 AppVisualMode.OblivionRemastered => (0.972, 0.972, 0.0, 22.0, 620, Color.FromArgb(0x5A, 0xF0, 0x5A, 0x3C), Color.FromArgb(0x38, 0xF5, 0x9E, 0x0B)),
                 AppVisualMode.Fallout4 => (0.985, 0.942, 0.0, 8.0, 500, Color.FromArgb(0x52, 0x38, 0xBD, 0xF8), Color.FromArgb(0x36, 0xFA, 0xCC, 0x15)),
-                AppVisualMode.Fallout3 => (1.022, 0.945, 0.0, 0.0, 480, Color.FromArgb(0x52, 0x5F, 0xB8, 0xBC), Color.FromArgb(0x28, 0x7F, 0xD6, 0xD0)),
+                AppVisualMode.Fallout3 => (1.022, 0.945, 0.0, 0.0, 480, Color.FromArgb(0x52, 0x86, 0x9C, 0x7A), Color.FromArgb(0x28, 0xA4, 0xBE, 0x96)),
                 AppVisualMode.FalloutNV => (1.022, 0.945, 0.0, 0.0, 480, Color.FromArgb(0x55, 0xFB, 0x92, 0x3C), Color.FromArgb(0x30, 0xF5, 0x9E, 0x0B)),
                 AppVisualMode.Fallout76 => (0.982, 0.982, 24.0, 0.0, 540, Color.FromArgb(0x4E, 0x22, 0xD3, 0xEE), Color.FromArgb(0x32, 0x34, 0xD3, 0x99)),
                 _ => (0.985, 0.985, 0.0, 10.0, 420, Color.FromArgb(0x40, 0x94, 0xA3, 0xB8), Color.FromArgb(0x20, 0xCB, 0xD5, 0xE1))
@@ -828,7 +859,7 @@ namespace BethesdaTrTranslator.App
                 AppVisualMode.OblivionClassic => (Color.FromArgb(0x30, 0xD8, 0xBC, 0x78), Color.FromArgb(0x20, 0x8A, 0x7A, 0x5C), Color.FromArgb(0x80, 0xD8, 0xBC, 0x78), Color.FromArgb(0x85, 0xE8, 0xD2, 0x9C), Color.FromArgb(0x75, 0xB8, 0x9A, 0x5C), true, false, Colors.Transparent),
                 AppVisualMode.OblivionRemastered => (Color.FromArgb(0x34, 0xF0, 0x5A, 0x3C), Color.FromArgb(0x22, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x8A, 0xF0, 0x5A, 0x3C), Color.FromArgb(0x90, 0xFD, 0xA0, 0x47), Color.FromArgb(0x85, 0xEF, 0x44, 0x44), true, false, Colors.Transparent),
                 AppVisualMode.Fallout4 => (Color.FromArgb(0x30, 0x38, 0xBD, 0xF8), Color.FromArgb(0x22, 0xFA, 0xCC, 0x15), Color.FromArgb(0x88, 0xFA, 0xCC, 0x15), Color.FromArgb(0x88, 0x38, 0xBD, 0xF8), Color.FromArgb(0x88, 0xFA, 0xCC, 0x15), true, true, Color.FromArgb(0x24, 0x38, 0xBD, 0xF8)),
-                AppVisualMode.Fallout3 => (Color.FromArgb(0x2E, 0x5F, 0xB8, 0xBC), Color.FromArgb(0x1C, 0x94, 0xA3, 0xB8), Color.FromArgb(0x88, 0x7F, 0xD6, 0xD0), Color.FromArgb(0x85, 0xA8, 0xE4, 0xE0), Color.FromArgb(0x70, 0x5F, 0xB8, 0xBC), false, true, Color.FromArgb(0x2A, 0x7F, 0xD6, 0xD0)),
+                AppVisualMode.Fallout3 => (Color.FromArgb(0x2E, 0x86, 0x9C, 0x7A), Color.FromArgb(0x1C, 0x9A, 0xA3, 0x92), Color.FromArgb(0x88, 0xA4, 0xBE, 0x96), Color.FromArgb(0x85, 0xC4, 0xD4, 0xBA), Color.FromArgb(0x70, 0x86, 0x9C, 0x7A), false, true, Color.FromArgb(0x2A, 0xA4, 0xBE, 0x96)),
                 AppVisualMode.FalloutNV => (Color.FromArgb(0x32, 0xFF, 0x8A, 0x2B), Color.FromArgb(0x22, 0xC2, 0x41, 0x0C), Color.FromArgb(0x88, 0xFF, 0x8A, 0x2B), Color.FromArgb(0x8A, 0xFF, 0x8A, 0x2B), Color.FromArgb(0x7A, 0xFD, 0xBA, 0x74), true, true, Color.FromArgb(0x2C, 0xFF, 0x8A, 0x2B)),
                 AppVisualMode.Fallout76 => (Color.FromArgb(0x34, 0x22, 0xD3, 0xEE), Color.FromArgb(0x22, 0x34, 0xD3, 0x99), Color.FromArgb(0x8C, 0x22, 0xD3, 0xEE), Color.FromArgb(0x8E, 0x22, 0xD3, 0xEE), Color.FromArgb(0x80, 0x34, 0xD3, 0x99), true, true, Color.FromArgb(0x28, 0x22, 0xD3, 0xEE)),
                 _ => (Color.FromArgb(0x22, 0x94, 0xA3, 0xB8), Color.FromArgb(0x14, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x66, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x70, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x55, 0x94, 0xA3, 0xB8), false, false, Colors.Transparent)
@@ -839,6 +870,10 @@ namespace BethesdaTrTranslator.App
             if (WorkspaceHaloStop != null) WorkspaceHaloStop.Color = halo;
 
             var rng = new Random(1000 + (int)mode * 97);
+            // Neon ışıklar yalnızca New Vegas'ta; etkinlik çizimleri parlak olduğundan 76'da arka plan kısılır, yazı okunur kalır.
+            WorkspaceFxCanvas.Visibility = mode == AppVisualMode.FalloutNV ? Visibility.Visible : Visibility.Collapsed;
+            LiveBackdropHost.Opacity = mode == AppVisualMode.Fallout76 ? 0.4 : 0.68;
+            if (mode == AppVisualMode.FalloutNV) AddVegasLights(rng);
             for (int i = 0; i < 24; i++)
             {
                 bool useB = i % 3 == 0;
@@ -884,6 +919,33 @@ namespace BethesdaTrTranslator.App
                 WorkspaceFxCanvas.Children.Add(beam);
                 beamMove.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, 820, TimeSpan.FromSeconds(5.4)) { RepeatBehavior = RepeatBehavior.Forever });
             }
+        }
+
+        /// <summary>The Strip: ufukta yanıp sönen neon ışık öbekleri (pembe, turuncu, camgöbeği, altın).</summary>
+        private void AddVegasLights(Random rng)
+        {
+            Color[] neon = { Color.FromRgb(255, 60, 120), Color.FromRgb(255, 138, 43), Color.FromRgb(60, 200, 255), Color.FromRgb(255, 200, 70), Color.FromRgb(190, 80, 255) };
+            for (int i = 0; i < 9; i++)
+            {
+                Color c = neon[i % neon.Length];
+                double w = 220 + rng.NextDouble() * 220, h = w * 0.62;
+                var fill = new RadialGradientBrush(Color.FromArgb(120, c.R, c.G, c.B), Color.FromArgb(0, c.R, c.G, c.B));
+                fill.Freeze();
+                var light = new System.Windows.Shapes.Ellipse { Width = w, Height = h, Fill = fill, IsHitTestVisible = false };
+                Canvas.SetLeft(light, 220 + i * 150 - w / 2);
+                Canvas.SetBottom(light, -h * 0.35 + rng.NextDouble() * 90);
+                WorkspaceFxCanvas.Children.Add(light);
+                light.BeginAnimation(OpacityProperty, new DoubleAnimation(0.25, 0.95, TimeSpan.FromSeconds(1.6 + rng.NextDouble() * 2.2))
+                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(rng.NextDouble() * 1.5), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+            }
+        }
+
+        private static DoubleAnimationUsingKeyFrames NeonFlicker()
+        {
+            var flicker = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever, Duration = TimeSpan.FromSeconds(6) };
+            foreach (var (at, value) in new[] { (0.0, 0.95), (3.2, 0.95), (3.26, 0.35), (3.34, 0.9), (3.42, 0.45), (3.52, 1.0), (6.0, 0.95) })
+                flicker.KeyFrames.Add(new LinearDoubleKeyFrame(value, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(at))));
+            return flicker;
         }
 
         // Bir sonraki slayt resmi arka planda çözülür (2560px decode UI iş parçacığını kilitlemesin).
@@ -1740,21 +1802,21 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Fallout 3 çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    titleLeft = Color.FromRgb(6, 14, 17);
-                    titleMid = Color.FromRgb(14, 28, 33);
-                    titleRight = Color.FromRgb(6, 12, 15);
-                    titleGlow = Color.FromArgb(175, 127, 214, 208);
-                    bgPrimary = Color.FromRgb(5, 10, 12);
-                    bgSidebar = Color.FromArgb(176, 8, 17, 20);
-                    bgCard = Color.FromArgb(150, 11, 23, 27);
-                    bgCardHover = Color.FromArgb(196, 21, 43, 49);
-                    bgInput = Color.FromArgb(172, 5, 12, 15);
-                    borderSubtle = Color.FromArgb(118, 111, 176, 180);
-                    accentGold = Color.FromRgb(127, 214, 208);
-                    accentHover = Color.FromRgb(176, 236, 231);
-                    accentSec = Color.FromRgb(148, 178, 192);
-                    txtPrimary = Color.FromRgb(230, 244, 244);
-                    txtSecondary = Color.FromRgb(170, 203, 206);
+                    titleLeft = Color.FromRgb(12, 15, 12);
+                    titleMid = Color.FromRgb(26, 32, 25);
+                    titleRight = Color.FromRgb(11, 14, 11);
+                    titleGlow = Color.FromArgb(185, 164, 190, 150);
+                    bgPrimary = Color.FromRgb(9, 11, 9);
+                    bgSidebar = Color.FromArgb(184, 15, 19, 15);
+                    bgCard = Color.FromArgb(160, 20, 25, 20);
+                    bgCardHover = Color.FromArgb(204, 38, 46, 36);
+                    bgInput = Color.FromArgb(176, 11, 14, 11);
+                    borderSubtle = Color.FromArgb(125, 128, 146, 120);
+                    accentGold = Color.FromRgb(164, 190, 150);
+                    accentHover = Color.FromRgb(200, 220, 188);
+                    accentSec = Color.FromRgb(152, 166, 146);
+                    txtPrimary = Color.FromRgb(234, 239, 230);
+                    txtSecondary = Color.FromRgb(188, 199, 181);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
                     cardCorner = 4;
@@ -1914,6 +1976,12 @@ namespace BethesdaTrTranslator.App
             BuildHeaderOrnament(mode, accentGold);
             HeaderAppTitle.FontFamily = new FontFamily(titleFont);
             HeaderAppTitle.FontSize = mode is AppVisualMode.Skyrim or AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered or AppVisualMode.FalloutNV ? 18 : 26;
+            WorkspaceShimmerStop.Color = accentHover;
+            // New Vegas: başlık neon tabela gibi parlar.
+            HeaderAppTitle.Effect = mode == AppVisualMode.FalloutNV
+                ? new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(255, 72, 40), BlurRadius = 16, ShadowDepth = 0, Opacity = 0.95 } : null;
+            if (HeaderAppTitle.Effect is { } neon)
+                neon.BeginAnimation(System.Windows.Media.Effects.DropShadowEffect.OpacityProperty, NeonFlicker());
             ApplyUserAppearance();
             ConfigureWorkspaceAtmosphere(mode);
             ActivateSlideshowForMode(mode);
@@ -2336,10 +2404,10 @@ namespace BethesdaTrTranslator.App
                     break;
 
                 case AppVisualMode.FalloutNV:
-                    // Mojave: iki yana solan bütün çizgi ve ortada şerif yıldızı
-                    kids.Add(Bar(110, 2, 0.95, false));
+                    // Las Vegas: sırayla yanan tabela ampulleri, ortada şerif yıldızı
+                    AddBulbs(0);
                     kids.Add(Poly("5,0 6.2,3.6 10,3.8 7,6.1 8,9.8 5,7.6 2,9.8 3,6.1 0,3.8 3.8,3.6", 15, 1, 7));
-                    kids.Add(Bar(110, 2, 0.95, true));
+                    AddBulbs(9);
                     break;
 
                 default:
@@ -2347,6 +2415,17 @@ namespace BethesdaTrTranslator.App
                     kids.Add(Poly("5,0 10,5 5,10 0,5", 9, 1, 7));
                     kids.Add(Bar(110, 1.4, 0.9, true));
                     break;
+            }
+
+            void AddBulbs(int first)
+            {
+                Color[] neon = { Color.FromRgb(255, 196, 92), Color.FromRgb(255, 90, 60), Color.FromRgb(255, 120, 190) };
+                for (int i = first; i < first + 9; i++)
+                {
+                    var bulb = new System.Windows.Shapes.Ellipse { Width = 7, Height = 7, Margin = new Thickness(3, 0, 3, 0), VerticalAlignment = VerticalAlignment.Center, Fill = new RadialGradientBrush(Colors.White, neon[i % 3]) };
+                    bulb.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.22, TimeSpan.FromSeconds(0.55)) { BeginTime = TimeSpan.FromSeconds(i % 3 * 0.37), AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+                    kids.Add(bulb);
+                }
             }
 
             static FrameworkElement WithMargin(FrameworkElement fe, double l, double t, double r, double b)
@@ -2974,6 +3053,28 @@ namespace BethesdaTrTranslator.App
                 }
                 catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or InvalidOperationException) { }
             }, token);
+        }
+
+        // Çevrimiçi oyun (Fallout 76): etkinlik görselleri program açıkken de kendiliğinden yenilenir.
+        private readonly DispatcherTimer _onlineArtTimer = new() { Interval = TimeSpan.FromHours(3) };
+
+        private async Task RefreshOnlineGameArtAsync()
+        {
+            try
+            {
+                bool changed = await Task.Run(() => _artworkService.SyncOnlineEventArtAsync(CancellationToken.None));
+                if (!changed || !CanUpdateWindow) return;
+                ShowOnlineGameArt();
+                if (_activeVisualMode == AppVisualMode.Fallout76) ActivateSlideshowForMode(AppVisualMode.Fallout76);
+            }
+            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or InvalidOperationException or IOException) { }
+        }
+
+        /// <summary>Seçim ekranındaki Fallout 76 kartına son etkinliğin resmini ve güncel oyun kapağını koyar.</summary>
+        private void ShowOnlineGameArt()
+        {
+            if (_artworkService.OnlineEventImage is { } art && _artworkService.LoadImage(art) is { } picture) PortalFallout76Art.ImageSource = picture;
+            if (_artworkService.OnlineCoverImage is { } cover && _artworkService.LoadImage(cover, 300) is { } front) PortalFallout76Cover.ImageSource = front;
         }
 
         private void AdvanceBackdropSlide()

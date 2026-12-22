@@ -163,3 +163,9 @@ AÇIK KALANLAR:
 - Ders: New Vegas ve Oblivion sesleri diğerlerinin onda biri kadar kısıktı; ses yüksekliği çalarken eşitlenir.
 - Geç biten tarama, portala dönülmüşken eski oyunun temasını geri getiriyordu; portal açıkken oyun teması uygulanmaz.
 - Ders: yuvarlak köşeli kartın içindeki gölge katmanı da yuvarlak olmalı, yoksa köşede çerçeve çizgisi kopar.
+
+### Kapaklı kartlar, oyun temaları, canlı Fallout 76 görselleri (2026-12-22)
+- Giriş kartlarının hepsi sürüm başına kendi kapağını gösterir; kapağa basmak düğmeye basmakla aynıdır.
+- Fallout 76: Steam'deki son duyuruların geniş görselleri açılışta ve 3 saatte bir denetlenir (`SyncOnlineEventArtAsync`), oyun kapağı 12 saatte bir. Bakım duyuruları atlanır; internet yoksa eldekiler kalır.
+- Fallout 3 gri yeşil, New Vegas neon ışıklı. Üst çizgi oyun renginde kayar.
+- Ders: WPF aynı adla yenilenen resmi bellekten eski gösterir; `IgnoreImageCache` gerekir.
