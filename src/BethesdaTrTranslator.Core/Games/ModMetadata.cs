@@ -134,6 +134,8 @@ namespace BethesdaTrTranslator.Core.Games
 
         /// <summary>Nexus category is known (text) and is one that carries no translatable text (ENB, ReShade, saves, skeletons, animations).</summary>
         public bool IsNonTextCategory { get; init; }
+        /// <summary>Modun klasörü (elle Data'ya atılmış eklentide boş).</summary>
+        public string ModDirectory { get; init; } = string.Empty;
 
         private static readonly Regex NonTextCategoryRx = new(
             @"\b(enb|reshade|save\s*games?|skeletons?|animations?|shaders?|presets?\s*for\s*enb)\b",
@@ -422,6 +424,7 @@ namespace BethesdaTrTranslator.Core.Games
             return new ModMetadata
             {
                 IsFramework = fw,
+                ModDirectory = modDirectory,
                 IsNonTextCategory = !fw && ((!string.IsNullOrEmpty(cat) && NonTextCategoryRx.IsMatch(cat)) ||
                                             (!guessed && catId > 0 && NexusCategoryTable.IsNonTextCategory(catId, cat, gameDomain))),
                 GameDomain = gameDomain,

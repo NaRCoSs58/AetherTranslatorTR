@@ -1,4 +1,7 @@
+using System.Text;
 using System.Text.Json;
+using BethesdaTrTranslator.Core.Formats;
+using BethesdaTrTranslator.Core.Models;
 
 namespace BethesdaTrTranslator.Core.Deployment
 {
@@ -60,7 +63,7 @@ namespace BethesdaTrTranslator.Core.Deployment
         private static bool IsPlugin(string rel) =>
             rel.EndsWith(".esm", StringComparison.OrdinalIgnoreCase) || rel.EndsWith(".esp", StringComparison.OrdinalIgnoreCase);
 
-        public static PluginInstallResult Install(string outputFolder, string gameInstallPath, string appDataRoot, Action<string>? log = null)
+        public static PluginInstallResult Install(string outputFolder, string gameInstallPath, string appDataRoot, Action<string>? log = null, GameType? game = null, string? localAppData = null)
         {
             var result = new PluginInstallResult();
             try
@@ -79,6 +82,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                     if (rootFile && name.StartsWith("Credits", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
                     { files.Add(rel); continue; }
                     if (IsPlugin(rel) && rel.IndexOf(System.IO.Path.DirectorySeparatorChar) < 0 || rel.StartsWith("textures" + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                        || rel.StartsWith("fonts" + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) // Oblivion yazı tipleri: kurulmazsa İ ı ş ğ kutucuk çıkar
                         || rel.StartsWith("menus" + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                         files.Add(rel);
                 }
@@ -128,10 +132,20 @@ namespace BethesdaTrTranslator.Core.Deployment
                     Directory.CreateDirectory(System.IO.Path.GetDirectoryName(dst)!);
                     File.Copy(src, dst, overwrite: true);
                     if (IsPlugin(rec.Path) && rec.Existed) File.SetLastWriteTimeUtc(dst, rec.OriginalWriteUtc);
+                    else if (rec.Path.Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase))
+                        // Sıra tarihe göredir: ana dosyalardan hemen sonra yüklensin, diğer modlar bunun üstüne yazabilsin.
+                        File.SetLastWriteTimeUtc(dst, Directory.GetFiles(data, "*.esm").Select(File.GetLastWriteTimeUtc).DefaultIfEmpty(DateTime.UtcNow).Max().AddMinutes(1));
                     rec.InstalledSha256 = Sha(File.ReadAllBytes(dst));
                     result.Copied++;
                 }
                 File.WriteAllText(System.IO.Path.Combine(backupDir, "manifest.json"), JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
+
+                if (game is { } g && manifest.Files.Any(f => f.Path.Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    try { ActivateUiPlugin(g, data, backupDir, localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), log); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    { log?.Invoke($"UYARI: {GamebryoUiText.PluginName} açılamadı ({ex.Message}); oyunun başlatıcısındaki Data Files / Veri Dosyaları bölümünden işaretleyin."); }
+                }
 
                 result.BackupDirectory = backupDir;
                 result.RestoreBatPath = WriteRestoreScript(backupDir);
@@ -143,6 +157,34 @@ namespace BethesdaTrTranslator.Core.Deployment
                 result.Error = ex.Message;
                 return result;
             }
+        }
+
+        /// <summary>Menü yazısı eklentisini oyunun plugins.txt listesine ekler; önceki liste yedek klasörüne kopyalanır.</summary>
+        private static void ActivateUiPlugin(GameType game, string data, string backupDir, string localAppData, Action<string>? log)
+        {
+            string? folder = game switch { GameType.Fallout3 => "Fallout3", GameType.FalloutNV => "FalloutNV", GameType.OblivionClassic => "Oblivion", _ => null };
+            if (folder == null) return;
+            string list = System.IO.Path.Combine(localAppData, folder, "plugins.txt");
+            if (File.Exists(list))
+            {
+                byte[] old = File.ReadAllBytes(list);
+                string text = Encoding.Latin1.GetString(old);
+                if (text.Split('\n').Any(l => l.Trim().Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase))) return;
+                File.WriteAllBytes(System.IO.Path.Combine(backupDir, "plugins.txt"), old);
+                string sep = text.Length == 0 || text.EndsWith('\n') ? string.Empty : "\r\n";
+                File.WriteAllText(list, text + sep + GamebryoUiText.PluginName + "\r\n", Encoding.Latin1);
+            }
+            else
+            {
+                // Liste hiç oluşmamış (oyun başlatıcısı açılmamış): resmî eklentilerle birlikte yaz ki DLC kapanmasın.
+                var names = Directory.GetFiles(data, "*.esm").Concat(Directory.GetFiles(data, "*.esp"))
+                    .OrderBy(File.GetLastWriteTimeUtc).Select(f => System.IO.Path.GetFileName(f)!)
+                    .Where(n => n.EndsWith(".esm", StringComparison.OrdinalIgnoreCase) || n.StartsWith("DLC", StringComparison.OrdinalIgnoreCase) ||
+                                n.Equals("Knights.esp", StringComparison.OrdinalIgnoreCase) || n.Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase));
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(list)!);
+                File.WriteAllText(list, string.Join("\r\n", names) + "\r\n", Encoding.Latin1);
+            }
+            log?.Invoke($"Menü yazıları eklentisi oyunda açıldı: {GamebryoUiText.PluginName}");
         }
 
         /// <summary>

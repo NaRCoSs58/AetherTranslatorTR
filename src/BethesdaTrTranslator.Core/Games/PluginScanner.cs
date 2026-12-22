@@ -47,7 +47,8 @@ namespace BethesdaTrTranslator.Core.Games
                 : Array.Empty<string>();
 
             var pluginFiles = Directory.GetFiles(dataPath, "*.*", SearchOption.TopDirectoryOnly)
-                .Where(f => PluginExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                .Where(f => PluginExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase) &&
+                            !Path.GetFileName(f).Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase)) // kendi arayüz eklentimiz mod değildir
                 .OrderBy(f => GetSortWeight(Path.GetFileName(f), profile, ccList))
                 .ThenBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase);
 
@@ -95,13 +96,15 @@ namespace BethesdaTrTranslator.Core.Games
                     if (!modPlugins.Any())
                     {
                         var txts = new List<string>();
-                        foreach (string sub in new[] { "F4SE", "SKSE" })
+                        // Interface\Translations: yalnızca arayüz/MCM metni taşıyan (eklentisiz) menü modları.
+                        foreach (string sub in new[] { @"F4SE\Plugins", @"SKSE\Plugins", @"Interface\Translations" })
                         {
-                            string pdir = Path.Combine(root, sub, "Plugins");
+                            string pdir = Path.Combine(root, sub);
                             if (!Directory.Exists(pdir)) continue;
                             txts.AddRange(Directory.GetFiles(pdir, "*.txt").Where(f =>
-                                IsModTranslationFile(Path.Combine(sub, "Plugins", Path.GetFileName(f)))));
+                                IsModTranslationFile(Path.Combine(sub, Path.GetFileName(f)))));
                         }
+                        if (txts.Count > 0 && ModMetadata.Read(root).IsTranslationMod) txts.Clear(); // başka dilin çeviri paketi
                         if (txts.Count > 0 && seenNames.Add(Path.GetFileName(txts[0])))
                         {
                             var info = ModMetadata.Read(root);
@@ -116,7 +119,7 @@ namespace BethesdaTrTranslator.Core.Games
                                 NexusId = info.NexusId,
                                 ModDisplayName = info.Name,
                                 ModVerdict = "ÇEVRİLECEK",
-                                ModNote = "ÇEVRİLECEK: Oyun içi menü metinleri (F4SE/SKSE eklenti arayüzü) Türkçeye çevrilir."
+                                ModNote = "ÇEVRİLECEK: Oyun içi menü metinleri (arayüz / MCM metin dosyaları) Türkçeye çevrilir."
                             };
                             foreach (string extra in txts.Skip(1)) carrier.LooseStringsFiles.Add(extra);
                             result.Add(carrier);
@@ -526,6 +529,8 @@ namespace BethesdaTrTranslator.Core.Games
                     });
             }
 
+            if (!modsOnly) AddGamebryoUiText(profile, installPath, encoding, workspace);
+
             progress?.Report(new TranslationProgressReport
             {
                 Phase = "[1] Sistem 1 — Tarama Tamamlandı",
@@ -535,6 +540,71 @@ namespace BethesdaTrTranslator.Core.Games
             });
 
             return workspace;
+        }
+
+        /// <summary>
+        /// Fallout 3 / New Vegas / Oblivion: exe içindeki varsayılan menü metinleri (ESM'de bulunmayan GMST'ler) ve
+        /// Oblivion'un menus\strings.xml dosyası. Bunlar olmadan ana menü, envanter ve ayar düğmeleri İngilizce kalıyordu.
+        /// </summary>
+        private static void AddGamebryoUiText(GameProfile profile, string installPath, Encoding encoding, ExtractionWorkspace workspace)
+        {
+            if (!GamebryoUiText.Applies(profile.GameType)) return;
+            var defined = new HashSet<string>(workspace.Entries.Where(e => e.RecordType == "GMST").Select(e => e.EditorId), StringComparer.OrdinalIgnoreCase);
+            foreach (var (name, english) in GamebryoUiText.ReadExeDefaults(installPath, profile.GameType).OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                if (defined.Contains(name)) continue;
+                // "F1", "E)" gibi tek harfli tuş etiketleri metin değildir.
+                if (!GamebryoUiText.TryGetCurated(name, english, out _) && !System.Text.RegularExpressions.Regex.IsMatch(english, @"\p{L}{2}")) continue;
+                workspace.Entries.Add(new TranslatableEntry
+                {
+                    UniqueKey = $"{GamebryoUiText.PluginName}::GMST::{name}",
+                    PluginFileName = GamebryoUiText.PluginName,
+                    SourceKind = TextSourceKind.EmbeddedSubrecord,
+                    RecordType = "GMST",
+                    SubrecordType = "DATA",
+                    EditorId = name,
+                    OriginalText = english
+                });
+            }
+
+            if (profile.GameType != GameType.OblivionClassic) return;
+            byte[]? xml = null;
+            string loose = Path.Combine(installPath, "Data", GamebryoUiText.OblivionStringsXml);
+            try
+            {
+                // Arayüz modunun (ör. DarNified UI) kendi strings.xml dosyası varsa o temel alınır; önceki Türkçe kurulum alınmaz.
+                if (File.Exists(loose))
+                {
+                    byte[] lb = File.ReadAllBytes(loose);
+                    if (GamebryoUiText.ReadStringsXml(lb, encoding).Count(l => TurkishTextHeuristics.LooksTurkish(l.Text)) < 3) xml = lb;
+                }
+                if (xml == null)
+                {
+                    string bsa = Path.Combine(installPath, "Data", profile.FontArchiveName);
+                    if (File.Exists(bsa))
+                    {
+                        using var reader = ArchiveFactory.Open(bsa);
+                        if (reader.Contains(GamebryoUiText.OblivionStringsXml)) xml = reader.ReadFile(GamebryoUiText.OblivionStringsXml);
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { }
+            if (xml == null) return;
+            workspace.OriginalStringsFileBytes[GamebryoUiText.OblivionStringsXml] = xml;
+            foreach (var (index, name, text) in GamebryoUiText.ReadStringsXml(xml, encoding))
+                if (text.Any(char.IsLetter))
+                    workspace.Entries.Add(new TranslatableEntry
+                    {
+                        UniqueKey = $"INTERFACE::{GamebryoUiText.OblivionStringsXml}::{index}::{name}",
+                        PluginFileName = "Interface",
+                        SourceKind = TextSourceKind.InterfaceText,
+                        StringsFilePathInOutput = GamebryoUiText.OblivionStringsXml,
+                        StringId = (uint)index,
+                        InterfaceKey = name,
+                        RecordType = "GMST",
+                        EditorId = "xml:" + name,
+                        OriginalText = text
+                    });
         }
 
         private static bool IsEnglishInterfaceTranslate(string virtualPath)

@@ -32,9 +32,9 @@ namespace BethesdaTrTranslator.Core.Games
     }
 
     /// <summary>
-    /// Decides per mod whether translation is wanted: translation/language packs, script extenders/frameworks,
-    /// non-text categories (animation, ENB/ReShade, saves), mods without plugins, plugins without text and
-    /// already-Turkish mods are skipped. Everything else (content, weapons, armour, quests, spells, UI…) is translated.
+    /// Decides per mod whether translation is wanted: only script extenders/frameworks, language packs, already-Turkish
+    /// mods and mods with no text at all are skipped. The category never hides text: an ENB, skeleton, animation or
+    /// "utility" mod whose plugin or menu file does contain English (item, spell, MCM names) is translated like the rest.
     /// Read-only.
     /// </summary>
     public static class ModTranslationAdvisor
@@ -58,14 +58,18 @@ namespace BethesdaTrTranslator.Core.Games
             bool translationPack = meta.IsTranslationMod; // dil paketi: Türkçe değilse (başka dilin çevirisi) atlanır
             if (meta.IsFramework)
                 return Skip("ÇERÇEVE — ÇEVRİLMEZ", $"Betik genişletici / altyapı modu ({meta.FrameworkReason}); metni yok, dokunulmaz.");
-            if (meta.IsNonTextCategory)
-                return Skip("METİN YOK", $"Kategori ({Cat(meta)}) oyunda yazı göstermez (animasyon / ENB / kayıt dosyası); dokunulmaz.");
             // Fallout 4 category ids are not Skyrim's: match by the stored category name there (ids only for Skyrim).
             bool fo4 = NexusCategoryTable.IsFallout4Domain(meta.GameDomain) || gameType is GameType.Fallout4 or GameType.Fallout4VR;
-            if (!meta.CategoryIsGuess &&
+            bool toolCategory = !meta.CategoryIsGuess &&
                 ((!fo4 && FrameworkCategoryIds.Contains(meta.CategoryId)) ||
-                 (meta.Category.Length > 0 && FrameworkCategoryNameRx.IsMatch(meta.Category))))
-                return Skip("ARAÇ / KAYNAK — ÇEVRİLMEZ", $"Kategori ({Cat(meta)}) modcu kaynağı / araç; oyuncuya yazı göstermez, dokunulmaz.");
+                 (meta.Category.Length > 0 && FrameworkCategoryNameRx.IsMatch(meta.Category)));
+            bool looseMenuText = HasLooseMenuText(meta.ModDirectory);
+            if (plugins.Count == 0 && looseMenuText && !translationPack)
+                return new ModTranslationDecision
+                {
+                    ShouldTranslate = true, Verdict = "ÇEVRİLECEK", Language = ModTextLanguage.Unknown,
+                    Reason = "Modda eklenti yok ama oyun içi menü metin dosyası var → menü yazıları çevrilir."
+                };
             if (plugins.Count == 0)
                 return Skip("EKLENTİ YOK", "Modda .esp/.esm/.esl yok (yalnızca DLL, doku, model, ses…); çevrilecek oyun metni yok.");
 
@@ -75,7 +79,12 @@ namespace BethesdaTrTranslator.Core.Games
                 return Skip("ZATEN TÜRKÇE (ÇEVİRİ MODU)", $"Bu mod bir çeviri/dil paketi ({meta.Reason}) ve metinleri zaten Türkçe; tekrar çevrilmez.");
             if (translationPack && lang != ModTextLanguage.Turkish)
                 return Skip("ÇEVİRİ MODU — ATLANDI", $"Bu mod başka bir dilin çeviri/dil paketi ({meta.Reason}); asıl mod çevrilir, bu paket atlanır.");
-            if (lang == ModTextLanguage.NoText && HasInterfaceTextSources(plugins))
+            bool menuText = looseMenuText || HasInterfaceTextSources(plugins);
+            if (lang == ModTextLanguage.NoText && !menuText && meta.IsNonTextCategory)
+                return Skip("METİN YOK", $"Kategori ({Cat(meta)}): modun içi tarandı, oyunda görünen yazı bulunamadı; dokunulmaz.");
+            if (lang == ModTextLanguage.NoText && !menuText && toolCategory)
+                return Skip("ARAÇ / KAYNAK — ÇEVRİLMEZ", $"Kategori ({Cat(meta)}) modcu kaynağı / araç; içi tarandı, oyuncuya görünen yazı yok.");
+            if (lang == ModTextLanguage.NoText && menuText)
                 return new ModTranslationDecision
                 {
                     ShouldTranslate = true, Verdict = "ÇEVRİLECEK", Language = ModTextLanguage.Unknown,
@@ -83,7 +92,7 @@ namespace BethesdaTrTranslator.Core.Games
                 };
             // Plugin text is already Turkish but MCM/menu labels live in compiled scripts or interface files:
             // never skip the mod; only the untranslated menu text is processed (Turkish lines stay as they are).
-            if (lang == ModTextLanguage.Turkish && HasInterfaceTextSources(plugins))
+            if (lang == ModTextLanguage.Turkish && menuText)
                 return new ModTranslationDecision
                 {
                     ShouldTranslate = true, Verdict = "ÇEVRİLECEK", Language = lang, TextLines = lines,
@@ -109,6 +118,25 @@ namespace BethesdaTrTranslator.Core.Games
                         : $"Metin dili okunamadı (büyük/arşivli eklenti){(cat.Length > 0 ? $"; kategori: {cat}" : string.Empty)} → çeviri denenir, zaten Türkçe satırlar atlanır."
                 }
             };
+        }
+
+        /// <summary>Mod klasöründe, adı eklentiyle aynı olmasa bile İngilizce menü/MCM metin dosyası var mı?</summary>
+        private static bool HasLooseMenuText(string modDirectory)
+        {
+            if (string.IsNullOrEmpty(modDirectory)) return false;
+            try
+            {
+                foreach (string root in new[] { modDirectory, Path.Combine(modDirectory, "Data") })
+                    foreach (string sub in new[] { @"Interface\Translations", @"F4SE\Plugins", @"SKSE\Plugins" })
+                    {
+                        string dir = Path.Combine(root, sub);
+                        if (Directory.Exists(dir) && Directory.EnumerateFiles(dir, "*.txt").Any(f =>
+                                f.EndsWith("_en.txt", StringComparison.OrdinalIgnoreCase) || f.EndsWith("_english.txt", StringComparison.OrdinalIgnoreCase)))
+                            return true;
+                    }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return false;
         }
 
         /// <summary>Loose Interface\Translations\&lt;plugin&gt;_*.txt or a same-named BSA/BA2 next to the plugin (may hold MCM text).</summary>
@@ -199,6 +227,12 @@ namespace BethesdaTrTranslator.Core.Games
             "ve", "bir", "ile", "bu", "için", "icin", "olarak", "daha", "çok", "değil", "kılıç", "zırh", "büyü", "altın", "görev", "seni", "sen", "senin", "ben", "olan", "veya", "gibi"
         };
 
+        /// <summary>Türkçede de geçen kısa sözcükler (on, it, an, be, by, to…) hariç: satırın kesin İngilizce olduğunu gösterir.</summary>
+        private static readonly HashSet<string> CertainEnglishWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "of", "and", "you", "your", "with", "this", "that", "from", "are", "will", "when", "has", "have", "into"
+        };
+
         /// <summary>Language of the visible text in the given plugins (and their loose Strings files).</summary>
         public static (ModTextLanguage Language, int Lines) DetectLanguage(IEnumerable<string> pluginFiles, GameType? gameType)
         {
@@ -241,7 +275,7 @@ namespace BethesdaTrTranslator.Core.Games
         /// <summary>Classifies Latin-1-decoded texts (exposed for tests).</summary>
         public static (ModTextLanguage Language, int Lines) Classify(IReadOnlyList<string> latin1Texts, bool partiallyUnreadable = false)
         {
-            int lines = 0, turkish = 0, english = 0;
+            int lines = 0, turkish = 0, english = 0, certain = 0;
             foreach (string raw in latin1Texts)
             {
                 if (string.IsNullOrWhiteSpace(raw)) continue;
@@ -251,10 +285,13 @@ namespace BethesdaTrTranslator.Core.Games
                 lines++;
                 bool tr = text.IndexOfAny(new[] { 'ı', 'İ', 'ş', 'Ş', 'ğ', 'Ğ' }) >= 0 || words.Any(TurkishWords.Contains);
                 bool en = words.Any(EnglishWords.Contains);
+                if (!tr && words.Any(CertainEnglishWords.Contains)) certain++;
                 if (tr) turkish++;
                 else if (en || words.All(w => w.All(c => c < 128))) english++;
             }
             if (lines == 0) return (partiallyUnreadable ? ModTextLanguage.Unknown : ModTextLanguage.NoText, 0);
+            // Yarım çevrilmiş mod: Türkçe satırlar çoğunlukta olsa da kalan İngilizce satırlar atlanmaz.
+            if (turkish > 0 && certain >= Math.Max(2, lines * 0.03)) return (ModTextLanguage.English, lines);
             if (turkish >= Math.Max(1, (int)Math.Ceiling(lines * 0.4))) return (ModTextLanguage.Turkish, lines);
             if (english > 0) return (ModTextLanguage.English, lines);
             return (ModTextLanguage.Unknown, lines);

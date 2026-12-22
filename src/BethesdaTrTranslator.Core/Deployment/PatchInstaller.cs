@@ -174,6 +174,13 @@ namespace BethesdaTrTranslator.Core.Deployment
                         generatedFiles[group.Key] = CreditsTextCodec.Write(originalBytes, headings);
                     continue;
                 }
+                if (group.Key.Equals(GamebryoUiText.OblivionStringsXml, StringComparison.OrdinalIgnoreCase))
+                {
+                    var xmlLines = group.Where(e => e.QualityValidated && !string.IsNullOrWhiteSpace(e.TranslatedText))
+                        .ToDictionary(e => checked((int)e.StringId), e => e.TranslatedText);
+                    generatedFiles[group.Key] = GamebryoUiText.WriteStringsXml(originalBytes, xmlLines, encoding);
+                    continue;
+                }
                 InterfaceTextDocument document = InterfaceTextCodec.Read(originalBytes);
                 var translatedByLine = group
                     .Where(e => e.Status is not (TranslationEntryStatus.SkippedBrokenTag or TranslationEntryStatus.Error) &&
@@ -211,6 +218,31 @@ namespace BethesdaTrTranslator.Core.Deployment
                 generatedFiles[plugin.FileName] = modifiedPlugin;
                 Interlocked.Increment(ref pluginsRebuilt);
             });
+
+            // 2a. Fallout 3 / New Vegas / Oblivion: exe içindeki menü metinleri küçük bir GMST eklentisiyle Türkçeleşir.
+            var uiSettings = workspace.Entries.Where(e => e.PluginFileName == GamebryoUiText.PluginName).ToList();
+            if (uiSettings.Count > 0)
+            {
+                // Oyunda önceden bulunan aynı adlı eklentideki (ör. topluluk çevirisi) diğer satırlar korunur.
+                var settings = new Dictionary<string, string>(
+                    GamebryoUiText.ReadExistingPlugin(Path.Combine(gameInstallPath, "Data"), profile.GameType, encoding), StringComparer.OrdinalIgnoreCase);
+                foreach (var e in uiSettings)
+                {
+                    if (GamebryoUiText.TryGetCurated(e.EditorId, e.OriginalText, out string curated))
+                    {
+                        if (curated != e.OriginalText) settings[e.EditorId] = curated;
+                        continue;
+                    }
+                    if (!e.QualityValidated || string.IsNullOrWhiteSpace(e.TranslatedText) || e.TranslatedText == e.OriginalText) continue;
+                    if (settings.ContainsKey(e.EditorId) || !TagProtector.IsEngineSafe(e.OriginalText, e.TranslatedText)) continue;
+                    settings[e.EditorId] = RestoreEdgeWhitespace(e.OriginalText, e.TranslatedText);
+                }
+                if (settings.Count > 0)
+                {
+                    generatedFiles[GamebryoUiText.PluginName] = GamebryoUiText.BuildPlugin(profile.GameType, settings, encoding);
+                    Interlocked.Increment(ref pluginsRebuilt);
+                }
+            }
 
             // 2b. Rewrite compiled Papyrus scripts (string table only). Scripts are loose files in the isolated mod
             // output and override archived/loose originals; direct installs never carry them.

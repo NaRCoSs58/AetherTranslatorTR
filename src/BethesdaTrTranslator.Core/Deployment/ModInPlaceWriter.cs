@@ -99,6 +99,28 @@ namespace BethesdaTrTranslator.Core.Deployment
                     }
             }
 
+            // Eklentisiz menü modları ve adı eklentiyle aynı olmayan menü metin dosyaları: dosyayı gerçekten içeren moda yazılır.
+            string outMenus = Path.Combine(outputFolder, "Interface", "Translations");
+            if (Directory.Exists(outMenus))
+                foreach (string f in Directory.GetFiles(outMenus, "*.txt"))
+                {
+                    string rel = Path.Combine("Interface", "Translations", Path.GetFileName(f));
+                    string deployed = Path.Combine(gameDataPath, rel);
+                    if (seen.Contains(Path.GetFullPath(deployed))) continue;
+                    foreach (var p in plugins.Where(p => !string.IsNullOrEmpty(p.FilePath) && !string.IsNullOrEmpty(p.SourceDirectory)))
+                    {
+                        string own = Path.Combine(p.SourceDirectory!, rel);
+                        if (!File.Exists(own)) continue;
+                        curOwner = p.FilePath;
+                        Add(new ModInPlaceTarget
+                        {
+                            OutputFile = f, TargetPath = own,
+                            LinkedCopies = File.Exists(deployed) ? new[] { deployed } : Array.Empty<string>()
+                        });
+                        break;
+                    }
+                }
+
             // Translated compiled Papyrus scripts (MCM / menu labels; only proven UI literals were rewritten).
             // A loose copy overrides the one inside the mod's BSA. Owner = plugin that ships the script
             // (loose, else one of its linked archives); same root rules as the MCM translation files.

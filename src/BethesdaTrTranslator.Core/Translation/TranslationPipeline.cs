@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using BethesdaTrTranslator.Core.Formats;
 using BethesdaTrTranslator.Core.Deployment;
 using BethesdaTrTranslator.Core.Games;
 using BethesdaTrTranslator.Core.Models;
@@ -230,7 +231,8 @@ namespace BethesdaTrTranslator.Core.Translation
             // Parantezler çeviri boyunca çıkarılır (motor etiket sanıp atlamasın), yazmadan önce geri eklenir.
             var bracketed = new HashSet<TranslatableEntry>();
             foreach (var e in entriesList)
-                if (TryUnwrapBracketedOption(e.OriginalText, out string inner)) { e.OriginalText = inner; bracketed.Add(e); }
+                if (!(e.RecordType == "GMST" && GamebryoUiText.TryGetCurated(e.EditorId, e.OriginalText, out _)) &&
+                    TryUnwrapBracketedOption(e.OriginalText, out string inner)) { e.OriginalText = inner; bracketed.Add(e); }
 
             string cacheScope = TranslationContextProfile.CacheScope(options);
             var cachedMap = _cache.LoadForSources(entriesList.Select(e => e.OriginalText), cacheScope);
@@ -288,7 +290,9 @@ namespace BethesdaTrTranslator.Core.Translation
                         return state;
                     }
 
-                    var disposition = ContentAnalyzer.Classify(entry, options.SkipSkyrimDragonLanguage, family);
+                    var disposition = entry.RecordType == "GMST" && GamebryoUiText.TryGetCurated(entry.EditorId, entry.OriginalText, out string curatedText)
+                        ? ContentDisposition.Translate
+                        : ContentAnalyzer.Classify(entry, options.SkipSkyrimDragonLanguage, family);
                     if (disposition == ContentDisposition.SkipDragonOrNonEnglish)
                     {
                         entry.TranslatedText = entry.OriginalText;
@@ -325,6 +329,18 @@ namespace BethesdaTrTranslator.Core.Translation
                             state.GlossaryReady++;
                             return state;
                         }
+                    }
+
+                    // 0. Fallout 3 / New Vegas / Oblivion menü yazıları: elle hazırlanmış, anahtar + İngilizce metinle eşleşen karşılık.
+                    if (entry.RecordType == "GMST" && GamebryoUiText.TryGetCurated(entry.EditorId, entry.OriginalText, out string uiTr))
+                    {
+                        entry.TranslatedText = uiTr;
+                        bool keep = string.Equals(uiTr, entry.OriginalText, StringComparison.Ordinal);
+                        entry.Status = keep ? TranslationEntryStatus.SkippedUntouched : TranslationEntryStatus.GlossaryMatched;
+                        if (keep) entry.SkipReason = TranslationSkipReason.CodeOrTechnical;
+                        entry.QualityValidated = true;
+                        state.GlossaryReady++;
+                        return state;
                     }
 
                     // 0. Kaynak zaten Türkçe (ör. daha önce çevrilmiş ya da elle düzeltilmiş mod menü dosyası):

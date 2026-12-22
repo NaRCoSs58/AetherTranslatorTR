@@ -4485,7 +4485,7 @@ namespace BethesdaTrTranslator.App
                         pluginInstall = new PluginInstallResult { Error = "Oyun şu an açık; kapatıp 'Oyunu Çevir'e tekrar basın." };
                     else
                         pluginInstall = await Task.Run(() => PluginGameInstaller.Install(result.Deployment.OutputFolder!, game.InstallPath, _appDataRoot,
-                            m => AppendTranslationJobLog(job, m)));
+                            m => AppendTranslationJobLog(job, m), profile.GameType));
                     AppendTranslationJobLog(job, pluginInstall.Success
                         ? $"Oyuna kuruldu: {pluginInstall.Copied} dosya. Yedek: {pluginInstall.BackupDirectory}"
                         : $"OYUNA KURULAMADI: {pluginInstall.Error}");

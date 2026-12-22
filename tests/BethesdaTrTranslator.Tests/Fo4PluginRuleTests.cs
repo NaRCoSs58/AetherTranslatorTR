@@ -44,7 +44,6 @@ namespace BethesdaTrTranslator.Tests
         [InlineData("QUST", "VMAD")]
         [InlineData("COBJ", "CNAM")]
         [InlineData("COBJ", "FULL")]
-        [InlineData("KYWD", "FULL")]
         [InlineData("KYWD", "EDID")]
         [InlineData("ARMO", "RNAM")]
         [InlineData("ARMO", "ICON")]
@@ -54,7 +53,7 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
-        public void Fo4EmbeddedPlugin_TranslatesTermAndCobjOnly_PreservesEslFlagFormIdAndEdid()
+        public void Fo4EmbeddedPlugin_TranslatesTermCobjAndKeywordName_PreservesEslFlagFormIdAndEdid()
         {
             // 0x200 = ESL (light) flag, 0x1 = master; header version 0.95 as in Fallout 4 files.
             byte[] plugin = BuildPlugin(headerFlags: 0x201,
@@ -74,7 +73,8 @@ namespace BethesdaTrTranslator.Tests
                 Assert.True(map.ContainsKey("TERM:WNAM"));
                 Assert.True(map.ContainsKey("COBJ:DESC"));
                 Assert.True(map.ContainsKey("TERM:FULL"));
-                Assert.DoesNotContain(ex.EmbeddedEntries, e => e.RecordType == "KYWD");
+                // KYWD:FULL = silah/zırh tezgâhındaki yuva adı ("Barrel", "Grip"); oyuncu görür, çevrilir.
+                Assert.Contains(ex.EmbeddedEntries, e => e.RecordType == "KYWD" && e.SubrecordType == "FULL");
 
                 var tr = ex.EmbeddedEntries.ToDictionary(e => e.UniqueKey, e => "TR " + e.OriginalText);
                 byte[] outBytes = PluginRecordCodec.ApplyEmbeddedTranslations(path, tr, utf8, GameType.Fallout4);
@@ -86,9 +86,9 @@ namespace BethesdaTrTranslator.Tests
                 Assert.Contains("TR A sturdy chair", outAscii);
                 Assert.Contains("MyTerm", outAscii);
                 Assert.Contains("KW_Chair", outAscii);
-                Assert.Contains("Keyword Name", outAscii);
+                Assert.Contains("TR Keyword Name", outAscii);
                 Assert.DoesNotContain("TR MyTerm", outAscii);
-                Assert.DoesNotContain("TR Keyword Name", outAscii);
+                Assert.DoesNotContain("TR KW_Chair", outAscii);
             }
             finally { File.Delete(path); }
         }
