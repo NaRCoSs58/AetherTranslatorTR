@@ -24,6 +24,12 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Skyrim"] = "Skyrim", ["Starfield"] = "Starfield", ["Elder Scrolls"] = "Elder Scrolls", ["Fusion"] = "Fusion"
         };
 
+        // Emir ya da mastar sanılıp yanlış çevrilen kısa sözler.
+        private static readonly Dictionary<string, string> Fixed = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Done!"] = "Tamamdır!", ["Done."] = "Tamamdır.", ["Weaken"] = "Zayıflatma"
+        };
+
         public static int WordCount(string s) => s.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length;
 
         /// <summary>Düzeltme gerekiyorsa true döner ve düzeltilmiş çeviriyi verir.</summary>
@@ -39,6 +45,15 @@ namespace BethesdaTrTranslator.Core.Translation
             {
                 fixedTr = src;
                 return true;
+            }
+
+            if (Fixed.TryGetValue(src, out string? known))
+            {
+                if (translation.Trim() == known) return false;
+                // Yalnız bilinen yanlış biçim düzeltilir; elle yazılmış başka karşılığa dokunulmaz.
+                string low = translation.Trim().TrimEnd('!', '.').ToLowerInvariant();
+                if (low is "tamamla" or "tamamlamak" or "yapmak" or "bitirmek" or "zayıfla" or "zayıflamak") { fixedTr = known; return true; }
+                return false;
             }
 
             // Tek/iki kelimelik İngilizce emir fiili ("Ask", "Take bribe") → Türkçe mastar yerine emir kipi.

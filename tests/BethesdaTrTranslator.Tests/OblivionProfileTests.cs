@@ -289,16 +289,13 @@ public sealed class OblivionProfileTests
     }
 
     [Fact]
-    public void ContextualProfilesDoNotReuseNeutralCacheNamespace()
+    public void NarrationProfileSharesTheCacheButGamesDoNot()
     {
         string skyrim = TranslationContextProfile.CacheScope(new TranslationOptions());
         Assert.Contains("game=Skyrim", skyrim);
-        Assert.NotEqual(
-            skyrim,
-            TranslationContextProfile.CacheScope(new TranslationOptions { CharacterProfile = "Heroic" }));
-        Assert.NotEqual(
-            skyrim,
-            TranslationContextProfile.CacheScope(new TranslationOptions { LiteraryBookTranslation = true }));
+        // Üslup çeviriden sonra uygulanır; profil değişince her şey baştan çevrilmez.
+        Assert.Equal(skyrim, TranslationContextProfile.CacheScope(new TranslationOptions { CharacterProfile = "Heroic" }));
+        Assert.Equal(skyrim, TranslationContextProfile.CacheScope(new TranslationOptions { LiteraryBookTranslation = true }));
         Assert.NotEqual(skyrim, TranslationContextProfile.CacheScope(new TranslationOptions { TargetGameFamily = GameFamily.Fallout4 }));
         Assert.NotEqual(
             TranslationContextProfile.CacheScope(new TranslationOptions { TargetGameFamily = GameFamily.OblivionClassic }),

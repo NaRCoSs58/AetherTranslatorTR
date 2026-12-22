@@ -360,6 +360,34 @@ namespace BethesdaTrTranslator.Core.Translation
         private static readonly System.Threading.AsyncLocal<string?> ForcedSourceLang = new();
         private static readonly System.Threading.AsyncLocal<string?> ForcedTargetLang = new();
 
+        /// <summary>
+        /// Google bazı cümleleri ("What have you read about the \"Dragonborn\"?") hiç çevirmeden geri veriyor.
+        /// Aynen dönen cümle bir kez de Bing'e sorulur.
+        /// </summary>
+        private async Task<List<string>> RetryEchoesAsync(IReadOnlyList<string> texts, List<string> result, CancellationToken ct)
+        {
+            if (EngineMode is not (TranslationEngineMode.AutoMultiEngine or TranslationEngineMode.GoogleOnly) || result.Count != texts.Count) return result;
+            var echo = Enumerable.Range(0, texts.Count).Where(i => IsSentenceEcho(texts[i], result[i])).Take(40).ToList();
+            if (echo.Count == 0) return result;
+            try
+            {
+                var again = await TranslateBatchWithModeAsync(echo.Select(i => texts[i]).ToList(), TranslationEngineMode.BingOnly, ct);
+                for (int k = 0; k < echo.Count && again.Count == echo.Count; k++)
+                    if (!string.IsNullOrWhiteSpace(again[k])) result[echo[k]] = again[k];
+            }
+            catch (HttpRequestException) { }
+            catch (InvalidOperationException) { }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested) { }
+            return result;
+        }
+
+        internal static bool IsSentenceEcho(string source, string? result)
+        {
+            if (!string.Equals(source.Trim(), result?.Trim(), StringComparison.Ordinal)) return false;
+            var words = System.Text.RegularExpressions.Regex.Matches(source, @"[A-Za-z']+");
+            return words.Count >= 2 && (words.Any(w => w.Length > 1 && char.IsLower(w.Value[0])) || source.TrimEnd().EndsWith('?'));
+        }
+
         public async Task<List<string>> TranslateBatchAsync(IReadOnlyList<string> englishTexts, CancellationToken ct = default)
         {
             // İngilizce olmayan satırlar (Rusça, Almanca, Fransızca… dil paketleri) kaynak dili otomatik algılanarak çevrilir.
@@ -367,7 +395,7 @@ namespace BethesdaTrTranslator.Core.Translation
             for (int i = 0; i < englishTexts.Count; i++)
                 if (ForeignLanguageDetector.IsLikelyNonEnglish(englishTexts[i])) foreign.Add(i);
             if (foreign.Count == 0)
-                return await TranslateBatchWithModeAsync(englishTexts, EngineMode, ct);
+                return await RetryEchoesAsync(englishTexts, await TranslateBatchWithModeAsync(englishTexts, EngineMode, ct), ct);
             // Parçanın çoğu yabancı dilse (dil paketi / yabancı mod), kısa satırlar ("Schwert", "Меч") da aynı dilden sayılır:
             // tek başına dili anlaşılmaz, ama yanındaki satırların diliyle birlikte doğru çevrilir.
             if (foreign.Count * 100 >= englishTexts.Count * 40)

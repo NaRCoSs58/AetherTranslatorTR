@@ -1708,7 +1708,8 @@ namespace BethesdaTrTranslator.App
             Color bgPrimary, bgSidebar, bgCard, bgCardHover, bgInput, borderSubtle, accentGold, accentHover, accentSec, txtPrimary, txtSecondary;
             Color titleLeft, titleMid, titleRight, titleGlow;
             string headFont, menuFont;
-            double cardCorner, btnCorner;
+            // Bütün oyunlarda köşeler kare ve eşittir.
+            const double cardCorner = 0, btnCorner = 0;
             bool showScanlines = false;
 
 
@@ -1737,8 +1738,6 @@ namespace BethesdaTrTranslator.App
                     txtSecondary = Color.FromRgb(190, 200, 214);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Segoe UI";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Segoe UI";
-                    cardCorner = 10;
-                    btnCorner = 4;
                     break;
 
                 case AppVisualMode.Fallout4:
@@ -1764,8 +1763,6 @@ namespace BethesdaTrTranslator.App
                     txtSecondary = Color.FromRgb(146, 235, 164);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
-                    cardCorner = 12;
-                    btnCorner = 10;
                     showScanlines = true;
                     break;
 
@@ -1792,8 +1789,6 @@ namespace BethesdaTrTranslator.App
                     txtSecondary = Color.FromRgb(204, 200, 186);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
-                    cardCorner = 14;
-                    btnCorner = 11;
                     break;
 
                 case AppVisualMode.Fallout3:
@@ -1819,8 +1814,6 @@ namespace BethesdaTrTranslator.App
                     txtSecondary = Color.FromRgb(188, 199, 181);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
-                    cardCorner = 4;
-                    btnCorner = 2;
                     showScanlines = true;
                     break;
 
@@ -1847,8 +1840,6 @@ namespace BethesdaTrTranslator.App
                     txtSecondary = Color.FromRgb(236, 184, 142);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
-                    cardCorner = 12;
-                    btnCorner = 8;
                     showScanlines = true;
                     break;
 
@@ -1875,8 +1866,6 @@ namespace BethesdaTrTranslator.App
                     txtSecondary = Color.FromRgb(202, 191, 165);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
-                    cardCorner = 9;
-                    btnCorner = 7;
                     break;
 
                 case AppVisualMode.OblivionRemastered:
@@ -1902,8 +1891,6 @@ namespace BethesdaTrTranslator.App
                     txtSecondary = Color.FromRgb(222, 186, 174);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
-                    cardCorner = 12;
-                    btnCorner = 9;
                     break;
 
                 default:
@@ -1929,8 +1916,6 @@ namespace BethesdaTrTranslator.App
                     txtSecondary = Color.FromRgb(186, 196, 212);
                     headFont = "Segoe UI";
                     menuFont = "Segoe UI";
-                    cardCorner = 12;
-                    btnCorner = 9;
                     break;
             }
 
@@ -2102,6 +2087,33 @@ namespace BethesdaTrTranslator.App
             }
         }
 
+        private bool _fitQueued;
+
+        private void PanelQuick_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (_fitQueued || QuickContent == null) return;
+            _fitQueued = true;
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Render, new Action(FitQuickPanel));
+        }
+
+        /// <summary>Çeviri ekranı küçük pencerede kaymasın diye içerik, sığana kadar (en çok %30) orantılı küçültülür.</summary>
+        private void FitQuickPanel()
+        {
+            _fitQueued = false;
+            double w = PanelQuick.ActualWidth, h = PanelQuick.ActualHeight;
+            if (w < 100 || h < 100) return;
+            double scale = 1;
+            QuickContent.MinHeight = 0;
+            for (; ; scale -= 0.02)
+            {
+                QuickContent.LayoutTransform = scale >= 1 ? Transform.Identity : new ScaleTransform(scale, scale);
+                QuickContent.Measure(new Size(w, double.PositiveInfinity));
+                if (QuickContent.DesiredSize.Height <= h || scale <= 0.70) break;
+            }
+            QuickContent.MinHeight = Math.Floor(h / scale);
+            PanelQuick.InvalidateMeasure();
+        }
+
         private void RenderSidebarHotkeys()
         {
             if (SidebarHotkeysPanel == null || SidebarHotkeysText == null) return;
@@ -2111,9 +2123,6 @@ namespace BethesdaTrTranslator.App
             var secondary = FindResource("TextSecondary") as SolidColorBrush;
             var menuFont = FindResource("GameMenuFont") as FontFamily ?? FontFamily;
             Color accentColor = accent?.Color ?? Colors.Goldenrod;
-            double corner = 5;
-            if (Application.Current.Resources["ButtonCorner"] is CornerRadius buttonCorner)
-                corner = Math.Clamp(buttonCorner.TopLeft, 4, 7);
 
             foreach (string token in SidebarHotkeysText.Text.Split('•', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
@@ -2141,7 +2150,7 @@ namespace BethesdaTrTranslator.App
                     Background = new SolidColorBrush(Color.FromArgb(0x26, accentColor.R, accentColor.G, accentColor.B)),
                     BorderBrush = new SolidColorBrush(Color.FromArgb(0xB0, accentColor.R, accentColor.G, accentColor.B)),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(corner),
+                    CornerRadius = new CornerRadius(0),
                     Height = 22,
                     Width = 46,
                     Child = keyText,
@@ -2497,7 +2506,7 @@ namespace BethesdaTrTranslator.App
                     Margin = new Thickness(2, 0, 2, 0),
                     VerticalAlignment = VerticalAlignment.Center,
                     Background = (Brush)FindResource("AccentGold"),
-                    CornerRadius = new CornerRadius(2),
+                    CornerRadius = new CornerRadius(0),
                     RenderTransformOrigin = new Point(0.5, 0.5),
                     RenderTransform = new ScaleTransform(1, 0.35)
                 };
@@ -2774,7 +2783,7 @@ namespace BethesdaTrTranslator.App
         private string ModRunScope(GameFamily family) => TranslationContextProfile.CacheScope(new TranslationOptions
         {
             TargetGameFamily = family,
-            CharacterProfile = "Neutral",
+            CharacterProfile = "Neutral", // kapsam üsluptan bağımsız
             TargetLanguageCode = _userSettings.TargetLanguageCode
         });
 
@@ -3564,11 +3573,12 @@ namespace BethesdaTrTranslator.App
         /// Çevrilmiş mod dosyalarını modun kendi dosyalarının üzerine yazar (MO2 mod klasörü, Vortex hazırlama klasörü +
         /// Data kopyası veya Data). Her dosyanın doğrulanmış yedeği alınmadan hiçbir şey yazılmaz.
         /// </summary>
-        private ModInPlaceResult ApplyModTranslationInPlace(List<DiscoveredPlugin> plugins, string outputFolder, GameProfile profile, string installPath)
+        private ModInPlaceResult ApplyModTranslationInPlace(List<DiscoveredPlugin> plugins, string outputFolder, GameProfile profile, string installPath, ModOriginalSession? originals, string narration)
         {
             var targets = ModInPlaceWriter.Plan(plugins, outputFolder, System.IO.Path.Combine(installPath, "Data"));
             var applied = ModInPlaceWriter.Apply(targets, ModBackupRoot, profile.GameType);
-            BethesdaTrTranslator.Core.Automation.ModAutoTranslator.RecordManual(profile, plugins, targets, applied, _appDataRoot);
+            originals?.Dispose();
+            BethesdaTrTranslator.Core.Automation.ModAutoTranslator.RecordManual(profile, plugins, targets, applied, _appDataRoot, narration);
             return applied;
         }
 
@@ -4273,7 +4283,12 @@ namespace BethesdaTrTranslator.App
                 _ = RescanCurrentGamePluginsAsync();
                 return;
             }
-            var selectedPlugins = _plugins.Where(p => p.Selected && IsModPlugin(p) == modsOnly && (!modsOnly || ModSelectionStore.Allows(p.FilePath, p.SourceDirectory))).ToList();
+            string narrationCode = CharacterProfileCombo.SelectedIndex switch { 1 => "Heroic", 2 => "Formal", 3 => "Colloquial", _ => "Neutral" };
+            var renew = modsOnly
+                ? BethesdaTrTranslator.Core.Automation.ModAutoTranslator.OutdatedOwnTranslations(profile, _plugins.Where(IsModPlugin), _appDataRoot, narrationCode)
+                : new HashSet<string>();
+            var selectedPlugins = _plugins.Where(p => (p.Selected || renew.Contains(p.FilePath)) && IsModPlugin(p) == modsOnly && (!modsOnly || ModSelectionStore.Allows(p.FilePath, p.SourceDirectory))).ToList();
+            foreach (var p in selectedPlugins) p.Selected = true;
             if (selectedPlugins.Count == 0)
             {
                 System.Windows.MessageBox.Show(modsOnly ? "Çevrilecek seçili mod eklentisi yok. Mod Kütüphanesi'nden mod klasörü ekleyin." : "Çevrilecek en az bir oyun eklentisi seçin.", "Seçim Yok", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -4486,6 +4501,11 @@ namespace BethesdaTrTranslator.App
                     || (rep.Total > 0 && rep.Completed >= rep.Total));
 
                 var pipeline = new TranslationPipeline(job.Glossary, job.Cache, _onlineTranslator);
+                // Yeniden çevrilen modun kaynağı kendi orijinali olsun; yazılmayan dosyaya eski Türkçesi geri konur.
+                using var modOriginals = modsOnly
+                    ? await Task.Run(() => ModOriginalSession.Begin(job.Plugins, Path.Combine(game.InstallPath, "Data"), ModBackupRoot))
+                    : null;
+                if (modOriginals?.Count > 0) AppendTranslationJobLog(job, $"{modOriginals.Count} mod dosyası orijinalinden yeniden çevriliyor.");
                 var runTask = Task.Run(() => pipeline.RunAsync(
                     profile, game.InstallPath, job.Plugins, options, progress, job.Cancellation.Token));
                 job.PipelineTask = runTask;
@@ -4535,7 +4555,7 @@ namespace BethesdaTrTranslator.App
                 ModInPlaceResult? modInPlace = null;
                 if (modsOnly && !string.IsNullOrEmpty(result.Deployment.OutputFolder))
                 {
-                    var inPlace = await Task.Run(() => ApplyModTranslationInPlace(selectedPlugins, result.Deployment.OutputFolder, profile, game.InstallPath));
+                    var inPlace = await Task.Run(() => ApplyModTranslationInPlace(selectedPlugins, result.Deployment.OutputFolder, profile, game.InstallPath, modOriginals, options.CharacterProfile));
                     modInPlace = inPlace;
                     AppendTranslationJobLog(job, $"Mod dosyalarına Türkçe yazıldı: {inPlace.Replaced} dosya değişti, {inPlace.Created} yeni çeviri dosyası, {inPlace.Skipped} atlandı. Orijinaller yedeklendi: {inPlace.BackupDirectory} (\"Modları Kurtar\" ile geri alınır).");
                     foreach (string m in inPlace.Messages.Take(30)) AppendTranslationJobLog(job, "  atlandı: " + m);

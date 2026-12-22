@@ -806,13 +806,13 @@ namespace BethesdaTrTranslator.Tests
             Assert.True(TranslationAuditor.LooksUntranslatedEnglish("Sword of Fire", "Sword of Fire", glossary));
 
             Assert.True(SmartSkyrimPhraseEngine.TryTranslate("Dwarven Greatsword of Sparks", glossary, out string t1));
-            Assert.Equal("Kıvılcımlar — Cüce Büyük Kılıç", t1);
+            Assert.Equal("Kıvılcım Dwemer Büyük Kılıcı", t1);
             Assert.True(SmartSkyrimPhraseEngine.TryTranslate("Potion of Extreme Healing", glossary, out string t2));
             Assert.Equal("Üstün İyileşme İksiri", t2);
             Assert.True(SmartSkyrimPhraseEngine.TryTranslate("Spell Tome: Fast Healing", glossary, out string t3));
-            Assert.Equal("Büyü Kitabı: Hızlı İyileştirme", t3);
+            Assert.Equal("Büyü Kitabı: Hızlı İyileşme", t3);
             Assert.True(SmartSkyrimPhraseEngine.TryTranslate("Elven Boots of Muffling", glossary, out string t4));
-            Assert.Equal("Sessiz Adım — Elf Çizme", t4);
+            Assert.Equal("Sessiz Adım Elf Çizmeleri", t4);
 
             Assert.Equal(GameFamily.Skyrim, GameCatalog.GetFamily(GameType.SkyrimSE));
             Assert.Equal(GameFamily.Skyrim, GameCatalog.GetFamily(GameType.SkyrimLE));

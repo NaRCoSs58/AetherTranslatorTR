@@ -22,8 +22,10 @@ namespace BethesdaTrTranslator.Core.Automation
 
     public sealed class ModLedgerData
     {
-        public int Version { get; set; } = 4;
+        public int Version { get; set; } = 6;
         public string GameExeSignature { get; set; } = string.Empty;
+        /// <summary>Modların çevrildiği anlatım profili; değişirse modlar yeni profille yeniden çevrilir.</summary>
+        public string Narration { get; set; } = string.Empty;
         public DateTime GameExeCheckedUtc { get; set; }
         public Dictionary<string, ModLedgerEntry> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
@@ -76,8 +78,19 @@ namespace BethesdaTrTranslator.Core.Automation
             if (Data.Version < 3) { Data.Mods = new(); Data.Version = 3; }
             // v4: Skyrim görev/yetenek adları Türkçe büyük harfle yazılıyor; modlar bir kez yeniden denetlenir.
             if (Data.Version < 4) { Data.Mods = new(); Data.Version = 4; }
+            // v5: oyunun kendi terimleri, yanlış anlam onarımı ve anlatım profili modlara da uygulanıyor.
+            // v6: motorun çevirmeden geri verdiği cümleler ikinci motora soruluyor.
+            if (Data.Version < 6) { Data.Mods = new(); Data.Version = 6; }
             if (Data.Mods == null || Data.Mods.Comparer != StringComparer.OrdinalIgnoreCase)
                 Data.Mods = new Dictionary<string, ModLedgerEntry>(Data.Mods ?? new(), StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Anlatım profili değiştiyse eski kayıtlar geçersizdir; modlar yeni profille yeniden çevrilir.</summary>
+        public void UseNarration(string? narration)
+        {
+            if (narration == null || Data.Narration == narration) return;
+            Data.Mods.Clear();
+            Data.Narration = narration;
         }
 
         public void Save()

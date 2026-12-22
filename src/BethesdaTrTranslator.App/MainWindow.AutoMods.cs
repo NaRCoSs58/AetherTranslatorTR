@@ -112,6 +112,8 @@ namespace BethesdaTrTranslator.App
                     };
                     bool isCurrent = string.Equals(currentPath, game.InstallPath, StringComparison.OrdinalIgnoreCase);
 
+                    string narration = BethesdaTrTranslator.Core.Deployment.WorkspaceTranslationPreferencesStore
+                        .Load(profile.GameType, game.InstallPath, _appDataRoot).CharacterProfile;
                     Task<string?> Translate(IReadOnlyList<DiscoveredPlugin> plugins, string outFolder, CancellationToken ct)
                     {
                         var options = new TranslationOptions
@@ -120,7 +122,7 @@ namespace BethesdaTrTranslator.App
                             LanguageStrategy = LanguageDeploymentStrategy.ReplaceEnglishFiles,
                             EngineMode = engine,
                             TargetGameFamily = family,
-                            CharacterProfile = "Neutral",
+                            CharacterProfile = narration,
                             ApplicationLanguageCode = _userSettings.ApplicationLanguageCode,
                             TargetLanguageCode = _userSettings.TargetLanguageCode,
                             DeepLApiKey = _userSettings.DeepLApiKey,
@@ -153,7 +155,8 @@ namespace BethesdaTrTranslator.App
                     var report = await ModAutoTranslator.RunAsync(profile, game.InstallPath, Translate, null, _autoModCts.Token,
                         isAllowed: path => ModSelectionStore.Allows(path, null),
                         appDataRoot: _appDataRoot,
-                        extraModFolders: isCurrent ? extra : null);
+                        extraModFolders: isCurrent ? extra : null,
+                        narration: narration);
 
                     if (report.Translated > 0 || report.GameUpdated)
                     {

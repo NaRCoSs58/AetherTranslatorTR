@@ -108,8 +108,11 @@ public static class TranslationContextProfile
 
     public static string CacheScope(TranslationOptions options)
     {
-        bool literary = options.LiteraryBookTranslation && IsLiteraryBookSupported(options.TargetGameFamily);
-        bool falloutNotes = options.FalloutNoteTranslation && IsFalloutNoteSupported(options.TargetGameFamily);
-        return $"game={options.TargetGameFamily}|{options.TargetLanguageCode}|character={options.CharacterProfile}|literaryBooks={literary}|falloutNotes={falloutNotes}";
+        // Anlatım profili çeviriden sonra uygulanır (NarrationStyle); bu yüzden hafıza oyun başına tektir. Profil değiştirmek
+        // her şeyi baştan çevirtmez. Eski profil kapsamlarındaki satırlar CacheScopePrefix ile yine bulunur.
+        return $"{CacheScopePrefix(options)}character=Neutral|literaryBooks=False|falloutNotes={IsFalloutNoteSupported(options.TargetGameFamily)}";
     }
+
+    public static string CacheScopePrefix(TranslationOptions options) =>
+        $"game={options.TargetGameFamily}|{options.TargetLanguageCode}|";
 }

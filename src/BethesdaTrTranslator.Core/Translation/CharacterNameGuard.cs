@@ -43,6 +43,7 @@ namespace BethesdaTrTranslator.Core.Translation
             "warlock", "necromancer", "conjurer", "illusionist", "spellsword", "battlemage", "nightblade",
             "agent", "spy", "overseer", "mayor", "sheriff", "deputy", "judge", "warden", "keeper", "custodian",
             "minuteman", "minutemen", "regulator",
+            "dragonborn", "last", "captured", "justicar", "ambassador", "dominion", "aldmeri", "dummy", "target",
             // factions / races / peoples used as generic labels
             "imperial", "stormcloak", "thalmor", "forsworn", "nord", "breton", "redguard", "orc", "orcish",
             "khajiit", "argonian", "altmer", "bosmer", "dunmer", "elf", "elven", "dwarf", "dwarven", "human",

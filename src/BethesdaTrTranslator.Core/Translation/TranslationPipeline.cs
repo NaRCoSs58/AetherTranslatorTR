@@ -191,9 +191,15 @@ namespace BethesdaTrTranslator.Core.Translation
 
             // Unique character names are collected before any cache/glossary decision so every later step
             // (masking, glossary consistency, cache acceptance) keeps them verbatim inside other lines too.
+            // Oyunun kendi Türkçesinde karşılığı olan ad ("Olaf One-Eye" → "Tekgöz Olaf") oyundaki gibi yazılır, korunmaz.
+            var gameNames = new HashSet<string>(StringComparer.Ordinal);
+            if (options.ProtectCharacterNames)
+                foreach (var kv in _cache.LoadReference(workspace.Entries.Where(e => e.IsCharacterNameCandidate).Select(e => e.OriginalText)))
+                    if (!string.Equals(kv.Key.Trim(), kv.Value.Trim(), StringComparison.OrdinalIgnoreCase)) gameNames.Add(kv.Key);
+            bool KeepName(TranslatableEntry e) => CharacterNameGuard.ShouldKeepOriginal(e, options, _glossary) && !gameNames.Contains(e.OriginalText);
             _names = options.ProtectCharacterNames
                 ? new ProtectedNameSet(workspace.Entries
-                    .Where(e => CharacterNameGuard.ShouldKeepOriginal(e, options, _glossary))
+                    .Where(KeepName)
                     .Select(e => e.OriginalText)
                     .Concat(family == GameFamily.Skyrim && options.SkipSkyrimDragonLanguage
                         ? workspace.Entries.SelectMany(e => ContentAnalyzer.CollectMixedDovahzulWords(e.OriginalText))
@@ -235,9 +241,15 @@ namespace BethesdaTrTranslator.Core.Translation
                     TryUnwrapBracketedOption(e.OriginalText, out string inner)) { e.OriginalText = inner; bracketed.Add(e); }
 
             string cacheScope = TranslationContextProfile.CacheScope(options);
+            // Oyunun kendi Türkçesi: modda oyundakiyle aynı İngilizce satır varsa aynı karşılık kullanılır ("Iron Mace" her yerde aynı ad).
+            var allSources = entriesList.Select(e => e.OriginalText).Distinct(StringComparer.Ordinal).ToList();
+            var referenceMap = _cache.LoadReference(allSources);
+            foreach (var kv in referenceMap.ToList())
+                if (string.Equals(kv.Key.Trim(), kv.Value.Trim(), StringComparison.Ordinal) || IsUntranslatedEcho(kv.Key, kv.Value) || !TagProtector.ValidateTagParity(kv.Key, kv.Value))
+                    referenceMap.Remove(kv.Key);
             // Çeviri hafızasından öğrenilen yazım denetimi: düşmüş Türkçe harf, zaten Türkçe satır, yarım İngilizce çıktı.
-            var spelling = await Task.Run(() => new TurkishSpelling(_cache.LoadAllForLanguage(cacheScope)), ct);
-            var cachedMap = _cache.LoadForSources(entriesList.Select(e => e.OriginalText), cacheScope);
+            var spelling = await Task.Run(() => new TurkishSpelling(_cache.LoadAllForLanguage(cacheScope).Concat(_cache.LoadReferenceAll())), ct);
+            var cachedMap = _cache.LoadForSourcesWithOlderScopes(allSources, cacheScope, TranslationContextProfile.CacheScopePrefix(options));
             // Motorun İngilizceyi aynen geri verdiği kayıtlar "çeviri" sayılmaz: çok kelimeli İngilizce satır yeniden çevrilir.
             foreach (var kv in cachedMap.ToList())
                 if (IsUntranslatedEcho(kv.Key, kv.Value) || !IsCacheSafe(kv.Key, kv.Value) || spelling.IsHalfEnglish(kv.Key, kv.Value)) cachedMap.Remove(kv.Key);
@@ -282,7 +294,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 (idx, _, state) =>
                 {
                     var entry = entriesList[idx];
-                    if (CharacterNameGuard.ShouldKeepOriginal(entry, options, _glossary))
+                    if (KeepName(entry))
                     {
                         entry.TranslatedText = entry.OriginalText;
                         entry.Status = TranslationEntryStatus.SkippedUntouched;
@@ -386,6 +398,20 @@ namespace BethesdaTrTranslator.Core.Translation
                             return state;
                         }
                         state.Crooked++;
+                    }
+
+                    // 1b. Oyunun kendi Türkçesinde aynı satır varsa o kullanılır.
+                    if (referenceMap.TryGetValue(entry.OriginalText, out string? gameTr))
+                    {
+                        var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, gameTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
+                        if (verdict != QualityVerdict.NeedsRetranslation) // özel adlar da oyundaki yazılışıyla gelir
+                        {
+                            entry.TranslatedText = cleaned;
+                            entry.Status = TranslationEntryStatus.Cached;
+                            entry.QualityValidated = true;
+                            state.GlossaryReady++;
+                            return state;
+                        }
                     }
 
                     // 2. Context-aware glossary & smart RPG phrase engine
@@ -531,6 +557,9 @@ namespace BethesdaTrTranslator.Core.Translation
                 e.TranslatedText = t.StartsWith("<") && t.EndsWith(">") ? t : "<" + t.Trim('<', '>', ' ') + ">";
             }
 
+            // Son denetim: hangi yoldan gelirse gelsin (motor, önbellek, bölünmüş çeviri) bilinen yanlış anlamlar burada düzelir.
+            SenseRepair.ApplyAll(workspace.Entries, family);
+            NarrationStyle.Apply(workspace.Entries, options.CharacterProfile);
             TextPolisher.Apply(workspace.Entries, spelling, family == GameFamily.Skyrim);
             MenuTextFitter.Apply(workspace.Entries);
 
@@ -1041,7 +1070,7 @@ namespace BethesdaTrTranslator.Core.Translation
                             var bookGenre = isBookBatch
                                 ? TranslationContextProfile.ClassifyLiteraryBook(batch[0])
                                 : TranslationContextProfile.LiteraryBookGenre.GeneralFantasy;
-                            string context = TranslationContextProfile.Build(options.CharacterProfile, isBookBatch, family, bookGenre, isFalloutNoteBatch);
+                            string context = TranslationContextProfile.Build("Neutral", isBookBatch, family, bookGenre, isFalloutNoteBatch);
                             bool supportsDeepLContext = options.EngineMode is TranslationEngineMode.DeepLOnly or TranslationEngineMode.DeepLAndHybrid;
                             List<string?> rawResults;
                             bool[] responseValid;
@@ -1456,7 +1485,7 @@ namespace BethesdaTrTranslator.Core.Translation
                         var genre = literaryBooks
                             ? TranslationContextProfile.ClassifyLiteraryBook(batch[0])
                             : TranslationContextProfile.LiteraryBookGenre.GeneralFantasy;
-                        string repairContext = TranslationContextProfile.Build(options.CharacterProfile, literaryBooks, family, genre, falloutNotes);
+                        string repairContext = TranslationContextProfile.Build("Neutral", literaryBooks, family, genre, falloutNotes);
                         List<string> rawResults = (altMode is TranslationEngineMode.DeepLOnly or TranslationEngineMode.DeepLAndHybrid) &&
                             _translator is IContextAwareOnlineTranslator contextual
                             ? await contextual.TranslateBatchWithContextAsync(maskedInputs, altMode, repairContext, batchCt)

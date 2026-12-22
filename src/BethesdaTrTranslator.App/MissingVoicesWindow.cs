@@ -93,7 +93,7 @@ public sealed class MissingVoicesWindow : Window
             text.Children.Add(g.ReadyLines > 0
                 ? Line($"{g.ReadyLines} konuşma karakterin orijinal sesiyle tamamlanabilir ({g.Ready.Count} ses dosyası)", "#86EFAC")
                 : Line("Oyunda aynı cümlenin kaydı yok", "#FCA5A5"));
-            _list.Children.Add(new Border { Background = Brush("#171A22"), CornerRadius = new CornerRadius(6), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Child = text });
+            _list.Children.Add(new Border { Background = Brush("#171A22"), CornerRadius = new CornerRadius(0), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Child = text });
         }
     }
 

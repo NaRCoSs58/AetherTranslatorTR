@@ -109,7 +109,7 @@ public sealed class MissingModsWindow : Window
         DockPanel.SetDock(actions, Dock.Right);
         row.Children.Add(actions);
         row.Children.Add(text);
-        return new Border { Background = Brush("#171A22"), CornerRadius = new CornerRadius(6), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Child = row };
+        return new Border { Background = Brush("#171A22"), CornerRadius = new CornerRadius(0), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Child = row };
     }
 
     private static Button Action(string text, Func<Task> run)

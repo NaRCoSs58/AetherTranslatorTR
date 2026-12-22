@@ -188,7 +188,7 @@ public sealed class ModLibraryWindow : Window
         var card = new Border
         {
             Margin = new Thickness(6), Opacity = mod.Enabled ? 1.0 : 0.6,
-            Background = Brush("#1C1E26"), CornerRadius = new CornerRadius(6),
+            Background = Brush("#1C1E26"), CornerRadius = new CornerRadius(0),
             BorderBrush = Brush(mod.HasUpdate ? "#F59E0B" : "#2C2F3A"), BorderThickness = new Thickness(1)
         };
         var grid = new Grid { Margin = new Thickness(10) };
@@ -306,7 +306,7 @@ public sealed class ModLibraryWindow : Window
 
     private UIElement BuildImage(ManagedMod mod, ModMetadata meta, string gameName)
     {
-        var frame = new Border { CornerRadius = new CornerRadius(4), ClipToBounds = true, Background = Brush("#1C1E26"), VerticalAlignment = VerticalAlignment.Top };
+        var frame = new Border { CornerRadius = new CornerRadius(0), ClipToBounds = true, Background = Brush("#1C1E26"), VerticalAlignment = VerticalAlignment.Top };
         // Her kartta 16:9 sabit oran: resim tam sığar, hepsi eşit boyda.
         frame.SizeChanged += (_, e) => { if (e.WidthChanged) frame.Height = e.NewSize.Width * 9.0 / 16.0; };
         // Resim gelene kadar moda özgü renkli kapak + modun adı (her mod farklı görünür; aynı resim tekrarlanmaz).
@@ -471,7 +471,7 @@ public sealed class ModLibraryWindow : Window
 
     private static Border Badge(string text, string bg, string fg) => new()
     {
-        Background = Brush(bg), CornerRadius = new CornerRadius(3), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(0, 0, 6, 0),
+        Background = Brush(bg), CornerRadius = new CornerRadius(0), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(0, 0, 6, 0),
         Child = new TextBlock { Text = text, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush(fg) }
     };
 

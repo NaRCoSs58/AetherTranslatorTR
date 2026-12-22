@@ -187,7 +187,38 @@ namespace BethesdaTrTranslator.Core.Translation
             return dict;
         }
 
-        public Dictionary<string, string> LoadForSources(IEnumerable<string> sources, string targetLang = "tr")
+        /// <summary>Topluluk yamasından aktarılmış satırlar: oyunun kendi Türkçesi (yalnız bu bilgisayardaki hafızada bulunur).</summary>
+        public Dictionary<string, string> LoadReference(IEnumerable<string> sources) =>
+            LoadForSources(sources, "target_lang = $lang AND engine = 'community-tm'", "tr");
+
+        public Dictionary<string, string> LoadReferenceAll()
+        {
+            var dict = new Dictionary<string, string>(StringComparer.Ordinal);
+            lock (_gate)
+            {
+                using var cmd = _connection.CreateCommand();
+                cmd.CommandText = "SELECT source_text, translated_text FROM translations WHERE target_lang = 'tr' AND engine = 'community-tm'";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read()) dict[reader.GetString(0)] = reader.GetString(1);
+            }
+            return dict;
+        }
+
+        /// <summary>Asıl kapsamda bulunmayan satırlar için aynı oyunun eski profil kapsamlarına da bakar.</summary>
+        public Dictionary<string, string> LoadForSourcesWithOlderScopes(IReadOnlyCollection<string> sources, string scope, string scopePrefix)
+        {
+            var result = LoadForSources(sources, scope);
+            var missing = sources.Where(s => !string.IsNullOrWhiteSpace(s) && !result.ContainsKey(s)).ToList();
+            if (missing.Count > 0)
+                foreach (var kv in LoadForSources(missing, "substr(target_lang, 1, length($lang)) = $lang", scopePrefix))
+                    result.TryAdd(kv.Key, kv.Value);
+            return result;
+        }
+
+        public Dictionary<string, string> LoadForSources(IEnumerable<string> sources, string targetLang = "tr") =>
+            LoadForSources(sources, "target_lang = $lang", targetLang);
+
+        private Dictionary<string, string> LoadForSources(IEnumerable<string> sources, string filter, string targetLang)
         {
             var hashes = new HashSet<string>(StringComparer.Ordinal);
             var seenSources = new HashSet<string>(StringComparer.Ordinal);
@@ -238,12 +269,12 @@ namespace BethesdaTrTranslator.Core.Translation
 
                 using (var cmd = _connection.CreateCommand())
                 {
-                    cmd.CommandText = @"SELECT source_text, translated_text FROM translations
-                        WHERE target_lang = $lang AND source_hash IN
+                    cmd.CommandText = $@"SELECT source_text, translated_text FROM translations
+                        WHERE {filter} AND source_hash IN
                             (SELECT hash FROM requested_translation_hashes)
                         UNION
                         SELECT source_text, translated_text FROM translations
-                        WHERE target_lang = $lang AND source_normalized_hash IN
+                        WHERE {filter} AND source_normalized_hash IN
                             (SELECT hash FROM requested_translation_hashes)";
                     cmd.Parameters.AddWithValue("$lang", targetLang);
                     using var reader = cmd.ExecuteReader();
@@ -251,6 +282,17 @@ namespace BethesdaTrTranslator.Core.Translation
                         result[reader.GetString(0)] = reader.GetString(1);
                 }
             }
+            // Yalnız harf büyüklüğü farklı kayıt ("Nightingale Armor" / "Nightingale armor") istenen satıra da verilir.
+            // Tamamı büyük harfli başlıkla normal satır birbirinin yerine kullanılmaz.
+            var bySpelling = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in result) bySpelling.TryAdd(kv.Key.Trim(), kv.Key);
+            foreach (string source in seenSources)
+                if (!result.ContainsKey(source) && bySpelling.TryGetValue(source.Trim(), out string? stored) &&
+                    char.IsUpper(stored.TrimStart()[0]) == char.IsUpper(source.TrimStart()[0]) && AllCaps(stored) == AllCaps(source))
+                {
+                    string tr = result[stored];
+                    result[source] = source[..(source.Length - source.TrimStart().Length)] + tr.Trim() + source[source.TrimEnd().Length..];
+                }
             return result;
         }
 
@@ -296,6 +338,8 @@ namespace BethesdaTrTranslator.Core.Translation
                 tx.Commit();
             }
         }
+
+        private static bool AllCaps(string s) => !s.Any(char.IsLower);
 
         private static string ComputeHash(string text)
         {

@@ -39,8 +39,8 @@
         <sys:Double x:Key="NavMarkerOpacity">0</sys:Double>
 
         <!-- Dynamic Per-Game Shape Geometry -->
-        <CornerRadius x:Key="CardCorner">11</CornerRadius>
-        <CornerRadius x:Key="ButtonCorner">7</CornerRadius>
+        <CornerRadius x:Key="CardCorner">0</CornerRadius>
+        <CornerRadius x:Key="ButtonCorner">0</CornerRadius>
 
         <!-- Dynamic Embedded Per-Game Font Families (100% Turkish glyph verified) -->
         <FontFamily x:Key="GameHeadingFont">pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Space Grotesk, Segoe UI</FontFamily>
@@ -144,7 +144,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border x:Name="LeftBar" Width="3.5" Height="18" CornerRadius="1" Margin="0,0,10,0"
+                                        <Border x:Name="LeftBar" Width="3.5" Height="18" CornerRadius="0" Margin="0,0,10,0"
                                                 Background="{DynamicResource AccentGold}" Visibility="Collapsed"/>
                                         <TextBlock x:Name="Marker" Grid.Column="1" Text="&#9654;" FontSize="9" VerticalAlignment="Center" Margin="0,0,8,0"
                                                    Foreground="{DynamicResource AccentGold}" Opacity="0" IsHitTestVisible="False"/>
@@ -200,7 +200,7 @@
                 </Grid.ColumnDefinitions>
                 <Border x:Name="Border" Grid.ColumnSpan="2" CornerRadius="{DynamicResource ButtonCorner}"
                         Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
-                    <Border x:Name="LeftBlade" Width="2.5" HorizontalAlignment="Left" Margin="1,4,0,4" CornerRadius="1"
+                    <Border x:Name="LeftBlade" Width="2.5" HorizontalAlignment="Left" Margin="1,4,0,4" CornerRadius="0"
                             Background="{DynamicResource AccentGold}" Opacity="0.65"/>
                 </Border>
                 <Path Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -266,7 +266,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="0" Padding="{TemplateBinding Padding}">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -509,7 +509,7 @@
                             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ButtonCorner}"/>
                             <Border x:Name="PART_Track" Margin="1.5" CornerRadius="{DynamicResource ButtonCorner}" ClipToBounds="True">
-                                <Rectangle x:Name="PART_Indicator" HorizontalAlignment="Left" RadiusX="3" RadiusY="3"
+                                <Rectangle x:Name="PART_Indicator" HorizontalAlignment="Left" RadiusX="0" RadiusY="0"
                                            Fill="{TemplateBinding Foreground}"/>
                             </Border>
                         </Grid>

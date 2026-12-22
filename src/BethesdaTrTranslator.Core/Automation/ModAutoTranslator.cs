@@ -69,7 +69,8 @@ namespace BethesdaTrTranslator.Core.Automation
             CancellationToken ct,
             Func<string, bool>? isAllowed = null,
             string? appDataRoot = null,
-            IEnumerable<string>? extraModFolders = null)
+            IEnumerable<string>? extraModFolders = null,
+            string? narration = null)
         {
             var report = new AutoModRunReport();
             if (!IsSupported(profile.GameType))
@@ -86,7 +87,7 @@ namespace BethesdaTrTranslator.Core.Automation
             }
             try
             {
-                return await RunCoreAsync(profile, gameInstallPath, translate, log, ct, isAllowed, appDataRoot, extraModFolders, report);
+                return await RunCoreAsync(profile, gameInstallPath, translate, log, ct, isAllowed, appDataRoot, extraModFolders, report, narration);
             }
             catch (OperationCanceledException)
             {
@@ -106,7 +107,7 @@ namespace BethesdaTrTranslator.Core.Automation
             GameProfile profile, string installPath,
             Func<IReadOnlyList<DiscoveredPlugin>, string, CancellationToken, Task<string?>> translate,
             IProgress<string>? log, CancellationToken ct, Func<string, bool>? isAllowed, string? appDataRoot,
-            IEnumerable<string>? extraModFolders, AutoModRunReport report)
+            IEnumerable<string>? extraModFolders, AutoModRunReport report, string? narration)
         {
             if (IsGameRunning(profile))
             {
@@ -119,6 +120,7 @@ namespace BethesdaTrTranslator.Core.Automation
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
             var ledger = new ModLedger(ModLedger.DefaultPathFor(profile.GameType, root));
             ledger.Load();
+            ledger.UseNarration(narration);
 
             report.GameUpdated = ledger.UpdateGameSignature(GameExeSignature(profile, installPath));
             if (report.GameUpdated) log?.Report("Oyun güncellenmiş; ana oyun çevirisi yenilenmeli.");
@@ -126,6 +128,7 @@ namespace BethesdaTrTranslator.Core.Automation
             var scanned = await Task.Run(() => PluginScanner.ScanPlugins(profile, installPath, extraModFolders), ct);
             var mods = scanned.Where(p => p.Category == PluginCategory.Mod || !string.IsNullOrEmpty(p.SourceDirectory)).ToList();
 
+            var renew = OutdatedOwnTranslations(mods, ledger, Path.Combine(root, "ModBackups"));
             var toTranslate = new List<(DiscoveredPlugin Plugin, string OrigHash)>();
             foreach (var p in mods)
             {
@@ -138,7 +141,7 @@ namespace BethesdaTrTranslator.Core.Automation
                     report.Failed++; report.Messages.Add($"{p.FileName}: okunamadı ({ex.Message})"); continue;
                 }
                 var entry = ledger.Get(p.FilePath);
-                var action = ModLedger.Decide(entry, hash, p.Selected);
+                var action = ModLedger.Decide(entry, hash, p.Selected || renew.Contains(p.FilePath));
                 switch (action)
                 {
                     case ModLedgerAction.SkipAlreadyTranslated: report.SkippedAlready++; break;
@@ -146,6 +149,7 @@ namespace BethesdaTrTranslator.Core.Automation
                     default:
                         if (entry != null && !string.Equals(entry.TranslatedHash, hash, StringComparison.OrdinalIgnoreCase))
                             log?.Report($"{p.FileName}: dosya değişmiş (mod güncellenmiş), yeniden çevrilecek.");
+                        p.Selected = true;
                         toTranslate.Add((p, hash));
                         break;
                 }
@@ -163,6 +167,11 @@ namespace BethesdaTrTranslator.Core.Automation
                 report.Messages.Add("Oyun açık; mod dosyalarına yazılmadı.");
                 return report;
             }
+
+            // Daha önce çevirdiğimiz modlar yeniden çevrilirken kaynak modun orijinali olur, eski Türkçemiz değil.
+            using var originals = ModOriginalSession.Begin(toTranslate.Select(t => t.Plugin), Path.Combine(installPath, "Data"), Path.Combine(root, "ModBackups"));
+            if (originals.Count > 0)
+                toTranslate = toTranslate.Select(t => (t.Plugin, ModLedger.HashFiles(FilesOf(t.Plugin)))).ToList();
 
             string outFolder = Path.Combine(root, "ModTranslations", "auto_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             Directory.CreateDirectory(outFolder);
@@ -197,6 +206,7 @@ namespace BethesdaTrTranslator.Core.Automation
             var result = await Task.Run(() => ModInPlaceWriter.Apply(targets, Path.Combine(root, "ModBackups"), profile.GameType), CancellationToken.None);
             report.BackupDirectory = result.BackupDirectory;
             foreach (string m in result.Messages.Take(30)) report.Messages.Add("atlandı: " + m);
+            originals.Dispose(); // yeni çevirisi yazılmayan dosyaya eski Türkçesi döner; defter son hali kaydeder
 
             foreach (var s in stable)
             {
@@ -223,14 +233,30 @@ namespace BethesdaTrTranslator.Core.Automation
             return report;
         }
 
+        /// <summary>
+        /// "Zaten Türkçe" görünen ama Türkçesi bizim eski çevirimiz olan ve defterde güncel kaydı bulunmayan modlar
+        /// (program kuralları veya anlatım profili değişmiş): yeniden çevrilmeleri gerekir.
+        /// </summary>
+        private static HashSet<string> OutdatedOwnTranslations(IEnumerable<DiscoveredPlugin> mods, ModLedger ledger, string backupRoot) =>
+            ModOriginalSession.WrittenByUs(mods.Where(p => !p.Selected && p.ModVerdict == "ZATEN TÜRKÇE" && ledger.Get(p.FilePath) == null).Select(p => p.FilePath), backupRoot);
+
+        public static HashSet<string> OutdatedOwnTranslations(GameProfile profile, IEnumerable<DiscoveredPlugin> mods, string appDataRoot, string? narration)
+        {
+            var ledger = new ModLedger(ModLedger.DefaultPathFor(profile.GameType, appDataRoot));
+            ledger.Load();
+            ledger.UseNarration(narration);
+            return OutdatedOwnTranslations(mods, ledger, Path.Combine(appDataRoot, "ModBackups"));
+        }
+
         /// <summary>Elle yapılan mod çevirisini deftere işler (Mod Kütüphanesi "Türkçe çevirisi yapıldı" der; otomatik çalışma tekrar çevirmez).</summary>
-        public static void RecordManual(GameProfile profile, IEnumerable<DiscoveredPlugin> plugins, IReadOnlyList<ModInPlaceTarget> targets, ModInPlaceResult result, string? appDataRoot = null)
+        public static void RecordManual(GameProfile profile, IEnumerable<DiscoveredPlugin> plugins, IReadOnlyList<ModInPlaceTarget> targets, ModInPlaceResult result, string? appDataRoot = null, string? narration = null)
         {
             try
             {
                 string root = appDataRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
                 var ledger = new ModLedger(ModLedger.DefaultPathFor(profile.GameType, root));
                 ledger.Load();
+                ledger.UseNarration(narration);
                 foreach (var p in plugins)
                 {
                     bool written = targets.Any(t => string.Equals(t.OwnerPlugin, p.FilePath, StringComparison.OrdinalIgnoreCase) && File.Exists(t.TargetPath) && File.Exists(t.OutputFile) &&

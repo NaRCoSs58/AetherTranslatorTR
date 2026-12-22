@@ -21,12 +21,12 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Steel Plate"] = "Çelik Plaka",
             ["Elven"] = "Elf",
             ["Elven Gilded"] = "Yaldızlı Elf",
-            ["Dwarven"] = "Cüce",
+            ["Dwarven"] = "Dwemer",
             ["Orcish"] = "Ork",
-            ["Glass"] = "Cam",
+            ["Glass"] = "Kristal",
             ["Ebony"] = "Abanoz",
-            ["Daedric"] = "Daedrik",
-            ["Dragonbone"] = "Ejderha Kemiği",
+            ["Daedric"] = "Daedra",
+            ["Dragonbone"] = "Ejderkemiği",
             ["Dragonscale"] = "Ejderha Pulu",
             ["Dragonplate"] = "Ejderha Plaka",
             ["Stalhrim"] = "Stalhrim",
@@ -47,7 +47,7 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Bonemold"] = "Kemik Kalıp",
             ["Amber"] = "Kehribar",
             ["Madness"] = "Delilik",
-            ["Falmer"] = "Falmer",
+            ["Falmer"] = "Yitikelf",
             ["Forsworn"] = "Yeminli",
             ["Nightingale"] = "Bülbül",
             ["Dawnguard"] = "Şafakmuhafızı",
@@ -61,7 +61,7 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Rusty"] = "Paslı",
             ["Honed"] = "Bilenmiş",
             ["Supple"] = "Esnek",
-            ["Draugr"] = "Draugr",
+            ["Draugr"] = "Metfun",
             ["Thieves Guild"] = "Hırsızlar Loncası",
             ["Dark Brotherhood"] = "Karanlık Kardeşlik",
             ["Shrouded"] = "Kefenli",
@@ -69,8 +69,8 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Novice"] = "Acemi",
             ["Apprentice"] = "Çırak",
             ["Adept"] = "Kalfa",
-            ["Expert"] = "Uzman",
-            ["Master"] = "Usta"
+            ["Expert"] = "Usta",
+            ["Master"] = "Üstat"
         };
 
         private static readonly Dictionary<string, string> Items = new(StringComparer.OrdinalIgnoreCase)
@@ -79,21 +79,21 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Greatsword"] = "Büyük Kılıç",
             ["Dagger"] = "Hançer",
             ["War Axe"] = "Savaş Baltası",
-            ["Battleaxe"] = "Çift Elli Balta",
+            ["Battleaxe"] = "Cenkbaltası",
             ["Mace"] = "Gürz",
-            ["Warhammer"] = "Savaş Çekici",
+            ["Warhammer"] = "Savaşbalyozu",
             ["Bow"] = "Yay",
             ["Crossbow"] = "Arbalet",
             ["Arrow"] = "Ok",
             ["Arrows"] = "Oklar",
-            ["Bolt"] = "Arbalet Oku",
-            ["Bolts"] = "Arbalet Okları",
+            ["Bolt"] = "Kısa Ok",
+            ["Bolts"] = "Kısa Oklar",
             ["Shield"] = "Kalkan",
             ["Helmet"] = "Miğfer",
             ["Helm"] = "Miğfer",
             ["Armor"] = "Zırh",
             ["Cuirass"] = "Göğüslük",
-            ["Boots"] = "Çizme",
+            ["Boots"] = "Çizmeler",
             ["Gauntlets"] = "Eldiven",
             ["Bracers"] = "Bileklik",
             ["Gloves"] = "Eldiven",
@@ -113,7 +113,7 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Note"] = "Not",
             ["Letter"] = "Mektup",
             ["Diary"] = "Günce",
-            ["Scroll"] = "Parşömen",
+            ["Scroll"] = "Tomar",
             ["Staff"] = "Asa",
             ["Ingot"] = "Külçe",
             ["Ore"] = "Cevher",
@@ -181,12 +181,12 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Lightning"] = "Yıldırım",
             ["Smithing"] = "Demircilik",
             ["Alchemy"] = "Simya",
-            ["Enchanting"] = "Büyücülük",
+            ["Enchanting"] = "Tılsımlama",
             ["Destruction"] = "Yıkım",
             ["Restoration"] = "Yenilenme",
             ["Conjuration"] = "Çağrı",
-            ["Illusion"] = "İllüzyon",
-            ["Alteration"] = "Değişim",
+            ["Illusion"] = "Yanılsama",
+            ["Alteration"] = "Başkalaşım",
             ["Sneaking"] = "Gizlilik",
             ["Sneak"] = "Gizlilik",
             ["Lockpicking"] = "Kilit Açma",
@@ -196,10 +196,10 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Two-Handed"] = "Çift El",
             ["Heavy Armor"] = "Ağır Zırh",
             ["Light Armor"] = "Hafif Zırh",
-            ["Blocking"] = "Bloklama",
+            ["Blocking"] = "Engelleme",
             ["Health"] = "Sağlık",
-            ["Magicka"] = "Büyü",
-            ["Stamina"] = "Dayanıklılık",
+            ["Magicka"] = "Efsun",
+            ["Stamina"] = "Kuvvet",
             ["Carry Weight"] = "Taşıma Kapasitesi",
             ["Waterbreathing"] = "Su Altında Nefes",
             ["Muffling"] = "Sessiz Adım",
@@ -211,10 +211,10 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Resist Magic"] = "Büyü Direnci",
             ["Resist Poison"] = "Zehir Direnci",
             ["Resist Disease"] = "Hastalık Direnci",
-            ["Soul Snares"] = "Ruh Tuzağı",
+            ["Soul Snares"] = "Ruh Kapanı",
             ["Soul Stealing"] = "Ruh Çalma",
-            ["Soul Trap"] = "Ruh Tuzağı",
-            ["Turning"] = "Ölümsüz Kovma",
+            ["Soul Trap"] = "Ruh Kapanı",
+            ["Turning"] = "Hortlak Püskürtme",
             ["Fear"] = "Korku",
             ["Absorption"] = "Emilim",
             ["Leeching"] = "Sağlık Emme",
@@ -225,16 +225,16 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Vigorous Healing"] = "Güçlü İyileşme",
             ["Extreme Healing"] = "Üstün İyileşme",
             ["Ultimate Healing"] = "Nihai İyileşme",
-            ["Minor Magicka"] = "Küçük Büyü",
-            ["Plentiful Magicka"] = "Bol Büyü",
-            ["Vigorous Magicka"] = "Güçlü Büyü",
-            ["Extreme Magicka"] = "Üstün Büyü",
-            ["Ultimate Magicka"] = "Nihai Büyü",
-            ["Minor Stamina"] = "Küçük Dayanıklılık",
-            ["Plentiful Stamina"] = "Bol Dayanıklılık",
-            ["Vigorous Stamina"] = "Güçlü Dayanıklılık",
-            ["Extreme Stamina"] = "Üstün Dayanıklılık",
-            ["Ultimate Stamina"] = "Nihai Dayanıklılık",
+            ["Minor Magicka"] = "Küçük Efsun",
+            ["Plentiful Magicka"] = "Bol Efsun",
+            ["Vigorous Magicka"] = "Güçlü Efsun",
+            ["Extreme Magicka"] = "Üstün Efsun",
+            ["Ultimate Magicka"] = "Nihai Efsun",
+            ["Minor Stamina"] = "Küçük Kuvvet",
+            ["Plentiful Stamina"] = "Bol Kuvvet",
+            ["Vigorous Stamina"] = "Güçlü Kuvvet",
+            ["Extreme Stamina"] = "Üstün Kuvvet",
+            ["Ultimate Stamina"] = "Nihai Kuvvet",
             ["Invisibility"] = "Görünmezlik",
             ["Paralysis"] = "Felç",
             ["True Shot"] = "Keskin Nişancılık",
@@ -337,7 +337,7 @@ namespace BethesdaTrTranslator.Core.Translation
             {
                 string noun = mScroll.Groups[1].Value.Equals("Staff", StringComparison.OrdinalIgnoreCase)
                     ? "Asası"
-                    : "Parşömeni";
+                    : "Tomarı";
                 string inner = mScroll.Groups[2].Value.Trim();
                 if (glossary.TryExactMatch(inner, out string trInner) ||
                     TryTranslateEnchantOrEffect(inner, glossary, out trInner))
@@ -355,7 +355,11 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (TryTranslateMaterialItem(left, out string trLeft) &&
                     TryTranslateEnchantOrEffect(right, glossary, out string trRight))
                 {
-                    turkish = $"{trRight} — {trLeft}";
+                    // "Kıvılcımlar — Dwemer Kılıç" yerine tamlama: "Kıvılcımlar Dwemer Kılıcı".
+                    int cut = trLeft.LastIndexOf(' ') + 1;
+                    string noun = trLeft[cut..];
+                    bool possessed = noun is "Cenkbaltası" or "Baltası" or "Savaşbalyozu" or "Göğüslük";
+                    turkish = $"{trRight} {trLeft[..cut]}{(possessed ? noun : TurkishInflector.Transfer(noun, noun, noun, true, true) ?? noun)}";
                     return true;
                 }
             }

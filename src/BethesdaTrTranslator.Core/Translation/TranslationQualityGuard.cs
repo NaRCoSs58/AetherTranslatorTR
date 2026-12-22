@@ -214,9 +214,11 @@ namespace BethesdaTrTranslator.Core.Translation
 
         public static bool HasUnexpectedForeignScript(string source, string translated)
         {
-            bool sourceHasForeign = ContainsNonLatinScript(source);
-            if (sourceHasForeign) return false;
-            return ContainsNonLatinScript(translated);
+            if (!ContainsNonLatinScript(translated)) return false;
+            if (!ContainsNonLatinScript(source)) return true;
+            // Yabancı dilde yazılmış mod (Rusça, Korece…): çıktının harflerinin çoğu hâlâ o alfabedeyse satır çevrilmemiş demektir.
+            int letters = translated.Count(char.IsLetter), foreign = translated.Count(c => char.IsLetter(c) && ContainsNonLatinScript(c.ToString()));
+            return foreign * 4 > letters;
         }
 
         private static bool ContainsNonLatinScript(string text)

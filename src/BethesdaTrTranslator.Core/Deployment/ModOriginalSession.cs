@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
+using BethesdaTrTranslator.Core.Formats;
+using BethesdaTrTranslator.Core.Models;
+
+namespace BethesdaTrTranslator.Core.Deployment
+{
+    /// <summary>
+    /// Daha önce çevirdiğimiz mod dosyalarını, çeviri süresince yedekteki orijinaline döndürür; böylece yeni terimler ve
+    /// anlatım profili eski Türkçe satırların üstüne değil modun kendi metnine uygulanır. <see cref="Dispose"/> çağrılınca,
+    /// yerine yeni çeviri yazılmamış her dosyaya eski Türkçesi geri konur (hata, iptal, internet kesintisi).
+    /// Yalnızca içeriği bizim yazdığımızla birebir aynı olan dosyaya dokunur; güncellenmiş mod dosyası olduğu gibi kalır.
+    /// </summary>
+    public sealed class ModOriginalSession : IDisposable
+    {
+        private sealed class Step
+        {
+            public string Target { get; set; } = string.Empty;
+            public string Backup { get; set; } = string.Empty;
+            public string OriginalSha { get; set; } = string.Empty;
+            public string NewSha { get; set; } = string.Empty;
+            public bool Created { get; set; }
+        }
+
+        private readonly List<(string Path, byte[] Turkish, string OriginalSha)> _items = new();
+        public int Count => _items.Count;
+
+        public static ModOriginalSession Begin(IEnumerable<DiscoveredPlugin> plugins, string gameDataPath, string backupRoot)
+        {
+            var session = new ModOriginalSession();
+            var history = ReadHistory(backupRoot);
+            if (history.Count == 0) return session;
+
+            var owned = new OwnedFiles(plugins, gameDataPath);
+            try
+            {
+                foreach (var (path, steps) in history)
+                {
+                    if (!File.Exists(path) || !owned.Contains(path)) continue;
+                    session.TryRevert(path, steps);
+                }
+            }
+            catch { session.Dispose(); throw; }
+            return session;
+        }
+
+        /// <summary>Verilen dosyalardan, şu anki içeriği bizim yazdığımız çeviri olanlar.</summary>
+        public static HashSet<string> WrittenByUs(IEnumerable<string> paths, string backupRoot)
+        {
+            var ours = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var history = ReadHistory(backupRoot);
+            foreach (string p in paths)
+            {
+                try
+                {
+                    if (!history.TryGetValue(Path.GetFullPath(p), out var steps) || !File.Exists(p)) continue;
+                    string sha = Sha(File.ReadAllBytes(p));
+                    if (steps.Any(x => string.Equals(x.S.NewSha, sha, StringComparison.OrdinalIgnoreCase))) ours.Add(p);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            return ours;
+        }
+
+        private static Dictionary<string, List<(Step S, string Dir)>> ReadHistory(string backupRoot)
+        {
+            var history = new Dictionary<string, List<(Step S, string Dir)>>(StringComparer.OrdinalIgnoreCase);
+            if (!Directory.Exists(backupRoot)) return history;
+            foreach (string dir in Directory.GetDirectories(backupRoot))
+            {
+                string file = Path.Combine(dir, ModInPlaceWriter.ManifestName);
+                if (!File.Exists(file)) continue;
+                try
+                {
+                    byte[] json = File.ReadAllBytes(file);
+                    using (var doc = JsonDocument.Parse(json))
+                        if (doc.RootElement.ValueKind != JsonValueKind.Array) continue; // oyun kurulumu yedeği
+                    foreach (var s in JsonSerializer.Deserialize<List<Step>>(json) ?? new())
+                    {
+                        if (string.IsNullOrEmpty(s.Target) || string.IsNullOrEmpty(s.NewSha)) continue;
+                        string key = Path.GetFullPath(s.Target);
+                        if (!history.TryGetValue(key, out var list)) history[key] = list = new();
+                        list.Add((s, dir));
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException) { }
+            }
+            return history;
+        }
+
+        private void TryRevert(string path, List<(Step S, string Dir)> steps)
+        {
+            try
+            {
+                byte[] current = File.ReadAllBytes(path);
+                string sha = Sha(current);
+                byte[]? original = null;
+                bool created = false;
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { sha };
+                while (true)
+                {
+                    var (s, dir) = steps.FirstOrDefault(x => string.Equals(x.S.NewSha, sha, StringComparison.OrdinalIgnoreCase));
+                    if (s == null) break;
+                    if (s.Created) { created = true; break; }
+                    if (!seen.Add(s.OriginalSha)) break;
+                    string backup = Path.Combine(dir, Path.GetFileName(s.Backup));
+                    if (!File.Exists(backup)) break;
+                    byte[] bytes = File.ReadAllBytes(backup);
+                    if (!string.Equals(Sha(bytes), s.OriginalSha, StringComparison.OrdinalIgnoreCase)) break;
+                    original = bytes;
+                    sha = s.OriginalSha;
+                }
+                if (created)
+                {
+                    _items.Add((path, current, string.Empty));
+                    File.Delete(path);
+                }
+                else if (original != null)
+                {
+                    _items.Add((path, current, sha));
+                    Write(path, original);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+
+        public void Dispose()
+        {
+            foreach (var (path, turkish, originalSha) in _items)
+            {
+                try
+                {
+                    if (originalSha.Length == 0) { if (!File.Exists(path)) File.WriteAllBytes(path, turkish); }
+                    else if (File.Exists(path) && string.Equals(Sha(File.ReadAllBytes(path)), originalSha, StringComparison.OrdinalIgnoreCase)) Write(path, turkish);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            _items.Clear();
+        }
+
+        // Aynı dosyanın üzerine yazılır: Vortex'in sabit bağlantıları ve dosya tarihi (yükleme sırası) korunur.
+        private static void Write(string path, byte[] bytes)
+        {
+            DateTime stamp = File.GetLastWriteTimeUtc(path);
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Read))
+            {
+                fs.SetLength(0);
+                fs.Write(bytes, 0, bytes.Length);
+                fs.Flush(true);
+            }
+            try { File.SetLastWriteTimeUtc(path, stamp); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+
+        private static string Sha(byte[] b) => Convert.ToHexString(SHA256.HashData(b));
+
+        /// <summary>Çevrilecek eklentilere ait dosyalar: eklentinin kendisi, mod klasörü, Data'daki karşılığı, menü metni ve arşivindeki betikler.</summary>
+        private sealed class OwnedFiles
+        {
+            private readonly HashSet<string> _exact = new(StringComparer.OrdinalIgnoreCase);
+            private readonly HashSet<string> _bases = new(StringComparer.OrdinalIgnoreCase);
+            private readonly List<string> _roots = new();
+            private readonly List<string> _archives;
+            private readonly string _data;
+            private HashSet<string>? _scripts;
+
+            public OwnedFiles(IEnumerable<DiscoveredPlugin> plugins, string data)
+            {
+                var list = plugins.Where(p => !string.IsNullOrEmpty(p.FilePath)).ToList();
+                _data = Path.GetFullPath(data).TrimEnd('\\') + "\\";
+                foreach (var p in list)
+                {
+                    _exact.Add(Path.GetFullPath(p.FilePath));
+                    if (!string.IsNullOrEmpty(p.StagingFilePath)) _exact.Add(Path.GetFullPath(p.StagingFilePath!));
+                    _bases.Add(Path.GetFileNameWithoutExtension(p.FilePath));
+                    foreach (string? dir in new[] { p.SourceDirectory, string.IsNullOrEmpty(p.StagingFilePath) ? null : Path.GetDirectoryName(p.StagingFilePath) })
+                    {
+                        if (string.IsNullOrEmpty(dir)) continue;
+                        string root = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
+                        if (!root.Equals(_data, StringComparison.OrdinalIgnoreCase)) _roots.Add(root);
+                    }
+                }
+                _archives = list.SelectMany(p => p.LinkedArchivePaths).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            }
+
+            public bool Contains(string path)
+            {
+                if (_exact.Contains(path) || _roots.Any(r => path.StartsWith(r, StringComparison.OrdinalIgnoreCase))) return true;
+                if (!path.StartsWith(_data, StringComparison.OrdinalIgnoreCase)) return false;
+                string rel = path[_data.Length..];
+                if (_roots.Any(r => File.Exists(r + rel))) return true;
+                if (rel.StartsWith(@"Interface\Translations\", StringComparison.OrdinalIgnoreCase) || rel.StartsWith(@"Strings\", StringComparison.OrdinalIgnoreCase))
+                {
+                    string name = Path.GetFileNameWithoutExtension(rel);
+                    int cut = name.LastIndexOf('_');
+                    return cut > 0 && _bases.Contains(name[..cut]);
+                }
+                return rel.StartsWith(@"Scripts\", StringComparison.OrdinalIgnoreCase) && Scripts().Contains(rel);
+            }
+
+            private HashSet<string> Scripts()
+            {
+                if (_scripts != null) return _scripts;
+                _scripts = new(StringComparer.OrdinalIgnoreCase);
+                foreach (string a in _archives)
+                {
+                    try
+                    {
+                        using var reader = ArchiveFactory.Open(a);
+                        foreach (var e in reader.Files)
+                        {
+                            string v = e.VirtualPath.Replace('/', '\\');
+                            if (v.StartsWith(@"Scripts\", StringComparison.OrdinalIgnoreCase)) _scripts.Add(v);
+                        }
+                    }
+                    catch (Exception) { } // okunamayan arşiv: betikleri bizim sayılmaz, dokunulmaz
+                }
+                return _scripts;
+            }
+        }
+    }
+}

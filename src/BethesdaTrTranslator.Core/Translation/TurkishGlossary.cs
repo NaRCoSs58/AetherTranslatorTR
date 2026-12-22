@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -43,16 +43,16 @@ namespace BethesdaTrTranslator.Core.Translation
             (new Regex(@"\bBeyaz\s*ko[şs]u\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Akçay"),
             (new Regex(@"\bR[üu]zgar\s*mi[ğg]fer\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Miğferyeli"),
             (new Regex(@"\bK[ıi][şs]\s*tut[uü][şs]\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Kışhisar"),
-            (new Regex(@"\b[ŞS]afak\s*y[ıi]ld[ıi]z[ıi]?\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Şafakyıldızı"),
-            (new Regex(@"\bF[ıi]rt[ıi]na\s*pelerinliler\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Fırtınapelerinliler"),
+            (new Regex(@"\b[ŞS]afak\s*y[ıi]ld[ıi]z[ıi]?\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Seheryıldızı"),
+            (new Regex(@"\bF[ıi]rt[ıi]na\s*pelerinliler\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Fırtınapelerinler"),
             (new Regex(@"\bF[ıi]rt[ıi]na\s*pelerin\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Fırtınapelerin"),
             (new Regex(@"\bH[ıi]rs[ıi]zlar\s*Loncas[ıi]\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Hırsızlar Loncası"),
             (new Regex(@"\bKaranl[ıi]k\s*Karde[şs]lik\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Karanlık Kardeşlik"),
-            (new Regex(@"\bKadim\s*Par[şs][öo]men\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Kadim Parşömen"),
-            (new Regex(@"\bRuh\s*(Ta[şs][ıi]|cevheri)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Ruh Taşı"),
+            (new Regex(@"\bKadim\s*Par[şs][öo]men\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Kadim Tomar"),
+            (new Regex(@"\bRuh\s*(Ta[şs][ıi]|cevheri)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Ruh Cevheri"),
             (new Regex(@"\bKilit\s*(se[çc]ici|a[çc][ıi]c[ıi])\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Maymuncuk"),
             (new Regex(@"\bB[üu]y[üu]\s*kitab[ıi]\s*:", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Büyü Kitabı:"),
-            (new Regex(@"\bDayanma\s*g[üu]c[üu]\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Dayanıklılık"),
+            (new Regex(@"\bDayanma\s*g[üu]c[üu]\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Kuvvet"),
             (new Regex(@"\bEjderha\s*ruhu\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Ejderha Ruhu"),
             (new Regex(@"\bK[ıi][şs]kale\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Kışhisar"),
             (new Regex(@"\bB[üu]y[üu]'y[ıia]\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), "Büyüyü")
@@ -255,6 +255,8 @@ namespace BethesdaTrTranslator.Core.Translation
                 shielded.Add(m.Value);
                 return $"\uE000{shielded.Count - 1}\uE001";
             });
+            // Sitelerin yanlış anladığı oyun kelimeleri (asa → "personel") sözlük kurallarından önce, ekiyle birlikte düzeltilir.
+            result = SenseRepair.Apply(sourceEnglish, result, family);
             var candidateRules = new List<(string Term, Lazy<Regex> Pattern, string Replacement)>();
             var seenSourceWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             // A rule can only apply when its English term is present in the result.
@@ -274,7 +276,7 @@ namespace BethesdaTrTranslator.Core.Translation
                     rx.Value.IsMatch(sourceEnglish) && rx.Value.IsMatch(result) &&
                     !string.Equals(rx.Value.Match(sourceEnglish).Value, replacement, StringComparison.OrdinalIgnoreCase))
                 {
-                    result = rx.Value.Replace(result, replacement);
+                    result = ReplaceWithSuffix(result, rx.Value, replacement);
                 }
             }
 
@@ -302,6 +304,25 @@ namespace BethesdaTrTranslator.Core.Translation
 
             // Kural/normalizer bir motor etiketini yine de bozduysa çeviriyi kuralsız haliyle bırak.
             return TagProtector.IsEngineSafe(translatedTurkish, result) ? result : translatedTurkish;
+        }
+
+        private static readonly Regex TailRx = new(@"\G['’]\p{Ll}+", RegexOptions.Compiled);
+
+        // "Magicka'nın" → "Efsunun": kelime değişince eki de yeni kelimeye uyar.
+        private static string ReplaceWithSuffix(string text, Regex rx, string replacement)
+        {
+            var sb = new StringBuilder(text.Length + 16);
+            int at = 0;
+            foreach (Match m in rx.Matches(text))
+            {
+                sb.Append(text, at, m.Index - at);
+                at = m.Index + m.Length;
+                Match tail = TailRx.Match(text, at);
+                string? word = tail.Success ? TurkishInflector.Transfer(m.Value + tail.Value, m.Value, replacement, false) : null;
+                if (word != null) at += tail.Length;
+                sb.Append(word ?? replacement);
+            }
+            return sb.Append(text, at, text.Length - at).ToString();
         }
 
         private static readonly Regex ShieldRx = new("\uE000(\\d+)\uE001", RegexOptions.Compiled);

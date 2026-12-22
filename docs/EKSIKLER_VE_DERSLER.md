@@ -181,3 +181,12 @@ AÇIK KALANLAR:
 - Kapsam: Plugin aracı 22 kayıt türünde yalnız FULL/DESC okur, ESL ve metni ayrı tabloda duran eklentileri atlar. Bizim `RecordSubrecordRules` hepsini zaten kapsıyor; eklenecek alan çıkmadı.
 - Risk: Dialogue aracının dil algılama kuralı kurulu Skyrim Türkçe altyazılarında 34.164 satırın 241'ini İspanyolca/Portekizce/İtalyanca sanıyor ("ele", "ya", "ç"). Kural Python'a aktarılarak ölçüldü, oyunda denenmedi. Türkçe yamayla birlikte kullanılmamalı.
 - Denendi, eklenmedi: Mozilla'nın en-tr modeli (tiny, 17 MB, MPL-2.0). 300 Skyrim satırı 2,9 sn, 138 MB RAM; hızlı ama kalitesi yetersiz. Anlam tersine dönüyor ("I hope it was worth it" -> "Umarım buna değmez"), adlar bozuluyor ("Hallowed Elven War Axe" -> "Cadılar Bayramı Elven Savaş Baldası", "Solitude" -> "Kelilik"), bazı eşya adları İngilizce kalıyor, 300 satırın 10'unda etiket denetimi geçmiyor (font face -> font yüz). Daha büyük bir en-tr modeli çıkarsa yeniden bakılabilir.
+
+## 2026-12-22 — Yanlış anlamlı kelimeler, anlatım profili, modların kaynağı
+- **Anlatım profili hiçbir şey yapmıyordu:** yalnız DeepL bağlamına gidiyor, önbellek kapsamını değiştirdiği için de her şeyi baştan çevirtiyordu. Artık çeviriden sonra `NarrationStyle` uygular (konuşma, kitap, not, terminal, görev); kapsam profilden bağımsız.
+- **Modlar oyunun kendi Türkçesini kullanmıyordu:** aynı satır oyunda varsa (`LoadReference`) o alınır; yalnız harf büyüklüğü farklı satır da eşleşir. Oyunda Türkçesi olan özel ad (Tekgöz Olaf) oyundaki gibi yazılır.
+- **Sözlük oyunla çelişiyordu:** Riften=Vadiyurt gibi 150 kadar terim oyunun kendi satırlarında sayılarak düzeltildi. Yeni terim eklerken önce oyun metninde kaç kez hangi karşılıkla geçtiğine bak.
+- **Yanlış anlam onarımı (`SenseRepair`):** Staff→personel, ward→koğuş, Vault→kasa, stock→stok, VATS→KDV. Kural İngilizce kaynağa bakar; ek `TurkishInflector` ile yeni kelimeye uydurulur. Uzun metinde yalnız oyuna özgü terimler değişir.
+- **Yeniden çevrilen modun kaynağı eski Türkçemizdi:** düzeltmeler modlara hiç ulaşmıyordu ve "ZATEN TÜRKÇE" diye atlanıyordu. `ModOriginalSession` çeviri süresince yedekteki orijinale döner; yazılmayan dosyaya eski Türkçesi geri konur.
+- **Plugin/Dialogue Auto Translator incelemesi:** okudukları alanlar bizim okuduklarımızın alt kümesi. Tek alınan fikir: hâlâ kaynak alfabesinde dönen çıktının reddi.
+- **Bilinen sınır:** genel cümle kalitesi hâlâ motorun çevirisidir ("Hayat Musluğu" gibi mecazlar kaçabilir); kural listesi yalnız bilinen yanlışları yakalar.
