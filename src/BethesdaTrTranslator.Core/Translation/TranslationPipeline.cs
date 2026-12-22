@@ -531,7 +531,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 e.TranslatedText = t.StartsWith("<") && t.EndsWith(">") ? t : "<" + t.Trim('<', '>', ' ') + ">";
             }
 
-            TextPolisher.Apply(workspace.Entries, spelling);
+            TextPolisher.Apply(workspace.Entries, spelling, family == GameFamily.Skyrim);
             MenuTextFitter.Apply(workspace.Entries);
 
             var coverage = CoverageReportBuilder.Build(workspace.Entries);

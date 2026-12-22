@@ -22,7 +22,7 @@ namespace BethesdaTrTranslator.Core.Automation
 
     public sealed class ModLedgerData
     {
-        public int Version { get; set; } = 3;
+        public int Version { get; set; } = 4;
         public string GameExeSignature { get; set; } = string.Empty;
         public DateTime GameExeCheckedUtc { get; set; }
         public Dictionary<string, ModLedgerEntry> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -74,6 +74,8 @@ namespace BethesdaTrTranslator.Core.Automation
             if (Data.Version < 2) { Data.Mods = new(); Data.Version = 2; }
             // v3: oyun içi mod yöneticisi menüleri (JSON), Türkçe yazım onarımı ve harf düzeni eklendi; modlar bir kez yeniden denetlenir.
             if (Data.Version < 3) { Data.Mods = new(); Data.Version = 3; }
+            // v4: Skyrim görev/yetenek adları Türkçe büyük harfle yazılıyor; modlar bir kez yeniden denetlenir.
+            if (Data.Version < 4) { Data.Mods = new(); Data.Version = 4; }
             if (Data.Mods == null || Data.Mods.Comparer != StringComparer.OrdinalIgnoreCase)
                 Data.Mods = new Dictionary<string, ModLedgerEntry>(Data.Mods ?? new(), StringComparer.OrdinalIgnoreCase);
         }

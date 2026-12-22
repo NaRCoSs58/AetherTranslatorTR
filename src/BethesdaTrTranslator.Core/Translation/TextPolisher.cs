@@ -27,7 +27,7 @@ namespace BethesdaTrTranslator.Core.Translation
             "a", "an", "the", "of", "and", "or", "to", "in", "on", "at", "for", "by", "as", "up", "nor", "but", "vs", "s", "t", "re", "ll", "ve", "d", "m"
         };
 
-        public static int Apply(IEnumerable<TranslatableEntry> entries, TurkishSpelling? spelling)
+        public static int Apply(IEnumerable<TranslatableEntry> entries, TurkishSpelling? spelling, bool skyrim = false)
         {
             int changed = 0;
             System.Threading.Tasks.Parallel.ForEach(entries, e =>
@@ -41,6 +41,7 @@ namespace BethesdaTrTranslator.Core.Translation
                     text = turkishSource ? spelling.RepairTurkishSource(e.OriginalText, text) : spelling.Repair(e.OriginalText, text);
                 if (!turkishSource && text != e.OriginalText)
                     text = Polish(e.OriginalText, text, IsName(e));
+                if (skyrim && IsShownInCapitals(e)) text = Capitals(e.OriginalText, text);
                 if (text == e.TranslatedText || !TagProtector.IsEngineSafe(e.OriginalText, text)) return;
                 e.TranslatedText = text;
                 System.Threading.Interlocked.Increment(ref changed);
@@ -56,6 +57,24 @@ namespace BethesdaTrTranslator.Core.Translation
             if (record is "INFO" or "DIAL" or "QUST" or "BOOK") return false;
             return GamebryoUiText.IsMenuText(e) || type.Contains(":FULL", StringComparison.Ordinal) ||
                 string.Equals(e.SubrecordType, "FULL", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Skyrim bu adları ekranda kendisi büyütür (hudmenu ShowNotification, görev günlüğü, yetenek ağacı) ama "ı" ve "i"
+        /// harflerini Türkçe büyütemez: "KıLıÇ USTASI". Ad baştan Türkçe büyük harfle yazılırsa oyunun büyütmesi bir şey bozmaz.
+        /// </summary>
+        private static bool IsShownInCapitals(TranslatableEntry e)
+        {
+            string type = e.RecordType ?? string.Empty;
+            return type.Length >= 4 && type[..4] is "QUST" or "AVIF" or "PERK" &&
+                (type.Contains(":FULL", StringComparison.Ordinal) || string.Equals(e.SubrecordType, "FULL", StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>Türkçe büyük harf; İngilizcede aynen geçen özel adlar (Riften, Blackreach) kendi alfabesiyle büyür.</summary>
+        public static string Capitals(string english, string turkish)
+        {
+            var same = new HashSet<string>(WordRx.Matches(Visible(english)).Select(m => m.Value), StringComparer.Ordinal);
+            return TurkishSpelling.ReplaceWords(turkish, m => same.Contains(m.Value) ? m.Value.ToUpperInvariant() : m.Value.ToUpper(Tr));
         }
 
         public static string Polish(string english, string turkish, bool isName)

@@ -16,7 +16,7 @@
 1. **Kısa yazılar en zayıf nokta.** Motor tek kelimeyi bağlamsız çeviriyor ("Clear"→"Temiz", "Back"→"Çanta").
    Her yeni oyun/mod için kısa satırları (≤3 kelime) köprüyle tarayıp sözlüğe eklemek gerekiyor.
    Kalıcı çözüm fikri: kısa UI satırlarını otomatik olarak yapay zeka doğrulamasına göndermek.
-2. **Büyük harfe çeviren menüler** (Fusion başlıkları) "ı" harfini büyütemiyor → "SıFıRLA". Modun kendi kodu; dosyadan düzeltilemez.
+2. **Büyük harfe çeviren menüler** (Fusion başlıkları) "ı" harfini büyütemiyor → "SıFıRLA". Modun kendi kodu; metin baştan Türkçe büyük harfle yazılmazsa düzelmez (Skyrim görev adlarında böyle yapıldı).
 3. **Oyundan atılma (FO4, 19.12)**: Çökme kaydı yok (Buffout 4 kurulu değil). Neden bilinmiyor. Tekrar olursa Buffout 4 gerekli.
 4. **Skyrim 1.7.104 uyumsuz modlar**: Net Script Framework çalışmıyor (kullanıcı kapattı). Benzer eski SKSE eklentileri aynı hatayı verir — çeviriyle ilgisi yok.
 5. **Google API anahtarı yanlış türde** (`AQ.` ile başlıyor, Cloud Translation `AIza` ister). DeepL anahtarı boş. Hız için geçerli ücretli anahtar gerekli.
@@ -169,3 +169,9 @@ AÇIK KALANLAR:
 - Fallout 76: Steam'deki son duyuruların geniş görselleri açılışta ve 3 saatte bir denetlenir (`SyncOnlineEventArtAsync`), oyun kapağı 12 saatte bir. Bakım duyuruları atlanır; internet yoksa eldekiler kalır.
 - Fallout 3 gri yeşil, New Vegas neon ışıklı. Üst çizgi oyun renginde kayar.
 - Ders: WPF aynı adla yenilenen resmi bellekten eski gösterir; `IgnoreImageCache` gerekir.
+
+### Görev başlama yazılarında küçük kalan "ı" (2026-12-22)
+- Kök neden: Skyrim `hudmenu.swf` `ShowNotification`, `quest_journal.swf` ve `statsmenu.swf` yazıyı `toUpperCase` ile büyütür; "ı" küçük kalır, "i" noktasız büyür.
+- Düzeltme: Skyrim'de görev, yetenek ve yetenek özelliği adları (QUST/AVIF/PERK FULL) `TextPolisher.Capitals` ile Türkçe büyük harfle yazılır. Mod defteri sürümü 4.
+- Açık: "KEŞFEDİLDİ" yer adları ve eşya kartı başlıkları da büyütülür. Bunlar haritada/listede normal harfle de göründüğü için değiştirilmedi.
+- Fallout 4: görev bildirimi büyütülmüyor; yalnız düğme ipuçları, taşınabilir kap adı ve seviye ekranı (`GlobalFunc.SetText`) büyütülüyor, oyunda denetlenmedi. FO3/NV/Oblivion denetlenmedi.

@@ -16,6 +16,23 @@ namespace BethesdaTrTranslator.Tests
         public void Polish_MirrorsTheCaseOfTheOriginal(string english, string turkish, string expected) =>
             Assert.Equal(expected, TextPolisher.Polish(english, turkish, false));
 
+        [Theory]
+        [InlineData("QUST:FULL", "", true, "The Blade Master", "Kılıç Ustası", "KILIÇ USTASI")]
+        [InlineData("QUST", "FULL", true, "Danger Ahead", "İlerideki Tehlike", "İLERİDEKİ TEHLİKE")]
+        [InlineData("QUST", "FULL", true, "Trouble in Riften", "Riften Kapısında Sorun", "RIFTEN KAPISINDA SORUN")]
+        [InlineData("QUST", "FULL", true, "Kill the Leader of <Alias=Hold>", "<Alias=Hold> Liderini Öldür", "<Alias=Hold> LİDERİNİ ÖLDÜR")]
+        [InlineData("AVIF:FULL", "", true, "Light Armor", "Hafif Zırh", "HAFİF ZIRH")]
+        [InlineData("QUST", "NNAM", true, "Find the sword", "Kılıcı bul", "Kılıcı bul")]
+        [InlineData("WEAP:FULL", "", true, "Iron Sword", "Demir Kılıç", "Demir Kılıç")]
+        [InlineData("QUST:FULL", "", false, "The Blade Master", "Kılıç Ustası", "Kılıç Ustası")]
+        public void Apply_WritesNamesSkyrimCapitalizesInTurkishCapitals(string record, string sub, bool skyrim, string english, string turkish, string expected)
+        {
+            var e = new BethesdaTrTranslator.Core.Models.TranslatableEntry
+            { RecordType = record, SubrecordType = sub, OriginalText = english, TranslatedText = turkish, QualityValidated = true };
+            for (int i = 0; i < 2; i++) TextPolisher.Apply(new[] { e }, null, skyrim);
+            Assert.Equal(expected, e.TranslatedText);
+        }
+
         private static TurkishSpelling Spelling() => new(Enumerable.Range(0, 60).SelectMany(i => new[]
         {
             new KeyValuePair<string, string>($"I hope you will be fine {i}", "Umarım iyi olacaksın, çünkü kapı açık."),
