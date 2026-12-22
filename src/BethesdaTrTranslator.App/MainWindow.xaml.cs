@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -290,7 +290,7 @@ namespace BethesdaTrTranslator.App
             SourceInitialized += (_, _) => { T("srcinit"); WindowMaximizeFix.Attach(this); T("srcinit-done"); };
             ContentRendered += (_, _) => T("content-rendered");
             Loaded += MainWindow_Loaded;
-            _onlineArtTimer.Tick += (_, _) => _ = RefreshOnlineGameArtAsync();
+            _onlineArtTimer.Tick += (_, _) => { _ = RefreshOnlineGameArtAsync(); _ = RefreshPortalDetectionBadgesAsync(); };
             Loaded += (_, _) => { ShowOnlineGameArt(); _onlineArtTimer.Start(); _ = RefreshOnlineGameArtAsync(); };
             Closing += MainWindow_Closing;
             Closed += (_, _) =>
@@ -605,9 +605,9 @@ namespace BethesdaTrTranslator.App
             PortalFalloutNVStatus.Foreground = (SolidColorBrush)FindResource(fnv != null ? "StatusGreen" : "TextSecondary");
 
             var f76 = found.FirstOrDefault(g => g.Profile?.GameType == GameType.Fallout76);
-            PortalFallout76Status.Text = f76 != null
-                ? $"✔ Kurulu: v{f76.GameVersion}"
-                : "";
+            // Çevrimiçi oyun: yıl değil, güncel sürüm yazılır; oyun güncellendikçe kendiliğinden değişir.
+            BtnPortalFallout76.Content = string.IsNullOrWhiteSpace(f76?.GameVersion) ? "Çevrimiçi" : $"Güncel sürüm · {f76.GameVersion}";
+            PortalFallout76Status.Text = f76 != null ? "✔ Kurulu" : "";
             PortalFallout76Status.Foreground = (SolidColorBrush)FindResource(f76 != null ? "StatusGreen" : "TextSecondary");
             var oblClassic = found.FirstOrDefault(g => g.Profile?.GameType == GameType.OblivionClassic);
             PortalOblivionClassicStatus.Text = oblClassic != null ? $"✔ Kurulu: {oblClassic.GameVersion}" : "";
