@@ -122,7 +122,6 @@ namespace BethesdaTrTranslator.App
         private int _musicModeRequestId;
         private readonly DispatcherTimer _backdropTimer = new() { Interval = TimeSpan.FromSeconds(8.5) };
         private readonly Dictionary<AppVisualMode, PortalThemePalette> _portalPalettes = new();
-        private AppVisualMode? _selectedPortalMode;
         private readonly Random _kenBurnsRng = new();
         private readonly ObservableCollection<DiscoveredPlugin> _plugins = new();
         /// <summary>_plugins listesinin ait olduğu oyun klasörü; başka oyunun mod listesiyle çeviri başlatılmasını önler.</summary>
@@ -677,7 +676,7 @@ namespace BethesdaTrTranslator.App
                     cardScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, leaveDur) { EasingFunction = ease });
                     cardTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0.0, leaveDur) { EasingFunction = ease });
                     cardBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(spec.Base, leaveDur));
-                    ApplyPortalTheme(_selectedPortalMode ?? AppVisualMode.Bethesda, isHover: false, leaveDur.TimeSpan);
+                    ApplyPortalTheme(AppVisualMode.Bethesda, isHover: false, leaveDur.TimeSpan);
                 };
             }
             // Remastered aynı kartta durur ama kendi rengini (Oblivion kapısının ateş kızılı) taşır.
@@ -939,14 +938,13 @@ namespace BethesdaTrTranslator.App
             _suppressGameThemeChange = false;
 
             var visualMode = ResolveGameVisualMode(exactGameType);
-            _selectedPortalMode = visualMode;
+            PanelPortal.Visibility = Visibility.Collapsed;
             SetMusicMode(visualMode, autoPlay: true);
             // Morph window icon, taskbar icon, emblem, watermark & entire launcher palette to this exact game!
             ApplyVisualTheme(visualMode, animate: true);
             ApplyTranslationFeatureVisibility(family);
             NotifyBackgroundJobsOnGameSwitch(family);
 
-            PanelPortal.Visibility = Visibility.Collapsed;
             PanelWorkspace.Visibility = Visibility.Visible;
             PlayGameEntranceAnimation(visualMode);
 
@@ -980,7 +978,7 @@ namespace BethesdaTrTranslator.App
             PanelWorkspace.Visibility = Visibility.Collapsed;
             PanelPortal.Visibility = Visibility.Visible;
             ApplyVisualTheme(AppVisualMode.Bethesda, animate: false);
-            ApplyPortalTheme(_selectedPortalMode ?? AppVisualMode.Bethesda, isHover: false, TimeSpan.FromMilliseconds(220));
+            ApplyPortalTheme(AppVisualMode.Bethesda, isHover: false, TimeSpan.FromMilliseconds(220));
             if (FindResource("PanelFadeIn") is Storyboard sb)
                 sb.Begin(PanelPortal);
             UpdatePortalTranslationStrip();
@@ -1630,6 +1628,8 @@ namespace BethesdaTrTranslator.App
         {
             if (BethesdaLogo == null || SkyrimLogo == null || OblivionLogo == null || Fallout4Logo == null || Fallout3Logo == null || FalloutNVLogo == null || Fallout76Logo == null)
                 return;
+            // Geç biten bir tarama, oyun seçme ekranına dönülmüşken eski oyunun logosunu ve renklerini geri getirmesin.
+            if (mode != AppVisualMode.Bethesda && PanelPortal.Visibility == Visibility.Visible) return;
 
             _activeVisualMode = mode;
             DynamicIconFactory.ApplyWindowAndTaskbarIcon(this, mode);
@@ -1645,7 +1645,7 @@ namespace BethesdaTrTranslator.App
 
             Color bgPrimary, bgSidebar, bgCard, bgCardHover, bgInput, borderSubtle, accentGold, accentHover, accentSec, txtPrimary, txtSecondary;
             Color titleLeft, titleMid, titleRight, titleGlow;
-            string headFont, menuFont, emblemAsset;
+            string headFont, menuFont;
             double cardCorner, btnCorner;
             bool showScanlines = false;
 
@@ -1658,7 +1658,6 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Skyrim SE / AE / LE / VR • Türkçe yama çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "skyrim_seal_metallic.png";
                     titleLeft = Color.FromRgb(7, 8, 11);
                     titleMid = Color.FromRgb(18, 21, 28);
                     titleRight = Color.FromRgb(7, 8, 11);
@@ -1686,7 +1685,6 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Next-Gen, GOTY, Standart ve VR • Türkçe yama çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "fallout4_logo.png";
                     titleLeft = Color.FromRgb(4, 14, 6);
                     titleMid = Color.FromRgb(8, 26, 12);
                     titleRight = Color.FromRgb(4, 12, 6);
@@ -1715,7 +1713,6 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Çevrimiçi güvenlik nedeniyle çeviri ve yama kullanılamaz";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "fallout76_logo.png";
                     titleLeft = Color.FromRgb(14, 15, 13);
                     titleMid = Color.FromRgb(24, 25, 21);
                     titleRight = Color.FromRgb(12, 13, 11);
@@ -1743,7 +1740,6 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Fallout 3 çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "fallout3_logo.png";
                     titleLeft = Color.FromRgb(6, 14, 17);
                     titleMid = Color.FromRgb(14, 28, 33);
                     titleRight = Color.FromRgb(6, 12, 15);
@@ -1772,7 +1768,6 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Fallout: New Vegas çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "fallout_nv_logo.png";
                     titleLeft = Color.FromRgb(24, 9, 3);
                     titleMid = Color.FromRgb(46, 18, 5);
                     titleRight = Color.FromRgb(20, 8, 3);
@@ -1801,7 +1796,6 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Oblivion 2006 (TES4 Classic) • Türkçe yama çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "oblivion_logo.png";
                     titleLeft = Color.FromRgb(16, 15, 13);
                     titleMid = Color.FromRgb(32, 30, 25);
                     titleRight = Color.FromRgb(13, 12, 11);
@@ -1829,7 +1823,6 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Oblivion Remastered (Unreal Engine 5) • Türkçe yama çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "oblivion_remastered_logo.png";
                     titleLeft = Color.FromRgb(20, 6, 5);
                     titleMid = Color.FromRgb(44, 13, 9);
                     titleRight = Color.FromRgb(17, 5, 4);
@@ -1857,7 +1850,6 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Bethesda Stüdyo Modu • 3 Aşamalı Turbo Sistem";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "bethesda_cog_icon.png";
                     titleLeft = Color.FromRgb(12, 14, 19);
                     titleMid = Color.FromRgb(22, 25, 34);
                     titleRight = Color.FromRgb(10, 12, 16);
@@ -1889,11 +1881,6 @@ namespace BethesdaTrTranslator.App
             TitleBarGradMid.Color = titleMid;
             TitleBarGradRight.Color = titleRight;
             TitleBarBottomGlow.Color = titleGlow;
-            try
-            {
-                PortalHeaderEmblem.Source = new BitmapImage(new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{emblemAsset}", UriKind.Absolute));
-            }
-            catch { }
 
             if (Application.Current != null)
             {
@@ -2321,15 +2308,15 @@ namespace BethesdaTrTranslator.App
                     break;
 
                 case AppVisualMode.Fallout4:
-                    // Vault-Tec: eğik dilimler + düz çubuk
+                    // Vault-Tec: eğik dilimler ve onlara bitişik tek parça çubuk
                     for (int i = 0; i < 4; i++)
                     {
                         var s = Solid(7, 11, 0.95 - i * 0.18, 2);
                         s.RenderTransform = new SkewTransform(-24, 0);
                         kids.Add(s);
                     }
-                    kids.Add(Solid(150, 3, 0.9, 6));
-                    kids.Add(Solid(26, 3, 0.45, 0));
+                    kids.Add(Solid(150, 3, 0.9));
+                    kids.Add(new System.Windows.Shapes.Rectangle { Width = 60, Height = 3, VerticalAlignment = VerticalAlignment.Center, Fill = new LinearGradientBrush(Color.FromArgb(230, accent.R, accent.G, accent.B), Color.FromArgb(0, accent.R, accent.G, accent.B), 0) });
                     break;
 
                 case AppVisualMode.Fallout76:
@@ -2349,10 +2336,10 @@ namespace BethesdaTrTranslator.App
                     break;
 
                 case AppVisualMode.FalloutNV:
-                    // Mojave: kesik çizgiler ve ortada şerif yıldızı
-                    for (int i = 0; i < 6; i++) kids.Add(Solid(12, 1.6, 0.9 - i * 0.1, 2));
+                    // Mojave: iki yana solan bütün çizgi ve ortada şerif yıldızı
+                    kids.Add(Bar(110, 2, 0.95, false));
                     kids.Add(Poly("5,0 6.2,3.6 10,3.8 7,6.1 8,9.8 5,7.6 2,9.8 3,6.1 0,3.8 3.8,3.6", 15, 1, 7));
-                    for (int i = 0; i < 6; i++) kids.Add(Solid(12, 1.6, 0.4 + i * 0.1, 2));
+                    kids.Add(Bar(110, 2, 0.95, true));
                     break;
 
                 default:
@@ -4551,9 +4538,10 @@ namespace BethesdaTrTranslator.App
                             : $"Tamamlanmadı: {audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır";
                     // Başarılı / "oyuna kurulmadı" bilgi pencereleri gösterilmez (özet panelde ve günlükte kalır).
                     // Sonuç Windows bildirimi olarak gösterilir (açılır pencere yok).
-                    try { NotificationService.PlayCompletionSound(profile.GameType, _musicService.Volume); } catch { }
-                    ShowSystemNotice(job.Card.GameName + " — " + (notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved, profile.GameType);
                 }
+                // Hangi oyunun sayfası açık olursa olsun, biten her işlem kendi bildirimini ve müziğini alır.
+                NotificationService.QueueCompletionSound(profile.GameType, _musicService.Volume);
+                ShowSystemNotice(job.Card.GameName + " — " + (notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved, profile.GameType);
             }
             catch (OperationCanceledException)
             {
@@ -4567,6 +4555,7 @@ namespace BethesdaTrTranslator.App
                 {
                     job.Failed = true;
                     AppendTranslationJobLog(job, $"HATA: {ex.Message}");
+                    ShowSystemNotice(job.Card.GameName + " — çeviri durdu", ex.Message, true, profile.GameType);
                     if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase) && PanelWorkspace.Visibility == Visibility.Visible)
                         System.Windows.MessageBox.Show(ex.Message, "İşlem Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
                 }

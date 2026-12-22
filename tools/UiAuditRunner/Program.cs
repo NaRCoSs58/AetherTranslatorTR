@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -82,7 +82,7 @@ namespace UiAuditRunner
             ClickButton(win, "BtnCloseSettings");
             // 3. Skyrim Workspace (1160x770 & 980x660) with Mod Manager + Audit summary shown
             enterGameMethod?.Invoke(win, new object[] { GameType.SkyrimSE });
-            SettleAnimations(380);
+            SettleAnimations(950);
             AuditTranslationFeatureScope(win, GameFamily.Skyrim, failures);
             ClickButton(win, "BtnOpenSettingsWorkspace");
             SettleAnimations(100);
@@ -111,12 +111,12 @@ namespace UiAuditRunner
             }
 
             enterGameMethod?.Invoke(win, new object[] { GameType.Fallout4 });
-            SettleAnimations(380);
+            SettleAnimations(950);
             AuditTranslationFeatureScope(win, GameFamily.Fallout4, failures);
             CaptureAndAudit(win, outDir, "06_fallout4_1160x770.png", 1160, 770, failures);
 
             enterGameMethod?.Invoke(win, new object[] { GameType.Fallout3 });
-            SettleAnimations(380);
+            SettleAnimations(950);
             AuditTranslationFeatureScope(win, GameFamily.Fallout3, failures);
             CaptureAndAudit(win, outDir, "07_fallout3_1160x770.png", 1160, 770, failures);
             ClickButton(win, "BtnOpenMusicPortal");
@@ -125,22 +125,30 @@ namespace UiAuditRunner
             if (win.FindName("PanelMusicOverlay") is UIElement musicOverlay) musicOverlay.Visibility = Visibility.Collapsed;
 
             enterGameMethod?.Invoke(win, new object[] { GameType.FalloutNV });
-            SettleAnimations(380);
+            SettleAnimations(950);
             AuditTranslationFeatureScope(win, GameFamily.FalloutNV, failures);
             CaptureAndAudit(win, outDir, "08_fallout_nv_1160x770.png", 1160, 770, failures);
 
+            // Oyun seçimine dönünce eski oyunun logosu/rengi kalmamalı; geç gelen tema isteği de geri getirmemeli.
+            ClickButton(win, "BtnBackToPortal");
+            typeof(MainWindow).GetMethod("ApplyVisualTheme", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(win, new object[] { AppVisualMode.FalloutNV, true });
+            SettleAnimations(700);
+            if (win.FindName("FalloutNVLogo") is UIElement { Visibility: Visibility.Visible } || win.FindName("BethesdaLogo") is UIElement { Visibility: not Visibility.Visible })
+                failures.Add("Portala dönünce New Vegas logosu takılı kaldı.");
+            CaptureAndAudit(win, outDir, "08b_portal_after_nv.png", 1180, 780, failures);
+
             enterGameMethod?.Invoke(win, new object[] { GameType.Fallout76 });
-            SettleAnimations(380);
+            SettleAnimations(950);
             AuditTranslationFeatureScope(win, GameFamily.Fallout76, failures);
             AuditFallout76WorkspaceLogo(win, failures);
             CaptureAndAudit(win, outDir, "09_fallout76_1160x770.png", 1160, 770, failures);
 
             enterGameMethod?.Invoke(win, new object[] { GameType.OblivionClassic });
-            SettleAnimations(380);
+            SettleAnimations(950);
             AuditTranslationFeatureScope(win, GameFamily.OblivionClassic, failures);
             CaptureAndAudit(win, outDir, "09a_oblivion_classic_1160x770.png", 1160, 770, failures);
             enterGameMethod?.Invoke(win, new object[] { GameType.OblivionRemastered });
-            SettleAnimations(380);
+            SettleAnimations(950);
             AuditTranslationFeatureScope(win, GameFamily.OblivionRemastered, failures);
             CaptureAndAudit(win, outDir, "09b_oblivion_remastered_1160x770.png", 1160, 770, failures);
 

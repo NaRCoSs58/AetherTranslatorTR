@@ -1,8 +1,6 @@
 using System;
 using System.IO;
 using System.Security;
-using System.Windows.Media;
-using System.Windows.Threading;
 using BethesdaTrTranslator.Core.Models;
 using Microsoft.Win32;
 using Windows.Data.Xml.Dom;
@@ -19,8 +17,6 @@ namespace BethesdaTrTranslator.App
     {
         private const string Aumid = "AetherTranslatorTR.App";
         private static bool _registered;
-        private static MediaPlayer? _player;
-        private static DispatcherTimer? _fadeTimer;
 
         private static void EnsureRegistered()
         {
@@ -83,41 +79,15 @@ namespace BethesdaTrTranslator.App
             _ => null
         };
 
-        /// <summary>Bitiş sesini ~5 saniye çalar, son 1,2 saniyede kısarak keser. UI iş parçacığından çağrılmalı.</summary>
-        public static void PlayCompletionSound(GameType type, double volume)
-        {
-            try
-            {
-                string? name = SoundFor(type);
-                if (name == null) return;
-                string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "Sounds", name);
-                if (!File.Exists(path)) return;
-                StopSound();
-                double vol = Math.Clamp(volume <= 0 ? 0.6 : volume, 0.1, 1.0);
-                var player = new MediaPlayer { Volume = vol };
-                _player = player;
-                player.Open(new Uri(path));
-                player.Play();
-                var started = DateTime.UtcNow;
-                const double total = 5.0, fade = 1.2;
-                _fadeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
-                _fadeTimer.Tick += (_, _) =>
-                {
-                    double t = (DateTime.UtcNow - started).TotalSeconds;
-                    if (t >= total) { StopSound(); return; }
-                    if (t > total - fade) player.Volume = vol * Math.Max(0, (total - t) / fade);
-                };
-                _fadeTimer.Start();
-            }
-            catch (Exception) { }
-        }
+        /// <summary>
+        /// Biten işin müziğini sıraya koyar. Art arda bitenler sırayla, her biri kendi oyununun sesiyle çalar;
+        /// üçü birden bittiyse tek ortak bitiş sesi çalar.
+        /// </summary>
+        public static void QueueCompletionSound(GameType type, double volume) =>
+            Sounds.Enqueue(SoundFor(type) is { } name
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "Sounds", name)
+                : string.Empty, volume <= 0 ? 0.6 : volume);
 
-        private static void StopSound()
-        {
-            try { _fadeTimer?.Stop(); } catch { }
-            _fadeTimer = null;
-            try { _player?.Stop(); _player?.Close(); } catch { }
-            _player = null;
-        }
+        private static readonly CompletionSoundQueue Sounds = new(CompletionSoundQueue.Play);
     }
 }

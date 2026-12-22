@@ -23,7 +23,7 @@ namespace BethesdaTrTranslator.App
 
     /// <summary>
     /// Renders high-DPI dynamic Window & Windows Taskbar icons from real embedded game artworks
-    /// (Bethesda Cog -> Skyrim Seal -> Fallout 4 Power Armor -> Fallout 76 -> Fallout 3 -> Fallout: New Vegas).
+    /// (Aether çarkı -> Skyrim Seal -> Fallout 4 Power Armor -> Fallout 76 -> Fallout 3 -> Fallout: New Vegas).
     /// </summary>
     public static class DynamicIconFactory
     {
@@ -198,7 +198,7 @@ namespace BethesdaTrTranslator.App
                     DrawCroppedCoverIcon(dc, "music_oblivion_remastered.png", Color.FromRgb(240, 90, 60), new Rect(0, 0, 1, 1));
                     break;
                 default:
-                    var cog = LoadAsset("bethesda_cog_icon.png");
+                    var cog = LoadAsset("aether_gear.png");
                     if (cog != null)
                         dc.DrawImage(cog, new Rect(0, 0, 64, 64));
                     break;

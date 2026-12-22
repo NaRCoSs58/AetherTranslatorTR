@@ -157,3 +157,9 @@ AÇIK KALANLAR:
 - `VoiceCompletion`: sessiz mod satırları oyunun kendi kayıtlarıyla tamamlanır (Skyrim SE). Dosya adı kuralı: görev+konu 25 harfi geçerse görev 10'a, konu kalan yere kısalır; kural Skyrim'in ses arşiviyle sınandı.
 - Ders: konuşmanın görevi ana oyundaysa görev adı ana dosyadan okunur, yoksa ses dosyası yanlış ad alır.
 - Kalan: oyunda kaydı olmayan cümleler için yapay ses; Fallout oyunları.
+
+### Logo, bildirim ve menü çizgileri (2026-12-22)
+- Bitiş bildirimi ve müziği yalnızca ekranda açık oyun için çalışıyordu; artık her iş kendi bildirimini alır. Müzikler `CompletionSoundQueue` ile sırayla çalar, üçü birden biterse tek ortak ses.
+- Ders: New Vegas ve Oblivion sesleri diğerlerinin onda biri kadar kısıktı; ses yüksekliği çalarken eşitlenir.
+- Geç biten tarama, portala dönülmüşken eski oyunun temasını geri getiriyordu; portal açıkken oyun teması uygulanmaz.
+- Ders: yuvarlak köşeli kartın içindeki gölge katmanı da yuvarlak olmalı, yoksa köşede çerçeve çizgisi kopar.

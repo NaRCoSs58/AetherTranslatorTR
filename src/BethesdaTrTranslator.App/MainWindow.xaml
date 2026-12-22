@@ -451,9 +451,14 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Image x:Name="PortalHeaderEmblem" Grid.Column="0" Source="pack://application:,,,/AetherTranslatorTR;component/Assets/skyrim_seal_metallic.png"
-                                           Height="40" MaxWidth="120" Stretch="Uniform" Margin="0,0,14,0"
-                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <Grid x:Name="PortalHeaderEmblem" Grid.Column="0" Width="52" Height="52" Margin="0,0,14,0">
+                                        <!-- Dönen çark, sabit A harfi -->
+                                        <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/aether_gear_ring.png" RenderTransformOrigin="0.5,0.5" RenderOptions.BitmapScalingMode="HighQuality">
+                                            <Image.RenderTransform><RotateTransform x:Name="PortalGearSpin"/></Image.RenderTransform>
+                                            <Image.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" Timeline.DesiredFrameRate="30"><DoubleAnimation Storyboard.TargetName="PortalGearSpin" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:30"/></Storyboard></BeginStoryboard></EventTrigger></Image.Triggers>
+                                        </Image>
+                                        <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/aether_gear_core.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Grid>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="AETHERTRANSLATOR TR" Foreground="#F3F5F8" FontSize="14.5"
@@ -529,7 +534,7 @@
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Border>
+                                        <Border CornerRadius="8">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                                     <GradientStop Color="#35050910" Offset="0"/>
@@ -537,7 +542,7 @@
                                                     <GradientStop Color="#F20A0F16" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
-                                        </Border>
+                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#387DD3FC" Offset="0"/><GradientStop Color="#127DD3FC" Offset="0.55"/><GradientStop Color="#007DD3FC" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="10,10,10,4">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
@@ -569,7 +574,7 @@
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Border>
+                                        <Border CornerRadius="8">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                                     <GradientStop Color="#4207090D" Offset="0"/>
@@ -577,7 +582,7 @@
                                                     <GradientStop Color="#F20C1118" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
-                                        </Border>
+                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#38D8BC78" Offset="0"/><GradientStop Color="#12D8BC78" Offset="0.55"/><GradientStop Color="#00D8BC78" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
                                     <!-- Her sürümün kendi oyun kapağı, kendi düğmesinin üstünde. -->
                                     <Grid Grid.Row="0" Margin="13,12,13,0" VerticalAlignment="Center">
@@ -621,7 +626,7 @@
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.25*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
                                     <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                        <Border>
+                                        <Border CornerRadius="8">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                                     <GradientStop Color="#26050A12" Offset="0"/>
@@ -629,7 +634,7 @@
                                                     <GradientStop Color="#F10A0F16" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
-                                        </Border>
+                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#3838BDF8" Offset="0"/><GradientStop Color="#1238BDF8" Offset="0.55"/><GradientStop Color="#0038BDF8" Offset="1"/></RadialGradientBrush></Border.Background></Border>
                                     </Grid>
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -657,8 +662,7 @@
                                     Background="{StaticResource PortalCardFallout3Bg}" BorderBrush="#2F5F66" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.9*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
-                                    <Grid Grid.Row="0" ClipToBounds="True">
-                                        <Border>
+                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False"><Border CornerRadius="8">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                                     <GradientStop Color="#50060A10" Offset="0"/>
@@ -666,7 +670,9 @@
                                                     <GradientStop Color="#D40A0F16" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
-                                        </Border>
+                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#387FD6D0" Offset="0"/><GradientStop Color="#127FD6D0" Offset="0.55"/><GradientStop Color="#007FD6D0" Offset="1"/></RadialGradientBrush></Border.Background></Border></Grid>
+                                    <Grid Grid.Row="0" ClipToBounds="True">
+                                        
                                         <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout3_logo.png"
                                                Height="66" Width="230" Stretch="Uniform" HorizontalAlignment="Center"
                                                VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -689,8 +695,7 @@
                                     Background="{StaticResource PortalCardFalloutNVBg}" BorderBrush="#944814" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions><RowDefinition Height="1.9*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
-                                    <Grid Grid.Row="0" ClipToBounds="True">
-                                        <Border>
+                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False"><Border CornerRadius="8">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                                     <GradientStop Color="#4A0A0604" Offset="0"/>
@@ -698,7 +703,9 @@
                                                     <GradientStop Color="#D40F1115" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
-                                        </Border>
+                                        </Border><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#38FF8A2B" Offset="0"/><GradientStop Color="#12FF8A2B" Offset="0.55"/><GradientStop Color="#00FF8A2B" Offset="1"/></RadialGradientBrush></Border.Background></Border></Grid>
+                                    <Grid Grid.Row="0" ClipToBounds="True">
+                                        
                                         <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout_nv_logo.png"
                                                Height="66" Width="240" Stretch="Uniform" HorizontalAlignment="Center"
                                                VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -720,9 +727,10 @@
                             <Border x:Name="BtnCardFallout76" Grid.Row="1" Grid.Column="2" MaxHeight="300" Margin="7"
                                     Background="{StaticResource PortalCardFallout76Bg}" BorderBrush="#3C8064" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                                 <Grid ClipToBounds="True">
-                                    <Grid.RowDefinitions><RowDefinition Height="1.4*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="1.9*"/><RowDefinition Height="1*"/></Grid.RowDefinitions>
+                                    <Grid Grid.RowSpan="2" IsHitTestVisible="False"><Border Background="#35070B10" CornerRadius="8"/><Border CornerRadius="8"><Border.Background><RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.62" RadiusY="0.5"><GradientStop Color="#3834D399" Offset="0"/><GradientStop Color="#1234D399" Offset="0.55"/><GradientStop Color="#0034D399" Offset="1"/></RadialGradientBrush></Border.Background></Border></Grid>
                                     <Grid Grid.Row="0" ClipToBounds="True">
-                                        <Border Background="#35070B10"/>
+                                        
                                         <Image Source="pack://application:,,,/AetherTranslatorTR;component/Assets/fallout76_logo.png"
                                                Height="66" Width="230" Stretch="Uniform" HorizontalAlignment="Center"
                                                VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -895,7 +903,7 @@
                                             <Ellipse.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True"><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.16" To="0.36" Duration="0:0:2.8"/></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers>
                                         </Ellipse>
                                         <Image x:Name="BethesdaLogo" RenderTransformOrigin="0.5,0.5"
-                                               Source="pack://application:,,,/AetherTranslatorTR;component/Assets/bethesda_gear_white.png" Stretch="Uniform" Visibility="Visible" RenderOptions.BitmapScalingMode="HighQuality">
+                                               Source="pack://application:,,,/AetherTranslatorTR;component/Assets/aether_gear.png" Stretch="Uniform" Visibility="Visible" RenderOptions.BitmapScalingMode="HighQuality">
                                             <Image.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Image.RenderTransform>
                                         </Image>
 
@@ -940,19 +948,19 @@
                                                FontFamily="{DynamicResource GameHeadingFont}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
                                     <TextBlock x:Name="ThemeModePillText" Text="BETHESDA STUDIO" Foreground="{DynamicResource AccentSecondary}" FontSize="10.5" FontWeight="SemiBold"
                                                FontFamily="{DynamicResource GameMenuFont}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,8"/>
-                                    <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.55"/>
+                                    <Rectangle Height="1" SnapsToDevicePixels="True" Fill="{DynamicResource BorderSubtle}" Opacity="0.8"/>
                                 </StackPanel>
 
                                 <!-- BOTTOM TELEMETRY & HOTKEYS (CLEAN HAIRLINE DIVIDED, NO NESTED BOXES) -->
                                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                                    <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,8"/>
+                                    <Rectangle Height="1" SnapsToDevicePixels="True" Fill="{DynamicResource BorderSubtle}" Opacity="0.8" Margin="0,0,0,8"/>
                                     <TextBlock Text="SÜRÜM NOTLARI" Foreground="{DynamicResource AccentGold}" FontSize="11" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}" Margin="2,0,0,2"/>
                                     <TextBlock x:Name="SidebarReleaseNotes" Text="v2.0" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,6"/>
                                     <TextBlock x:Name="SidebarHotkeysText" Text="[E] Çevir • [ESC] Portal" Visibility="Collapsed"/>
                                     <UniformGrid x:Name="SidebarHotkeysPanel" Columns="2" Visibility="Collapsed" AutomationProperties.Name="Tuş atamaları" Margin="2,4,0,6"/>
 
 
-                                    <Rectangle Height="1" Fill="{DynamicResource BorderSubtle}" Opacity="0.5" Margin="0,0,0,7"/>
+                                    <Rectangle Height="1" SnapsToDevicePixels="True" Fill="{DynamicResource BorderSubtle}" Opacity="0.8" Margin="0,0,0,7"/>
                                     <StackPanel Orientation="Horizontal" Margin="2,0,0,3">
                                         <Ellipse x:Name="GameFoundDot" Width="8" Height="8" Fill="{StaticResource StatusRed}" VerticalAlignment="Center" Margin="0,0,7,0"/>
                                         <TextBlock x:Name="GameStatusPill" Text="Oyun Bekleniyor" Foreground="{DynamicResource TextPrimary}" FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -1035,7 +1043,7 @@
                                     </WrapPanel>
                                 </Grid>
                                 <Grid Grid.Row="1" Margin="0,8,0,0" Height="2" ClipToBounds="True">
-                                    <Rectangle Height="1" VerticalAlignment="Center" Fill="{DynamicResource AccentGold}" Opacity="0.34"/>
+                                    <Rectangle Height="1" VerticalAlignment="Center" Fill="{DynamicResource AccentGold}" Opacity="0.55"/>
                                     <Rectangle Width="180" Height="2" HorizontalAlignment="Left" Opacity="0.72" IsHitTestVisible="False">
                                         <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop Color="#DDFFFFFF" Offset="0.5"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Rectangle.Fill>
                                         <Rectangle.RenderTransform><TranslateTransform x:Name="WorkspaceHeaderShimmerSlide" X="-200"/></Rectangle.RenderTransform>
