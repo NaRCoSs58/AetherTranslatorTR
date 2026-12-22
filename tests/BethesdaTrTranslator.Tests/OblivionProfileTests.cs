@@ -67,7 +67,7 @@ public sealed class OblivionProfileTests
         Assert.Equal(".ess", classic.SaveExtension);
         Assert.False(remastered.PluginDependencyScanSupported);
         Assert.Empty(remastered.SaveExtension);
-        Assert.Contains("officially support mods", remastered.RepairMethod, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("resmî olarak desteklemiyor", remastered.RepairMethod, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -239,8 +239,8 @@ public sealed class OblivionProfileTests
             var report = GameHealthService.Analyze(GameCatalog.OblivionRemastered, root, deep: true);
 
             var inventory = Assert.Single(report.Findings.Where(f => f.Area == "Unreal packages"));
-            Assert.Contains("1 .pak file(s), 4 bytes", inventory.Message);
-            Assert.Contains("were not parsed", inventory.Recommendation);
+            Assert.Contains("1 .pak dosyası bulundu, toplam 4 bayt", inventory.Message);
+            Assert.Contains("içerik incelenmedi", inventory.Recommendation);
             Assert.Equal(4, new FileInfo(fixture).Length);
         }
         finally

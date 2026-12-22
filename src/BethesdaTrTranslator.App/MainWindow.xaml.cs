@@ -121,14 +121,8 @@ namespace BethesdaTrTranslator.App
         private double _volumeBeforeMute = 0.35;
         private int _musicModeRequestId;
         private readonly DispatcherTimer _backdropTimer = new() { Interval = TimeSpan.FromSeconds(8.5) };
-        private readonly DispatcherTimer _portalSlideTimer = new() { Interval = TimeSpan.FromSeconds(7.5) };
-        private readonly DispatcherTimer _portalArtworkRefreshTimer = new() { Interval = TimeSpan.FromHours(6) };
-        private readonly Dictionary<AppVisualMode, List<Uri>> _portalCardSlides = new();
-        private readonly Dictionary<AppVisualMode, Image> _portalCardImages = new();
-        private readonly Dictionary<AppVisualMode, int> _portalCardSlideIndices = new();
         private readonly Dictionary<AppVisualMode, PortalThemePalette> _portalPalettes = new();
         private AppVisualMode? _selectedPortalMode;
-        private CancellationTokenSource? _portalArtworkSyncCts;
         private readonly Random _kenBurnsRng = new();
         private readonly ObservableCollection<DiscoveredPlugin> _plugins = new();
         private readonly ObservableCollection<GlossaryRow> _glossaryRows = new();
@@ -180,12 +174,6 @@ namespace BethesdaTrTranslator.App
             T("glyph-done");
             PortalTranslationList.ItemsSource = _translationJobCards;
             _backdropTimer.Tick += (_, _) => AdvanceBackdropSlide();
-            _portalSlideTimer.Tick += (_, _) => AdvancePortalCardSlides();
-            _portalArtworkRefreshTimer.Tick += (_, _) =>
-            {
-                if (_portalArtworkSyncCts is { IsCancellationRequested: false } refreshCts && CanUpdateWindow)
-                    _portalArtworkTask = RefreshPortalCardArtworkAsync(refreshCts.Token);
-            };
             _appDataRoot = AppDataRootOverride ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
             _activeCachePath = Path.Combine(_appDataRoot, "Games", "Portal", "translation_cache.db");
@@ -273,6 +261,7 @@ namespace BethesdaTrTranslator.App
                 _userSettingsStore.TryReserveMyMemoryCharacters);
             T("pre-theme");
             ApplyVisualTheme(AppVisualMode.Bethesda, animate: false);
+            AttachPortalCardInteractions(); // kart ve düğme renkleri ilk çizimden önce hazır olsun (soluk → renkli sıçraması olmasın)
             T("theme-done");
 
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -290,6 +279,7 @@ namespace BethesdaTrTranslator.App
                 GameProfileCombo.Items.Add(family);
             GameProfileCombo.DisplayMemberPath = nameof(GameFamilyOption.DisplayName);
             GameProfileCombo.SelectedIndex = 0;
+            BuildGameSwitcher(); // oyun kartları da ilk çizimde yerinde
 
             StateChanged += (_, _) =>
             {
@@ -304,10 +294,6 @@ namespace BethesdaTrTranslator.App
             {
                 _windowClosed = true;
                 _backdropTimer.Stop();
-                _portalSlideTimer.Stop();
-                _portalArtworkRefreshTimer.Stop();
-                _portalArtworkSyncCts?.Cancel();
-                _portalArtworkSyncCts?.Dispose();
                 _artworkSyncCts?.Cancel();
                 _artworkSyncCts?.Dispose();
                 _musicUiTimer.Stop();
@@ -359,14 +345,11 @@ namespace BethesdaTrTranslator.App
             e.Cancel = true;
             Hide();
             _backdropTimer.Stop();
-            _portalSlideTimer.Stop();
-            _portalArtworkRefreshTimer.Stop();
-            _portalArtworkSyncCts?.Cancel();
             _artworkSyncCts?.Cancel();
             foreach (TranslationJobContext job in _translationJobs.Values)
                 job.Cancellation.Cancel();
 
-            var pending = Task.WhenAll(new[] { _portalArtworkTask, _workspaceArtworkTask }
+            var pending = Task.WhenAll(new[] { _workspaceArtworkTask }
                 .Concat(_translationJobs.Values.Select(job => job.Completion.Task)));
             try
             {
@@ -543,7 +526,6 @@ namespace BethesdaTrTranslator.App
         private bool _startupDetectionDone;
         private bool _isClosing;
         private bool _windowClosed;
-        private Task _portalArtworkTask = Task.CompletedTask;
         private Task _workspaceArtworkTask = Task.CompletedTask;
         private bool _disposeSharedResources = true;
         private bool CanUpdateWindow => !_isClosing && IsLoaded && !Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished;
@@ -561,18 +543,17 @@ namespace BethesdaTrTranslator.App
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             T("idle");
             var startupSw = System.Diagnostics.Stopwatch.StartNew();
+            // "Kurulu" rozetleri sözlüğü beklemez: iki iş birlikte yürür.
+            var badges = RefreshPortalDetectionBadgesAsync();
+            PreloadPortalHeroes();
             await LoadDictionariesAsync();
             long tDict = startupSw.ElapsedMilliseconds;
             T("dicts-done");
-            InitializePortalCards();
-            long tCards = startupSw.ElapsedMilliseconds;
-            T("cards-done");
-            await RefreshPortalDetectionBadgesAsync();
+            await badges;
             long tDetect = startupSw.ElapsedMilliseconds;
             T("detect-done");
             _isUiInitialized = true;
             _startupDetectionDone = true;
-            BuildGameSwitcher();
             if (Environment.GetEnvironmentVariable("AETHER_IMG_TEST") is { Length: > 0 } imgIds)
                 _ = Task.Run(async () =>
                 {
@@ -588,7 +569,7 @@ namespace BethesdaTrTranslator.App
                 try { GameProfileCombo_SelectionChanged(GameProfileCombo, null!); } finally { _suppressGameThemeChange = prevSuppress; }
             }
             StartAutoModTimer();
-            AppendLog($"Açılış süresi: sözlük {tDict} ms, portal kartları {tCards - tDict} ms, oyun algılama {tDetect - tCards} ms, kalan {startupSw.ElapsedMilliseconds - tDetect} ms (toplam {startupSw.ElapsedMilliseconds} ms, işlem başlangıcından {_traceSw.ElapsedMilliseconds} ms).");
+            AppendLog($"Açılış süresi: sözlük {tDict} ms, oyun algılama {tDetect - tDict} ms, kalan {startupSw.ElapsedMilliseconds - tDetect} ms (toplam {startupSw.ElapsedMilliseconds} ms, işlem başlangıcından {_traceSw.ElapsedMilliseconds} ms).");
             AppendLog($"Sistem donanımı: {Environment.ProcessorCount} mantıksal çekirdek • Hibrit Turbo Motor (Clients5 + 12 Bing LLM + Google-AT + DeepL) 3 aşamalı boru hattı hazır.");
         }
         private List<GameDetectionResult> _cachedPortalDetections = new();
@@ -632,42 +613,6 @@ namespace BethesdaTrTranslator.App
             PortalOblivionRemasteredStatus.Foreground = (SolidColorBrush)FindResource(oblRemastered != null ? "StatusGreen" : "TextSecondary");
         }
 
-        private void InitializePortalCards()
-        {
-            _portalCardImages.Clear();
-            _portalCardImages[AppVisualMode.Skyrim] = PortalSkyrimCardImage;
-            _portalCardImages[AppVisualMode.OblivionClassic] = PortalOblivionCardImage;
-            _portalCardImages[AppVisualMode.Fallout4] = PortalFallout4CardImage;
-            _portalCardImages[AppVisualMode.Fallout3] = PortalFallout3CardImage;
-            _portalCardImages[AppVisualMode.FalloutNV] = PortalFalloutNVCardImage;
-            _portalCardImages[AppVisualMode.Fallout76] = PortalFallout76CardImage;
-
-            foreach (var (mode, image) in _portalCardImages)
-            {
-                _portalCardSlides[mode] = _artworkService.GetPortalSlides(mode);
-                _portalCardSlideIndices[mode] = -1;
-                var first = _portalCardSlides[mode].FirstOrDefault();
-                if (first != null && _artworkService.LoadImage(first) is ImageSource source)
-                    image.Source = source;
-            }
-
-            AttachPortalCardInteractions();
-            AdvancePortalCardSlides();
-            if (_portalCardSlides.Values.Any(slides => slides.Count > 1))
-                _portalSlideTimer.Start();
-
-            // Start from the local/cache image and refresh official Steam Store artwork in the background.
-            // The UI audit runner is intentionally offline and skips network requests.
-            if (ShowInTaskbar)
-            {
-                _portalArtworkSyncCts?.Cancel();
-                _portalArtworkSyncCts?.Dispose();
-                _portalArtworkSyncCts = new CancellationTokenSource();
-                _portalArtworkRefreshTimer.Start();
-                _portalArtworkTask = RefreshPortalCardArtworkAsync(_portalArtworkSyncCts.Token);
-            }
-        }
-
         private void AttachPortalCardInteractions()
         {
             if (_portalInteractionsAttached) return;
@@ -682,23 +627,22 @@ namespace BethesdaTrTranslator.App
 
             var specs = new[]
             {
-                (Mode: AppVisualMode.Skyrim, Card: BtnCardSkyrim, Art: (UIElement)PortalSkyrimCardImage, Hero: "skyrim_hero.jpg", Base: Color.FromRgb(0x47, 0x55, 0x69), Hover: Color.FromRgb(0x7D, 0xD3, 0xFC), AmbientA: Color.FromArgb(0x42, 0x7D, 0xD3, 0xFC), AmbientB: Color.FromArgb(0x2C, 0xE7, 0xC8, 0x73), HeaderGlow: Color.FromArgb(0xFF, 0xE7, 0xC8, 0x73)),
-                (Mode: AppVisualMode.OblivionClassic, Card: BtnCardOblivion, Art: (UIElement)PortalOblivionCardImage, Hero: "oblivion_hero.jpg", Base: Color.FromRgb(0x75, 0x65, 0x4A), Hover: Color.FromRgb(0xF5, 0x9E, 0x0B), AmbientA: Color.FromArgb(0x42, 0xF5, 0x9E, 0x0B), AmbientB: Color.FromArgb(0x2C, 0xDC, 0x26, 0x26), HeaderGlow: Color.FromArgb(0xFF, 0xF5, 0x9E, 0x0B)),
-                (Mode: AppVisualMode.Fallout4, Card: BtnCardFallout4, Art: (UIElement)PortalFallout4CardImage, Hero: "fallout4_hero.jpg", Base: Color.FromRgb(0x80, 0x6A, 0x2D), Hover: Color.FromRgb(0xFA, 0xCC, 0x15), AmbientA: Color.FromArgb(0x3E, 0x38, 0xBD, 0xF8), AmbientB: Color.FromArgb(0x2E, 0xFA, 0xCC, 0x15), HeaderGlow: Color.FromArgb(0xFF, 0xFA, 0xCC, 0x15)),
-                (Mode: AppVisualMode.Fallout3, Card: BtnCardFallout3, Art: (UIElement)PortalFallout3CardImage, Hero: "fallout3_hero.jpg", Base: Color.FromRgb(0x5B, 0x67, 0x70), Hover: Color.FromRgb(0x86, 0xEF, 0xAC), AmbientA: Color.FromArgb(0x38, 0x4A, 0xDE, 0x80), AmbientB: Color.FromArgb(0x24, 0x94, 0xA3, 0xB8), HeaderGlow: Color.FromArgb(0xFF, 0x86, 0xEF, 0xAC)),
-                (Mode: AppVisualMode.FalloutNV, Card: BtnCardFalloutNV, Art: (UIElement)PortalFalloutNVCardImage, Hero: "fallout_nv_hero.jpg", Base: Color.FromRgb(0x8A, 0x66, 0x3B), Hover: Color.FromRgb(0xFB, 0x92, 0x3C), AmbientA: Color.FromArgb(0x40, 0xFB, 0x92, 0x3C), AmbientB: Color.FromArgb(0x28, 0xF5, 0x9E, 0x0B), HeaderGlow: Color.FromArgb(0xFF, 0xFB, 0x92, 0x3C)),
-                (Mode: AppVisualMode.Fallout76, Card: BtnCardFallout76, Art: (UIElement)PortalFallout76CardImage, Hero: "fallout76_hero.jpg", Base: Color.FromRgb(0x3C, 0x80, 0x64), Hover: Color.FromRgb(0x34, 0xD3, 0x99), AmbientA: Color.FromArgb(0x3C, 0x34, 0xD3, 0x99), AmbientB: Color.FromArgb(0x24, 0x10, 0xB9, 0x81), HeaderGlow: Color.FromArgb(0xFF, 0x34, 0xD3, 0x99)),
+                (Mode: AppVisualMode.Skyrim, Card: BtnCardSkyrim, Hero: "skyrim_hero.jpg", Base: Color.FromRgb(0x47, 0x55, 0x69), Hover: Color.FromRgb(0x7D, 0xD3, 0xFC), AmbientA: Color.FromArgb(0x42, 0x7D, 0xD3, 0xFC), AmbientB: Color.FromArgb(0x2C, 0xE7, 0xC8, 0x73), HeaderGlow: Color.FromArgb(0xFF, 0xE7, 0xC8, 0x73)),
+                (Mode: AppVisualMode.OblivionClassic, Card: BtnCardOblivion, Hero: "oblivion_classic_hero.jpg", Base: Color.FromRgb(0x5E, 0x50, 0x38), Hover: Color.FromRgb(0xD8, 0xBC, 0x78), AmbientA: Color.FromArgb(0x3A, 0xD8, 0xBC, 0x78), AmbientB: Color.FromArgb(0x26, 0x8A, 0x7A, 0x5C), HeaderGlow: Color.FromArgb(0xFF, 0xD8, 0xBC, 0x78)),
+                (Mode: AppVisualMode.Fallout4, Card: BtnCardFallout4, Hero: "fallout4_hero.jpg", Base: Color.FromRgb(0x80, 0x6A, 0x2D), Hover: Color.FromRgb(0xFA, 0xCC, 0x15), AmbientA: Color.FromArgb(0x3E, 0x38, 0xBD, 0xF8), AmbientB: Color.FromArgb(0x2E, 0xFA, 0xCC, 0x15), HeaderGlow: Color.FromArgb(0xFF, 0xFA, 0xCC, 0x15)),
+                (Mode: AppVisualMode.Fallout3, Card: BtnCardFallout3, Hero: "fallout3_hero.jpg", Base: Color.FromRgb(0x2F, 0x5F, 0x66), Hover: Color.FromRgb(0x7F, 0xD6, 0xD0), AmbientA: Color.FromArgb(0x38, 0x5F, 0xB8, 0xBC), AmbientB: Color.FromArgb(0x24, 0x94, 0xA3, 0xB8), HeaderGlow: Color.FromArgb(0xFF, 0x7F, 0xD6, 0xD0)),
+                (Mode: AppVisualMode.FalloutNV, Card: BtnCardFalloutNV, Hero: "fallout_nv_hero.jpg", Base: Color.FromRgb(0x94, 0x48, 0x14), Hover: Color.FromRgb(0xFF, 0x8A, 0x2B), AmbientA: Color.FromArgb(0x40, 0xFF, 0x8A, 0x2B), AmbientB: Color.FromArgb(0x28, 0xC2, 0x41, 0x0C), HeaderGlow: Color.FromArgb(0xFF, 0xFF, 0x8A, 0x2B)),
+                (Mode: AppVisualMode.Fallout76, Card: BtnCardFallout76, Hero: "fallout76_hero.jpg", Base: Color.FromRgb(0x3C, 0x80, 0x64), Hover: Color.FromRgb(0x34, 0xD3, 0x99), AmbientA: Color.FromArgb(0x3C, 0x34, 0xD3, 0x99), AmbientB: Color.FromArgb(0x24, 0x10, 0xB9, 0x81), HeaderGlow: Color.FromArgb(0xFF, 0x34, 0xD3, 0x99)),
             };
 
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
             var enterDur = new Duration(TimeSpan.FromMilliseconds(180));
             var leaveDur = new Duration(TimeSpan.FromMilliseconds(260));
-            var artDur = new Duration(TimeSpan.FromMilliseconds(320));
             var ambientDur = new Duration(TimeSpan.FromMilliseconds(240));
 
             foreach (var spec in specs)
             {
-                if (spec.Card == null || spec.Art == null) continue;
+                if (spec.Card == null) continue;
                 var palette = new PortalThemePalette(spec.Hero, spec.Base, spec.Hover, spec.AmbientA, spec.AmbientB,
                     spec.HeaderGlow, Color.FromArgb(0xA5, spec.Hover.R, spec.Hover.G, spec.Hover.B));
                 _portalPalettes[spec.Mode] = palette;
@@ -714,17 +658,12 @@ namespace BethesdaTrTranslator.App
                 var cardBorderBrush = new SolidColorBrush(spec.Base);
                 spec.Card.BorderBrush = cardBorderBrush;
 
-                var artScale = new ScaleTransform(1.0, 1.0);
-                spec.Art.RenderTransformOrigin = new Point(0.5, 0.5);
-                spec.Art.RenderTransform = artScale;
 
                 spec.Card.MouseEnter += (_, _) =>
                 {
                     cardScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.022, enterDur) { EasingFunction = ease });
                     cardScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.022, enterDur) { EasingFunction = ease });
                     cardTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-2.5, enterDur) { EasingFunction = ease });
-                    artScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.055, artDur) { EasingFunction = ease });
-                    artScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.055, artDur) { EasingFunction = ease });
                     cardBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(spec.Hover, enterDur));
                     headerBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(Color.FromArgb(0xA5, spec.Hover.R, spec.Hover.G, spec.Hover.B), enterDur));
                     ApplyPortalTheme(spec.Mode, isHover: true, ambientDur.TimeSpan);
@@ -735,12 +674,15 @@ namespace BethesdaTrTranslator.App
                     cardScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, leaveDur) { EasingFunction = ease });
                     cardScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, leaveDur) { EasingFunction = ease });
                     cardTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0.0, leaveDur) { EasingFunction = ease });
-                    artScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, artDur) { EasingFunction = ease });
-                    artScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, artDur) { EasingFunction = ease });
                     cardBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(spec.Base, leaveDur));
                     ApplyPortalTheme(_selectedPortalMode ?? AppVisualMode.Bethesda, isHover: false, leaveDur.TimeSpan);
                 };
             }
+            // Remastered aynı kartta durur ama kendi rengini (Oblivion kapısının ateş kızılı) taşır.
+            Color ember = Color.FromRgb(0xF0, 0x5A, 0x3C), emberBase = Color.FromRgb(0x7A, 0x22, 0x16);
+            _portalPalettes[AppVisualMode.OblivionRemastered] = new PortalThemePalette("oblivion_remastered_hero.jpg", emberBase, ember,
+                Color.FromArgb(0x42, 0xF0, 0x5A, 0x3C), Color.FromArgb(0x2C, 0xF5, 0x9E, 0x0B), ember, Color.FromArgb(0xA5, ember.R, ember.G, ember.B));
+            ApplyPortalChoiceButtonPalette(AppVisualMode.OblivionRemastered, emberBase, ember);
             ApplyPortalTheme(AppVisualMode.Bethesda, isHover: false, TimeSpan.Zero);
         }
 
@@ -749,7 +691,8 @@ namespace BethesdaTrTranslator.App
             IEnumerable<Button> buttons = mode switch
             {
                 AppVisualMode.Skyrim => new[] { BtnPortalSkyrimSE, BtnPortalSkyrimLE, BtnPortalSkyrimVR },
-                AppVisualMode.OblivionClassic => new[] { BtnPortalOblivionClassic, BtnPortalOblivionRemastered },
+                AppVisualMode.OblivionClassic => new[] { BtnPortalOblivionClassic },
+                AppVisualMode.OblivionRemastered => new[] { BtnPortalOblivionRemastered },
                 AppVisualMode.Fallout4 => new[] { BtnPortalFallout4, BtnPortalFallout4VR },
                 AppVisualMode.Fallout3 => new[] { BtnPortalFallout3 },
                 AppVisualMode.FalloutNV => new[] { BtnPortalFalloutNV },
@@ -771,8 +714,7 @@ namespace BethesdaTrTranslator.App
         private void ApplyPortalTheme(AppVisualMode mode, bool isHover, TimeSpan duration)
         {
             bool hasPalette = _portalPalettes.TryGetValue(mode, out var palette);
-            if (!hasPalette && mode is AppVisualMode.OblivionRemastered)
-                hasPalette = _portalPalettes.TryGetValue(AppVisualMode.OblivionClassic, out palette);
+
 
             Color ambientA = hasPalette ? palette!.AmbientA : Color.FromArgb(0x26, 0x94, 0xA3, 0xB8);
             Color ambientB = hasPalette ? palette!.AmbientB : Color.FromArgb(0x18, 0xC5, 0xA0, 0x59);
@@ -800,25 +742,46 @@ namespace BethesdaTrTranslator.App
         private BitmapImage? TryGetPortalHero(string assetName)
         {
             if (_portalHeroCache.TryGetValue(assetName, out var cached)) return cached;
-            try
-            {
-                var bmp = new BitmapImage(new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{assetName}", UriKind.Absolute));
-                if (bmp.CanFreeze) bmp.Freeze();
-                _portalHeroCache[assetName] = bmp;
-                return bmp;
-            }
-            catch { return null; }
+            return DecodePortalHero(assetName) is { } bmp ? _portalHeroCache[assetName] = bmp : null;
         }
 
+        // Soluk arka plan resmi: 1280 px yeter; tam boy çözmek fare kartın üstüne ilk gelişinde takılma yapıyordu.
+        private static BitmapImage? DecodePortalHero(string assetName)
+        {
+            try
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.UriSource = new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{assetName}", UriKind.Absolute);
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.DecodePixelWidth = 1280;
+                bmp.EndInit();
+                bmp.Freeze();
+                return bmp;
+            }
+            catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException) { return null; }
+        }
+
+        private void PreloadPortalHeroes()
+        {
+            string[] names = _portalPalettes.Values.Select(p => p.Hero).Distinct().ToArray();
+            _ = Task.Run(() =>
+            {
+                foreach (string name in names)
+                    if (DecodePortalHero(name) is { } bmp)
+                        Dispatcher.BeginInvoke(() => _portalHeroCache.TryAdd(name, bmp));
+            });
+        }
         private void PlayGameEntranceAnimation(AppVisualMode mode)
         {
             if (PanelWorkspace == null || WorkspaceEnterScale == null || WorkspaceEnterTranslate == null) return;
             var (sx, sy, ox, oy, ms, washA, washB) = mode switch
             {
                 AppVisualMode.Skyrim => (0.962, 0.962, 0.0, 14.0, 580, Color.FromArgb(0x55, 0x7D, 0xD3, 0xFC), Color.FromArgb(0x36, 0xE7, 0xC8, 0x73)),
-                AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => (0.972, 0.972, 0.0, 22.0, 620, Color.FromArgb(0x5A, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x38, 0xDC, 0x26, 0x26)),
+                AppVisualMode.OblivionClassic => (0.972, 0.972, 0.0, 22.0, 620, Color.FromArgb(0x5A, 0xD8, 0xBC, 0x78), Color.FromArgb(0x38, 0x8A, 0x7A, 0x5C)),
+                AppVisualMode.OblivionRemastered => (0.972, 0.972, 0.0, 22.0, 620, Color.FromArgb(0x5A, 0xF0, 0x5A, 0x3C), Color.FromArgb(0x38, 0xF5, 0x9E, 0x0B)),
                 AppVisualMode.Fallout4 => (0.985, 0.942, 0.0, 8.0, 500, Color.FromArgb(0x52, 0x38, 0xBD, 0xF8), Color.FromArgb(0x36, 0xFA, 0xCC, 0x15)),
-                AppVisualMode.Fallout3 => (1.022, 0.945, 0.0, 0.0, 480, Color.FromArgb(0x52, 0x4A, 0xDE, 0x80), Color.FromArgb(0x28, 0x86, 0xEF, 0xAC)),
+                AppVisualMode.Fallout3 => (1.022, 0.945, 0.0, 0.0, 480, Color.FromArgb(0x52, 0x5F, 0xB8, 0xBC), Color.FromArgb(0x28, 0x7F, 0xD6, 0xD0)),
                 AppVisualMode.FalloutNV => (1.022, 0.945, 0.0, 0.0, 480, Color.FromArgb(0x55, 0xFB, 0x92, 0x3C), Color.FromArgb(0x30, 0xF5, 0x9E, 0x0B)),
                 AppVisualMode.Fallout76 => (0.982, 0.982, 24.0, 0.0, 540, Color.FromArgb(0x4E, 0x22, 0xD3, 0xEE), Color.FromArgb(0x32, 0x34, 0xD3, 0x99)),
                 _ => (0.985, 0.985, 0.0, 10.0, 420, Color.FromArgb(0x40, 0x94, 0xA3, 0xB8), Color.FromArgb(0x20, 0xCB, 0xD5, 0xE1))
@@ -861,11 +824,11 @@ namespace BethesdaTrTranslator.App
             var (ambA, ambB, halo, particleA, particleB, rising, hasScanBeam, beamColor) = mode switch
             {
                 AppVisualMode.Skyrim => (Color.FromArgb(0x32, 0x7D, 0xD3, 0xFC), Color.FromArgb(0x20, 0xE7, 0xC8, 0x73), Color.FromArgb(0x88, 0x93, 0xC5, 0xFD), Color.FromArgb(0x90, 0xDC, 0xEF, 0xF8), Color.FromArgb(0x88, 0xF4, 0xC4, 0x66), false, false, Colors.Transparent),
-                AppVisualMode.OblivionClassic => (Color.FromArgb(0x34, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x24, 0xDC, 0x26, 0x26), Color.FromArgb(0x8A, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x95, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x85, 0xEF, 0x44, 0x44), true, false, Colors.Transparent),
-                AppVisualMode.OblivionRemastered => (Color.FromArgb(0x32, 0xFB, 0xBF, 0x24), Color.FromArgb(0x20, 0xF9, 0x73, 0x16), Color.FromArgb(0x8A, 0xFD, 0xE6, 0x8A), Color.FromArgb(0x90, 0xFD, 0xE0, 0x47), Color.FromArgb(0x80, 0xFB, 0x92, 0x3C), true, false, Colors.Transparent),
+                AppVisualMode.OblivionClassic => (Color.FromArgb(0x30, 0xD8, 0xBC, 0x78), Color.FromArgb(0x20, 0x8A, 0x7A, 0x5C), Color.FromArgb(0x80, 0xD8, 0xBC, 0x78), Color.FromArgb(0x85, 0xE8, 0xD2, 0x9C), Color.FromArgb(0x75, 0xB8, 0x9A, 0x5C), true, false, Colors.Transparent),
+                AppVisualMode.OblivionRemastered => (Color.FromArgb(0x34, 0xF0, 0x5A, 0x3C), Color.FromArgb(0x22, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x8A, 0xF0, 0x5A, 0x3C), Color.FromArgb(0x90, 0xFD, 0xA0, 0x47), Color.FromArgb(0x85, 0xEF, 0x44, 0x44), true, false, Colors.Transparent),
                 AppVisualMode.Fallout4 => (Color.FromArgb(0x30, 0x38, 0xBD, 0xF8), Color.FromArgb(0x22, 0xFA, 0xCC, 0x15), Color.FromArgb(0x88, 0xFA, 0xCC, 0x15), Color.FromArgb(0x88, 0x38, 0xBD, 0xF8), Color.FromArgb(0x88, 0xFA, 0xCC, 0x15), true, true, Color.FromArgb(0x24, 0x38, 0xBD, 0xF8)),
-                AppVisualMode.Fallout3 => (Color.FromArgb(0x2E, 0x4A, 0xDE, 0x80), Color.FromArgb(0x1C, 0x86, 0xEF, 0xAC), Color.FromArgb(0x88, 0x4A, 0xDE, 0x80), Color.FromArgb(0x85, 0x86, 0xEF, 0xAC), Color.FromArgb(0x70, 0x4A, 0xDE, 0x80), false, true, Color.FromArgb(0x2A, 0x4A, 0xDE, 0x80)),
-                AppVisualMode.FalloutNV => (Color.FromArgb(0x32, 0xFB, 0x92, 0x3C), Color.FromArgb(0x20, 0xF5, 0x9E, 0x0B), Color.FromArgb(0x88, 0xFB, 0x92, 0x3C), Color.FromArgb(0x8A, 0xFB, 0x92, 0x3C), Color.FromArgb(0x7A, 0xFD, 0xE0, 0x47), true, true, Color.FromArgb(0x2C, 0xFB, 0x92, 0x3C)),
+                AppVisualMode.Fallout3 => (Color.FromArgb(0x2E, 0x5F, 0xB8, 0xBC), Color.FromArgb(0x1C, 0x94, 0xA3, 0xB8), Color.FromArgb(0x88, 0x7F, 0xD6, 0xD0), Color.FromArgb(0x85, 0xA8, 0xE4, 0xE0), Color.FromArgb(0x70, 0x5F, 0xB8, 0xBC), false, true, Color.FromArgb(0x2A, 0x7F, 0xD6, 0xD0)),
+                AppVisualMode.FalloutNV => (Color.FromArgb(0x32, 0xFF, 0x8A, 0x2B), Color.FromArgb(0x22, 0xC2, 0x41, 0x0C), Color.FromArgb(0x88, 0xFF, 0x8A, 0x2B), Color.FromArgb(0x8A, 0xFF, 0x8A, 0x2B), Color.FromArgb(0x7A, 0xFD, 0xBA, 0x74), true, true, Color.FromArgb(0x2C, 0xFF, 0x8A, 0x2B)),
                 AppVisualMode.Fallout76 => (Color.FromArgb(0x34, 0x22, 0xD3, 0xEE), Color.FromArgb(0x22, 0x34, 0xD3, 0x99), Color.FromArgb(0x8C, 0x22, 0xD3, 0xEE), Color.FromArgb(0x8E, 0x22, 0xD3, 0xEE), Color.FromArgb(0x80, 0x34, 0xD3, 0x99), true, true, Color.FromArgb(0x28, 0x22, 0xD3, 0xEE)),
                 _ => (Color.FromArgb(0x22, 0x94, 0xA3, 0xB8), Color.FromArgb(0x14, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x66, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x70, 0xCB, 0xD5, 0xE1), Color.FromArgb(0x55, 0x94, 0xA3, 0xB8), false, false, Colors.Transparent)
             };
@@ -922,69 +885,11 @@ namespace BethesdaTrTranslator.App
             }
         }
 
-        private void AdvancePortalCardSlides()
-        {
-            if (PanelPortal.Visibility != Visibility.Visible) return;
-            foreach (var (mode, slides) in _portalCardSlides)
-            {
-                if (slides.Count == 0 || !_portalCardImages.TryGetValue(mode, out var image)) continue;
-                int index = (_portalCardSlideIndices[mode] + 1) % slides.Count;
-                _portalCardSlideIndices[mode] = index;
-                image.Source = _artworkService.LoadImage(slides[index]);
-                PrefetchArtwork(slides[(index + 1) % slides.Count]);
-            }
-        }
-
         // Bir sonraki slayt resmi arka planda çözülür (2560px decode UI iş parçacığını kilitlemesin).
         private void PrefetchArtwork(Uri uri)
         {
             var svc = _artworkService;
             _ = Task.Run(() => { try { svc.LoadImage(uri); } catch { } });
-        }
-
-        private async Task RefreshPortalCardArtworkAsync(CancellationToken token)
-        {
-            if (!CanUpdateWindow || token.IsCancellationRequested) return;
-            using var gate = new SemaphoreSlim(2, 2);
-            var modes = _portalCardImages.Keys.ToArray();
-            var tasks = modes.Select(async mode =>
-            {
-                await gate.WaitAsync(token);
-                try { return (Mode: mode, Slides: await _artworkService.SyncLatestFromSteamAsync(mode, forceRefresh: false, token)); }
-                finally { gate.Release(); }
-            });
-
-            try
-            {
-                var refreshed = await Task.WhenAll(tasks);
-                if (token.IsCancellationRequested || !CanUpdateWindow) return;
-                await Dispatcher.InvokeAsync(() =>
-                {
-                    if (!CanUpdateWindow) return;
-                    foreach (var item in refreshed)
-                    {
-                        if (item.Slides.Count == 0 || !_portalCardImages.TryGetValue(item.Mode, out var image)) continue;
-                        _portalCardSlides[item.Mode] = item.Slides.ToList();
-                        _portalCardSlideIndices[item.Mode] = -1;
-                        image.Source = _artworkService.LoadImage(item.Slides[0]);
-                    }
-                    if (_portalCardSlides.Values.Any(slides => slides.Count > 1)) _portalSlideTimer.Start();
-                });
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception ex) when (ex is not ObjectDisposedException)
-            {
-                if (!CanUpdateWindow) return;
-                try
-                {
-                    await Dispatcher.InvokeAsync(() =>
-                    {
-                        if (CanUpdateWindow)
-                            AppendLog($"Portal oyun görselleri güncellenemedi; mevcut görseller korunuyor: {ex.Message}");
-                    });
-                }
-                catch (Exception dispatchEx) when (dispatchEx is InvalidOperationException or TaskCanceledException or ObjectDisposedException) { }
-            }
         }
 
         private void PortalSkyrimSE_Click(object sender, RoutedEventArgs e) => EnterGameWorkspace(GameType.SkyrimSE);
@@ -1017,7 +922,6 @@ namespace BethesdaTrTranslator.App
 
         private void EnterGameWorkspace(GameType exactGameType)
         {
-            _portalSlideTimer.Stop();
             var profile = GameCatalog.GetByType(exactGameType);
             var family = GameCatalog.GetFamily(exactGameType);
 
@@ -1077,7 +981,6 @@ namespace BethesdaTrTranslator.App
             ApplyPortalTheme(_selectedPortalMode ?? AppVisualMode.Bethesda, isHover: false, TimeSpan.FromMilliseconds(220));
             if (FindResource("PanelFadeIn") is Storyboard sb)
                 sb.Begin(PanelPortal);
-            if (_portalCardSlides.Values.Any(slides => slides.Count > 1)) _portalSlideTimer.Start();
             UpdatePortalTranslationStrip();
         }
 
@@ -1504,6 +1407,46 @@ namespace BethesdaTrTranslator.App
             return GameDataIsolation.GetScopeRoot(result.Profile.GameType, result.InstallPath, _appDataRoot);
         }
 
+        private Task _glossaryLoad = Task.CompletedTask;
+
+        /// <summary>Oyunun sözlüğü arka planda kurulur (kullanıcının dış sözlüğü 15 MB olabiliyor); çeviri başlarken bitmesi beklenir.</summary>
+        private async Task LoadWorkspaceGlossaryAsync(string identity, GameFamily family, string customPath, string externalPathFile)
+        {
+            GlossaryPillText.Text = "Sözlük yükleniyor…";
+            var (glossary, embedded, files, externalFiles, warnings) = await Task.Run(() =>
+            {
+                var warn = new List<string>();
+                var g = new TurkishGlossary();
+                int emb = g.LoadEmbeddedForFamily(family);
+                int builtIn = g.LoadFromDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dictionaries"), family).ExternalFilesScanned;
+                int external = 0;
+                try
+                {
+                    if (File.Exists(customPath) &&
+                        JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(customPath)) is { } custom)
+                        foreach (var term in custom) g.AddOrUpdate(term.Key, term.Value);
+                }
+                catch (Exception ex) { warn.Add($"Bu oyun için özel sözlük okunamadı: {ex.Message}"); }
+                try
+                {
+                    if (File.Exists(externalPathFile))
+                    {
+                        string externalPath = File.ReadAllText(externalPathFile).Trim();
+                        if (Directory.Exists(externalPath)) external = g.LoadFromDirectory(externalPath, family).ExternalFilesScanned;
+                    }
+                }
+                catch (Exception ex) { warn.Add($"Bu oyun için dış sözlük okunamadı: {ex.Message}"); }
+                g.RebuildPhraseRules();
+                return (g, emb, builtIn, external, warn);
+            });
+            if (_isClosing || !string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase)) return; // başka oyuna geçildi
+            foreach (string w in warnings) AppendLog(w);
+            _glossary = glossary;
+            RefreshGlossaryGrid(TxtGlossarySearch?.Text ?? string.Empty);
+            GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
+            LblGlossaryScanInfo.Text = $"Dahili + {files + externalFiles} dosya";
+            AppendLog($"Sözlük hazır; dahili: {embedded}, özel/dış sözlük dosyası: {externalFiles}.");
+        }
         private void ActivateGameWorkspace(GameDetectionResult result)
         {
             string identity = GetWorkspaceIdentity(result);
@@ -1529,40 +1472,7 @@ namespace BethesdaTrTranslator.App
             _externalGlossaryPathFile = Path.Combine(identity, "external_glossary_path.txt");
             LoadWorkspaceTranslationPreferences(result);
             GameFamily family = GameCatalog.GetFamily(result.Profile!.GameType);
-            _glossary = new TurkishGlossary();
-            int embedded = _glossary.LoadEmbeddedForFamily(family);
-            string exeDirDict = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dictionaries");
-            var builtInReport = _glossary.LoadFromDirectory(exeDirDict, family);
-
-            if (File.Exists(_customGlossaryPath))
-            {
-                try
-                {
-                    var custom = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(_customGlossaryPath));
-                    if (custom != null)
-                        foreach (var term in custom) _glossary.AddOrUpdate(term.Key, term.Value);
-                }
-                catch (Exception ex) { AppendLog($"Bu oyun için özel sözlük okunamadı: {ex.Message}"); }
-            }
-
-            int externalFiles = 0;
-            if (File.Exists(_externalGlossaryPathFile))
-            {
-                try
-                {
-                    string externalPath = File.ReadAllText(_externalGlossaryPathFile).Trim();
-                    if (Directory.Exists(externalPath))
-                    {
-                        var external = _glossary.LoadFromDirectory(externalPath, family);
-                        externalFiles = external.ExternalFilesScanned;
-                    }
-                }
-                catch (Exception ex) { AppendLog($"Bu oyun için dış sözlük okunamadı: {ex.Message}"); }
-            }
-            _glossary.RebuildPhraseRules();
-            RefreshGlossaryGrid(TxtGlossarySearch?.Text ?? string.Empty);
-            GlossaryPillText.Text = $"Sözlük: {_glossary.Count:N0} terim";
-            LblGlossaryScanInfo.Text = $"Dahili + {builtInReport.ExternalFilesScanned + externalFiles} dosya";
+            _glossaryLoad = LoadWorkspaceGlossaryAsync(identity, family, _customGlossaryPath, _externalGlossaryPathFile);
 
             // Varsayılan çıktı: Desktop\AetherTranslatorTR_Ciktilar\<Oyun>. Çıkarılmış USB / masaüstü kökü / eski
             // masaüstü klasörü kayıtlıysa varsayılana dönülür ve kayıt güncellenir (mevcut dosyalara dokunulmaz).
@@ -1584,7 +1494,7 @@ namespace BethesdaTrTranslator.App
                 BtnRetryMissing.Visibility = Visibility.Visible;
             }
             else BtnRetryMissing.Visibility = Visibility.Collapsed;
-            AppendLog($"{result.Profile.DisplayName} için ayrı çalışma alanı açıldı; dahili sözlük: {embedded}, özel/dış sözlük dosyası: {externalFiles}.");
+            AppendLog($"{result.Profile.DisplayName} için ayrı çalışma alanı açıldı.");
             UpdateTranslationControlAvailability();
         }
 
@@ -1712,6 +1622,8 @@ namespace BethesdaTrTranslator.App
             }
         }
 
+        private static BitmapImage LogoAsset(string file) => new(new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file, UriKind.Absolute));
+
         private void ApplyVisualTheme(AppVisualMode mode, bool animate = true)
         {
             if (BethesdaLogo == null || SkyrimLogo == null || OblivionLogo == null || Fallout4Logo == null || Fallout3Logo == null || FalloutNVLogo == null || Fallout76Logo == null)
@@ -1723,6 +1635,7 @@ namespace BethesdaTrTranslator.App
             BethesdaLogo.Visibility = mode == AppVisualMode.Bethesda ? Visibility.Visible : Visibility.Collapsed;
             SkyrimLogo.Visibility = mode == AppVisualMode.Skyrim ? Visibility.Visible : Visibility.Collapsed;
             OblivionLogo.Visibility = mode is AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered ? Visibility.Visible : Visibility.Collapsed;
+            OblivionLogo.Source = LogoAsset(mode == AppVisualMode.OblivionRemastered ? "oblivion_remastered_logo.png" : "oblivion_logo.png");
             Fallout4Logo.Visibility = mode == AppVisualMode.Fallout4 ? Visibility.Visible : Visibility.Collapsed;
             Fallout3Logo.Visibility = mode == AppVisualMode.Fallout3 ? Visibility.Visible : Visibility.Collapsed;
             FalloutNVLogo.Visibility = mode == AppVisualMode.FalloutNV ? Visibility.Visible : Visibility.Collapsed;
@@ -1829,25 +1742,25 @@ namespace BethesdaTrTranslator.App
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
                     emblemAsset = "fallout3_logo.png";
-                    titleLeft = Color.FromRgb(4, 15, 8);
-                    titleMid = Color.FromRgb(9, 28, 15);
-                    titleRight = Color.FromRgb(4, 13, 7);
-                    titleGlow = Color.FromArgb(175, 74, 222, 128);
-                    bgPrimary = Color.FromRgb(4, 9, 6);
-                    bgSidebar = Color.FromArgb(168, 6, 15, 9);
-                    bgCard = Color.FromArgb(128, 7, 20, 12);
-                    bgCardHover = Color.FromArgb(182, 14, 38, 22);
-                    bgInput = Color.FromArgb(168, 4, 11, 7);
-                    borderSubtle = Color.FromArgb(110, 74, 222, 128);
-                    accentGold = Color.FromRgb(74, 222, 128);
-                    accentHover = Color.FromRgb(134, 239, 172);
-                    accentSec = Color.FromRgb(163, 230, 53);
-                    txtPrimary = Color.FromRgb(220, 252, 231);
-                    txtSecondary = Color.FromRgb(160, 222, 182);
+                    titleLeft = Color.FromRgb(6, 14, 17);
+                    titleMid = Color.FromRgb(14, 28, 33);
+                    titleRight = Color.FromRgb(6, 12, 15);
+                    titleGlow = Color.FromArgb(175, 127, 214, 208);
+                    bgPrimary = Color.FromRgb(5, 10, 12);
+                    bgSidebar = Color.FromArgb(176, 8, 17, 20);
+                    bgCard = Color.FromArgb(150, 11, 23, 27);
+                    bgCardHover = Color.FromArgb(196, 21, 43, 49);
+                    bgInput = Color.FromArgb(172, 5, 12, 15);
+                    borderSubtle = Color.FromArgb(118, 111, 176, 180);
+                    accentGold = Color.FromRgb(127, 214, 208);
+                    accentHover = Color.FromRgb(176, 236, 231);
+                    accentSec = Color.FromRgb(148, 178, 192);
+                    txtPrimary = Color.FromRgb(230, 244, 244);
+                    txtSecondary = Color.FromRgb(170, 203, 206);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
-                    cardCorner = 9;
-                    btnCorner = 3;
+                    cardCorner = 4;
+                    btnCorner = 2;
                     showScanlines = true;
                     break;
 
@@ -1858,25 +1771,25 @@ namespace BethesdaTrTranslator.App
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
                     emblemAsset = "fallout_nv_logo.png";
-                    titleLeft = Color.FromRgb(20, 10, 5);
-                    titleMid = Color.FromRgb(36, 18, 8);
-                    titleRight = Color.FromRgb(18, 9, 4);
-                    titleGlow = Color.FromArgb(180, 245, 158, 11);
-                    bgPrimary = Color.FromRgb(11, 6, 3);
-                    bgSidebar = Color.FromArgb(168, 17, 9, 4);
-                    bgCard = Color.FromArgb(128, 22, 13, 6);
-                    bgCardHover = Color.FromArgb(182, 42, 23, 10);
-                    bgInput = Color.FromArgb(168, 12, 7, 3);
-                    borderSubtle = Color.FromArgb(115, 245, 158, 11);
-                    accentGold = Color.FromRgb(245, 158, 11);
-                    accentHover = Color.FromRgb(251, 191, 36);
-                    accentSec = Color.FromRgb(253, 186, 116);
-                    txtPrimary = Color.FromRgb(255, 243, 224);
-                    txtSecondary = Color.FromRgb(235, 192, 142);
+                    titleLeft = Color.FromRgb(24, 9, 3);
+                    titleMid = Color.FromRgb(46, 18, 5);
+                    titleRight = Color.FromRgb(20, 8, 3);
+                    titleGlow = Color.FromArgb(185, 255, 138, 43);
+                    bgPrimary = Color.FromRgb(14, 6, 2);
+                    bgSidebar = Color.FromArgb(178, 24, 10, 3);
+                    bgCard = Color.FromArgb(150, 32, 14, 4);
+                    bgCardHover = Color.FromArgb(200, 60, 27, 8);
+                    bgInput = Color.FromArgb(174, 16, 7, 2);
+                    borderSubtle = Color.FromArgb(125, 226, 112, 28);
+                    accentGold = Color.FromRgb(255, 138, 43);
+                    accentHover = Color.FromRgb(255, 172, 92);
+                    accentSec = Color.FromRgb(240, 104, 48);
+                    txtPrimary = Color.FromRgb(255, 238, 220);
+                    txtSecondary = Color.FromRgb(236, 184, 142);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
-                    cardCorner = 9;
-                    btnCorner = 3;
+                    cardCorner = 12;
+                    btnCorner = 8;
                     showScanlines = true;
                     break;
 
@@ -1887,21 +1800,21 @@ namespace BethesdaTrTranslator.App
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
                     emblemAsset = "oblivion_logo.png";
-                    titleLeft = Color.FromRgb(23, 16, 9);
-                    titleMid = Color.FromRgb(42, 30, 17);
-                    titleRight = Color.FromRgb(19, 13, 8);
-                    titleGlow = Color.FromArgb(180, 214, 176, 108);
-                    bgPrimary = Color.FromRgb(15, 10, 6);
-                    bgSidebar = Color.FromArgb(184, 30, 22, 13);
-                    bgCard = Color.FromArgb(168, 38, 28, 17);
-                    bgCardHover = Color.FromArgb(204, 58, 43, 25);
-                    bgInput = Color.FromArgb(180, 22, 16, 10);
-                    borderSubtle = Color.FromArgb(145, 200, 158, 84);
-                    accentGold = Color.FromRgb(223, 185, 115);
-                    accentHover = Color.FromRgb(242, 212, 152);
-                    accentSec = Color.FromRgb(196, 164, 110);
-                    txtPrimary = Color.FromRgb(247, 237, 213);
-                    txtSecondary = Color.FromRgb(212, 193, 155);
+                    titleLeft = Color.FromRgb(16, 15, 13);
+                    titleMid = Color.FromRgb(32, 30, 25);
+                    titleRight = Color.FromRgb(13, 12, 11);
+                    titleGlow = Color.FromArgb(180, 216, 188, 120);
+                    bgPrimary = Color.FromRgb(11, 11, 10);
+                    bgSidebar = Color.FromArgb(188, 22, 21, 18);
+                    bgCard = Color.FromArgb(176, 29, 27, 23);
+                    bgCardHover = Color.FromArgb(208, 48, 44, 35);
+                    bgInput = Color.FromArgb(182, 16, 15, 13);
+                    borderSubtle = Color.FromArgb(135, 164, 142, 92);
+                    accentGold = Color.FromRgb(216, 188, 120);
+                    accentHover = Color.FromRgb(238, 216, 160);
+                    accentSec = Color.FromRgb(168, 150, 112);
+                    txtPrimary = Color.FromRgb(242, 235, 217);
+                    txtSecondary = Color.FromRgb(202, 191, 165);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
                     cardCorner = 9;
@@ -1914,22 +1827,22 @@ namespace BethesdaTrTranslator.App
                     HeaderTagline.Text = "Oblivion Remastered (Unreal Engine 5) • Türkçe yama çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    emblemAsset = "oblivion_logo.png";
-                    titleLeft = Color.FromRgb(15, 13, 11);
-                    titleMid = Color.FromRgb(27, 23, 19);
-                    titleRight = Color.FromRgb(13, 11, 9);
-                    titleGlow = Color.FromArgb(175, 234, 224, 200);
-                    bgPrimary = Color.FromRgb(11, 10, 9);
-                    bgSidebar = Color.FromArgb(184, 21, 18, 15);
-                    bgCard = Color.FromArgb(178, 27, 23, 19);
-                    bgCardHover = Color.FromArgb(208, 44, 37, 30);
-                    bgInput = Color.FromArgb(184, 17, 15, 12);
-                    borderSubtle = Color.FromArgb(128, 189, 166, 120);
-                    accentGold = Color.FromRgb(234, 224, 200);
-                    accentHover = Color.FromRgb(247, 241, 225);
-                    accentSec = Color.FromRgb(201, 177, 126);
-                    txtPrimary = Color.FromRgb(245, 239, 226);
-                    txtSecondary = Color.FromRgb(196, 185, 162);
+                    emblemAsset = "oblivion_remastered_logo.png";
+                    titleLeft = Color.FromRgb(20, 6, 5);
+                    titleMid = Color.FromRgb(44, 13, 9);
+                    titleRight = Color.FromRgb(17, 5, 4);
+                    titleGlow = Color.FromArgb(180, 240, 90, 60);
+                    bgPrimary = Color.FromRgb(13, 5, 4);
+                    bgSidebar = Color.FromArgb(184, 25, 9, 7);
+                    bgCard = Color.FromArgb(172, 33, 13, 10);
+                    bgCardHover = Color.FromArgb(208, 62, 23, 17);
+                    bgInput = Color.FromArgb(184, 17, 7, 5);
+                    borderSubtle = Color.FromArgb(128, 196, 84, 62);
+                    accentGold = Color.FromRgb(240, 90, 60);
+                    accentHover = Color.FromRgb(255, 138, 108);
+                    accentSec = Color.FromRgb(250, 190, 120);
+                    txtPrimary = Color.FromRgb(250, 238, 232);
+                    txtSecondary = Color.FromRgb(222, 186, 174);
                     headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
                     menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
                     cardCorner = 12;
@@ -2034,7 +1947,7 @@ namespace BethesdaTrTranslator.App
 
         /// <summary>
         /// Oyunun kendi menü dilini taklit eden düğme/menü süslemeleri: Skyrim ince ve keskin,
-        /// Fallout 3/NV Pip-Boy köşe ayraçları, Fallout 4/76 ters renkli seçim çubuğu, Oblivion çift çerçeve.
+        /// Fallout 3 Pip-Boy köşe ayraçları, New Vegas/Fallout 4/76 ters renkli seçim çubuğu, Oblivion çift çerçeve, Remastered kor dolgu.
         /// </summary>
         private static void ApplyMenuDecor(AppVisualMode mode, Color accent)
         {
@@ -2049,9 +1962,11 @@ namespace BethesdaTrTranslator.App
                 case AppVisualMode.Skyrim:
                     fillAlpha = 30; hoverText = Colors.White;
                     break;
-                case AppVisualMode.Fallout3:
-                case AppVisualMode.FalloutNV:
-                    fillAlpha = 56; hoverText = accent; bracket = 0.7; marker = 1;
+                case AppVisualMode.Fallout3: // Pip-Boy köşe ayraçları
+                    fillAlpha = 44; hoverText = accent; bracket = 0.8;
+                    break;
+                case AppVisualMode.FalloutNV: // dolu turuncu tabela
+                    fillAlpha = 224; hoverText = Color.FromRgb(24, 9, 2); marker = 1;
                     break;
                 case AppVisualMode.Fallout4:
                     fillAlpha = 236; hoverText = Color.FromRgb(10, 12, 14); marker = 1;
@@ -2059,9 +1974,11 @@ namespace BethesdaTrTranslator.App
                 case AppVisualMode.Fallout76:
                     fillAlpha = 214; hoverText = Color.FromRgb(10, 12, 14); bracket = 0.35; marker = 1;
                     break;
-                case AppVisualMode.OblivionClassic:
-                case AppVisualMode.OblivionRemastered:
-                    fillAlpha = 52; hoverText = accent; inner = 0.55;
+                case AppVisualMode.OblivionClassic: // deri cilt üstünde altın çift çerçeve
+                    fillAlpha = 40; hoverText = accent; inner = 0.65;
+                    break;
+                case AppVisualMode.OblivionRemastered: // kor kızılı dolgu
+                    fillAlpha = 150; hoverText = Colors.White; marker = 1;
                     break;
             }
 
@@ -2478,7 +2395,8 @@ namespace BethesdaTrTranslator.App
         private static string GetMusicModeName(AppVisualMode mode) => mode switch
         {
             AppVisualMode.Skyrim => "Skyrim",
-            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "Oblivion",
+            AppVisualMode.OblivionClassic => "Oblivion",
+            AppVisualMode.OblivionRemastered => "Oblivion Remastered",
             AppVisualMode.Fallout4 => "Fallout 4",
             AppVisualMode.Fallout3 => "Fallout 3",
             AppVisualMode.FalloutNV => "New Vegas",
@@ -2489,7 +2407,8 @@ namespace BethesdaTrTranslator.App
         private static string GetMusicIconUri(AppVisualMode mode) => mode switch
         {
             AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_skyrim.png",
-            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_oblivion.png",
+            AppVisualMode.OblivionClassic => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_oblivion.png",
+            AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_oblivion_remastered.png",
             AppVisualMode.Fallout4 => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_vaultboy_icon.png",
             AppVisualMode.Fallout3 => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_fo3.png",
             AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_nv.png",
@@ -3459,13 +3378,33 @@ namespace BethesdaTrTranslator.App
             _ => AppVisualMode.Skyrim
         };
 
-        private void RescanCurrentGamePlugins()
+        private Task _pluginScan = Task.CompletedTask;
+        private int _pluginScanVersion;
+
+        private void RescanCurrentGamePlugins() => _pluginScan = RescanCurrentGamePluginsAsync();
+
+        /// <summary>Eklenti ve mod taraması arka planda yürür (çok modlu kurulumda arayüzü 1-2 sn donduruyordu).</summary>
+        private async Task RescanCurrentGamePluginsAsync()
         {
             if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null)
                 return;
 
             LoadModSourceSettings();
-            var scanned = PluginScanner.ScanPlugins(_currentGame.Profile, _currentGame.InstallPath, _extraModFolders);
+            var game = _currentGame;
+            var profile = _currentGame.Profile;
+            string[] extraFolders = _extraModFolders.ToArray();
+            int version = ++_pluginScanVersion;
+            _plugins.Clear();
+            ModScanSummaryText.Text = FooterStatusText.Text = "Oyun ve mod dosyaları taranıyor…";
+            List<DiscoveredPlugin> scanned;
+            try { scanned = await Task.Run(() => PluginScanner.ScanPlugins(profile, game.InstallPath, extraFolders)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                AppendLog($"Dosya taraması tamamlanamadı: {ex.Message}");
+                scanned = new List<DiscoveredPlugin>();
+            }
+            // Bu sırada başka oyuna geçildiyse ya da yeni tarama başladıysa eski sonuç yazılmaz.
+            if (_isClosing || version != _pluginScanVersion || !ReferenceEquals(_currentGame, game)) return;
             // Taranan dosyaların hepsi varsayılan AÇIK; yalnızca çerçeve/çeviri modları tarayıcı tarafından kapalı bırakılır.
             if (ChkIncludeMods.IsChecked != true)
             {
@@ -3925,7 +3864,7 @@ namespace BethesdaTrTranslator.App
             }
             string? saves = SaveSafetyService.GetSaveDirectory(profile.GameType);
             HealthCapabilitiesText.Text = $"{profile.DisplayName}: {capabilities.SaveFormatSupport}\n" +
-                $"Plugin master kontrolü: {(capabilities.PluginDependencyScanSupported ? "dosya referansları okunur; aktif load order/FormID bütünüyle doğrulanmaz" : "kullanılamıyor")}.";
+                $"Eksik ana dosya denetimi: {(capabilities.PluginDependencyScanSupported ? "var (yükleme sırası denetlenmez)" : "yok")}.";
             HealthSavePathText.Text = capabilities.HasServerOwnedSaves
                 ? "Fallout 76: sunucu tarafı kayıtlar; yerel kurtarma yok."
                 : $"Save klasörü: {saves}\nOnarım yolu: {capabilities.RepairMethod}";
@@ -3978,7 +3917,7 @@ namespace BethesdaTrTranslator.App
                     GameHealthService.SaveInventory(current, _appDataRoot);
                 }
                 string reportPath = GameHealthService.SaveReport(report, _appDataRoot);
-                HealthFindingsGrid.ItemsSource = report.Findings.Select(f => new { f.Severity, f.Area, Message = f.Message + " — " + f.Recommendation }).ToArray();
+                HealthFindingsGrid.ItemsSource = report.Findings.Select(f => new { f.Severity, Area = f.AreaLabel, Message = f.Message + " — " + f.Recommendation }).ToArray();
                 HealthStatusText.Text = $"{(deep ? "Derin" : "Hızlı")} analiz tamamlandı: {report.Findings.Count} bulgu. Kayıt: {reportPath}";
                 if (evaluateTranslationReadiness) UpdateTranslationReadiness(profile, report);
                 FooterStatusText.Text = HealthStatusText.Text;
@@ -4018,7 +3957,7 @@ namespace BethesdaTrTranslator.App
                     : profile.SupportStatus);
             blockers.AddRange(report.Findings
                 .Where(f => f.Severity == HealthSeverity.Critical)
-                .Select(f => $"{f.Area}: {f.Message}"));
+                .Select(f => $"{f.AreaLabel}: {f.Message}"));
 
             const string caveat = "Bu salt okunur ön kontroldür; tamamlanmış çeviri paketi veya oyunda başarıyla test edilmiş yama anlamına gelmez.";
             TranslationReadinessText.Text = blockers.Count == 0
@@ -4036,7 +3975,7 @@ namespace BethesdaTrTranslator.App
             try
             {
                 var findings = await Task.Run(() => CrashDiagnosticService.Collect(profile, _currentGame.InstallPath));
-                HealthFindingsGrid.ItemsSource = findings.Select(f => new { f.Severity, f.Area, Message = f.Message + " — " + f.Recommendation }).ToArray();
+                HealthFindingsGrid.ItemsSource = findings.Select(f => new { f.Severity, Area = f.AreaLabel, Message = f.Message + " — " + f.Recommendation }).ToArray();
                 string scope = GameDataIsolation.GetScopeRoot(profile.GameType, _currentGame.InstallPath, _appDataRoot);
                 string folder = Path.Combine(scope, "HealthReports");
                 Directory.CreateDirectory(folder);
@@ -4051,7 +3990,7 @@ namespace BethesdaTrTranslator.App
         {
             if (_currentGame?.Found != true || _currentGame.Profile == null) { UpdateHealthCapabilities(); return; }
             var profile = _currentGame.Profile;
-            HealthStatusText.Text = "Save metadata/hash analizi çalışıyor; dosyalar salt okunur…";
+            HealthStatusText.Text = "Kayıt dosyaları inceleniyor; hiçbiri değiştirilmez…";
             try
             {
                 var report = await Task.Run(() => SaveSafetyService.Analyze(profile.GameType, _currentGame.InstallPath));
@@ -4198,7 +4137,9 @@ namespace BethesdaTrTranslator.App
                 return;
             }
 
+            await Task.WhenAll(_pluginScan, _glossaryLoad); // tarama / sözlük yükleme sürüyorsa bitmesini bekle
             var game = _currentGame;
+            if (game?.Found != true || game.Profile == null) return;
             GameProfile profile = game.Profile;
             string identity = GetWorkspaceIdentity(game);
             if (_translationJobs.ContainsKey(identity)) return;

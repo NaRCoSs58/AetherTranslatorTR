@@ -27,16 +27,6 @@ namespace BethesdaTrTranslator.App
             _ => family.ToString()
         };
 
-        private static string SwitcherIconUri(GameFamily family) => family switch
-        {
-            GameFamily.Skyrim => "music_skyrim.png",
-            GameFamily.Fallout4 => "fallout4_vaultboy_icon.png",
-            GameFamily.Fallout76 => "music_fo76.png",
-            GameFamily.Fallout3 => "music_fo3.png",
-            GameFamily.FalloutNV => "music_nv.png",
-            _ => "music_oblivion.png"
-        };
-
         private static readonly Dictionary<GameFamily, string[]> SteamAppIds = new()
         {
             [GameFamily.Skyrim] = new[] { "489830", "72850", "611670" },
@@ -90,7 +80,8 @@ namespace BethesdaTrTranslator.App
             GameFamily.Fallout76 => "fallout76_hero.jpg",
             GameFamily.Fallout3 => "fallout3_hero.jpg",
             GameFamily.FalloutNV => "fallout_nv_hero.jpg",
-            _ => "oblivion_hero.jpg"
+            GameFamily.OblivionRemastered => "oblivion_remastered_cover.jpg",
+            _ => "oblivion_classic_cover.jpg"
         };
 
         /// <summary>Sol alttaki resimli oyun kartları: sayfada 4 oyun, en çok oynanan başta.</summary>
@@ -146,6 +137,22 @@ namespace BethesdaTrTranslator.App
             RenderGameSwitcher();
         }
 
+        private static readonly Dictionary<string, BitmapImage> SwitcherArtCache = new();
+
+        /// <summary>Küçük kart resmi: 480 px çözülür ve saklanır (tam boy resim her tıklamada yeniden çözülüp takılma yapıyordu).</summary>
+        private static BitmapImage SwitcherArt(string file)
+        {
+            if (SwitcherArtCache.TryGetValue(file, out var cached)) return cached;
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.UriSource = new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file);
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.DecodePixelWidth = 480;
+            bmp.EndInit();
+            bmp.Freeze();
+            return SwitcherArtCache[file] = bmp;
+        }
+
         private void RenderGameSwitcher()
         {
             GameSwitcherPanel.Children.Clear();
@@ -156,7 +163,7 @@ namespace BethesdaTrTranslator.App
             {
                 var family = opt.Family;
                 long mins = _switcherPlay.TryGetValue(family, out long pm) ? pm : 0;
-                var heroSrc = new BitmapImage(new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + SwitcherHeroUri(family)));
+                var heroSrc = SwitcherArt(SwitcherHeroUri(family));
                 var label = new TextBlock
                 {
                     Text = ShortGameName(family), Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.Bold,

@@ -42,7 +42,8 @@ namespace BethesdaTrTranslator.App
                 AppVisualMode.Fallout76 => new[] { "fallout76_hero.jpg" },
                 AppVisualMode.Fallout3 => new[] { "fallout3_hero.jpg" },
                 AppVisualMode.FalloutNV => new[] { "fallout_nv_hero.jpg" },
-                AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => new[] { "oblivion_hero.jpg" },
+                AppVisualMode.OblivionClassic => new[] { "oblivion_classic_hero.jpg" },
+                AppVisualMode.OblivionRemastered => new[] { "oblivion_remastered_hero.jpg" },
                 _ => new[] { "skyrim_hero.jpg", "fallout4_hero.jpg", "fallout76_hero.jpg", "fallout_nv_hero.jpg" }
             };
 

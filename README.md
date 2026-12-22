@@ -12,9 +12,9 @@ Oyunun metinlerini (menüler, diyaloglar, eşyalar, kitaplar) ve kurduğun modla
 |---|---|
 | Skyrim (SE / AE / LE / VR) | Oyun + Creation Club + mod çevirisi |
 | Fallout 4 (Standard / GOTY / Next-Gen / VR) | Oyun + Creation Club + mod çevirisi |
-| Fallout 3, Fallout: New Vegas | Oyun + DLC çevirisi, yedekli otomatik kurulum, jenerik/yasal metin (Credits.txt) |
-| Oblivion (Classic / Remastered) | Oyun çevirisi |
-| Fallout 76 | Oyun çevirisi (BA2) |
+| Fallout 3, Fallout: New Vegas | Oyun + DLC çevirisi, ana menü / envanter / ayar yazıları, yedekli otomatik kurulum, jenerik/yasal metin (Credits.txt) |
+| Oblivion Classic | Oyun çevirisi, ana menü ve ayar yazıları, Türkçe harfli yazı tipleri |
+| Oblivion Remastered, Fallout 76 | Yalnızca tanıma ve oyun sağlığı; çeviri kapalı |
 
 Her oyunun mod çevirisi aynı sistemi kullanır, ancak şu an en çok Skyrim ve Fallout 4 ile denenmiştir.
 

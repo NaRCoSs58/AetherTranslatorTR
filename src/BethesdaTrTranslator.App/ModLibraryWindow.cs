@@ -435,7 +435,7 @@ public sealed class ModLibraryWindow : Window
     private static ImageSource? FallbackArt(string gameName)
     {
         string g = gameName.ToLowerInvariant();
-        string file = g.Contains("skyrim") ? "skyrim_hero.jpg" : g.Contains("oblivion") ? "oblivion_hero.jpg"
+        string file = g.Contains("skyrim") ? "skyrim_hero.jpg" : g.Contains("remaster") ? "oblivion_remastered_hero.jpg" : g.Contains("oblivion") ? "oblivion_classic_hero.jpg"
             : g.Contains("76") ? "fallout76_hero.jpg" : g.Contains("vegas") || g.Contains("new") ? "fallout_nv_hero.jpg"
             : g.Contains("3") ? "fallout3_hero.jpg" : "fallout4_hero.jpg";
         try

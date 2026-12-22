@@ -93,8 +93,7 @@ namespace BethesdaTrTranslator.Tests
             }
         }
 
-        [Fact]
-        public void ExeDefaults_AreReadFromPushPairs()
+        private static byte[] SyntheticExe()
         {
             // Küçük 32 bit PE: .text içinde "push değer; push ad", .rdata içinde metinler.
             byte[] b = new byte[0x600];
@@ -113,7 +112,43 @@ namespace BethesdaTrTranslator.Tests
             Encoding.ASCII.GetBytes("sContinue\0").CopyTo(b, 0x400);
             Encoding.ASCII.GetBytes("Continue\0").CopyTo(b, 0x440);
             b[0x210] = 0x68; W(0x211, 0x402040); b[0x215] = 0x68; W(0x216, 0x402000);
-            Assert.Equal("Continue", GamebryoUiText.ReadDefaults(b)["sContinue"]);
+            return b;
+        }
+
+        [Fact]
+        public void ExeDefaults_AreReadFromPushPairs() =>
+            Assert.Equal("Continue", GamebryoUiText.ReadDefaults(SyntheticExe())["sContinue"]);
+
+        /// <summary>Uçtan uca: exe metni ve strings.xml taranır, çevrilir, çıktı klasörüne eklenti + menü dosyası yazılır.</summary>
+        [Fact]
+        public async Task Pipeline_WritesUiPluginAndOblivionMenuFile()
+        {
+            string game = Dir("obl"), data = Dir("obl", "Data"), menus = Dir("obl", "Data", "menus"), output = Path.Combine(_root, "obl_out");
+            File.WriteAllBytes(Path.Combine(game, "Oblivion.exe"), SyntheticExe());
+            File.WriteAllBytes(Path.Combine(data, "Oblivion.esm"), GamebryoUiText.BuildPlugin(GameType.OblivionClassic, new Dictionary<string, string> { ["sOtherText"] = "Enter the house" }, _enc));
+            File.WriteAllText(Path.Combine(menus, "strings.xml"), "<rect>\r\n<_continue> Continue </_continue>\r\n</rect>");
+            var profile = GameCatalog.GetByType(GameType.OblivionClassic);
+            var plugins = PluginScanner.ScanPlugins(profile, game);
+            var glossary = new BethesdaTrTranslator.Core.Translation.TurkishGlossary();
+            using var cache = new BethesdaTrTranslator.Core.Translation.TranslationCacheDb(Path.Combine(_root, "c.db"));
+            var pipeline = new BethesdaTrTranslator.Core.Translation.TranslationPipeline(glossary, cache, new HouseTranslator());
+            var res = await pipeline.RunAsync(profile, game, plugins, new TranslationOptions
+            {
+                InstallMode = InstallMode.ModManager, OutputDirectory = output, ModName = "Obl", CreateZipArchive = false,
+                PatchTurkishFontGlyphs = false, ForceUtf8 = false, TargetGameFamily = GameFamily.OblivionClassic
+            });
+            Assert.Equal(0, res.Coverage.Total.Failed);
+            Assert.Equal("Devam Et", GamebryoUiText.ReadExistingPlugin(output, GameType.OblivionClassic, _enc)["sContinue"]);
+            Assert.Contains("<_continue> Devam Et </_continue>", _enc.GetString(File.ReadAllBytes(Path.Combine(output, "menus", "strings.xml"))));
+        }
+
+        private sealed class HouseTranslator : BethesdaTrTranslator.Core.Translation.IOnlineTranslator
+        {
+            public TranslationEngineMode EngineMode { get; set; }
+            public Task<bool> CheckInternetAsync(System.Threading.CancellationToken ct = default) => Task.FromResult(true);
+            public Task<string> TranslateAsync(string englishText, System.Threading.CancellationToken ct = default) => Task.FromResult("Eve gir");
+            public Task<List<string>> TranslateBatchAsync(IReadOnlyList<string> englishTexts, System.Threading.CancellationToken ct = default) =>
+                Task.FromResult(englishTexts.Select(_ => "Eve gir").ToList());
         }
 
         [Fact]

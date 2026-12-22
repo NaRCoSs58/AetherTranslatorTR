@@ -27,8 +27,8 @@ namespace BethesdaTrTranslator.Core.Translation
     public sealed class TurkishGlossary
     {
         private readonly Dictionary<string, string> _exactTerms = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, List<(string Term, Regex Pattern, string Replacement)>> _phraseRulesByFirstWord = new(StringComparer.OrdinalIgnoreCase);
-        private readonly List<(string Term, Regex Pattern, string Replacement)> _unindexedPhraseRules = new();
+        private readonly Dictionary<string, List<(string Term, Lazy<Regex> Pattern, string Replacement)>> _phraseRulesByFirstWord = new(StringComparer.OrdinalIgnoreCase);
+        private readonly List<(string Term, Lazy<Regex> Pattern, string Replacement)> _unindexedPhraseRules = new();
         private static readonly Regex PhraseWordRx = new(@"[\p{L}\p{N}]+", RegexOptions.Compiled);
         private GameFamily _loadedFamily = GameFamily.Skyrim;
         private ProtectedNameSet _protectedNames = ProtectedNameSet.Empty;
@@ -144,7 +144,9 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (kv.Key.Length < 4) continue;
                 // Cümleler yalnız birebir eşleşme ile kullanılır; ifade kuralı kısa terimler içindir (≤4 kelime).
                 if (kv.Key.Length > 48 || kv.Key.Count(char.IsWhiteSpace) > 3 || kv.Key.IndexOfAny(new[] { '<', '\n', '%' }) >= 0) continue;
-                var rx = new Regex($@"\b{Regex.Escape(kv.Key)}\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+                // Yalnızca gerçekten kullanılan terim derlenir: hepsini baştan derlemek oyun açılışında arayüzü ~3 sn donduruyordu.
+                string term = kv.Key;
+                var rx = new Lazy<Regex>(() => new Regex($@"\b{Regex.Escape(term)}\b", RegexOptions.IgnoreCase | RegexOptions.Compiled));
                 var rule = (kv.Key, rx, kv.Value);
                 var firstWord = PhraseWordRx.Match(kv.Key);
                 if (!firstWord.Success)
@@ -154,7 +156,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 }
                 if (!_phraseRulesByFirstWord.TryGetValue(firstWord.Value, out var bucket))
                 {
-                    bucket = new List<(string Term, Regex Pattern, string Replacement)>();
+                    bucket = new List<(string Term, Lazy<Regex> Pattern, string Replacement)>();
                     _phraseRulesByFirstWord[firstWord.Value] = bucket;
                 }
                 bucket.Add(rule);
@@ -253,7 +255,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 shielded.Add(m.Value);
                 return $"\uE000{shielded.Count - 1}\uE001";
             });
-            var candidateRules = new List<(string Term, Regex Pattern, string Replacement)>();
+            var candidateRules = new List<(string Term, Lazy<Regex> Pattern, string Replacement)>();
             var seenSourceWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             // A rule can only apply when its English term is present in the result.
             // Indexing on translated words avoids huge buckets such as "The" in English sources.
@@ -269,10 +271,10 @@ namespace BethesdaTrTranslator.Core.Translation
             {
                 if (sourceEnglish.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 &&
                     result.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 &&
-                    rx.IsMatch(sourceEnglish) && rx.IsMatch(result) &&
-                    !string.Equals(rx.Match(sourceEnglish).Value, replacement, StringComparison.OrdinalIgnoreCase))
+                    rx.Value.IsMatch(sourceEnglish) && rx.Value.IsMatch(result) &&
+                    !string.Equals(rx.Value.Match(sourceEnglish).Value, replacement, StringComparison.OrdinalIgnoreCase))
                 {
-                    result = rx.Replace(result, replacement);
+                    result = rx.Value.Replace(result, replacement);
                 }
             }
 

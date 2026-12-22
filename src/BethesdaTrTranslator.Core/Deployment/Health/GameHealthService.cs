@@ -19,6 +19,24 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
     {
         public HealthSeverity Severity { get; set; }
         public string Area { get; set; } = string.Empty;
+        /// <summary>Ekranda gösterilen Türkçe alan adı.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string AreaLabel => Area switch
+        {
+            "Archive access" or "Archive signature" or "Archives" => "Arşivler",
+            "Base plugin" => "Ana dosya",
+            "Data" => "Data klasörü",
+            "Executable" => "Oyun dosyası",
+            "Extender DLL" => "Betik eklentisi",
+            "Install" => "Kurulum",
+            "Inventory" => "Dosya listesi",
+            "Load order" => "Yükleme sırası",
+            "Missing master" => "Eksik ana dosya",
+            "Mod support" => "Mod desteği",
+            "Plugin format" or "Plugins" => "Eklentiler",
+            "Unreal packages" => "Oyun paketleri",
+            _ => Area
+        };
         public string Message { get; set; } = string.Empty;
         public string Recommendation { get; set; } = string.Empty;
         public string? Path { get; set; }
@@ -66,28 +84,28 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
     {
         public static GameHealthCapabilities GetCapabilities(GameType type) => type switch
         {
-            GameType.SkyrimSE => Local(".ess", "Skyrim Special Edition", "Metadata/hash only; native save recovery is not enabled.", true, "Steam Installed Files > Verify integrity; review changes first."),
-            GameType.SkyrimLE => Local(".ess", "Skyrim", "Metadata/hash only; native save recovery is not enabled.", true, "Steam Installed Files > Verify integrity; review changes first."),
-            GameType.SkyrimVR => Local(".ess", "Skyrim VR", "Metadata/hash only; native save recovery is not enabled.", true, "Use the platform's official file verification after reviewing its effects."),
-            GameType.Fallout3 => Local(".fos", "Fallout3", "Metadata/hash only; native save recovery is not enabled.", true, "Steam Installed Files > Verify integrity; review changes first."),
-            GameType.FalloutNV => Local(".fos", "FalloutNV", "Metadata/hash only; native save recovery is not enabled.", true, "Steam Installed Files > Verify integrity; review changes first."),
-            GameType.OblivionClassic => Local(".ess", "Oblivion", "Metadata/hash only; native save recovery is not enabled.", true, "Steam Installed Files > Verify integrity; review changes first."),
+            GameType.SkyrimSE => Local(".ess", "Skyrim Special Edition", "Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.", true, "Steam > Özellikler > Yüklü Dosyalar > \"Dosya bütünlüğünü doğrula\". Türkçe yamayı geri alabilir; önce yedek alın."),
+            GameType.SkyrimLE => Local(".ess", "Skyrim", "Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.", true, "Steam > Özellikler > Yüklü Dosyalar > \"Dosya bütünlüğünü doğrula\". Türkçe yamayı geri alabilir; önce yedek alın."),
+            GameType.SkyrimVR => Local(".ess", "Skyrim VR", "Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.", true, "Oyunun mağazasındaki dosya doğrulamayı kullanın. Türkçe yamayı geri alabilir; önce yedek alın."),
+            GameType.Fallout3 => Local(".fos", "Fallout3", "Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.", true, "Steam > Özellikler > Yüklü Dosyalar > \"Dosya bütünlüğünü doğrula\". Türkçe yamayı geri alabilir; önce yedek alın."),
+            GameType.FalloutNV => Local(".fos", "FalloutNV", "Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.", true, "Steam > Özellikler > Yüklü Dosyalar > \"Dosya bütünlüğünü doğrula\". Türkçe yamayı geri alabilir; önce yedek alın."),
+            GameType.OblivionClassic => Local(".ess", "Oblivion", "Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.", true, "Steam > Özellikler > Yüklü Dosyalar > \"Dosya bütünlüğünü doğrula\". Türkçe yamayı geri alabilir; önce yedek alın."),
             GameType.OblivionRemastered => new GameHealthCapabilities
             {
-                SaveFormatSupport = "Save format is not inspected by this tool.",
+                SaveFormatSupport = "Bu oyunun kayıt dosyaları incelenmez.",
                 PluginDependencyScanSupported = false,
-                RepairMethod = "Bethesda does not officially support mods; use platform file verification for repairs. Translator changes are disabled."
+                RepairMethod = "Bethesda bu oyunda modları resmî olarak desteklemiyor. Onarım için mağazanın dosya doğrulamasını kullanın; çeviri kapalıdır."
             },
-            GameType.Fallout4 => Local(".fos", "Fallout4", "Metadata/hash only; native save recovery is not enabled.", true, "Use Steam/Xbox app/Epic official file verification; review Creation/mod effects first."),
-            GameType.Fallout4VR => Local(".fos", "Fallout4VR", "Metadata/hash only; native save recovery is not enabled.", true, "Use the platform's official file verification after reviewing its effects."),
+            GameType.Fallout4 => Local(".fos", "Fallout4", "Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.", true, "Steam, Xbox ya da Epic uygulamasındaki dosya doğrulamayı kullanın. Türkçe yamayı ve modları etkileyebilir; önce yedek alın."),
+            GameType.Fallout4VR => Local(".fos", "Fallout4VR", "Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.", true, "Oyunun mağazasındaki dosya doğrulamayı kullanın. Türkçe yamayı geri alabilir; önce yedek alın."),
             GameType.Fallout76 => new GameHealthCapabilities
             {
                 HasServerOwnedSaves = true,
-                SaveFormatSupport = "Character saves are server-owned; local save recovery is unavailable.",
+                SaveFormatSupport = "Karakter kayıtları sunucudadır; yerel kayıt kurtarma yoktur.",
                 PluginDependencyScanSupported = true,
-                RepairMethod = "Use the official platform file verification. Never modify anti-cheat or online security files."
+                RepairMethod = "Mağazanın dosya doğrulamasını kullanın. Hile koruması ve çevrimiçi güvenlik dosyalarına dokunmayın."
             },
-            _ => new GameHealthCapabilities { SaveFormatSupport = "Unsupported game profile." }
+            _ => new GameHealthCapabilities { SaveFormatSupport = "Desteklenmeyen oyun." }
         };
 
         private static GameHealthCapabilities Local(string extension, string folder, string saveSupport, bool plugins, string repair) => new()
@@ -110,7 +128,7 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             };
             if (!Directory.Exists(installPath))
             {
-                report.Findings.Add(Finding(HealthSeverity.Critical, "Install", "Game folder was not found.", "Select the correct installation folder."));
+                report.Findings.Add(Finding(HealthSeverity.Critical, "Install", "Oyun klasörü bulunamadı.", "Doğru kurulum klasörünü seçin."));
                 return report;
             }
 
@@ -119,35 +137,35 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
                 InspectRemasteredPakInventory(installPath, report);
                 string? remasteredExe = profile.ExecutableNames.Select(n => Path.Combine(installPath, n)).FirstOrDefault(File.Exists);
                 if (remasteredExe == null)
-                    report.Findings.Add(Finding(HealthSeverity.Critical, "Executable", "Oblivion Remastered executable was not found.", "Select the platform's installation folder."));
+                    report.Findings.Add(Finding(HealthSeverity.Critical, "Executable", "Oblivion Remastered oyun dosyası bulunamadı.", "Oyunun kurulu olduğu klasörü seçin."));
                 else
                 {
                     var version = FileVersionInfo.GetVersionInfo(remasteredExe);
                     report.GameVersion = string.IsNullOrWhiteSpace(version.ProductVersion) ? version.FileVersion ?? "unknown" : version.ProductVersion;
-                    report.Findings.Add(Finding(HealthSeverity.Information, "Executable", $"Found {Path.GetFileName(remasteredExe)} version {report.GameVersion}.", "Version only; package integrity and Unreal localization resources are not parsed."));
-                    report.Findings.Add(Finding(HealthSeverity.Warning, "Mod support", "Bethesda does not officially support mods for Oblivion Remastered.", "Health checks are read-only; patch export, installation, plugin scans, and save recovery are disabled."));
+                    report.Findings.Add(Finding(HealthSeverity.Information, "Executable", $"{Path.GetFileName(remasteredExe)} bulundu, sürüm {report.GameVersion}.", "Yalnızca sürüm okundu; oyun paketleri incelenmedi."));
+                    report.Findings.Add(Finding(HealthSeverity.Warning, "Mod support", "Bethesda, Oblivion Remastered için resmî mod desteği vermiyor.", "Denetim yalnızca okur; yama, kurulum, eklenti taraması ve kayıt kurtarma kapalıdır."));
                 }
                 return report;
             }
 
             string? executable = profile.ExecutableNames.Select(n => Path.Combine(installPath, n)).FirstOrDefault(File.Exists);
             if (executable == null)
-                report.Findings.Add(Finding(HealthSeverity.Critical, "Executable", "No known game executable was found.", "Verify the selected game folder; use the platform's official repair only after review."));
+                report.Findings.Add(Finding(HealthSeverity.Critical, "Executable", "Oyunun .exe dosyası bulunamadı.", "Seçilen oyun klasörünü denetleyin; gerekirse mağazadan onarın."));
             else
             {
                 var info = FileVersionInfo.GetVersionInfo(executable);
                 report.GameVersion = string.IsNullOrWhiteSpace(info.ProductVersion) ? info.FileVersion ?? "unknown" : info.ProductVersion;
-                report.Findings.Add(Finding(HealthSeverity.Information, "Executable", $"Found {Path.GetFileName(executable)} version {report.GameVersion}.", "Version identified; compatibility with external mods is not inferred."));
+                report.Findings.Add(Finding(HealthSeverity.Information, "Executable", $"{Path.GetFileName(executable)} bulundu, sürüm {report.GameVersion}.", "Sürüm okundu; modlarla uyum denetlenmedi."));
             }
 
             string data = Path.Combine(installPath, "Data");
             if (!Directory.Exists(data))
-                report.Findings.Add(Finding(HealthSeverity.Critical, "Data", "Game Data directory is missing.", "Confirm installation path or review official platform verification.", data));
+                report.Findings.Add(Finding(HealthSeverity.Critical, "Data", "Oyunun Data klasörü yok.", "Kurulum klasörünü denetleyin ya da oyunu mağazadan onarın.", data));
             else
             {
                 foreach (string basePlugin in profile.BasePluginNames)
                     if (!File.Exists(Path.Combine(data, basePlugin)))
-                        report.Findings.Add(Finding(HealthSeverity.Critical, "Base plugin", $"Required base plugin is missing: {basePlugin}.", "Review the game installation using its official platform verifier.", Path.Combine(data, basePlugin)));
+                        report.Findings.Add(Finding(HealthSeverity.Critical, "Base plugin", $"Oyunun ana dosyası eksik: {basePlugin}.", "Oyunu mağazadaki dosya doğrulamayla onarın.", Path.Combine(data, basePlugin)));
 
                 InspectArchives(data, profile.ArchiveExtension, report);
                 InspectScriptExtenderLog(profile, report);
@@ -155,7 +173,7 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             }
 
             if (!report.Findings.Any())
-                report.Findings.Add(Finding(HealthSeverity.Information, "Install", "No basic installation issue was detected.", "This is not equivalent to an official platform integrity check."));
+                report.Findings.Add(Finding(HealthSeverity.Information, "Install", "Kurulumda temel bir sorun görülmedi.", "Bu denetim, mağazanın dosya doğrulamasının yerini tutmaz."));
             return report;
         }
 
@@ -212,8 +230,8 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             if (pakDirectory == null)
             {
                 report.Findings.Add(Finding(HealthSeverity.Information, "Unreal packages",
-                    "No conventional Unreal Paks directory was found at the selected install root.",
-                    "This check does not search outside the selected installation."));
+                    "Seçilen klasörde oyunun Paks klasörü bulunamadı.",
+                    "Seçilen klasörün dışına bakılmaz."));
                 return;
             }
 
@@ -222,14 +240,14 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
                 var files = Directory.GetFiles(pakDirectory, "*.pak", SearchOption.TopDirectoryOnly);
                 long bytes = files.Sum(path => new FileInfo(path).Length);
                 report.Findings.Add(Finding(HealthSeverity.Information, "Unreal packages",
-                    $"Read-only inventory found {files.Length} .pak file(s), {bytes:N0} bytes total.",
-                    "Only file names and lengths were read. Unreal package contents, LocRes/LocMeta, text, and integrity were not parsed."));
+                    $"{files.Length} .pak dosyası bulundu, toplam {bytes:N0} bayt.",
+                    "Yalnızca dosya adları ve boyutları okundu; içerik incelenmedi."));
             }
             catch (Exception ex)
             {
                 report.Findings.Add(Finding(HealthSeverity.Warning, "Unreal packages",
-                    $"Could not enumerate the Paks directory: {ex.Message}",
-                    "No package contents were changed."));
+                    $"Paks klasörü okunamadı: {ex.Message}",
+                    "Hiçbir dosya değiştirilmedi."));
             }
         }
 
@@ -239,7 +257,7 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             try { files = Directory.GetFiles(data, "*" + extension, SearchOption.TopDirectoryOnly); }
             catch (Exception ex)
             {
-                report.Findings.Add(Finding(HealthSeverity.Warning, "Archives", $"Could not enumerate archives: {ex.Message}", "Check folder access."));
+                report.Findings.Add(Finding(HealthSeverity.Warning, "Archives", $"Arşivler listelenemedi: {ex.Message}", "Klasör izinlerini denetleyin."));
                 return;
             }
             int bad = 0;
@@ -252,12 +270,12 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
                     if (stream.Length < 4 || stream.Read(signature) != 4 || !HasExpectedArchiveSignature(signature, extension))
                     {
                         bad++;
-                        report.Findings.Add(Finding(HealthSeverity.Warning, "Archive signature", $"Unrecognized or truncated {extension} archive: {Path.GetFileName(path)}.", "This checks only the header. Use the platform verifier for official repair; don't replace archives from an untrusted source.", path));
+                        report.Findings.Add(Finding(HealthSeverity.Warning, "Archive signature", $"Tanınmayan ya da yarım kalmış {extension} arşivi: {Path.GetFileName(path)}.", "Yalnızca dosyanın başı denetlendi. Oyunu mağazadan onarın; arşivi güvenilmeyen bir kaynaktan almayın.", path));
                     }
                 }
-                catch (Exception ex) { report.Findings.Add(Finding(HealthSeverity.Warning, "Archive access", $"Could not read {Path.GetFileName(path)}: {ex.Message}", "Close applications using the file and retry the scan.", path)); }
+                catch (Exception ex) { report.Findings.Add(Finding(HealthSeverity.Warning, "Archive access", $"{Path.GetFileName(path)} okunamadı: {ex.Message}", "Dosyayı kullanan programları kapatıp yeniden deneyin.", path)); }
             }
-            report.Findings.Add(Finding(bad == 0 ? HealthSeverity.Information : HealthSeverity.Warning, "Archives", $"Inspected {files.Length} {extension} headers; {bad} were unrecognized/truncated.", "Header inspection is not a full archive integrity check."));
+            report.Findings.Add(Finding(bad == 0 ? HealthSeverity.Information : HealthSeverity.Warning, "Archives", $"{files.Length} {extension} arşivi denetlendi; {bad} tanesi bozuk ya da tanınmıyor.", "Yalnızca dosya başları denetlendi."));
         }
 
         internal static bool HasExpectedArchiveSignature(ReadOnlySpan<byte> bytes, string extension)
@@ -289,14 +307,14 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
                     catch (EndOfStreamException) { unreadable++; }
                 }
                 foreach (string dependency in missing.Distinct(StringComparer.OrdinalIgnoreCase))
-                    report.Findings.Add(Finding(HealthSeverity.Warning, "Missing master", dependency, "Restore/enable the required master using the relevant mod manager; this tool will not change the load order."));
+                    report.Findings.Add(Finding(HealthSeverity.Warning, "Missing master", dependency, "Gereken ana dosyayı mod yöneticinizden kurun ya da açın; yükleme sırası buradan değiştirilmez."));
                 if (unreadable > 0)
-                    report.Findings.Add(Finding(HealthSeverity.Warning, "Plugin format", $"{unreadable} plugin header(s) could not be read safely.", "Inspect those files with a compatible plugin tool; no files were changed."));
-                report.Findings.Add(Finding(HealthSeverity.Information, "Plugins", $"Read {plugins.Count} plugin headers. Missing master references found: {missing.Distinct(StringComparer.OrdinalIgnoreCase).Count()}; active load order/records are not validated.", "This is a read-only header dependency check, not a full FormID or load-order validator."));
+                    report.Findings.Add(Finding(HealthSeverity.Warning, "Plugin format", $"{unreadable} eklenti okunamadı.", "Bu modları yeniden kurmayı deneyin; hiçbir dosya değiştirilmedi."));
+                report.Findings.Add(Finding(HealthSeverity.Information, "Plugins", $"{plugins.Count} eklenti okundu. Eksik ana dosya: {missing.Distinct(StringComparer.OrdinalIgnoreCase).Count()}.", "Yalnızca bağımlılıklar denetlendi; yükleme sırası denetlenmedi."));
                 InspectActivePluginList(profile.GameType, available, report);
                 InspectScriptExtenderDlls(profile.GameType, installPath, report);
             }
-            catch (Exception ex) { report.Findings.Add(Finding(HealthSeverity.Warning, "Plugins", $"Plugin scan could not complete: {ex.Message}", "No plugin was changed. Inspect the named plugin with a compatible tool.")); }
+            catch (Exception ex) { report.Findings.Add(Finding(HealthSeverity.Warning, "Plugins", $"Eklenti taraması tamamlanamadı: {ex.Message}", "Hiçbir eklenti değiştirilmedi.")); }
         }
 
         private static void InspectActivePluginList(GameType gameType, HashSet<string> available, GameHealthReport report)
@@ -312,7 +330,7 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             string orderFile = Path.Combine(root, "loadorder.txt");
             if (!File.Exists(pluginsFile) && !File.Exists(orderFile))
             {
-                report.Findings.Add(Finding(HealthSeverity.Information, "Load order", "Standard Windows load-order files were not found; MO2/Vortex profile order may be separate and was not inferred.", "Review the active profile in its mod manager."));
+                report.Findings.Add(Finding(HealthSeverity.Information, "Load order", "Yükleme sırası dosyası bulunamadı; MO2/Vortex sırayı kendi profilinde tutuyor olabilir.", "Mod yöneticinizdeki etkin profili denetleyin."));
                 return;
             }
             if (File.Exists(pluginsFile))
@@ -321,11 +339,11 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
                     .Where(line => line.StartsWith('*')).Select(line => line.TrimStart('*').Trim())
                     .Where(line => line.EndsWith(".esm", StringComparison.OrdinalIgnoreCase) || line.EndsWith(".esp", StringComparison.OrdinalIgnoreCase) || line.EndsWith(".esl", StringComparison.OrdinalIgnoreCase)).ToArray();
                 foreach (string missing in enabled.Where(name => !available.Contains(name)))
-                    report.Findings.Add(Finding(HealthSeverity.Warning, "Load order", $"Enabled plugin is absent from the scanned Data/mod roots: {missing}.", "Check the correct active profile and file availability; no load-order file was changed."));
-                report.Findings.Add(Finding(HealthSeverity.Information, "Load order", $"Read {enabled.Length} enabled entries from the standard plugins.txt. MO2/Vortex profile selection and ordering rules are not validated.", "Use the active mod manager for authoritative profile/order validation.", pluginsFile));
+                    report.Findings.Add(Finding(HealthSeverity.Warning, "Load order", $"Açık görünen eklenti bulunamadı: {missing}.", "Mod yöneticinizde doğru profilin açık olduğunu denetleyin; hiçbir dosya değiştirilmedi."));
+                report.Findings.Add(Finding(HealthSeverity.Information, "Load order", $"plugins.txt içinde {enabled.Length} açık eklenti var.", "Kesin sıralama için mod yöneticinize bakın.", pluginsFile));
             }
             if (File.Exists(orderFile))
-                report.Findings.Add(Finding(HealthSeverity.Information, "Load order", $"Found loadorder.txt ({File.ReadAllLines(orderFile).Length} lines); ordering semantics are not evaluated.", "Review order in the active mod manager.", orderFile));
+                report.Findings.Add(Finding(HealthSeverity.Information, "Load order", $"loadorder.txt bulundu ({File.ReadAllLines(orderFile).Length} satır).", "Sıralamayı mod yöneticinizden denetleyin.", orderFile));
         }
 
         private static void InspectScriptExtenderDlls(GameType gameType, string installPath, GameHealthReport report)
@@ -346,8 +364,8 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             foreach (string dll in dlls)
             {
                 var version = FileVersionInfo.GetVersionInfo(dll);
-                string value = string.IsNullOrWhiteSpace(version.ProductVersion) ? version.FileVersion ?? "version metadata absent" : version.ProductVersion;
-                report.Findings.Add(Finding(HealthSeverity.Information, "Extender DLL", $"{Path.GetFileName(dll)} reports version {value}; runtime compatibility is not verified by an authoritative matrix.", "Compare against the game runtime and the mod author's supported versions.", dll));
+                string value = string.IsNullOrWhiteSpace(version.ProductVersion) ? version.FileVersion ?? "bilinmiyor" : version.ProductVersion;
+                report.Findings.Add(Finding(HealthSeverity.Information, "Extender DLL", $"{Path.GetFileName(dll)} sürümü: {value}.", "Oyun sürümünüzle uyumunu mod sayfasından denetleyin.", dll));
             }
         }
 
@@ -380,17 +398,17 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
         {
             var findings = new List<HealthFinding>();
             if (!Path.GetFullPath(baseline.InstallPath).Equals(Path.GetFullPath(current.InstallPath), StringComparison.OrdinalIgnoreCase) || baseline.GameType != current.GameType)
-                return new[] { Finding(HealthSeverity.Critical, "Inventory", "Snapshots refer to different games or installations.", "Do not compare or restore across game/install scopes.") };
+                return new[] { Finding(HealthSeverity.Critical, "Inventory", "Karşılaştırılan listeler farklı oyunlara ait.", "Aynı oyunun listelerini karşılaştırın.") };
             var before = baseline.Files.ToDictionary(x => x.RelativePath, StringComparer.OrdinalIgnoreCase);
             var after = current.Files.ToDictionary(x => x.RelativePath, StringComparer.OrdinalIgnoreCase);
             foreach (var item in before)
             {
-                if (!after.TryGetValue(item.Key, out var now)) findings.Add(Finding(HealthSeverity.Warning, "Inventory", $"File disappeared since local snapshot: {item.Key}", "Local snapshots are not trusted originals; use platform repair after reviewing its effects."));
+                if (!after.TryGetValue(item.Key, out var now)) findings.Add(Finding(HealthSeverity.Warning, "Inventory", $"Önceki listeye göre dosya silinmiş: {item.Key}", "Gerekirse oyunu mağazadan onarın."));
                 else if (item.Value.Length != now.Length || !item.Value.Sha256.Equals(now.Sha256, StringComparison.OrdinalIgnoreCase))
-                    findings.Add(Finding(HealthSeverity.Warning, "Inventory", $"File changed since local snapshot: {item.Key}", "A change is detected, not proof of corruption."));
+                    findings.Add(Finding(HealthSeverity.Warning, "Inventory", $"Önceki listeye göre dosya değişmiş: {item.Key}", "Değişiklik, dosyanın bozuk olduğu anlamına gelmez."));
             }
-            foreach (var item in after.Keys.Except(before.Keys, StringComparer.OrdinalIgnoreCase)) findings.Add(Finding(HealthSeverity.Information, "Inventory", $"New file since local snapshot: {item}", "May be a legitimate update, mod, or user file."));
-            if (findings.Count == 0) findings.Add(Finding(HealthSeverity.Information, "Inventory", "No difference from the local snapshot.", "A matching local snapshot does not prove official integrity."));
+            foreach (var item in after.Keys.Except(before.Keys, StringComparer.OrdinalIgnoreCase)) findings.Add(Finding(HealthSeverity.Information, "Inventory", $"Önceki listeye göre yeni dosya: {item}", "Güncelleme, mod ya da kendi dosyanız olabilir."));
+            if (findings.Count == 0) findings.Add(Finding(HealthSeverity.Information, "Inventory", "Önceki listeye göre değişiklik yok.", "Bu, resmî dosya doğrulamanın yerini tutmaz."));
             return findings;
         }
 

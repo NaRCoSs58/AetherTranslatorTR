@@ -1854,7 +1854,7 @@ namespace BethesdaTrTranslator.Tests
         {
             var a = new IntegritySnapshot { GameType = GameType.SkyrimSE.ToString(), InstallPath = @"C:\Games\One" };
             var b = new IntegritySnapshot { GameType = GameType.Fallout4.ToString(), InstallPath = @"C:\Games\One" };
-            Assert.Contains("different games", GameHealthService.CompareInventories(a, b).Single().Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("farklı oyunlara", GameHealthService.CompareInventories(a, b).Single().Message, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]

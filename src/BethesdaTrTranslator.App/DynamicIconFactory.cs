@@ -186,16 +186,16 @@ namespace BethesdaTrTranslator.App
                     DrawCroppedCoverIcon(dc, "fallout76_cover.jpg", Color.FromRgb(74, 222, 128), new Rect(0.24, 0.08, 0.52, 0.84));
                     break;
                 case AppVisualMode.Fallout3:
-                    DrawCroppedCoverIcon(dc, "fallout3_cover.jpg", Color.FromRgb(74, 222, 128), new Rect(0.24, 0.08, 0.54, 0.86));
+                    DrawCroppedCoverIcon(dc, "fallout3_cover.jpg", Color.FromRgb(127, 214, 208), new Rect(0.24, 0.08, 0.54, 0.86));
                     break;
                 case AppVisualMode.FalloutNV:
-                    DrawCroppedCoverIcon(dc, "fallout_nv_cover.jpg", Color.FromRgb(255, 179, 71), new Rect(0.54, 0.04, 0.44, 0.74));
+                    DrawCroppedCoverIcon(dc, "fallout_nv_cover.jpg", Color.FromRgb(255, 138, 43), new Rect(0.54, 0.04, 0.44, 0.74));
                     break;
                 case AppVisualMode.OblivionClassic:
-                    DrawCroppedCoverIcon(dc, "oblivion_logo.png", Color.FromRgb(194, 160, 91), new Rect(0.02, 0.02, 0.96, 0.96));
+                    DrawCroppedCoverIcon(dc, "music_oblivion.png", Color.FromRgb(216, 188, 120), new Rect(0, 0, 1, 1));
                     break;
                 case AppVisualMode.OblivionRemastered:
-                    DrawCroppedCoverIcon(dc, "oblivion_logo.png", Color.FromRgb(174, 195, 211), new Rect(0.02, 0.02, 0.96, 0.96));
+                    DrawCroppedCoverIcon(dc, "music_oblivion_remastered.png", Color.FromRgb(240, 90, 60), new Rect(0, 0, 1, 1));
                     break;
                 default:
                     var cog = LoadAsset("bethesda_cog_icon.png");

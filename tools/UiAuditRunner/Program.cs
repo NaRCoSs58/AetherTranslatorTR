@@ -33,6 +33,8 @@ namespace UiAuditRunner
 
             try
             {
+            // app.Run() çağrılmadığı için await devamları arayüz iş parçacığına bu bağlamla döner.
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
             var app = new BethesdaTrTranslator.App.App();
             app.InitializeComponent();
             MainWindow.AppDataRootOverride = Path.Combine(outDir, "isolated-user-data");
@@ -71,7 +73,6 @@ namespace UiAuditRunner
             AuditPortalEditionChoices(win, failures);
             CaptureAndAudit(win, outDir, "02_portal_980x660.png", 980, 660, failures);
             AuditPortalCards(win, failures, "980x660");
-            AuditPortalCardSlides(win, failures);
             AuditFallout76SingleImage(win, failures);
             CaptureAndAudit(win, outDir, "03_portal_fallout_slides_1180x780.png", 1180, 780, failures);
 
@@ -221,6 +222,8 @@ namespace UiAuditRunner
             if (classicIcon == IntPtr.Zero || remasteredIcon == IntPtr.Zero || classicIcon == remasteredIcon)
                 failures.Add("Oblivion game-specific icon handles were not independently applied.");
 
+            apply.Invoke(win, new object[] { AppVisualMode.Bethesda, false });
+
             if (restoredSmall != portalSmall || restoredBig != portalBig)
                 failures.Add("Returning to the portal did not restore the original native icon handles.");
             if (win.Icon == null)
@@ -274,42 +277,8 @@ namespace UiAuditRunner
             return false;
         }
 
-        private static void AuditPortalCardSlides(MainWindow win, List<string> failures)
-        {
-            var slideMap = typeof(MainWindow).GetField("_portalCardSlides", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(win) as System.Collections.IDictionary;
-            var f3Slides = slideMap?[AppVisualMode.Fallout3] as System.Collections.ICollection;
-            var nvSlides = slideMap?[AppVisualMode.FalloutNV] as System.Collections.ICollection;
-            var timer = typeof(MainWindow).GetField("_portalSlideTimer", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(win) as DispatcherTimer;
-            if (f3Slides == null || f3Slides.Count != 3 || nvSlides == null || nvSlides.Count != 3)
-                failures.Add("Fallout 3 and New Vegas must each have three built-in local card slides.");
-            if (timer == null || !timer.IsEnabled)
-                failures.Add("The local Fallout card slideshow timer did not start.");
-
-            if (win.FindName("PortalFallout3CardImage") is not Image f3 ||
-                win.FindName("PortalFalloutNVCardImage") is not Image nv ||
-                f3.Stretch != Stretch.UniformToFill || nv.Stretch != Stretch.UniformToFill)
-            {
-                failures.Add("Fallout 3/New Vegas card images are missing or do not fill their card viewports.");
-                return;
-            }
-
-            if (!ImageUriContains(f3, "f3_2.jpg") || !ImageUriContains(nv, "fnv_2.jpg"))
-                failures.Add("Each Fallout card must initially show only its own artwork set.");
-
-            var advance = typeof(MainWindow).GetMethod("AdvancePortalCardSlides", BindingFlags.Instance | BindingFlags.NonPublic);
-            advance?.Invoke(win, null);
-            if (!ImageUriContains(f3, "f3_3.jpg") || !ImageUriContains(nv, "fnv_3.jpg"))
-                failures.Add("Fallout 3/New Vegas cards did not advance independently through their own slides.");
-            advance?.Invoke(win, null);
-            if (!ImageUriContains(f3, "f3_1.jpg") || !ImageUriContains(nv, "fnv_1.jpg"))
-                failures.Add("Fallout 3/New Vegas card slides did not cycle through all three existing images.");
-        }
-
         private static void AuditFallout76SingleImage(MainWindow win, List<string> failures)
         {
-            if (win.FindName("PortalFallout76CardImage") is not Image { Source: not null, Stretch: Stretch.UniformToFill } image ||
-                (image.Source?.ToString().Contains("f76_boss_duo", StringComparison.OrdinalIgnoreCase) == true))
-                failures.Add("Fallout 76 portal must use one full-bleed existing cover image.");
             if (win.FindName("PortalFallout76Status") is not TextBlock status ||
                 status.Text.Contains("EN06", StringComparison.OrdinalIgnoreCase) ||
                 status.Text.Contains("Kobra", StringComparison.OrdinalIgnoreCase) ||

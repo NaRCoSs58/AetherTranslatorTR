@@ -7,7 +7,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\dictionaries\**\*">
+    <!-- Menü tabloları Core içine gömülüdür; sözlük gibi okunmasın diye kopyalanmaz. -->
+    <None Include="..\..\dictionaries\**\*" Exclude="..\..\dictionaries\*_ui_*tr.txt">
       <Link>dictionaries\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

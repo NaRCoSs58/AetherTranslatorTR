@@ -116,3 +116,24 @@ YÜKSEK: Aynı NexusId'li kartlar resmi atlıyor -> paylaşsın; log Cached() da
 YÜKSEK: Yabancı dilli çeviri modları çevriliyor (Advisor:58,74) -> atla.
 ORTA: BSA metin kontrolü yok (Advisor:127); NV yedeklerinde Türkçe kopya; Credits.txt orijinali kayıp; önbellekte oyun ayrımı yok.
 DÜŞÜK: Soruya dönen cümleler (78), yer adları çevrilmemiş (~900), Nexus .none işareti oturum hatasında yazılmıyor, "Font yaması kapalı" yanlış log, FO4 yanlış çeviriler (Courser->"Daha kaba").
+
+## 2026-12-22 Menü yazıları + mod kapsamı + arayüz turu
+YAPILDI:
+- Fallout 3 / New Vegas / Oblivion: exe içindeki varsayılan menü yazıları (Oblivion ~830, FO3 ~1180, NV ~1160) ve Oblivion `menus\strings.xml` (268 satır) artık taranıyor. Elle hazırlanmış karşılıklar: `dictionaries/gamebryo_ui_tr.txt` (anahtar + İngilizce metnin özeti + Türkçe). Çıktı: `AetherTR_Arayuz.esp`; kurulumda plugins.txt'ye eklenir (yedekli), oyunda önceden olan aynı adlı eklentinin diğer satırları korunur.
+- Hiç taranmayan alanlar eklendi: NV etkileşim yazısı (XATO), VATS özel saldırı adı (VANM), düşük beceri diyalog seçeneği (TDUM), FO4 KYWD/FLST/SCOL adları.
+- Oblivion `fonts\` klasörü kurulumda atlanıyordu (Türkçe harfler kutucuk çıkardı) -> kuruluyor.
+- Mod seçimi: kategori (ENB, iskelet, animasyon, araç) artık tek başına atlatmıyor; yalnızca betik genişletici/altyapı, başka dilin çeviri paketi, zaten Türkçe olan ya da hiç yazısı olmayan mod atlanır. Eklentisiz menü modları ve yarım çevrilmiş modlar da çevrilir.
+- Portal: renkler ilk çizimden önce hazır, görünmeyen kart resimleri artık çözülmüyor, küçük pencerede alt sıra kesilmiyor. FO3 camgöbeği, NV turuncu, Oblivion siyah deri + altın, Remastered kor kızılı; düğme biçimleri ayrı. Oblivion kartında iki sürümün kendi kapağı var.
+- Oyun Sağlığı ekranındaki İngilizce iletiler Türkçeleşti.
+
+AÇIK KALANLAR:
+1. Menü yazıları oyun içinde gözle doğrulanmadı (çıktı dosyaları ve testler doğrulandı). FO3 ve Oblivion'da "Oyunu Çevir" bir kez yeniden çalıştırılmalı.
+2. NV karavan oyunu, Oblivion simya ve FO3 kilit açma ekranlarında menü XML'ine gömülü birkaç yazı (Raise, Accept, Exit, Cards in Deck...) taranmıyor; oyun çoğunu GMST ile değiştiriyor olabilir, oyunda bakılacak.
+3. NV'de MCM kullanan modların derlenmiş betik (SCDA) içine gömülü menü yazıları çevrilmiyor; betik bozulma riski var.
+4. Skyrim / Fallout 4 exe varsayılan GMST'leri denetlenmedi (bu oyunlarda menü yazıları Interface\Translate dosyasından geliyor).
+5. Fallout 76 ve Oblivion Remastered çevirisi programda bilerek kapalı (çevrimiçi/hile koruması; Remastered metinleri Unreal .locres içinde). Açılması ayrı iş.
+6. Vortex, plugins.txt'yi kendisi yeniden yazabilir; o zaman AetherTR_Arayuz.esp Vortex'in Eklentiler sekmesinden açılmalı.
+7. FO3/NV'de gevşek yazı tipi dosyaları için Fallout.ini'de `bInvalidateOlderFiles=1` gerekir; Vortex bunu açıyor, program henüz denetlemiyor.
+8. Resme gömülü yazılar (NV yasal ekranı, bazı afiş ve yükleme dokuları) çevrilemez; ayrı görsel düzenleme ister.
+9. Önceki listeden sürenler: mod çakışma raporu, çöken oyunda şüpheli mod tespiti, mod sürümü <-> oyun sürümü uyarısı, FO76 Quick Configuration, yapay zekâ bağlantısı, sürüm notları içeriği.
+- Açılış ve oyuna giriş: sözlük kurulumu ve mod taraması arka plana alındı (15 MB dış sözlükle arayüz ~3,8 sn donuyordu, şimdi ~0,2 sn).
