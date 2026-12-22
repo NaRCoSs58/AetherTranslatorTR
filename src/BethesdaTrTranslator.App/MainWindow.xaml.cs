@@ -681,6 +681,7 @@ namespace BethesdaTrTranslator.App
                     cardBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(spec.Base, leaveDur));
                     ApplyPortalTheme(AppVisualMode.Bethesda, isHover: false, leaveDur.TimeSpan);
                 };
+                AttachPortalCardSlides(spec.Card, spec.Mode);
             }
             // Remastered aynı kartta durur ama kendi rengini (Oblivion kapısının ateş kızılı) taşır.
             Color ember = Color.FromRgb(0xF0, 0x5A, 0x3C), emberBase = Color.FromRgb(0x7A, 0x22, 0x16);

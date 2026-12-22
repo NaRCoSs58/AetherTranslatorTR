@@ -116,11 +116,14 @@ namespace BethesdaTrTranslator.Core.Translation
             return ApplyPlain(english, turkish, family);
         }
 
+        // Çeviri servisinin araya koyduğu görünmez karakterler (sıfır genişlikli boşluk, yumuşak tire...) oyunda kutucuk çıkar.
+        private static readonly Regex InvisibleRx = new("[\\u200B-\\u200F\\u2060\\uFEFF\\u00AD]", RegexOptions.Compiled);
+
         public static void ApplyAll(IEnumerable<TranslatableEntry> entries, GameFamily family) =>
             System.Threading.Tasks.Parallel.ForEach(entries, e =>
             {
                 if (string.IsNullOrWhiteSpace(e.TranslatedText) || e.TranslatedText == e.OriginalText) return;
-                string text = Apply(e.OriginalText, e.TranslatedText.Replace("\u200b", ""), family);
+                string text = Apply(e.OriginalText, InvisibleRx.Replace(e.TranslatedText, ""), family);
                 if (text != e.TranslatedText && TagProtector.IsEngineSafe(e.TranslatedText, text)) e.TranslatedText = text;
             });
 

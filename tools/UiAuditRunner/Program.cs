@@ -74,6 +74,15 @@ namespace UiAuditRunner
             CaptureAndAudit(win, outDir, "02_portal_980x660.png", 980, 660, failures);
             AuditPortalCards(win, failures, "980x660");
             AuditFallout76SingleImage(win, failures);
+            string[] hoverCards = { "BtnCardSkyrim", "BtnCardFallout4", "BtnCardFallout3", "BtnCardFalloutNV", "BtnCardFallout76", "BtnCardOblivion" };
+            RaiseMouse(win, System.Windows.Input.Mouse.MouseEnterEvent, hoverCards);
+            SettleAnimations(5200);
+            CaptureAndAudit(win, outDir, "02b_portal_hover_slides.png", 1180, 780, failures);
+            RaiseMouse(win, System.Windows.Input.Mouse.MouseEnterEvent, "BtnPortalOblivionRemastered");
+            SettleAnimations(1600);
+            CaptureAndAudit(win, outDir, "02c_portal_hover_remastered.png", 1180, 780, failures);
+            RaiseMouse(win, System.Windows.Input.Mouse.MouseLeaveEvent, hoverCards);
+            SettleAnimations(700);
             CaptureAndAudit(win, outDir, "03_portal_fallout_slides_1180x780.png", 1180, 780, failures);
 
             ClickButton(win, "BtnOpenSettingsPortal");
@@ -103,12 +112,15 @@ namespace UiAuditRunner
             CaptureAndAudit(win, outDir, "05a_health_1160x770.png", 1160, 770, failures);
             CaptureAndAudit(win, outDir, "05b_health_980x660.png", 980, 660, failures);
 
+            if (win.FindName("NavQuick") is RadioButton navMain) navMain.IsChecked = true;
             // Reset summary (empty in idle state) and capture all Fallout themes
             if (win.FindName("AuditSummaryText") is TextBlock summaryReset)
             {
                 summaryReset.Text = string.Empty;
                 summaryReset.Visibility = Visibility.Collapsed;
             }
+            SettleAnimations(350);
+            CaptureAndAudit(win, outDir, "04r_skyrim_readme.png", 1160, 770, failures);
 
             enterGameMethod?.Invoke(win, new object[] { GameType.Fallout4 });
             SettleAnimations(950);
@@ -445,6 +457,13 @@ namespace UiAuditRunner
                 btn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
+        private static void RaiseMouse(Window win, RoutedEvent what, params string[] names)
+        {
+            foreach (string name in names)
+                if (win.FindName(name) is UIElement element)
+                    element.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = what });
+        }
+
         private static void SettleAnimations(int waitMs)
         {
             DateTime until = DateTime.UtcNow.AddMilliseconds(waitMs);
@@ -463,8 +482,18 @@ namespace UiAuditRunner
             Dispatcher.PushFrame(frame);
         }
 
+        /// <summary>Ekran görüntüleri depoda kullanılır: Windows kullanıcı adı görünmez.</summary>
+        private static void HideUserName(DependencyObject node)
+        {
+            static string Mask(string t) => System.Text.RegularExpressions.Regex.Replace(t, @"(?i)(C:\\Users\\)[^\\\s]+", "$1Kullanici");
+            if (node is TextBlock { Text: { } a } tb && Mask(a) != a) tb.Text = Mask(a);
+            if (node is TextBox { Text: { } b } box && Mask(b) != b) box.Text = Mask(b);
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++) HideUserName(VisualTreeHelper.GetChild(node, i));
+        }
+
         private static void CaptureAndAudit(Window win, string outDir, string fileName, double width, double height, List<string> failures)
         {
+            HideUserName(win);
             win.Width = width;
             win.Height = height;
             win.UpdateLayout();

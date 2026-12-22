@@ -364,6 +364,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 bitmapFonts = BitmapFontDeployer.Build(profile, gameInstallPath, generatedFiles);
 
             SubtitleSettings.EnableIfOff(profile.GameType);
+            SubtitleSettings.AlignFallout4Backgrounds(profile.GameType);
 
             var generatedDict = new Dictionary<string, byte[]>(generatedFiles, StringComparer.OrdinalIgnoreCase);
 

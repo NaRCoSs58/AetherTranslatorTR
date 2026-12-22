@@ -37,6 +37,33 @@ namespace BethesdaTrTranslator.Core.Deployment
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
+        /// <summary>
+        /// Fallout 4 1.11: tam ekran (exclusive) kipinde arayüz zeminleri köşeli parantezlerin %2 kadar içine kayıyor.
+        /// Kenarlıksız pencere aynı çözünürlükte aynı görüntüyü verir ve zeminler yerine oturur; ayar yalnızca tam ekransa değişir (yedek alınır).
+        /// </summary>
+        public static void AlignFallout4Backgrounds(GameType type)
+        {
+            if (type != GameType.Fallout4) return;
+            try
+            {
+                string? saves = SaveSafetyService.GetSaveDirectory(type);
+                if (saves == null) return;
+                string path = Path.Combine(Path.GetDirectoryName(saves)!, "Fallout4Prefs.ini");
+                if (!File.Exists(path)) return;
+                string text = File.ReadAllText(path);
+                string updated = UseBorderlessWindow(text);
+                if (updated == text) return;
+                string bak = path + ".aether.bak";
+                if (!File.Exists(bak)) File.Copy(path, bak);
+                File.WriteAllText(path, updated);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+
+        internal static string UseBorderlessWindow(string prefs) =>
+            !Regex.IsMatch(prefs, @"(?mi)^bFull Screen=1\s*$") ? prefs
+                : Regex.Replace(Regex.Replace(prefs, @"(?mi)^bFull Screen=1", "bFull Screen=0"), @"(?mi)^bBorderless=0", "bBorderless=1");
+
         /// <summary>[Interface] bölümüne anahtarı ekler/günceller (Custom.ini oyunun ana ayarlarını geçersiz kılar; yedek alınır).</summary>
         private static void SetInterfaceKey(string path, string key, string value)
         {

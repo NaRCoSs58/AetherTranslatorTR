@@ -190,3 +190,10 @@ AÇIK KALANLAR:
 - **Yeniden çevrilen modun kaynağı eski Türkçemizdi:** düzeltmeler modlara hiç ulaşmıyordu ve "ZATEN TÜRKÇE" diye atlanıyordu. `ModOriginalSession` çeviri süresince yedekteki orijinale döner; yazılmayan dosyaya eski Türkçesi geri konur.
 - **Plugin/Dialogue Auto Translator incelemesi:** okudukları alanlar bizim okuduklarımızın alt kümesi. Tek alınan fikir: hâlâ kaynak alfabesinde dönen çıktının reddi.
 - **Bilinen sınır:** genel cümle kalitesi hâlâ motorun çevirisidir ("Hayat Musluğu" gibi mecazlar kaçabilir); kural listesi yalnız bilinen yanlışları yakalar.
+
+## 22.12.2026 (akşam) – Fallout 4 çökmesi ve kayan zeminler
+- **Red Rocket / Dogmeat çökmesi:** `po3_FloatingSubtitlesF4.dll` 1.1.7 (Nexus 103153), oyun 1.11.240. Günlüğü köpeğin ilk altyazısında kesiliyor; aynı şikâyet mod sayfasında da var. Eklenti `.dll.kapali` yapıldı (oyun + Vortex staging). Oyunda yeniden denenmedi.
+- **Kayan yeşil zemin:** 19.12 ekran görüntülerinde düzgün, 20.12'den sonra kayık. Aradaki fark `bFull Screen=1` (exclusive). Bu kipte `HUDGlassFlat.nif` 1920 yerine 1876 piksele çiziliyor (menü resminde x=22 ve x=1898 kenarları görünüyor). Çözüm: `bFull Screen=0`, `bBorderless=1` -> `SubtitleSettings.AlignFallout4Backgrounds`. SWF/NIF'e dokunma.
+- FO3/NV `sDefaults`: "Varsayılanlar" düğmeye sığmayıp "Geri" ile çakışıyordu -> "Sıfırla".
+- Google çevirisi araya U+200B koyabiliyor (oyunda kutucuk): son adımda tüm görünmez karakterler temizleniyor.
+- İki takipçi modu birlikte kurulu (EFF 2.22 + Unlimited Companion Framework): ikisi de `followersscript.pex` işine karışır; çökme sürerse ilk bakılacak yer.

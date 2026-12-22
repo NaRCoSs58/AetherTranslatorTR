@@ -33,7 +33,7 @@ jobs:
       - name: Paketle
         shell: pwsh
         run: |
-          Copy-Item -Recurse AetherTranslatorTR\dictionaries publish\AetherTranslatorTR\dictionaries -Force
+          Copy-Item -Recurse dictionaries publish\AetherTranslatorTR\ -Force
           Copy-Item README.md, LICENSE publish\AetherTranslatorTR\ -Force
           $tag = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "manual" }
           Compress-Archive -Path publish\AetherTranslatorTR\* -DestinationPath "AetherTranslatorTR-$tag-win-x64.zip" -Force

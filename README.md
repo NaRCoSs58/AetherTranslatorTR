@@ -1,85 +1,116 @@
+<div align="center">
+
 # AetherTranslator TR
 
-**Bethesda oyunları için Türkçe yama ve mod çeviri stüdyosu** (.NET 6 / WPF, Windows).
+**Bethesda oyunları ve modları için Türkçe yama stüdyosu**
 
-Oyunun metinlerini (menüler, diyaloglar, eşyalar, kitaplar) ve kurduğun modların metinlerini Türkçeye çevirir. Türkçe karakterleri (ğ, ı, ş, İ…) kutucuk çıkmadan gösterir ve değişiklik yapmadan önce yedek alır.
+[![Sürüm](https://img.shields.io/github/v/release/NaRCoSs58/AetherTranslatorTR?label=s%C3%BCr%C3%BCm&color=c5a059)](../../releases/latest)
+[![CI](https://github.com/NaRCoSs58/AetherTranslatorTR/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-2b6cb0)
+![.NET](https://img.shields.io/badge/.NET-6-512bd4)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-3c8064)](LICENSE)
 
-![Oyun seçim ekranı](docs/screenshots/01_portal.png)
+[**İndir**](../../releases/latest) · [Özellikler](#özellikler) · [Kurulum](#kurulum) · [Yedek ve geri alma](#yedek-ve-geri-alma) · [Lisans](#lisans-ve-haklar)
+
+![Oyun seçme ekranı](docs/screenshots/01_portal.png)
+
+</div>
+
+AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüleri, diyalogları, görevleri, eşyaları, kitapları ve istersen kurduğun modları Türkçeye çevirip oyuna kurar. Türkçe harfleri (ğ, ı, ş, İ…) oyunun kendi yazı tipine ekler ve bir dosyaya dokunmadan önce yedeğini alır.
+
+> *English:* a Windows desktop app that detects installed Bethesda games, machine-translates game and mod text into Turkish with glossary and quality checks, patches the game fonts with Turkish glyphs, and installs everything with backups.
 
 ## Desteklenen oyunlar
 
-| Oyun | Not |
-|---|---|
-| Skyrim (SE / AE / LE / VR) | Oyun + Creation Club + mod çevirisi |
-| Fallout 4 (Standard / GOTY / Next-Gen / VR) | Oyun + Creation Club + mod çevirisi |
-| Fallout 3, Fallout: New Vegas | Oyun + DLC çevirisi, ana menü / envanter / ayar yazıları, yedekli otomatik kurulum, jenerik/yasal metin (Credits.txt) |
-| Oblivion Classic | Oyun çevirisi, ana menü ve ayar yazıları, Türkçe harfli yazı tipleri |
-| Oblivion Remastered, Fallout 76 | Yalnızca tanıma ve oyun sağlığı; çeviri kapalı |
+| Oyun | Oyun çevirisi | Mod çevirisi | Türkçe yazı tipi |
+|---|:---:|:---:|:---:|
+| Skyrim SE / AE / LE / VR | ✅ | ✅ | ✅ |
+| Fallout 4 (Standart, GOTY, Next-Gen, VR) | ✅ | ✅ | ✅ |
+| Fallout 3 (GOTY) | ✅ | ✅ ¹ | ✅ |
+| Fallout: New Vegas (Ultimate) | ✅ | ✅ ¹ | ✅ |
+| Oblivion (2006) | ✅ | ✅ ¹ | ✅ |
+| Oblivion Remastered | yalnızca tanıma ve sağlık | – | – |
+| Fallout 76 | yalnızca tanıma ve sağlık | – | – |
 
-Her oyunun mod çevirisi aynı sistemi kullanır, ancak şu an en çok Skyrim ve Fallout 4 ile denenmiştir.
+¹ Aynı sistemi kullanır; en çok Skyrim ve Fallout 4 ile denenmiştir.
+
+## Ekran görüntüleri
+
+| Skyrim | Fallout 4 |
+|:---:|:---:|
+| ![Skyrim](docs/screenshots/02_skyrim.png) | ![Fallout 4](docs/screenshots/03_fallout4.png) |
+| **Fallout: New Vegas** | **Oblivion** |
+| ![New Vegas](docs/screenshots/04_new_vegas.png) | ![Oblivion](docs/screenshots/05_oblivion.png) |
 
 ## Özellikler
 
-- **Oyun çevirisi:** Strings / ILStrings / DLStrings tabloları, eklenti (ESP/ESM/ESL) içi metinler, arayüz çevirileri.
-- **Mod çevirisi:** Vortex / MO2 ile kurulu modları tarar, mod adı ve kategorisine göre karar verir, orijinal dosyaları yedekleyip yerinde çevirir. MCM menü metinleri ve güvenli betik (.pex) metinleri dahil.
-- **Otomatik motor seçimi:** DeepL (kendi API anahtarın varsa), Bing ve Google birlikte kullanılır; kotası dolan veya hız sınırına takılan motor atlanır.
-- **Çeviri → kontrol → onarım:** Önce çeviri yapılır, sonra bozuk satırlar (yabancı alfabe, bozuk etiket, çevrilmemiş İngilizce) başka motorla onarılır. Sonunda kapsam raporu üretilir.
-- **Güvenlik kuralları:** FormID, EditorID, betik adı, anahtar kelime, dosya yolu ve etiketler çevrilmez. Yazılmadan önce yedek alınır; "Modları Kurtar" ve "Oyunu Kurtar" ile geri dönülür.
-- **Türkçe font yaması:** SWF / bitmap font üzerinde Türkçe karakter desteği.
-- **Mod Kütüphanesi:** Kurulu modları, Nexus resimleri ve "Çevrilecek / Türkçe çevirisi yapıldı" etiketleriyle listeler.
-- **Eksik modlar:** Kurulu modların istediği ama bulunmayan dosyaları listeler; kapalı modu açar, inmiş arşivi Vortex'e verir ya da Nexus sayfasını açar.
-- **Eksik sesler (Skyrim SE/AE):** Modlardaki sessiz konuşmaları bulur; aynı cümlenin oyunda orijinal kaydı varsa karakterin kendi sesiyle tamamlar.
-- **Oyun içi mod menüleri:** MCM Helper, Fallout 4 MCM ve SKSE Menu Framework yazıları da çevrilir.
-- **Yapay Zeka Köprüsü:** Çevrilecek metinleri dosyaya çıkarıp herhangi bir yapay zekaya (Claude, ChatGPT, Gemini…) çevirtir veya motorun çevirilerini yapay zekaya kontrol ettirir; sonuç doğrulanıp önbelleğe alınır.
-- **Parça parça çeviri:** İş, işlemci sayısına göre parçalara bölünür; Windows bildirimleriyle ilerleme gösterilir.
+**Çeviri**
+- Strings / DLStrings / ILStrings tabloları, eklenti (ESP / ESM / ESL) metinleri, arayüz dosyaları ve eski oyunların EXE içindeki menü yazıları.
+- DeepL (kendi anahtarınla), Bing ve Google birlikte kullanılır; kotası dolan ya da yavaşlayan motor atlanır.
+- Oyuna özel sözlükler, bağlama göre anlam düzeltmesi ve farklı anlatım profilleri.
+- Çeviri → denetim → onarım: bozuk etiket, yabancı alfabe, İngilizce kalmış satır ve görünmez karakterler yakalanıp düzeltilir.
+- Yapay Zeka Köprüsü: metinleri dosyaya çıkarıp istediğin yapay zekâya çevirtir ya da kontrol ettirir, sonucu denetleyerek geri alır.
 
-## v2.0 güncellemeleri
+**Modlar**
+- Vortex ve Mod Organizer 2 ile kurulu modları tarar; türüne göre çevirir ya da dokunmaz.
+- Mod adları, diyaloglar, MCM ve oyun içi mod menüleri ile güvenli betik metinleri.
+- Mod Kütüphanesi: resimli liste, çeviri durumu ve eksik gereksinimler.
+- Skyrim SE/AE'de sessiz kalan mod konuşmalarını, aynı cümlenin oyundaki özgün kaydı varsa tamamlar.
 
-- **Fallout 3 / New Vegas / Oblivion:** Çeviri her zaman orijinal İngilizce dosyalardan yapılır, eklentiler yedeklenip oyuna kurulur (tarih/yükleme sırası korunur), geri alma betiği yazılır. Kurulamazsa açıkça "oyun hâlâ İngilizce" denir.
-- **Dürüst kalite kontrolü:** Motorun çevirmeden İngilizce döndürdüğü satırlar kabul edilmez, yeniden çevrilir.
-- **Kısa satır taraması:** ≤2 kelimelik düğme/etiket hataları (mastar, marka adları) çeviri başında otomatik düzeltilir.
-- **Oyun ve modlar birlikte:** "Oyunu Çevir" isteğe bağlı olarak ardından modları da çevirir.
-- **Arayüz:** Sol menüde resimli oyun kartları (Steam oyun süresine göre sıralı), çeviri sürerken oyunlar arası geçiş, ilerleme yüzdesi + geçen/kalan süre.
-- **Bildirim:** Windows bildirimi (oyun simgesi) + oyuna özel kısa bitiş sesi; müzik başka uygulama ses çalarken kendiliğinden başlamaz.
-- **Mod Kütüphanesi:** Resimler indirilip önbelleğe alınır, gelmeyenler yeniden denenir, aynı resim iki kartta gösterilmez.
-- **Sağlık taraması:** F4SE/SKSE günlüğünden oyun sürümüyle uyumsuz/yüklenmeyen eklentileri listeler.
+**Görünüm ve oyun**
+- Oyunun kendi yazı tipine Türkçe harf ekler; menü yazılarını kutulara sığacak biçimde seçer.
+- Her oyuna özel tema, canlı arka plan ve müzik.
+- Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
+- İlerleme yüzdesi, kalan süre ve Windows bildirimi.
 
-## Kurulum (kullanıcı)
+## Kurulum
 
-1. [Releases](../../releases/latest) sayfasından `AetherTranslatorTR-vX.Y.Z-win-x64.zip` dosyasını indir, bir klasöre çıkar (EXE + `dictionaries` klasörü birlikte kalmalı).
-2. Çalıştır, oyununu seç, **Oyunu Çevir** ya da **Modları Çevir**'e bas.
-3. İstersen Ayarlar'dan kendi DeepL API anahtarını gir. Anahtar Windows DPAPI ile korunur, depoya veya dışarıya gönderilmez.
+1. [Son sürüm](../../releases/latest) sayfasından `AetherTranslatorTR-v2.0.0-win-x64.zip` dosyasını indir ve bir klasöre çıkar. `AetherTranslatorTR.exe` ile `dictionaries` klasörü yan yana kalmalı.
+2. Uygulamayı aç, oyununu seç ve **Oyunu Çevir**'e bas. Modlar için **Modları Çevir**'i kullan.
+3. Kendi DeepL anahtarın varsa Ayarlar'a girebilirsin; zorunlu değildir.
 
-## Derleme (geliştirici)
+Gereksinimler: Windows 10/11 (64 bit) ve internet bağlantısı. .NET kurman gerekmez. EXE dijital olarak imzalı olmadığı için Windows SmartScreen uyarı gösterebilir.
 
-Gereksinimler: Windows 10/11 x64, .NET 6 SDK, WebView2 Runtime.
+## Yedek ve geri alma
 
-```powershell
-dotnet restore
-dotnet build BethesdaTrTranslator.sln -c Release
-dotnet test tests\BethesdaTrTranslator.Tests\BethesdaTrTranslator.Tests.csproj -c Release --no-build
-```
+- Değiştirilen her oyun ve mod dosyasının yedeği önceden alınır.
+- **Oyunu Kurtar** ve **Modları Kurtar** eski dosyaları geri koyar; oyun klasörüne ayrıca bir kaldırma betiği (`Aether_Yama_Kaldir.bat`) yazılır.
+- FormID, EditorID, betik adı, dosya yolu ve etiketler çevrilmez.
 
-Tek dosya EXE:
+## Gizlilik
 
-```powershell
-dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false -o .\publish\single
-```
-
-## Proje yapısı
-
-- `src/BethesdaTrTranslator.Core/` — dosya biçimi çözümleyiciler (BSA/BA2/STRINGS/ESP), çeviri boru hattı, sözlük ve kalite denetimi, font yaması, yedekleme, mod yerinde yazıcı.
-- `src/BethesdaTrTranslator.App/` — WPF arayüzü, oyun temaları, Mod Kütüphanesi, ayarlar.
-- `tests/BethesdaTrTranslator.Tests/` — xUnit testleri.
-- `dictionaries/` — oyun sözlükleri.
-- `docs/` — ekran görüntüleri. Diğer notlar: `SURUM_NOTLARI.md`, `PLAN_TR_YAMA.md`.
+- Çevrilecek metinler, seçtiğin çeviri servisine (DeepL, Microsoft Bing, Google) gönderilir.
+- Oyun ve mod görselleri Steam ve Nexus Mods'tan indirilip bilgisayarında saklanır.
+- API anahtarların Windows'un kendi korumasıyla (DPAPI) şifrelenir ve yalnızca ait olduğu servise iletilir.
+- Uygulama kullanım verisi toplamaz.
 
 ## Bilinen sınırlar
 
-- Ücretsiz çeviri motorları hız sınırı koyabilir; büyük mod listeleri yavaşlayabilir.
-- Fallout 76 için mod çevirisi henüz yok.
-- Çeviriler makine çevirisidir; kalite kontrolü olsa da oyunda gözden geçirilmelidir.
+- Metinler makine çevirisidir; denetimlere rağmen hatalı cümleler kalabilir. Hata görürsen [bildir](../../issues).
+- Ücretsiz çeviri servisleri hız sınırı uygular; büyük mod listeleri uzun sürebilir.
+- Oyun güncellemesi, SKSE/F4SE eklentilerini uyumsuz hâle getirebilir. Bu durum yamadan bağımsızdır.
 
-## Lisans
+## Kaynaktan derleme
 
-MIT — bkz. [LICENSE](LICENSE).
+Windows 10/11 x64, .NET 6 SDK ve WebView2 Runtime gerekir.
+
+```powershell
+dotnet build BethesdaTrTranslator.sln -c Release
+dotnet test tests\BethesdaTrTranslator.Tests -c Release
+dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+```
+
+| Klasör | İçerik |
+|---|---|
+| `src/BethesdaTrTranslator.Core` | Dosya biçimleri, çeviri hattı, kalite denetimi, yazı tipi ve kurulum |
+| `src/BethesdaTrTranslator.App` | WPF arayüzü |
+| `tests` | xUnit testleri |
+| `tools` | Arayüz denetleyicisi (ekran görüntülerini de üretir) |
+| `dictionaries` | Oyun sözlükleri |
+| `docs` | Teknik notlar ve ekran görüntüleri |
+
+## Lisans ve haklar
+
+Kaynak kod © 2026 NaRCoSs58, [MIT Lisansı](LICENSE) ile yayımlanır. MIT lisansı yalnızca bu projenin kendi kodunu kapsar; kullanılan kütüphane, yazı tipi ve görsellerin hakları [ÜÇÜNCÜ TARAF BİLDİRİMLERİ](THIRD_PARTY_NOTICES.md) dosyasındadır.
+
+Bu, bağımsız bir hayran projesidir. Bethesda Softworks, ZeniMax Media, Microsoft, Valve veya Nexus Mods ile bağlantılı değildir ve onlar tarafından onaylanmamıştır. The Elder Scrolls, Skyrim, Oblivion ve Fallout adları ile ilgili logolar sahiplerinin ticari markalarıdır. Uygulama oyunların kendisini içermez; kullanmak için oyunun yasal bir kopyası gerekir.

@@ -1,9 +1,9 @@
-using System.Reflection;
-
 namespace BethesdaTrTranslator.Core.Translation
 {
     /// <summary>
     /// Fallout 4 menü/arayüz ($anahtar) çevirileri için topluluk yaması (Nexus 81731) referansı.
+    /// Yazarının dağıtım izni olmadığı için depoya ve EXE'ye konmaz; yalnızca kullanıcının kendi bilgisayarındaki
+    /// %LocalAppData%\AetherTranslatorTR\Yerel\fallout4_ui_community_tr.txt dosyası varsa okunur (ANAHTAR, sekme, Türkçe).
     /// Yalnızca anahtar eşleşirse ve kalite denetimi geçerse kullanılır; aksi halde normal çeviri akışı sürer.
     /// </summary>
     public static class CommunityUiReference
@@ -21,9 +21,10 @@ namespace BethesdaTrTranslator.Core.Translation
             var d = new Dictionary<string, string>(StringComparer.Ordinal);
             try
             {
-                using Stream? s = Assembly.GetExecutingAssembly().GetManifestResourceStream("BethesdaTrTranslator.Core.Resources.fallout4_ui_community_tr.txt");
-                if (s == null) return d;
-                using var r = new StreamReader(s);
+                string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "AetherTranslatorTR", "Yerel", "fallout4_ui_community_tr.txt");
+                if (!File.Exists(path)) return d;
+                using var r = new StreamReader(path);
                 string? line;
                 while ((line = r.ReadLine()) != null)
                 {

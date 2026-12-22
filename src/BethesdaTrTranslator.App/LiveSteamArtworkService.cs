@@ -83,6 +83,29 @@ namespace BethesdaTrTranslator.App
             return MergeSlides(mode, builtIn, cached);
         }
 
+        /// <summary>Oyun seçme kartının arka planı küçük olduğu için eski oyunların düşük çözünürlüklü görselleri de kullanılır.</summary>
+        public List<Uri> GetCardSlides(AppVisualMode mode)
+        {
+            var slides = GetBuiltInSlides(mode);
+            string dir = Path.Combine(_cacheRoot, mode.ToString());
+            if (Directory.Exists(dir))
+                slides.AddRange(Directory.GetFiles(dir, "event_*.jpg").OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                    .Concat(Directory.GetFiles(dir, "live_*.jpg").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+                    .Where(IsCardImage).Select(f => new Uri(f, UriKind.Absolute)));
+            return slides;
+        }
+
+        private static bool IsCardImage(string path)
+        {
+            try
+            {
+                var f = BitmapDecoder.Create(new Uri(path), BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
+                double ratio = (double)f.PixelWidth / Math.Max(1, f.PixelHeight);
+                return f.PixelWidth >= 800 && ratio is >= 1.2 and <= 2.4;
+            }
+            catch { return false; }
+        }
+
         public ImageSource? LoadImage(Uri uri, int width = 2560)
         {
             string key = uri.ToString();

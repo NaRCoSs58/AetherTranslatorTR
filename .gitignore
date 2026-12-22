@@ -40,3 +40,14 @@ Backups/
 # Published binaries and the older Antigravity source copy (root src is canonical)
 AetherTranslatorTR/*.exe
 AetherTranslatorTR_KaynakKod_Antigravity/
+
+# Yalnızca bu bilgisayarda kalan çalışma notları ve paket klasörü
+AetherTranslatorTR/
+CLAUDE.md
+HANDOFF.md
+PROJECT_CONTEXT.md
+EKSIKLER.md
+PLAN_TR_YAMA.md
+SURUM_NOTLARI.md
+App.xaml.orijinal
+dictionaries/fallout4_ui_community_tr.txt

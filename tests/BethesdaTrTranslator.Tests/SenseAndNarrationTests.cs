@@ -12,6 +12,12 @@ namespace BethesdaTrTranslator.Tests
     public class SenseAndNarrationTests
     {
         [Theory]
+        [InlineData("[Display]\nbBorderless=0\nbFull Screen=1\niSize W=1920\n", "[Display]\nbBorderless=1\nbFull Screen=0\niSize W=1920\n")]
+        [InlineData("[Display]\nbBorderless=0\nbFull Screen=0\n", "[Display]\nbBorderless=0\nbFull Screen=0\n")]
+        public void Fallout4_leaves_exclusive_fullscreen_so_shaded_backgrounds_line_up(string before, string after) =>
+            Assert.Equal(after, BethesdaTrTranslator.Core.Deployment.SubtitleSettings.UseBorderlessWindow(before));
+
+        [Theory]
         [InlineData("Staff of Terror", "Terör Kadrosu", "Terör Asası")]
         [InlineData("Will a ward be enough?", "Bir koğuş yeterli olacak mı?", "Bir himaye yeterli olacak mı?")]
         [InlineData("What does it cost? Besides the magicka.", "Efsun'nın yanı sıra.", "Efsunun yanı sıra.")]

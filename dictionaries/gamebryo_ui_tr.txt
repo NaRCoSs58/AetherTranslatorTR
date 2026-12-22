@@ -264,7 +264,7 @@ sDecreaseBetText	e8d27dd2	Bahsi Azalt
 sDefaultCellName	3af68f9d	Yaban
 sDefaultMessage	23d2cab4	VARSAYILAN İLETİ METNİ
 sDefaultPlayerName	72e9cda3	Oyuncu Adı
-sDefaults	c29fa477	Varsayılanlar
+sDefaults	c29fa477	Sıfırla
 sDehydrationDecrease	c300697f	Susuzluk seviyen azaldı
 sDehydrationIncrease	1990972b	Susuzluk seviyen arttı
 sDehydrationNotSick	b1decbe6	Artık susuzluk çekmiyorsun
@@ -1900,7 +1900,7 @@ xml:_look	69960bb6	Bak
 xml:_equip	e5847a33	Kuşan
 xml:_unequip	d0e77e5a	Çıkar
 xml:_drop	108524ac	Bırak
-xml:_defaults	c29fa477	Varsayılanlar
+xml:_defaults	c29fa477	Sıfırla
 xml:_none	304ff7fb	Yok
 xml:_actionmapping	b6673615	Tuş Atamaları:
 xml:_grab	21c6d85f	Tut
@@ -2452,7 +2452,9 @@ $EnableMod	8614a9ee	Aç
 $Favorites:	f9c77280	Favoriler:
 $Follow	7c6c19ed	Favorile
 $HOLD UP	8fc62015	KALDIR
-$INSTALLED CONTENT	c409d8c1	YÜKLÜ
+$INSTALLED CONTENT	c409d8c1	YÜKLÜ İÇERİK
+$MODS LOADED	27e89726	MODLAR YÜKLENDİ
+$SAVE CORRUPT	2209c435	BOZUK KAYIT
 $InventoryCategoryAid	836d1381	YARDIM
 $InventoryCategoryAidMine	69639f85	YARDIMIM
 $InventoryCategoryMods	e02902d0	MODLAR
