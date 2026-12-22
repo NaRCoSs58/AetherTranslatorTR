@@ -175,3 +175,9 @@ AÇIK KALANLAR:
 - Düzeltme: Skyrim'de görev, yetenek ve yetenek özelliği adları (QUST/AVIF/PERK FULL) `TextPolisher.Capitals` ile Türkçe büyük harfle yazılır. Mod defteri sürümü 4.
 - Açık: "KEŞFEDİLDİ" yer adları ve eşya kartı başlıkları da büyütülür. Bunlar haritada/listede normal harfle de göründüğü için değiştirilmedi.
 - Fallout 4: görev bildirimi büyütülmüyor; yalnız düğme ipuçları, taşınabilir kap adı ve seviye ekranı (`GlobalFunc.SetText`) büyütülüyor, oyunda denetlenmedi. FO3/NV/Oblivion denetlenmedi.
+
+### Nexus çeviri araçları incelemesi: Plugin / Dialogue Auto Translator (203849, 204122) (2026-12-22)
+- İkisi de hazır çeviri değil, oyun içinde çalışan çevrimdışı çeviri aracı (Bergamot + Mozilla Firefox modelleri). Türkçe paketi yok; "English" paketi metni İngilizceye çevirir.
+- Kapsam: Plugin aracı 22 kayıt türünde yalnız FULL/DESC okur, ESL ve metni ayrı tabloda duran eklentileri atlar. Bizim `RecordSubrecordRules` hepsini zaten kapsıyor; eklenecek alan çıkmadı.
+- Risk: Dialogue aracının dil algılama kuralı kurulu Skyrim Türkçe altyazılarında 34.164 satırın 241'ini İspanyolca/Portekizce/İtalyanca sanıyor ("ele", "ya", "ç"). Kural Python'a aktarılarak ölçüldü, oyunda denenmedi. Türkçe yamayla birlikte kullanılmamalı.
+- Fikir: Mozilla'nın en-tr modeli var (tiny, Release, 17 MB, MPL-2.0). İnternet motorları yanıt vermediğinde yedek motor olabilir; kalitesi denenmedi.
