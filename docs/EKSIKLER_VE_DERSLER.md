@@ -152,3 +152,8 @@ AÇIK KALANLAR:
 - `MissingModFinder`: modların istediği ama bulunmayan ana dosya, betik genişletici ve Address Library listelenir (Mod Kütüphanesi → Eksik modlar). İndirmeyi kullanıcı onaylar, kurulumu mod yöneticisi yapar.
 - Hata: oyun değiştirilirken eski oyunun mod listesiyle çeviri başlatılabiliyordu; Skyrim'in 147 dosyası Fallout 4 Data'ya yazılmıştı. Artık liste oyunla eşleşmiyorsa başlatılmaz, başka oyunun eklentisi de yazılmaz.
 - Kalan: mod sesi tamamlama / Türkçe dublaj (sonraki iş). DLL içine gömülü (JSON/TXT kullanmayan) mod menüleri çevrilemez.
+
+### Eksik sesler (2026-12-22)
+- `VoiceCompletion`: sessiz mod satırları oyunun kendi kayıtlarıyla tamamlanır (Skyrim SE). Dosya adı kuralı: görev+konu 25 harfi geçerse görev 10'a, konu kalan yere kısalır; kural Skyrim'in ses arşiviyle sınandı.
+- Ders: konuşmanın görevi ana oyundaysa görev adı ana dosyadan okunur, yoksa ses dosyası yanlış ad alır.
+- Kalan: oyunda kaydı olmayan cümleler için yapay ses; Fallout oyunları.

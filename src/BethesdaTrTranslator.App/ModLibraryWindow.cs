@@ -27,7 +27,7 @@ public sealed class ModLibraryWindow : Window
 
     private readonly BethesdaTrTranslator.Core.Models.GameType? _gameType;
 
-    public ModLibraryWindow(string gameName, Func<List<ManagedMod>> loader, Action addFolder, BethesdaTrTranslator.Core.Models.GameType? gameType = null, Func<List<MissingMod>>? findMissing = null)
+    public ModLibraryWindow(string gameName, Func<List<ManagedMod>> loader, Action addFolder, BethesdaTrTranslator.Core.Models.GameType? gameType = null, Func<List<MissingMod>>? findMissing = null, Func<Window>? missingVoices = null)
     {
         _findMissing = findMissing;
         _gameType = gameType;
@@ -50,6 +50,8 @@ public sealed class ModLibraryWindow : Window
             _missingButton = MakeButton("Eksik modlar", (_, _) => new MissingModsWindow(GameCatalog.GetByType(gt), _findMissing) { Owner = this }.Show());
             buttons.Children.Add(_missingButton);
         }
+        if (missingVoices != null)
+            buttons.Children.Add(MakeButton("Eksik sesler", (_, _) => { var w = missingVoices(); w.Owner = this; w.Show(); }));
         var modeBox = new ComboBox { Margin = new Thickness(8, 0, 0, 0), MinWidth = 170, VerticalContentAlignment = VerticalAlignment.Center };
         modeBox.Items.Add("Otomatik (hepsi çevrilir)"); modeBox.Items.Add("Manuel (işaretlediklerim)");
         modeBox.SelectedIndex = ModSelectionStore.Manual ? 1 : 0;

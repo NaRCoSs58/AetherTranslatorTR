@@ -3613,7 +3613,9 @@ namespace BethesdaTrTranslator.App
                 () => BtnAddModFolder_Click(this, new RoutedEventArgs()),
                 profile.GameType,
                 () => MissingModFinder.Find(profile, installPath,
-                    ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)))
+                    ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)),
+                BethesdaTrTranslator.Core.Voice.VoiceCompletion.Supports(profile.GameType)
+                    ? () => new MissingVoicesWindow(profile, installPath, _extraModFolders.ToList(), _appDataRoot) : null)
             { Owner = this };
             win.Show();
         }
