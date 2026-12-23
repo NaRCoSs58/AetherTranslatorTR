@@ -95,6 +95,14 @@ namespace BethesdaTrTranslator.Core.Translation
         // Büyünün kitabı ve parşömeni büyünün kendi adıyla aynı Türkçeyi taşır.
         internal static bool TryGetName(string text, out string turkish)
         {
+            if (!FindName(text, out turkish)) return false;
+            // Kayıttaki satır sonu düzeni korunur; yoksa çok satırlı karşılık güvenlik denetiminden geçmez.
+            if (text.Contains("\r\n")) turkish = turkish.Replace("\n", "\r\n");
+            return true;
+        }
+
+        private static bool FindName(string text, out string turkish)
+        {
             if (text.Contains('\r')) text = text.Replace("\r", "");
             text = ScreenTextCleaner.PlainPunctuation(text);
             if (ScriptTexts.Value.TryGetValue("ad:" + text, out turkish!)) return true;

@@ -1,0 +1,427 @@
+# Skyrim kitap kapakları: İngilizce kapak satırları ("/" satır ayırır) <TAB> Türkçesi. Yazar adları olduğu gibi kalır;
+# "by" -> "Yazan:", "Book One/Volume II/Part 3" gibi satırlar program tarafından çevrilir.
+The Lunar Lorkhan	Aysal Lorkhan
+The Wolf Queen	Kurt Kraliçe
+De Rerum Dirennis	De Rerum Dirennis
+The Last Scabbard/of/Akrash	Akrash'ın/Son/Kını
+Biography of Barenziah	Barenziah'ın Yaşam Öyküsü
+Imperial Scribe	İmparatorluk Katibi
+Frontier, Conquest/and Accommodation:/A Social History of Cyrodiil	Sınır, Fetih/ve Uyum:/Cyrodiil'in Toplumsal Tarihi
+The Posting of the Hunt	Avın İlanı
+Words of Clan Mother Ahnissi/to her Favored Daughter	Klan Anası Ahnissi'nin/Gözde Kızına Sözleri
+The Warrior's Charge/An old poem of the Redguards	Savaşçının Hücumu/Eski bir Kızılmuhafız şiiri
+The Real Barenziah	Gerçek Barenziah
+Anonymous	Anonim
+Unknown	Bilinmiyor
+Various	Çeşitli Yazarlar
+The Marksmanship Lesson	Okçuluk Dersi
+A Kiss, Sweet Mother	Bir Öpücük, Tatlı Anne
+Notes on Racial Phylogeny and Biology/Seventh Edition	Irkların Soyağacı ve Biyolojisi Üzerine Notlar/Yedinci Baskı
+the Council of Healers, Imperial University	İmparatorluk Üniversitesi Şifacılar Konseyi
+Dwemer Inquiries Vol I	Dwemer Araştırmaları Cilt I
+Dwemer Inquiries Vol II	Dwemer Araştırmaları Cilt II
+Dwemer Inquiries Vol III	Dwemer Araştırmaları Cilt III
+Their Architecture and Civilization	Mimarileri ve Medeniyetleri
+Thelwe Ghelein, Scholar	Bilgin Thelwe Ghelein
+Feyfolken	Feyfolken
+Vernaccus and Bourlor	Vernaccus ve Bourlor
+The Legendary City/of Sancre Tor	Efsanevi Şehir/Sancre Tor
+Matera Chapel	Matera Şapeli
+The Black Arts On Trial	Kara Büyü Yargılanıyor
+Archmagister of the Arcane University, Imperial City	İmparatorluk Şehri Gizem Üniversitesi Başbüyücüsü
+Proper Lock Design and Construction	Doğru Kilit Tasarımı ve Yapımı
+Advances in Lock Picking	Kilit Açmada Yenilikler
+The Lusty Argonian Maid	Şehvetli Argonyalı Hizmetçi
+Folio Edition	Büyük Boy Baskı
+A Brief History/of the Empire	İmparatorluğun/Kısa Tarihi
+Imperial Historian	İmparatorluk Tarihçisi
+Mace Etiquette	Topuz Adabı
+The Last King/of/the Ayleids	Ayleidlerin/Son/Kralı
+The Battle of Sancre Tor	Sancre Tor Savaşı
+The Dunmer of Skyrim	Skyrim'in Dunmerleri
+Beggar	Dilenci
+Thief	Hırsız
+Warrior	Savaşçı
+King	Kral
+The Dowry	Çeyiz
+Ancient Tales/of the Dwemer	Dwemerlerin/Kadim Öyküleri
+Ancient Tales of the Dwemer	Dwemerlerin Kadim Öyküleri
+Ancient Tales of/the Dwemer, Part III	Dwemerlerin/Kadim Öyküleri, Bölüm III
+Nerevar Moon and Star	Nerevar Ay ve Yıldız
+The Legend of Red Eagle	Kızıl Kartal Efsanesi
+Archivist of Winterhold	Kışhisar Arşivcisi
+A Short Life of/Uriel Septim VII	VII. Uriel Septim'in/Kısa Yaşamı
+Palla	Palla
+Liminal Bridges/A Discourse On The Theory and Praxis/of Travelling Between Mundus and Oblivion	Eşik Köprüleri/Mundus ile Unutuluş Arasında Yolculuğun/Kuramı ve Uygulaması Üzerine Bir Söylev
+Camilonwe of Alinor	Alinorlu Camilonwe
+Thief of Virtue	Erdem Hırsızı
+The Charwich-Koniinge Letters	Charwich-Koniinge Mektupları
+Night Falls on Sentinel	Sentinel'e Gece Çöküyor
+Rislav the Righteous	Adil Rislav
+Azura and the Box	Azura ve Kutu
+Dwarves/The Lost Race of Tamriel, Volume I	Cüceler/Tamriel'in Kayıp Irkı, Cilt I
+Dwarves/The Lost Race of Tamriel, Volume II	Cüceler/Tamriel'in Kayıp Irkı, Cilt II
+Dwarves/The Lost Race of Tamriel, Volume III	Cüceler/Tamriel'in Kayıp Irkı, Cilt III
+Architecture and Designs	Mimari ve Tasarımlar
+Weapons, Armor and Machines	Silahlar, Zırhlar ve Makineler
+Culture and History	Kültür ve Tarih
+Scholar of Markarth	Markarth Bilgini
+The Red Kitchen Reader	Kırmızı Mutfak Okumaları
+Sinderion's Field Journal	Sinderion'un Saha Günlüğü
+The Chronicles/of the Holy Brothers of Marukh/Volume IV/Or, The Cleansing of the Fane	Marukh'un Kutsal Kardeşlerinin/Vakayinamesi/Cilt IV/Ya da Tapınağın Arındırılması
+Arcana Restored:/A Handbook	Yenilenen Büyü:/Bir El Kitabı
+Praceptor Emeritus	Emekli Öğretmen
+Effects of the Elder Scrolls	Kadim Tomarların Etkileri
+First Seed/Book Three of 2920	İlk Tohum/2920'nin Üçüncü Kitabı
+Rain's Hand/Book Four of 2920,	Yağmurun Eli/2920'nin Dördüncü Kitabı,
+Hearth Fire/Book Nine of 2920	Ocak Ateşi/2920'nin Dokuzuncu Kitabı
+Frostfall/Book Ten of 2920,	Kırağı/2920'nin Onuncu Kitabı,
+Second Seed/Book Five of 2920,	İkinci Tohum/2920'nin Beşinci Kitabı,
+Mid Year/Book Six of 2920	Yıl Ortası/2920'nin Altıncı Kitabı
+Sun's Dusk/Book Eleven of 2920	Güneşin Alacası/2920'nin On Birinci Kitabı
+Last Seed/Book Eight of 2920	Son Tohum/2920'nin Sekizinci Kitabı
+Sun's Height/Book Seven of 2920	Güneşin Doruğu/2920'nin Yedinci Kitabı
+Evening Star/Book Twelve of 2920	Akşam Yıldızı/2920'nin On İkinci Kitabı
+Morning Star/Book One of 2920	Sabah Yıldızı/2920'nin Birinci Kitabı
+Sun's Dawn/Book Two of 2920	Güneşin Şafağı/2920'nin İkinci Kitabı
+The Last Year of the First Era	Birinci Çağ'ın Son Yılı
+A Dance in Fire	Ateşte Dans
+Uncommon Taste	Sıra Dışı Lezzet
+The Gourmet	Gurme
+Chance's Folly	Chance'in Çılgınlığı
+Remanada	Remanada
+Sacred Witness/A True History of the Night Mother	Kutsal Tanık/Gece Anası'nın Gerçek Tarihi
+Commentaries on the Mysterium Xarxes	Mysterium Xarxes Üzerine Yorumlar
+Dagon	Dagon
+Altadoon	Altadoon
+Chim	Chim
+Ghartok	Ghartok
+The Monomyth	Tek Mit
+A Hypothetical Treachery/A One Act Play	Varsayımsal Bir İhanet/Tek Perdelik Oyun
+Fire and Darkness/The Brotherhoods of Death	Ateş ve Karanlık/Ölüm Kardeşlikleri
+Darkest Darkness	En Koyu Karanlık
+Sixteen Accords of Madness	Deliliğin On Altı Anlaşması
+The Firsthold Revolt	Firsthold İsyanı
+The Refugees	Mülteciler
+The "Madmen" of the Reach:/A Cultural Treatise on the Forsworn	Menzil'in "Delileri":/Yeminliler Üzerine Kültürel Bir İnceleme
+Imperial Scholar	İmparatorluk Bilgini
+An Overview Of/Gods and Worship In Tamriel	Tamriel'de Tanrılar/ve İbadete Genel Bakış
+Brother Hetchfeld	Kardeş Hetchfeld
+The Old Ways	Eski Yollar
+Celarus the Loremaster	İrfan Ustası Celarus
+Hallgerd's Tale	Hallgerd'in Hikâyesi
+Song of the Askelde Men/(Nord/Traditonal)/Translation 3E213/Atheneum Monks at Old Anthel	Askelde Erlerinin Şarkısı/(Kuzeyli/Geleneksel)/Çeviri 3Ç 213/Eski Anthel'deki Atheneum Keşişleri
+The Mirror	Ayna
+The Dragon Break Reexamined	Ejder Kırılması'na Yeniden Bakış
+The Buying Game	Pazarlık Oyunu
+Surfeit of Thieves	Hırsız Bolluğu
+Timeline Series - Vol 1/Before the Ages of Man	Zaman Çizelgesi Dizisi - Cilt 1/İnsan Çağlarından Önce
+Aicantar of Shimerene	Shimereneli Aicantar
+The True Nature of Orcs	Orkların Gerçek Doğası
+Bravil/Daughter of the Niben	Bravil/Niben'in Kızı
+The Argonian Account	Argonya Anlatısı
+Journal of Gallus Desidenius	Gallus Desidenius'un Günlüğü
+A Tragedy in Black/A folk tale from the time of the Oblivion Crisis	Siyahlar İçinde Bir Trajedi/Unutuluş Krizi zamanından bir halk masalı
+Light Armor Forging	Hafif Zırh Dövmeciliği
+Heavy Armor Forging	Ağır Zırh Dövmeciliği
+Sven Two-Hammers	Çift Çekiçli Sven
+The Knights/of/the Nine	Dokuzların/Kutsal/Şövalyeleri
+Karoline of Solitude	Issızkentli Karoline
+Ice and Chitin	Buz ve Kitin
+The Night Mother's Truth	Gece Anası'nın Gerçeği
+The Song of the Alchemists	Simyacıların Şarkısı
+Myths of/Sheogorath	Sheogorath/Efsaneleri
+Antecedents of Dwemer Law	Dwemer Hukukunun Kökenleri
+Purloined Shadows	Çalınmış Gölgeler
+Aedra and Daedra	Aedra ve Daedra
+Invocation of Azura	Azura'ya Yakarış
+The Importance of Where	Nerenin Önemi
+The Adabal-a	Adabal-a
+Sovngarde: A Reexamination	Sovngarde: Yeni Bir İnceleme
+Mixed Unit Tactics/in the Five Years War	Beş Yıl Savaşı'nda/Karma Birlik Taktikleri
+Fall of/the Snow Prince	Kar Prensi'nin/Düşüşü
+Ancestors and the Dunmer	Atalar ve Dunmerler
+Report of the Imperial/Commission on the/Disaster at Ionith	Ionith Felaketi Üzerine/İmparatorluk/Komisyonu Raporu
+Lord Pottreid, Chairman	Başkan Lord Pottreid
+The Yellow Book of Riddles	Sarı Bilmece Kitabı
+The Red Book of Riddles	Kırmızı Bilmece Kitabı
+Nords of Skyrim	Skyrim'in Kuzeylileri
+The Legendary Scourge	Efsanevi Bela
+The Wild Elves	Yaban Elfleri
+An Explorer's Guide/to Skyrim	Kâşifin/Skyrim Rehberi
+Viscount Bruma	Bruma Vikontu
+The Ransom of Zarek	Zarek'in Fidyesi
+The Madness/of/Pelagius	Delilik/ve/Pelagius
+The Firmament	Gökkubbe
+The Bear of Markarth/The Crimes of Ulfric Stormcloak	Markarth'ın Ayısı/Ulfric Fırtınapelerin'in Suçları
+A Primer on Enchanting	Efsunculuğa Giriş
+Spirit of Nirn	Nirn'in Ruhu
+Spirit of the Daedra	Daedra'nın Ruhu
+The Armorers' Challenge	Zırhçıların Yarışması
+On Artaeum	Artaeum Üzerine
+Fragment:/On Artaeum	Parça:/Artaeum Üzerine
+How Orsinium Passed/to the Orcs	Orsinium Orklara/Nasıl Geçti
+The Gold Ribbon of Merit	Altın Liyakat Kurdelesi
+The Waters of Oblivion	Unutuluş'un Suları
+Sithis	Sithis
+The Cake and/The Diamond	Pasta ve/Elmas
+Children of the Sky	Gökyüzünün Çocukları
+Three Thieves	Üç Hırsız
+The Code of Malacath:/A Sellsword's Guide to the Orc Strongholds	Malacath Yasası:/Paralı Askerin Ork Kaleleri Rehberi
+The City of Stone:/A Sellsword's Guide to Markarth	Taş Şehir:/Paralı Askerin Markarth Rehberi
+Mercenary	Paralı Asker
+Immortal Blood	Ölümsüz Kan
+The Brothers of Darkness	Karanlığın Kardeşleri
+The Hope of the Redoran	Redoran'ın Umudu
+Yngol and the Sea-Ghosts	Yngol ve Deniz Hayaletleri
+The Mystery of Princess Talara	Prenses Talara'nın Gizemi
+The Mystery/of/Princess Talara	Prenses/Talara'nın/Gizemi
+The Mystery of/Princess Talara	Prenses Talara'nın/Gizemi
+The Black Arrow	Kara Ok
+The Seed	Tohum
+Trials of St. Alessia	Azize Alessia'nın Sınavları
+Olaf and the Dragon	Olaf ve Ejderha
+Chimarvamidium	Chimarvamidium
+Chimarvamidium:	Chimarvamidium:
+The Wraith's Wedding Dowry	Hayaletin Çeyizi
+(translated by Apthorne)	(Çeviren: Apthorne)
+The Final Lesson	Son Ders
+Chronicles of Nchuleft	Nchuleft Vakayinamesi
+On Oblivion	Unutuluş Üzerine
+Breathing Water	Suda Nefes Almak
+Beggar Prince/The story of Wheedle/and his gifts from the Daedric Lord Namira	Dilenci Prens/Wheedle'ın öyküsü/ve Daedra Lordu Namira'nın ona armağanları
+The Horror of Castle Xyr/A One Act Play	Xyr Kalesi'nin Dehşeti/Tek Perdelik Oyun
+Hanging Gardens/of Wasten Coridale	Wasten Coridale'nin/Asma Bahçeleri
+The Oblivion Crisis	Unutuluş Krizi
+Boethiah's Glory	Boethiah'ın Şanı
+Incident in Necrom	Necrom'daki Olay
+The Locked Room	Kilitli Oda
+Journal of Wyndelius Gatharian	Wyndelius Gatharian'ın Günlüğü
+A Game at Dinner	Akşam Yemeğinde Bir Oyun
+An Anonymous Spy	İsimsiz Bir Casus
+Shezarr and the Divines	Shezarr ve İlahlar
+Subcurator of Ancient Theology and Paleonumerology	Kadim İlahiyat ve Paleonümeroloji Müdür Yardımcısı
+Imperial Library	İmparatorluk Kütüphanesi
+Mannimarco/King of Worms	Mannimarco/Solucanlar Kralı
+A Children's Anuad:/The Anuad Paraphrased	Çocuklar İçin Anuad:/Yalın Anlatımıyla Anuad
+Lady Benoch's/Words and Philosophy	Leydi Benoch'un/Sözleri ve Felsefesi
+The Exodus	Göç
+Herbane's Bestiary:/The Ice Wraiths	Herbane'nin Canavar Kitabı:/Buz Hayaletleri
+Herbane's Bestiary:/Dwarven Automatons	Herbane'nin Canavar Kitabı:/Cüce Otomatları
+Herbane's Bestiary:/Hagravens	Herbane'nin Canavar Kitabı:/Ucubeler
+Galerion The Mystic	Gizemci Galerion
+Response to Bero's Speech	Bero'nun Konuşmasına Yanıt
+Malviser, Battlemage	Savaş Büyücüsü Malviser
+Ahzirr Trajijazaeri	Ahzirr Trajijazaeri
+Varieties Of Daedra	Daedra Türleri
+Healer and Dissident Priest	Şifacı ve Muhalif Rahip
+The Rear-Guard	Artçı
+The Doors of Oblivion	Unutuluş'un Kapıları
+The Amulet of Kings	Kralların Muskası
+Glories and Laments/Among the Ayleid Ruins	Ayleid Harabeleri Arasında/Şan ve Ağıt
+Withershins	Tersine
+War of the First Council	Birinci Konsey Savaşı
+Father of the Niben/Translated and With Commentary	Niben'in Babası/Çeviri ve Yorum
+The Death Blow of Abernanit/With Explains by the sage	Abernanit'in Ölüm Darbesi/Bilgenin Açıklamalarıyla
+Geocrates Varnus	Geocrates Varnus
+Of Fjori and Holgeir	Fjori ile Holgeir
+Reality &/Other Falsehoods	Gerçeklik ve/Diğer Yalanlar
+The Arcturian Heresy	Arcturus Sapkınlığı
+The Underking	Yeraltı Kralı
+Ysmir Kingmaker	Kral Yapan Ysmir
+Mysterious Akavir	Gizemli Akavir
+Lord Jornibret's Last Dance/(Traditional)	Lord Jornibret'in Son Dansı/(Geleneksel)
+Forge, Hammer and Anvil	Ocak, Çekiç ve Örs
+The Art of War Magic	Savaş Büyüsü Sanatı
+with Commentary By Other Learned Masters	Diğer Bilgin Ustaların Yorumlarıyla
+Souls, Black and White	Ak ve Kara Ruhlar
+The Third Door	Üçüncü Kapı
+The Pig Children	Domuz Çocukları
+A Short History/of Morrowind	Morrowind'in/Kısa Tarihi
+Biography of the Wolf Queen	Kurt Kraliçe'nin Yaşam Öyküsü
+The Five Songs of/King Wulfharth	Kral Wulfharth'ın/Beş Şarkısı
+Magic from the Sky	Gökten Gelen Büyü
+The Wispmother:/Two Theories	Ilgım Anası:/İki Kuram
+Pension of the Ancestor Moth	Ata Güvesi'nin Tevekkülü
+The Ruins of Kemel-Ze	Kemel-Ze Harabeleri
+eed of Ownership	evir Senedi
+Alduin is Real,/and He Ent Akatosh	Alduin Gerçek,/ve O Akatosh Değil
+Thromgar Iron-Head,	Demirkafa Thromgar,
+prowd Nord	gururlu Kuzeyli
+Amongst the Draugr	Metfunların Arasında
+College of Winterhold	Kışhisar Koleji
+Harvesting Frostbite Spider Venom	Ayaz Örümceği Zehri Toplamak
+Twin Secrets	İkiz Sırlar
+The Talos Mistake	Talos Hatası
+Imperial Liaison to the Aldmeri Dominion	Aldmeri Hâkimiyeti İmparatorluk Temsilcisi
+Ode To The Tundrastriders	Tundra Yolcularına Övgü
+The Woodcutter's Wife	Oduncunun Karısı
+As Told By	Anlatan:
+Mogen Son of Molag	Molag Oğlu Mogen
+Dragon Language:/Myth no More	Ejder Dili:/Artık Efsane Değil
+Hela Thrice-Versed	Üç Kez Usta Hela
+Ghosts in the Storm	Fırtınadaki Hayaletler
+Third Era/An Abbreviated Timeline	Üçüncü Çağ/Kısaltılmış Zaman Çizelgesi
+Surviving A Horker Attack	Deniz Aslanı Saldırısından Sağ Çıkmak
+Songs of the Return	Dönüş Şarkıları
+The First Tale of the Darumzu	Darumzu'nun İlk Öyküsü
+The Second Tale of the Ylgermet	Ylgermet'in İkinci Öyküsü
+The Final Tale of the Chrion	Chrion'un Son Öyküsü
+The Tale of the Jorrvaskr	Jorrvaskr'ın Öyküsü
+The First Tale of the Krilot Lok	Krilot Lok'un İlk Öyküsü
+Songs Of Skyrim	Skyrim Şarkıları
+Revised Edition	Gözden Geçirilmiş Baskı
+Compiled by	Derleyen:
+Historian of the Bards College	Ozanlar Koleji Tarihçisi
+Solitude	Issızkent
+On Stepping Lightly:/The Nordic Ruins of Skyrim	Hafif Adımlar Üzerine:/Skyrim'in Kuzeyli Harabeleri
+The Rise and Fall of the Blades	Yalımların Yükselişi ve Düşüşü
+Complete Catalogue of Enchantments for Armor	Zırh Efsunlarının Tam Listesi
+Complete Catalogue of Enchantments for Weaponry	Silah Efsunlarının Tam Listesi
+Synod researcher	Sinod araştırmacısı
+Rising Threat, Vol. I	Yükselen Tehdit, Cilt I
+Rising Threat, Vol. II	Yükselen Tehdit, Cilt II
+Rising Threat, Vol. III	Yükselen Tehdit, Cilt III
+Rising Threat, Vol. IV	Yükselen Tehdit, Cilt IV
+Lathenil of Sunhold	Sunholdlu Lathenil
+The Falmer: A Study	Yitikelfler: Bir İnceleme
+Kolb & the Dragon/An Adventure for Nord Boys	Kolb ve Ejderha/Kuzeyli Çocuklar İçin Bir Macera
+There Be Dragons	Ejderhalar Diyarı
+Chaurus Pie:/A Recipe	Çıyan Turtası:/Bir Tarif
+The Holds of Skyrim:/A Field Officer's Guide/For Use by Officers of the Imperial Legion	Skyrim'in Beylikleri:/Saha Subayı Rehberi/İmparatorluk Lejyonu Subaylarının Kullanımı İçindir
+The Death of a Wanderer	Bir Gezginin Ölümü
+Experimentation in the Physicalities/of the Werewolf	Kurtadamın Bedeni/Üzerine Deneyler
+Of Crossed Daggers:/The History of Riften	Çapraz Hançerler:/Vadikent'in Tarihi
+Nords Arise!	Kuzeyliler, Ayağa Kalkın!
+The Nightingales	Bülbüller
+Volume I:/Who We Are	Cilt I:/Biz Kimiz
+Volume II:/What We Were	Cilt II:/Biz Neydik
+The Nightingales:/Fact or Fiction?	Bülbüller:/Gerçek mi, Kurgu mu?
+The Fall of Saarthal	Saarthal'ın Düşüşü
+Heseph Chirirnis, Mages Guild Scholar/Assigned to Imperial Archaeologist Sentius Floronius	Büyücüler Loncası Bilgini Heseph Chirirnis/İmparatorluk Arkeoloğu Sentius Floronius'un Yardımcısı
+The Tale of Dro'Zira/Transcription and Commentary	Dro'Zira'nın Öyküsü/Yazıya Döküm ve Yorum
+Troll Slaying	Trol Avcılığı
+The Windhelm Letters	Windhelm Mektupları
+The Alduin/Akatosh Dichotomy	Alduin/Akatosh İkiliği
+High Priest of the Akatosh Chantry, Wayrest	Wayrest Akatosh Şapeli Başrahibi
+A Dream of Sovngarde	Bir Sovngarde Düşü
+Lycanthropic Legends of Skyrim	Skyrim'in Kurtadam Efsaneleri
+Order of the Horn	Boynuz Tarikatı
+Home Decorating Guide	Ev Dekorasyon Rehberi
+R I F T E N	V A D İ K E N T
+W H I T E R U N	A K Ç A Y
+M A R K A R T H	M A R K A R T H
+S O L I T U D E	I S S I Z K E N T
+W I N D H E L M	W I N D H E L M
+Flight from the Thalmor	Thalmor'dan Kaçış
+Skyrim's Rule:/An Outsider's View	Skyrim'in Yönetimi:/Bir Yabancının Gözünden
+A Gentleman's Guide to Whiterun	Beyefendinin Akçay Rehberi
+Mikael the Bard	Ozan Mikael
+An Accounting of the/Elder Scrolls	Kadim Tomarların/Dökümü
+Former Imperial Librarian	Eski İmparatorluk Kütüphanecisi
+The Dragon War	Ejderha Savaşı
+On the Great Collapse	Büyük Çöküş Üzerine
+Watcher of Stones	Taşların Gözcüsü
+Thane of Bjorin	Bjorin Fedaisi
+The Apprentice's Assistant/Advice from Valenwood's most prestigious spellcaster	Çırağın Yardımcısı/Valenwood'un en saygın büyücüsünden öğütler
+Fall from Glory	Şandan Düşüş
+Great Harbingers of the Companions	Yoldaşların Büyük Öncüleri
+The Cabin in the Woods	Ormandaki Kulübe
+A Concise Account of/the Great War Between/the Empire and the Aldmeri Dominion	İmparatorluk ile/Aldmeri Hâkimiyeti Arasındaki/Büyük Savaşın Kısa Tarihi
+Legate Justianus Quintius	Legatus Justianus Quintius
+Killing - Before You're Killed	Öldürmek - Öldürülmeden Önce
+Walking the World/Volume XI: Solitude	Dünyayı Yürümek/Cilt XI: Issızkent
+Cats Of Skyrim/A Report By	Skyrim'in Kedileri/Raporu Yazan:
+Aldetuile	Aldetuile
+Scourge of the Gray Quarter	Gri Mahalle'nin Belası
+Frilgeth Horse-Breaker	At Terbiyecisi Frilgeth
+The Battle of Red Mountain/and/the Rise and Fall of the Tribunal	Kızıl Dağ Savaşı/ve/Tribunal'in Yükselişi ve Düşüşü
+Shadowmarks	Gölge İşaretleri
+Wulfmare's/Guide to Better Thieving	Wulfmare'in/Daha İyi Hırsızlık Rehberi
+Wulfmare Shadow-Cloak	Gölge Pelerinli Wulfmare
+The Book of the Dragonborn	Ejderdoğan'ın Kitabı
+Prior Emelene Madrine	Başrahibe Emelene Madrine
+Order of Talos	Talos Tarikatı
+Weynon Priory	Weynon Manastırı
+Year 360 of the Third Era,	Üçüncü Çağ'ın 360. Yılı,
+Twenty-First of the Reign of	Majesteleri IV. Pelagius'un
+His Majesty Pelagius IV	Saltanatının Yirmi Birinci Yılı
+Survey of the Holdings of Jarl Gjalund	Mevkibeyi Gjalund'un Mülklerinin Dökümü
+The Nirnoot Missive	Nirnotu Mektubu
+The Nirnroot Missive	Nirnotu Mektubu
+Notes on Dimhollow Crypt x/Vol. 3/As written by Adalvald	Karanlık Kovuk Mahzenmezarı Notları/Cilt 3/Yazan: Adalvald
+The Aetherium Wars	Aetherium Savaşları
+Dedicated to Katria,/my Friend and Colleague	Dostum ve meslektaşım/Katria'ya ithafen
+The Book of Life and Service	Yaşam ve Hizmet Kitabı
+Confessions Of A Khajiit Fur Trader	Bir Khajiit Kürk Tüccarının İtirafları
+Discovering Ruunvald	Ruunvald'ı Keşfetmek
+Journal of Mirtil Angoth/Translated from Falmer Text	Mirtil Angoth'un Günlüğü/Yitikelfçeden çevrilmiştir
+Calcelmo of Markarth	Markarthlı Calcelmo
+The Betrayed	İhanete Uğrayanlar
+The Scripture of Minorne	Minorne'un Kutsal Metni
+Touching the Sky	Göğe Dokunmak
+Translated from Falmer Text	Yitikelfçeden çevrilmiştir
+The Rise and Fall of/Saint Jiub the Eradicator/Hero of Morrowind and/Savior of the Dunmer	Morrowind Kahramanı ve/Dunmerlerin Kurtarıcısı/Kökünü Kazıyan Aziz Jiub'un/Yükselişi ve Düşüşü
+The Sultry Argonian Bard	İşveli Argonyalı Ozan
+Waking Dreams of A Starless Sky	Yıldızsız Bir Göğün Uyanık Düşleri
+Epistolary Acumen	Mektup Yazma Becerisi
+the Transparent One	Saydam Kişi
+Untold Legends/The Other Lives of Ysgramor	Anlatılmamış Efsaneler/Ysgramor'un Diğer Yaşamları
+Wind and Sand/Afa-Saryat	Rüzgâr ve Kum/Afa-Saryat
+The Hidden Twilight	Gizli Alacakaranlık
+The Sallow Regent	Solgun Naip
+Hawfip the Crafter	Zanaatkâr Hawfip
+The Winds of Change	Değişim Rüzgârları
+Liesl Grey-Heart	Gri Kalpli Liesl
+Filament and Filigree	Tel ve Telkâri
+The Axe Man/A surprising way to become proficient with an axe	Baltalı Adam/Balta kullanmada ustalaşmanın şaşırtıcı bir yolu
+The True Noble's Code	Gerçek Soylunun Yasası
+The Poison Song	Zehir Şarkısı
+Varieties of Faith in the Empire	İmparatorluk'taki İnanç Çeşitleri
+Brother Mikhael Karkuxor of the Imperial College	İmparatorluk Koleji'nden Kardeş Mikhael Karkuxor
+Lives of the Saints	Azizlerin Yaşamları
+The Anticipations	Öncüller
+Bone, Part I	Kemik, Bölüm I
+Bone, Part II	Kemik, Bölüm II
+Where were you when the Dragon Broke?	Ejder Kırıldığında Neredeydin?
+Nchunak's Fire and Faith	Nchunak'ın Ateşi ve İnancı
+Nerevar at Red Mountain	Nerevar Kızıl Dağ'da
+Confessions of a Dunmer Skooma Eater	Bir Dunmer Skooma Müptelasının İtirafları
+Words of the Wind	Rüzgârın Sözleri
+The House of Troubles	Dertler Evi
+Changed Ones	Değişenler
+The Five Far Stars	Beş Uzak Yıldız
+The Doors of the Spirit	Ruhun Kapıları
+Trap	Tuzak
+Ahzidal's Descent	Ahzidal'ın Düşüşü
+Halund Greycloak	Gripelerin Halund
+Deathbrand/A Pirate's Tale	Ölümdamga/Bir Korsan Masalı
+The History of Raven Rock	Kuzgun Kaya'nın Tarihi
+Children of the All-Maker	Her Şeyi Yaratan'ın Çocukları
+Tharstan of Solitude	Issızkentli Tharstan
+The Guardian and the Traitor	Muhafız ve Hain
+Fellow of the Imperial Library	İmparatorluk Kütüphanesi Üyesi
+Year 376 of the Third Era	Üçüncü Çağ'ın 376. Yılı
+The Reclamations:/The Fall of the Tribunal and the Rise of the New Temple	Geri Kazanımlar:/Tribunal'in Düşüşü ve Yeni Tapınağın Yükselişi
+Thara of Rihad	Rihadlı Thara
+The Red Year	Kızıl Yıl
+Thirsk, a Revised History	Thirsk, Gözden Geçirilmiş Tarih
+The Beginner's Guide to Homesteading	Yeni Başlayanlar İçin Yuva Kurma Rehberi
+Fishing Mastery	Balıkçılık Ustalığı
+Swims-In-Deep-Water	Derin-Suda-Yüzer
+Line and Lure	Olta ve Yem
+Aland Sea-Bird	Deniz Kuşu Aland
+Saints and Seducers	Azizler ve Baştan Çıkaranlar
+The Restless	Huzursuzlar
+Weekly Business Ledger/for/Arcadia's Cauldron	Arcadia'nın Kazanı/için/Haftalık Hesap Defteri
+Crafting with Netch Leather	Netch Derisi ile Zanaat
+To Raise the Living	Yaşayanı Diriltmek
+Arkay the Enemy	Düşman Arkay
+The Light and the Dark	Aydınlık ve Karanlık
+The Crimson Dirks	Kızıl Kamalar
+Gathers-the-Coin	Altın-Toplayan
+Crypt of the Heart	Kalbin Mezarı
+The Ebon Arm	Abanoz Kol
+The Alik'r	Alik'r
+Private Papers of Galur Rithari, Buoyant Armiger	Şen Silahşor Galur Rithari'nin Özel Yazıları
+Forgotten Seasons/My Journey Through the Ancient World of The Dwarves Vol. 1	Unutulmuş Mevsimler/Cücelerin Kadim Dünyasında Yolculuğum Cilt 1

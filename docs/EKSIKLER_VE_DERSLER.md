@@ -229,3 +229,6 @@ AÇIK KALANLAR:
 - **Kurulu oyunun onarımı:** `InstalledTableRefresher` (Skyrim, Fallout 4 tabloları) ve `InstalledPluginTextFixer` (New Vegas, Fallout 3, Oblivion; `kurulu:` satırları) düzeltmeleri oyunu yeniden çevirtmeden uygular. Oyun açıkken yazmaz.
 - **`yama:` satırları:** uzun metinde yalnız hatalı parçayı düzeltir (`yama:İngilizce parça|yanlış Türkçe<TAB>doğrusu`).
 - **Oblivion "Dokuzlar" gibi mod/yama metinleri:** `and içmek` yemin etmektir, İngilizce "and" sayılıp düzeltilmemeli.
+- **Program kapatılınca modların İngilizceye dönmesi:** yeniden çeviri sırasında mod dosyaları geçici olarak orijinaline döner (`ModOriginalSession`). Pencere kapatılınca otomatik iş durdurulmuyor, Türkçesi geri konmuyordu. Artık kapanışta ve oyun açılınca hemen geri konur; çökme/elektrik kesintisi için kopyalar `ModBackups\_cevrim_surerken` içinde tutulur ve sonraki açılışta uygulanır.
+- **Çok satırlı `ad:` satırları:** kayıtta satır sonu `\r\n` ise karşılık güvenlik denetiminden geçmiyordu; satır sonu düzeni artık korunur.
+- **Kitap kapakları (`BookCover`):** kapak satırları tek tek çevrilince "ile / Sert Gamboge" gibi anlamsız kapaklar çıkıyordu (424 kapaktan 378'i). Kapak artık İngilizce düzeninden kurulur; başlıklar `dictionaries/kitap_kapaklari_tr.txt` içinde.

@@ -26,14 +26,35 @@ namespace BethesdaTrTranslator.Core.Deployment
             public bool Created { get; set; }
         }
 
+        private sealed class JournalItem
+        {
+            public string Path { get; set; } = string.Empty;
+            public string OriginalSha { get; set; } = string.Empty;
+            public string Copy { get; set; } = string.Empty;
+        }
+
+        private const string JournalFolder = "_cevrim_surerken";
+        private static readonly HashSet<ModOriginalSession> Live = new();
+        static ModOriginalSession() => AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            ModOriginalSession[] open;
+            lock (Live) open = Live.ToArray();
+            foreach (var s in open) s.Dispose();
+        };
+
+        private readonly object _sync = new();
+        private string _journal = string.Empty;
         private readonly List<(string Path, byte[] Turkish, string OriginalSha)> _items = new();
         public int Count => _items.Count;
 
         public static ModOriginalSession Begin(IEnumerable<DiscoveredPlugin> plugins, string gameDataPath, string backupRoot)
         {
+            Recover(backupRoot);
             var session = new ModOriginalSession();
             var history = ReadHistory(backupRoot);
             if (history.Count == 0) return session;
+            session._journal = Path.Combine(backupRoot, JournalFolder, $"{Environment.ProcessId}_{Guid.NewGuid():N}");
+            lock (Live) Live.Add(session);
 
             var owned = new OwnedFiles(plugins, gameDataPath);
             try
@@ -46,6 +67,71 @@ namespace BethesdaTrTranslator.Core.Deployment
             }
             catch { session.Dispose(); throw; }
             return session;
+        }
+
+        /// <summary>
+        /// Çeviri sürerken kapanan (çöken, elektrik giden) oturumun İngilizce bıraktığı mod dosyalarına Türkçesini geri koyar.
+        /// Hâlâ çalışan başka bir oturumun dosyalarına dokunmaz.
+        /// </summary>
+        public static int Recover(string backupRoot)
+        {
+            int restored = 0;
+            string root = Path.Combine(backupRoot, JournalFolder);
+            if (!Directory.Exists(root)) return 0;
+            foreach (string dir in Directory.GetDirectories(root))
+            {
+                try
+                {
+                    if (int.TryParse(Path.GetFileName(dir).Split('_')[0], out int pid) && IsAlive(pid)) continue;
+                    bool complete = true;
+                    foreach (string line in Directory.GetFiles(dir, "*.json"))
+                    {
+                        var item = JsonSerializer.Deserialize<JournalItem>(File.ReadAllBytes(line));
+                        if (item == null) continue;
+                        try { if (PutBack(item.Path, File.ReadAllBytes(Path.Combine(dir, item.Copy)), item.OriginalSha)) restored++; }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { complete = false; }
+                    }
+                    if (complete) Directory.Delete(dir, true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
+            }
+            return restored;
+        }
+
+        private static bool IsAlive(int pid)
+        {
+            if (pid == Environment.ProcessId) return true;
+            try
+            {
+                using var p = System.Diagnostics.Process.GetProcessById(pid);
+                using var me = System.Diagnostics.Process.GetCurrentProcess();
+                return !p.HasExited && string.Equals(p.ProcessName, me.ProcessName, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
+        }
+
+        // Kopya, dosya İngilizceye dönmeden önce diske yazılır.
+        private void Remember(string path, byte[] turkish, string originalSha)
+        {
+            Directory.CreateDirectory(_journal);
+            string name = _items.Count.ToString("D5");
+            File.WriteAllBytes(Path.Combine(_journal, name + ".bin"), turkish);
+            File.WriteAllBytes(Path.Combine(_journal, name + ".json"),
+                JsonSerializer.SerializeToUtf8Bytes(new JournalItem { Path = path, OriginalSha = originalSha, Copy = name + ".bin" }));
+            _items.Add((path, turkish, originalSha));
+        }
+
+        private static bool PutBack(string path, byte[] turkish, string originalSha)
+        {
+            if (originalSha.Length == 0)
+            {
+                if (File.Exists(path) || !Directory.Exists(Path.GetDirectoryName(path))) return false;
+                File.WriteAllBytes(path, turkish);
+                return true;
+            }
+            if (!File.Exists(path) || !string.Equals(Sha(File.ReadAllBytes(path)), originalSha, StringComparison.OrdinalIgnoreCase)) return false;
+            Write(path, turkish);
+            return true;
         }
 
         /// <summary>Verilen dosyalardan, şu anki içeriği bizim yazdığımız çeviri olanlar.</summary>
@@ -116,12 +202,12 @@ namespace BethesdaTrTranslator.Core.Deployment
                 }
                 if (created)
                 {
-                    _items.Add((path, current, string.Empty));
+                    Remember(path, current, string.Empty);
                     File.Delete(path);
                 }
                 else if (original != null)
                 {
-                    _items.Add((path, current, sha));
+                    Remember(path, current, sha);
                     Write(path, original);
                 }
             }
@@ -130,16 +216,20 @@ namespace BethesdaTrTranslator.Core.Deployment
 
         public void Dispose()
         {
-            foreach (var (path, turkish, originalSha) in _items)
+            lock (_sync)
             {
-                try
+                bool complete = true;
+                foreach (var (path, turkish, originalSha) in _items)
                 {
-                    if (originalSha.Length == 0) { if (!File.Exists(path)) File.WriteAllBytes(path, turkish); }
-                    else if (File.Exists(path) && string.Equals(Sha(File.ReadAllBytes(path)), originalSha, StringComparison.OrdinalIgnoreCase)) Write(path, turkish);
+                    try { PutBack(path, turkish, originalSha); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { complete = false; }
                 }
+                _items.Clear();
+                lock (Live) Live.Remove(this);
+                if (!complete || _journal.Length == 0) return; // yazılamayanlar sonraki açılışta günlükten tamamlanır
+                try { if (Directory.Exists(_journal)) Directory.Delete(_journal, true); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
-            _items.Clear();
         }
 
         // Aynı dosyanın üzerine yazılır: Vortex'in sabit bağlantıları ve dosya tarihi (yükleme sırası) korunur.

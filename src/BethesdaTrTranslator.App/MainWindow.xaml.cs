@@ -350,10 +350,11 @@ namespace BethesdaTrTranslator.App
             Hide();
             _backdropTimer.Stop();
             _artworkSyncCts?.Cancel();
+            _autoModCts.Cancel(); // yarıda kalan mod çevirisi: modların Türkçesi kapanmadan yerine konur
             foreach (TranslationJobContext job in _translationJobs.Values)
                 job.Cancellation.Cancel();
 
-            var pending = Task.WhenAll(new[] { _workspaceArtworkTask }
+            var pending = Task.WhenAll(new[] { _workspaceArtworkTask, _autoModTask.IsCompleted ? Task.CompletedTask : _autoModTask }
                 .Concat(_translationJobs.Values.Select(job => job.Completion.Task)));
             try
             {

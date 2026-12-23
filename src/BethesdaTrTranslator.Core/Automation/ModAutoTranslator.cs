@@ -176,7 +176,30 @@ namespace BethesdaTrTranslator.Core.Automation
             string outFolder = Path.Combine(root, "ModTranslations", "auto_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             Directory.CreateDirectory(outFolder);
             log?.Report($"{toTranslate.Count} mod çevriliyor…");
-            string? produced = await translate(toTranslate.Select(t => t.Plugin).ToList(), outFolder, ct);
+            // Oyun çeviri sürerken açılırsa beklemeden durulur; oturum kapanınca modların Türkçesi hemen yerine döner.
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            using var done = new CancellationTokenSource();
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    while (!done.IsCancellationRequested)
+                    {
+                        await Task.Delay(1000, done.Token);
+                        if (IsGameRunning(profile)) { originals.Dispose(); stop.Cancel(); return; }
+                    }
+                }
+                catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException) { }
+            });
+            string? produced;
+            try { produced = await translate(toTranslate.Select(t => t.Plugin).ToList(), outFolder, stop.Token); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested && stop.IsCancellationRequested)
+            {
+                report.Status = AutoModRunStatus.GameRunning;
+                report.Messages.Add("Oyun açıldı; çeviri oyun kapanınca sürecek.");
+                return report;
+            }
+            finally { done.Cancel(); }
             ct.ThrowIfCancellationRequested();
             if (string.IsNullOrEmpty(produced) || !Directory.Exists(produced))
             {

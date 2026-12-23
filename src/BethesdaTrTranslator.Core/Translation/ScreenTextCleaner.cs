@@ -26,7 +26,7 @@ namespace BethesdaTrTranslator.Core.Translation
 
         public static string Clean(string english, string text)
         {
-            text = RuneText(PlainPunctuation(ModUiLabels.ApplyPatches(english, text)));
+            text = RuneText(PlainPunctuation(BookCover.Fix(english, ModUiLabels.ApplyPatches(english, text))));
             if (text == PlainPunctuation(english) || !TurkishTextHeuristics.LooksTurkish(text)) return text;
             // Tırnaklı adlar ("The Lusty..."), lakaplar ("Fryssa the Wide") ve etiketler korunur.
             var parts = Regex.Split(text, "(\"[^\"\\r\\n]*\"|<[^<>]*>)");

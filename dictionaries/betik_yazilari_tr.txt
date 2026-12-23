@@ -1224,3 +1224,7 @@ kurulu:Souls, Black and White	Ak ve Kara Ruhlar
 kurulu:an obscure text in the language of the Sload, purportedly written by the Second Era Western necromancer, N'Gasta.	Sload dilinde yazılmış, İkinci Çağ'ın Batılı ölüçağıranı N'Gasta'ya atfedilen anlaşılmaz bir metin.
 kurulu: /////////////// (işe yaramaz = fat lot of good)	
 kurulu:Climb the fence!	Çitten tırman!
+ad:This is the only way, Dragonborn. The only way I can be free.	Tek yol bu, Ejderdoğan. Özgür kalabilmemin tek yolu bu.
+ad:SERANA COMMENTARY ON BLADE IN THE DARK	SERANA'NIN KARANLIKTAKİ BIÇAK GÖREVİ YORUMLARI
+yama:farewell|Eyes open, and farewell	Gözün açık olsun, elveda
+yama:farewell|seni bu sorumluluğu üstleneceğim	bu sorumluluğu senin adına üstleneceğim

@@ -17,20 +17,23 @@ namespace BethesdaTrTranslator.App
     {
         private DispatcherTimer? _autoModTimer;
         private bool _autoModRunning;
+        private Task _autoModTask = Task.CompletedTask;
         private readonly CancellationTokenSource _autoModCts = new();
 
         // Ayar açıksa: açılışta bir kez, sonra her 10 dakikada bir yeni/güncellenen modları sessizce çevirir.
         private void StartAutoModTimer()
         {
             _autoModTimer?.Stop();
+            // Önceki açılışta yarıda kesilen çeviri mod dosyalarını İngilizce bıraktıysa Türkçesi hemen geri konur.
+            _ = Task.Run(() => { try { BethesdaTrTranslator.Core.Deployment.ModOriginalSession.Recover(ModBackupRoot); } catch (Exception) { } });
             if (!_userSettings.AutoTranslateMods) return;
             if (_autoModTimer == null)
             {
                 _autoModTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
-                _autoModTimer.Tick += async (_, _) => await RunAutoModsAsync();
+                _autoModTimer.Tick += async (_, _) => { if (!_autoModRunning) await (_autoModTask = RunAutoModsAsync()); };
             }
             _autoModTimer.Start();
-            _ = RunAutoModsAsync();
+            if (!_autoModRunning) _autoModTask = RunAutoModsAsync();
         }
 
         private void BtnLoot_Click(object sender, RoutedEventArgs e)

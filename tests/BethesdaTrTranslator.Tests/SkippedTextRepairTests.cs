@@ -64,10 +64,61 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void InterruptedTranslation_PutsTurkishModFilesBack()
+        {
+            string data = Path.Combine(_root, "Data"), output = Path.Combine(_root, "out"), backups = Path.Combine(_root, "b"), saved = Path.Combine(_root, "saved");
+            Directory.CreateDirectory(Path.Combine(data, "Strings")); Directory.CreateDirectory(Path.Combine(output, "Strings"));
+            string plugin = Path.Combine(data, "Kid.esp"), table = Path.Combine(data, "Strings", "Kid_English.STRINGS");
+            File.WriteAllBytes(plugin, new byte[] { 1 });
+            File.WriteAllText(table, "english");
+            File.WriteAllText(Path.Combine(output, "Strings", "Kid_English.STRINGS"), "türkçe");
+            var p = new DiscoveredPlugin { FilePath = plugin, FileName = "Kid.esp", Category = PluginCategory.Mod };
+            ModInPlaceWriter.Apply(ModInPlaceWriter.Plan(new[] { p }, output, data), backups, null);
+            Assert.Equal("türkçe", File.ReadAllText(table));
+
+            string journal = Path.Combine(backups, "_cevrim_surerken");
+            using (ModOriginalSession.Begin(new[] { p }, data, backups))
+            {
+                Assert.Equal("english", File.ReadAllText(table));
+                Assert.Equal(0, ModOriginalSession.Recover(backups)); // süren çeviriye karışmaz
+                foreach (string f in Directory.GetFiles(Assert.Single(Directory.GetDirectories(journal))))
+                { Directory.CreateDirectory(saved); File.Copy(f, Path.Combine(saved, Path.GetFileName(f))); }
+            }
+            Assert.Equal("türkçe", File.ReadAllText(table));
+            Assert.Empty(Directory.GetDirectories(journal));
+
+            // Program çökmüş: dosya İngilizce kalmış, günlük duruyor.
+            File.WriteAllText(table, "english");
+            Directory.Move(saved, Path.Combine(journal, "2147483646_x"));
+            Assert.Equal(1, ModOriginalSession.Recover(backups));
+            Assert.Equal("türkçe", File.ReadAllText(table));
+            Assert.Empty(Directory.GetDirectories(journal));
+        }
+
+        [Fact]
+        public void BookCovers_AreRebuiltFromTheEnglishLayout()
+        {
+            string Cover(string s, string rest) => "[pagebreak]\r\n<p align=\"center\">\r\n\r\n" + s.Replace("/", "\r\n") + "\r\n</p>\r\n[pagebreak]\r\n" + rest;
+            Assert.Equal(Cover("İmparatorluğun/Kısa Tarihi/İkinci Bölüm//Yazan:/Stronach k'Thojj III/İmparatorluk Tarihçisi", "Metin ile devam."),
+                BookCover.Fix(Cover("A Brief History/of the Empire/Part Two//by/Stronach k'Thojj III/Imperial Historian", "Text"),
+                              Cover("Kısa Bir Tarih/İmparatorluğun/İkinci Bölüm//ile/Sert k'Thojj III/İmparatorluk Tarihçisi", "Metin ile devam.")));
+            // Listede olmayan mod kitabı: yalnız yazar satırları düzelir.
+            Assert.Equal(Cover("Yeni Kitap/Yazan:/Stern Gamboge", "x"),
+                BookCover.Fix(Cover("A Brand New Book/by/Stern Gamboge", "x"), Cover("Yeni Kitap/tarafından/Sert Gamboge", "x")));
+            Assert.Equal("Bu mektup ile", BookCover.Fix("This letter by", "Bu mektup ile"));
+            Assert.All(BookCover.Rows, r => Assert.True(r.Key.Split('/').Length == r.Value.Length, r.Key));
+        }
+
+        [Fact]
         public void InstalledPluginRows_FixHalfTranslatedLinesOnly()
         {
             var parts = new[] { ("Tertullian, Sergius, and Cicero...", "Tertullian, Sergius ve Cicero...") };
             var whole = new Dictionary<string, string> { ["Pekâlâ, I'm off."] = "Pekâlâ, ben gidiyorum." };
+            foreach (var kv in ModUiLabels.AllScriptTexts.Where(k => k.Key.StartsWith("ad:") && k.Key.Contains('\n')))
+            {
+                string en = kv.Key[3..].Replace("\n", "\r\n");
+                Assert.True(ModUiLabels.TryGetName(en, out string tr) && TagProtector.IsEngineSafe(en, tr), kv.Key);
+            }
             string Fix(string s) => BethesdaTrTranslator.Core.Automation.InstalledPluginTextFixer.Fix(s, whole, parts);
             Assert.Equal("Pekâlâ, ben gidiyorum.", Fix("Pekâlâ, I'm off."));
             Assert.Equal("Tertullian, Sergius ve Cicero...\r\nBen Cicero.", Fix("Tertullian, Sergius, and Cicero...\r\nBen Cicero."));
