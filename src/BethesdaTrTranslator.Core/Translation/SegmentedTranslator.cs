@@ -62,51 +62,49 @@ namespace BethesdaTrTranslator.Core.Translation
             }
             if (jobs.Count == 0) return original;
 
-            // Sequential request chunks: the pipeline already runs several books in parallel.
-            var translated = new string[jobs.Count];
-            int k = 0;
-            while (k < jobs.Count)
+            // Aynı parça (silah listelerinde "- .44 Magnum Revolver" gibi) yalnız bir kez sorulur.
+            // Toplu istek bozulursa ikiye bölünür: tek tek denemek uzun listelerde dakikalar sürüyordu.
+            var done = new Dictionary<string, string>(StringComparer.Ordinal);
+            async Task TranslateGroupAsync(List<string> texts)
             {
                 ct.ThrowIfCancellationRequested();
-                int take = 0, chars = 0;
-                while (k + take < jobs.Count && take < MaxItemsPerRequest &&
-                       (take == 0 || chars + jobs[k + take].Masked.MaskedText.Length <= MaxCharsPerRequest))
+                for (int attempt = 0; attempt < (texts.Count == 1 ? 2 : 1); attempt++)
                 {
-                    chars += jobs[k + take].Masked.MaskedText.Length;
+                    IList<string> response;
+                    try { response = await translator.TranslateBatchAsync(texts, ct); }
+                    catch (OperationCanceledException) { throw; }
+                    catch { response = new List<string>(); }
+                    if (response.Count != texts.Count || response.Any(string.IsNullOrWhiteSpace)) continue;
+                    for (int r = 0; r < texts.Count; r++) done[texts[r]] = response[r];
+                    return;
+                }
+                if (texts.Count == 1) return; // yalnızca bu parça İngilizce kalır (tüm kitap değil)
+                int half = texts.Count / 2;
+                await TranslateGroupAsync(texts.GetRange(0, half));
+                await TranslateGroupAsync(texts.GetRange(half, texts.Count - half));
+            }
+
+            foreach (var job in jobs)
+                if (TryKnownLine(job.Masked, out string known)) done[job.Masked.MaskedText] = known;
+
+            // Sequential request chunks: the pipeline already runs several books in parallel.
+            var unique = jobs.Select(j => j.Masked.MaskedText).Where(x => !done.ContainsKey(x)).Distinct(StringComparer.Ordinal).ToList();
+            int k = 0;
+            while (k < unique.Count)
+            {
+                int take = 0, chars = 0;
+                while (k + take < unique.Count && take < MaxItemsPerRequest &&
+                       (take == 0 || chars + unique[k + take].Length <= MaxCharsPerRequest))
+                {
+                    chars += unique[k + take].Length;
                     take++;
                 }
-                var texts = jobs.Skip(k).Take(take).Select(j => j.Masked.MaskedText).ToList();
-                IList<string> response;
-                try { response = await translator.TranslateBatchAsync(texts, ct); }
-                catch (OperationCanceledException) { throw; }
-                catch { response = new List<string>(); }
-                if (response.Count != take || response.Any(string.IsNullOrWhiteSpace))
-                {
-                    // Toplu istek bozuldu: parçaları tek tek dene; yine olmazsa yalnızca o parça İngilizce kalır (tüm kitap değil).
-                    var single = new List<string>(); int failedAll = 0; bool okAny = false;
-                    foreach (string text in texts)
-                    {
-                        string? got = null;
-                        for (int attempt = 0; attempt < 2 && got == null; attempt++)
-                        {
-                            try
-                            {
-                                var one = await translator.TranslateBatchAsync(new[] { text }, ct);
-                                if (one.Count == 1 && !string.IsNullOrWhiteSpace(one[0])) got = one[0];
-                            }
-                            catch (OperationCanceledException) { throw; }
-                            catch { }
-                        }
-                        if (got == null) failedAll++; else okAny = true;
-                        single.Add(got ?? text);
-                    }
-                    if (!okAny) return null;
-                    response = single;
-                }
-                for (int r = 0; r < take; r++)
-                    translated[k + r] = response[r];
+                var group = unique.GetRange(k, take);
+                await TranslateGroupAsync(group);
+                if (!group.Any(done.ContainsKey)) return null;
                 k += take;
             }
+            var translated = jobs.Select(j => done.TryGetValue(j.Masked.MaskedText, out string? got) ? got : j.Masked.MaskedText).ToArray();
 
             // Motor bazı parçaları aynen geri veriyor (İngilizce kalıyor): o parçayı cümle cümle yeniden dene.
             for (int j = 0; j < jobs.Count; j++)
@@ -184,6 +182,23 @@ namespace BethesdaTrTranslator.Core.Translation
             for (int i = 0; i < parts.Count; i++)
                 result.Append(byPart.TryGetValue(i, out var built) ? built.ToString() : parts[i].Text);
             return result.ToString();
+        }
+
+        private static readonly Regex ListLine = new(@"^([-+*]\s*)?(.+?)(?:(\s+-\s+)(.+))?$", RegexOptions.Compiled);
+
+        /// <summary>Not listelerindeki "+ Uzun Namlu - Hasarı artırır" satırı, eşyanın kendi elle yazılmış adıyla aynı olsun.</summary>
+        private static bool TryKnownLine(ProtectedText masked, out string turkish)
+        {
+            turkish = string.Empty;
+            string line = masked.MaskedText.Trim();
+            if (masked.Tokens.Count > 0 || line.Length > 200) return false;
+            if (ModUiLabels.TryGetName(line, out turkish)) return true;
+            Match m = ListLine.Match(line);
+            if (!m.Success || !ModUiLabels.TryGetName(m.Groups[2].Value.Trim(), out string name)) return false;
+            string detail = string.Empty;
+            if (m.Groups[4].Success && !ModUiLabels.TryGetName(m.Groups[4].Value.Trim(), out detail)) return false;
+            turkish = m.Groups[1].Value + name + m.Groups[3].Value + detail;
+            return true;
         }
 
         /// <summary>Splits a long run at sentence boundaries into pieces of at most <see cref="MaxPieceChars"/>.</summary>

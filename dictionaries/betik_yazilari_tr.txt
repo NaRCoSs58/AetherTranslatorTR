@@ -695,3 +695,320 @@ ad:Bloodseeker	Kan Avcısı
 ad:Scream of Pain	Acı Çığlığı
 ad:Finger of Death	Ölüm Parmağı
 ad:Shalidor's Mirror	Shalidor'un Aynası
+# Fallout: New Vegas silah parçaları
+ad:(Sorted by weapon mod)	(Silah parçasına göre sıralı)
+ad:(Sorted by weapon type and name)	(Silah türüne ve adına göre sıralı)
+ad:.223 Pistol Long Barrel	.223 Tabanca: Uzun Namlu
+ad:.357 Revolver Custom Action	.357 Revolver: Özel Mekanizma
+ad:.357 Revolver HD Cylinder	.357 Revolver: Ağır Hizmet Topu
+ad:.357 Revolver Long Barrel	.357 Revolver: Uzun Namlu
+ad:.44 Revolver Heavy Frame	.44 Revolver: Ağır Gövde
+ad:.44 Revolver Long Barrel	.44 Revolver: Uzun Namlu
+ad:10mm SMG Light Bolt	10mm Hafif Makineli: Hafif Sürgü
+ad:12 Gauge Shotgun Choke	12 Kalibre Pompalı: Şok Boğumu
+ad:12.7mm Pistol Extended Mags	12.7mm Tabanca: Uzatılmış Şarjörler
+ad:12.7mm SMG Light Bolt	12.7mm Hafif Makineli: Hafif Sürgü
+ad:20 Gauge Sawn-off Stock	20 Kalibre: Kesik Dipçik
+ad:20 Gauge Shotgun Choke	20 Kalibre Pompalı: Şok Boğumu
+ad:40mm Launcher Chromed Barrel	40mm Bomba Atar: Krom Namlu
+ad:40mm Launcher Long Barrel	40mm Bomba Atar: Uzun Namlu
+ad:5.56mm Carbine Extended Mags	5.56mm Karabina: Uzatılmış Şarjörler
+ad:9mm Silencer	9mm Susturucu
+ad:<<Known Melee Weapons and Modifications>>	<<Bilinen Yakın Dövüş Silahları ve Parçaları>>
+ad:<<Known Weapons and Modifications>>	<<Bilinen Silahlar ve Parçaları>>
+ad:AEP/AER Laser Beam Splitter	AEP/AER Lazer: Işın Ayırıcı
+ad:AEP/AER Laser Focus Optics	AEP/AER Lazer: Odak Optiği
+ad:AEP/AER Laser Scope	AEP/AER Lazer: Dürbün
+ad:Adds a close to mid range scope.	Yakın-orta menzilli dürbün ekler.
+ad:Adds long-range scope.	Uzun menzilli dürbün ekler.
+ad:Adds medium-range scope.	Orta menzilli dürbün ekler.
+ad:Adds mid-range scope.	Orta menzilli dürbün ekler.
+ad:Adds scope.	Dürbün ekler.
+ad:Adds short-range scope.	Kısa menzilli dürbün ekler.
+ad:Alien Blaster Experimental Mag. Accel.	Uzaylı Kavurucu: Deneysel Manyetik Hızlandırıcı
+ad:Anti-Mat. Rifle Composite Stock	Anti-Materyal Tüfek: Kompozit Dipçik
+ad:Anti-Mat. Rifle Custom Action	Anti-Materyal Tüfek: Özel Mekanizma
+ad:Anti-Mat. Rifle Improved Muzzle Brake	Anti-Materyal Tüfek: Geliştirilmiş Namlu Freni
+ad:Assault Carbine Light Bolt	Saldırı Tüfeği: Hafif Sürgü
+ad:BB Gun Custom Mechanism	Havalı Tüfek: Özel Mekanizma
+ad:BB Gun Improved Parts	Havalı Tüfek: Geliştirilmiş Parçalar
+ad:BB Gun Increased Pressure	Havalı Tüfek: Artırılmış Basınç
+ad:Ballistic Fist 'Hydra' Config.	Balistik Yumruk: 'Hydra' Düzeni
+ad:Ballistic Fist Chromed Barrels	Balistik Yumruk: Krom Namlular
+ad:Barbed Wire Bundle	Dikenli Tel Demeti
+ad:Baseball Bat Gecko-Skin Grip	Beysbol Sopası: Geko Derisi Kabza
+ad:Baseball Bat Hardwood Haft	Beysbol Sopası: Sert Ağaç Sap
+ad:Battle Rifle Composite Stock	Savaş Tüfeği: Kompozit Dipçik
+ad:Battle Rifle Long Barrel	Savaş Tüfeği: Uzun Namlu
+ad:Battle Rifle Scope	Savaş Tüfeği: Dürbün
+ad:Blade Blank	İşlenmemiş Bıçak Ağzı
+ad:Bladed Gauntlet Tempered Blade	Bıçaklı Zırheldiveni: Temperli Ağız
+ad:Box of Nails	Çivi Kutusu
+ad:Boxing Glove Lightweight Filling	Boks Eldiveni: Hafif Dolgu
+ad:Boxing Glove Oil	Boks Eldiveni: Yağ
+ad:Boxing Tape	Boks Bandı
+ad:Brush Gun Forged Receiver	Çalı Silahı: Dövme Gövde
+ad:Brush Gun Long Tube	Çalı Silahı: Uzun Hazne
+ad:Bumper Sword Gecko-Skin Grip	Mahmuzlu Kılıç: Geko Derisi Kabza
+ad:Bunch Of Nails	Bir Avuç Çivi
+ad:Cancel (exit menu)	Vazgeç (menüden çık)
+ad:Caravan Shotgun Improved Parts	Kervan Pompalı: Geliştirilmiş Parçalar
+ad:Carbine Suppressor	Karabina: Susturucu
+ad:Cattle Prod Aluminium Frame	Sığır Sopası: Alüminyum Gövde
+ad:Cattle Prod Silicone Grip	Sığır Sopası: Silikon Kabza
+ad:Cattle Prod Surge Protector	Sığır Sopası: Akım Koruyucu
+ad:Cby. Rep. Maple Stock	Kovboy Tüfeği: Akçaağaç Dipçik
+ad:Chainsaw High-Speed Motor	Elektrikli Testere: Yüksek Hızlı Motor
+ad:Chrome Bumper	Krom Tampon
+ad:Cleaver Silicone Grip	Satır: Silikon Kabza
+ad:Cleaver Tempered Blade	Satır: Temperli Ağız
+ad:Combat Knife	Dövüş Bıçağı
+ad:Combat Knife Silicone Grip	Dövüş Bıçağı: Silikon Kabza
+ad:Combat Knife Tempered Blade	Dövüş Bıçağı: Temperli Ağız
+ad:Creates two beams that together do increased damage (+30%).	Birlikte daha çok hasar veren iki ışın üretir (+%30).
+ad:Decreases Spread.	Dağılımı azaltır.
+ad:Decreases spread, adds laser sight effect.	Dağılımı azaltır, lazer nişangâh ekler.
+ad:Decreases spread.	Dağılımı azaltır.
+ad:Decreases weight (-1).	Ağırlığı azaltır (-1).
+ad:Decreases weight (-1.5).	Ağırlığı azaltır (-1.5).
+ad:Decreases weight (-2).	Ağırlığı azaltır (-2).
+ad:Decreases weight (-3).	Ağırlığı azaltır (-3).
+ad:Decreases weight (-3.5).	Ağırlığı azaltır (-3.5).
+ad:Decreases weight (-4).	Ağırlığı azaltır (-4).
+ad:Decreases weight (-5).	Ağırlığı azaltır (-5).
+ad:Decreases weight (50%).	Ağırlığı azaltır (50%).
+ad:Decreases weight. (CS: -1. SS: -3.)	Ağırlığı azaltır. (CS: -1. SS: -3.)
+ad:Displacer Glove High-Power Speaker	Displacer Eldiveni: Yüksek Güçlü Hoparlör
+ad:Dog Tag HD Chains	Künye Yumrukluğu: Ağır Hizmet Zincirleri
+ad:Dog Tag Silicone Silencers	Künye Yumrukluğu: Silikon Susturucular
+ad:Doubles ammunition capacity.	Mermi kapasitesini iki katına çıkarır.
+ad:Dress Cane Concealed Blade	Elbise Değneği: Gizli Bıçak
+ad:Dress Cane Gecko-Skin Grip	Elbise Değneği: Geko Derisi Kabza
+ad:Dress Cane Hardwood Haft	Elbise Değneği: Sert Ağaç Sap
+ad:Electro-Glove Surge Protector	Elektro Eldiven: Akım Koruyucu
+ad:Embedded Laser Sight	Gömülü Lazer Nişangâh
+ad:Extended Alien Power Cells	Genişletilmiş Uzaylı Enerji Hücreleri
+ad:Extra Boxing Tape	Ek Boks Bandı
+ad:Fat Man Increased Pressure	Fat Man: Artırılmış Basınç
+ad:Fat Man Internal Wiring	Fat Man: İç Kablolama
+ad:Fire Axe Hardwood Haft	Yangın Baltası: Sert Ağaç Sap
+ad:Fire Axe Silicone Grip	Yangın Baltası: Silikon Kabza
+ad:Flamer High Pressure Fuel System	Alev Püskürten: Yüksek Basınçlı Yakıt Sistemi
+ad:Free Interesting Weapons	Ücretsiz İlginç Silahlar
+ad:Gat. Laser Focus Optics	Mitralyöz Lazer: Odak Optiği
+ad:Gauss Rifle Composite Stock	Gaus Tüfeği: Kompozit Dipçik
+ad:Gauss Rifle Exp. Cell Assembly	Gaus Tüfeği: Genişletilmiş Hücre Takımı
+ad:Gauss Rifle Improved Mag. Shielding	Gaus Tüfeği: Geliştirilmiş Manyetik Kalkan
+ad:Golf Club Galvanisation	Golf Sopası: Galvaniz Kaplama
+ad:Golf Club Gecko-Skin Grip	Golf Sopası: Geko Derisi Kabza
+ad:Grenade Launcher Maple Stock	Bomba Atar: Akçaağaç Dipçik
+ad:Grenade MG Internal Stabiliser	Makineli Bomba Atar: İç Dengeleyici
+ad:Grenade MG Tempered Barrel	Makineli Bomba Atar: Temperli Namlu
+ad:Grenade Rifle Maple Stock	Bomba Tüfeği: Akçaağaç Dipçik
+ad:HD Boxing Tape	Ağır Hizmet Boks Bandı
+ad:Hardwood Log	Sert Ağaç Kütüğü
+ad:Hatchet Hardwood Haft	Balta: Sert Ağaç Sap
+ad:Hatchet Silicone Grip	Balta: Silikon Kabza
+ad:Heavy Incinerator	Ağır Yakıcı
+ad:Hunting Revolver HD Cylinder	Av Revolveri: Ağır Hizmet Topu
+ad:Hunting Revolver Long Barrel	Av Revolveri: Uzun Namlu
+ad:Hunting Revolver Scope	Av Revolveri: Dürbün
+ad:Hunting Shotgun Composite Stock	Av Pompalısı: Kompozit Dipçik
+ad:Incinerator Extra Tanks	Yakıcı: Ek Depolar
+ad:Incinerator Stripped Down	Yakıcı: Hafifletilmiş Gövde
+ad:Increases ammunition capacity (+10).	Mermi kapasitesini artırır (+10).
+ad:Increases ammunition capacity (+110).	Mermi kapasitesini artırır (+110).
+ad:Increases ammunition capacity (+2).	Mermi kapasitesini artırır (+2).
+ad:Increases ammunition capacity (+3).	Mermi kapasitesini artırır (+3).
+ad:Increases ammunition capacity (+30).	Mermi kapasitesini artırır (+30).
+ad:Increases ammunition capacity (+4).	Mermi kapasitesini artırır (+4).
+ad:Increases ammunition capacity (+5).	Mermi kapasitesini artırır (+5).
+ad:Increases ammunition capacity (+6).	Mermi kapasitesini artırır (+6).
+ad:Increases ammunition capacity (+60).	Mermi kapasitesini artırır (+60).
+ad:Increases ammunition capacity (+7).	Mermi kapasitesini artırır (+7).
+ad:Increases ammunition capacity (+8).	Mermi kapasitesini artırır (+8).
+ad:Increases attack speed.	Saldırı hızını artırır.
+ad:Increases damage (+10%).	Hasarı artırır (+%10).
+ad:Increases damage (+12.5%).	Hasarı artırır (+%12.5).
+ad:Increases damage (+15%).	Hasarı artırır (+%15).
+ad:Increases damage (+20%).	Hasarı artırır (+%20).
+ad:Increases damage (+25%).	Hasarı artırır (+%25).
+ad:Increases damage (+30%).	Hasarı artırır (+%30).
+ad:Increases damage (+40%).	Hasarı artırır (+%40).
+ad:Increases durability (+50%).	Dayanıklılığı artırır (+%50).
+ad:Increases range (+100%).	Menzili artırır (+%100).
+ad:Increases range (+25%).	Menzili artırır (+%25).
+ad:Increases rate of fire.	Atış hızını artırır.
+ad:Increases speed of plasma projectile.	Plazma mermisinin hızını artırır.
+ad:Increases speed of projectile.	Merminin hızını artırır.
+ad:Knife Silicone Grip	Bıçak: Silikon Kabza
+ad:Knife Tempered Blade	Bıçak: Temperli Ağız
+ad:Knuckle Duster Padding	Yumrukluk Dolgusu
+ad:Laser RCW Composite Stock	Lazer RCW: Kompozit Dipçik
+ad:Laser RCW Scope	Lazer RCW: Dürbün
+ad:Laser RCW: replenishes ammo (1/4 shots). Rechargers: increases ammo regen. rate.	Lazer RCW: cephaneyi yeniler (4 atışta 1). Yeniden dolan silahlar: dolma hızını artırır.
+ad:Laser Recycler	Lazer Geri Dönüştürücü
+ad:Laser Sight	Lazer Nişangâh
+ad:Lead Pipe Silicone Grip	Kurşun Boru: Silikon Kabza
+ad:Lead Pipe Solid Core	Kurşun Boru: Dolu Çekirdek
+ad:Lever Carbine Scope	Manivelalı Karabina: Dürbün
+ad:Lever-Action Shotgun Improved Parts	Manivelalı Pompalı: Geliştirilmiş Parçalar
+ad:Lever-Action Shotgun Long Tube	Manivelalı Pompalı: Uzun Hazne
+ad:Light MG Improved Rifling	Hafif Makineli Tüfek: Geliştirilmiş Yiv Set
+ad:Light MG Recoil Comp.	Hafif Makineli Tüfek: Geri Tepme Dengeleyici
+ad:MOD: 20 Gauge Sawn-off Stock	MOD: 20 Kalibre: Kesik Dipçik
+ad:MOD: Baseball Bat Gecko-Skin Grip	MOD: Beysbol Sopası: Geko Derisi Kabza
+ad:MOD: Baseball Bat Hardwood Haft	MOD: Beysbol Sopası: Sert Ağaç Sap
+ad:MOD: Bladed Gauntlet Tempered Blade	MOD: Bıçaklı Zırheldiveni: Temperli Ağız
+ad:MOD: Breakdown Universal Sharpener	MOD: Parçalama: Çok Amaçlı Bileyici
+ad:MOD: Breakdown Universal Sharpener Deluxe	MOD: Parçalama: Lüks Çok Amaçlı Bileyici
+ad:MOD: Bumper Sword Gecko-Skin Grip	MOD: Mahmuzlu Kılıç: Geko Derisi Kabza
+ad:MOD: Bunch Of Nails	MOD: Bir Avuç Çivi
+ad:MOD: Cattle Prod Silicone Grip	MOD: Sığır Sopası: Silikon Kabza
+ad:MOD: Cleaver Silicone Grip	MOD: Satır: Silikon Kabza
+ad:MOD: Cleaver Tempered Blade	MOD: Satır: Temperli Ağız
+ad:MOD: Combat Knife Silicone Grip	MOD: Dövüş Bıçağı: Silikon Kabza
+ad:MOD: Combat Knife Tempered Blade	MOD: Dövüş Bıçağı: Temperli Ağız
+ad:MOD: Dress Cane Gecko-Skin Grip	MOD: Elbise Değneği: Geko Derisi Kabza
+ad:MOD: Dress Cane Hardwood Haft	MOD: Elbise Değneği: Sert Ağaç Sap
+ad:MOD: Fire Axe Hardwood Haft	MOD: Yangın Baltası: Sert Ağaç Sap
+ad:MOD: Fire Axe Silicone Grip	MOD: Yangın Baltası: Silikon Kabza
+ad:MOD: Golf Club Galvanisation	MOD: Golf Sopası: Galvaniz Kaplama
+ad:MOD: Golf Club Gecko-Skin Grip	MOD: Golf Sopası: Geko Derisi Kabza
+ad:MOD: Hatchet Hardwood Haft	MOD: Balta: Sert Ağaç Sap
+ad:MOD: Hatchet Silicone Grip	MOD: Balta: Silikon Kabza
+ad:MOD: Knife Silicone Grip	MOD: Bıçak: Silikon Kabza
+ad:MOD: Knife Tempered Blade	MOD: Bıçak: Temperli Ağız
+ad:MOD: Lead Pipe Silicone Grip	MOD: Kurşun Boru: Silikon Kabza
+ad:MOD: Lead Pipe Solid Core	MOD: Kurşun Boru: Dolu Çekirdek
+ad:MOD: Machete Gecko-Skin Grip	MOD: Pala: Geko Derisi Kabza
+ad:MOD: Machete Gladius Gecko-Skin Grip	MOD: Pala Gladius: Geko Derisi Kabza
+ad:MOD: Machete Gladius Tempered Blade	MOD: Pala Gladius: Temperli Ağız
+ad:MOD: Machete Tempered Blade	MOD: Pala: Temperli Ağız
+ad:MOD: Nail Board Hardwood Haft	MOD: Çivili Tahta: Sert Ağaç Sap
+ad:MOD: Nail Board Silicone Grip	MOD: Çivili Tahta: Silikon Kabza
+ad:MOD: Police Baton Lead Core	MOD: Polis Copu: Kurşun Çekirdek
+ad:MOD: Police Baton Silicone Grip	MOD: Polis Copu: Silikon Kabza
+ad:MOD: Pool Cue Hardwood Haft	MOD: Bilardo Istakası: Sert Ağaç Sap
+ad:MOD: Pool Cue Silicone Grip	MOD: Bilardo Istakası: Silikon Kabza
+ad:MOD: Rebar Club Silicone Grip	MOD: İnşaat Demiri: Silikon Kabza
+ad:MOD: Rolling Pin Hardwood Haft	MOD: Oklava: Sert Ağaç Sap
+ad:MOD: Rolling Pin Silicone Grip	MOD: Oklava: Silikon Kabza
+ad:MOD: Shishkebab Silicone Grip	MOD: Şişkebab: Silikon Kabza
+ad:MOD: Shishkebab Tempered Blade	MOD: Şişkebab: Temperli Ağız
+ad:MOD: Shovel Hardwood Haft	MOD: Kürek: Sert Ağaç Sap
+ad:MOD: Shovel Silicone Grip	MOD: Kürek: Silikon Kabza
+ad:MOD: Sledgehammer Hardwood Haft	MOD: Balyoz: Sert Ağaç Sap
+ad:MOD: Sledgehammer Silicone Grip	MOD: Balyoz: Silikon Kabza
+ad:MOD: Straight Razor Gecko-Skin Grip	MOD: Ustura: Geko Derisi Kabza
+ad:MOD: Straight Razor Tempered Blade	MOD: Ustura: Temperli Ağız
+ad:MOD: Super Sledge Silicone Grip	MOD: Süper Balyoz: Silikon Kabza
+ad:MOD: Svc. Rifle Upgraded Springs	MOD: Asker Tüfeği: Geliştirilmiş Yaylar
+ad:MOD: Switchblade Gecko-Skin Grip	MOD: Sustalı Bıçak: Geko Derisi Kabza
+ad:MOD: Switchblade Tempered Blade	MOD: Sustalı Bıçak: Temperli Ağız
+ad:MOD: Tire Iron Galvanisation	MOD: Bijon Anahtarı: Galvaniz Kaplama
+ad:MOD: Tire Iron Silicone Grip	MOD: Bijon Anahtarı: Silikon Kabza
+ad:MOD: Universal Sharpener	MOD: Çok Amaçlı Bileyici
+ad:MOD: Universal Sharpener Deluxe	MOD: Lüks Çok Amaçlı Bileyici
+ad:Machete Gecko-Skin Grip	Pala: Geko Derisi Kabza
+ad:Machete Gladius Gecko-Skin Grip	Pala Gladius: Geko Derisi Kabza
+ad:Machete Gladius Tempered Blade	Pala Gladius: Temperli Ağız
+ad:Machete Tempered Blade	Pala: Temperli Ağız
+ad:Mantis Gauntlet Laminated Carapace	Peygamber Devesi Zırheldiveni: Lamine Kabuk
+ad:Marksman Carbine Improved Rifling	Nişancı Karabinası: Geliştirilmiş Yiv Set
+ad:Melee Weapon Mods (Sorted by mod)	Yakın Dövüş Silahı Modları (Parçaya Göre)
+ad:Melee Weapon Mods (Sorted by weapon)	Yakın Dövüş Silahı Modları (Silaha Göre)
+ad:Minigun Chromed Barrels	Minigun: Krom Namlular
+ad:Miss. Launcher Aux. Tube	Roket Atar: Yardımcı Tüp
+ad:Miss. Launcher Composite Frame	Roket Atar: Kompozit Gövde
+ad:Multiplas Magnetic Stabiliser	Multiplaz: Manyetik Dengeleyici
+ad:Multiplas Upg. Discharge Init. Capacitors	Multiplaz: Geliştirilmiş Ateşleme Kondansatörleri
+ad:Nail Board Hardwood Haft	Çivili Tahta: Sert Ağaç Sap
+ad:Nail Board Silicone Grip	Çivili Tahta: Silikon Kabza
+ad:Navigate the list with &sXBDPadUp; and &sXBDPadDown;. Make your selection with &sXBABtn;.	Listede &sXBDPadUp; ve &sXBDPadDown; ile gezin. Seçimini &sXBABtn; ile yap.
+ad:Padded Glove Insert	Dolgulu Eldiven İçliği
+ad:Plasma Caster HS Electrode	Plazma Kaster: Yüksek Hızlı Elektrot
+ad:Plasma Caster Improved Parts	Plazma Kaster: Geliştirilmiş Parçalar
+ad:Plasma Defender External Heatsink	Plazma Müdafi: Harici Soğutucu
+ad:Plasma Defender Inline Mag. Accel.	Plazma Müdafi: Hat İçi Manyetik Hızlandırıcı
+ad:Plasma Defender Scope	Plazma Müdafi: Dürbün
+ad:Plasma Pistol Added Injector Cylinders	Plazma Tabanca: Ek Enjektör Silindirleri
+ad:Plasma Pistol Thickened Chamber Casing	Plazma Tabanca: Kalınlaştırılmış Hazne Kılıfı
+ad:Plasma Rifle Dual-Cell Harness	Plazma Tüfek: Çift Hücre Yuvası
+ad:Plasma Rifle Synchronised Aperture Stabilisers	Plazma Tüfek: Eşzamanlı Açıklık Dengeleyicileri
+ad:Plasma Weapon Mag. Accelerator	Plazma Silah: Manyetik Hızlandırıcı
+ad:Please exit the Pip-Boy to access the Weapon Mods Expanded (WMX) uninstallation menu.	Weapon Mods Expanded (WMX) kaldırma menüsünü açmak için Pip-Boy'dan çık.
+ad:Police Baton Alloy Shafts	Polis Copu: Alaşım Gövde
+ad:Police Baton Lead Core	Polis Copu: Kurşun Çekirdek
+ad:Police Baton Silicone Grip	Polis Copu: Silikon Kabza
+ad:Pool Cue Hardwood Haft	Bilardo Istakası: Sert Ağaç Sap
+ad:Pool Cue Silicone Grip	Bilardo Istakası: Silikon Kabza
+ad:Power Fist Tenderiser Plate	Güç Yumruğu: Et Döveceği Plakası
+ad:Power-Glove Surge Protector	Güç Eldiveni: Akım Koruyucu
+ad:Pulse Gun Extra Battery Socket	Manyetik Silah: Ek Pil Yuvası
+ad:Pulse Gun Extra Bulbs	Manyetik Silah: Ek Ampuller
+ad:Pulse Gun Recycler Core	Manyetik Silah: Geri Dönüşüm Çekirdeği
+ad:Rebar Club Reinforcing Rods	İnşaat Demiri: Takviye Çubukları
+ad:Rebar Club Silicone Grip	İnşaat Demiri: Silikon Kabza
+ad:Recharger Experimental Core	Yeniden Dolan Silah: Deneysel Çekirdek
+ad:Recharger Supercharger Coil	Yeniden Dolan Silah: Güçlendirici Bobin
+ad:Reduces spread.	Dağılımı azaltır.
+ad:Reduces weapon noise.	Silahın sesini azaltır.
+ad:Reinforced Fuel Hoses	Güçlendirilmiş Yakıt Hortumları
+ad:Replenishes ammunition (1/4 shots).	Cephaneyi yeniler (4 atışta 1).
+ad:Riot Shotgun Drums	İsyan Pompalı: Tambur Şarjörler
+ad:Riot Shotgun Improved Parts	İsyan Pompalı: Geliştirilmiş Parçalar
+ad:Ripper High-Speed Motor	Ripper: Yüksek Hızlı Motor
+ad:Rolling Pin Hardwood Haft	Oklava: Sert Ağaç Sap
+ad:Rolling Pin Silicone Grip	Oklava: Silikon Kabza
+ad:Sawed-off Shotgun Improved Parts	Kesik Pompalı: Geliştirilmiş Parçalar
+ad:Sawed-off Shotgun Maple Stock	Kesik Pompalı: Akçaağaç Dipçik
+ad:Shishkebab Silicone Grip	Şişkebab: Silikon Kabza
+ad:Shishkebab Tempered Blade	Şişkebab: Temperli Ağız
+ad:Shovel Hardwood Haft	Kürek: Sert Ağaç Sap
+ad:Shovel Silicone Grip	Kürek: Silikon Kabza
+ad:Sil. .22 Pistol Ext. Mags	Susturuculu .22 Tabanca: Uzatılmış Şarjörler
+ad:Sil. .22 Pistol Long Barrel	Susturuculu .22 Tabanca: Uzun Namlu
+ad:Sil. .22 SMG Long Barrel	Susturuculu .22 Hafif Makineli: Uzun Namlu
+ad:Silences the weapon.	Silahı susturur.
+ad:Silicone Rubber Block	Silikon Kauçuk Blok
+ad:Single Shotgun Improved Parts	Tekli Pompalı: Geliştirilmiş Parçalar
+ad:Sledgehammer Hardwood Haft	Balyoz: Sert Ağaç Sap
+ad:Sledgehammer Silicone Grip	Balyoz: Silikon Kabza
+ad:Sledgehammer Spiked Head	Balyoz: Çivili Baş
+ad:Small Handgun Scope	Küçük Tabanca Dürbünü
+ad:Sniper Rifle Extended Mags	Keskin Nişancı Tüfeği: Uzatılmış Şarjörler
+ad:Steel Knuckles	Çelik Yumrukluk
+ad:Straight Razor Gecko-Skin Grip	Ustura: Geko Derisi Kabza
+ad:Straight Razor Tempered Blade	Ustura: Temperli Ağız
+ad:Super Sledge Nanofluid Coolant	Süper Balyoz: Nanosıvı Soğutucu
+ad:Super Sledge Silicone Grip	Süper Balyoz: Silikon Kabza
+ad:Super Sledge Tenderiser Plates	Süper Balyoz: Et Döveceği Plakaları
+ad:Svc. Rifle Forged Receiver	Asker Tüfeği: Dövme Gövde
+ad:Svc. Rifle Upgraded Springs	Asker Tüfeği: Geliştirilmiş Yaylar
+ad:Switchblade Gecko-Skin Grip	Sustalı Bıçak: Geko Derisi Kabza
+ad:Switchblade Tempered Blade	Sustalı Bıçak: Temperli Ağız
+ad:Tesla Cannon Improved Shielding	Tesla Topu: Geliştirilmiş Kalkan
+ad:Tesla Cannon Internal Battery	Tesla Topu: Dahili Pil
+ad:Tesla Cannon Scope	Tesla Topu: Dürbün
+ad:Thermic Lance High-Pressure Oxygen Feed	Termik Zıpkın: Yüksek Basınçlı Oksijen Beslemesi
+ad:Thermic Lance Magnesium Rods	Termik Zıpkın: Magnezyum Çubuklar
+ad:Thermic Lance Titanium Frame	Termik Zıpkın: Titanyum Gövde
+ad:Tire Iron Galvanisation	Bijon Anahtarı: Galvaniz Kaplama
+ad:Tire Iron Silicone Grip	Bijon Anahtarı: Silikon Kabza
+ad:Trail Carbine Custom Action	İzci Karabina: Özel Mekanizma
+ad:Trail Carbine Laminate Stock	İzci Karabina: Lamine Dipçik
+ad:Tri-beam Laser Rifle Dual-Cell Harness	Üç Işınlı Lazer Tüfeği: Çift Hücre Yuvası
+ad:Tri-beam Laser Rifle Polished Emitter	Üç Işınlı Lazer Tüfeği: Parlatılmış Yayıcı
+ad:Tri-beam Laser Rifle Sawn-off Stock	Üç Işınlı Lazer Tüfeği: Kesik Dipçik
+ad:Tungsten Carbide Chainsaw Teeth	Elektrikli Testere: Tungsten Karbür Dişler
+ad:Uninstall WMX	WMX'i Kaldır
+ad:Uninstall Weapon Mods Expanded	Weapon Mods Expanded'ı Kaldır
+ad:Universal Sharpener	Çok Amaçlı Bileyici
+ad:Universal Sharpener Deluxe	Lüks Çok Amaçlı Bileyici
+ad:WMX - Weapon Mods Expanded	WMX - Genişletilmiş Silah Modları
+ad:Weapon Mods	Silah Modları
+ad:Weapon Mods (Sorted by mod)	Silah Modları (Parçaya Göre)
+ad:Weapon Mods (Sorted by weapon)	Silah Modları (Silaha Göre)
+ad:Weighted Knuckles	Ağırlıklı Yumrukluk
+ad:Zap Glove Supercharged Plate	Hücum Eldiveni: Aşırı Yüklü Plaka

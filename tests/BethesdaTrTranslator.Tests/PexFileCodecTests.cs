@@ -344,6 +344,15 @@ namespace BethesdaTrTranslator.Tests
         }
     
         [Fact]
+        public void FalloutKeyPictures_AreNeverTranslated()
+        {
+            Assert.True(TagProtector.ValidateTagParity("<<Known Weapons>>", "<<Bilinen Silahlar>>"));
+            Assert.False(TagProtector.ValidateTagParity("<<Alias=Player>>", "<<Alias=Oyuncu>>"));
+            Assert.False(TagProtector.ValidateTagParity("Press &sXBDPadRight; to move.", "&sXBDPadSağ'a basın."));
+            Assert.True(TagProtector.ValidateTagParity("Press &sXBDPadRight; to move.", "Geçmek için &sXBDPadRight; tuşuna bas."));
+        }
+
+        [Fact]
         public void StrayWindowsBytesInUtf8_AreReadAsLetters()
         {
             byte[] b = { (byte)'I', 0x92, (byte)'v', (byte)'e', (byte)' ', 0xC4, 0x9F, (byte)' ', 0xE4, (byte)'r', 0xE9 };

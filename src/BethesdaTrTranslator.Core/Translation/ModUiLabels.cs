@@ -93,7 +93,7 @@ namespace BethesdaTrTranslator.Core.Translation
         }
 
         // Büyünün kitabı ve parşömeni büyünün kendi adıyla aynı Türkçeyi taşır.
-        private static bool TryGetName(string text, out string turkish)
+        internal static bool TryGetName(string text, out string turkish)
         {
             if (ScriptTexts.Value.TryGetValue("ad:" + text, out turkish!)) return true;
             if (text.StartsWith("Spell Tome: ", StringComparison.Ordinal) && ScriptTexts.Value.TryGetValue("ad:" + text[12..], out string? spell)) turkish = "Büyü Kitabı: " + spell;

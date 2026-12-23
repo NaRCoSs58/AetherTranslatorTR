@@ -217,3 +217,6 @@ AÇIK KALANLAR:
 - **Eşya, kişi ve menü adları:** çeviri hizmeti bazı adları İngilizce geri veriyor ("Sticker - NCR", "Cape - Talos", "ITO LOCKER"), bazılarını yanlış anlıyor (Solitude -> "Yalnızlık", Buckler -> "Toka"). `ad:` satırları her şeyden önce uygulanır; "Spell Tome: X" ve "Scroll of X" aynı karşılığı kullanır.
 - **Bozuk bayt (`LenientUtf8`):** bazı modlar UTF-8 dosyaya Windows-1252 kesme işareti yazıyor; satır "I�ve" diye okunup çevrilmeden kalıyordu (NukaWorldPlus görev günlüğü). Yalnız geçersiz baytlar 1252 olarak okunur, çevrilmeyen adlar da düzgün baytla yazılır.
 - **`[SURV=…]`:** hayatta kalma kipinin eşya açıklaması; etiketin içi oyuncuya gösterilen cümledir, artık çevrilir.
+- **Fallout tuş resimleri (`&sXBDPadRight;`):** korunmuyordu, "Right" çevrilip `&sXBDPadSağ` oluyordu (FNV Mod Yapılandırma Menüsü). Artık etiket sayılır. `<<Başlık>>` ise etiket değil, okunan yazıdır.
+- **FNV Weapon Mods Expanded:** 300 silah parçası elle adlandırıldı ("Satır: Silikon Kabza"); not listeleri aynı adları kullanır.
+- **Uzun notlar:** 12.000 karakterlik silah listesi çeviri hizmetini dakikalarca oyalıyordu. Yinelenen satır bir kez sorulur, bozulan toplu istek ikiye bölünür (5+ dakika -> 73 sn).
