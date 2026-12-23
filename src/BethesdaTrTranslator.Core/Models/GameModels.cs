@@ -236,6 +236,8 @@ namespace BethesdaTrTranslator.Core.Models
         public bool BackupSavesBeforeDirectInstall { get; set; } = true;
         public bool ForceUtf8 { get; set; } = true;
         public bool SkipSkyrimDragonLanguage { get; set; } = true;
+        /// <summary>Mod çevirisinde, oyunda da bulunan metin için kurulu oyunun Türkçesi kullanılır.</summary>
+        public bool UseInstalledGameTexts { get; set; }
         // Kept as a source-compatible alias; family gating remains in the pipeline/analyzer.
         public bool SkipDragonAndNonEnglish
         {

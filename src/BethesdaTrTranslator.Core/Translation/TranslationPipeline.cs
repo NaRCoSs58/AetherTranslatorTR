@@ -285,6 +285,7 @@ namespace BethesdaTrTranslator.Core.Translation
             var fixedInPlaceCache = new List<(string, string, string)>();
             int crookedDetected = 0;
 
+            var gameTexts = options.UseInstalledGameTexts ? Automation.InstalledTableRefresher.LoadGameTexts(profile, gameInstallPath) : new Dictionary<string, string>();
             object preAnalysisLock = new();
 
             var analysisStopwatch = System.Diagnostics.Stopwatch.StartNew();
@@ -304,6 +305,22 @@ namespace BethesdaTrTranslator.Core.Translation
                         state.AddPluginTranslate(entry.PluginFileName);
                         state.GlossaryReady++;
                         return state;
+                    }
+                    // Modun taşıdığı oyun metni (kitap, konuşma): kurulu oyundaki Türkçesi aynen kullanılır.
+                    if (gameTexts.Count > 0 && entry.OriginalText.Length >= 30 && entry.SourceKind != TextSourceKind.PapyrusScript && entry.SubrecordType != "VMAD" &&
+                        gameTexts.TryGetValue(Automation.InstalledTableRefresher.TextKey(entry.OriginalText), out string? kurulu))
+                    {
+                        kurulu = kurulu.Replace("\r\n", "\n");
+                        if (entry.OriginalText.Contains("\r\n")) kurulu = kurulu.Replace("\n", "\r\n");
+                        if (TagProtector.IsEngineSafe(entry.OriginalText, kurulu))
+                        {
+                            entry.TranslatedText = kurulu;
+                            entry.Status = TranslationEntryStatus.GlossaryMatched;
+                            entry.QualityValidated = true;
+                            state.AddPluginTranslate(entry.PluginFileName);
+                            state.GlossaryReady++;
+                            return state;
+                        }
                     }
                     if (KeepName(entry))
                     {

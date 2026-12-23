@@ -27,7 +27,7 @@ namespace BethesdaTrTranslator.Core.Automation
     /// </summary>
     public static class InstalledTableRefresher
     {
-        public const int Version = 3;
+        public const int Version = 4;
         private static string MarkerPath(GameType type, string appDataRoot) => Path.Combine(appDataRoot, "ModLedger", $"tables_{type}.txt");
 
         private static string Signature(BackupManifest m) => $"{Version}|{m.BackupId}";
@@ -177,6 +177,37 @@ namespace BethesdaTrTranslator.Core.Automation
             int start = en.IndexOf(core, StringComparison.Ordinal);
             return en[..start] + tr.Trim() + en[(start + core.Length)..];
         }
+
+        /// <summary>
+        /// Kurulu oyunun kendi metinleri (İngilizce, Türkçe). Modların içindeki aynı kitap ve konuşma yeniden çevrilmez,
+        /// oyundaki karşılığını alır. Anahtar boşluk ve noktalama farkından arındırılmıştır.
+        /// </summary>
+        public static Dictionary<string, string> LoadGameTexts(GameProfile profile, string installPath, int minLength = 30)
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            string data = Path.Combine(installPath, "Data"), strings = Path.Combine(data, "Strings");
+            if (GameCatalog.GetFamily(profile.GameType) is not (GameFamily.Skyrim or GameFamily.Fallout4) || !Directory.Exists(strings)) return map;
+            Encoding enc = profile.GetStringsEncoding(false);
+            var loose = Directory.GetFiles(strings, "*STRINGS").Where(f => f.EndsWith("STRINGS", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+            var english = ReadArchived(data, loose);
+            foreach (string file in loose)
+            {
+                if (!english.TryGetValue(EnglishName(file), out byte[]? enBytes)) continue;
+                try
+                {
+                    var kind = StringsFileCodec.DetectKind(file);
+                    var turkish = new Dictionary<uint, string>();
+                    foreach (var e in StringsFileCodec.Read(File.ReadAllBytes(file), kind, enc)) turkish[e.Id] = e.Text;
+                    foreach (var e in StringsFileCodec.Read(enBytes, kind, enc))
+                        if (e.Text.Length >= minLength && turkish.TryGetValue(e.Id, out string? tr) && !string.IsNullOrWhiteSpace(tr) && tr != e.Text && TurkishTextHeuristics.LooksTurkish(tr))
+                            map.TryAdd(TextKey(e.Text), tr);
+                }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { }
+            }
+            return map;
+        }
+
+        public static string TextKey(string text) => System.Text.RegularExpressions.Regex.Replace(ScreenTextCleaner.PlainPunctuation(text), @"\s+", " ").Trim();
 
         private static string EnglishName(string rel) =>
             System.Text.RegularExpressions.Regex.Replace(Path.GetFileName(rel), @"_Turkish(?=\.[^.]+$)", "_English", System.Text.RegularExpressions.RegexOptions.IgnoreCase);

@@ -139,6 +139,7 @@ namespace BethesdaTrTranslator.App
                             ModName = GetModNameForProfile(profile.GameType),
                             CreateZipArchive = false,
                             PatchTurkishFontGlyphs = false,
+                            UseInstalledGameTexts = true,
                             SkipSkyrimDragonLanguage = family == GameFamily.Skyrim,
                             CreateBackupBeforeDirectInstall = true,
                             BackupSavesBeforeDirectInstall = false,

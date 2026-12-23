@@ -1228,3 +1228,5 @@ ad:This is the only way, Dragonborn. The only way I can be free.	Tek yol bu, Ejd
 ad:SERANA COMMENTARY ON BLADE IN THE DARK	SERANA'NIN KARANLIKTAKİ BIÇAK GÖREVİ YORUMLARI
 yama:farewell|Eyes open, and farewell	Gözün açık olsun, elveda
 yama:farewell|seni bu sorumluluğu üstleneceğim	bu sorumluluğu senin adına üstleneceğim
+yama:fiercest foes rout|And the fiercest foes rout when they hear triumph's shout, Ejderdoğan, for your blessing we pray	Ve en azılı düşman bile kaçar duyunca zafer haykırışını, Ejderdoğan, dileriz senin kutsamanı
+yama:by Sven|tarafından Sven	Yazan: Sven
