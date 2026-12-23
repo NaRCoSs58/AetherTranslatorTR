@@ -197,3 +197,12 @@ AÇIK KALANLAR:
 - FO3/NV `sDefaults`: "Varsayılanlar" düğmeye sığmayıp "Geri" ile çakışıyordu -> "Sıfırla".
 - Google çevirisi araya U+200B koyabiliyor (oyunda kutucuk): son adımda tüm görünmez karakterler temizleniyor.
 - İki takipçi modu birlikte kurulu (EFF 2.22 + Unlimited Companion Framework): ikisi de `followersscript.pex` işine karışır; çökme sürerse ilk bakılacak yer.
+
+## 23.12.2026 – Oblivion: topluluk yamaları ve menü yazıları
+- **Kaynak yamalar (Nexus 50761, 2021):** GOTY ve Deluxe `TurkceYama.esp` bayt bayt aynı; Deluxe yalnız ek paket .esp'lerini de getirir. Deluxe, Oblivion Remastered (2025) değildir. Metinler yalnız kullanıcının kendi bilgisayarındaki çeviri hafızasında (`community-tm`), depoya konmaz.
+- Yama özel harf düzeni kullanır: í=ı, ñ=ş, è/ò=ğ, Í=İ, Ñ=Ş, È=Ğ. Resmî olmayan yamaların (UOP/USIP) Türkçesi normal cp1254.
+- **Türkçe Windows'ta `RegexOptions.IgnoreCase`:** "I" ile "i" eşleşmez; `<IMG>`, `<DIV>` etiketleri tanınmıyor, 277 kitap reddediliyordu. İngilizce/teknik kalıplarda her zaman `CultureInvariant` ekle.
+- **Kitap düzeni (`TagProtector.TrustBookLayout`):** çevirmen satır sonu, hizalama ve süslü harfi değiştirebilir; yalnız bunlar farklıysa çeviri kabul edilir. Sonraki yazım düzeltmesi metni değiştirince güven kayboluyor, kitap İngilizceye dönüyordu; artık asıl metin de hatırlanır.
+- **Köşeli parantezli notlar** ("[Sigh.]"): çevirmen atınca satır İngilizce kalıyordu, düzeltildi.
+- **Düğme genişliği (kingthings_regular):** button_long 177, button_short 109, button_xtralong 255 piksel. "Varsayılanlar" 226 -> "Sıfırla" 104. "Dön" -> "Geri". `sSkillLevelMaster` "Ana Ses" -> "Usta".
+- **Oblivion Remastered:** yalnız algılanıyor, çevirisi kapalı (.locres/.pak desteği gerekir).

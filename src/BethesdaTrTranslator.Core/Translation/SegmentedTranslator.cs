@@ -25,7 +25,7 @@ namespace BethesdaTrTranslator.Core.Translation
 
         private static readonly Regex SentenceBoundary = new(@"(?<=[.!?…][""')\]]?)\s+", RegexOptions.Compiled);
 
-        private static readonly Regex EnglishWord = new(@"\b(the|and|of|that|was|were|which|with|have|has|been|this|those|their|from|are|is|but|who|his|her|they|not)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex EnglishWord = new(@"\b(the|and|of|that|was|were|which|with|have|has|been|this|those|their|from|are|is|but|who|his|her|they|not)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         private static int CountEnglishWords(string s) => EnglishWord.Matches(s).Count;
 
         public static bool ShouldSegmentUpFront(string text) => text.Length > UpFrontThresholdChars;

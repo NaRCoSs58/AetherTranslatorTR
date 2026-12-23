@@ -46,7 +46,12 @@ namespace BethesdaTrTranslator.Core.Formats
         {
             turkish = string.Empty;
             if (string.IsNullOrEmpty(editorId) || string.IsNullOrWhiteSpace(english)) return false;
-            if (!Curated.Value.TryGetValue(CuratedKey(editorId, Hash(english)), out string? t)) return false;
+            bool oblivion = ActiveFamily.Value == GameFamily.OblivionClassic;
+            string hash = Hash(english);
+            string? t = null;
+            if (!(oblivion && Curated.Value.TryGetValue(CuratedKey("obl:" + editorId, hash), out t)) &&
+                !Curated.Value.TryGetValue(CuratedKey(editorId, hash), out t)) return false;
+            if (oblivion) t = OblivionTerms(t);
             if (t == "=") { turkish = english; return true; }
             if (t == "\\s") { turkish = " "; return true; } // " of " gibi bağlaçlar: Türkçede yalnızca boşluk kalır
             int lead = english.Length - english.TrimStart().Length;
@@ -62,6 +67,26 @@ namespace BethesdaTrTranslator.Core.Formats
             string id = CuratedId(entry);
             return id.Length > 0 && TryGetCurated(id, entry.OriginalText, out turkish);
         }
+
+        /// <summary>Çevrilen oyun ailesi; aynı anahtar oyunlar arasında farklı terimle geçebilir (Strength: Kuvvet / Güç).</summary>
+        internal static readonly System.Threading.AsyncLocal<GameFamily?> ActiveFamily = new();
+
+        /// <summary>Oblivion metinlerinde "skill" her yerde "yetenek"tir; menü yazıları da aynı kelimeyi kullanır.</summary>
+        internal static string OblivionTerms(string text) => BeceriRx.Replace(text, m =>
+        {
+            string tr = m.Value.ToLower(Tr) switch
+            {
+                "becerisi" or "beceriyi" => "yeteneği",
+                "becerin" => "yeteneğin",
+                "beceriler" => "yetenekler",
+                _ => "yetenek"
+            };
+            if (m.Value.Length > 1 && char.IsUpper(m.Value[1])) return tr.ToUpper(Tr);
+            return char.IsUpper(m.Value[0]) ? char.ToUpper(tr[0], Tr) + tr[1..] : tr;
+        });
+
+        private static readonly System.Globalization.CultureInfo Tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+        private static readonly Regex BeceriRx = new("(?:beceri|Beceri|BECERİ)(?:ler|LER|si|Sİ|yi|Yİ|n(?!i)|N(?!İ))?", RegexOptions.Compiled);
 
         private const string LocalizedGmst = "GMST:DATA (";
 

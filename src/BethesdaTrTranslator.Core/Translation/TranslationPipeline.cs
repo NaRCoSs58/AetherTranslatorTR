@@ -149,6 +149,7 @@ namespace BethesdaTrTranslator.Core.Translation
             metrics.StartWorkingSetBytes = memorySampler.StartBytes;
             GameFamily family = GameCatalog.GetFamily(profile.GameType);
             options.TargetGameFamily = family;
+            GamebryoUiText.ActiveFamily.Value = family;
             if (_glossary.ActiveGameFamily != family)
                 _glossary.LoadEmbeddedForFamily(family);
 
@@ -245,7 +246,7 @@ namespace BethesdaTrTranslator.Core.Translation
             var allSources = entriesList.Select(e => e.OriginalText).Distinct(StringComparer.Ordinal).ToList();
             var referenceMap = _cache.LoadReference(allSources);
             foreach (var kv in referenceMap.ToList())
-                if (string.Equals(kv.Key.Trim(), kv.Value.Trim(), StringComparison.Ordinal) || IsUntranslatedEcho(kv.Key, kv.Value) || !TagProtector.ValidateTagParity(kv.Key, kv.Value))
+                if (string.Equals(kv.Key.Trim(), kv.Value.Trim(), StringComparison.Ordinal) || IsUntranslatedEcho(kv.Key, kv.Value) || !(family == GameFamily.OblivionClassic ? TagProtector.IsEngineSafe(kv.Key, kv.Value) || TagProtector.TrustBookLayout(kv.Key, kv.Value) : TagProtector.ValidateTagParity(kv.Key, kv.Value)))
                     referenceMap.Remove(kv.Key);
             // Çeviri hafızasından öğrenilen yazım denetimi: düşmüş Türkçe harf, zaten Türkçe satır, yarım İngilizce çıktı.
             var spelling = await Task.Run(() => new TurkishSpelling(_cache.LoadAllForLanguage(cacheScope).Concat(_cache.LoadReferenceAll())), ct);
@@ -403,7 +404,10 @@ namespace BethesdaTrTranslator.Core.Translation
                     // 1b. Oyunun kendi Türkçesinde aynı satır varsa o kullanılır.
                     if (referenceMap.TryGetValue(entry.OriginalText, out string? gameTr))
                     {
-                        var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, gameTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
+                        string cleaned = gameTr;
+                        var verdict = TagProtector.IsTrustedLayout(gameTr)
+                            ? QualityVerdict.Clean
+                            : TranslationQualityGuard.Evaluate(entry.OriginalText, gameTr, _glossary, family, out cleaned, entry.RecordType, entry.SubrecordType);
                         if (verdict != QualityVerdict.NeedsRetranslation) // özel adlar da oyundaki yazılışıyla gelir
                         {
                             entry.TranslatedText = cleaned;
@@ -970,7 +974,7 @@ namespace BethesdaTrTranslator.Core.Translation
                     {
                         string fileName = System.IO.Path.GetFileName(file);
                         string engName = System.Text.RegularExpressions.Regex.Replace(
-                            fileName, @"_Turkish(?=\.[^.]+$)", "_English", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                            fileName, @"_Turkish(?=\.[^.]+$)", "_English", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
                         string relKey = System.IO.Path.Combine("Strings", engName);
 
                         var kind = Formats.StringsFileCodec.DetectKind(file);

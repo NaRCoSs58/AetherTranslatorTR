@@ -19,11 +19,11 @@ namespace BethesdaTrTranslator.Core.Translation
         // Order matters: longest/most specific patterns first.
         internal static readonly Regex TokenPattern = new(
             @"(<[^>]+>%?|\[(?:pip-?boy|vats|special|camp)\]|\b(?:S\.P\.E\.C\.I\.A\.L|V\.A\.T\.S|C\.A\.M\.P)\.|\[pagebreak\]|\[[A-Za-z]+=[^\[\]]*\]|\[(?:Activate|Jump|Sprint|Sneak|Crouch|Attack|Left Attack(?:/Block)?|Right Attack(?:/Block)?|Block|Shout|Power|Wait|Journal|Favorites|Tween Menu|Ready Weapon|Toggle POV|Run|Always Run|Auto-?Move|Forward|Back|Strafe Left|Strafe Right|Quick ?Save|Quick ?Load|Use|Reload|Grab|Pip-?Boy|Pipboy|Hotkey ?\d*|Melee|Throw|Bash|Workshop|Command|Favorites Menu|Quick Inventory|Map|Inventory|Magic|Skills|Sprint/Run)\]|\[/?(?:b|i|u|font[^\]]*|color[^\]]*)\]|\\n|\\r|\r\n|\n|\t|%(?:\d+\$)?[+\-#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[hlL]?[diuoxXfFeEgGaAcspn%]|\{\d+(?:,[^}]+)?(?::[^}]+)?\}|\$[A-Za-z][A-Za-z0-9_]{1,})",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         private static readonly Regex RestorePattern = new(
             @"ZXT[\s_-]*(\d+)[\s_-]*ZX",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         public static ProtectedText Mask(string input) => Mask(input, null);
 
@@ -93,6 +93,12 @@ namespace BethesdaTrTranslator.Core.Translation
 
         public static bool ValidateTagParity(string original, string translated)
         {
+            if (IsTrusted(original, translated)) return true;
+            return TokensMatch(original, translated);
+        }
+
+        private static bool TokensMatch(string original, string? translated)
+        {
             if (PlaceholderResidue.IsMatch(translated ?? string.Empty) &&
                 !PlaceholderResidue.IsMatch(original ?? string.Empty))
                 return false;
@@ -142,6 +148,7 @@ namespace BethesdaTrTranslator.Core.Translation
             if (IsEnginePathOrIdentifier(original))
                 return false;
             // <font..>Steal</font> → <font..> </font>'i çaldı: metin etiketin dışına kaçmış, renkli kısım boş kalmış.
+            if (IsTrusted(original, translated)) return true;
             if (CountEmptyPairs(translated) > CountEmptyPairs(original))
                 return false;
             return ValidateTagParity(original, translated) &&
@@ -152,9 +159,36 @@ namespace BethesdaTrTranslator.Core.Translation
                 CountChar(original, ']') == CountChar(translated, ']')));
         }
 
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> TrustedLayouts = new(StringComparer.Ordinal);
+        private static readonly Regex LayoutTag = new(@"</?(?:font|div|br|hr|p|b|i|u)\b[^<>]*>|<img\s+src\s*=\s*""Book/[^<>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex LayoutBreak = new(@"[\r\n\t]+", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Oblivion kitapları: insan çevirmen sayfa düzenini (satır sonu, hizalama, süslü ilk harf resmi) Türkçeye göre değiştirebilir.
+        /// Yalnızca sayfa düzeni etiketleri farklıysa, geri kalan her etiket aynıysa çeviri güvenli sayılır.
+        /// </summary>
+        internal static bool TrustBookLayout(string original, string translated)
+        {
+            if (string.IsNullOrEmpty(original) || string.IsNullOrWhiteSpace(translated)) return false;
+            string bareOriginal = LayoutBreak.Replace(LayoutTag.Replace(original, ""), " "), bare = LayoutBreak.Replace(LayoutTag.Replace(translated, ""), " ");
+            if (bare.IndexOfAny(new[] { '<', '>' }) >= 0 || bareOriginal.IndexOfAny(new[] { '<', '>' }) >= 0) return false;
+            if (CountChar(bareOriginal, '%') != CountChar(bare, '%') || !TokensMatch(bareOriginal, bare)) return false;
+            TrustedLayouts[translated] = true;
+            TrustedOriginals[original] = true;
+            return true;
+        }
+
+        // Sonraki adımlar (yazım, üslup) metne küçük dokunuşlar yapar; aynı kitabın düzeltilmiş hali de güvenli sayılmalı.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> TrustedOriginals = new(StringComparer.Ordinal);
+        private static bool IsTrusted(string? original, string? translated) =>
+            translated != null && (TrustedLayouts.ContainsKey(translated) ||
+            original != null && TrustedOriginals.ContainsKey(original) && TrustBookLayout(original, translated));
+
+        internal static bool IsTrustedLayout(string translated) => TrustedLayouts.ContainsKey(translated);
+
         private static readonly Regex PathLike = new(
             @"^[^\s<>]*[\\/][^<>]*$|^[^\s<>]+\.(?:nif|dds|hkx|swf|wav|xwm|fuz|lip|pex|psc|esp|esm|esl|bsa|ba2|txt|ini|xml|tri|egm|bto|btr|kf|gfx)$",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex IdentifierLike = new(
             @"^(?=[A-Za-z0-9_]*(?:[a-z][A-Z]|[A-Za-z]\d|_))[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
 
@@ -173,7 +207,7 @@ namespace BethesdaTrTranslator.Core.Translation
             return IdentifierLike.IsMatch(t);
         }
 
-        private static readonly Regex EmptyPair = new(@"<(font|b|i|u)\b[^>]*>\s*</\1>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex EmptyPair = new(@"<(font|b|i|u)\b[^>]*>\s*</\1>", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static int CountEmptyPairs(string text) => EmptyPair.Matches(text).Count;
 
         private static readonly Regex AngleTag = new(@"<[^<>]*>", RegexOptions.Compiled);

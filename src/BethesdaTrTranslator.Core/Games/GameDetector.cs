@@ -383,7 +383,7 @@ namespace BethesdaTrTranslator.Core.Games
                         try
                         {
                             string txt = File.ReadAllText(acf);
-                            var m = Regex.Match(txt, "\"installdir\"\\s+\"([^\"]+)\"", RegexOptions.IgnoreCase);
+                            var m = Regex.Match(txt, "\"installdir\"\\s+\"([^\"]+)\"", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                             if (m.Success)
                             {
                                 string candidate = Path.Combine(lib, "steamapps", "common", m.Groups[1].Value);
@@ -467,7 +467,7 @@ namespace BethesdaTrTranslator.Core.Games
                 try
                 {
                     string content = File.ReadAllText(vdfPath);
-                    foreach (Match m in Regex.Matches(content, "\"path\"\\s+\"([^\"]+)\"", RegexOptions.IgnoreCase))
+                    foreach (Match m in Regex.Matches(content, "\"path\"\\s+\"([^\"]+)\"", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
                     {
                         string libPath = m.Groups[1].Value.Replace(@"\\", @"\");
                         if (Directory.Exists(libPath))

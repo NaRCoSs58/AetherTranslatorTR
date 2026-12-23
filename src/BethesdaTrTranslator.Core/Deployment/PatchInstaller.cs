@@ -107,7 +107,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             {
                 string origRelPath = group.Key;
                 string targetRelPath = options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage
-                    ? Regex.Replace(origRelPath, @"_(English|en)(?=\.[^.]+$)", "_Turkish", RegexOptions.IgnoreCase)
+                    ? Regex.Replace(origRelPath, @"_(English|en)(?=\.[^.]+$)", "_Turkish", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
                     : origRelPath;
 
                 var kind = StringsFileCodec.DetectKind(origRelPath);
@@ -212,7 +212,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                     continue;
                 string targetPath = group.Key;
                 if (options.LanguageStrategy == LanguageDeploymentStrategy.AddTurkishLanguage)
-                    targetPath = Regex.Replace(group.Key, @"_(ENGLISH|en)(?=\.txt$)", "_TURKISH", RegexOptions.IgnoreCase);
+                    targetPath = Regex.Replace(group.Key, @"_(ENGLISH|en)(?=\.txt$)", "_TURKISH", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 generatedFiles[targetPath] = InterfaceTextCodec.Write(document, translatedByLine, excludedLines);
             }
 

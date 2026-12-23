@@ -91,22 +91,22 @@ namespace BethesdaTrTranslator.Core.Translation
         private static readonly Regex WordRx = new(@"[A-Za-z']+", RegexOptions.Compiled);
         private static readonly Regex SoundWordRx = new(
             @"^(?:a+[hrg]*|u+[ahr]*|h+(?:m+|n+g*h*|r+m*|uh*|a+h*|o+h*)|g+r+[argh]*|o+h*|e+[hr]*|h?m+|n+g+[ha]*|w+[ao]+h*|y+a+h*|a+r+g+h*|s+h+|p+f+t*|t+s+k*|h+a+)$",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex AssetExtEndRx = new(
             @"(?:^|[\\/])[A-Za-z0-9_\-\. ]+\.(nif|dds|bgsm|bgem|hkx|wav|fuz|xwm|lip|fus|bik|bk2|tri|lod|bto|btr|uvd|pex|psc|swf|bsa|ba2|esm|esp|esl|txt|ini|xml|json)$",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex IdentifierRx = new(@"^[A-Za-z0-9_]+$", RegexOptions.Compiled);
         private static readonly Regex CamelCodeRx = new(@"^[a-z]{2,}[A-Z][A-Za-z0-9]+$", RegexOptions.Compiled);
         // Single PascalCase token with 3+ humps, or 2+ humps followed by digits.
         private static readonly Regex PascalIdentifierRx = new(
             @"^(?:[A-Z][a-z]+(?:[A-Z][a-z0-9]+){2,}\d*|[A-Z][a-z]+(?:[A-Z][a-z]+)+\d{1,3})$", RegexOptions.Compiled);
         private static readonly Regex HexTokenRx = new(@"^0x[0-9A-Fa-f]{4,}$", RegexOptions.Compiled);
-        private static readonly Regex UrlRx = new(@"^(https?://\S+|www\.\S+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex UrlRx = new(@"^(https?://\S+|www\.\S+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex RomanNumeralRx = new(@"^(?:I{2,3}|IV|VI{1,3}|IX|XI{1,3}|XV|XX)$", RegexOptions.Compiled);
-        private static readonly Regex PlaceholderLabelRx = new(@"^(\(none\)|<empty>|<missing>|n/a|--+|==+|\*\*+|x+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex PlaceholderLabelRx = new(@"^(\(none\)|<empty>|<missing>|n/a|--+|==+|\*\*+|x+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex BracketDebugPrefixRx = new(
             @"^\[(?:TEST|DEBUG|UNUSED|TODO|DNT|PH|TEMP|WIP|DEPRECATED|DELETED|PLACEHOLDER|DO\s*NOT\s*(?:USE|TRANSLATE))\]",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         public static ContentDisposition Classify(TranslatableEntry entry, bool skipDragonAndNonEnglish) =>
             Classify(entry, skipDragonAndNonEnglish, GameFamily.Skyrim);

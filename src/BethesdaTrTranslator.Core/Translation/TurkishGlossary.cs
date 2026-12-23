@@ -146,7 +146,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (kv.Key.Length > 48 || kv.Key.Count(char.IsWhiteSpace) > 3 || kv.Key.IndexOfAny(new[] { '<', '\n', '%' }) >= 0) continue;
                 // Yalnızca gerçekten kullanılan terim derlenir: hepsini baştan derlemek oyun açılışında arayüzü ~3 sn donduruyordu.
                 string term = kv.Key;
-                var rx = new Lazy<Regex>(() => new Regex($@"\b{Regex.Escape(term)}\b", RegexOptions.IgnoreCase | RegexOptions.Compiled));
+                var rx = new Lazy<Regex>(() => new Regex($@"\b{Regex.Escape(term)}\b", RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant | RegexOptions.Compiled));
                 var rule = (kv.Key, rx, kv.Value);
                 var firstWord = PhraseWordRx.Match(kv.Key);
                 if (!firstWord.Success)
@@ -505,7 +505,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (familyFilter.HasValue && namedFamily.HasValue && familyFilter.Value != namedFamily.Value)
                     continue;
 
-                string trFile = Regex.Replace(enFile, "_English(?=\\.[^.]+$)", "_Turkish", RegexOptions.IgnoreCase);
+                string trFile = Regex.Replace(enFile, "_English(?=\\.[^.]+$)", "_Turkish", RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
                 if (!File.Exists(trFile)) continue;
 
                 var kind = StringsFileCodec.DetectKind(enFile);

@@ -66,7 +66,7 @@ namespace BethesdaTrTranslator.Core.Games
         private static readonly HashSet<int> NonTextIds = new() { 43, 51, 97 };
 
         private static readonly Regex NonTextNameRx = new(
-            @"\b(save\s*games?|animations?|enb|reshade|skeletons?|presets?\s*-\s*enb)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            @"\b(save\s*games?|animations?|enb|reshade|skeletons?|presets?\s*-\s*enb)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         // ---- Fallout 4 -----------------------------------------------------------------------------------------
         // Nexus' Fallout 4 category ids differ from Skyrim's and were not verified offline, so Fallout 4 never maps an
@@ -138,19 +138,19 @@ namespace BethesdaTrTranslator.Core.Games
 
         private static readonly (Regex Rx, int Id)[] Fallout4Guesses =
         {
-            (new Regex(@"\b(settlements?|workshop|prefab\w*|build(ing)?\s*(kit|pack)|placeable|scrap\s*everything)\b", RegexOptions.IgnoreCase), 9001),
-            (new Regex(@"\b(power\s*armou?r|x-?01|hellfire|raider\s*power)\b", RegexOptions.IgnoreCase), 9005),
-            (new Regex(@"\b(quests?|adventure|story|expansion|dlc)s?\b", RegexOptions.IgnoreCase), 9002),
-            (new Regex(@"\b(ui|hud|menu|pip-?boy|subtitles?|interface|mcm|looks\s*menu|font)\b", RegexOptions.IgnoreCase), 9007),
-            (new Regex(@"\b(weapons?|guns?|rifles?|pistols?|shotguns?|lasers?|plasma|miniguns?|swords?|blades?|grenades?|ammo|crossbow)\b", RegexOptions.IgnoreCase), 9003),
-            (new Regex(@"\b(armou?rs?|outfits?|clothes|clothing|helmets?|masks?|hats?)\b", RegexOptions.IgnoreCase), 9004),
-            (new Regex(@"\b(companions?|followers?|dogmeat|nick\s*valentine|piper|cait|curie|codsworth)\b", RegexOptions.IgnoreCase), 9006),
-            (new Regex(@"\b(cheats?|god\s*mode|unlimited|infinite)\b", RegexOptions.IgnoreCase), 9008),
-            (new Regex(@"\b(crafting|recipes?|workbench|chems?|cooking)\b", RegexOptions.IgnoreCase), 9009),
-            (new Regex(@"\b(perks?|levell?ing|skills?|survival|needs|carry\s*weight)\b", RegexOptions.IgnoreCase), 9010),
-            (new Regex(@"\b(fix(es)?|bugs?|unofficial\s*patch)\b", RegexOptions.IgnoreCase), 9011),
-            (new Regex(@"\b(homes?|house|vault|apartment|penthouse|hideout)\b", RegexOptions.IgnoreCase), 9012),
-            (new Regex(@"\b(creatures?|mutants?|deathclaws?|dogs?)\b", RegexOptions.IgnoreCase), 9013),
+            (new Regex(@"\b(settlements?|workshop|prefab\w*|build(ing)?\s*(kit|pack)|placeable|scrap\s*everything)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9001),
+            (new Regex(@"\b(power\s*armou?r|x-?01|hellfire|raider\s*power)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9005),
+            (new Regex(@"\b(quests?|adventure|story|expansion|dlc)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9002),
+            (new Regex(@"\b(ui|hud|menu|pip-?boy|subtitles?|interface|mcm|looks\s*menu|font)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9007),
+            (new Regex(@"\b(weapons?|guns?|rifles?|pistols?|shotguns?|lasers?|plasma|miniguns?|swords?|blades?|grenades?|ammo|crossbow)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9003),
+            (new Regex(@"\b(armou?rs?|outfits?|clothes|clothing|helmets?|masks?|hats?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9004),
+            (new Regex(@"\b(companions?|followers?|dogmeat|nick\s*valentine|piper|cait|curie|codsworth)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9006),
+            (new Regex(@"\b(cheats?|god\s*mode|unlimited|infinite)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9008),
+            (new Regex(@"\b(crafting|recipes?|workbench|chems?|cooking)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9009),
+            (new Regex(@"\b(perks?|levell?ing|skills?|survival|needs|carry\s*weight)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9010),
+            (new Regex(@"\b(fix(es)?|bugs?|unofficial\s*patch)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9011),
+            (new Regex(@"\b(homes?|house|vault|apartment|penthouse|hideout)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9012),
+            (new Regex(@"\b(creatures?|mutants?|deathclaws?|dogs?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 9013),
         };
 
         public static string EnglishName(int id, string? gameDomain = null)
@@ -178,20 +178,20 @@ namespace BethesdaTrTranslator.Core.Games
         // Keyword guesses for mods with no stored category (marked as "tahmin" in the UI).
         private static readonly (Regex Rx, int Id)[] Guesses =
         {
-            (new Regex(@"\b(skse|script\s*extender|address\s*library|framework|engine\s*fixes|dll|plugin\s*loader|preloader|bees|imgui)\b", RegexOptions.IgnoreCase), 82),
-            (new Regex(@"\b(ui|hud|menu|mcm|subtitles?|skyui|interface)\b", RegexOptions.IgnoreCase), 42),
-            (new Regex(@"\b(quest|reward|adventure)s?\b", RegexOptions.IgnoreCase), 35),
-            (new Regex(@"\b(spell|enchant\w*|magic|aura|blessing|soul\s*gems?)\b", RegexOptions.IgnoreCase), 75),
-            (new Regex(@"\b(shouts?|dragon\s*claws?)\b", RegexOptions.IgnoreCase), 104),
-            (new Regex(@"\b(weapons?|swords?|bows?|crossbows?|arrows?|rod)\b", RegexOptions.IgnoreCase), 55),
-            (new Regex(@"\b(armou?r|shields?)\b", RegexOptions.IgnoreCase), 54),
-            (new Regex(@"\b(home|house|residence|shack|castle)\b", RegexOptions.IgnoreCase), 67),
-            (new Regex(@"\b(cheat|god|unlimited|infinite|infinium|cost\s*zero|charge)\b", RegexOptions.IgnoreCase), 40),
-            (new Regex(@"\b(crafting|smithing|supplies)\b", RegexOptions.IgnoreCase), 100),
-            (new Regex(@"\b(training|skills?|perks?|level\w*|carry\s*weight)\b", RegexOptions.IgnoreCase), 73),
-            (new Regex(@"\b(follower|companion|cattle|summon)\b", RegexOptions.IgnoreCase), 96),
-            (new Regex(@"\b(bypass|fix(es)?)\b", RegexOptions.IgnoreCase), 95),
-            (new Regex(@"\b(fishing)\b", RegexOptions.IgnoreCase), 24),
+            (new Regex(@"\b(skse|script\s*extender|address\s*library|framework|engine\s*fixes|dll|plugin\s*loader|preloader|bees|imgui)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 82),
+            (new Regex(@"\b(ui|hud|menu|mcm|subtitles?|skyui|interface)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 42),
+            (new Regex(@"\b(quest|reward|adventure)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 35),
+            (new Regex(@"\b(spell|enchant\w*|magic|aura|blessing|soul\s*gems?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 75),
+            (new Regex(@"\b(shouts?|dragon\s*claws?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 104),
+            (new Regex(@"\b(weapons?|swords?|bows?|crossbows?|arrows?|rod)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 55),
+            (new Regex(@"\b(armou?r|shields?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 54),
+            (new Regex(@"\b(home|house|residence|shack|castle)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 67),
+            (new Regex(@"\b(cheat|god|unlimited|infinite|infinium|cost\s*zero|charge)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 40),
+            (new Regex(@"\b(crafting|smithing|supplies)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 100),
+            (new Regex(@"\b(training|skills?|perks?|level\w*|carry\s*weight)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 73),
+            (new Regex(@"\b(follower|companion|cattle|summon)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 96),
+            (new Regex(@"\b(bypass|fix(es)?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 95),
+            (new Regex(@"\b(fishing)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), 24),
         };
 
         /// <summary>Best-effort category id from name/description keywords; 0 if nothing matches.</summary>

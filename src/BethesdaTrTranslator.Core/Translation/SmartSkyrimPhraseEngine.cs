@@ -257,12 +257,12 @@ namespace BethesdaTrTranslator.Core.Translation
             ["Plentiful"] = "Bol"
         };
 
-        private static readonly Regex SpellTomeRx = new(@"^Spell Tome:\s*(.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex PotionRx = new(@"^(Potion|Philter|Draught|Elixir|Solution|Poison) of (.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex ScrollStaffRx = new(@"^(Scroll|Staff) of (.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex OfSuffixRx = new(@"^(.+?)\s+of\s+(.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex FalloutPrefixItemRx = new(@"^(Plan|Recipe|Note|Holotape|Holodisk):\s*(.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex KeySuffixRx = new(@"^(.+?)\s+Key$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex SpellTomeRx = new(@"^Spell Tome:\s*(.+)$", RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        private static readonly Regex PotionRx = new(@"^(Potion|Philter|Draught|Elixir|Solution|Poison) of (.+)$", RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        private static readonly Regex ScrollStaffRx = new(@"^(Scroll|Staff) of (.+)$", RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        private static readonly Regex OfSuffixRx = new(@"^(.+?)\s+of\s+(.+)$", RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        private static readonly Regex FalloutPrefixItemRx = new(@"^(Plan|Recipe|Note|Holotape|Holodisk):\s*(.+)$", RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        private static readonly Regex KeySuffixRx = new(@"^(.+?)\s+Key$", RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         public static bool TryTranslate(TranslatableEntry entry, TurkishGlossary glossary, GameFamily family, out string turkish)
         {

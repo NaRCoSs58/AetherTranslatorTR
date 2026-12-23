@@ -48,7 +48,7 @@ namespace BethesdaTrTranslator.Core.Games
         private static readonly HashSet<int> FrameworkCategoryIds = new() { 39, 82 };
 
         private static readonly Regex FrameworkCategoryNameRx = new(
-            @"^\s*(modders?'?s?\s*resources|utilities|script\s*extenders?)\s*,?\s*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            @"^\s*(modders?'?s?\s*resources|utilities|script\s*extenders?)\s*,?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         public static ModTranslationDecision Decide(ModMetadata meta, IReadOnlyList<string>? pluginFiles = null, GameType? gameType = null)
         {
@@ -259,7 +259,7 @@ namespace BethesdaTrTranslator.Core.Games
                         if (Directory.Exists(stringsDir))
                             foreach (string sf in Directory.GetFiles(stringsDir, baseName + "_*.*strings"))
                             {
-                                if (!Regex.IsMatch(Path.GetFileName(sf), "_(english|turkish)\\.", RegexOptions.IgnoreCase)) continue;
+                                if (!Regex.IsMatch(Path.GetFileName(sf), "_(english|turkish)\\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) continue;
                                 any = true;
                                 foreach (var e in StringsFileCodec.Read(File.ReadAllBytes(sf), StringsFileCodec.DetectKind(sf), Encoding.Latin1))
                                     texts.Add(e.Text);

@@ -98,7 +98,7 @@ namespace BethesdaTrTranslator.Core.Games
 
         private static readonly Regex TranslationRx = new(
             @"\b(translation|translated|translations|localization|localisation|localized|language\s*pack|lang\s*pack|çeviri|türkçe|turkce|turkish)\b|\b(french|german|russian|spanish|polish|italian|chinese|japanese|korean|portuguese|czech|ukrainian)\s+(translation|version|patch|localization)\b",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         /// <summary>The mod is a script extender / dependency framework (SKSE, F4SE, Address Library…): runs via scripts/DLLs, never translated.</summary>
         public bool IsFramework { get; init; }
@@ -108,7 +108,7 @@ namespace BethesdaTrTranslator.Core.Games
         // Script extenders and pure dependency frameworks. Deliberately narrow: UI mods such as SkyUI stay translatable.
         private static readonly Regex FrameworkRx = new(
             @"\b(skse(64|vr)?|f4se(vr)?|nvse|xnvse|fose|obse|xobse|script\s*extender|address\s*library|versionlib|papyrus\s*util(ity)?|papyrusutil|engine\s*fixes|crash\s*logger|buffout(\s*4)?|jip\s*ln|ui\s*organizer\s*plugin|powerofthree'?s?\s*papyrus\s*extender|x-?cell|high\s*fps\s*physics\s*fix|baka\s*scrapheap|achievements?\s*mod\s*enabler|plugin\s*preloader|f4ee|f4se\s*plugin|loose\s*file\s*loader|archive\s*invalidation)\b",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         private static bool LooksLikeFrameworkFiles(string modDirectory, out string why)
         {
@@ -118,9 +118,9 @@ namespace BethesdaTrTranslator.Core.Games
                 foreach (string f in Directory.EnumerateFiles(modDirectory, "*", SearchOption.TopDirectoryOnly))
                 {
                     string n = Path.GetFileName(f);
-                    if (Regex.IsMatch(n, @"^(skse|f4se|nvse|fose|obse)\w*_(loader|steam_loader)\.exe$", RegexOptions.IgnoreCase) ||
-                        Regex.IsMatch(n, @"^(skse|f4se|nvse|fose|obse)\w*_\d.*\.dll$", RegexOptions.IgnoreCase) ||
-                        Regex.IsMatch(n, @"^version(lib)?-[\d-]+\.bin$", RegexOptions.IgnoreCase))
+                    if (Regex.IsMatch(n, @"^(skse|f4se|nvse|fose|obse)\w*_(loader|steam_loader)\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) ||
+                        Regex.IsMatch(n, @"^(skse|f4se|nvse|fose|obse)\w*_\d.*\.dll$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) ||
+                        Regex.IsMatch(n, @"^version(lib)?-[\d-]+\.bin$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
                     {
                         why = $"dosya: {n}";
                         return true;
@@ -139,7 +139,7 @@ namespace BethesdaTrTranslator.Core.Games
 
         private static readonly Regex NonTextCategoryRx = new(
             @"\b(enb|reshade|save\s*games?|skeletons?|animations?|shaders?|presets?\s*for\s*enb)\b",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         private static readonly Regex NexusIdInFileRx = new(@"^(?<name>.+?)[\s_-]+(?<id>\d{2,7})[\s_-]+\d", RegexOptions.Compiled);
 
@@ -147,7 +147,7 @@ namespace BethesdaTrTranslator.Core.Games
         public string ImagePath { get; init; } = string.Empty;
 
         private static readonly Regex ImageNameRx = new(
-            @"(preview|screenshot|logo|cover|banner|poster|thumb|icon|splash)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            @"(preview|screenshot|logo|cover|banner|poster|thumb|icon|splash)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         private static string FindImage(string modDirectory)
         {

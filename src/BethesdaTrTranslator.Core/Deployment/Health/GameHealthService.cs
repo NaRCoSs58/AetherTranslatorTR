@@ -199,7 +199,7 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             {
                 var rx = new System.Text.RegularExpressions.Regex(
                     @"plugin\s+(?<n>[^\s(]+\.dll)\s*\(.*?\)\s*(?<why>disabled[^\r\n]*|no version data[^\r\n]*|couldn't load[^\r\n]*|failed[^\r\n]*|not loaded[^\r\n]*)",
-                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (string line in File.ReadAllLines(logPath))
                 {

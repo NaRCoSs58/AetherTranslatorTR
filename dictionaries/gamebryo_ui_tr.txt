@@ -752,7 +752,7 @@ sMagicCastWhenUsed	0d19a971	Asa
 sMagicCastWhenUsed	80a936fc	(kullanılmıyor)
 sMagicCostliestEffectRequires	68e4d675	Gereken:
 sMagicCostliestEffectSkillOf	a63d0ea3	Beceri:
-sMagicEffectItemAbsorb	fc714a98	Em
+sMagicEffectItemAbsorb	fc714a98	Emme
 sMagicEffectItemCreateLock	990de47d	Oluştur
 sMagicEffectItemDamage	2df7d460	Hasar
 sMagicEffectItemDrain	86103bb9	Tüket
@@ -779,10 +779,10 @@ sMagicRangeStrike	6e42926f	Vuruş
 sMagicRangeTarget	8b67f168	Hedef
 sMagicRangeTouch	0f44fb78	Dokunuş
 sMagicSchool	6460ae18	Büyü Okulu
-sMagicSchoolAlteration	6ba56de0	Değişim
-sMagicSchoolConjuration	4191742d	Çağırma
+sMagicSchoolAlteration	6ba56de0	Başkalaşım
+sMagicSchoolConjuration	4191742d	Çağrı
 sMagicSchoolDestruction	36d50063	Yıkım
-sMagicSchoolIllusion	5ec0d2ee	İllüzyon
+sMagicSchoolIllusion	5ec0d2ee	Yanılsama
 sMagicSchoolMysticism	ec853ff3	Mistisizm
 sMagicSchoolRestoration	4aafeb5f	Yenileme
 sMagicTypeAbility	ff93d931	Yetenek
@@ -831,7 +831,7 @@ sMerchantNoGold	e08f3a85	Tüccarın yeterli altını yok.
 sMiscActiveQuests	7d16a408	Etkin Görevler:
 sMiscApprenticeSkills	1c155aa2	Çırak Düzeyi Beceriler:
 sMiscArtifactsFound	4792d6ca	Bulunan Kutsal Emanetler:
-sMiscBounty	04308e14	Ödül:
+sMiscBounty	04308e14	Ceza:
 sMiscCharge	ed90e891	Şarj
 sMiscConstantEffect	e8324c7a	Sürekli Etki
 sMiscDaysAsAVampire	ec69f4db	Vampir Olarak Geçen Gün:
@@ -867,7 +867,7 @@ sMiscNumThefts	b8e2465c	Çalınan Eşyalar:
 sMiscNumTrespasses	635fe13c	İzinsiz Girişler:
 sMiscOblivionGatesShut	24dd1447	Kapatılan Oblivion Kapıları:
 sMiscPeopleFedOn	9d55b99b	Isırılan Boyunlar:
-sMiscPlayerDeadLoadOption	1a43a2ac	Doldur
+sMiscPlayerDeadLoadOption	1a43a2ac	Yükle
 sMiscPlayerDeadMenuOption	6373783f	Ana Menü
 sMiscPlayerDeadMessage	9b75dffc	Son kayıt yeniden yüklensin mi?
 sMiscPlayerDeadMessage	be6bfbbc	En son kayıt yeniden yükleniyor
@@ -1343,23 +1343,23 @@ sSigilStoneConstantEffect	331f905c	Sürekli etki.
 sSkillDecreased	810e999a	becerisi azaldı
 sSkillDescAcrobatics	0aad805c	Akrobasi Açıklaması
 sSkillDescAlchemy	5de4cd9e	Simya Açıklaması
-sSkillDescAlteration	86982cca	Değişim Açıklaması
-sSkillDescArmorer	0ab753cd	Zırhçılık Açıklaması
+sSkillDescAlteration	86982cca	Başkalaşım Açıklaması
+sSkillDescArmorer	0ab753cd	Demircilik Açıklaması
 sSkillDescAthletics	a1312d58	Atletizm Açıklaması
-sSkillDescBlade	bed197d7	Kesici Silah Açıklaması
-sSkillDescBlock	4c022138	Blok Açıklaması
-sSkillDescBlunt	dc88be42	Ezici Silah Açıklaması
-sSkillDescConjuration	8aea30db	Çağırma Açıklaması
+sSkillDescBlade	bed197d7	Kılıç Açıklaması
+sSkillDescBlock	4c022138	Kalkan Açıklaması
+sSkillDescBlunt	dc88be42	Ağır Silah Açıklaması
+sSkillDescConjuration	8aea30db	Çağrı Açıklaması
 sSkillDescDestruction	438a680d	Yıkım Açıklaması
-sSkillDescHandToHand	6d51b738	Çıplak El Açıklaması
+sSkillDescHandToHand	6d51b738	Silahsız Açıklaması
 sSkillDescHeavyArmor	645cb0a9	Ağır Zırh Açıklaması
-sSkillDescIllusion	f113436c	İllüzyon Açıklaması
+sSkillDescIllusion	f113436c	Yanılsama Açıklaması
 sSkillDescLightArmor	b37cdebe	Hafif Zırh Açıklaması
 sSkillDescMarksman	92679fa5	Nişancılık Açıklaması
 sSkillDescMercantile	20574099	Ticaret Açıklaması
 sSkillDescMysticism	16b3949d	Mistisizm Açıklaması
 sSkillDescRestoration	8a1a96c1	Yenileme Açıklaması
-sSkillDescSecurity	c7cd9ae5	Çilingirlik Açıklaması
+sSkillDescSecurity	c7cd9ae5	Güvenlik Açıklaması
 sSkillDescSneak	e52fb109	Gizlilik Açıklaması
 sSkillDescSpeechcraft	1e6c487d	Hitabet Açıklaması
 sSkillIncreased	3c8df9c2	becerisi arttı
@@ -1368,29 +1368,29 @@ sSkillLevel	205b8ac5	Seviye:
 sSkillLevelApprentice	9b544d1a	Çırak
 sSkillLevelExpert	8a10e111	Uzman
 sSkillLevelJourneyman	a978e8bd	Kalfa
-sSkillLevelMaster	a116b053	Ana Ses
+sSkillLevelMaster	a116b053	Usta
 sSkillLevelNovice	bc45cd7b	Acemi
 sSkillLevelTooLow	5893d1b9	Beceri seviyen bu büyüyü oluşturacak kadar yüksek değil
 sSkillNameAcrobatics	e1286cde	Akrobasi
 sSkillNameAlchemy	a05d01fc	Simya
-sSkillNameAlteration	6ba56de0	Değişim
-sSkillNameArmorer	34b6ada3	Zırhçılık
+sSkillNameAlteration	6ba56de0	Başkalaşım
+sSkillNameArmorer	34b6ada3	Demircilik
 sSkillNameAthletics	f258c9e2	Atletizm
-sSkillNameBlade	30fd84f1	Kesici Silah
-sSkillNameBlock	bd074002	Blokla
-sSkillNameBlunt	bdfe7738	Ezici Silah
-sSkillNameConjuration	4191742d	Çağırma
+sSkillNameBlade	30fd84f1	Kılıç
+sSkillNameBlock	bd074002	Kalkan
+sSkillNameBlunt	bdfe7738	Ağır Silah
+sSkillNameConjuration	4191742d	Çağrı
 sSkillNameDestruction	36d50063	Yıkım
-sSkillNameHandToHand	56f0b602	Çıplak El
+sSkillNameHandToHand	56f0b602	Silahsız
 sSkillNameHeavyArmor	8402c747	Ağır Zırh
-sSkillNameIllusion	5ec0d2ee	İllüzyon
+sSkillNameIllusion	5ec0d2ee	Yanılsama
 sSkillNameLightArmor	2264de5c	Hafif Zırh
 sSkillNameMarksman	7c31571b	Nişancılık
 sSkillNameMercantile	0e9589f7	Ticaret
 sSkillNameMysticism	ec853ff3	Mistisizm
 sSkillNameRestoration	4aafeb5f	Yenileme
-sSkillNameSecurity	c2fe21db	Çilingirlik
-sSkillNameSneak	a16dc167	Gizlen
+sSkillNameSecurity	c2fe21db	Güvenlik
+sSkillNameSneak	a16dc167	Gizlilik
 sSkillNameSpeechcraft	f8101813	Hitabet
 sSkillRequirement	0320fb85	Beceri Gereksinimi
 sSkillText	6fd141d6	Beceri
@@ -1703,22 +1703,22 @@ sYouWin	39ad2d5a	Kazandın
 sYour	67d07dca	Senin
 xml:_exit	34ce44a5	Çıkış
 xml:_remove	21a5901d	Kaldır
-xml:_done	8dd31791	Tamam
+xml:_done	8dd31791	Bitir
 xml:_continue	ab43d664	Devam Et
 xml:_new	8b242db1	Yeni Oyun
 xml:_load	68afa209	Yükle
-xml:_options	353e0d45	Seçenekler
+xml:_options	353e0d45	Ayarlar
 xml:_credits	0f9ade75	Yapımcılar
 xml:_destruction	36d50063	Yıkım
-xml:_prev	361021d0	Önceki
+xml:_prev	361021d0	Geri
 xml:_take	8cdbd876	Al
-xml:_next	dce2da08	Sonraki
+xml:_next	dce2da08	İleri
 xml:_breath	f76c27e7	Nefes
 xml:_weapons	56d7d556	Silahlar
 xml:_apparel	65c75c66	Giysiler
 xml:_alchemy	a05d01fc	Simya
 xml:_misc	df71ca29	Çeşitli
-xml:_strength	da4d03d0	Güç
+xml:_strength	da4d03d0	Kuvvet
 xml:_intelligence	ae1e75e2	Zekâ
 xml:_willpower	7738020e	İrade
 xml:_agility	1878a5d8	Çeviklik
@@ -1727,20 +1727,20 @@ xml:_endurance	86216f46	Dayanıklılık
 xml:_personality	471764c3	Kişilik
 xml:_luck	773c3f90	Şans
 xml:_loading	17b11033	Yükleniyor...
-xml:_close	cd86acc3	Kapat
-xml:_locklevel	ec32cf2a	Kilit Seviyesi:
-xml:_picksleft	05be51e0	Kalan Maymuncuk:
+xml:_close	cd86acc3	Çık
+xml:_locklevel	ec32cf2a	Kilit:
+xml:_picksleft	05be51e0	Maymuncuk:
 xml:_playerskill	f26ac684	Beceri:
-xml:_timestrained	ea4c04ba	Bu Seviyede Alınan Eğitim:
+xml:_timestrained	ea4c04ba	Bu Seviyede Eğitim:
 xml:_text	3e142d5e	Metin
 xml:_haggle	5f90048b	Pazarlık
-xml:_disposition	05ab69aa	Tutum:
+xml:_disposition	05ab69aa	Tavır:
 xml:_mercantile	2a951534	Ticaret Becerisi:
 xml:_easy	6c33113b	Kolay
 xml:_hard	64efa7fc	Zor
-xml:_buyingitemsat	01929fce	Eşya Alış Oranı
-xml:_sellingitemsat	b28d8f8c	Eşya Satış Oranı
-xml:_ok	65e485cf	Tamam
+xml:_buyingitemsat	01929fce	Alış Oranı
+xml:_sellingitemsat	b28d8f8c	Satış Oranı
+xml:_ok	65e485cf	Onay
 xml:_cancel	35afca3b	İptal
 xml:_acrobatic	5dace219	Akrobasi
 xml:_howmany	897eff9d	Kaç Tane?
@@ -1766,14 +1766,14 @@ xml:_range	fd2f1658	Menzil:
 xml:_delete	5797ea6a	Sil
 xml:_maxpersuasion	a4c867bf	Olası Artış:
 xml:_demand	839d22de	Talep Et
-xml:_bribe	b4d149c5	Rüşvet Ver
+xml:_bribe	b4d149c5	Rüşvet
 xml:_rotate	ec0a0a2a	Döndür
 xml:_knowneffects	27935dda	Bilinen Etkiler
 xml:_spellnameenter	69e724ac	Büyüye Ad Ver
 xml:_greaterpower	cd13594c	Büyük Güç
 xml:_lesserpower	e530565e	Küçük Güç
 xml:_spells	cdfbacee	Büyüler
-xml:_scrolls	d958222d	Parşömenler
+xml:_scrolls	d958222d	Tomarlar
 xml:_back	c2954bc2	Geri
 xml:_activeeffects	2e96eb2d	Etkin Etkiler
 xml:_nomap	0982ac29	BU BÖLGENİN HARİTASI YOK
@@ -1788,7 +1788,7 @@ xml:_health	986145af	Sağlık
 xml:_magicka	5c30b82c	Magicka
 xml:_fatigue	5cc421fe	Yorgunluk
 xml:_minorskills	b25e3bd8	Yan Beceriler
-xml:_levelprogress	8133f48e	Sonraki Seviyeye İlerleme
+xml:_levelprogress	8133f48e	Sonraki Seviye
 xml:_nextrank	22eeaac4	Sonraki Rütbe:
 xml:_button	33881a91	Düğme
 xml:_mastervolume	7482fd1b	Ana Ses:
@@ -1807,20 +1807,20 @@ xml:_swapstickcontrols	abfb3ad8	Çubukları Değiştir
 xml:_leftstick	f3a28bde	Sol Çubuk:
 xml:_rightstick	2f67e7d9	Sağ Çubuk:
 xml:_difficulty	bc5f481e	Zorluk:
-xml:_generalsubtitles	dd1ea5f0	Genel Altyazılar:
-xml:_dialoguesubtitles	3e5e4af8	Diyalog Altyazıları:
+xml:_generalsubtitles	dd1ea5f0	Genel Altyazı:
+xml:_dialoguesubtitles	3e5e4af8	Diyalog Altyazısı:
 xml:_crosshair	a40329bb	Nişangâh:
-xml:_saveonrest	86533f9d	Dinlenirken Kaydet:
-xml:_saveonwait	a529e6f0	Beklerken Kaydet:
+xml:_saveonrest	86533f9d	Dinlenince Kaydet:
+xml:_saveonwait	a529e6f0	Bekleyince Kaydet:
 xml:_saveontravel	7ec6c037	Seyahatte Kaydet:
-xml:_return	cc01b1df	Dön
+xml:_return	cc01b1df	Geri
 xml:_save	4d2d5d68	Kaydet
 xml:_gameplay	a7446715	Oynanış
 xml:_video	5b67c80c	Görüntü
 xml:_audio	88971439	Ses
-xml:_controls	f6f22637	Kontroller
+xml:_controls	f6f22637	Tuşlar
 xml:_quit	c7b3d356	Çık
-xml:_resolutionlist	d6389099	Çözünürlük Listesi
+xml:_resolutionlist	d6389099	Çözünürlükler
 xml:_resolution	ec5eb28f	Çözünürlük:
 xml:_change	a1de2fdd	Değiştir
 xml:_distantlod	93874767	Uzak Arazi:
@@ -1834,10 +1834,10 @@ xml:_itemlod	c469d36a	Eşya Mesafesi:
 xml:_objectlod	bbcc7126	Nesne Mesafesi:
 xml:_attributedescription	2b15a2f1	Nitelik Açıklaması
 xml:_theapprentice	b9a0dd43	Çırak
-xml:_theatronach	01965124	Atronach
+xml:_theatronach	01965124	Golem
 xml:_thelady	e6d5e3cc	Leydi
 xml:_thelord	12c9ea43	Lord
-xml:_thelover	188fd662	Âşık
+xml:_thelover	188fd662	Yar
 xml:_themage	c05c33ea	Büyücü
 xml:_theritual	8d88c363	Ayin
 xml:_theserpent	78288e4f	Yılan
@@ -1868,7 +1868,7 @@ xml:_length	c721729d	Uzunluk:
 xml:_random	4115d182	Rastgele
 xml:_undo	71fd4acf	Geri Al
 xml:_reset	0ac8a560	Sıfırla
-xml:_armorer	34b6ada3	Zırhçılık
+xml:_armorer	34b6ada3	Demircilik
 xml:_magic	b960112c	Büyü
 xml:_stealth	96b60c1c	Gizlilik
 xml:_specializationdescription	5c76b512	Uzmanlık Açıklaması
@@ -1884,13 +1884,13 @@ xml:_ingredients	14f4d7a7	Malzemeler
 xml:_effects	592fdd05	Etkiler
 xml:_septimsfor	e36710bd	altın:
 xml:_spellname	c56320f2	Büyü Adı (Değiştirmek İçin Tıkla)
-xml:_enchanteditem	a7d96820	Büyülü eşya (Değiştirmek için tıkla)
+xml:_enchanteditem	a7d96820	Eşya Adı (Değiştirmek İçin Tıkla)
 xml:_additem	849079b3	Eşya Ekle
-xml:_addsoulgem	3923d394	Ruh Taşı Ekle
+xml:_addsoulgem	3923d394	Ruh Cevheri Ekle
 xml:_sigilstoneeffects	715d1a1e	Mühür taşı etkileri:
 xml:_effectsapplied	0248dbfc	Uygulanacak etkiler:
 xml:_charge	a61e4531	Şarj:
-xml:_cannotpersuade	349ac8ab	Tutum En Üst Düzeyde
+xml:_cannotpersuade	349ac8ab	Tavır En Yüksek
 xml:_anyfurther	31a5222f	daha fazla.
 xml:_nameenchantment	3514aa0d	Büyülü Eşyaya Ad Ver
 xml:_attribute	857e64ef	Nitelik:
@@ -1904,30 +1904,30 @@ xml:_defaults	c29fa477	Sıfırla
 xml:_none	304ff7fb	Yok
 xml:_actionmapping	b6673615	Tuş Atamaları:
 xml:_grab	21c6d85f	Tut
-xml:_takeall	c5bc8579	Hepsini Al
+xml:_takeall	c5bc8579	Topla
 xml:_history	7d96597f	Geçmiş
 xml:_activate	3b8f0190	Etkinleştir
 xml:_setmarker	33ef66fb	İşaret Koy
 xml:_travel	2c74f119	Seyahat Et
 xml:_customclass	fc2832ba	Özel Sınıf
-xml:_savemenuinstructions	07385251	Yeni Kayıt'ı ya da üzerine yazılacak kaydı seç.  Silmek için Shift ile tıkla.
+xml:_savemenuinstructions	07385251	Yeni Kayıt'ı ya da bir kaydı seç.  Silmek için Shift ile tıkla.
 xml:_loadmenuinstructions	52cfe404	Yüklenecek kaydı seç.  Silmek için Shift ile tıkla.
 xml:_addingredient	96d0a6a3	Malzeme Ekle
 xml:_pressstart	7a261710	Start'a Bas
 xml:_soul	61ce964c	Ruh:
-xml:_apparatuses	5b9a1cda	Simya Aletleri
+xml:_apparatuses	5b9a1cda	Aletler
 xml:_potions	3183cd7b	İksirler
 xml:_books	d9d036b1	Kitaplar
 xml:_keys	602b32ed	Anahtarlar
 xml:_stones	cefb6ccb	Taşlar
 xml:_paused	de281feb	Duraklatıldı
-xml:_repairall	d626bd67	Hepsini tamir et
+xml:_repairall	d626bd67	Hepsini
 xml:_rumble	595cf089	Titreşim:
 xml:_restquestion	6c08cc20	Ne kadar dinlenmek istersin?
 xml:_waitquestion	2e149e25	Ne kadar beklemek istersin?
 xml:_downloaded_content	def0befd	İndirilen İçerik:
 xml:_view	5e4baa18	Göster
-xml:_repair	5618d0d4	Tamir Et
+xml:_repair	5618d0d4	Onar
 xml:_skills	ab6a56bf	Beceriler
 xml:_factions	3312ca18	Loncalar
 xml:_move_tab	584fe398	Taşı/Sekme
@@ -2495,3 +2495,5 @@ $QuickStats	5ca0dc9f	Özet Bilgi
 $NX_ChangeUser	f48a8a54	Hesap Değiştir
 $Food Eaten	e3732d40	Yenen Yemek
 sRSMNameWarning	0c48c7d8	%s ile başlansın mı?
+# "obl:" yalnızca Oblivion: aynı anahtar diğer oyunlarda başka terimle geçer.
+obl:sAttributeNameStrength	da4d03d0	Kuvvet

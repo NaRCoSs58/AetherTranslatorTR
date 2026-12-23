@@ -16,8 +16,8 @@ namespace BethesdaTrTranslator.Core.Formats
     {
         private static readonly JsonReaderOptions Options = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
         private static readonly JsonSerializerOptions Plain = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-        private static readonly Regex McmRx = new(@"^MCM\\Config\\[^\\]+\\config\.json$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex StringsRx = new(@"^(?:SKSE|F4SE)\\Plugins\\[^\\]*Strings(?:_EN)?\.json$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex McmRx = new(@"^MCM\\Config\\[^\\]+\\config\.json$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        private static readonly Regex StringsRx = new(@"^(?:SKSE|F4SE)\\Plugins\\[^\\]*Strings(?:_EN)?\.json$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
         private static readonly HashSet<string> McmVisible = new(StringComparer.Ordinal) { "text", "help", "displayName", "pageDisplayName" };
         public const string MenuFrameworkIni = @"SKSE\Plugins\SKSEMenuFramework.ini";
 
@@ -134,7 +134,7 @@ namespace BethesdaTrTranslator.Core.Formats
         public static byte[] EnableTurkishGlyphs(byte[] ini)
         {
             string text = Encoding.Latin1.GetString(ini);
-            return Encoding.Latin1.GetBytes(Regex.Replace(text, @"(?m)^(\s*EnableTurkish\s*=\s*)false\b", "${1}true", RegexOptions.IgnoreCase));
+            return Encoding.Latin1.GetBytes(Regex.Replace(text, @"(?m)^(\s*EnableTurkish\s*=\s*)false\b", "${1}true", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
         }
 
         private static bool IsProse(string v) =>
