@@ -1,0 +1,697 @@
+# Mod betiklerindeki ekran yazıları: İngilizce<SEKME>Türkçe. \n = satır sonu. Kenar boşlukları programda geri eklenir.
+# Birleştirilen cümle parçaları Türkçe söz dizimine uyacak biçimde yazılmıştır (ör. "X has learned Y" -> "X şunu öğrendi: Y").
+Days	Gün
+Your spouse has been away for	Eşinin uzakta kaldığı süre:
+days	gün
+Serana's radiant greets are now at a lessened frequency.	Serana artık daha seyrek selam verecek.
+Serana's radiant greets are now at a regular frequency.	Serana artık normal sıklıkta selam verecek.
+Serana's radiant greets are now at an increased frequency.	Serana artık daha sık selam verecek.
+Serana refreshed.	Serana yenilendi.
+Enable/Disable	Aç/Kapat
+Cancel/Disable	İptal/Devre Dışı Bırak
+Wait/Follow	Bekle/Takip Et
+[Back]	[Geri]
+Back	Geri
+Key is in conflict with '	Bu tuş şununla çakışıyor: '
+'. Do you still want to use this key?	'. Yine de bu tuşu kullanmak istiyor musun?
+' from the mod, '	', ait olduğu mod: '
+arrows were recovered	ok geri alındı
+Damage Charged	Hasar Yüklendi
+Fire	Ateş
+Frost	Buz
+Magic	Büyü
+Shock	Şok
+weapon	silah
+has used a	şunu kullandı:
+has charged	şunu doldurdu:
+has learned	şunu öğrendi:
+cannot learn	şunu öğrenemiyor:
+(Magicka too low)	(Efsunu yetersiz)
+Stored headwear set to	Saklanan başlık:
+Light Armor	Hafif Zırh
+Heavy Armor	Ağır Zırh
+has helped you better understand	şunu daha iyi anlamanı sağladı:
+'s proficiency in	, şu alandaki ustalığıyla:
+has inspired you	sana ilham verdi
+looted	şunu yağmaladı:
+sent	şunu gönderdi:
+dropped	şunu bıraktı:
+to the player	(sana)
+to the player chest	(sandığına)
+Off	Kapalı
+If not follower	Takipçi Değilse
+Enabled	Açık
+Disabled	Kapalı
+his	onun
+her	onun
+You pay	Ödeme yapılan:
+a weekly payment of	, haftalık ücret:
+gold	altın
+wonders where	soruyor:
+pay is...	ücreti nerede...
+Setting Outfit for	Kıyafeti ayarlanıyor:
+Opening Selling Window for	Satış penceresi açılıyor:
+Removing Outfit from	Kıyafeti kaldırılıyor:
+Copying Gear for	Teçhizatı kopyalanıyor:
+is no longer steward of Lakeview Manor	artık Gölmanzaralı Malikane'nin kahyası değil
+is no longer steward of Windstad Manor	artık Yelkonak Malikanesi'nin kahyası değil
+is no longer steward of Heljarchen Hall	artık Akorman Konağı'nın kahyası değil
+throws	yere fırlattı:
+wedding ring to the ground	nikâh yüzüğü
+gumbles something about not getting paid...	ücretini alamadığı için söyleniyor...
+is tired of waiting. Removed from the	beklemekten sıkıldı. Çıkarıldığı yer:
+added to the	eklendi:
+will wait here for you (forever)...	seni burada (sonsuza dek) bekleyecek...
+It will cost you	Ödeyeceğin ücret:
+per week to retain	haftalık, yanında tutacağın kişi:
+is tired of waiting and dismissed from the	beklemekten sıkılıp ayrıldı:
+heads to	şuraya gidiyor:
+looks smashed	zil zurna sarhoş görünüyor
+has had one too many	içkiyi fazla kaçırdı
+is getting a drink	içki alıyor
+looks rather thirsty	epey susamış görünüyor
+heads towards a serving wench	garson kıza doğru gidiyor
+has brewed	şunu hazırladı:
+has fletched	şu okları yaptı:
+has crafted a torch	bir meşale yaptı
+This key is already mapped to "	Bu tuş zaten şuna atanmış: "
+)\n\nContinue?	)\n\nDevam edilsin mi?
+"\n\nContinue?	"\n\nDevam edilsin mi?
+(Armor Rating:	(Zırh Değeri:
+Type: Light,	Tür: Hafif,
+Type: Heavy,	Tür: Ağır,
+Type: Clothing/None,	Tür: Kıyafet/Yok,
+Armor Slots:	Zırh Yuvaları:
+Armor Slot:	Zırh Yuvası:
+Do you wish to take ownership of this area? Cannot be reversed.	Bu bölgenin sahibi olmak istiyor musun? Geri alınamaz.
+Do you wish to take ownership of beds? Cannot be reversed.	Yatakların sahibi olmak istiyor musun? Geri alınamaz.
+This will set this spot as	Bu nokta şu kişi için ayarlanacak:
+'s home location.\n\nContinue?	(ev konumu).\n\nDevam edilsin mi?
+'s work location.\n\nContinue?	(iş konumu).\n\nDevam edilsin mi?
+'s relax location.\n\nContinue?	(dinlenme konumu).\n\nDevam edilsin mi?
+All followers assigned to	Bütün takipçilerin atandığı yer:
+assigned to	şuraya atandı:
+This will remove all followers\nfrom their Home Base.	Bütün takipçiler\nana üslerinden çıkarılacak.
+.\n\nContinue?	.\n\nDevam edilsin mi?
+This will remove	Ana üssünden çıkarılacak kişi:
+from their Home Base.	(ana üs kaydı silinir).
+Former residents moved to	Eski sakinlerin taşındığı yer:
+moved to	şuraya taşındı:
+This will remove all residents\nfrom their Home Base.	Bütün sakinler\nana üslerinden çıkarılacak.
+Removing the home location of	Ev konumu kaldırılacak kişi:
+will delete this Home Base entirely.\n\nContinue?	Bu ana üs tümüyle silinecek.\n\nDevam edilsin mi?
+Are you sure you wish to remove	Şunu kaldırmak istediğinden emin misin:
+'s work location?	(iş konumu)?
+'s relax location?	(dinlenme konumu)?
+Set	Ayarla:
+as a Custom Location	(özel konum)
+Indifferent	Kayıtsız
+Tolerant	Hoşgörülü
+Respectful	Saygılı
+Trustworthy	Güvenilir
+Loyal	Sadık
+Inspired	Hevesli
+Faithful	Vefalı
+Devoted	Bağlı
+Adoring	Hayran
+Reverent	Derin Saygılı
+(Rank	(Derece
+(Import)	(İçe Aktar)
+Headwear Stored: None	Saklanan Başlık: Yok
+Shield Stored: None	Saklanan Kalkan: Yok
+Game Slot	Oyun Yuvası
+Reserved	Ayrılmış
+-REMOVE-	-KALDIR-
+hours	saat
+New Base	Yeni Üs
+Command Followers	Takipçilere Emir Ver
+Calm Followers	Takipçileri Sakinleştir
+Call Player Horse	Atını Çağır
+Toggle Sandbox	Serbest Dolaşmayı Aç/Kapat
+Teleport Followers	Takipçileri Işınla
+Outfit Switch	Kıyafet Değiştir
+Clone Outfit	Kıyafeti Kopyala
+Sell Items	Eşya Sat
+Trade Items	Eşya Takası
+Followers Wait/Follow	Takipçiler Beklesin/Takip Etsin
+Followers Behind You	Takipçiler Arkanda Dursun
+History Menu	Geçmiş Menüsü
+Favorites Menu	Favoriler Menüsü
+Followers Retreat	Takipçiler Geri Çekilsin
+Followers Attack	Takipçiler Saldırsın
+Place Player Chest	Sandığını Yerleştir
+Open Player Chest	Sandığını Aç
+Start/Stop Auto-Loot	Otomatik Yağmayı Başlat/Durdur
+Auto-Loot in Combat	Savaşta Otomatik Yağma
+Create Outfit	Kıyafet Oluştur
+Remove Outfit	Kıyafeti Kaldır
+Hireling	Paralı Asker
+Dynamic Damage Mult:	Değişken Hasar Çarpanı:
+Default Favorites	Varsayılan Favoriler
+Empty	Boş
+Favorite Categories	Favori Kategorileri
+Set Outfit	Kıyafeti Ayarla
+Change Outfit	Kıyafeti Değiştir
+Restore Outfit	Kıyafeti Geri Yükle
+Stored Headwear:	Saklanan Başlık:
+Stored Shield:	Saklanan Kalkan:
+Teach (Left):	Öğret (Sol):
+Teach (Right):	Öğret (Sağ):
+(current)	(şu anki)
+Set Home Base (	Ana Üssü Ayarla (
+slots left)	yuva kaldı)
+Health:	Sağlık:
+, Magicka:	, Efsun:
+, Stamina:	, Kuvvet:
+Level	Seviye
+Followers Attack:	Takipçiler Saldırsın:
+, Points	, Puan
+Regard:	Saygınlık:
+Alchemy	Simya
+Alteration	Başkalaşım
+Block	Engelleme
+Conjuration	Çağrı
+Destruction	Yıkım
+Enchanting	Tılsımlama
+Illusion	Yanılsama
+Lockpicking	Kilit Açma
+Archery	Okçuluk
+One-Handed	Tek El
+Two-Handed	Çift El
+Pickpocket	Yankesicilik
+Restoration	Yenilenme
+Smithing	Demircilik
+Sneak	Sinsilik
+Speech	Hitabet
+- No Favorites -	- Favori Yok -
+Location:	Konum:
+Followers are on alert	Takipçiler tetikte
+Followers attacking	Takipçilerin saldırdığı hedef:
+healed	şunu iyileştirdi:
+FRAMEWORK WARNING\n\nNether's Follower Framework only shows	TAKİPÇİ SİSTEMİ UYARISI\n\nNether's Follower Framework'ün gösterdiği yuva sayısı:
+follower slots in total (should be 10).\n\nCause: Another mod that is lower in the load order is overwriting the DialogueFollower quest.\n\nSolution: Exit your game and move "nwsFollowerFramework.esp" lower in your load order, as close to the end as you can.	(10 olmalı).\n\nNeden: Yükleme sırasında daha altta olan başka bir mod DialogueFollower görevinin üzerine yazıyor.\n\nÇözüm: Oyundan çık ve "nwsFollowerFramework.esp" dosyasını yükleme sırasında olabildiğince sona al.
+Follower Framework Version	Takipçi Sistemi, sürüm
+Installed	kuruldu
+Follower Framework Updated to Version	Takipçi Sistemi güncellendi, yeni sürüm:
+menu loading...may take a few seconds!	menüsü yükleniyor... birkaç saniye sürebilir!
+inventory menu loading...may take a few seconds!	envanter menüsü yükleniyor... birkaç saniye sürebilir!
+[Search	[Ara
+[Explore	[Gözat
+by Mod]	Moda Göre]
+[View	[Göster
+in Inventory Screen]	Envanter Ekranında]
+[Spawn All	[Tümünü Oluştur
+[Add All	[Tümünü Ekle
+[Continue to Page	[Sonraki Sayfa
+Search for:	Aranacak:
+Search for mod named:	Aranacak modun adı:
+[Search For Mod]	[Mod Ara]
+No matching mods found for search term	Aramayla eşleşen mod bulunamadı:
+items added to inventory.	eşya envantere eklendi.
+perks added.	kazanım eklendi.
+spells added.	büyü eklendi.
+shouts added.	nida eklendi.
+NPCs spawned.	karakter oluşturuldu.
+added.	eklendi.
+added to inventory.	envantere eklendi.
+Spawn how many	Kaç tane oluşturulsun:
+Add how many	Kaç tane eklensin:
+Weapons	Silahlar
+Misc Items	Çeşitli Eşyalar
+Armors	Zırhlar
+Scrolls	Tomarlar
+Books	Kitaplar
+Ammo	Cephane
+Ammos	Cephaneler
+NPCs	Karakterler
+Keys	Anahtarlar
+Potions	İksirler
+Outfits	Kıyafetler
+VoiceTypes	Ses Türleri
+Ingredients	Malzemeler
+Spells	Büyüler
+Shouts	Nidalar
+Perks	Kazanımlar
+Soul Gems	Ruh Cevherleri
+Items	Eşyalar
+[---SKYRIM CHEAT ENGINE---]	[---SKYRIM HİLE MENÜSÜ---]
+[-------OTHER CHEATS------]	[-------DİĞER HİLELER------]
+All Items (Explore)	Bütün Eşyalar (Gözat)
+All Items (Search)	Bütün Eşyalar (Ara)
+Add Dragon Soul	Ejderha Ruhu Ekle
+Add Perk Point	Kazanım Puanı Ekle
+Dispel Active Effects	Etkin Etkileri Kaldır
+Add how many dragon souls?	Kaç ejderha ruhu eklensin?
+Add how many perk points?	Kaç kazanım puanı eklensin?
+Player gained	Kazandığın:
+dragon soul(s).	ejderha ruhu.
+perk point(s).	kazanım puanı.
+added to the Ignore List.	yok sayılanlara eklendi.
+This NPC recently received a gift.	Bu kişi yakın zamanda hediye aldı.
+Simple Relationships: a gift menu is already active.	Basit İlişkiler: Hediye menüsü zaten açık.
+Love/Hate:	Sevgi/Nefret:
+, Love/Hate	, Sevgi/Nefret
+: Love/Hate	: Sevgi/Nefret
+Effective Love/Hate:	Geçerli Sevgi/Nefret:
+Devotion eligibility: Disabled	Bağlılık uygunluğu: Kapalı
+Devotion trial active	Bağlılık sınaması sürüyor
+h remaining	saat kaldı
+Gift cooldown: Ready	Hediye bekleme süresi: Hazır
+Dating ended with	Flört sona erdi:
+This NPC isn't eligible to date right now.	Bu kişi şu an flört etmeye uygun değil.
+Now dating	Flört başladı:
+Parted as friends with	Dostça ayrıldığın kişi:
+Banter requires Friend rank or higher.	Şakalaşmak için en az Arkadaş derecesi gerekir.
+Flirt requires Ally rank or higher.	Flört etmek için en az Müttefik derecesi gerekir.
+is on cooldown.	için beklemen gerekiyor.
+Relationship framework has reached its 512-NPC limit.	İlişki sistemi 512 kişilik sınırına ulaştı.
+Simple Relationships: SexLab could not start a matching scene.	Basit İlişkiler: SexLab uygun bir sahne başlatamadı.
+Married to	Evli olduğu kişi:
+(player)	(sen)
+Married (spouse name unavailable)	Evli (eşinin adı bilinmiyor)
+No vanilla spouse found	Oyunun kendi eşi bulunamadı
+Dating disabled for this gender	Bu cinsiyet için flört kapalı
+Already dating	Zaten flört ediyor
+Below minimum score	En düşük puanın altında
+Stored score below 750	Kayıtlı puanı 750'nin altında
+Race unavailable	Irk bilinmiyor
+Race lacks playable flag	Oynanabilir bir ırk değil
+Already married to player	Zaten seninle evli
+: relationship changed to	: yeni ilişki durumu:
+Dibella's champions are already here.	Dibella'nın şampiyonları zaten burada.
+No active Devotion trial awaits a champion. Speak with your beloved first.	Şampiyon bekleyen bir Bağlılık sınaması yok. Önce sevdiğinle konuş.
+No champion could be found.	Şampiyon bulunamadı.
+Dibella's champions could not appear here. Try again in clear space.	Dibella'nın şampiyonları burada beliremedi. Açık bir alanda yeniden dene.
+is now Devoted.	artık sana Bağlı.
+Trial complete. Return to	Sınama tamamlandı. Yanına dön:
+Loving Devotion: finish one of your eight active trials first.	Sevgi Bağlılığı: Önce süren sekiz sınamandan birini bitir.
+Loving Devotion could not start.	Sevgi Bağlılığı başlatılamadı.
+Loving Devotion: no eligible champion could be found.	Sevgi Bağlılığı: Uygun şampiyon bulunamadı.
+Both	Her İkisi
+Men	Erkekler
+Women	Kadınlar
+None	Yok
+Automatic	Otomatik
+Dominant	Baskın
+Submissive	Uysal
+Enrolled NPCs	Kayıtlı Kişiler
+Unenroll and keep data	Kaydı sil, verileri koru
+Unenroll and delete data	Kaydı ve verileri sil
+Cancel	İptal
+Page	Sayfa
+Remove	Kaldır:
+Ignore list	Yok Sayılanlar
+from the Ignore List?	(Yok Sayılanlar listesinden)?
+Settings	Ayarlar
+View Rank Bands	Derece Aralıkları
+Gifts	Hediyeler
+Debug	Hata Ayıklama
+Are you sure you want to delete all stored data for	Bütün kayıtlı verileri silinecek kişi:
+from the framework? Their stored data will be kept.	(sistemden)? Kayıtlı verileri korunacak.
+[SPECIAL]	[ÖZEL]
+NPCsTracking	Kişi Takibi
+# Oyun içi mod menüsündeki adlar (yalnız MCM alanları)
+vmad:AGO	AGO
+vmad:SKY UI	SKY UI
+vmad:Shout AI Tweaks	Nida Yapay Zekâ Ayarları
+vmad:Ordinator Perks	Ordinator Kazanımları
+vmad:Skyrim Cheat Engine	Skyrim Hile Menüsü
+# Betik iletilerinin yanlış çevrilen parçaları
+has no soul gems left	için ruh cevheri kalmadı
+has something for you...	sana bir şey getirdi...
+has died	öldü
+added to the Ammo List	Cephane Listesine eklendi
+is unable to use this gem for recharging	bu cevheri silahını doldurmak için kullanamıyor
+Dating:	Flört:
+Consummated:	Birleşme:
+Marriage:	Evlilik:
+Devotion eligibility:	Bağlılık uygunluğu:
+Devoted:	Bağlı:
+Relationship rank:	İlişki derecesi:
+SKSE64 is outdated.\nSkyUI will not work correctly!	SKSE64 eski sürümde.\nSkyUI doğru çalışmayacak!
+Minimum dating score:	Flört için en düşük puan:
+# Eşya, kişi ve menü adları (ad: = kayıt metninin tamamı)
+ad:ITO LOCKER	ITO DOLABI
+ad:Hey Overboss!	Selam, Overboss!
+ad:Sticker - Enclave	Çıkartma - Enclave
+ad:Sticker - FOX	Çıkartma - FOX
+ad:Sticker - FOXHOUND	Çıkartma - FOXHOUND
+ad:Sticker - KGB	Çıkartma - KGB
+ad:Sticker - Lambda	Çıkartma - Lambda
+ad:Sticker - MSF	Çıkartma - MSF
+ad:Sticker - NCR	Çıkartma - NCR
+ad:Sticker - Pain	Çıkartma - Acı
+ad:Sticker - SG-1	Çıkartma - SG-1
+ad:Sticker - Snek	Çıkartma - Snek
+ad:Sticker - Xavier	Çıkartma - Xavier
+ad:Paint - Särskilda Operationsgruppen	Boya - Särskilda Operationsgruppen
+ad:Female Companion	Kadın Yol Arkadaşı
+ad:Male Companion	Erkek Yol Arkadaşı
+ad:Announcer	Spiker
+ad:Blunderbuss	Alaybozan
+ad:Tophat	Silindir Şapka
+ad:Vintage Tophat	Eski Silindir Şapka
+ad:Druid Hood	Druid Kukuletası
+ad:Courser Chip	Courser Çipi
+ad:Femur	Uyluk Kemiği
+ad:NailGun	Çivi Tabancası
+ad:Spawn Liberty Prime Fighter	Liberty Prime Savaşçısı Çağır
+ad:Servomech Securitron	Servomek Securitron
+ad:Securitron Ripper	Parçalayıcı Securitron
+ad:Robot Bandana	Robot Bandanası
+ad:Land's End Inn	Land's End Hanı
+ad:L'innocence Location	L'innocence Konumu
+ad:Ash blossom	Kül çiçeği
+ad:IronSights	Gez ve Arpacık
+ad:Iron Sights	Gez ve Arpacık
+ad:Holosight	Holografik Nişangâh
+ad:Browning GlowSights	Browning Parlak Nişangâh
+ad:DS Arms PistolGrip	DS Arms Tabanca Kabzası
+ad:Tyrant PistolGrip	Tyrant Tabanca Kabzası
+ad:Bankside Ruffian Hideaway	Bankside Serseri Sığınağı
+ad:(NONE)	(YOK)
+ad:Default	Varsayılan
+ad:Metal : Default	Metal : Varsayılan
+ad:Tan	Taba
+ad:Redcoat	Kızıl Ceketli
+ad:Officer Johnson	Memur Johnson
+ad:SecuritronLeftGrenadeLauncher	Securitron Sol Bombaatar
+ad:SecuritronLeftRocketLauncher	Securitron Sol Roketatar
+ad:SecuritronRightGrenadeLauncher	Securitron Sağ Bombaatar
+ad:SecuritronRightRocketLauncher	Securitron Sağ Roketatar
+ad:SentryBotLeftRocketLauncher	Nöbetçi Robot Sol Roketatar
+ad:SentryBotRightRocketLauncher	Nöbetçi Robot Sağ Roketatar
+ad:40mm TEST	40mm DENEME
+# Skyrim mod eşyaları
+ad:Dawnstar Caparison	Seheryıldızı At Örtüsü
+ad:Dawnstar Bannered Caparison	Seheryıldızı Sancaklı At Örtüsü
+ad:Cape - Dawnstar	Pelerin - Seheryıldızı
+ad:Cloak - Dawnstar Hide	Pelerin - Seheryıldızı Postu
+ad:Cloak - Dawnstar Linen	Pelerin - Seheryıldızı Keteni
+ad:Falkreath Caparison	Falkreath At Örtüsü
+ad:Falkreath Bannered Caparison	Falkreath Sancaklı At Örtüsü
+ad:Cape - Falkreath	Pelerin - Falkreath
+ad:Cloak - Falkreath Hide	Pelerin - Falkreath Postu
+ad:Cloak - Falkreath Linen	Pelerin - Falkreath Keteni
+ad:Hjaalmarch Caparison	Hjaalmarch At Örtüsü
+ad:Hjaalmarch Bannered Caparison	Hjaalmarch Sancaklı At Örtüsü
+ad:Cape - Hjaalmarch	Pelerin - Hjaalmarch
+ad:Cloak - Hjaalmarch Hide	Pelerin - Hjaalmarch Postu
+ad:Cloak - Hjaalmarch Linen	Pelerin - Hjaalmarch Keteni
+ad:Markarth Caparison	Markarth At Örtüsü
+ad:Markarth Bannered Caparison	Markarth Sancaklı At Örtüsü
+ad:Cape - Markarth	Pelerin - Markarth
+ad:Cloak - Markarth Hide	Pelerin - Markarth Postu
+ad:Cloak - Markarth Linen	Pelerin - Markarth Keteni
+ad:Riften Caparison	Vadikent At Örtüsü
+ad:Riften Bannered Caparison	Vadikent Sancaklı At Örtüsü
+ad:Cape - Riften	Pelerin - Vadikent
+ad:Cloak - Riften Hide	Pelerin - Vadikent Postu
+ad:Cloak - Riften Linen	Pelerin - Vadikent Keteni
+ad:Solitude Caparison	Issızkent At Örtüsü
+ad:Solitude Bannered Caparison	Issızkent Sancaklı At Örtüsü
+ad:Cape - Solitude	Pelerin - Issızkent
+ad:Cloak - Solitude Hide	Pelerin - Issızkent Postu
+ad:Cloak - Solitude Linen	Pelerin - Issızkent Keteni
+ad:Whiterun Caparison	Akçay At Örtüsü
+ad:Whiterun Bannered Caparison	Akçay Sancaklı At Örtüsü
+ad:Cape - Whiterun	Pelerin - Akçay
+ad:Cloak - Whiterun Hide	Pelerin - Akçay Postu
+ad:Cloak - Whiterun Linen	Pelerin - Akçay Keteni
+ad:Winterhold Caparison	Kışhisar At Örtüsü
+ad:Winterhold Bannered Caparison	Kışhisar Sancaklı At Örtüsü
+ad:Cape - Winterhold	Pelerin - Kışhisar
+ad:Cloak - Winterhold Hide	Pelerin - Kışhisar Postu
+ad:Cloak - Winterhold Linen	Pelerin - Kışhisar Keteni
+ad:Windhelm Caparison	Miğferyeli At Örtüsü
+ad:Windhelm Bannered Caparison	Miğferyeli Sancaklı At Örtüsü
+ad:Cape - Windhelm	Pelerin - Miğferyeli
+ad:Cloak - Windhelm Hide	Pelerin - Miğferyeli Postu
+ad:Cloak - Windhelm Linen	Pelerin - Miğferyeli Keteni
+ad:Morthal Caparison	Morthal At Örtüsü
+ad:Morthal Bannered Caparison	Morthal Sancaklı At Örtüsü
+ad:Cape - Morthal	Pelerin - Morthal
+ad:Cloak - Morthal Hide	Pelerin - Morthal Postu
+ad:Cloak - Morthal Linen	Pelerin - Morthal Keteni
+ad:High Hrothgar Caparison	Ulu Hrothgar At Örtüsü
+ad:High Hrothgar Bannered Caparison	Ulu Hrothgar Sancaklı At Örtüsü
+ad:Daedric Buckler	Daedra Küçük Kalkanı
+ad:Daedric Barding	Daedra At Zırhı
+ad:Daedric Claymore	Daedra Çift El Kılıcı
+ad:Daedric Nodachi	Daedra Nodaçisi
+ad:Dwarven Buckler	Dwemer Küçük Kalkanı
+ad:Dwarven Barding	Dwemer At Zırhı
+ad:Dwarven Claymore	Dwemer Çift El Kılıcı
+ad:Dwarven Nodachi	Dwemer Nodaçisi
+ad:Ebony Buckler	Abanoz Küçük Kalkan
+ad:Ebony Barding	Abanoz At Zırhı
+ad:Ebony Claymore	Abanoz Çift El Kılıcı
+ad:Ebony Nodachi	Abanoz Nodaçi
+ad:Glass Buckler	Kristal Küçük Kalkan
+ad:Glass Barding	Kristal At Zırhı
+ad:Glass Claymore	Kristal Çift El Kılıcı
+ad:Glass Nodachi	Kristal Nodaçi
+ad:Orcish Buckler	Ork Küçük Kalkanı
+ad:Orcish Barding	Ork At Zırhı
+ad:Orcish Claymore	Ork Çift El Kılıcı
+ad:Orcish Nodachi	Ork Nodaçisi
+ad:Steel Buckler	Çelik Küçük Kalkan
+ad:Steel Barding	Çelik At Zırhı
+ad:Steel Claymore	Çelik Çift El Kılıcı
+ad:Steel Nodachi	Çelik Nodaçi
+ad:Iron Buckler	Demir Küçük Kalkan
+ad:Iron Barding	Demir At Zırhı
+ad:Iron Claymore	Demir Çift El Kılıcı
+ad:Iron Nodachi	Demir Nodaçi
+ad:Elven Buckler	Elf Küçük Kalkanı
+ad:Elven Barding	Elf At Zırhı
+ad:Elven Claymore	Elf Çift El Kılıcı
+ad:Elven Nodachi	Elf Nodaçisi
+ad:Nordic Buckler	Nord Küçük Kalkanı
+ad:Nordic Barding	Nord At Zırhı
+ad:Nordic Claymore	Nord Çift El Kılıcı
+ad:Nordic Nodachi	Nord Nodaçisi
+ad:Dragonbone Buckler	Ejderkemiği Küçük Kalkan
+ad:Dragonbone Barding	Ejderkemiği At Zırhı
+ad:Dragonbone Claymore	Ejderkemiği Çift El Kılıcı
+ad:Dragonbone Nodachi	Ejderkemiği Nodaçi
+ad:Dragonsteel Buckler	Ejderçeliği Küçük Kalkan
+ad:Dragonsteel Barding	Ejderçeliği At Zırhı
+ad:Dragonsteel Claymore	Ejderçeliği Çift El Kılıcı
+ad:Dragonsteel Nodachi	Ejderçeliği Nodaçi
+ad:Dragonhide Buckler	Ejderderisi Küçük Kalkanı
+ad:Dragonhide Barding	Ejderderisi At Zırhı
+ad:Dragonhide Claymore	Ejderderisi Çift El Kılıcı
+ad:Dragonhide Nodachi	Ejderderisi Nodaçisi
+ad:Silver Buckler	Gümüş Küçük Kalkan
+ad:Silver Barding	Gümüş At Zırhı
+ad:Silver Claymore	Gümüş Çift El Kılıcı
+ad:Silver Nodachi	Gümüş Nodaçi
+ad:Hide Buckler	Post Küçük Kalkan
+ad:Hide Barding	Post At Zırhı
+ad:Hide Claymore	Post Çift El Kılıcı
+ad:Hide Nodachi	Post Nodaçi
+ad:Leather Buckler	Deri Küçük Kalkan
+ad:Leather Barding	Deri At Zırhı
+ad:Leather Claymore	Deri Çift El Kılıcı
+ad:Leather Nodachi	Deri Nodaçi
+ad:Imperial Buckler	İmparatorluk Küçük Kalkanı
+ad:Imperial Barding	İmparatorluk At Zırhı
+ad:Imperial Claymore	İmparatorluk Çift El Kılıcı
+ad:Imperial Nodachi	İmparatorluk Nodaçisi
+ad:Dawnguard Buckler	Şafak Muhafızı Küçük Kalkanı
+ad:Dawnguard Barding	Şafak Muhafızı At Zırhı
+ad:Dawnguard Claymore	Şafak Muhafızı Çift El Kılıcı
+ad:Dawnguard Nodachi	Şafak Muhafızı Nodaçisi
+ad:Sithis Buckler	Sithis Küçük Kalkanı
+ad:Sithis Barding	Sithis At Zırhı
+ad:Sithis Claymore	Sithis Çift El Kılıcı
+ad:Sithis Nodachi	Sithis Nodaçisi
+ad:Wolf Buckler	Kurt Küçük Kalkanı
+ad:Wolf Barding	Kurt At Zırhı
+ad:Wolf Claymore	Kurt Çift El Kılıcı
+ad:Wolf Nodachi	Kurt Nodaçisi
+ad:Noble Buckler	Soylu Küçük Kalkan
+ad:Noble Barding	Soylu At Zırhı
+ad:Noble Claymore	Soylu Çift El Kılıcı
+ad:Noble Nodachi	Soylu Nodaçi
+ad:Steel Nordic Buckler	Çelik Nord Küçük Kalkanı
+ad:Steel Nordic Barding	Çelik Nord At Zırhı
+ad:Steel Nordic Claymore	Çelik Nord Çift El Kılıcı
+ad:Steel Nordic Nodachi	Çelik Nord Nodaçisi
+ad:Steel Scale Buckler	Çelik Pul Küçük Kalkan
+ad:Steel Scale Barding	Çelik Pul At Zırhı
+ad:Steel Scale Claymore	Çelik Pul Çift El Kılıcı
+ad:Steel Scale Nodachi	Çelik Pul Nodaçi
+ad:Winterhold Battlemage Buckler	Kışhisar Savaş Büyücüsü Küçük Kalkanı
+ad:Winterhold Battlemage Barding	Kışhisar Savaş Büyücüsü At Zırhı
+ad:Winterhold Battlemage Claymore	Kışhisar Savaş Büyücüsü Çift El Kılıcı
+ad:Winterhold Battlemage Nodachi	Kışhisar Savaş Büyücüsü Nodaçisi
+ad:Cape - College of Winterhold	Pelerin - Kışhisar Akademisi
+ad:Cape - Companions	Pelerin - Yoldaşlar
+ad:Cape - Dawnguard	Pelerin - Şafak Muhafızı
+ad:Cape - Imperial	Pelerin - İmparatorluk
+ad:Cape - Talos	Pelerin - Talos
+ad:Cloak - Scale	Pelerin - Pul
+ad:Cloak - Brown Linen	Pelerin - Kahverengi Keten
+ad:Buckler of Ysgramor	Ysgramor'un Küçük Kalkanı
+ad:Knight's Claymore	Şövalyenin Çift El Kılıcı
+ad:Phoenix Ninjato	Anka Kuşu Ninja Kılıcı
+ad:Black Dragon Ninjato	Kara Ejderha Ninja Kılıcı
+ad:Blue Dragon Ninjato	Mavi Ejderha Ninja Kılıcı
+ad:Aldmeri Axestaff	Aldmeri Baltalı Asası
+ad:Ethereal Axestaff	Ruhani Baltalı Asa
+ad:Nord Hero Axestaff	Nord Kahramanı Baltalı Asası
+ad:Nord Mail Hauberk	Nord Zincir Zırhı
+ad:Paladin Barbut	Paladin Miğferi
+ad:Seadog Tricorne	Deniz Kurdu Üç Köşeli Şapkası
+ad:Seadog Feathered Tricorne	Deniz Kurdu Tüylü Üç Köşeli Şapkası
+ad:Apotheus Hood	Apotheus Kukuletası
+ad:Bosmer Hood	Bosmer Kukuletası
+ad:Black Sting Greatsword	Kara İğne Büyük Kılıcı
+ad:Dwemer Urn	Dwemer Vazosu
+ad:Armor (Dragonborn)	Zırhlar (Ejderdoğan)
+ad:Enchanted Armor (Dragonborn)	Büyülü Zırhlar (Ejderdoğan)
+ad:Enchanted Weapons (Dragonborn)	Büyülü Silahlar (Ejderdoğan)
+ad:Clothing (Dragonborn)	Giysiler (Ejderdoğan)
+ad:Food & Drink (Dragonborn)	Yiyecek ve İçecek (Ejderdoğan)
+ad:Journals (Dragonborn)	Günlükler (Ejderdoğan)
+ad:Misc Quest Items (Dragonborn)	Çeşitli Görev Eşyaları (Ejderdoğan)
+ad:Notes (Dragonborn)	Notlar (Ejderdoğan)
+ad:Other Crafting Supplies (Dragonborn)	Diğer Üretim Malzemeleri (Ejderdoğan)
+ad:Potions & Poisons (Dragonborn)	İksirler ve Zehirler (Ejderdoğan)
+ad:Quest Jewelry (Dragonborn)	Görev Takıları (Ejderdoğan)
+ad:Unenchanted Jewelry (Dragonborn)	Büyüsüz Takılar (Ejderdoğan)
+ad:Spell Tomes (Dragonborn)	Büyü Kitapları (Ejderdoğan)
+ad:Spider Recipes (Dragonborn)	Örümcek Tarifleri (Ejderdoğan)
+ad:Staffs (Dragonborn)	Asalar (Ejderdoğan)
+ad:Spawn Dwarven Automaton (Dragonborn)	Dwemer Otomatı Çağır (Ejderdoğan)
+ad:Extra Storage	Ek Depo
+ad:Traveling Noble	Gezgin Soylu
+ad:Con. Daedra	Daedra Çağır
+ad:Charmed	Büyülenmiş
+ad:Critterport	Böcek Işınlama
+ad:Mechaport	Makine Işınlama
+ad:Da Dunk	Smaç
+ad:Dodge Roll	Kaçınma Yuvarlanması
+ad:Evangelist	Vaiz
+ad:Maul	Pençeleme
+ad:Wolfkin	Kurt Soyu
+ad:Lobotomize	Zihin Köreltme
+ad:Twister	Hortum
+ad:Skooma Den	Skooma İni
+ad:TheSafe	Kasa
+ad:MeadBarrel	Bal Likörü Fıçısı
+ad:Barkskin	Ağaç Kabuğu Deri
+ad:Circle Dispel Dual Cast	Çember Bozma Çift El Büyü
+ad:Serana Knows Conjure Xivlai Lord	Serana Biliyor: Xivlai Lordu Çağır
+ad:Druidcraft	Druid Sanatı
+ad:Eye of the All-Maker	Her Şeyi Yaratan'ın Gözü
+ad:Yoink	Kapıver
+ad:HealthStealer	Sağlık Hırsızı
+ad:joker	Joker
+ad:Test	Deneme
+ad:Test Dummy	Deneme Mankeni
+ad:Dead Crewmember	Ölü Tayfa
+ad:Dead Passenger	Ölü Yolcu
+ad:Ghostly Vision	Hayaletimsi Görüntü
+ad:Spirit Tutor	Ruh Öğretmen
+ad:Wraith Tutor	Hortlak Öğretmen
+ad:Aspect of Peace	Barışın Sureti
+ad:Thalmor Dominion Justicar	Thalmor Dominion Yargıcı
+ad:Elswyr Ambassador	Elsweyr Elçisi
+ad:HighQueen Sophia	Yüksek Kraliçe Sophia
+ad:[SURV=Swim unharmed in freezing cold water.]	[SURV=Dondurucu suda zarar görmeden yüz.]
+ad:[Playfull] I suppose this means you finally won't be wanting to feed on me.	[Şakacı] Sanırım bu, artık benden beslenmek istemeyeceğin anlamına geliyor.
+ad:I managed to get one up and I didn't get complaints that it wasnt working so I'd say yeah. However I did not get any feedback as to whether or not it impacted load order like it is supposed [not?] to	Bir tane yayınlamayı başardım, çalışmadığına dair şikâyet de gelmedi; yani evet derim. Ama yükleme sırasını etkileyip etkilemediğine dair bir geri bildirim almadım. Etkilemesi gerekiyordu [değil mi?]
+# Büyü modlarının ayar menüsü
+vmad:{0} Hit Threshold	En az {0} hedef
+vmad:{0} LVL DIFF	{0} seviye farkı
+vmad:{0} Points	{0} puan
+vmad:{0} Sec/Pulse	Darbe başına {0} sn
+vmad:{0}% Dmg/Heal	{0}% hasar/iyileştirme
+vmad:{0}% Heavy Stagger	{0}% ağır sendeletme
+vmad:{0}% Magicka Loss	{0}% Efsun kaybı
+vmad:{0}% Max Health Lost	{0}% azami Sağlık kaybı
+vmad:{0}% Max Health	{0}% azami Sağlık
+vmad:Dmg {0}% Health	Hasar: {0}% Sağlık
+vmad:Dmg {0}% Magicka Lost	Hasar: {0}% yitirilen Efsun
+vmad:Costs {0} Charge	{0} şarj harcar
+vmad:Mark {0} Health	İşaret: {0} Sağlık
+vmad:Self Dmg {0}%	Kendine hasar {0}%
+vmad:Stats {0}% Killer	Katilin gücünün {0}%'i
+vmad:Struck -{0} Magicka	Vuruşta -{0} Efsun
+vmad:Lobotomize	Zihin Köreltme
+vmad:Alteration Balance	Başkalaşım Dengesi
+vmad:Conjuration Balance	Çağrı Dengesi
+vmad:Arcane Nexus: Disable Model	Gizem Odağı: Modeli Devre Dışı Bırak
+vmad:Advanced Workshop: Disable Model	Gelişmiş Atölye: Modeli Devre Dışı Bırak
+vmad:Avenging Wraith	İntikamcı Hortlak
+vmad:Bone Collector: Disallow Teleport	Kemik Toplayıcı: Işınlanmayı Engelle
+vmad:Hotwire: Disallow Teleport	Düz Kontak: Işınlanmayı Engelle
+vmad:Speak With Animals: Disallow Teleport	Hayvanlarla Konuşma: Işınlanmayı Engelle
+vmad:Harrowing Dirge	Yürek Parçalayan Ağıt
+vmad:Mimic's Cloak	Taklitçinin Pelerini
+vmad:Magicka Void	Efsun Boşluğu
+vmad:Counterspell	Karşı Büyü
+vmad:Pale Moon	Soluk Ay
+vmad:Repopulate Leveled Lists	Seviyeli Listeleri Yeniden Doldur
+vmad:Scripted Experience Gain	Betikle Kazanılan Deneyim
+vmad:Spawn Backup Vendor	Yedek Satıcı Çağır
+vmad:Spellscribe: Allow Self Cast Spells	Büyü Yazıcısı: Kendine Yapılan Büyülere İzin Ver
+vmad:Thief's Eye: Disable City Worldspace Only	Hırsızın Gözü: Yalnız Şehir Sınırını Kaldır
+vmad:Timed Block: Squelch Message	Zamanlı Engelleme: İletiyi Gizle
+vmad:Troubleshooting	Sorun Giderme
+vmad:Undermine	Dayanak Kırma
+vmad:Welling Blood	Fışkıran Kan
+vmad:Wither Decrepifies Targets	Solma Hedefleri Güçten Düşürür
+vmad:The amount of damage dealt by Lobotomize when the target loses Magicka.	Hedef Efsun kaybettiğinde Zihin Köreltme büyüsünün verdiği hasar.
+vmad:The amount of damage dealt by Harrowing Dirge as a percentage of each target's maximum Health when a target dies.	Bir hedef öldüğünde Yürek Parçalayan Ağıt'ın verdiği hasar; her hedefin azami Sağlığının yüzdesi olarak.
+vmad:The amount of experience granted by the Bloodseeker spell per point of damage or healing.	Kan Avcısı büyüsünün hasar ya da iyileştirme puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Culling Rune spell per point of Health of the targets that fall victim to its instant death.	Ölüm Rünü büyüsünün anında öldürdüğü hedeflerin Sağlık puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Empathic Agony spell per point of damage dealt.	Empatik Acı büyüsünün verilen hasar puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Harrowing Dirge spell per point of damage dealt.	Yürek Parçalayan Ağıt büyüsünün verilen hasar puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Lobotomize spell per point of damage dealt.	Zihin Köreltme büyüsünün verilen hasar puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Magicka Void spell per point of damage dealt.	Efsun Boşluğu büyüsünün verilen hasar puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Mimic's Cloak spell per spell copied.	Taklitçinin Pelerini büyüsünün kopyalanan her büyü için kazandırdığı deneyim.
+vmad:The amount of experience granted by the Scream of Pain spell per point of temporary Health loss.	Acı Çığlığı büyüsünün geçici Sağlık kaybı puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Shalidor's Mirror spell per point of Magicka or Stamina transferred.	Shalidor'un Aynası büyüsünün aktarılan Efsun ya da Kuvvet puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Shockbloom spell per point of damage dealt.	Şok Çiçeği büyüsünün verilen hasar puanı başına kazandırdığı deneyim.
+vmad:The amount of experience granted by the Undermine spell each time it staggers an attacker.	Dayanak Kırma büyüsünün bir saldırganı her sendelettiğinde kazandırdığı deneyim.
+vmad:The amount of Health the target must lose during the course of a Welling Blood spell to trigger the instant death effect.	Fışkıran Kan büyüsünün anında öldürmesi için hedefin büyü süresince yitirmesi gereken Sağlık.
+vmad:The amount of Magicka drained when a target affected by Pale Moon is struck by an attack. When the target runs out of Magicka, Pale Moon is dispelled.	Soluk Ay etkisindeki bir hedefe vurulduğunda tüketilen Efsun. Hedefin Efsunu bitince Soluk Ay bozulur.
+vmad:The chance that the Undermine spell causes the target to stagger for an increased length of time.	Dayanak Kırma büyüsünün hedefi daha uzun süre sendeletme olasılığı.
+vmad:The percentage of a target's current Magicka drained when its spell is interrupted by a Counterspell spell.	Karşı Büyü bir hedefin büyüsünü böldüğünde tüketilen Efsunun, hedefin o anki Efsununa oranı.
+vmad:The percentage of a target's Health dealt as damage to the caster of Finger of Death.	Ölüm Parmağı büyüsünü yapanın gördüğü hasarın, hedefin Sağlığına oranı.
+vmad:The percentage of each target's current Health dealt as damage by the Shockbloom spell. The target also loses Magicka equal to half this percentage of its current Magicka.	Şok Çiçeği'nin verdiği hasarın, hedefin o anki Sağlığına oranı. Hedef ayrıca o anki Efsununun bu oranın yarısı kadarını yitirir.
+vmad:The rate at which the Thrumming Stone spell emits its shockwave pulses.	Tınlayan Taş büyüsünün şok dalgası yayma hızı.
+vmad:When the target of a Culling Rune spell is this many levels below the caster, the target instantly dies.	Ölüm Rünü büyüsünün hedefi, büyüyü yapandan bu kadar seviye düşükse anında ölür.
+# Hayatta kalma kipi açıklamaları ve büyü adları
+ad:[SURV=Reduce <mag> points of Cold.]	[SURV=Soğuk <mag> puan azalır.]
+ad:[SURV=Restore <mag> points of Cold.]	[SURV=Soğuk <mag> puan azalır.]
+ad:[SURV=Reduce <2> points of Hunger.]	[SURV=Açlık <2> puan azalır.]
+ad:[SURV=Reduce <6> points of Hunger.]	[SURV=Açlık <6> puan azalır.]
+ad:[SURV=Reduce <60> points of Hunger.]	[SURV=Açlık <60> puan azalır.]
+ad:[SURV=Reduce <80> points of Hunger.]	[SURV=Açlık <80> puan azalır.]
+ad:[SURV=Restore <2> points of Hunger.]	[SURV=Açlık <2> puan azalır.]
+ad:[SURV=Restore <18> points of Hunger.]	[SURV=Açlık <18> puan azalır.]
+ad:[SURV=Restore <220> points of Hunger.]	[SURV=Açlık <220> puan azalır.]
+ad:[SURV=Restore <380> points of Hunger.]	[SURV=Açlık <380> puan azalır.]
+ad:[SURV=Vampires restore <380> points of Hunger.]	[SURV=Vampirlerin açlığı <380> puan azalır.]
+ad:[SURV=Warmth is increased by <mag> points for <dur> seconds.]	[SURV=Sıcaklık <dur> saniyeliğine <mag> puan artar.]
+ad:Undermine	Dayanak Kırma
+ad:Welling Blood	Fışkıran Kan
+ad:Harrowing Dirge	Yürek Parçalayan Ağıt
+ad:Magicka Void	Efsun Boşluğu
+ad:Mimic's Cloak	Taklitçinin Pelerini
+ad:Avenging Wraith	İntikamcı Hortlak
+ad:Repopulate Leveled Lists	Seviyeli Listeleri Yeniden Doldur
+ad:Shockbloom	Şok Çiçeği
+ad:Pale Moon	Soluk Ay
+ad:Thrumming Stone	Tınlayan Taş
+ad:Culling Rune	Ölüm Rünü
+ad:Empathic Agony	Empatik Acı
+ad:Bloodseeker	Kan Avcısı
+ad:Scream of Pain	Acı Çığlığı
+ad:Finger of Death	Ölüm Parmağı
+ad:Shalidor's Mirror	Shalidor'un Aynası

@@ -295,6 +295,16 @@ namespace BethesdaTrTranslator.Core.Translation
                 (idx, _, state) =>
                 {
                     var entry = entriesList[idx];
+                    // Elle hazırlanmış mod yazısı her şeyden önce gelir; oyunun İngilizce bıraktığı karşılık onu ezemez.
+                    if (ModUiLabels.TryGetScreenText(entry, out string screenTr))
+                    {
+                        entry.TranslatedText = screenTr;
+                        entry.Status = TranslationEntryStatus.GlossaryMatched;
+                        entry.QualityValidated = true;
+                        state.AddPluginTranslate(entry.PluginFileName);
+                        state.GlossaryReady++;
+                        return state;
+                    }
                     if (KeepName(entry))
                     {
                         entry.TranslatedText = entry.OriginalText;

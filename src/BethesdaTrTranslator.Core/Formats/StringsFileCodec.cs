@@ -81,7 +81,7 @@ namespace BethesdaTrTranslator.Core.Formats
                         end++;
 
                     int byteLen = end - (int)absOffset;
-                    text = byteLen > 0 ? encoding.GetString(rawBytes, (int)absOffset, byteLen) : string.Empty;
+                    text = byteLen > 0 ? LenientUtf8.Decode(encoding, rawBytes, (int)absOffset, byteLen) : string.Empty;
                 }
                 else
                 {
@@ -98,7 +98,7 @@ namespace BethesdaTrTranslator.Core.Formats
                     if (safeLen > 0 && rawBytes[strStart + safeLen - 1] == 0)
                         safeLen--;
 
-                    text = safeLen > 0 ? encoding.GetString(rawBytes, strStart, safeLen) : string.Empty;
+                    text = safeLen > 0 ? LenientUtf8.Decode(encoding, rawBytes, strStart, safeLen) : string.Empty;
                 }
 
                 entries.Add(new StringsEntry { Id = id, Text = text });

@@ -8,6 +8,43 @@ namespace BethesdaTrTranslator.Core.Deployment
     /// </summary>
     public static class PluginActivationChecker
     {
+        /// <summary>Etkin eklentilerin yükleme sırası (uzantısız ad → sıra). Liste okunamazsa boş döner.</summary>
+        public static IReadOnlyDictionary<string, int> LoadOrder(GameType gameType, string? localAppDataOverride = null)
+        {
+            var order = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            string? folder = gameType switch
+            {
+                GameType.SkyrimSE => "Skyrim Special Edition",
+                GameType.Fallout4 => "Fallout4",
+                GameType.FalloutNV => "FalloutNV",
+                GameType.Fallout3 => "Fallout3",
+                GameType.OblivionClassic => "Oblivion",
+                _ => null
+            };
+            if (folder == null) return order;
+            string file = Path.Combine(localAppDataOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), folder, "plugins.txt");
+            try
+            {
+                if (File.Exists(file))
+                    foreach (string raw in File.ReadAllLines(file))
+                    {
+                        string line = raw.Trim();
+                        if (line.Length > 0 && line[0] != '#') order[Path.GetFileNameWithoutExtension(line.TrimStart('*').Trim())] = order.Count;
+                    }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return order;
+        }
+
+        /// <summary>Arşivin sahibi olan eklentinin sırası ("Mod - Main.ba2" → Mod); bilinmiyorsa -1.</summary>
+        public static int ArchiveRank(IReadOnlyDictionary<string, int> order, string archivePath)
+        {
+            string name = Path.GetFileNameWithoutExtension(archivePath);
+            if (order.TryGetValue(name, out int rank)) return rank;
+            int cut = name.LastIndexOf(" - ", StringComparison.Ordinal);
+            return cut > 0 && order.TryGetValue(name[..cut], out rank) ? rank : -1;
+        }
+
         /// <param name="translatedPluginNames">File names (e.g. "CombinedArmsNV.esp") we translated.</param>
         /// <param name="localAppDataOverride">For tests; defaults to %LOCALAPPDATA%.</param>
         /// <returns>Names that exist in Data but are not listed in plugins.txt. Empty for other games.</returns>

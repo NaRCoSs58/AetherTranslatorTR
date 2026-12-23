@@ -206,3 +206,14 @@ AÇIK KALANLAR:
 - **Köşeli parantezli notlar** ("[Sigh.]"): çevirmen atınca satır İngilizce kalıyordu, düzeltildi.
 - **Düğme genişliği (kingthings_regular):** button_long 177, button_short 109, button_xtralong 255 piksel. "Varsayılanlar" 226 -> "Sıfırla" 104. "Dön" -> "Geri". `sSkillLevelMaster` "Ana Ses" -> "Usta".
 - **Oblivion Remastered:** yalnız algılanıyor, çevirisi kapalı (.locres/.pak desteği gerekir).
+
+## 23.12.2026 – Skyrim: takipçi (Lydia) menülerinde ve betiklerde İngilizce kalan yazılar
+- **Nerede:** Immersive Citizens takipçi seçme kutusu (Aela, Lydia… "Cancel/Disable"), Nether's Follower Framework ("Wait/Follow", "[Back]", "has learned"), SimpleRelationships, Skyrim Cheat Engine, DSer Archery, Serana Dialogue Add-On.
+- **Nedenler:** "Kelime/Kelime" dosya yolu sanılıyordu; köşeli parantezli düğme motor etiketi sanılıyordu; parçalardan kurulan betik cümleleri atlanıyordu; aynı adlı betikte yükleme sırası yerine alfabeye bakılıyordu.
+- **Betik çözümlemesi (`PexFileCodec.ObjectFlow`):** birleştirilen parçalar, liste dizileri, fonksiyon parametreleri izlenir. Bir değer veriye (karşılaştırma, kayıt, başka betik) ulaşıyorsa dokunulmaz. MCM `Pages` yalnız `OnConfigOpen` içinde yeniden kuruluyorsa çevrilir (kayıtlı oyunda eski ad kalırsa sayfa açılmaz).
+- **Elle yazılmış karşılıklar:** `dictionaries/betik_yazilari_tr.txt` (İngilizce<TAB>Türkçe, `vmad:` = eklentiye gömülü MCM adı).
+- **Betik kaynağı:** Data'daki gevşek betik arşivdekini ezer. Eskiden yalnız arşiv okunuyor, çeviri gevşek dosyanın üstüne yabancı sürümle yazılıyordu (`cwscript.pex`: 148.968 baytlık yeni sürüm yerine eskisi). Artık kaynak, geri alınmış gevşek dosyadır. Mod yöneticisi klasörü olmayan modların Data'daki betikleri de eklentide geçen adlarından bulunup çevrilir.
+- **Bilerek bırakılanlar:** kişi/yer adları, ses ve ejderha dili satırları, `$` anahtarları (karşılığı Türkçe dosyada), sr_core geçmiş metinleri (oyuncuya gösteren yer bulunamadı).
+- **Eşya, kişi ve menü adları:** çeviri hizmeti bazı adları İngilizce geri veriyor ("Sticker - NCR", "Cape - Talos", "ITO LOCKER"), bazılarını yanlış anlıyor (Solitude -> "Yalnızlık", Buckler -> "Toka"). `ad:` satırları her şeyden önce uygulanır; "Spell Tome: X" ve "Scroll of X" aynı karşılığı kullanır.
+- **Bozuk bayt (`LenientUtf8`):** bazı modlar UTF-8 dosyaya Windows-1252 kesme işareti yazıyor; satır "I�ve" diye okunup çevrilmeden kalıyordu (NukaWorldPlus görev günlüğü). Yalnız geçersiz baytlar 1252 olarak okunur, çevrilmeyen adlar da düzgün baytla yazılır.
+- **`[SURV=…]`:** hayatta kalma kipinin eşya açıklaması; etiketin içi oyuncuya gösterilen cümledir, artık çevrilir.

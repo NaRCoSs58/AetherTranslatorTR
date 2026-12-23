@@ -94,8 +94,14 @@ namespace BethesdaTrTranslator.Core.Translation
         public static bool ValidateTagParity(string original, string translated)
         {
             if (IsTrusted(original, translated)) return true;
+            if (original?.Trim() is "[Back]" or "[SPECIAL]") return translated?.Trim() is "[Geri]" or "[ÖZEL]" || translated == original; // tek başına menü seçeneği, tuş kodu değil
+            // Hayatta kalma kipinin eşya açıklaması: köşeli parantezin içi oyuncunun okuduğu cümledir.
+            if (Survival.Match(original ?? string.Empty) is { Success: true } o)
+                return translated == original || Survival.Match(translated ?? string.Empty) is { Success: true } t && TokensMatch(o.Groups[1].Value, t.Groups[1].Value);
             return TokensMatch(original, translated);
         }
+
+        private static readonly Regex Survival = new(@"^\[SURV=([^\[\]]*)\]$", RegexOptions.Compiled);
 
         private static bool TokensMatch(string original, string? translated)
         {
@@ -189,6 +195,8 @@ namespace BethesdaTrTranslator.Core.Translation
         private static readonly Regex PathLike = new(
             @"^[^\s<>]*[\\/][^<>]*$|^[^\s<>]+\.(?:nif|dds|hkx|swf|wav|xwm|fuz|lip|pex|psc|esp|esm|esl|bsa|ba2|txt|ini|xml|tri|egm|bto|btr|kf|gfx)$",
             RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        // Menü seçenekleri: Wait/Follow, Cancel/Disable. Yol değil, okunan yazıdır.
+        private static readonly Regex SlashChoice = new(@"^[A-Z][a-z]+(?:/[A-Z][a-z]+)+$", RegexOptions.Compiled);
         private static readonly Regex IdentifierLike = new(
             @"^(?=[A-Za-z0-9_]*(?:[a-z][A-Z]|[A-Za-z]\d|_))[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
 
@@ -199,8 +207,8 @@ namespace BethesdaTrTranslator.Core.Translation
         public static bool IsEnginePathOrIdentifier(string? text)
         {
             string t = (text ?? string.Empty).Trim();
-            if (t.Length < 3) return false;
-            if (PathLike.IsMatch(t) && !t.Contains("://", StringComparison.Ordinal) && t.IndexOf(' ') < 0)
+            if (t.Length < 3 || ModUiLabels.AllScriptTexts.ContainsKey(t) || ModUiLabels.AllScriptTexts.ContainsKey("ad:" + t)) return false;
+            if (PathLike.IsMatch(t) && !SlashChoice.IsMatch(t) && !t.Contains("://", StringComparison.Ordinal) && t.IndexOf(' ') < 0)
                 return true;
             if (t.IndexOfAny(new[] { '\\' }) >= 0 && Regex.IsMatch(t, @"\.[A-Za-z0-9]{2,4}$"))
                 return true;

@@ -223,6 +223,12 @@ namespace BethesdaTrTranslator.Core.Games
             // loose files in the isolated mod output, so direct-install runs never extract them.
             bool scanScripts = includeModContent &&
                 GameCatalog.GetFamily(profile.GameType) is GameFamily.Skyrim or GameFamily.Fallout4;
+            var loadOrder = Deployment.PluginActivationChecker.LoadOrder(profile.GameType);
+            bool LoadsAfter(string a, string b)
+            {
+                int ra = Deployment.PluginActivationChecker.ArchiveRank(loadOrder, a), rb = Deployment.PluginActivationChecker.ArchiveRank(loadOrder, b);
+                return ra != rb ? ra > rb : string.Compare(a, b, StringComparison.OrdinalIgnoreCase) >= 0;
+            }
             var archiveScripts = new Dictionary<string, (string Archive, byte[]? Bytes)>(StringComparer.OrdinalIgnoreCase);
             var archiveModTranslations = new Dictionary<string, (string Archive, byte[] Bytes)>(StringComparer.OrdinalIgnoreCase);
             string dataPath = Path.Combine(installPath, "Data");
@@ -345,9 +351,9 @@ namespace BethesdaTrTranslator.Core.Games
                             }
                             foreach (var (spath, sbytes) in localScripts)
                             {
-                                // Later archive name wins, matching engine load order for same-named scripts.
+                                // Aynı adlı betikte oyundaki gibi yükleme sırası sonraki olan geçerlidir; sıra bilinmiyorsa ada bakılır.
                                 if (!archiveScripts.TryGetValue(spath, out var existingScript) ||
-                                    string.Compare(arch, existingScript.Archive, StringComparison.OrdinalIgnoreCase) >= 0)
+                                    LoadsAfter(arch, existingScript.Archive))
                                     archiveScripts[spath] = (arch, sbytes);
                             }
                             foreach (var (vpath, bytes) in localStrings)
@@ -408,7 +414,8 @@ namespace BethesdaTrTranslator.Core.Games
                     .Where(p => !string.IsNullOrEmpty(p.SourceDirectory))
                     .Select(p => p.SourceDirectory!)
                     .Distinct(StringComparer.OrdinalIgnoreCase));
-                AddPapyrusScriptText(looseRoots, archiveScripts, encoding, workspace);
+                AddPapyrusScriptText(looseRoots, archiveScripts, encoding, workspace,
+                    modsOnly ? dataPath : null, pluginList.Where(p => string.IsNullOrEmpty(p.SourceDirectory)).Select(p => p.FilePath).ToList());
                 AddModTranslationFiles(looseRoots, archiveModTranslations, workspace, dataPath);
             }
 
@@ -896,15 +903,71 @@ namespace BethesdaTrTranslator.Core.Games
             }
         }
 
+        /// <summary>Eklentinin baytlarında uzunluk önekiyle (u16) duran, betik adı olabilecek kelimeler.</summary>
+        internal static HashSet<string> ScriptNamesIn(byte[] b)
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            static bool Ok(byte c) => c is >= (byte)'0' and <= (byte)'9' or >= (byte)'A' and <= (byte)'Z' or >= (byte)'a' and <= (byte)'z' or (byte)'_' or (byte)':';
+            for (int i = 2; i < b.Length; i++)
+            {
+                if (!Ok(b[i])) continue;
+                int len = b[i - 2] | b[i - 1] << 8;
+                if (len is < 3 or > 128 || i + len > b.Length) continue;
+                int k = 0;
+                while (k < len && Ok(b[i + k])) k++;
+                if (k == len) names.Add(Encoding.ASCII.GetString(b, i, len));
+            }
+            return names;
+        }
+
         private static void AddPapyrusScriptText(
             IReadOnlyList<string> looseRoots,
             IReadOnlyDictionary<string, (string Archive, byte[]? Bytes)> archived,
             Encoding encoding,
-            ExtractionWorkspace workspace)
+            ExtractionWorkspace workspace,
+            string? modDataPath = null,
+            IReadOnlyList<string>? manualPlugins = null)
         {
             var scripts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in archived)
                 scripts[kv.Key.Replace('/', '\\')] = kv.Value.Bytes;
+
+            void AddLoose(string rel, string file)
+            {
+                try
+                {
+                    byte[] bytes = File.ReadAllBytes(file);
+                    if (IsMcmScript(bytes)) workspace.McmScriptNames.Add(Path.GetFileNameWithoutExtension(file));
+                    scripts[rel] = TryFindScriptText(bytes, encoding) ? bytes : null;
+                }
+                catch (IOException) { scripts[rel] = null; }
+            }
+
+            // Yalnızca modlar çevrilirken: oyun, arşivdeki betik yerine Data'daki gevşek kopyayı çalıştırır; kaynak da o olmalı.
+            // Elle Data'ya kurulmuş (mod yöneticisi klasörü olmayan) modların betikleri, eklentide geçen adlarından bulunur.
+            if (modDataPath != null)
+            {
+                foreach (string rel in scripts.Keys.ToList())
+                {
+                    string file = Path.Combine(modDataPath, rel);
+                    if (File.Exists(file)) AddLoose(rel, file);
+                }
+                string dataScripts = Path.Combine(modDataPath, "Scripts");
+                if (manualPlugins is { Count: > 0 } && Directory.Exists(dataScripts))
+                {
+                    var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (string plugin in manualPlugins)
+                    {
+                        try { used.UnionWith(ScriptNamesIn(File.ReadAllBytes(plugin))); }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                    }
+                    foreach (string file in Directory.EnumerateFiles(dataScripts, "*.pex", SearchOption.AllDirectories))
+                    {
+                        string rel = Path.Combine("Scripts", Path.GetRelativePath(dataScripts, file));
+                        if (!scripts.ContainsKey(rel) && used.Contains(Path.GetRelativePath(dataScripts, file)[..^4].Replace('\\', ':'))) AddLoose(rel, file);
+                    }
+                }
+            }
 
             // Loose files override archived scripts.
             foreach (string root in looseRoots)
@@ -913,14 +976,7 @@ namespace BethesdaTrTranslator.Core.Games
                 if (!Directory.Exists(scriptsDir)) continue;
                 foreach (string file in Directory.EnumerateFiles(scriptsDir, "*.pex", SearchOption.AllDirectories))
                 {
-                    string rel = Path.Combine("Scripts", Path.GetRelativePath(scriptsDir, file));
-                    try
-                    {
-                        byte[] bytes = File.ReadAllBytes(file);
-                        if (IsMcmScript(bytes)) workspace.McmScriptNames.Add(Path.GetFileNameWithoutExtension(file));
-                        scripts[rel] = TryFindScriptText(bytes, encoding) ? bytes : null;
-                    }
-                    catch (IOException) { scripts[rel] = null; }
+                    AddLoose(Path.Combine("Scripts", Path.GetRelativePath(scriptsDir, file)), file);
                 }
             }
 

@@ -166,6 +166,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             private readonly List<string> _roots = new();
             private readonly List<string> _archives;
             private readonly string _data;
+            private bool _inData; // doğrudan Data'ya kurulmuş mod: gevşek betikleri de çeviriye girer
             private HashSet<string>? _scripts;
 
             public OwnedFiles(IEnumerable<DiscoveredPlugin> plugins, string data)
@@ -177,11 +178,12 @@ namespace BethesdaTrTranslator.Core.Deployment
                     _exact.Add(Path.GetFullPath(p.FilePath));
                     if (!string.IsNullOrEmpty(p.StagingFilePath)) _exact.Add(Path.GetFullPath(p.StagingFilePath!));
                     _bases.Add(Path.GetFileNameWithoutExtension(p.FilePath));
+                    if (string.IsNullOrEmpty(p.SourceDirectory)) _inData = true;
                     foreach (string? dir in new[] { p.SourceDirectory, string.IsNullOrEmpty(p.StagingFilePath) ? null : Path.GetDirectoryName(p.StagingFilePath) })
                     {
                         if (string.IsNullOrEmpty(dir)) continue;
                         string root = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
-                        if (!root.Equals(_data, StringComparison.OrdinalIgnoreCase)) _roots.Add(root);
+                        if (!root.Equals(_data, StringComparison.OrdinalIgnoreCase)) _roots.Add(root); else _inData = true;
                     }
                 }
                 _archives = list.SelectMany(p => p.LinkedArchivePaths).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -199,7 +201,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                     int cut = name.LastIndexOf('_');
                     return cut > 0 && _bases.Contains(name[..cut]);
                 }
-                return rel.StartsWith(@"Scripts\", StringComparison.OrdinalIgnoreCase) && Scripts().Contains(rel);
+                return rel.StartsWith(@"Scripts\", StringComparison.OrdinalIgnoreCase) && (_inData || Scripts().Contains(rel));
             }
 
             private HashSet<string> Scripts()

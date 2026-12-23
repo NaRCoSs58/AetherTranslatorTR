@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using BethesdaTrTranslator.Core.Formats;
+using BethesdaTrTranslator.Core.Translation;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -38,15 +39,38 @@ namespace BethesdaTrTranslator.Tests
             var analysis = PexFileCodec.Analyze(script, Utf8);
 
             var translatable = analysis.Translatable.Select(t => t.Text).OrderBy(t => t, StringComparer.Ordinal).ToList();
-            Assert.Equal(new[] { "Enable feature", "Hello traveler", "On" }, translatable);
-            // Concatenated fragments and translation keys are never auto-translated.
-            Assert.Contains(analysis.SkippedRisky, t => t.Text == "You found ");
-            Assert.Contains(analysis.SkippedRisky, t => t.Text == " gold");
+            Assert.Equal(new[] { " gold", "Enable feature", "Hello traveler", "On", "You found " }, translatable);
+            // Translation keys and data are never auto-translated.
             Assert.Contains(analysis.SkippedRisky, t => t.Text == "$MCM_Key");
             Assert.Contains(analysis.SkippedRisky, t => t.Text == "MyKey");
             Assert.Contains(analysis.SkippedRisky, t => t.Text == "Shared");
             Assert.DoesNotContain(analysis.Translatable, t => t.Text == "OnInit");
             Assert.Equal(bigEndian, script.IsBigEndian);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void FragmentsReachingData_StayUntouched(bool bigEndian)
+        {
+            var b = new PexBuilder(bigEndian);
+            b.StrCat("::temp0", Lit("Slot name "), Lit(" suffix"));
+            b.CallStatic("debug", "messagebox", Id("::temp0"));
+            b.CallStatic("storageutil", "setstringvalue", None(), Id("::temp0"));
+            b.StrCat("::temp1", Lit("<font color='#FF0000'>"), Lit("Warning text"));
+            b.CallStatic("debug", "messagebox", Id("::temp1"));
+            var a = PexFileCodec.Analyze(PexFileCodec.Read(b.Build()), Utf8);
+            Assert.Equal(new[] { "Warning text" }, a.Translatable.Select(t => t.Text));
+        }
+
+        [Fact]
+        public void CuratedScriptTexts_AreSafeAndTurkish()
+        {
+            Assert.True(ModUiLabels.AllScriptTexts.Count > 250);
+            foreach (var kv in ModUiLabels.AllScriptTexts)
+                Assert.True(TagProtector.IsEngineSafe(System.Text.RegularExpressions.Regex.Replace(kv.Key, "^(ad|vmad):", ""), kv.Value), kv.Key);
+            Assert.False(TagProtector.IsEnginePathOrIdentifier("Wait/Follow"));
+            Assert.True(TagProtector.IsEnginePathOrIdentifier("textures/armor/iron.dds"));
         }
 
         [Theory]
@@ -317,6 +341,27 @@ namespace BethesdaTrTranslator.Tests
                 U16(s, (ushort)bytes.Length);
                 s.Write(bytes);
             }
+        }
+    
+        [Fact]
+        public void StrayWindowsBytesInUtf8_AreReadAsLetters()
+        {
+            byte[] b = { (byte)'I', 0x92, (byte)'v', (byte)'e', (byte)' ', 0xC4, 0x9F, (byte)' ', 0xE4, (byte)'r', 0xE9 };
+            Assert.Equal("I’ve ğ äré", LenientUtf8.Decode(System.Text.Encoding.UTF8, b, 0, b.Length));
+        }
+        [Fact]
+        public void ScriptNames_AreReadFromPluginBytes()
+        {
+            var b = new System.Collections.Generic.List<byte> { 0, 9, (byte)'x', 1, 0 };
+            foreach (string n in new[] { "MyMod_QuestScript", "Ns:Sub:Script" })
+            {
+                b.Add((byte)n.Length); b.Add(0);
+                b.AddRange(System.Text.Encoding.ASCII.GetBytes(n));
+                b.AddRange(new byte[] { 0, 2, 0 });
+            }
+            var names = BethesdaTrTranslator.Core.Games.PluginScanner.ScriptNamesIn(b.ToArray());
+            Assert.Contains("MyMod_QuestScript", names);
+            Assert.Contains("ns:sub:script", names);
         }
     }
 }

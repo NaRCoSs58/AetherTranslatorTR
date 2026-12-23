@@ -495,6 +495,12 @@ namespace BethesdaTrTranslator.Core.Formats
                             subrecords[i] = (sub.Type, newBytes);
                             anyModified = true;
                         }
+                        else if (encoding.CodePage == 65001 && encoding.GetString(sub.Data).IndexOf('\uFFFD') >= 0)
+                        {
+                            // Çevrilmeyen ad ("Björnbär") bozuk baytla kalırsa oyunda kutucuk çıkar.
+                            subrecords[i] = (sub.Type, encoding.GetBytes(DecodeNullTerminated(sub.Data, encoding) + "\0"));
+                            anyModified = true;
+                        }
                     }
 
                     if (!anyModified)
@@ -641,7 +647,7 @@ namespace BethesdaTrTranslator.Core.Formats
                 if (nul >= 0) len = nul;
             }
 
-            return len > 0 ? encoding.GetString(data, 0, len) : string.Empty;
+            return len > 0 ? LenientUtf8.Decode(encoding, data, 0, len) : string.Empty;
         }
 
         /// <summary>Human-readable label (not an identifier, path, $key or code-like token).</summary>

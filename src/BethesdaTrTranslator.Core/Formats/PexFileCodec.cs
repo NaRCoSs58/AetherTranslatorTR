@@ -26,7 +26,7 @@ namespace BethesdaTrTranslator.Core.Formats
         public int StringTableEnd { get; internal set; }
         public int StringCount => Strings.Count;
 
-        public string GetString(int index, Encoding encoding) => encoding.GetString(Strings[index]);
+        public string GetString(int index, Encoding encoding) => LenientUtf8.Decode(encoding, Strings[index], 0, Strings[index].Length);
     }
 
     public sealed class PexText
@@ -50,7 +50,8 @@ namespace BethesdaTrTranslator.Core.Formats
     /// </summary>
     public static class PexFileCodec
     {
-        private const byte OpAssign = 13, OpCast = 14, OpCallMethod = 23, OpCallParent = 24, OpCallStatic = 25, OpStrCat = 27;
+        private const byte OpAssign = 13, OpCast = 14, OpCallMethod = 23, OpCallParent = 24, OpCallStatic = 25, OpStrCat = 27,
+            OpNot = 10, OpCmpEq = 15, OpJumpTrue = 21, OpJumpFalse = 22, OpReturn = 26, OpPropGet = 28, OpArrayCreate = 30, OpArrayLength = 31, OpArrayGet = 32, OpArraySet = 33;
 
         // (fixed args, has varargs) per opcode, index = opcode (Champollion Instruction.cpp).
         private static readonly (int Args, bool VarArgs)[] OpInfo =
@@ -95,6 +96,25 @@ namespace BethesdaTrTranslator.Core.Formats
             ["SetSliderOptionValue"] = new[] { 2 },
             ["ShowMessage"] = new[] { 0, 2, 3 },
             ["SetTitleText"] = new[] { 0 },
+            ["SetMenuDialogOptions"] = new[] { 0 },
+            // SkyUI MCM, durum adıyla çalışan sürümler: ilk parametre durum adıdır, çevrilmez.
+            ["AddTextOptionST"] = new[] { 1, 2 },
+            ["AddToggleOptionST"] = new[] { 1 },
+            ["AddSliderOptionST"] = new[] { 1, 3 },
+            ["AddMenuOptionST"] = new[] { 1, 2 },
+            ["AddColorOptionST"] = new[] { 1 },
+            ["AddKeyMapOptionST"] = new[] { 1 },
+            ["AddInputOptionST"] = new[] { 1, 2 },
+            ["SetTextOptionValueST"] = new[] { 0 },
+            ["SetMenuOptionValueST"] = new[] { 0 },
+            ["SetInputOptionValueST"] = new[] { 0 },
+            ["SetSliderOptionValueST"] = new[] { 1 },
+            // UILib / UIExtensions liste ve yazı pencereleri
+            ["ShowList"] = new[] { 0, 1 },
+            ["ShowTextInput"] = new[] { 0 },
+            ["AddEntryItem"] = new[] { 0 },
+            // Nether's Follower Framework bildirimi
+            ["UINotifyPlayer"] = new[] { 0 },
             // ObjectReference / Actor
             ["SetDisplayName"] = new[] { 0 },
         };
@@ -104,6 +124,9 @@ namespace BethesdaTrTranslator.Core.Formats
         {
             "debug.trace", "debug.tracestack", "debug.traceuser", "debug.traceconditional", "debug.tracefunction"
         };
+
+        // Dönen metni doğrudan ekrana yazılan işlevler (SkyUI tuş çakışması iletisi).
+        private static readonly HashSet<string> UiReturnFunctions = new(StringComparer.OrdinalIgnoreCase) { "GetCustomControl" };
 
         public static PexScript Read(byte[] raw)
         {
@@ -264,7 +287,7 @@ namespace BethesdaTrTranslator.Core.Formats
 
             private void ReadObject()
             {
-                Name();
+                _flow = new ObjectFlow { Name = NameText() };
                 _p += 4;                     // object data size
                 Name(); Name();              // parent, doc
                 if (!_be) _p += 1;           // const
@@ -302,8 +325,8 @@ namespace BethesdaTrTranslator.Core.Formats
                     if ((flags & 4) != 0) Name();
                     else
                     {
-                        if ((flags & 1) != 0) ReadFunction();
-                        if ((flags & 2) != 0) ReadFunction();
+                        if ((flags & 1) != 0) ReadFunction(string.Empty);
+                        if ((flags & 2) != 0) ReadFunction(string.Empty);
                     }
                 }
                 int states = U16();
@@ -311,8 +334,9 @@ namespace BethesdaTrTranslator.Core.Formats
                 {
                     Name();
                     int fns = U16();
-                    for (int j = 0; j < fns; j++) { Name(); ReadFunction(); }
+                    for (int j = 0; j < fns; j++) { string fn = NameText(); ReadFunction(fn); }
                 }
+                ResolveFlow();
                 if (!_be && _s.GameId == 3)
                 {
                     // Fallout 76 (v3.15): trailing per-object list of state names (u16 count + u16 indices).
@@ -322,16 +346,50 @@ namespace BethesdaTrTranslator.Core.Formats
                 }
             }
 
-            private void ReadFunction()
+            /// <summary>
+            /// Bir betik nesnesinin metin akışı. Öğe: sıfır ve üstü = metin tablosu sırası, sıfırın altı = düğüm
+            /// (değişken, parametre, dizi, dönüş değeri). Kararlar nesnenin tamamı okunduktan sonra verilir; böylece
+            /// parça parça kurulan cümleler ve dizi menüler de yalnızca ekrana gidiyorsa çevrilebilir.
+            /// </summary>
+            private sealed class ObjectFlow
             {
+                public string Name = string.Empty;
+                public readonly Dictionary<string, int> Ids = new(StringComparer.OrdinalIgnoreCase);
+                public readonly Dictionary<int, HashSet<int>> Content = new(), Alias = new(); // Alias: aynı diziyi gösteren düğümler
+                public readonly HashSet<int> Ui = new(), Risky = new(), Fragments = new(), External = new();
+                public readonly HashSet<string> Functions = new(StringComparer.OrdinalIgnoreCase);
+                public readonly Dictionary<string, HashSet<string>> Calls = new(StringComparer.OrdinalIgnoreCase);
+                public readonly List<string> PageWriters = new();
+                public readonly List<(int Page, int Other)> PageCompares = new();
+
+                public int Node(string key)
+                {
+                    if (!Ids.TryGetValue(key, out int id)) { id = -1 - Ids.Count; Ids[key] = id; Content[id] = new HashSet<int>(); Alias[id] = new HashSet<int>(); }
+                    return id;
+                }
+            }
+
+            private const string PagesKey = "m:::Pages_var";
+            private const string CurrentPageKey = "m:::CurrentPage_var";
+            private ObjectFlow _flow = new();
+            private string _fn = string.Empty;
+            private int _fnSeq;
+            private Dictionary<string, int> _params = new(StringComparer.OrdinalIgnoreCase);
+            private HashSet<string> _locals = new(StringComparer.OrdinalIgnoreCase);
+
+            private void ReadFunction(string name)
+            {
+                _fn = name; _fnSeq++;
+                _params = new(StringComparer.OrdinalIgnoreCase);
+                _locals = new(StringComparer.OrdinalIgnoreCase);
+                if (name.Length > 0) _flow.Functions.Add(name);
                 Name(); Name(); _p += 4; _p += 1; // return type, doc, user flags, flags
                 int pars = U16();
-                for (int i = 0; i < pars; i++) { Name(); Name(); }
+                for (int i = 0; i < pars; i++) { _params[NameText()] = i; Name(); }
                 int locals = U16();
-                for (int i = 0; i < locals; i++) { Name(); Name(); }
+                for (int i = 0; i < locals; i++) { _locals.Add(NameText()); Name(); }
 
-                // Per-function forward data flow: which literals may a variable hold?
-                var flow = new Dictionary<int, HashSet<int>>();
+                var temps = new Dictionary<string, HashSet<int>>(StringComparer.OrdinalIgnoreCase);
                 int count = U16();
                 for (int n = 0; n < count; n++)
                 {
@@ -348,58 +406,148 @@ namespace BethesdaTrTranslator.Core.Formats
                         varArgs = new Value[c.Int];
                         for (int i = 0; i < c.Int; i++) varArgs[i] = ReadValue();
                     }
-                    Track(op, args, varArgs, flow);
+                    Track(op, args, varArgs, temps);
                 }
             }
 
-            private void Track(byte op, Value[] args, Value[] varArgs, Dictionary<int, HashSet<int>> flow)
+            private static bool IsTemp(string name) => name.StartsWith("::temp", StringComparison.OrdinalIgnoreCase);
+
+            private int VarNode(string name)
+            {
+                if (_params.TryGetValue(name, out int p)) return ParamNode(_fn, p);
+                if (_locals.Contains(name)) return _flow.Node($"l:{_fnSeq}:{name}");
+                int id = _flow.Node("m:" + name);
+                _flow.External.Add(id); // betik üyesi: başka betik de okuyabilir
+                return id;
+            }
+
+            private int ParamNode(string fn, int i) => _flow.Node(fn.Length == 0 ? $"p:{_fnSeq}::{i}" : $"p:{fn}:{i}");
+
+            private void Track(byte op, Value[] args, Value[] varArgs, Dictionary<string, HashSet<int>> temps)
             {
                 HashSet<int> Carried(Value v)
                 {
                     if (v.IsLiteral) return new HashSet<int> { v.Index };
-                    if (v.IsIdentifier && flow.TryGetValue(v.Index, out var set)) return set;
-                    return new HashSet<int>();
+                    if (!v.IsIdentifier) return new HashSet<int>();
+                    string n = Text(v.Index);
+                    if (IsTemp(n)) return temps.TryGetValue(n, out var set) ? new HashSet<int>(set) : new HashSet<int>();
+                    return n.Equals("self", StringComparison.OrdinalIgnoreCase) ? new HashSet<int>() : new HashSet<int> { VarNode(n) };
                 }
+                void Store(Value dest, HashSet<int> items)
+                {
+                    if (!dest.IsIdentifier) return;
+                    string n = Text(dest.Index);
+                    if (IsTemp(n)) { temps[n] = items; return; }
+                    int node = VarNode(n);
+                    items.Remove(node);
+                    _flow.Content[node].UnionWith(items);
+                    _flow.Alias[node].UnionWith(items.Where(i => i < 0));
+                }
+                void Drop(Value dest) { if (dest.IsIdentifier && IsTemp(Text(dest.Index))) temps.Remove(Text(dest.Index)); }
+                bool IsSelf(Value v) => v.IsIdentifier && Text(v.Index).Equals("self", StringComparison.OrdinalIgnoreCase);
 
-                if (op == OpAssign || op == OpCast)
+                switch (op)
                 {
-                    flow[args[0].Index] = new HashSet<int>(Carried(args[1]));
-                    return;
-                }
-                if (op == OpStrCat)
-                {
-                    // Sentence fragments ("You found " + n + " gold") cannot be translated one piece at a time:
-                    // Turkish word order differs and edge spaces would be lost. They stay English until a
-                    // sentence-level rewrite exists, and are listed in SkippedRisky.
-                    var set = new HashSet<int>(Carried(args[1]));
-                    set.UnionWith(Carried(args[2]));
-                    // İstisna: "Etiket: " + değer kalıbı (ör. "Added to leveled lists: " + ad). Sözcük sırası
-                    // değişmediği için etiket parçası tek başına güvenle çevrilir; kenar boşluğu geri eklenir.
-                    foreach (int idx in set)
-                        if (!IsLabelFragment(idx)) _s.RiskyLiteralIndices.Add(idx);
-                    flow[args[0].Index] = set;
-                    return;
+                    case OpAssign:
+                    case OpCast:
+                        Store(args[0], Carried(args[1]));
+                        return;
+                    case OpStrCat:
+                    {
+                        var set = Carried(args[1]);
+                        set.UnionWith(Carried(args[2]));
+                        foreach (var v in new[] { args[1], args[2] })
+                            foreach (int i in Carried(v)) _flow.Fragments.Add(i);
+                        Store(args[0], set);
+                        return;
+                    }
+                    case OpCmpEq:
+                    {
+                        // Boş metinle karşılaştırma çeviriden etkilenmez.
+                        if (args.Skip(1).Any(v => v.IsLiteral && _s.Strings[v.Index].Length == 0)) { Drop(args[0]); return; }
+                        var left = Carried(args[1]); var right = Carried(args[2]);
+                        int? page = PageItem(left) ?? PageItem(right);
+                        if (page != null)
+                            foreach (int i in left.Concat(right)) { if (i != page) _flow.PageCompares.Add((page.Value, i)); }
+                        // Sabitle karşılaştırılan değişkenin öteki metinleri sonucu değiştirmez; yalnız o sabit yerinde kalmalıdır.
+                        else if (args[1].IsLiteral || args[2].IsLiteral) _flow.Risky.UnionWith(args[1].IsLiteral ? left : right);
+                        else { _flow.Risky.UnionWith(left); _flow.Risky.UnionWith(right); }
+                        Drop(args[0]);
+                        return;
+                    }
+                    case OpArrayCreate:
+                        Store(args[0], new HashSet<int> { _flow.Node($"a:{_fnSeq}:{_p}") });
+                        return;
+                    case OpArrayLength:
+                        Drop(args[0]);
+                        return;
+                    case OpArrayGet:
+                        Store(args[0], Carried(args[1]));
+                        return;
+                    case OpArraySet:
+                    {
+                        var value = Carried(args[2]);
+                        var todo = new Stack<int>(Carried(args[0]).Where(i => i < 0));
+                        var seen = new HashSet<int>();
+                        while (todo.Count > 0)
+                        {
+                            int node = todo.Pop();
+                            if (!seen.Add(node)) continue;
+                            if (node == _flow.Node(PagesKey) && _fn.Length > 0) _flow.PageWriters.Add(_fn);
+                            foreach (int inner in _flow.Alias[node]) todo.Push(inner);
+                            _flow.Content[node].UnionWith(value.Where(i => i != node));
+                        }
+                        if (seen.Count == 0) _flow.Risky.UnionWith(value);
+                        return;
+                    }
+                    case OpPropGet when IsSelf(args[1]):
+                        Store(args[2], new HashSet<int> { VarNode("::" + Text(args[0].Index) + "_var") });
+                        return;
+                    case OpReturn when _fn.Length > 0:
+                    {
+                        int ret = _flow.Node("r:" + _fn);
+                        _flow.External.Add(ret);
+                        _flow.Content[ret].UnionWith(Carried(args[0]).Where(i => i != ret));
+                        if (UiReturnFunctions.Contains(_fn)) _flow.Ui.Add(ret);
+                        return;
+                    }
                 }
 
                 int[]? uiParams = null;
                 bool neutral = false;
+                string own = string.Empty;
                 if (op == OpCallStatic && args[0].IsIdentifier && args[1].IsIdentifier)
                 {
                     string key = Text(args[0].Index) + "." + Text(args[1].Index);
                     UiStaticCalls.TryGetValue(key, out uiParams);
                     neutral = NeutralStaticCalls.Contains(key);
+                    if (key.Equals("stringutil.getlength", StringComparison.OrdinalIgnoreCase)) { Drop(args[2]); return; }
+                    if (key.Equals("stringutil.substring", StringComparison.OrdinalIgnoreCase) && varArgs.Length > 0 && !varArgs[0].IsLiteral)
+                    { Store(args[2], Carried(varArgs[0])); return; } // uzun metni kısaltma
+                    if (Text(args[0].Index).Equals(_flow.Name, StringComparison.OrdinalIgnoreCase)) own = Text(args[1].Index);
                 }
                 else if ((op == OpCallMethod || op == OpCallParent) && args[0].IsIdentifier)
                 {
                     UiMethodCalls.TryGetValue(Text(args[0].Index), out uiParams);
+                    if (op == OpCallMethod && IsSelf(args[1])) own = Text(args[0].Index);
+                }
+                if (own.Length > 0 && _fn.Length > 0)
+                {
+                    if (!_flow.Calls.TryGetValue(_fn, out var called)) _flow.Calls[_fn] = called = new(StringComparer.OrdinalIgnoreCase);
+                    called.Add(own);
                 }
 
                 for (int i = 0; i < varArgs.Length; i++)
                 {
                     var carried = Carried(varArgs[i]);
                     if (carried.Count == 0 || neutral) continue;
-                    if (uiParams != null && Array.IndexOf(uiParams, i) >= 0) _s.UiLiteralIndices.UnionWith(carried);
-                    else _s.RiskyLiteralIndices.UnionWith(carried);
+                    if (uiParams != null) (Array.IndexOf(uiParams, i) >= 0 ? _flow.Ui : _flow.Risky).UnionWith(carried);
+                    else if (own.Length > 0) // aynı betiğin kendi işlevi: metnin sonunu o işlevin içi belirler
+                    {
+                        int node = ParamNode(own, i);
+                        _flow.Content[node].UnionWith(carried.Where(x => x != node));
+                    }
+                    else _flow.Risky.UnionWith(carried);
                 }
 
                 int dest = DestArg.TryGetValue(op, out int d) ? d : -1;
@@ -407,25 +555,80 @@ namespace BethesdaTrTranslator.Core.Formats
                 {
                     if (i == dest) continue;
                     if ((op == OpCallMethod || op == OpCallParent || op == OpCallStatic) && i <= 1) continue; // names/self
-                    _s.RiskyLiteralIndices.UnionWith(Carried(args[i]));
+                    if (op is OpJumpTrue or OpJumpFalse or OpNot) continue; // yalnızca "boş mu" sorusu
+                    _flow.Risky.UnionWith(Carried(args[i]));
                 }
-                if (dest >= 0 && args[dest].IsIdentifier)
-                    flow.Remove(args[dest].Index); // overwritten by a non-literal result
+                if (dest < 0) return;
+                if (own.Length > 0) Store(args[dest], new HashSet<int> { _flow.Node("r:" + own) });
+                else Drop(args[dest]);
             }
 
+            private int? PageItem(HashSet<int> items)
+            {
+                foreach (int i in items)
+                    if (i == _flow.Node("p:OnPageReset:0") || i == _flow.Node(CurrentPageKey)) return i;
+                return null;
+            }
+
+            /// <summary>Nesne bitince: riskli ve görünür işaretlerini düğümlerin içeriğine yayar, sonucu betiğe yazar.</summary>
+            private void ResolveFlow()
+            {
+                var f = _flow;
+                // Kayıtlı oyunda sayfa adları eski haliyle durur; yalnız her menü açılışında yeniden yazılıyorsa çevrilebilir.
+                var open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var todo = new Stack<string>(new[] { "OnConfigOpen" });
+                while (todo.Count > 0)
+                {
+                    string fn = todo.Pop();
+                    if (!open.Add(fn) || !f.Calls.TryGetValue(fn, out var next)) continue;
+                    foreach (string c in next) todo.Push(c);
+                }
+                int pages = f.Node(PagesKey);
+                bool pagesSafe = f.PageWriters.Count > 0 && f.Functions.Contains("OnConfigOpen") && f.PageWriters.Any(open.Contains);
+                if (pagesSafe) { f.Ui.Add(pages); f.External.Remove(pages); }
+                else
+                {
+                    f.Risky.Add(pages);
+                    foreach (var (_, other) in f.PageCompares) f.Risky.Add(other);
+                }
+                foreach (var kv in f.Ids.Where(k => k.Key.StartsWith("p:", StringComparison.Ordinal)))
+                {
+                    string fn = kv.Key.Split(':')[1];
+                    if (fn.Length > 0 && !f.Functions.Contains(fn)) f.Risky.Add(kv.Value); // işlev başka betikte: ne yaptığı bilinmiyor
+                }
+                HashSet<int> Spread(IEnumerable<int> start)
+                {
+                    var seen = new HashSet<int>();
+                    var stack = new Stack<int>(start);
+                    while (stack.Count > 0)
+                    {
+                        int i = stack.Pop();
+                        if (!seen.Add(i) || i >= 0) continue;
+                        foreach (int c in f.Content[i]) stack.Push(c);
+                    }
+                    return seen;
+                }
+                var risky = Spread(f.Risky);
+                var ui = Spread(f.Ui);
+                var external = Spread(f.External);
+                var fragments = Spread(f.Fragments);
+                foreach (int i in risky) if (i >= 0) _s.RiskyLiteralIndices.Add(i);
+                foreach (int i in ui) if (i >= 0) _s.UiLiteralIndices.Add(i);
+                // Başka betiklerin de okuyabildiği değerlerde yalnızca açıkça yazı olanlar (boşluklu) çevrilir; "Health" gibi adlar kalır.
+                foreach (int i in external)
+                    if (i >= 0 && !Text(i).Contains(' ')) _s.RiskyLiteralIndices.Add(i);
+                foreach (int i in fragments)
+                    if (i >= 0 && !IsReadableFragment(i)) _s.RiskyLiteralIndices.Add(i);
+            }
             private string Text(int index) => Encoding.ASCII.GetString(_s.Strings[index]);
 
-            private bool IsLabelFragment(int index)
+            /// <summary>Birleştirilen cümlenin parçası gerçekten okunan bir yazı mı (biçim kodu, ek ya da yol değil)?</summary>
+            private bool IsReadableFragment(int index)
             {
-                if (!_s.LiteralIndices.Contains(index)) return false;
-                string t = Text(index).Trim();
-                if (t.Length < 4 || !t.EndsWith(':')) return false;
-                if (t.IndexOfAny(new[] { '%', '{', '}', '<', '>', '[', ']', '$', '\\', '/' }) >= 0) return false;
-                int letters = 0;
-                foreach (char c in t) if (char.IsLetter(c)) letters++;
-                return letters >= 3;
+                string t = System.Text.RegularExpressions.Regex.Replace(Text(index), "<[^>]*>", " ").Trim();
+                if (t.IndexOfAny(new[] { '<', '>', '\\', '$', '_' }) >= 0) return false;
+                return t.Count(char.IsLetter) >= 3;
             }
-
             private Value ReadValue()
             {
                 byte type = U8();
@@ -449,6 +652,13 @@ namespace BethesdaTrTranslator.Core.Formats
             }
 
             private void Name() => _s.StructuralIndices.Add(Index());
+
+            private string NameText()
+            {
+                int i = Index();
+                _s.StructuralIndices.Add(i);
+                return Text(i);
+            }
 
             private int Index()
             {

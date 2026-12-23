@@ -125,6 +125,9 @@ namespace BethesdaTrTranslator.Core.Translation
             if (PlaceholderLabelRx.IsMatch(text))
                 return ContentDisposition.SkipCodeOrTechnical;
 
+            // Elle Türkçesi hazırlanmış ekran yazısı (Wait/Follow, [Back], VoiceTypes) her zaman çevrilir.
+            if (ModUiLabels.TryGetScreenText(entry, out _)) return ContentDisposition.Translate;
+
             string stripped = TagProtector.TokenPattern.Replace(text, " ").Trim();
             if (string.IsNullOrWhiteSpace(stripped))
                 return ContentDisposition.SkipCodeOrTechnical;
