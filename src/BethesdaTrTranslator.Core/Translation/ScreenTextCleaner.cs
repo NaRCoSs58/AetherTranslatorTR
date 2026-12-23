@@ -1,0 +1,101 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using BethesdaTrTranslator.Core.Models;
+
+namespace BethesdaTrTranslator.Core.Translation
+{
+    /// <summary>
+    /// Yazmadan önceki son temizlik: oyun fontlarının çoğunda bulunmayan kıvrık tırnak, uzun tire ve üç nokta karakteri düz
+    /// karşılığına çevrilir (yoksa ekranda kutucuk çıkar), Türkçe cümlede tek başına kalan İngilizce "The" silinir.
+    /// </summary>
+    public static class ScreenTextCleaner
+    {
+        private static readonly Regex ArticleRx = new(@"(?<![\p{L}\p{N}""“'’.\-]|\p{L} )[Tt]he (?=\p{Lu}\p{L})|(?<=\p{Ll} )[Tt]he (?=\p{Lu}\p{L})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex EpithetRx = new(@"\p{Lu}[\p{L}'’]* the $", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        public static void Apply(IEnumerable<TranslatableEntry> entries) =>
+            System.Threading.Tasks.Parallel.ForEach(entries, e =>
+            {
+                if (string.IsNullOrWhiteSpace(e.TranslatedText)) return;
+                bool same = e.TranslatedText == e.OriginalText;
+                // Çevrilmeyen kod adları (betik, dosya yolu) olduğu gibi kalır; ekranda görünen adlar temizlenir.
+                if (same && (e.SourceKind == TextSourceKind.PapyrusScript || e.SubrecordType == "VMAD")) return;
+                string text = Clean(e.OriginalText, e.TranslatedText);
+                if (text != e.TranslatedText && TagProtector.IsEngineSafe(e.OriginalText, text)) e.TranslatedText = text;
+            });
+
+        public static string Clean(string english, string text)
+        {
+            text = RuneText(PlainPunctuation(ModUiLabels.ApplyPatches(english, text)));
+            if (text == PlainPunctuation(english) || !TurkishTextHeuristics.LooksTurkish(text)) return text;
+            // Tırnaklı adlar ("The Lusty..."), lakaplar ("Fryssa the Wide") ve etiketler korunur.
+            var parts = Regex.Split(text, "(\"[^\"\\r\\n]*\"|<[^<>]*>)");
+            for (int i = 0; i < parts.Length; i++)
+                if (parts[i].Length > 0 && parts[i][0] != '"' && parts[i][0] != '<')
+                    parts[i] = ArticleRx.Replace(parts[i], m => EpithetRx.IsMatch(parts[i][..(m.Index + m.Length)]) ? m.Value : string.Empty);
+            return string.Concat(parts);
+        }
+
+        private static readonly Regex MarkupRx = new(@"<[^<>]*>|\[pagebreak\]|[^<\[]+|[<\[]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex FaceRx = new(@"face\s*=\s*['""]\$?(\w+?)(Font)?['""]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        /// <summary>
+        /// Falmer, Daedra, Dwemer ve büyücü yazısı fontlarında yalnız A-Z vardır; bu fontla çizilen bölümde Türkçe harf ve
+        /// noktalama kutucuk olur. Harfler o fontta bulunan karşılığına indirilir; normal fontla yazılan bölüme dokunulmaz.
+        /// </summary>
+        public static string RuneText(string text)
+        {
+            if (!text.Contains("$Falmer") && !text.Contains("$Daedric") && !text.Contains("$Dwemer") && !text.Contains("$MageScript")) return text;
+            var faces = new Stack<string>();
+            int paragraph = 0;
+            var sb = new StringBuilder(text.Length);
+            foreach (Match m in MarkupRx.Matches(text))
+            {
+                string part = m.Value;
+                if (part.Length > 1 && part[0] is '<' or '[')
+                {
+                    if (part[0] == '[') { faces.Clear(); paragraph = 0; }
+                    else if (part.StartsWith("<font", StringComparison.OrdinalIgnoreCase))
+                        faces.Push(FaceRx.Match(part) is { Success: true } f ? f.Groups[1].Value : faces.Count > 0 ? faces.Peek() : string.Empty);
+                    else if (part.StartsWith("</font", StringComparison.OrdinalIgnoreCase)) { if (faces.Count > 0) faces.Pop(); }
+                    else if (part.StartsWith("<p", StringComparison.OrdinalIgnoreCase)) paragraph = faces.Count;
+                    else if (part.StartsWith("</p", StringComparison.OrdinalIgnoreCase)) while (faces.Count > paragraph) faces.Pop();
+                    sb.Append(part);
+                    continue;
+                }
+                string face = faces.Count > 0 ? faces.Peek().ToLowerInvariant() : string.Empty;
+                if (face is not ("falmer" or "daedric" or "dwemer" or "magescript")) { sb.Append(part); continue; }
+                foreach (char c in part)
+                {
+                    int at = "çğıöşüâîûÇĞİÖŞÜÂÎÛ".IndexOf(c);
+                    char k = at >= 0 ? "cgiosuaiuCGIOSUAIU"[at] : c;
+                    if (face is "falmer" or "magescript") k = char.ToUpperInvariant(k);
+                    if (k < 128 && char.IsLetter(k) || char.IsWhiteSpace(k) || face == "dwemer" && "!\",-.:;?".Contains(k)) sb.Append(k);
+                }
+            }
+            return sb.ToString();
+        }
+
+        public static string PlainPunctuation(string text)
+        {
+            StringBuilder? sb = null;
+            for (int i = 0; i < text.Length; i++)
+            {
+                string? plain = text[i] switch
+                {
+                    '\u201C' or '\u201D' or '\u201E' or '\u201F' or '\u2033' => "\"",
+                    '\u2018' or '\u2019' or '\u201A' or '\u201B' or '\u2032' => "'",
+                    '\u2013' or '\u2014' or '\u2015' or '\u2010' or '\u2011' or '\u2212' or '\u2022' => "-",
+                    '\u2026' => "...",
+                    '\u00A0' or '\u202F' or '\u2009' or '\u200A' or '\u2003' or '\u2002' => " ",
+                    '\u200B' or '\u200C' or '\u200D' or '\u200E' or '\u200F' or '\u2060' or '\uFEFF' or '\u00AD' => string.Empty,
+                    _ => null
+                };
+                if (plain == null) { sb?.Append(text[i]); continue; }
+                sb ??= new StringBuilder(text, 0, i, text.Length + 8);
+                sb.Append(plain);
+            }
+            return sb?.ToString() ?? text;
+        }
+    }
+}

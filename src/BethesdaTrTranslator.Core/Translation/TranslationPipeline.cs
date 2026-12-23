@@ -576,6 +576,7 @@ namespace BethesdaTrTranslator.Core.Translation
             NarrationStyle.Apply(workspace.Entries, options.CharacterProfile);
             TextPolisher.Apply(workspace.Entries, spelling, family == GameFamily.Skyrim);
             MenuTextFitter.Apply(workspace.Entries);
+            ScreenTextCleaner.Apply(workspace.Entries);
 
             var coverage = CoverageReportBuilder.Build(workspace.Entries);
             coverage.GameLabel = profile.DisplayName;
@@ -764,7 +765,8 @@ namespace BethesdaTrTranslator.Core.Translation
             var leftovers = entries.Where(e =>
                 e.Status != TranslationEntryStatus.SkippedUntouched &&
                 !string.IsNullOrWhiteSpace(e.OriginalText) &&
-                TranslationAuditor.LooksUntranslatedEnglish(e.OriginalText, string.IsNullOrWhiteSpace(e.TranslatedText) ? e.OriginalText : e.TranslatedText, _glossary)).ToList();
+                (TranslationAuditor.LooksUntranslatedEnglish(e.OriginalText, string.IsNullOrWhiteSpace(e.TranslatedText) ? e.OriginalText : e.TranslatedText, _glossary) ||
+                 e.TranslatedText != e.OriginalText && TurkishTextHeuristics.HasMixedEnglishClause(e.TranslatedText))).ToList();
             if (leftovers.Count == 0) return;
 
             progress?.Report(new TranslationProgressReport
@@ -797,7 +799,9 @@ namespace BethesdaTrTranslator.Core.Translation
                         IsCacheSafe(src, c1))
                         tr = c1;
 
-                    if (tr == null && src.Length > 120)
+                    // Kısa satırda yalnız yarısı İngilizce kalmış cümleler; özel ad koruması sürer.
+                    var names = src.Length > 120 ? null : _names;
+                    if (tr == null && (names == null || group.Any(e => TurkishTextHeuristics.HasMixedEnglishClause(e.TranslatedText))))
                     {
                         // Uzun kitap/not: süslü baş harf resmini harfe çevirip sadece düz metin parçalarını çevir.
                         try
@@ -805,11 +809,12 @@ namespace BethesdaTrTranslator.Core.Translation
                             using var lineCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                             lineCts.CancelAfter(TimeSpan.FromSeconds(60));
                             string prepared = DropCapRx.Replace(src, "$1");
-                            string? seg = await SegmentedTranslator.TranslateAsync(prepared, _translator, null, lineCts.Token);
+                            string? seg = await SegmentedTranslator.TranslateAsync(prepared, _translator, names, lineCts.Token);
                             if (!string.IsNullOrWhiteSpace(seg) &&
                                 !TranslationQualityGuard.HasMojibake(seg) &&
                                 !TranslationAuditor.LooksUntranslatedEnglish(prepared, seg, _glossary) &&
                                 TagProtector.ValidateTagParity(prepared, seg) &&
+                                (names == null || names.Preserved(src, seg)) &&
                                 IsCacheSafe(prepared, seg))
                                 tr = seg;
                         }
@@ -869,6 +874,8 @@ namespace BethesdaTrTranslator.Core.Translation
                     tr.IndexOfAny(trLetters.ToCharArray()) >= 0 &&
                     !TranslationQualityGuard.HasMojibake(tr) &&
                     !TranslationQualityGuard.HasUnexpectedForeignScript(orig, tr) &&
+                    // Tek Türkçe harf yetmez: "And you're certain ... weren't Ejderdoğan?" İngilizce bir cümledir.
+                    !TurkishTextHeuristics.HasMixedEnglishClause(tr) &&
                     TagProtector.ValidateTagParity(orig, tr) &&
                     TagProtector.IsEngineSafe(orig, tr);
                 if (usable)

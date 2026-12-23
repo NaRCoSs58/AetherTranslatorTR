@@ -220,3 +220,12 @@ AÇIK KALANLAR:
 - **Fallout tuş resimleri (`&sXBDPadRight;`):** korunmuyordu, "Right" çevrilip `&sXBDPadSağ` oluyordu (FNV Mod Yapılandırma Menüsü). Artık etiket sayılır. `<<Başlık>>` ise etiket değil, okunan yazıdır.
 - **FNV Weapon Mods Expanded:** 300 silah parçası elle adlandırıldı ("Satır: Silikon Kabza"); not listeleri aynı adları kullanır.
 - **Uzun notlar:** 12.000 karakterlik silah listesi çeviri hizmetini dakikalarca oyalıyordu. Yinelenen satır bir kez sorulur, bozulan toplu istek ikiye bölünür (5+ dakika -> 73 sn).
+
+## 23.12.2026 – Atlanan diyaloglar, kutucuk çıkan notlar, bozuk cümleler
+- **Atlanan mod diyalogları (Lucia, "I could adopt you…"):** HearthfireMultiKid ve kinggathcreations_fev metin tablolarını kendi BSA'sında taşıyor. Tablo çevriliyor ama Data\Strings altında eskisi olmadığı için kurulmuyordu. `ModInPlaceWriter.Plan` artık arşivdeki tabloyu gevşek dosya olarak ekler; kaldırınca silinir.
+- **Denetim dersi:** yalnız eklentiye gömülü metne bakmak yetmez; `gevşek yok` olan tablolar da listelenmeli.
+- **Kutucuk:** kitap yazı tiplerinde ” “ ‘ ’ … – — yoktu; eksikse eklenir. Rün yazıları (Falmer, Daedric, Dwemer) yalnız A–Z içerir, o parçalar sadeleştirilir (`ScreenTextCleaner`). El yazısında ş'nin çengeli elle çizildi.
+- **Yarım çeviriler:** içinde tek İngilizce sözcük kalan satır artık kabul edilmez (`HasStrayEnglishWord`). `{…}` seslendirme notları ekranda görünmediği için sayılmaz.
+- **Kurulu oyunun onarımı:** `InstalledTableRefresher` (Skyrim, Fallout 4 tabloları) ve `InstalledPluginTextFixer` (New Vegas, Fallout 3, Oblivion; `kurulu:` satırları) düzeltmeleri oyunu yeniden çevirtmeden uygular. Oyun açıkken yazmaz.
+- **`yama:` satırları:** uzun metinde yalnız hatalı parçayı düzeltir (`yama:İngilizce parça|yanlış Türkçe<TAB>doğrusu`).
+- **Oblivion "Dokuzlar" gibi mod/yama metinleri:** `and içmek` yemin etmektir, İngilizce "and" sayılıp düzeltilmemeli.

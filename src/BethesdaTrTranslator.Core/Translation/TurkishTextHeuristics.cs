@@ -76,7 +76,7 @@ namespace BethesdaTrTranslator.Core.Translation
         public static bool HasMixedEnglishClause(string? translated)
         {
             if (string.IsNullOrWhiteSpace(translated)) return false;
-            string plain = TagProtector.TokenPattern.Replace(translated, " | ");
+            string plain = StageNoteRx.Replace(TagProtector.TokenPattern.Replace(translated, " | "), " | ");
             bool hasTurkish = plain.IndexOfAny(AnyTurkishLetters.ToCharArray()) >= 0 || TurkishWordScore(plain) >= 1;
             if (!hasTurkish) return false;
 
@@ -101,7 +101,33 @@ namespace BethesdaTrTranslator.Core.Translation
             if (run.Count < 3) return false;
             // Son 3+ kelimelik pencerede en az 2 işlev kelimesi: özel adlar ("Ulfric Stormcloak") tek başına tetiklemez.
             int fn = run.Count(w => EnglishFunctionWords.Contains(w));
-            return fn >= 2;
+            // "her on an", "it at", "he" Türkçede de var: en az biri yalnız İngilizcede bulunan bir kelime olmalı.
+            return fn >= 2 && run.Any(w => OnlyEnglishRx.IsMatch(w));
+        }
+
+        private static readonly Regex OnlyEnglishRx = new(
+            @"^(the|of|to|by|or|but|and|is|are|was|were|be|been|you|your|you're|you've|you'll|i'm|i've|i'll|i'd|it's|my|we|our|they|them|their|his|she|its|this|that|that's|these|those|have|had|does|did|didn't|don't|will|won't|would|can't|could|should|no|what|who|where|when|how|why|if|than|then|there|there's|here|about|into|just|now|must|may|with|for|from)$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        // "{Frazzled and annoyed}" seslendirme notudur; ekranda görünmez.
+        private static readonly Regex StageNoteRx = new(@"\{[^{}]*\}", RegexOptions.Compiled);
+
+        // Tırnak içindeki şarkı, kitap ve lakap adları özgün kalabilir.
+        private static readonly Regex QuotedRx = new("[\"“][^\"“”\r\n]{1,80}[\"”]", RegexOptions.Compiled);
+
+        private static readonly Regex StrayWordRx = new(
+            @"(?<![\p{L}'’.\-])(your|you|with|have|which|and|from|were|was|been|they|their|this|would|could|should|what|Your|You|These|This)(?![\p{L}'’.\-])",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// "Your sorunu", "Sven and Hilde'nin Evi", "The Kinect has başarısız": Türkçe metnin içinde tek başına kalmış
+        /// İngilizce işlev kelimesi. Yalnız yeniden çeviri adayı seçer; özel ad olabilir, tek başına reddetmez.
+        /// </summary>
+        public static bool HasStrayEnglishWord(string? translated)
+        {
+            if (string.IsNullOrWhiteSpace(translated) || translated.Length > 600) return false;
+            string plain = StageNoteRx.Replace(QuotedRx.Replace(TagProtector.TokenPattern.Replace(translated, " | "), " | "), " | ");
+            return StrayWordRx.IsMatch(plain);
         }
 
         /// <summary>Kaynakta soru yokken çeviri soru işaretiyle bitiyorsa (ifade soruya dönmüş) true.</summary>

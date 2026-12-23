@@ -63,6 +63,8 @@ namespace BethesdaTrTranslator.Core.Translation
         {
             if (string.IsNullOrWhiteSpace(s)) return false;
             if (s.IndexOf('\uFFFD') >= 0) return true;
+            // Bozuk terminal ekranı ("W¤lcom¤ ¤o R¤¤Co") ve oyundaki Norveççe konuşma özgün haliyle kalır.
+            if (s.Count(c => c is '¤' or '§') >= 2 || s.IndexOfAny(new[] { 'å', 'ø' }) >= 0) return true;
             foreach (char c in s)
                 if (char.IsControl(c) && c != '\n' && c != '\r' && c != '\t') return true;
             string t = s.Trim();
@@ -114,7 +116,8 @@ namespace BethesdaTrTranslator.Core.Translation
 
             // İfade soruya dönmüş veya Türkçe cümlede İngilizce artık parça kalmış.
             if (TurkishTextHeuristics.StatementTurnedIntoQuestion(originalEnglish, normalizedTurkish) ||
-                TurkishTextHeuristics.HasMixedEnglishClause(normalizedTurkish))
+                TurkishTextHeuristics.HasMixedEnglishClause(normalizedTurkish) ||
+                normalizedTurkish != originalEnglish && TurkishTextHeuristics.HasStrayEnglishWord(normalizedTurkish))
                 return QualityVerdict.NeedsRetranslation;
 
             // Motor çevirmeden İngilizceyi aynen döndürdüyse kabul edilmez (yarım Türkçe kalmasın).

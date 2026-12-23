@@ -66,6 +66,24 @@ namespace BethesdaTrTranslator.Core.Deployment
             // Oyun değiştirilirken başka oyunun mod listesi gelebilir; o dosyalar bu oyunun Data klasörüne yazılmaz.
             plugins = plugins.Where(p => !BelongsToAnotherGame(p.FilePath, gameDataPath)).ToList();
 
+            var archiveNames = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> NamesIn(string arch)
+            {
+                if (archiveNames.TryGetValue(arch, out var s)) return s;
+                s = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    using var reader = ArchiveFactory.Open(arch);
+                    foreach (var e in reader.Files)
+                    {
+                        string v = e.VirtualPath.Replace('/', '\\');
+                        if (v.StartsWith(@"Scripts\", StringComparison.OrdinalIgnoreCase) || v.StartsWith(@"Strings\", StringComparison.OrdinalIgnoreCase)) s.Add(v);
+                    }
+                }
+                catch (Exception) { }
+                return archiveNames[arch] = s;
+            }
+
             foreach (var p in plugins)
             {
                 if (string.IsNullOrEmpty(p.FilePath) || !File.Exists(p.FilePath)) continue;
@@ -83,9 +101,12 @@ namespace BethesdaTrTranslator.Core.Deployment
                     foreach (string f in Directory.GetFiles(outStrings, baseName + "_*"))
                     {
                         string dst = Path.Combine(pluginDir, "Strings", Path.GetFileName(f));
-                        if (!File.Exists(dst)) continue; // localized strings are only replaced, never added
+                        // Metin tablosu modun kendi arşivindeyse gevşek dosya olarak eklenir (oyun gevşek dosyayı öne alır);
+                        // ne gevşek ne arşivde olan tablo bu eklentinin değildir.
+                        bool inArchive = !File.Exists(dst) && p.LinkedArchivePaths.Any(a => File.Exists(a) && NamesIn(a).Contains(@"Strings\" + Path.GetFileName(f)));
+                        if (!File.Exists(dst) && !inArchive) continue;
                         var l = linked.Select(s => Path.Combine(Path.GetDirectoryName(s)!, "Strings", Path.GetFileName(f))).Where(File.Exists).ToArray();
-                        Add(new ModInPlaceTarget { OutputFile = f, TargetPath = dst, LinkedCopies = l });
+                        Add(new ModInPlaceTarget { OutputFile = f, TargetPath = dst, LinkedCopies = l, AllowCreate = inArchive });
                     }
 
                 // MCM / SkyUI translation files (Interface\Translations\<plugin>_<LANG>.txt). A loose copy overrides the
@@ -133,20 +154,6 @@ namespace BethesdaTrTranslator.Core.Deployment
             if (Directory.Exists(outScripts))
             {
                 var plist = plugins.Where(p => !string.IsNullOrEmpty(p.FilePath) && File.Exists(p.FilePath)).ToList();
-                var archiveNames = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-                HashSet<string> NamesIn(string arch)
-                {
-                    if (archiveNames.TryGetValue(arch, out var s)) return s;
-                    s = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    try
-                    {
-                        using var reader = ArchiveFactory.Open(arch);
-                        foreach (var e in reader.Files)
-                            if (e.VirtualPath.StartsWith(@"Scripts\", StringComparison.OrdinalIgnoreCase)) s.Add(e.VirtualPath.Replace('/', '\\'));
-                    }
-                    catch (Exception) { }
-                    return archiveNames[arch] = s;
-                }
                 foreach (string f in Directory.EnumerateFiles(outScripts, "*.pex", SearchOption.AllDirectories))
                 {
                     string rel = Path.Combine("Scripts", Path.GetRelativePath(outScripts, f));

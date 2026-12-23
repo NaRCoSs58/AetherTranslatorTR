@@ -152,6 +152,30 @@ namespace BethesdaTrTranslator.App
                         }, ct);
                     }
 
+                    // Kurulu ana oyun metinleri: programa eklenen düzeltmeler (atlanan satır, kutucuk) yeniden çeviri beklemeden oyuna ulaşır.
+                    try
+                    {
+                        if (InstalledTableRefresher.IsNeeded(profile, game.InstallPath, _appDataRoot))
+                        {
+                            string scope = TranslationContextProfile.CacheScope(new TranslationOptions
+                            {
+                                TargetGameFamily = family, ApplicationLanguageCode = _userSettings.ApplicationLanguageCode, TargetLanguageCode = _userSettings.TargetLanguageCode
+                            });
+                            var fix = await Task.Run(() => InstalledTableRefresher.RunAsync(profile, game.InstallPath, glossary, cache, _onlineTranslator,
+                                scope, _appDataRoot, write: true, _autoModCts.Token), _autoModCts.Token);
+                            if (fix.Finished) AppendLog($"{profile.DisplayName}: kurulu oyun metinlerinde {fix.Lines} satır düzeltildi ({fix.Files} dosya).");
+                        }
+                        if (InstalledPluginTextFixer.IsNeeded(profile, game.InstallPath, _appDataRoot))
+                        {
+                            var fix = await Task.Run(() => InstalledPluginTextFixer.Run(profile, game.InstallPath, _appDataRoot, write: true, _autoModCts.Token), _autoModCts.Token);
+                            if (fix.Finished && fix.Lines > 0) AppendLog($"{profile.DisplayName}: kurulu oyun metinlerinde {fix.Lines} satır düzeltildi ({fix.Files} dosya).");
+                        }
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+                    {
+                        AppendLog($"{profile.DisplayName}: kurulu metinler düzeltilemedi: {ex.Message}");
+                    }
+
                     var report = await ModAutoTranslator.RunAsync(profile, game.InstallPath, Translate, null, _autoModCts.Token,
                         isAllowed: path => ModSelectionStore.Allows(path, null),
                         appDataRoot: _appDataRoot,

@@ -762,7 +762,6 @@ ad:Chainsaw High-Speed Motor	Elektrikli Testere: Yüksek Hızlı Motor
 ad:Chrome Bumper	Krom Tampon
 ad:Cleaver Silicone Grip	Satır: Silikon Kabza
 ad:Cleaver Tempered Blade	Satır: Temperli Ağız
-ad:Combat Knife	Dövüş Bıçağı
 ad:Combat Knife Silicone Grip	Dövüş Bıçağı: Silikon Kabza
 ad:Combat Knife Tempered Blade	Dövüş Bıçağı: Temperli Ağız
 ad:Creates two beams that together do increased damage (+30%).	Birlikte daha çok hasar veren iki ışın üretir (+%30).
@@ -1012,3 +1011,216 @@ ad:Weapon Mods (Sorted by mod)	Silah Modları (Parçaya Göre)
 ad:Weapon Mods (Sorted by weapon)	Silah Modları (Silaha Göre)
 ad:Weighted Knuckles	Ağırlıklı Yumrukluk
 ad:Zap Glove Supercharged Plate	Hücum Eldiveni: Aşırı Yüklü Plaka
+ad:Can you turn on/off the "Are you Essential?" dialogue for me?	"Ölümsüz müsün?" sorusunu açıp kapatır mısın?
+ad:Are you set to essential?	Ölümsüz müsün?
+ad:Yes, I am essential. Good thing, you never know when a random dragon or vampire comes out nowadays. You can never be too sure.	Evet, ölümsüzüm. İyi ki de öyle; bu devirde ne zaman bir ejderhanın ya da vampirin çıkıp geleceği belli olmuyor. Tedbiri elden bırakmamak gerek.
+ad:No, I am not essential. And that is how life in Skyrim is. You only live once. I am here to make the best of it.	Hayır, ölümsüz değilim. Skyrim'de hayat böyledir. İnsan bir kez yaşar, ben de hakkını vermeye bakıyorum.
+ad:I need you to be essential from now on.	Bundan sonra ölümsüz olmanı istiyorum.
+ad:I don't need you to be essential anymore.	Artık ölümsüz olmana gerek yok.
+ad:What do you mean by "discreet."	"Ağzı sıkı" derken neyi kastediyorsun?
+ad:Takes-In-Light	Takes-In-Light
+ad:I'm hardly a historian, so I know little of 'Dragonborn'. I do know that it's a tall mountain to climb if you're answering their summons.	Tarihçi sayılmam, 'Ejderdoğan' hakkında pek bir şey bilmem. Ama çağrılarına kulak vereceksen önünde tırmanılacak yüksek bir dağ olduğunu biliyorum.
+ad:So, 'Dragonborn' is it? I'm not sure I'll get used to calling you that. Still, congratulations on this dubious honor.	Demek 'Ejderdoğan' ha? Sana böyle seslenmeye alışır mıyım bilmem. Yine de bu şüpheli onur için tebrikler.
+ad:You're the mighty 'Dragonborn', so I'll let you deal with these fools. For my part, I'll be watching from the shadows. Keep your wits about you.	Kudretli 'Ejderdoğan' sensin, bu aptalları sana bırakıyorum. Ben gölgelerden izleyeceğim. Gözünü dört aç.
+ad:You study Alteration. Alteration Studies has been added to your active effects.	Başkalaşım çalıştın. Etkin etkilerine Başkalaşım Çalışmaları eklendi.
+ad:The First Dragonborn. Leader of the Dragon Cult turned Traitor. Former champion of Hermaeus Mora. Also a tailor.	İlk Ejderdoğan. Hain olmuş Ejderha Tarikatı önderi. Hermaeus Mora'nın eski şampiyonu. Bir de terzi.
+ad:You cannot escape the truth! You cannot escape the True Dragonborn!	Gerçekten kaçamazsın! Gerçek Ejderdoğan'dan kaçamazsın!
+ad:Crafting Recipes by Miraak	Miraak'tan Üretim Tarifleri
+ad:Heavy Weighs the Tapestry	Kaderin Ağır Dokusu
+ad:Heavy Weighs the Tapestry is currently not available.	Kaderin Ağır Dokusu şu anda kullanılamıyor.
+ad:Heavy Weighs the Tapestry Unavailable	Kaderin Ağır Dokusu Kullanılamıyor
+ad:Heavy Weighs the Tapestry is unavailable for <dur> seconds.	Kaderin Ağır Dokusu <dur> saniye kullanılamaz.
+ad:Lamb to the Slaughter	Kurbanlık Koyun
+ad:Lamb to the Slaughter Unavailable	Kurbanlık Koyun Kullanılamıyor
+ad:Lamb to the Slaughter is unavailable for <dur> seconds.	Kurbanlık Koyun <dur> saniye kullanılamaz.
+ad:Might and Magic	Kudret ve Büyü
+ad:Mystic Warrior Proc - Might and Magic - Right	Gizemli Savaşçı - Kudret ve Büyü - Sağ
+ad:Mystic Warrior Proc - Might and Magic - Left	Gizemli Savaşçı - Kudret ve Büyü - Sol
+ad:Thu'um of War	Savaş Thu'umu
+ad:Pour your Dragonborn blood into the fire at one forge. Forging an item in this forge empowers you, increasing attack damage and critical strike damage by 15% and reducing attack damage taken by 15% for 1800 seconds.	Ejderdoğan kanını bir demirci ocağının ateşine dök. Bu ocakta eşya dövmek seni güçlendirir: 1800 saniye boyunca saldırı ve kritik vuruş hasarın %15 artar, aldığın saldırı hasarı %15 azalır.
+ad:This inn is definitely one of the more... sophisticated ones I've been to. Definitely not comparable to The Bee and Barb.	Burası kesinlikle gittiğim hanların... daha seçkin olanlarından. Arı ve İğne ile kıyas bile kabul etmez.
+ad:Interesting. And you're certain your father's clan, The Bear-Bloods, weren't Dragonborn?	İlginç. Peki babanın kabilesi Ayıkanlıların Ejderdoğan olmadığından emin misin?
+ad:Fascinating. And to think you were just living your life there, and then suddenly, you're the Dragonborn in Skyrim.	Büyüleyici. Orada kendi hâlinde yaşıyorsun, sonra bir bakmışsın Skyrim'de Ejderdoğan olmuşsun.
+ad:Now, let's get a drink. You deserve it, Dragonborn.	Hadi, bir içki alalım. Bunu hak ettin, Ejderdoğan.
+ad:For saving the world as much as you do, you definetly need one!	Dünyayı bu kadar sık kurtardığına göre sana bir içki şart!
+ad:Did I just hear "Dragonborn"? Even back before I was locked up... the whole Dragonborn thing was a pretty big deal. Legendary, actually.	Az önce "Ejderdoğan" mı duydum? Ben kapatılmadan önce bile... Ejderdoğan meselesi epey önemliydi. Hatta efsaneydi.
+ad:Well, I've just heard stories, really. Some of the elite members here, "The Circle" are granted this so-called "gift."	Aslında yalnızca hikâyeler duydum. Buradaki seçkin üyelerden bazılarına, "Çember"e, bu sözde "armağan" veriliyormuş.
+ad:My father used to rant about them. He said they were too... filthy.	Babam onlara atıp tutardı. Fazla... pis olduklarını söylerdi.
+ad:She has shackles, two volumes of The Lusty Argonian Maid, leather strips, a Horker Tusk, and Potions of Stamina.	Prangaları, iki cilt Şehvetli Argonlu Hizmetçi'si, deri şeritleri, bir mors dişi ve Kuvvet İksirleri var.
+ad:Verner and Annekke's House	Verner ve Annekke'nin Evi
+ad:Verner and Annekke's House Key	Verner ve Annekke'nin Evinin Anahtarı
+ad:Sven and Hilde's House	Sven ve Hilde'nin Evi
+ad:Voice of the Emperor	İmparator'un Sesi
+ad:Wulfharth was Dragonborn. Talos too - the founder of the Empire, back in the good old days.	Wulfharth Ejderdoğan'dı. Talos da öyle - eski güzel günlerde İmparatorluğu kuran kişi.
+ad:The Empire is bringing in a lot of supplies through Dawnstar. Taking The Pale would stretch them pretty thin...	İmparatorluk, Seheryıldızı üzerinden bolca erzak getiriyor. Akdiyar'ı almak onları epey zora sokar...
+ad:If we can just find out what Shout the Nord heroes used, you may have a chance.	Nord kahramanlarının hangi Nida'yı kullandığını bulabilirsek bir şansın olabilir.
+ad:I just handed you the Horn of Jurgen Windcaller. Does that make me Dragonborn too?	Az önce sana Jurgen Rüzgarçağıran'ın Boynuzu'nu verdim. Bu beni de Ejderdoğan mı yapar?
+ad:Fryssa the Wide's Nordic Tailoring	Geniş Fryssa'nın Nord Terziliği
+ad:Sotha Sil, Almalexia and Vivec. Saints who were never meant to be the cornerstones of our faith.	Sotha Sil, Almalexia ve Vivec. İnancımızın temel taşı olmaları hiç düşünülmemiş azizler.
+ad:Arlen Glass	Arlen Glass
+ad:Touché!	Tam isabet!
+ad:Your loss.	Sen kaybedersin.
+ad:Your call	Karar senin
+ad:Your guess is as good as mine.	Ben de senin kadar biliyorum.
+ad:Your plates have got me cranked. The name's Zeke.	Getirdiğin plakalar beni havaya soktu. Adım Zeke.
+ad:Your serious? Fine. I'll finish up my business here and hit the road.	Ciddi misin? Peki. Buradaki işimi bitirip yola koyulurum.
+ad:On Griswold	Griswold Hakkında
+ad:On Sue	Sue Hakkında
+ad:On Sue (new)	Sue Hakkında (yeni)
+ad:Made it back	Geri döndüm
+ad:Bob's Your Uncle	Oldu Bitti
+ad:Bob's Your Uncle is coming up fast.	Oldu Bitti hızla yaklaşıyor.
+ad:READER COMPLAINT - For Shame	OKUYUCU ŞİKÂYETİ - Ne Ayıp
+ad:READER COMPLAINT - Honor the Wall!	OKUYUCU ŞİKÂYETİ - Duvara Saygı!
+ad:Resist: Insomnia & Weakness	Direnç: Uykusuzluk ve Güçsüzlük
+ad:Not a synth [Lie]	Sentetik değil [Yalan]
+ad:Tower Tom's pushing up daisies. Good news. Better than he deserves.	Tower Tom toprağı boyladı. İyi haber. Hak ettiğinden bile iyi.
+ad:TODAY’S LESSON – T12s	BUGÜNÜN DERSİ - T12'LER
+ad:TODAY’S LESSON – K8s	BUGÜNÜN DERSİ - K8'LER
+ad:O’Neill Family Manufacturing	O'Neill Aile İmalathanesi
+ad:I hate my job	İşimden nefret ediyorum
+ad:Gen 1 phase-out	1. Nesil'in devreden çıkarılması
+ad:[Hack] Toggle Security Door	[Hackle] Güvenlik Kapısını Aç/Kapat
+ad:[Password] Toggle Security Door	[Şifre] Güvenlik Kapısını Aç/Kapat
+ad:Memo from Principal Tanner	Müdür Tanner'dan Not
+ad:Memo from Principal Tanner [READ ONLY]	Müdür Tanner'dan Not [SALT OKUNUR]
+ad:Scan/Fire Order: [Inconvenient Door Hindrances]	Tarama/Ateş Emri: [Can Sıkıcı Kapı Engelleri]
+ad:Scan/Fire Order: [No Targets Located]	Tarama/Ateş Emri: [Hedef Bulunamadı]
+ad:Disabling Security System, Please Wait...	Güvenlik Sistemi devre dışı bırakılıyor, lütfen bekleyin...
+ad:ERROR: The Security System is currently ACTIVE. All overrides have been disabled to prevent unauthorized access.	HATA: Güvenlik Sistemi şu anda ETKİN. Yetkisiz erişimi önlemek için tüm geçersiz kılma komutları kapatıldı.
+ad:ERROR: The Security System is currently ACTIVE. Local overrides have been disabled to prevent unauthorized access.	HATA: Güvenlik Sistemi şu anda ETKİN. Yetkisiz erişimi önlemek için yerel geçersiz kılma komutları kapatıldı.
+ad:Improvement detected: This unit has enhanced recipe quality by 65 percent. Mess hall induced sicknesses reduced by 33 percent.	İyileştirme tespit edildi: Bu birim yemek tariflerinin kalitesini yüzde 65 artırdı. Yemekhane kaynaklı hastalıklar yüzde 33 azaldı.
+ad:I calculate a 98.8 percent chance that you're looking for the Mechanist.	Makinist'i arıyor olma ihtimalini yüzde 98,8 olarak hesaplıyorum.
+ad:Coolant leak in one of those new 2077 Corvega coupes. Bubble-top. They don't make them like they used to.	Şu yeni 2077 model Corvega kupelerden birinde soğutma sıvısı kaçağı. Cam tavanlı. Artık eskisi gibi yapmıyorlar.
+ad:For weapons with Armor Penetration. 0-100 (treat as % armor ignored)	Zırh delme özelliği olan silahlar için. 0-100 (% azaltılan zırh olarak hesaplanır)
+ad:Jazz is all right, but nothing beats good old-fashioned rock and roll.	Caz da fena değil ama hiçbir şey eski usul rock'n roll'un yerini tutamaz.
+ad:Now that is some armor. Fusion charged, and ready to rock and roll!	İşte zırh dediğin böyle olur. Füzyonla şarj edilmiş, eğlenceye hazır!
+ad:Gruel, the raider chef	Yağmacı Aşçı Gruel
+ad:Poem: The Carcass	Şiir: Leş
+ad:The field	Tarla
+ad:Combat Knife	Dövüş Bıçağı
+ad:Camp - Vicious Dog w/Dead Raiders and Radscorp	Kamp - Ölü Yağmacılar ve Radakrepli Azgın Köpek
+ad:MS19 - raiders with Vault81 prisoner	MS19 - Sığınak 81 mahkûmlu yağmacılar
+ad:Saf»y Rep‘‘rts	Güvenlik Raporları
+ad:Got another letter from Lil, but something's off. She calls me Red. I hate that name and she knows it. I think something's happened. \n\nTom's recruiting hard now that he's got our provisions. I'm gonna send one of my boys to sign up, see if he can't figure out what's going on.	Lil'den bir mektup daha geldi ama bir tuhaflık var. Bana Red demiş. O isimden nefret ederim, o da bunu bilir. Bence başına bir şey geldi. \n\nTom erzakımızı ele geçirdiğinden beri harıl harıl adam topluyor. Çocuklardan birini aralarına yazılsın diye göndereceğim, bakalım neler döndüğünü öğrenebilecek mi.
+ad:2339V D90VKA- 102K 09134KJLCM 91. >// unusually agitated state.  He would not leave his quarters after his morning meal.  Doctor Collins assures me this state is temporary, and that Monsieur Burrow is merely overwhelmed with the sta91nc <>1390 [ VM0 VV9V0 [\  129CM3	2339V D90VKA- 102K 09134KJLCM 91. >// alışılmadık ölçüde huzursuz.  Sabah yemeğinden sonra odasından çıkmadı.  Doktor Collins bu durumun geçici olduğunu, Mösyö Burrow'un yalnızca aşırı yük91nm <>1390 [ VM0 VV9V0 [\  129CM3
+ad:<font face='$HandwrittenFont'><font size='18'>\n"Asset." \n\nThat's what the dossier called him. It took a while before I got past that word and found a way to stomach the rest of it. At the time, I was hurt. Now, I'm just mad.\n\nIt all started when I killed this officer on a lark. It probably wasn't the smartest thing. They're like cockroaches, you can't kill them all. But I'd be lying if I said it didn't feel good to try.\n\nSo it wasn't like I knew what he was up to when I confronted him. I didn't expect to find anything useful on his corpse either. But then I found the dossier, and now I know the truth. Ehlhiel betrayed us. \n\nFinding the traitorous bastard won't be easy, but I've got a plan. The dossier says they arrange meetings with him by placing a note at the Temple of the Divines, underneath a vase of tundra cotton. I'll place one there and have him meet me at Lost Echo Cave. Then I'll gut the lying little weasel and show him just how much of an asset he really is.</font>\n\n	<font face='$HandwrittenFont'><font size='18'>\n"Kaynak."\n\nDosyada ondan böyle bahsediyorlardı. O kelimeyi geçip gerisini hazmetmem biraz zaman aldı. O an kırılmıştım. Şimdi yalnızca öfkeliyim.\n\nHer şey, şu subayı sırf keyfimden öldürmemle başladı. Pek akıllıca bir iş sayılmazdı. Hamam böceği gibiler, hepsini öldürmekle bitmez. Ama denemesi hoşuma gitmedi desem yalan olur.\n\nYani karşısına çıktığımda neyin peşinde olduğunu bilmiyordum. Cesedinden işe yarar bir şey çıkacağını da ummuyordum. Sonra dosyayı buldum ve artık gerçeği biliyorum. Ehlhiel bize ihanet etti.\n\nO hain piçi bulmak kolay olmayacak ama bir planım var. Dosyaya göre onunla buluşmayı, Tanrılar Tapınağı'ndaki tundra pamuğu vazosunun altına not bırakarak ayarlıyorlarmış. Ben de oraya bir not koyup onu Kayıp Yankı Mağarası'na çağıracağım. Sonra o yalancı sıçanın karnını deşip ne kadar değerli bir kaynak olduğunu ona göstereceğim.</font>
+ad:[pagebreak]\n<p align="center">\n<font face='$FalmerFont'>\n\nMIRTIL ANGOTH\nJOURNAL\n\n\n</p>\n\n\n</font>\n[pagebreak]\n<font face='$FalmerFont'>\n<p align="left">\nFOURTH EVENING STAR\n\nI USED TO DREAM OF FIGHTING IN BATTLES LIKE MY FATHER HE HAD BEGUN TEACHING ME TO FIGHT THE MOMENT I WAS ABLE TO PICK UP A BLADE MOTHER HAD ARGUED THAT I WAS TOO YOUNG BUT HE PAID HER NO MIND I CAN STILL REMEMBER THE ELATION I FELT THE FIRST TIME I BESTED FATHER IN A MATCH AND THE LOOK OF PRIDE ON HIS FACE IF IT WERE UP TO HIM I KNOW HE WOULD HAVE ALLOWED ME TO JOIN HIM IN BATTLE WITH ME AT HIS SIDE HE MAY HAVE FARED BETTER NOW WITH FATHER AND SO MANY OTHERS SLAIN THE OLD ONES CLAIM WE ARE LEFT WITH TOO FEW WARRIORS TO CONTINUE THE FIGHT I WAS NOT THE ONLY YOUNG ONE TO SPEAK OUT IN PROTEST BUT OUR SMALL VOICES WENT UNHEARD IT HAS BEEN DECIDED THAT WE MUST FLEE TO SEEK HELP AND PROTECTION\n \nEIGHTH EVENING STAR\n\nNEWS HAS REACHED US THAT THE GREAT SNOW PRINCE HAS FALLEN IN BATTLE THE URGENCY TO GO INTO HIDING HAS LEFT MANY OF US SCATTERED AND THOSE OF US STILL TOGETHER UNSURE OF WHICH DIRECTION TO TURN IN THE LONG HOURS OF NIGHT WE KEEP HUDDLED TOGETHER ALWAYS FEARING THE WORST UNTIL THE FIRST LIGHT OF THE BLESSED SUN MAY AURI EL GUIDE OUR FOOTSTEPS\n\nTHIRTEENTH EVENING STAR\n\nIN THE NIGHT I OVERHEARD THE OLD ONES WHISPERING SECRETS OF THE UNDERGROUND AND THE DWEMER WHO DWELL THERE I THOUGHT BACK ON STORIES FATHER ONCE TOLD ME OF THESE DWARVES HEROIC TALES OF HONOR AND GLORY THE OLD ONES MUST KNOW OF THESE STORIES FOR IT HAS BEEN DECIDED THAT WE WILL CHANGE COURSE UPON FIRST LIGHT I FEEL HOPEFUL THAT THE DWEMER WILL HELP US TO AVENGE OUR FALLEN AND RECLAIM OUR LAND\n</font>	[pagebreak]\n<p align="center">\n<font face='$FalmerFont'>\n\nMIRTIL ANGOTH\nGUNLUGU\n\n\n</p>\n\n\n</font>\n[pagebreak]\n<font face='$FalmerFont'>\n<p align="left">\nAKSAM YILDIZI DORT\n\nESKIDEN BABAM GIBI SAVASLARDA DOVUSMEYI HAYAL EDERDIM ELIM KILIC TUTAR TUTMAZ BANA DOVUSMEYI OGRETMEYE BASLADI ANNEM DAHA COK KUCUK OLDUGUMU SOYLEDI AMA BABAM ALDIRMADI ONU ILK YENDIGIM GUNKU SEVINCIMI VE YUZUNDEKI GURURU HALA HATIRLARIM ONA KALSA YANINDA SAVASMAMA IZIN VERIRDI YANINDA OLSAYDIM BELKI SONU BASKA OLURDU BABAM VE NICELERI OLDURULDU YASLILAR SAVASI SURDURECEK KADAR SAVASCIMIZ KALMADIGINI SOYLUYOR ITIRAZ EDEN TEK GENC BEN DEGILDIM AMA SESIMIZ DUYULMADI YARDIM VE KORUNMA ARAMAK ICIN KACMAMIZA KARAR VERILDI\n \nAKSAM YILDIZI SEKIZ\n\nBUYUK KAR PRENSININ SAVASTA DUSTUGU HABERI GELDI SAKLANMA TELASI COGUMUZU DAGITTI BIR ARADA KALANLAR DA NEREYE GIDECEGINI BILMIYOR UZUN GECE SAATLERINDE KUTSAL GUNESIN ILK ISIGINA KADAR EN KOTUSUNDEN KORKARAK BIRBIRIMIZE SOKULUYORUZ AURI EL YOLUMUZU AYDINLATSIN\n\nAKSAM YILDIZI ON UC\n\nGECE YASLILARIN YERALTININ SIRLARINI VE ORADA YASAYAN DWEMERLERI FISILDADIGINI DUYDUM BABAMIN BIR ZAMANLAR BU CUCELER HAKKINDA ANLATTIGI ONUR VE ZAFER DOLU HIKAYELERI DUSUNDUM YASLILAR DA BU HIKAYELERI BILIYOR OLMALI CUNKU ILK ISIKLA YOLUMUZU DEGISTIRMEYE KARAR VERDILER DWEMERLERIN DUSENLERIMIZIN OCUNU ALMAMIZA VE TOPRAGIMIZI GERI KAZANMAMIZA YARDIM EDECEGINI UMUYORUM\n</font>
+ad:<font face='$HandwrittenFont'>\n<font alpha='#4C'>Finding naturally occurring</font><font alpha='#80'> raw pieces</font> of a suitable size and <font alpha='#80'>shape is </font><font alpha='#4C'>unlikely</font><font alpha='#25'>         re                   eth      ha    ot     e     ed</font>\n\n<font alpha='#26'>perha   t  re are some alter   ive methods I hav  </font><font alpha='#25'>not yet expl    </font><font alpha='#4C'>I quickly</font><font alpha='#80'> discovered grinding with </font>traditional methods is nearly impossible, but this material fascinates me. I am<font alpha='#80'> determined to incorporate </font><font alpha='#4C'>it into my work</font><font alpha='#25'>      t    lects   f the su   ce w  h</font>\n\n<font alpha='#25'>     sha    are m    re  l    n s   e than     is       </font><font alpha='#4C'>Shattering large chunks with an </font><font alpha='#80'> application of violent force</font> after repeated bouts of extreme heating and cooling (note: magical methods are the most viable) yields far more material to select from.\n\nIn addition, the shards are more regular in shape than debris left by a pickaxe. The amount of waste is disappointing, but<font alpha='#80'> the cost may </font><font alpha='#4C'>be offset</font><font alpha='#25'>         sel   ed a collec   n   of p  ces for        f   e  r   c     </font>\n\n<font alpha='#4C'>Further shaping by using a </font><font alpha='#80'> second appropriately sized </font>piece of stalhrim yields particularly satisfactory results. The product is quite rough, but <font alpha='#80'>has sort of a </font><font alpha='#4C'>naturalistic appeal </font><font alpha='#25'>   a few des   s. Some   ng is s  ll m  s ng</font>\n\n<font alpha='#25'>      o   t       t   o     b     h s  s   of  at     st   a   </font><font alpha='#4C'> set in quicksilver with a </font><font alpha='#80'> traditional </font>Nordic motif. Perfection. With a bit of hired help, I have adequate materials to reproduce the design and distribute to the mainland. \n\nI <font alpha='#80'>will finally make</font><font alpha='#4C'> a name for myself!</font>	<font face='$HandwrittenFont'>\n<font alpha='#4C'>Doğada kendiliğinden oluşmuş</font><font alpha='#80'> ham parçaları</font> uygun boyda ve <font alpha='#80'>biçimde bulmak </font><font alpha='#4C'>zor</font><font alpha='#25'>         ge                   nt      he    z     d     di</font>\n\n<font alpha='#26'>belk   b nim den  mediğim ba ka yön   mler  </font><font alpha='#25'>var  ır     </font><font alpha='#4C'>Çok geçmeden</font><font alpha='#80'> öğrendim ki öğütme işi </font>geleneksel yöntemlerle neredeyse imkânsız, ama bu madde beni büyülüyor. Onu<font alpha='#80'> işlerimde kullanmaya </font><font alpha='#4C'>kesin kararlıyım</font><font alpha='#25'>      ı    ansıtır   y zeyi   e ı  k</font>\n\n<font alpha='#25'>     par   lar da   dü  n   b  im  e     ol       </font><font alpha='#4C'>Büyük parçaları</font><font alpha='#80'> sert darbelerle kırmak</font>, art arda aşırı ısıtıp soğuttuktan sonra (not: en elverişlisi büyülü yöntemler) seçilecek çok daha fazla malzeme veriyor.\n\nÜstelik kıymıklar, kazmadan kalan döküntüden daha düzgün biçimli. Fire miktarı can sıkıcı ama<font alpha='#80'> masrafı belki </font><font alpha='#4C'>karşılanır</font><font alpha='#25'>         seç   ğim p  çalar   n b r   l  siyon        y   p  y   m     </font>\n\n<font alpha='#4C'>Sonraki biçimlendirmede</font><font alpha='#80'> uygun boyda ikinci bir </font>buzyazı parçası kullanmak çok iyi sonuç veriyor. Ürün epey kaba ama <font alpha='#80'>kendine özgü </font><font alpha='#4C'>doğal bir çekiciliği var </font><font alpha='#25'>   birkaç tas   m. Hâl   eks k b r ş  y v r</font>\n\n<font alpha='#25'>      g   e       y   n     d     n  r  a   t    ta   </font><font alpha='#4C'> cıva içine oturtulmuş</font><font alpha='#80'> geleneksel </font>Nord motifi. Kusursuz. Birkaç yardımcı tutarak tasarımı çoğaltıp anakaraya dağıtacak kadar malzemem oldu. \n\n<font alpha='#80'>Sonunda adımı</font><font alpha='#4C'> duyuracağım!</font>
+yama:agnar the Red|agnar the Red, Whiterun'un geleneksel bir şarkısıdır	agnar adlı Kızıl savaşçının destanı, Whiterun'un geleneksel bir şarkısıdır
+yama:The Dragonborn Comes|Ejderdoğan Comes	Ejderdoğan Geliyor
+yama:Ragnar The Red|Ragnar Kırmızı	Kızıl Ragnar
+yama:The Journal of Ralis Sedarys|The Günlük of Ralis Sedarys, Cilt 19	Ralis Sedarys'in Günlüğü, Cilt 19
+yama:A Short Life of\nUriel Septim VII|'in Kısa Ömrü Uriel Septim VII	Uriel Septim VII'nin Kısa Hayatı
+yama:by\nRufus Hayn|\nby\nRufus Hayn	\nYazan\nRufus Hayn
+yama:by\nRufus Hayn|\nile\nRufus Hayn	\nYazan\nRufus Hayn
+yama:Fryssa the Wide's|Fryssa the Wide'ın İskandinav Terziliği	Geniş Fryssa'nın Nord Terziliği
+yama:Cloaks and Capes and Jazbay Grapes|Pelerinler ve Pelerinler ve Yaban Üzümü Üzümleri	Cübbeler, Pelerinler ve Jazbay Üzümleri
+yama:iced Red|dondurdu	öldürdü
+yama:Lily!|Zambak!	Lily!
+yama:Rank: Initiate|Sıra: Başlatma	Rütbe: Çırak
+yama:Baseline: Female|Başlangıç: Female	Başlangıç durumu: Kadın
+yama:Baseline: Male|Başlangıç: Male	Başlangıç durumu: Erkek
+yama:Baseline: Female|Başlangıç çizgisi: Female	Başlangıç durumu: Kadın
+yama:Baseline: Male|Başlangıç çizgisi: Male	Başlangıç durumu: Erkek
+yama:Baseline: Female|Referans çizgisi: Female	Başlangıç durumu: Kadın
+yama:Baseline: Male|Referans çizgisi: Male	Başlangıç durumu: Erkek
+yama:LOCKPICKING|LOCKPICKING	KİLİT AÇMA
+yama:USS Constitution|USS Anayasasının	USS Constitution'ın
+yama:deliver the carcass|Cenazeyi	Leşi
+yama:10/23/77|23.10.2017	23.10.2077
+yama:Council finally approved|Konseyi nihayet	Konsey nihayet
+yama:Howe Public Intoxication|Howe Kamuda Zehirlenme	Howe Kamuya Açık Alanda Sarhoşluk
+yama:Public Intoxication|Halka Açık Sarhoşluk	Kamuya Açık Alanda Sarhoşluk
+yama:Public Intoxication|Halkın Sarhoşluk	Kamuya Açık Alanda Sarhoşluk
+yama:Go 108th!|108.'ye git!	Bastır 108.!
+ad:No.	Hayır.
+
+# Kurulu Fallout: New Vegas ve Oblivion eklentilerinde yarım ya da İngilizce kalmış satırlar: "kurulu:<oyundaki metin><TAB><doğrusu>"
+kurulu:Mick and Ralph's Crier	Mick ve Ralph'in Çığırtkanı
+kurulu:Vikki And Vance Floor Manager	Vikki ve Vance Salon Müdürü
+kurulu:Vikki And Vance Cashier	Vikki ve Vance Veznedarı
+kurulu:The Tops Floor Manager	The Tops Salon Müdürü
+kurulu:The Tops Cashier	The Tops Veznedarı
+kurulu:Aurelius of Phoenix	Phoenixli Aurelius
+kurulu:Aurelius of Phoenix Ofisi	Phoenixli Aurelius'un Ofisi
+kurulu:The Lonesome Drifter	Yalnız Gezgin
+kurulu:10 of Spades	Maça Onlusu
+kurulu:The Forecaster	Kâhin
+kurulu:Bob from Accounting	Muhasebeden Bob
+kurulu:Freeside Squatter Camp Not	Serbest Bölge İşgalci Kampı Notu
+kurulu:Powder Ganger Not	Barut Çetesi Notu
+kurulu:White'ten Dazzle'e Not	White'tan Dazzle'a Not
+kurulu:The Tampico'nun Sahne Terminali	Tampico'nun Sahne Terminali
+kurulu:Corpse Suit Genel Diyalog	Ceset Giysisi Genel Diyalog
+kurulu:Isaac,\n\nI need to increase the number of weapons and crates of ammunition from our previous arrangement.  Things might heat up with Caesar's Legion again and we'd like to be prepared.  We need to increase the number of weapons by 25% and ammunition by 50%.\n\n-Contreras	Isaac,\n\nÖnceki anlaşmamıza göre silah ve mühimmat sandığı sayısını artırmam gerekiyor.  Caesar'ın Lejyonu ile işler yeniden kızışabilir, hazırlıklı olmak istiyoruz.  Silah sayısını %25, mühimmatı ise %50 artırmalıyız.\n\n-Contreras
+kurulu:Devam et. I'm listening.	Devam et. Dinliyorum.
+kurulu:Not now. Belki sonra.	Şimdi olmaz. Belki sonra.
+kurulu:Hayır. What's a Gulyabani?	Hayır. Gulyabani nedir?
+kurulu:100 Kapak? Pekâlâ, I'll Al a look at it.	100 kapak mı? Pekâlâ, bir bakayım.
+kurulu:Pekâlâ, I'm off.	Pekâlâ, ben gidiyorum.
+kurulu:Bilmek istediklerimi öğrendim to know.	Bilmek istediklerimi öğrendim.
+kurulu:Bilmek istediklerimi öğrendimed to hear.	Duymak istediklerimi duydum.
+kurulu:Pekâlâ, okay. Sorry.	Pekâlâ, tamam. Üzgünüm.
+kurulu:Pekâlâ, let's go to Big Town.	Pekâlâ, Big Town'a gidelim.
+kurulu:Sorun nedir with her?	Onun sorunu ne?
+kurulu:No, really. Unut gitsin.	Hayır, cidden. Unut gitsin.
+kurulu:Bana kendinden bahsetr travels, Quinn.	Bana yolculuklarından bahset, Quinn.
+kurulu:Endişelenme, I've got a plan.	Endişelenme, bir planım var.
+kurulu:Pekâlâ, I'm on it.	Pekâlâ, hallediyorum.
+kurulu:He's a loyal employee? Ne demek istiyorsun?	Sadık bir çalışan mı? Ne demek istiyorsun?
+kurulu:Okay. Hoşça kal, err... Tree.	Tamam. Hoşça kal, şey... Ağaç.
+kurulu:What code? Sen neden bahsediyorsun?	Ne şifresi? Sen neden bahsediyorsun?
+kurulu:Why? Sorun nedir?	Neden? Sorun nedir?
+kurulu:Unut gitsin. Go back to Uyu.	Unut gitsin. Uyumaya devam et.
+kurulu:Unut gitsin. I'll be fine.	Unut gitsin. Ben iyi olurum.
+kurulu:Hayır. That'll do.	Hayır. Bu kadarı yeter.
+kurulu:Pekâlâ. Let's do it.	Pekâlâ. Yapalım şu işi.
+kurulu:Yeah, whatever. Başka şeyler konuşalım.	Evet, her neyse. Başka şeyler konuşalım.
+kurulu:Pekâlâ, I'm sorry.	Pekâlâ, özür dilerim.
+kurulu:I said: Sen iyi misin?	Dedim ki: Sen iyi misin?
+kurulu:Pekâlâ, thanks. Got to go.	Pekâlâ, teşekkürler. Gitmem gerek.
+kurulu:I see. Teşekkürler.	Anlıyorum. Teşekkürler.
+kurulu:Forget it. I'm ilgilenmiyorum.	Boş ver. İlgilenmiyorum.
+kurulu:Nope, I'm really ilgilenmiyorum.	Hayır, gerçekten ilgilenmiyorum.
+kurulu:Huh? Sen neden bahsediyorsun? Evan King sent me.	Ha? Sen neden bahsediyorsun? Beni Evan King gönderdi.
+kurulu:Üzgünüm, my mistake.	Üzgünüm, benim hatam.
+kurulu:Evan King sent me. İçeri girebilir miyim?	Beni Evan King gönderdi. İçeri girebilir miyim?
+kurulu:Nothing. Üzgünüm, my mistake.	Hiçbir şey. Üzgünüm, benim hatam.
+kurulu:Who are you anyway.	Sen kimsin ki?
+kurulu:Pekâlâ, Dad. Wish me Şans.	Pekâlâ baba. Bana şans dile.
+kurulu:Sure, sure. Bakarız bir çaresine. Really.	Tabii, tabii. Bakarız bir çaresine. Gerçekten.
+kurulu:Ne demek istiyorsun by "repercussions"?	"Sonuçları olur" derken ne demek istiyorsun?
+kurulu:Şimdilik bu kadar, I guess.	Şimdilik bu kadar sanırım.
+kurulu:I understand. Hoşça kal, Amata.	Anlıyorum. Hoşça kal, Amata.
+kurulu:Pekâlâ, Murphy... I'm in.	Pekâlâ Murphy... Ben varım.
+kurulu:Ben Brotherwood of Seal'deyim.	Çelik Kardeşliği ile birlikteyim.
+kurulu:[Tabitha] Iıı... I see Neil...	[Tabitha] Iıı... Neil'i görüyorum...
+kurulu:Serseri?  Thats my line.	Serseri mi?  O benim lafım.
+kurulu:C'mon guy.  You're no merchant.  You've got Ranger all over you.	Hadi ama dostum.  Sen tüccar falan değilsin.  Her hâlinden Korucu olduğun belli.
+kurulu:[INT/PER] Hey, that wasn't the right response for the password!	[INT/PER] Hey, parolanın doğru karşılığı bu değildi!
+kurulu:Teşekkürler. That'd be great.	Teşekkürler. Bu harika olur.
+kurulu:[Do your best attempts at first aid to treat Snuffles' injured leg.]	[Snuffles'ın yaralı bacağına elinden geldiğince ilk yardım yap.]
+kurulu:Well, now that you've sweet-talked me...	Eh, madem bu kadar tatlı dil döktün...
+kurulu:[FAILED] Naw, why don't you just get out of here?	[BAŞARISIZ] Yok, sen en iyisi çek git buradan.
+kurulu:Ve şimdi Nat King Cole "Love Me As Like There There No Tomrow" şarkısıyla bize gerçekten neyin önemli olduğunu hatırlatıyor. Çünkü New Vegas'ta asla bilemezsiniz.	Ve şimdi Nat King Cole, "Love Me As Though There Were No Tomorrow" şarkısıyla bize gerçekten neyin önemli olduğunu hatırlatıyor. Çünkü New Vegas'ta yarının ne getireceği hiç belli olmaz.
+kurulu:Burası Lucky 38 Resort and Casino - ya da eskiden öyleydi. Mr. House yıllardır burayı kilitli tutuyor, kimse içeri girip çıkmıyor.	Burası Lucky 38 Oteli ve Kumarhanesi - ya da eskiden öyleydi. Bay House yıllardır burayı kilitli tutuyor, kimse içeri girip çıkmıyor.
+kurulu:Know - Your - Mutants'ın başka bir basımını dinliyorsunuz!	Mutantlarınızı Tanıyın programının yeni bir bölümünü dinliyorsunuz!
+kurulu:[Ladykiller] Miss Cassidy... are you flirting with me?	[Kadın Avcısı] Bayan Cassidy... benimle flört mü ediyorsunuz?
+kurulu:[She shakes her head, draws the two fingers together, then shakes her head more emphatically.]	[Başını iki yana sallıyor, iki parmağını birleştiriyor, sonra başını daha kararlı bir şekilde sallıyor.]
+kurulu:[The holographic cashier faces you, flickering. It seems to be waiting for you to speak.]	[Holografik veznedar titreşerek sana dönüyor. Konuşmanı bekliyor gibi görünüyor.]
+kurulu:[Christine points at mine, then taps her temple.]	[Christine benimkini işaret ediyor, sonra şakağına dokunuyor.]
+kurulu:[DEBUG] Nice Dead Horses camp. What now?	[DEBUG] Güzel Ölü Atlar kampı. Şimdi ne olacak?
+kurulu:Initial tests of the override system are promising. Against unsecured or lightly-encrypted targets, the Eyebots have a 98% success rate.	Denetimi ele geçirme sisteminin ilk testleri umut verici. Korumasız ya da hafif şifreli hedeflere karşı Gözbotların başarı oranı %98.
+kurulu:You left ED-E behind in Ulysses' Temple - not that you needed the help anyway. As long as you have no companions, your attacks inflict +10 percent damage and you have +10 percent accuracy in VATS.	ED-E'yi Ulysses'in Tapınağı'nda geride bıraktın; zaten yardıma ihtiyacın yoktu. Yanında yoldaş olmadığı sürece saldırıların yüzde 10 fazla hasar verir ve VATS'ta isabetin yüzde 10 artar.
+kurulu:Pipe control activated	Boru denetimi etkinleştirildi
+kurulu:Is there a problem.	Bir sorun mu var?
+kurulu:Tertullian, Sergius, and Cicero...	Tertullian, Sergius ve Cicero...
+kurulu:Ruslan and Luronk. Bu iki salak	Ruslan ve Luronk. Bu iki salak
+kurulu:I'm a Will O' the Wisp!!!	Ben bir Bataklık Işığıyım!!!
+kurulu:I walk up and down stairs	Merdivenleri inip çıkarım
+kurulu:All Saints Inn Grubu	Tüm Azizler Hanı Grubu
+kurulu:Souls, Black and White	Ak ve Kara Ruhlar
+kurulu:an obscure text in the language of the Sload, purportedly written by the Second Era Western necromancer, N'Gasta.	Sload dilinde yazılmış, İkinci Çağ'ın Batılı ölüçağıranı N'Gasta'ya atfedilen anlaşılmaz bir metin.
+kurulu: /////////////// (işe yaramaz = fat lot of good)	
+kurulu:Climb the fence!	Çitten tırman!

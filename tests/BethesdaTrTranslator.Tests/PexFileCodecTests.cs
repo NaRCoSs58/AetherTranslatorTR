@@ -67,8 +67,8 @@ namespace BethesdaTrTranslator.Tests
         public void CuratedScriptTexts_AreSafeAndTurkish()
         {
             Assert.True(ModUiLabels.AllScriptTexts.Count > 250);
-            foreach (var kv in ModUiLabels.AllScriptTexts)
-                Assert.True(TagProtector.IsEngineSafe(System.Text.RegularExpressions.Regex.Replace(kv.Key, "^(ad|vmad):", ""), kv.Value), kv.Key);
+            foreach (var kv in ModUiLabels.AllScriptTexts.Where(k => !k.Key.StartsWith("yama:")))
+                Assert.True(TagProtector.IsEngineSafe(System.Text.RegularExpressions.Regex.Replace(kv.Key, "^(ad|vmad|kurulu):", ""), kv.Value), kv.Key);
             Assert.False(TagProtector.IsEnginePathOrIdentifier("Wait/Follow"));
             Assert.True(TagProtector.IsEnginePathOrIdentifier("textures/armor/iron.dds"));
         }

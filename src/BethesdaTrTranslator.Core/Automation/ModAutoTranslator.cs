@@ -206,6 +206,7 @@ namespace BethesdaTrTranslator.Core.Automation
             var result = await Task.Run(() => ModInPlaceWriter.Apply(targets, Path.Combine(root, "ModBackups"), profile.GameType), CancellationToken.None);
             report.BackupDirectory = result.BackupDirectory;
             foreach (string m in result.Messages.Take(30)) report.Messages.Add("atlandı: " + m);
+            AddCreatedTables(stable.Select(s => s.Plugin), targets);
             originals.Dispose(); // yeni çevirisi yazılmayan dosyaya eski Türkçesi döner; defter son hali kaydeder
 
             foreach (var s in stable)
@@ -257,6 +258,7 @@ namespace BethesdaTrTranslator.Core.Automation
                 var ledger = new ModLedger(ModLedger.DefaultPathFor(profile.GameType, root));
                 ledger.Load();
                 ledger.UseNarration(narration);
+                AddCreatedTables(plugins, targets);
                 foreach (var p in plugins)
                 {
                     bool written = targets.Any(t => string.Equals(t.OwnerPlugin, p.FilePath, StringComparison.OrdinalIgnoreCase) && File.Exists(t.TargetPath) && File.Exists(t.OutputFile) &&
@@ -267,6 +269,17 @@ namespace BethesdaTrTranslator.Core.Automation
                 ledger.Save();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+
+        /// <summary>Arşivden gevşek dosyaya ilk kez çıkarılan metin tabloları defter özetine girer; yoksa sonraki tarama modu "değişmiş" sanır.</summary>
+        private static void AddCreatedTables(IEnumerable<DiscoveredPlugin> plugins, IReadOnlyList<ModInPlaceTarget> targets)
+        {
+            foreach (var p in plugins)
+                foreach (var t in targets)
+                    if (string.Equals(t.OwnerPlugin, p.FilePath, StringComparison.OrdinalIgnoreCase) && File.Exists(t.TargetPath) &&
+                        Path.GetExtension(t.TargetPath).EndsWith("STRINGS", StringComparison.OrdinalIgnoreCase) &&
+                        !p.LooseStringsFiles.Contains(t.TargetPath, StringComparer.OrdinalIgnoreCase))
+                        p.LooseStringsFiles.Add(t.TargetPath);
         }
 
         private static IEnumerable<string> FilesOf(DiscoveredPlugin p)

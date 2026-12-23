@@ -95,6 +95,8 @@ namespace BethesdaTrTranslator.Core.Translation
         // Büyünün kitabı ve parşömeni büyünün kendi adıyla aynı Türkçeyi taşır.
         internal static bool TryGetName(string text, out string turkish)
         {
+            if (text.Contains('\r')) text = text.Replace("\r", "");
+            text = ScreenTextCleaner.PlainPunctuation(text);
             if (ScriptTexts.Value.TryGetValue("ad:" + text, out turkish!)) return true;
             if (text.StartsWith("Spell Tome: ", StringComparison.Ordinal) && ScriptTexts.Value.TryGetValue("ad:" + text[12..], out string? spell)) turkish = "Büyü Kitabı: " + spell;
             else if (text.StartsWith("Scroll of ", StringComparison.Ordinal) && ScriptTexts.Value.TryGetValue("ad:" + text[10..], out spell)) turkish = spell + " Parşömeni";
@@ -103,6 +105,18 @@ namespace BethesdaTrTranslator.Core.Translation
         }
 
         internal static IReadOnlyDictionary<string, string> AllScriptTexts => ScriptTexts.Value;
+
+        // "yama:İngilizcede geçen parça|yanlış Türkçe<TAB>doğrusu": uzun metinlerde yalnız hatalı parça düzeltilir.
+        private static readonly Lazy<(string English, string Bad, string Good)[]> Patches = new(() => ScriptTexts.Value
+            .Where(kv => kv.Key.StartsWith("yama:", StringComparison.Ordinal) && kv.Key.Contains('|'))
+            .Select(kv => (kv.Key[5..kv.Key.IndexOf('|')], kv.Key[(kv.Key.IndexOf('|') + 1)..], kv.Value)).ToArray());
+
+        internal static string ApplyPatches(string english, string turkish)
+        {
+            foreach (var (en, bad, good) in Patches.Value)
+                if (turkish.Contains(bad, StringComparison.Ordinal) && english.Contains(en, StringComparison.Ordinal)) turkish = turkish.Replace(bad, good);
+            return turkish;
+        }
 
         private static Dictionary<string, string> LoadScriptTexts()
         {
@@ -114,7 +128,9 @@ namespace BethesdaTrTranslator.Core.Translation
             {
                 if (line.Length == 0 || line[0] == '#') continue;
                 string[] p = line.Split('\t');
-                if (p.Length == 2) d[p[0].Replace("\\n", "\n").Trim()] = p[1].Replace("\\n", "\n").Trim();
+                if (p.Length != 2) continue;
+                string key = p[0].Replace("\\n", "\n").Trim();
+                d[key.StartsWith("ad:", StringComparison.Ordinal) ? ScreenTextCleaner.PlainPunctuation(key) : key] = p[1].Replace("\\n", "\n").Trim();
             }
             return d;
         }

@@ -472,6 +472,7 @@ namespace BethesdaTrTranslator.Core.Fonts
                     advances,
                     bounds,
                     coordScale,
+                    fontName.StartsWith("skyrimbooks_", StringComparison.Ordinal) ? 1.7 : 1.0,
                     out byte[] newShape,
                     out short newAdvance,
                     out SwfRect newBound))
@@ -480,6 +481,32 @@ namespace BethesdaTrTranslator.Core.Fonts
                 }
 
                 pending.Add((targetCode, newShape, newAdvance, newBound, BaseGlyphIndex(targetCode, indexByCode)));
+            }
+
+            // Kitap ve el yazısı fontlarında ” ’ … – — yok; oyun yerine kutucuk çiziyordu. Fontta olanlara dokunulmaz.
+            foreach (var (code, bases, repeat, rotate) in PunctuationSources)
+            {
+                if (indexByCode.ContainsKey(code)) continue;
+                foreach (ushort baseCode in bases)
+                {
+                    if (!indexByCode.TryGetValue(baseCode, out int at)) continue;
+                    var contours = SwfShapeCodec.DecodeContours(shapes[at]);
+                    if (contours.Count == 0) continue;
+                    short step = at < advances.Count ? advances[at] : (short)(500 * coordScale);
+                    if (step * repeat > short.MaxValue) break;
+                    var built = new List<SwfContour>();
+                    var box = ComputeBounds(contours);
+                    for (int n = 0; n < repeat; n++)
+                        foreach (var c in contours)
+                        {
+                            var copy = c.Clone();
+                            if (rotate && baseCode is 0x201C or 0x201D) copy.Transform((x, y) => (box.XMin + box.XMax - x, box.YMin + box.YMax - y));
+                            copy.Translate(step * n, 0);
+                            built.Add(copy);
+                        }
+                    pending.Add((code, SwfShapeCodec.EncodeContours(built), (short)(step * repeat), ComputeBounds(built), at));
+                    break;
+                }
             }
 
             if (regenerate && Encoding.ASCII.GetString(nameBytes, 0, nameLen).StartsWith("Futura", StringComparison.Ordinal)
@@ -572,6 +599,17 @@ namespace BethesdaTrTranslator.Core.Fonts
 
             return (ms.ToArray(), addedCount, fontId, zoneSource.ToArray());
         }
+
+        private static readonly (ushort Code, ushort[] Bases, int Repeat, bool Rotate)[] PunctuationSources =
+        {
+            (0x2013, new ushort[] { 0x2014, '-' }, 1, false),
+            (0x2014, new ushort[] { 0x2013, '-' }, 1, false),
+            (0x2018, new ushort[] { '\'' }, 1, false),
+            (0x2019, new ushort[] { '\'' }, 1, false),
+            (0x201C, new ushort[] { 0x201D, '"' }, 1, true),
+            (0x201D, new ushort[] { 0x201C, '"' }, 1, true),
+            (0x2026, new ushort[] { '.' }, 3, false),
+        };
 
         private static int BaseGlyphIndex(ushort targetCode, Dictionary<ushort, int> indexByCode)
         {
@@ -680,6 +718,7 @@ namespace BethesdaTrTranslator.Core.Fonts
             List<short> advances,
             List<SwfRect> bounds,
             int coordScale,
+            double cedillaScale,
             out byte[] newShape,
             out short newAdvance,
             out SwfRect newBound)
@@ -767,6 +806,12 @@ namespace BethesdaTrTranslator.Core.Fonts
                         int shiftX = targetCenterX - cedCenterX;
                         int shiftY = baseRect.YMax - cedilla.MinY - Math.Max(1, (cedilla.MaxY - cedilla.MinY) / 4);
                         cedilla.Translate(shiftX, shiftY);
+                        // El yazısı ve kitap fontunun çengeli küçük puntoda kayboluyor, "ş" düz "s" gibi okunuyordu.
+                        if (cedillaScale > 1)
+                        {
+                            int topY = cedilla.MinY;
+                            cedilla.Transform((x, y) => ((int)(targetCenterX + (x - targetCenterX) * cedillaScale), (int)(topY + (y - topY) * cedillaScale)));
+                        }
                         resultContours.Add(cedilla);
                         copied = true;
                     }
@@ -774,7 +819,22 @@ namespace BethesdaTrTranslator.Core.Fonts
 
                 if (!copied)
                 {
-                    resultContours.Add(CreateCedillaContour(baseRect, coordScale));
+                    var drawn = CreateCedillaContour(baseRect, coordScale);
+                    if (cedillaScale > 1)
+                    {
+                        // Çengel, eğik harfin tam ortasına değil gövdenin en alt noktasına bağlanır.
+                        int band = baseRect.YMax - Math.Max(1, (baseRect.YMax - baseRect.YMin) / 12);
+                        var low = baseContours.SelectMany(c => c.Segments).Where(g => g.Ay >= band).Select(g => g.Ax).ToList();
+                        int foot = low.Count > 0 ? (int)low.Average() : (baseRect.XMin + baseRect.XMax) / 2;
+                        double size = (baseRect.YMax - baseRect.YMin) * (targetCode == 0x015E ? 0.26 : 0.38);
+                        // Kalemle çekilmiş gibi incelen çengel.
+                        drawn = SwfContour.FromPolygon(new (double X, double Y)[]
+                        {
+                            (-0.08, -0.12), (0.24, -0.12), (0.17, 0.2), (0.42, 0.33), (0.45, 0.55), (0.24, 0.8), (-0.12, 0.96), (-0.5, 1.0),
+                            (-0.52, 0.92), (-0.18, 0.84), (0.06, 0.7), (0.14, 0.52), (0.06, 0.42), (-0.14, 0.36)
+                        }.Select(q => ((int)(foot + q.X * size), (int)(baseRect.YMax + q.Y * size))).ToArray());
+                    }
+                    resultContours.Add(drawn);
                 }
             }
             else if (targetCode == 0x011E || targetCode == 0x011F) // Ğ / ğ = G/g + breve arc
@@ -905,6 +965,16 @@ namespace BethesdaTrTranslator.Core.Fonts
                 seg.Cy += dy;
                 seg.Ax += dx;
                 seg.Ay += dy;
+            }
+        }
+
+        public void Transform(Func<int, int, (int X, int Y)> map)
+        {
+            (StartX, StartY) = map(StartX, StartY);
+            foreach (var seg in Segments)
+            {
+                if (seg.IsCurve) (seg.Cx, seg.Cy) = map(seg.Cx, seg.Cy);
+                (seg.Ax, seg.Ay) = map(seg.Ax, seg.Ay);
             }
         }
 
