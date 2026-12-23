@@ -1230,3 +1230,387 @@ yama:farewell|Eyes open, and farewell	Gözün açık olsun, elveda
 yama:farewell|seni bu sorumluluğu üstleneceğim	bu sorumluluğu senin adına üstleneceğim
 yama:fiercest foes rout|And the fiercest foes rout when they hear triumph's shout, Ejderdoğan, for your blessing we pray	Ve en azılı düşman bile kaçar duyunca zafer haykırışını, Ejderdoğan, dileriz senin kutsamanı
 yama:by Sven|tarafından Sven	Yazan: Sven
+# Yarım çevrilmiş başlıklar ve cümleler (23.12.2026 taraması)
+ad:> Security System Control	> Güvenlik Sistemi Kontrolü
+ad:**** SECURITY ALERT ****\n\nUnauthorized access detected.	**** GÜVENLİK UYARISI ****\n\nYetkisiz erişim algılandı.
+ad:***** STAR CONTROL SYSTEM LOGS *****	***** YILDIZ KONTROLÜ SİSTEM KAYITLARI *****
+ad:[pay 50 caps]	[50 kapak öde]
+ad:160lb Dumbbell	70 Kiloluk Dambıl
+ad:Accessing Decontamination Arches... done.\nTerminating Decontamination Process... done.	Arındırma kemerlerine erişiliyor... tamam.\nArındırma işlemi sonlandırılıyor... tamam.
+ad:Accessing stage speakers... done.\n\nSpeakers deactivated.	Sahne hoparlörlerine erişiliyor... tamam.\n\nHoparlörler kapatıldı.
+ad:Able. Mister and Missus Able.	Able. Bay ve Bayan Able.
+ad:Addiction Fury	Bağımlılık: Öfke
+ad:Alpha Male	Alfa Erkek
+ad:Amphitheater Key	Amfitiyatro Anahtarı
+ad:Arcjet Mainframe	Arcjet Ana Bilgisayarı
+ad:Article: Moving Forward	Makale: İleriye Doğru
+ad:Assistant Manager Handy	Müdür Yardımcısı Handy
+ad:Auxiliary Override	Yedek Sistemi Devreye Sok
+ad:Blah blah blah blah blah...	Falan filan, falan filan...
+ad:Blah, blah, blah... why are you even talking to these morons?	Falan filan... Ne diye bu geri zekâlılarla konuşuyorsun ki?
+ad:Blast Radius Board Game	Blast Radius Masa Oyunu
+ad:Blood Clinic Key	Kan Kliniği Anahtarı
+ad:Blood Clinic Password	Kan Kliniği Şifresi
+ad:Boom boom, baby!	Bum bum, bebeğim!
+ad:Bribe [300 Caps]	Rüşvet Ver [300 Kapak]
+ad:Call-Ahead Reservations (Max 5):\n1.\n2.\n3.\n4.\n5.\n\nCurrent Waitlist:\n1.\n2.\n3.\n4.\n5.	Telefonla Rezervasyonlar (En Fazla 5):\n1.\n2.\n3.\n4.\n5.\n\nBekleme Listesi:\n1.\n2.\n3.\n4.\n5.
+ad:Cambridge Raider Base	Cambridge Yağmacı Üssü
+ad:Camo Enchantment	Kamuflaj Büyüsü
+ad:Campbell's Safe Password	Campbell'ın Kasa Şifresi
+ad:Caretaker	Bakıcı
+ad:CC-00 Chest Piece	CC-00 Göğüslük
+ad:CC-00 Medic Pump	CC-00 Tıbbi Pompa
+ad:Check-in Log	Giriş Kayıtları
+ad:Clean Black Suit	Temiz Siyah Takım Elbise
+ad:Company IntraMail 08-19-77	Şirket İçi Posta 19-08-77
+ad:Company IntraMail 09-25-77	Şirket İçi Posta 25-09-77
+ad:Compound Key	Yerleşke Anahtarı
+ad:Map to Compound	Yerleşke Haritası
+ad:Courser Chip Data	Courser Çipi Verileri
+ad:Dampening Rod Sleeve	Sönümleme Çubuğu Kılıfı
+ad:Dear Asshole,\n\nI quit\n\n--Cooper	Sevgili Pislik,\n\nİstifa ediyorum.\n\n--Cooper
+ad:Default (Brown Dog)	Varsayılan (Kahverengi Köpek)
+ad:Swap (Black Dog)	Değiştir (Siyah Köpek)
+ad:Dez, this wasn't me. What. The. Fuck.	Dez, bu ben değildim. Ne. Oluyor. Lan.
+ad:Disengage Containment Lockdown	Tecrit Kilidini Kaldır
+ad:Doctor Type	Doktor Tipi
+ad:Employee 011985TP Personal Log	Çalışan 011985TP Kişisel Günlüğü
+ad:End Security Lockdown	Güvenlik Kilidini Kaldır
+ad:Release Security Lockdown	Güvenlik Kilidini Aç
+ad:Enrolled Graduates	Kayıtlı Lisansüstü Öğrenciler
+ad:Enrolled Undergraduates	Kayıtlı Lisans Öğrencileri
+ad:Escaped Synth	Kaçak Sentetik
+ad:Expired Pine Tar	Tarihi Geçmiş Çam Katranı
+ad:Extra Claw	Ek Pençe
+ad:Extra Flame Jets	Ek Alev Jetleri
+ad:Facilities Log	Tesis Kayıtları
+ad:Fens Phantom	Fens Hayaleti
+ad:First National Bank	Birinci Ulusal Banka
+ad:Fish Basket	Balık Sepeti
+ad:Freedom Society Minutes	Özgürlük Derneği Tutanakları
+ad:Gas Mask	Gaz Maskesi
+ad:Gas Mask with Goggles	Gözlüklü Gaz Maskesi
+ad:GasTrap Dummy	Gaz Tuzağı Mankeni
+ad:Gladys's Room Key	Gladys'in Oda Anahtarı
+ad:GNN Recording Room Key	GNN Kayıt Odası Anahtarı
+ad:Grandpa Savoldi's Hat	Büyükbaba Savoldi'nin Şapkası
+ad:Gwinnett Brew	Gwinnett Birası
+ad:Gwinnett Brew Bottle	Gwinnett Bira Şişesi
+ad:Ice Cold Gwinnett Brew	Buz Gibi Gwinnett Birası
+ad:Halloween Bash	Cadılar Bayramı Partisi
+ad:HalluciGen Mainframe	HalluciGen Ana Bilgisayarı
+ad:HalluciGen Master Password	HalluciGen Ana Şifresi
+ad:Hellfire Medic Pump	Hellfire Tıbbi Pompa
+ad:Here sniper, sniper.	Gel nişancı, gel gel...
+ad:Heretics	Kafirler
+ad:Hi Employee #68	Merhaba Çalışan #68
+ad:Hindu Kush Report	Hindukuş Raporu
+ad:Home	Ev
+ad:Hyde Park Infiltration	Hyde Park'a Sızma
+ad:Hydroponics Key	Topraksız Tarım Odası Anahtarı
+ad:Hydroponics Observation Station	Topraksız Tarım Gözlem İstasyonu
+ad:I'm Feeling Sick	Hasta Hissediyorum
+ad:ID: 10905-2498\n\nName: Lopez, Cesar M. (Pvt)\n\nProcedure: Standard STD\n\nResults: Negative	Kimlik: 10905-2498\n\nAd: Lopez, Cesar M. (Er)\n\nİşlem: Standart Zührevi Hastalık Testi\n\nSonuç: Negatif
+ad:Improved Jury-Rigged	Geliştirilmiş Derme Çatma
+ad:Information	Bilgi
+ad:Institute Renegade Outfit	Enstitü Kaçağı Kıyafeti
+ad:Intel Room Key	İstihbarat Odası Anahtarı
+ad:Intercom	İnterkom
+ad:Interesting	İlginç
+ad:Into Each Life, uhh... Rain Must Fall, I think. That was Ella Fitzgerald.	Into Each Life, şey... Some Rain Must Fall'du sanırım. Söyleyen Ella Fitzgerald'dı.
+ad:Inventory: Sports & Leisure Display\n\n1. 2076 World Series Baseball Bat\n2. Jamaica Plain Youth Baseball Glove & Ball\n3. Boston Toy Car Derby winner (gift L. Early)\n4. 2069 National Bowling Championship mementos	Envanter: Spor ve Eğlence Sergisi\n\n1. 2076 Dünya Serisi Beyzbol Sopası\n2. Jamaica Plain Gençler Beyzbol Eldiveni ve Topu\n3. Boston Oyuncak Araba Yarışı birincisi (L. Early'nin hediyesi)\n4. 2069 Ulusal Bovling Şampiyonası hatıraları
+ad:IRISH PRIDE SHIPYARD	IRISH PRIDE TERSANESİ
+ad:Judge Zeller	Yargıç Zeller
+ad:Junkyard Dog	Hurdalık Köpeği
+ad:Lab Report: HalluciGen Gas	Laboratuvar Raporu: HalluciGen Gazı
+ad:Lab Report: Irradicator	Laboratuvar Raporu: Irradicator
+ad:Lady Lovelace	Leydi Lovelace
+ad:Last Memo	Son Not
+ad:Lecture Plans	Ders Planları
+ad:Legendary Rabid Wolf	Efsanevi Kuduz Kurt
+ad:Mahkra Facilities Key	Mahkra Tesisleri Anahtarı
+ad:Major Crossroad	Ana Kavşak
+ad:Margaret's Safe Key	Margaret'in Kasa Anahtarı
+ad:Mortimer's Safe Key	Mortimer'ın Kasa Anahtarı
+ad:Randall's Safe Key	Randall'ın Kasa Anahtarı
+ad:Marketplace Reports	Pazar Yeri Raporları
+ad:Maximum Capacity	Azami Kapasite
+ad:Quick Maximum Capacity	Hızlı Azami Kapasite
+ad:Meltdown in...[static]	Çekirdek erimesine kalan süre...[parazit]
+ad:Memo: Operating Budget	Not: İşletme Bütçesi
+ad:Mercy	Merhamet
+ad:Mess Officer	Yemekhane Subayı
+ad:Mission Statement	Görev Bildirgesi
+ad:Vault 81 Mission Statement	Sığınak 81 Görev Bildirgesi
+ad:Monthly Collections	Aylık Tahsilat
+ad:Morning Announcements Oct 18th	18 Ekim Sabah Duyuruları
+ad:Morning Announcements Oct 20th	20 Ekim Sabah Duyuruları
+ad:Morning Announcements Oct 22nd	22 Ekim Sabah Duyuruları
+ad:Mother Isolde	Isolde Ana
+ad:Mr. Able	Bay Able
+ad:Mrs. Able	Bayan Able
+ad:Mutfruit Filled Donut	Mutfruit Dolgulu Donut
+ad:Neponset Cabin Key	Neponset Kulübesi Anahtarı
+ad:New Boring Machine	Yeni Delgi Makinesi
+ad:North End Graveyard	North End Mezarlığı
+ad:Nuka-Express	Nuka-Ekspres
+ad:Nuka-Mascot Legs	Nuka-Maskot Bacakları
+ad:O'Brien Family: Kevin, wife Megan, sons Ryan, Brandon, Logan, daughters Molly, Anna, Kayla, Brenna (infant)\n\nTodd Gates (bachelor)	O'Brien Ailesi: Kevin, eşi Megan, oğulları Ryan, Brandon, Logan, kızları Molly, Anna, Kayla, Brenna (bebek)\n\nTodd Gates (bekâr)
+ad:October Service Logs	Ekim Servis Kayıtları
+ad:Office Keys	Ofis Anahtarları
+ad:Office Supply Order	Ofis Malzemesi Siparişi
+ad:Oh har har. Seriously, though.	Ha ha, çok komik. Ama cidden.
+ad:Oh, uh. Huh huh hum. Hi. There.	Ah, şey. Hı hı hım. Merhaba.
+ad:Huh huh noo huh huh	Hı hı hayır hı hı
+ad:Order tracking	Sipariş takibi
+ad:Organized Crime	Organize Suç
+ad:Patient Reports	Hasta Raporları
+ad:Patient: Abbot	Hasta: Abbot
+ad:Patient: Ann Codman	Hasta: Ann Codman
+ad:Patient: Ellie Perkins	Hasta: Ellie Perkins
+ad:Patient: Geneva	Hasta: Geneva
+ad:Percy Maintenance Schedule	Percy Bakım Takvimi
+ad:Personal Calendar	Kişisel Takvim
+ad:Personal Files	Kişisel Dosyalar
+ad:Personal Folder	Kişisel Klasör
+ad:Piece o' Junk	Hurda Yığını
+ad:Pipboy PickUp Cloak	Pip-Boy Alım Pelerini
+ad:Plans: Anti-Synth Movement	Planlar: Sentetik Karşıtı Hareket
+ad:Plasma Infused	Plazma Takviyeli
+ad:Procedure Hein442GZ012 "Gazelle" Resumed.\n\nIncubation Commencing.	Hein442GZ012 "Ceylan" prosedürü sürdürülüyor.\n\nKuluçka başlatılıyor.
+ad:System Status: Active\nProgram Running: Hein442GZ012 "Gazelle"	Sistem Durumu: Etkin\nÇalışan Program: Hein442GZ012 "Ceylan"
+ad:Procedure: Chemical Emergencies	Prosedür: Kimyasal Acil Durumlar
+ad:Procedure: Observation Lab	Prosedür: Gözlem Laboratuvarı
+ad:Procedure: Test Subject Intake	Prosedür: Denek Kabulü
+ad:Product Brainstorming	Ürün Beyin Fırtınası
+ad:Project Implementation	Proje Uygulaması
+ad:Prydwen Internal Mail	Prydwen İç Postası
+ad:Q1 Data	1. Çeyrek Verileri
+ad:Q2 Data	2. Çeyrek Verileri
+ad:Q3 Data	3. Çeyrek Verileri
+ad:Q4 Projections	4. Çeyrek Tahminleri
+ad:Raider Alleyway Outpost	Yağmacı Ara Sokak Karakolu
+ad:Raider Gangs	Yağmacı Çeteleri
+ad:Raider Power II	Yağmacı Gücü II
+ad:Railings Request	Korkuluk Talebi
+ad:RE: Grave Concerns	YNT: Ciddi Endişeler
+ad:RE: Retrieval Team ready	YNT: Geri Alma Ekibi hazır
+ad:Reactor Status Report	Reaktör Durum Raporu
+ad:READER COMPLAINT - Happy Story?	OKUR ŞİKÂYETİ - Mutlu Haber mi?
+ad:Recon Notes	Keşif Notları
+ad:Recon Squad Gladius Orders	Keşif Takımı Gladius'un Emirleri
+ad:Regulation Updates	Yönetmelik Güncellemeleri
+ad:Reminder: Board Meeting	Hatırlatma: Yönetim Kurulu Toplantısı
+ad:Reminder: ID Cards	Hatırlatma: Kimlik Kartları
+ad:Repair Order 098A112	Onarım Emri 098A112
+ad:Repair Order 098A115	Onarım Emri 098A115
+ad:Repair Order 098A122	Onarım Emri 098A122
+ad:Research Notes	Araştırma Notları
+ad:Research Proposals	Araştırma Önerileri
+ad:Rise and Shine	Kalk ve Parla
+ad:Safe Combination Part 1	Kasa Şifresi 1. Bölüm
+ad:Safe Combination Part 2	Kasa Şifresi 2. Bölüm
+ad:Safe Combination Part 3	Kasa Şifresi 3. Bölüm
+ad:Salem Basement Key	Salem Bodrum Anahtarı
+ad:Saugus Roof Key	Saugus Çatı Anahtarı
+ad:Saved message	Kayıtlı mesaj
+ad:Saw Blade Launcher Glow Sights	Testere Fırlatıcı Parlak Nişangâhı
+ad:Scheduled Deliveries	Planlanan Teslimatlar
+ad:SCYTHE Program Approval	SCYTHE Programı Onayı
+ad:SCYTHE Program Specifications	SCYTHE Programı Özellikleri
+ad:SCYTHE Status Report	SCYTHE Durum Raporu
+ad:Security System Status	Güvenlik Sistemi Durumu
+ad:Security System: $ERROR_NO_CONNECT	Güvenlik Sistemi: $ERROR_NO_CONNECT
+ad:Sell Me Tokens	Bana Jeton Sat
+ad:Shack Railing Double 01	Kulübe Korkuluğu Çift 01
+ad:Sinjin, all clear.	Sinjin, her yer temiz.
+ad:Sister Gwyneth	Rahibe Gwyneth
+ad:Sniper fire	Keskin nişancı ateşi
+ad:SRB Investigation	SRB Soruşturması
+ad:Stag Hunter	Geyik Avcısı
+ad:Stag Hunter's Note	Geyik Avcısının Notu
+ad:The Quantum Stag	Kuantum Geyiği
+ad:Standard Launcher	Standart Fırlatıcı
+ad:Start Decontamination	Arındırmayı Başlat
+ad:Station 2 Update	İstasyon 2 Güncellemesi
+ad:Station 3 Update	İstasyon 3 Güncellemesi
+ad:Student Directory Archives	Öğrenci Rehberi Arşivi
+ad:Subject 12	Denek 12
+ad:Subject: Donald Buczynsky	Konu: Donald Buczynsky
+ad:Subject: Jones Family	Konu: Jones Ailesi
+ad:Subject: Wu Family	Konu: Wu Ailesi
+ad:Sully's Log 6/17	Sully'nin Günlüğü 17/6
+ad:Sully's Log 6/18	Sully'nin Günlüğü 18/6
+ad:Sully's Log 6/20	Sully'nin Günlüğü 20/6
+ad:Sully's Log 6/22	Sully'nin Günlüğü 22/6
+ad:Super Mutants Dealt With	Süper Mutantların İcabına Bakıldı
+ad:Supply Requests	Malzeme Talepleri
+ad:Suspected Synths	Şüpheli Sentetikler
+ad:Swing Set	Salıncak
+ad:Synth Ambush	Sentetik Pususu
+ad:Synth Attack Aftermath	Sentetik Saldırısının Ardından
+ad:Synth Virus	Sentetik Virüsü
+ad:Talk to Bullet	Bullet'la konuş
+ad:Task Code: 5e772	Görev Kodu: 5e772
+ad:Task Code: 8a367	Görev Kodu: 8a367
+ad:Task Code: 9b659	Görev Kodu: 9b659
+ad:The Merc	Paralı Asker
+ad:Third Quarter Financials, Draft 1	Üçüncü Çeyrek Mali Tabloları, Taslak 1
+ad:Third Quarter Financials, Draft 2	Üçüncü Çeyrek Mali Tabloları, Taslak 2
+ad:Tour Schedule	Tur Programı
+ad:Tour Script	Tur Metni
+ad:Tourist reports	Turist raporları
+ad:Town Council Logs	Kasaba Meclisi Kayıtları
+ad:Training Sequence Reset.\n\nCombat Simultation Initiating...	Eğitim dizisi sıfırlandı.\n\nSavaş simülasyonu başlatılıyor...
+ad:Trip 7	Yolculuk 7
+ad:Trip 8	Yolculuk 8
+ad:Trip 9	Yolculuk 9
+ad:Unique Project	Benzersiz Proje
+ad:University Mail Relay	Üniversite Posta Aktarıcısı
+ad:Upcoming projects	Yaklaşan projeler
+ad:Update: Jared	Güncelleme: Jared
+ad:Update: Tower Tom	Güncelleme: Tower Tom
+ad:Update: Wire	Güncelleme: Wire
+ad:Update: Zeller	Güncelleme: Zeller
+ad:Vault Suit Customization	Sığınak Kıyafeti Özelleştirme
+ad:Veteran's Hall Speech - Early Outline	Gaziler Salonu Konuşması - İlk Taslak
+ad:View Waitlist	Bekleme Listesini Görüntüle
+ad:Whoa, whoa. Time out.	Hop, hop. Bir dakika.
+ad:Work Report 0977A-LP02	Çalışma Raporu 0977A-LP02
+ad:X-02 Medic Pump	X-02 Tıbbi Pompa
+ad:Yeah... Yeah yeah... mmhmmm...	Evet... Evet, evet... hı hı...
+ad:Uh Huh	Hı Hı
+ad:Uh huh.	Hı hı.
+ad:Uh-huh...	Hı hı...
+ad:Battle Cry	Savaş Narası
+ad:Beast Tongue	Canavar Dili
+ad:Corrupt Agent	Yozlaşmış Ajan
+ad:Grim Shieldmaiden	Amansız Kalkan Bakiresi
+ad:Blasphemous Priest	Kâfir Rahip
+ad:High King Torygg	Ulu Kral Torygg
+ad:Acolyte Aldren	Çırak Rahip Aldren
+ad:Scarred Earth Cavern	Yaralı Toprak Mağarası
+ad:Forsaken Spire	Issız Kule
+ad:Dragon Bridge Garrison	Ejderha Köprüsü Garnizonu
+ad:Dushnamub Services	Dushnamub Hizmetleri
+ad:Vigilance	Tetikte
+ad:Pickpocketing bonus of 30%. Only for use in TG00 on Brand-Shei.	Yankesicilik şansı %30 artar. Yalnız Brand-Shei görevinde geçerlidir.
+ad:Escort LOSTFRIEND_NAME back to QUESTGIVER_NAME at PLACE_NAME\n\n\n\nor...\n\n\n\nEscort Ognar back to Hod at Riverwood.	LOSTFRIEND_NAME adlı kişiyi PLACE_NAME konumundaki QUESTGIVER_NAME adlı kişiye geri götür\n\n\n\nya da...\n\n\n\nOgnar'ı Irmakkoru'daki Hod'a geri götür.
+ad:Oh, brother...	Of, of...
+ad:Dream Thrall released.	Rüya esareti sona erdi.
+ad:Dream Thrall Release	Rüya Esaretini Bitir
+ad:Bone Colossus	Kemik Dev
+ad:Bone Colossus Ab	Kemik Dev Yeteneği
+ad:Bone Colossus Heal Skele	Kemik Dev İskelet İyileştirme
+ad:Bone Colossus Perk	Kemik Dev Hüneri
+ad:Bone Colossus Stomp	Kemik Dev Tepinmesi
+ad:Personal IntraMail 06-17-77	Kişisel İç Posta 17-06-77
+ad:Personal IntraMail 06-18-77	Kişisel İç Posta 18-06-77
+ad:Personal IntraMail 07-02-77	Kişisel İç Posta 02-07-77
+ad:Personal IntraMail 07-03-77	Kişisel İç Posta 03-07-77
+ad:Personal IntraMail 07-30-77	Kişisel İç Posta 30-07-77
+ad:Personal IntraMail 08-22-77	Kişisel İç Posta 22-08-77
+ad:Personal IntraMail 08-23-77	Kişisel İç Posta 23-08-77
+ad:Personal IntraMail 08-29-77	Kişisel İç Posta 29-08-77
+ad:Personal IntraMail 09-05-77	Kişisel İç Posta 05-09-77
+ad:Personal IntraMail 09-14-77	Kişisel İç Posta 14-09-77
+ad:Personal IntraMail 09-15-77	Kişisel İç Posta 15-09-77
+ad:Personal IntraMail 8-01-77	Kişisel İç Posta 01-08-77
+ad:Personal IntraMail 8-02-77	Kişisel İç Posta 02-08-77
+ad:Personal IntraMail 8-03-77	Kişisel İç Posta 03-08-77
+ad:Personal Intramail 08-02-77	Kişisel İç Posta 02-08-77
+ad:Personal Intramail 08-03-77	Kişisel İç Posta 03-08-77
+ad:Research Intramail 06-20-77	Araştırma İç Postası 20-06-77
+ad:Research Intramail 07-22-77	Araştırma İç Postası 22-07-77
+ad:Research Intramail 07-29-77	Araştırma İç Postası 29-07-77
+ad:Security IntraMail 09-05-77	Güvenlik İç Postası 05-09-77
+ad:Incident IN2049t	Olay IN2049t
+ad:Incident IN2058t	Olay IN2058t
+ad:Incident IN2128t	Olay IN2128t
+ad:Incident IN2433t	Olay IN2433t
+ad:Incident IN2677t	Olay IN2677t
+ad:Incident IN2845t	Olay IN2845t
+ad:Item 000345IM	Öğe 000345IM
+ad:Item 000366IM	Öğe 000366IM
+ad:Item 000380IM	Öğe 000380IM
+ad:Weighted Pack Blue Baseball Bat Mod	Ağırlıklı Mavi Sürü Beyzbol Sopası Modifikasyonu
+ad:Weighted Pack Red Baseball Bat Mod	Ağırlıklı Kırmızı Sürü Beyzbol Sopası Modifikasyonu
+ad:Weighted Pack Yellow Baseball Bat Mod	Ağırlıklı Sarı Sürü Beyzbol Sopası Modifikasyonu
+yama:|derecesi by %	derecesi %
+yama:|Dread Lordu bekliyor	Korkunç Efendi bekliyor
+yama:|, huh?	, ha?
+yama:|büyüyecek huh?	büyüyecek, ha?
+yama:|Eğleniyor musun? Huh?	Eğleniyor musun? Ha?
+yama:|ole Rorik	bizim Rorik
+yama:|Mighty Thu'um, like a blade, cut through enemies all, as Ejderdoğan issued his roar!	Kudretli Thu'um bir kılıç gibi biçti tüm düşmanları, Ejderdoğan kükreyince!
+yama:|High Kral Torygg	Ulu Kral Torygg
+yama:|Dread Efendisi de	Korkunç Efendi de
+yama:|tarafından Sven	Yazan: Sven
+yama:|Idiot Savant'ı kaldır	Ahmak Bilgin'i kaldır
+yama:|Idiot Savant	Ahmak Bilgin
+yama:|Corrupt Agent ile	Yozlaşmış Ajan ile
+yama:|High King Torygg	Ulu Kral Torygg
+yama:|Married, to Ejderdoğan.	Ejderdoğan'la evliyim ha.
+yama:|Ragged Testi'u	Kırık Testi'yi
+yama:|Ragged Testi'da	Kırık Testi'de
+yama:|Ragged Testi'a	Kırık Testi'ye
+yama:|Ragged Testi	Kırık Testi
+yama:|canavarları bile vampire dönüştürebildiğini	canavarları bile büyüleyebildiğini
+yama:|Traveling buradaki arkadaşımızla	Buradaki gezgin arkadaşımızla
+yama:|Moss Ana Mağarasını	Yosun Ana Mağarası'nı
+yama:|THE AKDİYAR'DE YAŞAYAN DİĞER NPC'LER	AKDİYAR'DA YAŞAYAN DİĞER KARAKTERLER
+yama:|872861-ÖĞRETİM-removing-unwanted-Büyü-fects-	872861-tutorial-removing-unwanted-magic-effects-
+yama:|Even, o benim.	Evet, o benim.
+yama:|eski tape kayıtlarının bi kısmı	eski bant kayıtlarının bir kısmı
+yama:|by yaratıklara çok fazla durgunluk veremeyiz	bu yaratıklara hiç göz açtıramayız
+yama:|Me de, ben de.	Ben de, ben de.
+yama:|Me mi? Ben burada	Ben mi? Ben burada
+yama:|Kardeşlik vertibirds kaleye	Kardeşlik Vertibird'leri kaleye
+yama:|Crawl Out Through the Fallout "u duydunuz	Crawl Out Through the Fallout" şarkısını duydunuz
+yama:|Sir olarak kalsın	Sır olarak kalsın
+yama:|Sir olarak sakla	Sır olarak sakla
+yama:|Artık sir yok	Artık sır yok
+yama:|Me için Kulağa Güzel Geliyor	Bana Uyar
+yama:|Me Jetonlarını Sat	Bana Jeton Sat
+yama:|Bottling Plant'deki	Şişeleme Tesisi'ndeki
+yama:|Power Antep Fıstığı Donut	Enerjili Antep Fıstıklı Donut
+yama:|Doğmuş Tumblers Bugünün	Bugünün
+yama:|Mutt Pirzola	Köpek Pirzolası
+yama:|Dirty Mavi Enstitüsü Laboratuvar Önlüğü	Kirli Mavi Enstitü Laboratuvar Önlüğü
+yama:|Shadow of Çelik	Çeliğin Gölgesi
+yama:|Old Ateşli Silahlar	Eski Silahlar
+yama:|United We Stand	Birlikten Kuvvet Doğar
+yama:|Manual of Arms: Gevşek Rnds Tetik Eli	Silah Eğitimi: Tek Mermi, Tetik Eli
+yama:|Manual of Arms: Gevşek Mermiler	Silah Eğitimi: Tek Mermi
+yama:|Reactor Coolant -	Reaktör Soğutucusu -
+yama:|Inside Job -	İçeriden İş -
+yama:|Full Metal Ceket Yuvarlak	Tam Metal Gömlekli Mermi
+yama:|Merc Ön Kavrama	Paralı Asker Ön Kabzası
+yama:|Merc Foregrip	Paralı Asker Ön Kabzası
+yama:|Merc Konumuna Taşı	Paralı Asker Taşıma Kulpu
+yama:|Veteran Kabza	Gazi Kabzası
+yama:|Humble +1 Mag Uzantısı	Mütevazı +1 Şarjör Uzantısı
+yama:|20 Türlü Cut out Şarjör	20 Mermilik Pencereli Şarjör
+yama:|25 Türlü Cut out Şarjör	25 Mermilik Pencereli Şarjör
+yama:|[Paint] Hiçbir Şey Eklendi	[Boya] Boş eklendi
+yama:|Sniper 656 Alıcısı	Keskin Nişancı 656 Alıcısı
+yama:|Flash Gizleyici	Alev Gizleyen
+yama:|Zoom - 2X	Yakınlaştırma - 2X
+yama:|Player Essential'ı Etkinleştir	Oyuncu Ölümsüzlüğünü Aç
+yama:|Player Essential'ı devre dışı bırakın	Oyuncu Ölümsüzlüğünü Kapat
+yama:|Male Companion'i ekleyin	Erkek Yol Arkadaşı ekle
+yama:|Burnt Lifestyle Dergisi	Yanık Yaşam Tarzı Dergisi
+yama:|Blast Yarıçapı Masa Oyunu	Blast Radius Masa Oyunu
+yama:|Patchwork Kazak	Yamalı Kazak
+yama:|Lit Stogie	Yanan Puro
+yama:|Survivor Ön Uç	Hayatta Kalan Ön Uç
+yama:|Survivor Yükseltilmiş Ön Uç	Hayatta Kalan Gelişmiş Ön Uç
+yama:|Survivor Geliştirilmiş Ön Uç	Hayatta Kalan Gelişmiş Ön Uç
+yama:|Survivor Namlu Uzantısı	Hayatta Kalan Namlu Uzantısı
+yama:|Wastelander Eldivenleri	Çorak Diyarlı Eldivenleri
+yama:|Punk Eldivenleri	Pankçı Eldivenleri
+yama:|Spike Zırhı	Dikenli Zırh
+yama:|Check Vagabond Şapkası	Kareli Serseri Şapkası
+yama:|Under Armour eklendi	İç Zırh eklendi
+yama:|bir role, birkaç mafyaya ve bir kumarhanelere	bir ruletçiye, birkaç gangstere ve bir kumarhaneye
+yama:|Oh ever, takas	Ha evet, takas

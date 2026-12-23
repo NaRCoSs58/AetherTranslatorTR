@@ -27,7 +27,7 @@ namespace BethesdaTrTranslator.Core.Automation
     /// </summary>
     public static class InstalledTableRefresher
     {
-        public const int Version = 4;
+        public const int Version = 5;
         private static string MarkerPath(GameType type, string appDataRoot) => Path.Combine(appDataRoot, "ModLedger", $"tables_{type}.txt");
 
         private static string Signature(BackupManifest m) => $"{Version}|{m.BackupId}";

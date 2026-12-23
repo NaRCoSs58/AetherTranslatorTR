@@ -151,7 +151,7 @@ The Wild Elves	Yaban Elfleri
 An Explorer's Guide/to Skyrim	Kâşifin/Skyrim Rehberi
 Viscount Bruma	Bruma Vikontu
 The Ransom of Zarek	Zarek'in Fidyesi
-The Madness/of/Pelagius	Delilik/ve/Pelagius
+The Madness/of/Pelagius	Pelagius'un/Deliliğinin/Öyküsü
 The Firmament	Gökkubbe
 The Bear of Markarth/The Crimes of Ulfric Stormcloak	Markarth'ın Ayısı/Ulfric Fırtınapelerin'in Suçları
 A Primer on Enchanting	Efsunculuğa Giriş

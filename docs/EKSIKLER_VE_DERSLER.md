@@ -233,3 +233,5 @@ AÇIK KALANLAR:
 - **Çok satırlı `ad:` satırları:** kayıtta satır sonu `\r\n` ise karşılık güvenlik denetiminden geçmiyordu; satır sonu düzeni artık korunur.
 - **Kitap kapakları (`BookCover`):** kapak satırları tek tek çevrilince "ile / Sert Gamboge" gibi anlamsız kapaklar çıkıyordu (424 kapaktan 378'i). Kapak artık İngilizce düzeninden kurulur; başlıklar `dictionaries/kitap_kapaklari_tr.txt` içinde.
 - **Modun taşıdığı oyun metni (`UseInstalledGameTexts`):** modlar oyunun kitap ve konuşmalarını kopyalayarak taşıyor (Book Covers Skyrim, resmî olmayan yama). Bunlar yeniden çevrilmez, kurulu oyunun Türkçesi kullanılır; hem hızlanır hem de İngilizceye düşmez.
+- **Yarım İngilizce başlıklar (23.12):** Fallout 4 terminal başlıkları ("Security System Status") ve Skyrim yetenek satırları ("derecesi by %60") atlanmıştı; ~380 elle yazılmış `ad:`/`yama:` satırıyla düzeltildi. `yama:|yanlış` biçiminde İngilizce koşulu boş bırakılabilir.
+- **Yarım çevirileri makineye yeniden sormak denendi, bırakıldı:** kişi ve yer adlarını ("Jun Long" → "Haziran Uzun") ve ejder dilini bozuyordu. Bu tür satırlar elle yazılır.
