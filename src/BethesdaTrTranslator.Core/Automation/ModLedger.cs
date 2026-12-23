@@ -22,7 +22,7 @@ namespace BethesdaTrTranslator.Core.Automation
 
     public sealed class ModLedgerData
     {
-        public int Version { get; set; } = 11;
+        public int Version { get; set; } = 13;
         public string GameExeSignature { get; set; } = string.Empty;
         /// <summary>Modların çevrildiği anlatım profili; değişirse modlar yeni profille yeniden çevrilir.</summary>
         public string Narration { get; set; } = string.Empty;
@@ -82,7 +82,7 @@ namespace BethesdaTrTranslator.Core.Automation
             // v6: motorun çevirmeden geri verdiği cümleler ikinci motora soruluyor.
             // v7: betiklerin parça parça kurduğu iletiler, liste menüleri ve MCM sayfa adları da çevriliyor.
             // v8: metni kendi arşivinde duran modlar oyuna ulaşıyor; İngilizce kalan cümleler ve kutucuk çıkaran işaretler düzeltiliyor.
-            if (Data.Version < 11) { Data.Mods = new(); Data.Version = 11; }
+            if (Data.Version < 13) { Data.Mods = new(); Data.Version = 13; }
             if (Data.Mods == null || Data.Mods.Comparer != StringComparer.OrdinalIgnoreCase)
                 Data.Mods = new Dictionary<string, ModLedgerEntry>(Data.Mods ?? new(), StringComparer.OrdinalIgnoreCase);
         }

@@ -26,7 +26,7 @@ namespace BethesdaTrTranslator.Core.Translation
 
         public static string Clean(string english, string text)
         {
-            text = RuneText(PlainPunctuation(BookCover.Fix(english, ModUiLabels.ApplyPatches(english, text))));
+            text = RuneText(PlainPunctuation(BookCover.Fix(english, ModUiLabels.ApplyPatches(english, FalseFriends(english, text)))));
             if (text == PlainPunctuation(english) || !TurkishTextHeuristics.LooksTurkish(text)) return text;
             // Tırnaklı adlar ("The Lusty..."), lakaplar ("Fryssa the Wide") ve etiketler korunur.
             var parts = Regex.Split(text, "(\"[^\"\\r\\n]*\"|<[^<>]*>)");
@@ -34,6 +34,19 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (parts[i].Length > 0 && parts[i][0] != '"' && parts[i][0] != '<')
                     parts[i] = ArticleRx.Replace(parts[i], m => EpithetRx.IsMatch(parts[i][..(m.Index + m.Length)]) ? m.Value : string.Empty);
             return string.Concat(parts);
+        }
+
+        private static readonly Regex VatsRx = new(@"\bV\.?A\.?T\.?S\b\.?", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex TaxRx = new(@"\bKDV\b(?:'(nin|de|den|yi|ye)\b)?", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        /// <summary>Makine çevirisinin anlamsız karşılıkları: V.A.T.S. vergi (KDV), "Disabled" engelli, "invulnerability" güvenlik açığı değildir.</summary>
+        internal static string FalseFriends(string english, string text)
+        {
+            if (text.Contains("KDV", StringComparison.Ordinal) && VatsRx.Match(english) is { Success: true } vats)
+                text = TaxRx.Replace(text, m => vats.Value + m.Groups[1].Value switch { "nin" => "'ın", "de" => "'ta", "den" => "'tan", "yi" => "'ı", "ye" => "'a", _ => string.Empty });
+            if (text.StartsWith("Engelli ", StringComparison.Ordinal) && english.StartsWith("Disabled ", StringComparison.Ordinal)) text = "Kapatıldı: " + text[8..];
+            if (english.Contains("invulnerab", StringComparison.OrdinalIgnoreCase)) text = text.Replace("güvenlik açığı", "dokunulmazlık");
+            return text;
         }
 
         private static readonly Regex MarkupRx = new(@"<[^<>]*>|\[pagebreak\]|[^<\[]+|[<\[]", RegexOptions.Compiled | RegexOptions.IgnoreCase);

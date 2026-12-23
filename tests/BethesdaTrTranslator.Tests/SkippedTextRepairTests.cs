@@ -127,6 +127,9 @@ namespace BethesdaTrTranslator.Tests
             Assert.False(TurkishTextHeuristics.HasStrayEnglishWord("{You're so smart}Oh, yardım aldı."));
             // Yarım çeviriler elle yazılmış satırlarla düzelir.
             Assert.Equal("Hafif Zırh derecesi %60 artar.", ScreenTextCleaner.Clean("Increases armor rating by 60%.", "Hafif Zırh derecesi by %60 artar."));
+            Assert.Equal("V.A.T.S.'ta %10 daha az Eylem Puanı", ScreenTextCleaner.Clean("10% fewer Action Points in V.A.T.S.", "KDV'de %10 daha az Eylem Puanı"));
+            Assert.Equal("KDV dahil", ScreenTextCleaner.Clean("VAT included", "KDV dahil"));
+            Assert.Equal("Kapatıldı: Hızlı İşe Alım", ScreenTextCleaner.Clean("Disabled Quick Recruit", "Engelli Hızlı İşe Alım"));
             Assert.True(ModUiLabels.TryGetName("Security System Status", out string status) && status == "Güvenlik Sistemi Durumu");
         }
     }

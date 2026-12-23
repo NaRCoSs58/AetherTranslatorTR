@@ -1614,3 +1614,164 @@ yama:|Check Vagabond Şapkası	Kareli Serseri Şapkası
 yama:|Under Armour eklendi	İç Zırh eklendi
 yama:|bir role, birkaç mafyaya ve bir kumarhanelere	bir ruletçiye, birkaç gangstere ve bir kumarhaneye
 yama:|Oh ever, takas	Ha evet, takas
+ad:Wild Companion released.	Vahşi yol arkadaşı serbest bırakıldı.
+ad:Read Me: Disabled	Beni Oku: Kapalı
+ad:Disabled Quick Recruit Eligible Only	Kapatıldı: Hızlı İşe Alım (Yalnız Uygun Olanlar)
+ad:Disabled Companion's Power Armor Never Breaks	Kapatıldı: Yol Arkadaşının Güç Zırhı Hiç Kırılmaz
+ad:Enable Companion Essential	Yol Arkadaşı Ölümsüzlüğünü Aç
+ad:Enabled Companion Essential	Yol Arkadaşı Ölümsüzlüğü Açıldı
+ad:Disable Companion Essential	Yol Arkadaşı Ölümsüzlüğünü Kapat
+ad:Disabled Companion Essential	Yol Arkadaşı Ölümsüzlüğü Kapatıldı
+ad:Does 50 points additional radiation damage	50 puan ek radyasyon hasarı verir
+ad:How VATS Bank Works	VATS Bankası Nasıl Çalışır
+ad:.50 Beowulf HE	.50 Beowulf Patlayıcı
+yama:|saniyelik güvenlik açığı için serbest bırakın	saniyelik dokunulmazlık için bırak
+yama:|saniyelik dokunulmazlık için serbest bırakın	saniyelik dokunulmazlık için bırak
+yama:|Control Alevler'i	Alevleri Denetle büyüsünü
+yama:|Escort LOSTFRIEND_NAME Geri to QUESTGIVER_NAME at PLACE_NAME	LOSTFRIEND_NAME adlı kişiyi PLACE_NAME konumundaki QUESTGIVER_NAME adlı kişiye geri götür
+yama:|Oh, brother...	Of, of...
+yama:|bir Dream Thrall'a	bir Rüya Esirine
+yama:|," huh?	," ha?
+yama:|... huh?	... ha?
+yama:|Hand Kydren	El Kydren
+yama:|Hand Kenro	El Kenro
+yama:|Hand Sol Kol	Handy Sol Kol
+yama:|Moment Çubuk	Tork Çubuğu
+yama:|Commie Whacker eklendi	Komi Haklayan eklendi
+yama:|Tumblers Bugünün Sorunları	Tumblers Today Sayıları
+yama:|Eye of the All-Maker	Yaratıcı'nın Gözü
+kurulu:Andy'in Room'i	Andy'nin Odası
+kurulu:Ericsen'in Log'i	Ericsen'in Günlüğü
+kurulu:Lineholm'in Log'i	Lineholm'un Günlüğü
+kurulu:Kudlow'in Log'i	Kudlow'un Günlüğü
+kurulu:Driver Nephi'in Parçalanmış Head'i	Driver Nephi'nin Parçalanmış Kafası
+kurulu:Violet'in Parçalanmış Head'i	Violet'in Parçalanmış Kafası
+kurulu:Driver Nephi'in Head'i	Driver Nephi'nin Kafası
+kurulu:Cook-Cook'un Head'i	Cook-Cook'un Kafası
+kurulu:Violet'in Head'i	Violet'in Kafası
+kurulu:Danielle'in Book'i	Danielle'in Kitabı
+kurulu:Lily'in Vertibird Blade'i	Lily'nin Vertibird Pervanesi
+kurulu:Jane'in Brahmin'i	Jane'in Brahmini
+kurulu:Legate'in Camp'i	Legat'ın Kampı
+kurulu:Boone'in Room'i	Boone'un Odası
+kurulu:Joana'in Room'i	Joana'nın Odası
+kurulu:I can't Bekle.	Sabırsızlanıyorum.
+kurulu:Mars'ın Arms'i sınırsızdır. Sallanmalarını izleyin!	Mars'ın kolları sınır tanımaz. Savuruşlarını izleyin!
+kurulu:Anderson. Bu Apocalypse Anderson'in Followers'i mi?	Anderson mı? Kıyametin Takipçileri'nden Anderson mı?
+kurulu:Mr. House'in Securitrons'u nasıl yükselttiğini gözlemleyin.	Mr. House'un Securitronları nasıl yükselttiğini gözlemle.
+kurulu:Apocalypse'in Followers'i için Lucky 38'in veri ağına bir erişim noktası arızası verin.	Kıyametin Takipçileri için Lucky 38'in veri ağına bir erişim noktası bağla.
+kurulu:Harold'ın Heart'i yok edildi.	Harold'ın kalbi yok edildi.
+kurulu:Gun Runners'ın Arsenal'i yüklendi.	Gun Runners' Arsenal yüklendi.
+kurulu:Play Dean'in Kayıt Kaseti'i Tampico'nun Kayıt Kaseti Projektöründe.	Dean'in holoteypini Tampico'nun holoteyp projektöründe oynat.
+kurulu:Git Yes Man'i izle.	Yes Man'i izlemeye git.
+yama:|Viper'ın Sting'i	Engereğin Sokması
+yama:|%.0f'in Sağlığı, %.0f'in Büyü'sı, %.0f'in Dayanıklılığı artırıldı.	Sağlık %.0f, Efsun %.0f, Dayanıklılık %.0f arttı.
+yama:|Kışhisar'un Savos Aren'i	Kışhisar'daki Savos Aren
+yama:|Aversion'un Bonemold Warhammer'ı	Kaçınma Kemik Kalıp Savaş Çekici
+yama:|Rebuke'un Bonemold Warhammer'ı	Azarlama Kemik Kalıp Savaş Çekici
+yama:|Sapping'in Kemik Kalıp Warhammer'ı	Tüketme Kemik Kalıp Savaş Çekici
+yama:|Shocks'un Bonemold Warhammer'ı	Şok Kemik Kalıp Savaş Çekici
+yama:|Rebuke'un Elf Warhammer'ı	Azarlama Elf Savaş Çekici
+yama:|Blizzards'ın Ork Warhammer'ı	Tipi Ork Savaş Çekici
+yama:|Animus'un Stalhrim Arbalet'i	Ruh Stalhrim Arbaleti
+yama:|Animus'un Ejderha Kemiği Arbalet'i	Ruh Ejderha Kemiği Arbaleti
+yama:|Blizzards'ın Stalhrim Arbalet'i	Tipi Stalhrim Arbaleti
+yama:|Blizzards'ın Ejderha Kemiği Arbalet'i	Tipi Ejderha Kemiği Arbaleti
+yama:|Nefret'in Kristal Arbalet'i	Nefret Kristal Arbaleti
+yama:|Merlin'in Bere'si	Merlin'in Beresi
+yama:|Surgus of the Black	Kara Surgus
+yama:|Vagabond Blazer'ı	Serseri Ceketi
+yama:|Holotag'ı	Holo Künyesi
+yama:|Danse'in Lazer'i	Danse'in Lazeri
+yama:|Balyoz'un Holoteyp'i	Balyoz'un Holoteypi
+yama:|Oswald'ın Tophat'ı	Oswald'ın Silindir Şapkası
+yama:|Curie'in Healthpak'ı	Curie'nin Sağlık Paketi
+yama:|Azrail'in Sprint Seviye 1'i	Azrail Koşusu Seviye 1
+yama:|Azrail'in Sprint Seviye 2'si	Azrail Koşusu Seviye 2
+yama:|Azrail'in Sprint Seviye 3'ü	Azrail Koşusu Seviye 3
+yama:|Azrail'in Sprint'i kaldırıldı	Azrail Koşusu kaldırıldı
+yama:|Your'in Hikayesi Nedir?	Senin hikâyen ne?
+yama:|Rorik'in Steading'i	Rorik'in Çiftliği
+yama:|Bound Silah büyüleri	Bağlı Silah büyüleri
+yama:|False Hafif hasarını	Sahte Işık hasarını
+yama:|Pick, kilit açma	Maymuncuk, kilit açma
+yama:|Commanding Presence ayrıca	Buyurgan Duruş ayrıca
+yama:|Ah! Pis nah!	Ah! Pis nord!
+yama:|Ah! Flithy nah!	Ah! Pis nord!
+yama:|Melee silahlarla	Yakın dövüş silahlarıyla
+yama:|Tentacle Kelime Yakıcı	Dokunaç Sözü Yakması
+yama:|All Ejderdoğan Parşömenler	Tüm Ejderdoğan Parşömenleri
+yama:|Holy öfke	Kutsal öfke
+yama:|Knowledge is Güç tarafından	Bilgi Güçtür tarafından
+yama:|Circle, <40>%	Çember, <40>%
+yama:|Battlemage Plazma	Savaş Büyücüsü Plazma
+yama:|Battlemage Dondurulmuş	Savaş Büyücüsü Dondurulmuş
+yama:|Big Game Avcı eyeri	Büyük Av Avcısı eyeri
+yama:|PALADIN Tabak	PALADİN Plaka
+yama:|Carry Wright'ı Güçlendirin	Taşıma Ağırlığını Artır
+yama:|From-Deepest-Fathoms tarafından bana verilen	From-Deepest-Fathoms'un bana verdiği
+yama:|hack-and-slasher	kaba kılıççı
+yama:|lake plaka	cilalı plaka
+yama:|Will-o-the-Ilgım'i	Ilgım'ı
+yama:|Wisps'ten	Ilgımlar'dan
+yama:|Sit zulası mı?	SIT zulası mı?
+yama:|Bunu sir olarak tutacağım	Bunu sır olarak tutacağım
+yama:|Security System: AKTİF	Güvenlik Sistemi: AKTİF
+yama:|Extra Ateşli	Ek Ateşli
+yama:|Sniper Nişan Alma	Keskin Nişancı Nişan Alma
+yama:|1 = standard.	1 = standart.
+yama:|Brotherhood güçleri	Kardeşlik güçleri
+yama:|Ferals burayı	Gulyabaniler burayı
+yama:|Ferals... sürpriz	Gulyabaniler... sürpriz
+yama:|Time hoş geldiniz.	Hoş geldiniz.
+yama:|Bataklık Yengeci goo.	Bataklık Yengeci balçığı.
+yama:|şu check-up'u	şu muayeneyi
+yama:|check-up iyi	muayene iyi
+yama:|Frankly, Sentetiklere daha az ilgi gösterebilirdim. Elbette ki umurlarında bile olmazdı.	Açıkçası Sentetikler zerre umurumda değil.
+yama:|Frankly, bu	Açıkçası, bu
+yama:|Interesting... Aşırı	İlginç... Aşırı
+yama:|Radaway, bir suit...	RadAway, bir kıyafet...
+yama:|kullanışlı olur die	kullanışlı olur diye
+yama:|Peki ya virus?	Peki ya virüs?
+yama:|Me? Hayır, ben	Ben mi? Hayır, ben
+yama:|Mirelurks, doğrudan	Bataklık yengeçleri, doğrudan
+yama:|Ben bodyguard mıyım	Ben koruma mıyım
+yama:|Kendime air	Kendime ait
+yama:|heyecan sürekli had safhada	heyecan hep had safhada
+yama:|buzlu vodka	buzlu votka
+yama:|en iyi vodka	en iyi votka
+yama:|Hata: Operatör ölü. Tehlike seviyesi omega. O bizi öldürdü.	Hata: Operatör öldü. Tehlike seviyesi omega. Bizi öldürdü.
+yama:|1000 yard bakışlarımızı	uzaklara dalan bakışlarımızı
+yama:|Old Rusty'e	Yaşlı Rusty'ye
+yama:|Artık vault yok	Artık sığınak yok
+yama:|Başka vault yok	Başka sığınak yok
+yama:|ViP izlemeye	VIP izlemeye
+yama:|Little Menace'in	Küçük Bela'nın
+yama:|Outpost Zimonja	Zimonja Karakolu
+yama:|Challenge Token Değişim	Meydan Okuma Jetonu Değişim
+yama:|Token Terminaline Meydan Okuyun	Meydan Okuma Jetonu Terminali
+yama:|Token Değişim	Jeton Değişim
+yama:|Figure kendim çözdüm	Kendim çözdüm
+yama:|Görev Control Terminalini	Görev Kontrol Terminalini
+yama:|Gage smash!	Gage ezmek!
+yama:|anti-venom	panzehir
+yama:|Bir round daha	Bir raunt daha
+yama:|Operator Rakip Çetede Anlaşmazlık Ekiyor	Operatörler Rakip Çeteye Nifak Sokuyor
+yama:|Add Avantaj dlc03	Avantaj Ekle dlc03
+yama:|Dosyaları aktar - America the Beautiful	Dosyaları aktar - Güzel Amerika
+yama:|[wake]!	[uyan]!
+ad:<font face="$HandwrittenBold" size="18">The Matriarch grows weary of your hesitation. Our people control the entire eastern slope of the Reach - all save Sungard. Take it, and the invaders will be cut off from all retreat. But we must move <i>now</i>, while its defenses are still weak.\n\nSummon the tribes. Do what you must. But if you do not act, she shall find someone who will.\n</font>	<font face="$HandwrittenBold" size="18">Ana Rahibe tereddütlerinizden usanıyor. Halkımız, Sungard dışında Enginyurt'un doğu yamacının tamamını elinde tutuyor. Orayı alırsanız işgalcilerin tüm geri çekilme yolları kesilir. Ama <i>şimdi</i>, savunması hâlâ zayıfken harekete geçmeliyiz.\n\nKabileleri çağırın. Ne gerekiyorsa yapın. Siz harekete geçmezseniz, o bunu yapacak birini bulacaktır.\n</font>
+ad:<font face="$HandwrittenBold" size="18">The Matriarch grows weary of your hesitation. Our people control the entire eastern slope of The Reach - all save Sungard. Take it, and the invaders will be cut off from all retreat. But we must move <i>now</i>, while its defenses are still weak.\n\nSummon the tribes. Do what you must. But if you do not act, she shall find someone who will.\n</font>	<font face="$HandwrittenBold" size="18">Ana Rahibe tereddütlerinizden usanıyor. Halkımız, Sungard dışında Enginyurt'un doğu yamacının tamamını elinde tutuyor. Orayı alırsanız işgalcilerin tüm geri çekilme yolları kesilir. Ama <i>şimdi</i>, savunması hâlâ zayıfken harekete geçmeliyiz.\n\nKabileleri çağırın. Ne gerekiyorsa yapın. Siz harekete geçmezseniz, o bunu yapacak birini bulacaktır.\n</font>
+kurulu:I can't Bekle. Benden ne yapmamı istiyorsun?	Sabırsızlanıyorum. Benden ne yapmamı istiyorsun?
+kurulu:Gizli KDV'nin Kaldırılması	Gizli Nişan Sisteminin Kaldırılması
+yama:|KDV Odalarına Erişim	Tank Odalarına Erişim
+yama:|Darfang the Blade'i	Kılıç Darfang'ı
+yama:|4. Rain'in Eli,	4 Yağmur Eli,
+yama:|Rain'in Eli'nin 1'i	1 Yağmur Eli
+yama:|Rain'in Elinin 12'si	12 Yağmur Eli
+yama:|Rain'in Elinin 16'ncısı	16 Yağmur Eli
+yama:|Rain'in Elinin 17'si	17 Yağmur Eli
+yama:|Rain'in Elinin 27'si	27 Yağmur Eli
+yama:|Rain'in Elinin 25'incisi	25 Yağmur Eli
+yama:|Rain'in Elinin 9'uncusu	9 Yağmur Eli
+yama:|Rain'in Elinin 1'i	1 Yağmur Eli
