@@ -23,8 +23,9 @@ namespace BethesdaTrTranslator.Core.Automation
 
         private static string Signature(IEnumerable<string> plugins)
         {
-            string rows = string.Join("\n", Rows().OrderBy(r => r.Bad, StringComparer.Ordinal).Select(r => r.Bad + "\t" + r.Good));
-            return "2|" + BackupManager.ComputeSha256(Encoding.UTF8.GetBytes(rows)) + string.Concat(plugins.Select(p => $"|{Path.GetFileName(p)}:{new FileInfo(p).Length}"));
+            string rows = string.Join("\n", ModUiLabels.AllScriptTexts.Where(r => r.Key.StartsWith("kurulu:", StringComparison.Ordinal) || r.Key.StartsWith("yazim:", StringComparison.Ordinal))
+                .OrderBy(r => r.Key, StringComparer.Ordinal).Select(r => r.Key + "\t" + r.Value));
+            return "3|" + BackupManager.ComputeSha256(Encoding.UTF8.GetBytes(rows)) + string.Concat(plugins.Select(p => $"|{Path.GetFileName(p)}:{new FileInfo(p).Length}"));
         }
 
         private static List<string> Plugins(GameProfile profile, string installPath)
@@ -55,7 +56,7 @@ namespace BethesdaTrTranslator.Core.Automation
                     if (result.Contains(bad, StringComparison.Ordinal)) result = result.Replace(bad, better);
             result = AngleNotes.Apply(result);
             // Adların ekleri okunuşa uyar: Sheogorath'e → Sheogorath'a. İngilizce kalmış satıra dokunulmaz.
-            if (TurkishTextHeuristics.LooksTurkish(result)) result = NameSuffixFixer.Fix(result);
+            if (TurkishTextHeuristics.LooksTurkish(result)) result = SpellingFixer.Fix(NameSuffixFixer.Fix(result));
             if (result == plain) return text;
             return text.Contains("\r\n") ? result.Replace("\n", "\r\n") : result;
         }

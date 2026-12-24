@@ -1463,6 +1463,7 @@ namespace BethesdaTrTranslator.App
             UpdateHealthCapabilities();
             AppendLog($"Oyun bulundu: {result.Profile.DisplayName} ({result.EditionLabel}) -> {result.InstallPath}");
             UpdateTranslationControlAvailability();
+            WarmModLibrary(result);
         }
 
         private string GetWorkspaceIdentity(GameDetectionResult result)
@@ -3707,17 +3708,29 @@ namespace BethesdaTrTranslator.App
             var profile = _currentGame.Profile;
             string installPath = _currentGame.InstallPath;
             LoadModSourceSettings();
-            var win = new ModLibraryWindow(profile.DisplayName,
-                () => ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)
-                    .Concat(ModManagerLocator.DiscoverDataMods(profile, installPath)).ToList(),
+            var win = new ModLibraryWindow(profile.DisplayName, LibraryMods(profile, installPath),
                 () => BtnAddModFolder_Click(this, new RoutedEventArgs()),
                 profile.GameType,
                 () => MissingModFinder.Find(profile, installPath,
-                    ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)),
-                BethesdaTrTranslator.Core.Voice.VoiceCompletion.Supports(profile.GameType)
-                    ? () => new MissingVoicesWindow(profile, installPath, _extraModFolders.ToList(), _appDataRoot) : null)
+                    ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)))
             { Owner = this };
             win.Show();
+        }
+
+        private Func<List<ManagedMod>> LibraryMods(GameProfile profile, string installPath)
+        {
+            var extra = _extraModFolders.ToList();
+            return () => ModManagerLocator.Discover(profile, installPath, extra, includeDisabled: true)
+                .Concat(ModManagerLocator.DiscoverDataMods(profile, installPath)).ToList();
+        }
+
+        // Oyun seçilince mod kütüphanesinin kartları arkada hazırlanır: pencere resimleriyle birlikte anında açılır.
+        private void WarmModLibrary(GameDetectionResult game)
+        {
+            if (game.Profile is not { } profile || profile.GameType == GameType.Fallout76) return;
+            ModLibraryWindow.Translate ??= texts => _onlineTranslator.TranslateBatchAsync(texts);
+            LoadModSourceSettings();
+            _ = ModLibraryWindow.WarmAsync(profile.DisplayName, LibraryMods(profile, game.InstallPath), profile.GameType);
         }
 
         private void BtnAddModFolder_Click(object sender, RoutedEventArgs e)

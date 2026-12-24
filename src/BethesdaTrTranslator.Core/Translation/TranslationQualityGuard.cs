@@ -117,7 +117,8 @@ namespace BethesdaTrTranslator.Core.Translation
             // İfade soruya dönmüş veya Türkçe cümlede İngilizce artık parça kalmış.
             if (TurkishTextHeuristics.StatementTurnedIntoQuestion(originalEnglish, normalizedTurkish) ||
                 TurkishTextHeuristics.HasMixedEnglishClause(normalizedTurkish) ||
-                normalizedTurkish != originalEnglish && TurkishTextHeuristics.HasStrayEnglishWord(normalizedTurkish))
+                normalizedTurkish != originalEnglish && TurkishTextHeuristics.HasStrayEnglishWord(normalizedTurkish) ||
+                TurkishTextHeuristics.HasLeftoverEnglish(originalEnglish, normalizedTurkish))
                 return QualityVerdict.NeedsRetranslation;
 
             // Motor çevirmeden İngilizceyi aynen döndürdüyse kabul edilmez (yarım Türkçe kalmasın).

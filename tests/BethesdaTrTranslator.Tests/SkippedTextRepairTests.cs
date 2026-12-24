@@ -114,11 +114,9 @@ namespace BethesdaTrTranslator.Tests
         {
             var parts = new[] { ("Tertullian, Sergius, and Cicero...", "Tertullian, Sergius ve Cicero...") };
             var whole = new Dictionary<string, string> { ["Pekâlâ, I'm off."] = "Pekâlâ, ben gidiyorum." };
-            foreach (var kv in ModUiLabels.AllScriptTexts.Where(k => k.Key.StartsWith("ad:") && k.Key.Contains('\n')))
-            {
-                string en = kv.Key[3..].Replace("\n", "\r\n");
-                Assert.True(ModUiLabels.TryGetName(en, out string tr) && TagProtector.IsEngineSafe(en, tr), kv.Key);
-            }
+            var badRows = ModUiLabels.AllScriptTexts.Where(k => k.Key.StartsWith("ad:") && k.Key.Contains('\n')).Select(k => k.Key[3..].Replace("\n", "\r\n"))
+                .Where(en => !(ModUiLabels.TryGetName(en, out string tr) && TagProtector.IsEngineSafe(en, tr))).ToList();
+            Assert.True(badRows.Count == 0, string.Join("\n---\n", badRows));
             string Fix(string s) => BethesdaTrTranslator.Core.Automation.InstalledPluginTextFixer.Fix(s, whole, parts);
             Assert.Equal("Pekâlâ, ben gidiyorum.", Fix("Pekâlâ, I'm off."));
             Assert.Equal("Tertullian, Sergius ve Cicero...\r\nBen Cicero.", Fix("Tertullian, Sergius, and Cicero...\r\nBen Cicero."));

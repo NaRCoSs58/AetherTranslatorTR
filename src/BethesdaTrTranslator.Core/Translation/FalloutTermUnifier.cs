@@ -12,34 +12,39 @@ namespace BethesdaTrTranslator.Core.Translation
     {
         private sealed record Rule(Regex English, Regex Turkish, string Good, bool Possessive, bool Title);
 
-        private static readonly Lazy<List<Rule>> Rules = new(() =>
+        // Fallout 4 ailesinin yer ve grup adları başka bir yamadan geldiği için kendi listesi ("terim4:") vardır.
+        private static readonly Lazy<List<Rule>> Rules = new(() => Load("terim:"));
+        private static readonly Lazy<List<Rule>> Fallout4Rules = new(() => Load("terim4:"));
+
+        private static List<Rule> Load(string prefix)
         {
             var list = new List<Rule>();
             foreach (var (key, good) in ModUiLabels.AllScriptTexts)
             {
-                if (key.StartsWith("unvan:", StringComparison.Ordinal))
+                if (prefix == "terim:" && key.StartsWith("unvan:", StringComparison.Ordinal))
                 {
                     string en = Regex.Escape(key[6..]);
                     list.Add(new Rule(Rx($@"(?<!\p{{L}}){en} \p{{Lu}}"), Rx($@"(?<![\p{{L}}'])(?:{Regex.Escape(good)} )?{en}(?= \p{{Lu}})"), good, false, true));
                 }
-                else if (key.StartsWith("terim:", StringComparison.Ordinal) && key.IndexOf('|') is > 0 and var bar)
+                else if (key.StartsWith(prefix, StringComparison.Ordinal) && key.IndexOf('|') is > 0 and var bar)
                 {
                     string bad = string.Join('|', key[(bar + 1)..].Split(',').OrderByDescending(b => b.Length).Select(Regex.Escape));
-                    list.Add(new Rule(Rx($@"(?i)(?<!\p{{L}}){Regex.Escape(key[6..bar])}s?(?!\p{{L}})"), Rx($@"(?<![\p{{L}}'\-])(?:{bad})('?)([a-zçğıöşü]*)(?![\p{{L}}'])"), good.TrimEnd('*'), good.EndsWith('*'), false));
+                    list.Add(new Rule(Rx($@"(?i)(?<!\p{{L}}){Regex.Escape(key[prefix.Length..bar])}s?(?!\p{{L}})"), Rx($@"(?<![\p{{L}}'\-])(?:{bad})('?)([a-zçğıöşü]*)(?![\p{{L}}'])"), good.TrimEnd('*'), good.EndsWith('*'), false));
                 }
             }
             return list;
-        });
+        }
 
         private static Regex Rx(string pattern) => new(pattern, RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-        public static bool Applies(GameType? game) => game is GameType.FalloutNV or GameType.Fallout3;
+        public static bool Applies(GameType? game) => game is GameType.FalloutNV or GameType.Fallout3 or GameType.Fallout4;
 
-        public static string Fix(string english, string text)
+        public static string Fix(string english, string text, GameType game = GameType.FalloutNV)
         {
+            bool four = game == GameType.Fallout4;
             // Vegas ve Fallout 3 seçeneklerinde "[Attack] ..." tuş değil, saldırı cevabıdır.
-            if (text.StartsWith("[Attack] ", StringComparison.Ordinal)) text = "[Saldır] " + text[9..];
-            foreach (var rule in Rules.Value)
+            if (!four && text.StartsWith("[Attack] ", StringComparison.Ordinal)) text = "[Saldır] " + text[9..];
+            foreach (var rule in (four ? Fallout4Rules : Rules).Value)
             {
                 if (!rule.Turkish.IsMatch(text) || !rule.English.IsMatch(english)) continue;
                 text = rule.Turkish.Replace(text, m =>
@@ -51,9 +56,22 @@ namespace BethesdaTrTranslator.Core.Translation
                     bool soften = rule.Good.EndsWith('k') && suffix.Length > 0 && "ıiuüae".Contains(suffix[0]);
                     return (soften ? rule.Good[..^1] + "ğ" : rule.Good) + suffix;
                 });
+                // "Silahşörler mi?" → "Silahşorlar mı?": soru eki yeni sözcüğe uyar.
+                if (!rule.Title)
+                    text = Question(rule.Good).Replace(text, m => m.Groups[1].Value + " m" + HighVowel(Spoken(rule.Good) + m.Groups[2].Value));
             }
             return text;
         }
+
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Regex> Questions = new();
+        private static Regex Question(string good) => Questions.GetOrAdd(good, g => Rx($@"(?<!\p{{L}})({Regex.Escape(g)}(?:'?([a-zçğıöşü]+))?) m[ıiuü](?!\p{{L}})"));
+
+        private static string Spoken(string good) => ModUiLabels.AllScriptTexts.TryGetValue("ek:" + good[(good.LastIndexOf(' ') + 1)..], out string? s) ? s : good;
+
+        private static char HighVowel(string word) => word.ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")).LastOrDefault(c => "aıoueiöü".Contains(c)) switch
+        {
+            'a' or 'ı' => 'ı', 'o' or 'u' => 'u', 'ö' or 'ü' => 'ü', _ => 'i',
+        };
 
         private static string? Suffix(Rule rule, string old)
         {

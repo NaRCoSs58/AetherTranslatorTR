@@ -55,7 +55,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 - Vortex ve Mod Organizer 2 ile kurulu modları tarar; türüne göre çevirir ya da dokunmaz.
 - Mod yöneticisi ya da Steam dosyaları İngilizceye döndürürse program açıkken Türkçesini kendiliğinden geri koyar.
 - Mod adları, diyaloglar, MCM ve oyun içi mod menüleri ile güvenli betik metinleri.
-- Mod Kütüphanesi: resimli liste, çeviri durumu ve eksik gereksinimler.
+- Mod Kütüphanesi: Türkçe ad ve kısa özetle resimli liste; eksik gereksinimler kartta görünür, eksik sesler kendiliğinden tamamlanır.
 - Skyrim SE/AE'de sessiz kalan mod konuşmalarını, aynı cümlenin oyundaki özgün kaydı varsa tamamlar.
 
 **Görünüm ve oyun**

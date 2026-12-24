@@ -127,10 +127,9 @@ namespace BethesdaTrTranslator.App
                         bool cur = string.Equals(currentPath, g.InstallPath, StringComparison.OrdinalIgnoreCase);
                         var ids = await Task.Run(() => ModManagerLocator.Discover(pr, g.InstallPath, cur ? extra : new List<string>(), includeDisabled: true)
                             .Concat(ModManagerLocator.DiscoverDataMods(pr, g.InstallPath))
-                            .Where(m => m.Enabled || m.Manager != "Vortex")
                             .AsParallel().Select(m => ModLibraryWindow.ComputeItem(m, pr.GameType).Meta.NexusId)
                             .Where(n => n > 0).Distinct().ToList());
-                        await NexusImageCache.SyncAsync(NexusBrowserWindow.DomainFor(pr.DisplayName), ids);
+                        await NexusImageCache.SyncAsync(NexusBrowserWindow.DomainFor(pr.DisplayName), ids, ids, allowBrowser: false);
                     }
                     catch (Exception) { }
                 }
@@ -240,6 +239,14 @@ namespace BethesdaTrTranslator.App
                         appDataRoot: _appDataRoot,
                         extraModFolders: isCurrent ? extra : null,
                         narration: narration);
+
+                    // Sessiz mod konuşmaları oyunun kendi kayıtlarıyla kendiliğinden tamamlanır.
+                    try
+                    {
+                        int voices = await Task.Run(() => BethesdaTrTranslator.Core.Voice.VoiceCompletion.CompleteNew(profile, game.InstallPath, isCurrent ? extra : new List<string>(), _appDataRoot), _autoModCts.Token);
+                        if (voices > 0) AppendLog($"{profile.DisplayName}: modların sessiz konuşmalarına {voices} ses eklendi.");
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { AppendLog($"{profile.DisplayName}: eksik sesler tamamlanamadı: {ex.Message}"); }
 
                     if (report.Translated > 0 || report.GameUpdated)
                     {

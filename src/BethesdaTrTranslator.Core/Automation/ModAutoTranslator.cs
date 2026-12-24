@@ -6,7 +6,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BethesdaTrTranslator.Core.Deployment;
+using BethesdaTrTranslator.Core.Formats;
 using BethesdaTrTranslator.Core.Games;
+using BethesdaTrTranslator.Core.Translation;
 using BethesdaTrTranslator.Core.Models;
 
 namespace BethesdaTrTranslator.Core.Automation
@@ -246,6 +248,12 @@ namespace BethesdaTrTranslator.Core.Automation
                     ledger.Record(s.Plugin.FilePath, s.OrigHash, after, result.BackupDirectory);
                     report.Translated++;
                 }
+                else if (after.Length > 0 && !targets.Any(t => string.Equals(t.OwnerPlugin, s.Plugin.FilePath, StringComparison.OrdinalIgnoreCase)) && NothingToTranslate(profile, s.Plugin.FilePath))
+                {
+                    // Oyuncunun okuyacağı yazı yok: her açılışta yeniden denenmesin.
+                    ledger.Record(s.Plugin.FilePath, s.OrigHash, after, string.Empty);
+                    report.SkippedNotTranslatable++;
+                }
                 else
                 {
                     report.Failed++;
@@ -303,6 +311,18 @@ namespace BethesdaTrTranslator.Core.Automation
                         Path.GetExtension(t.TargetPath).EndsWith("STRINGS", StringComparison.OrdinalIgnoreCase) &&
                         !p.LooseStringsFiles.Contains(t.TargetPath, StringComparer.OrdinalIgnoreCase))
                         p.LooseStringsFiles.Add(t.TargetPath);
+        }
+
+        // Eklentide oyuncunun okuyacağı tek satır bile yoksa true (yalnız sayı değiştiren modlar).
+        internal static bool NothingToTranslate(GameProfile profile, string pluginPath)
+        {
+            try
+            {
+                var x = PluginRecordCodec.Extract(pluginPath, profile.GetStringsEncoding(false), profile.GameType);
+                var family = GameCatalog.GetFamily(profile.GameType);
+                return !x.Header.IsLocalized && x.EmbeddedEntries.All(e => ContentAnalyzer.Classify(e, true, family) != ContentDisposition.Translate);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { return false; }
         }
 
         private static IEnumerable<string> FilesOf(DiscoveredPlugin p)

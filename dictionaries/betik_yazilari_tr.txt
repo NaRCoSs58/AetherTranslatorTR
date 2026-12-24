@@ -1155,51 +1155,51 @@ kurulu:The Tampico'nun Sahne Terminali	Tampico'nun Sahne Terminali
 kurulu:Corpse Suit Genel Diyalog	Ceset Giysisi Genel Diyalog
 kurulu:Isaac,\n\nI need to increase the number of weapons and crates of ammunition from our previous arrangement.  Things might heat up with Caesar's Legion again and we'd like to be prepared.  We need to increase the number of weapons by 25% and ammunition by 50%.\n\n-Contreras	Isaac,\n\nÖnceki anlaşmamıza göre silah ve mühimmat sandığı sayısını artırmam gerekiyor.  Caesar'ın Lejyonu ile işler yeniden kızışabilir, hazırlıklı olmak istiyoruz.  Silah sayısını %25, mühimmatı ise %50 artırmalıyız.\n\n-Contreras
 kurulu:Devam et. I'm listening.	Devam et. Dinliyorum.
-kurulu:Not now. Belki sonra.	Şimdi olmaz. Belki sonra.
+kurulu:Not now. Belki sonra.	Şimdi olmaz. Belki başka zaman.
 kurulu:Hayır. What's a Gulyabani?	Hayır. Gulyabani nedir?
 kurulu:100 Kapak? Pekâlâ, I'll Al a look at it.	100 kapak mı? Pekâlâ, bir bakayım.
-kurulu:Pekâlâ, I'm off.	Pekâlâ, ben gidiyorum.
-kurulu:Bilmek istediklerimi öğrendim to know.	Bilmek istediklerimi öğrendim.
-kurulu:Bilmek istediklerimi öğrendimed to hear.	Duymak istediklerimi duydum.
-kurulu:Pekâlâ, okay. Sorry.	Pekâlâ, tamam. Üzgünüm.
+kurulu:Pekâlâ, I'm off.	Tamam, ben kaçtım.
+kurulu:Bilmek istediklerimi öğrendim to know.	Bilmem gereken bu kadar.
+kurulu:Bilmek istediklerimi öğrendimed to hear.	Duymam gereken buydu.
+kurulu:Pekâlâ, okay. Sorry.	Tamam, tamam. Özür dilerim.
 kurulu:Pekâlâ, let's go to Big Town.	Pekâlâ, Big Town'a gidelim.
 kurulu:Sorun nedir with her?	Onun sorunu ne?
-kurulu:No, really. Unut gitsin.	Hayır, cidden. Unut gitsin.
-kurulu:Bana kendinden bahsetr travels, Quinn.	Bana yolculuklarından bahset, Quinn.
+kurulu:No, really. Unut gitsin.	Yok, gerçekten. Boş ver.
+kurulu:Bana kendinden bahsetr travels, Quinn.	Bana yolculuklarını anlat, Quinn.
 kurulu:Endişelenme, I've got a plan.	Endişelenme, bir planım var.
-kurulu:Pekâlâ, I'm on it.	Pekâlâ, hallediyorum.
+kurulu:Pekâlâ, I'm on it.	Tamam, hallediyorum.
 kurulu:He's a loyal employee? Ne demek istiyorsun?	Sadık bir çalışan mı? Ne demek istiyorsun?
 kurulu:Okay. Hoşça kal, err... Tree.	Tamam. Hoşça kal, şey... Ağaç.
-kurulu:What code? Sen neden bahsediyorsun?	Ne şifresi? Sen neden bahsediyorsun?
+kurulu:What code? Sen neden bahsediyorsun?	Ne kodu? Sen neden bahsediyorsun?
 kurulu:Why? Sorun nedir?	Neden? Sorun nedir?
 kurulu:Unut gitsin. Go back to Uyu.	Unut gitsin. Uyumaya devam et.
-kurulu:Unut gitsin. I'll be fine.	Unut gitsin. Ben iyi olurum.
+kurulu:Unut gitsin. I'll be fine.	Boş ver. Bana bir şey olmaz.
 kurulu:Hayır. That'll do.	Hayır. Bu kadarı yeter.
 kurulu:Pekâlâ. Let's do it.	Pekâlâ. Yapalım şu işi.
-kurulu:Yeah, whatever. Başka şeyler konuşalım.	Evet, her neyse. Başka şeyler konuşalım.
+kurulu:Yeah, whatever. Başka şeyler konuşalım.	Aman, her neyse. Başka şeylerden konuşalım.
 kurulu:Pekâlâ, I'm sorry.	Pekâlâ, özür dilerim.
-kurulu:I said: Sen iyi misin?	Dedim ki: Sen iyi misin?
-kurulu:Pekâlâ, thanks. Got to go.	Pekâlâ, teşekkürler. Gitmem gerek.
+kurulu:I said: Sen iyi misin?	Dedim ki: İyi misin?
+kurulu:Pekâlâ, thanks. Got to go.	Tamam, teşekkürler. Gitmem gerek.
 kurulu:I see. Teşekkürler.	Anlıyorum. Teşekkürler.
-kurulu:Forget it. I'm ilgilenmiyorum.	Boş ver. İlgilenmiyorum.
-kurulu:Nope, I'm really ilgilenmiyorum.	Hayır, gerçekten ilgilenmiyorum.
+kurulu:Forget it. I'm ilgilenmiyorum.	Unut gitsin. İlgilenmiyorum.
+kurulu:Nope, I'm really ilgilenmiyorum.	Yok, gerçekten ilgilenmiyorum.
 kurulu:Huh? Sen neden bahsediyorsun? Evan King sent me.	Ha? Sen neden bahsediyorsun? Beni Evan King gönderdi.
-kurulu:Üzgünüm, my mistake.	Üzgünüm, benim hatam.
+kurulu:Üzgünüm, my mistake.	Kusura bakma, benim hatam.
 kurulu:Evan King sent me. İçeri girebilir miyim?	Beni Evan King gönderdi. İçeri girebilir miyim?
-kurulu:Nothing. Üzgünüm, my mistake.	Hiçbir şey. Üzgünüm, benim hatam.
+kurulu:Nothing. Üzgünüm, my mistake.	Bir şey yok. Kusura bakma, benim hatam.
 kurulu:Who are you anyway.	Sen kimsin ki?
-kurulu:Pekâlâ, Dad. Wish me Şans.	Pekâlâ baba. Bana şans dile.
-kurulu:Sure, sure. Bakarız bir çaresine. Really.	Tabii, tabii. Bakarız bir çaresine. Gerçekten.
-kurulu:Ne demek istiyorsun by "repercussions"?	"Sonuçları olur" derken ne demek istiyorsun?
-kurulu:Şimdilik bu kadar, I guess.	Şimdilik bu kadar sanırım.
+kurulu:Pekâlâ, Dad. Wish me Şans.	Tamam baba. Bana şans dile.
+kurulu:Sure, sure. Bakarız bir çaresine. Really.	Tamam, tamam. Üzerinde çalışıyorum. Gerçekten.
+kurulu:Ne demek istiyorsun by "repercussions"?	"Sonuçları olur" derken neyi kastediyorsun?
+kurulu:Şimdilik bu kadar, I guess.	Sanırım şimdilik bu kadar.
 kurulu:I understand. Hoşça kal, Amata.	Anlıyorum. Hoşça kal, Amata.
-kurulu:Pekâlâ, Murphy... I'm in.	Pekâlâ Murphy... Ben varım.
+kurulu:Pekâlâ, Murphy... I'm in.	Pekâlâ, Murphy... Varım.
 kurulu:Ben Brotherwood of Seal'deyim.	Çelik Kardeşliği ile birlikteyim.
 kurulu:[Tabitha] Iıı... I see Neil...	[Tabitha] Iıı... Neil'i görüyorum...
-kurulu:Serseri?  Thats my line.	Serseri mi?  O benim lafım.
+kurulu:Serseri?  Thats my line.	Serseri mi? O benim lafım.
 kurulu:C'mon guy.  You're no merchant.  You've got Ranger all over you.	Hadi ama dostum.  Sen tüccar falan değilsin.  Her hâlinden Korucu olduğun belli.
 kurulu:[INT/PER] Hey, that wasn't the right response for the password!	[INT/PER] Hey, parolanın doğru karşılığı bu değildi!
-kurulu:Teşekkürler. That'd be great.	Teşekkürler. Bu harika olur.
+kurulu:Teşekkürler. That'd be great.	Teşekkürler. Harika olur.
 kurulu:[Do your best attempts at first aid to treat Snuffles' injured leg.]	[Snuffles'ın yaralı bacağına elinden geldiğince ilk yardım yap.]
 kurulu:Well, now that you've sweet-talked me...	Eh, madem bu kadar tatlı dil döktün...
 kurulu:[FAILED] Naw, why don't you just get out of here?	[BAŞARISIZ] Yok, sen en iyisi çek git buradan.
@@ -1762,7 +1762,7 @@ yama:|Dosyaları aktar - America the Beautiful	Dosyaları aktar - Güzel Amerika
 yama:|[wake]!	[uyan]!
 ad:<font face="$HandwrittenBold" size="18">The Matriarch grows weary of your hesitation. Our people control the entire eastern slope of the Reach - all save Sungard. Take it, and the invaders will be cut off from all retreat. But we must move <i>now</i>, while its defenses are still weak.\n\nSummon the tribes. Do what you must. But if you do not act, she shall find someone who will.\n</font>	<font face="$HandwrittenBold" size="18">Ana Rahibe tereddütlerinizden usanıyor. Halkımız, Sungard dışında Enginyurt'un doğu yamacının tamamını elinde tutuyor. Orayı alırsanız işgalcilerin tüm geri çekilme yolları kesilir. Ama <i>şimdi</i>, savunması hâlâ zayıfken harekete geçmeliyiz.\n\nKabileleri çağırın. Ne gerekiyorsa yapın. Siz harekete geçmezseniz, o bunu yapacak birini bulacaktır.\n</font>
 ad:<font face="$HandwrittenBold" size="18">The Matriarch grows weary of your hesitation. Our people control the entire eastern slope of The Reach - all save Sungard. Take it, and the invaders will be cut off from all retreat. But we must move <i>now</i>, while its defenses are still weak.\n\nSummon the tribes. Do what you must. But if you do not act, she shall find someone who will.\n</font>	<font face="$HandwrittenBold" size="18">Ana Rahibe tereddütlerinizden usanıyor. Halkımız, Sungard dışında Enginyurt'un doğu yamacının tamamını elinde tutuyor. Orayı alırsanız işgalcilerin tüm geri çekilme yolları kesilir. Ama <i>şimdi</i>, savunması hâlâ zayıfken harekete geçmeliyiz.\n\nKabileleri çağırın. Ne gerekiyorsa yapın. Siz harekete geçmezseniz, o bunu yapacak birini bulacaktır.\n</font>
-kurulu:I can't Bekle. Benden ne yapmamı istiyorsun?	Sabırsızlanıyorum. Benden ne yapmamı istiyorsun?
+kurulu:I can't Bekle. Benden ne yapmamı istiyorsun?	Sabırsızlanıyorum. Ne yapmamı istiyorsun?
 kurulu:Gizli KDV'nin Kaldırılması	Gizli Nişan Sisteminin Kaldırılması
 yama:|KDV Odalarına Erişim	Tank Odalarına Erişim
 yama:|Darfang the Blade'i	Kılıç Darfang'ı
@@ -3013,3 +3013,2240 @@ ad:Starlet Hologram	Yıldız Hologramı
 ad:NightStalker	Gecegezer
 ad:RE: Bannon	YNT: Bannon
 yama:He was our Elder when|Mürverimizdi	Kıdemlimizdi
+# Kurulu oyunların denetiminde bulunan yarım, İngilizce ve yanlış anlamlı satırlar.
+ad:Why didn't you handle it?	Neden sen halletmedin?
+ad:I'd rather not kill you	Öldürmek istemem
+ad:Couldn't Agree More	Tamamen katılıyorum
+ad:No small talk	Kısa kes
+ad:No more tests?	Test bitti mi?
+ad:Don't threaten me	Beni tehdit etme
+ad:It Won't Help	İşe yaramaz
+ad:I won't hurt you	Seni incitmem
+ad:I won't let you down	Yüzünü kara çıkarmam
+ad:Never mind. Leave	Boş ver. Git
+ad:It Wasn't Right	Bu doğru değildi
+ad:The Gorillas Aren't Real?	Goriller gerçek değil mi?
+ad:=Property of Bobbi No-Nose=	=Bobbi No-Nose'un Malıdır=
+ad:Nothing new here?	Yeni bir şey yok mu?
+ad:Neither do I!	Ben de öyle!
+ad:Okay, here goes nothing.	Pekâlâ, ya herro ya merro.
+ad:Well, this is nice. Rather unusual, wouldn't you say?	Eh, burası güzelmiş. Biraz sıra dışı, değil mi?
+ad:You again? What? Prefer the company of old men? We have the benefit of years of experience, you know. Ha ha! Ah, don't mind me...	Yine mi sen? Ne o? Yaşlı adamların sohbetini mi seviyorsun? Bizde yılların tecrübesi var, malum. Ha ha! Ah, sen bana bakma...
+ad:Even for you, it might be too much. But if you're ever down that way, don't forget about me.	Bu senin için bile fazla olabilir. Ama yolun o tarafa düşerse beni unutma.
+ad:Why don't you go ahead and ask me your questions.	Hadi, sor bakalım sorularını.
+ad:Angry doesn't even begin to cover it.	Kızgın demek az kalır.
+ad:Nothing springs to mind.	Aklıma bir şey gelmiyor.
+ad:I'm afraid I won't be able to re-pave the driveway anytime soon.	Korkarım garaj yolunu yakın zamanda yeniden döşeyemeyeceğim.
+ad:They should have read their history. That hasn't ever turned out well.	Biraz tarih okusalardı. Bu iş hiçbir zaman iyi bitmedi.
+ad:If you won't help me, fine. I'll find someone else who will.	Bana yardım etmeyeceksen öyle olsun. Yardım edecek başka birini bulurum.
+ad:If I never get stuck in one of these things again, it'll be too soon.	Bir daha ömrüm boyunca bunların birinde kapana kısılmasam yeridir.
+ad:So, you're not an idiot.	Demek aptal değilsin.
+ad:Never mind. I'll just show myself out.	Boş ver. Çıkışı kendim bulurum.
+ad:Aren't you a coward... A huge hulking monster like you is afraid of a dead man?	Ne korkaksın ama... Senin gibi koca bir canavar ölü bir adamdan mı korkuyor?
+ad:We could use his help, Jack. You did kind of drop him in the middle of that whole Lorenzo situation without much context.	Yardımı işimize yarar Jack. Doğru dürüst bir şey anlatmadan onu bütün bu Lorenzo işinin ortasına attın.
+ad:We could use her help, Jack. You did kind of drop her in the middle of that whole Lorenzo situation without much context.	Yardımı işimize yarar Jack. Doğru dürüst bir şey anlatmadan onu bütün bu Lorenzo işinin ortasına attın.
+ad:Not as long as I got a few friends to back me up.	Arkamı kollayan birkaç dostum olduğu sürece hayır.
+ad:Don't let this one boss ya around, too much, Codsworth.	Bunun sana fazla patronluk taslamasına izin verme, Codsworth.
+ad:Hell no. I'll think just take what I want.	Hayatta olmaz. Sanırım istediğimi alacağım.
+ad:Yeah, I know... It could kill me. I'm willing to chance it. But I can't risk losing you. So I'm the guinea pig. And I've been getting... treatments.	Evet, biliyorum... Beni öldürebilir. Bu riski göze alıyorum. Ama seni kaybetmeyi göze alamam. O yüzden kobay benim. Ve bir süredir... tedavi görüyorum.
+ad:Don't you understand? I thought I was human, Arthur.	Anlamıyor musun? Kendimi insan sanıyordum, Arthur.
+ad:Nor will you.	Sen de yapmayacaksın.
+ad:Never mind. Thanks for nothing.	Boş ver. Hiçbir işe yaramadın, sağ ol.
+ad:You're done studying? You have nothing left?	Dersin bitti mi? Hiçbir şey kalmadı mı?
+ad:Well, aren't you the crafty one?	Vay, ne kurnazsın sen öyle?
+ad:What? Ah. Emogene went too long without a treatment.	Ne? Ah. Emogene tedavisiz çok uzun süre kaldı.
+ad:Shit, I can't see!	Siktir, göremiyorum!
+ad:Sure tore this place to shreds, didn't they?	Burayı paramparça etmişler, değil mi?
+ad:You hear about that farm run by ghouls? Isn't that somethin'.	Hortlakların işlettiği çiftliği duydun mu? Olur şey değil.
+ad:They sure didn't make it easy.	İşi hiç kolaylaştırmamışlar.
+ad:No funny business.	Numara yapmak yok.
+ad:So no more problems with the power?	Yani elektrikte artık sorun yok mu?
+ad:Doubtful. I wouldn't "miss" a synth any sooner than I'd miss a transistor radio.	Sanmam. Bir transistörlü radyoyu ne kadar "özlersem" bir sentetiği de o kadar özlerim.
+ad:Can't you just feel the history? Feels sandy to me.	Tarihi hissedebiliyor musun? Bana biraz kumlu geldi.
+ad:Never mind Tommy, I did all the work.	Tommy'yi boş ver, bütün işi ben yaptım.
+ad:Close by we've got Bobbi No-Nose and her gang. Small town operator. Big town brains.	Yakınımızda Bobbi No-Nose ve çetesi var. Küçük çaplı bir işletmeci. Ama kafası büyük çalışıyor.
+ad:Fine, fine. I'll get to moving it when my day ain't filled from sun-up to sun-down with all the other work that goes on around here.	Tamam, tamam. Buradaki işler günümü gün doğumundan gün batımına kadar doldurmadığı zaman onu da taşırım.
+ad:You know what, I don't care. Go. We're done.	Biliyor musun, umurumda değil. Git. İşimiz bitti.
+ad:Of course not, sir. It's just... well, if you really knew your son... if you knew his accomplishments, his sacrifices...	Elbette hayır efendim. Sadece... şey, oğlunuzu gerçekten tanısaydınız... başarılarını, fedakârlıklarını bilseydiniz...
+ad:Of course not, ma'am. It's just... well, if you really knew your son... if you knew his accomplishments, his sacrifices...	Elbette hayır hanımefendi. Sadece... şey, oğlunuzu gerçekten tanısaydınız... başarılarını, fedakârlıklarını bilseydiniz...
+ad:Oh, don't let me keep you. I could talk all day, and you'd be bored to pieces.	Ah, seni tutmayayım. Bütün gün konuşabilirim, sen de sıkıntıdan patlarsın.
+ad:Well, if it ain't the pride of the Minutemen. Be safe, you two.	Vay, Fedailer'in gururu gelmiş. Kendinize dikkat edin, ikiniz de.
+ad:Something doesn't feel right around here.	Burada bir terslik var.
+ad:Why wouldn't it be? Let's get started.	Neden olmasın? Hadi başlayalım.
+ad:I was done with him. And he shouldn't have locked me in here.	Onunla işim bitmişti. Hem beni buraya kilitlememeliydi.
+ad:It is fortunate Zao is man of honor. A lesser man insulted would not keep his promise.	Şanslısın ki Zao şerefli bir adam. Başkası olsa bu hakaretten sonra sözünü tutmazdı.
+ad:You don't know anything, Nick?	Hiçbir şey bilmiyor musun, Nick?
+ad:Not that they gave us a lot of choice.	Bize pek seçenek de bırakmadılar ya.
+ad:Bad form coming up to the plate with nothing. Ah, well.	Eli boş gelmek hiç yakışık almaz. Neyse, ne yapalım.
+ad:You won't say that... when I am Overlord.	Ben Hükümdar olunca... öyle diyemeyeceksin.
+ad:You hear that? Me neither.	Duydun mu? Ben de duymadım.
+ad:The only thing I'll say is I had help. Sorry. It's the one thing I won't talk about.	Tek söyleyeceğim, yardım aldığım. Üzgünüm. Konuşmayacağım tek konu bu.
+ad:Not a lot of folks have such enlightened attitudes when it comes to synths.	Söz konusu sentetikler olunca pek az insan bu kadar aydın düşünür.
+ad:No fuckin' shit. So you already knew you were going to meet me, and have the best day of your life? Now I'm jealous.	Hadi canım. Yani benimle tanışıp hayatının en güzel gününü geçireceğini zaten biliyor muydun? Şimdi kıskandım.
+ad:Of course not. I'm sorry, I'm being rude.	Elbette hayır. Özür dilerim, kabalık ediyorum.
+ad:Paul? I haven't seen him since he threw his little tantrum about me and Darcy.	Paul mu? Darcy ile benim hakkımda huysuzluk ettiğinden beri onu görmedim.
+ad:Neither do I.	Ben de öyle.
+ad:And we seriously didn't raise an alarm?	Cidden alarm vermedik mi?
+ad:If you don't mind a hell of a lot of danger Deb's got work.	Tehlikenin âlâsı gözünü korkutmuyorsa Deb'in sana göre işi var.
+ad:Believe me, I am well aware of the atrocities Kellogg committed. I suspect there are many more we'll never know of.	İnan bana, Kellogg'un işlediği vahşetin gayet farkındayım. Hiç öğrenemeyeceğimiz çok daha fazlası olduğunu sanıyorum.
+ad:X6-88 sounded very impressed with your work at Libertalia. He doesn't give praise lightly. Well done.	X6-88, Özgürkent'teki işinden çok etkilenmiş görünüyordu. Kolay kolay övgü dağıtmaz. Aferin.
+ad:It's a PROFIT hazard, is what I say. I manage the water. And I'll do it without your interference, thank you very much.	Bence bu bir KÂR tehlikesi. Suyu ben yönetirim. Bunu da sen karışmadan yaparım, çok teşekkür ederim.
+ad:And offer up the opportunity for more lies? I think not.	Daha fazla yalana fırsat vermek mi? Hiç sanmam.
+ad:It just sounds too good. Skelter's still buildin' up his crew, so I bet I could get set up real nice, so long as the Forged don't come knocking.	Kulağa çok iyi geliyor. Skelter hâlâ ekibini kuruyor, Demirciler kapıya dayanmadığı sürece orada güzelce yerleşirim.
+ad:Really played me for the sucker, haven't ya?	Beni resmen enayi yerine koydun, değil mi?
+ad:You're not? That's too bad.	Değil misin? Çok yazık.
+ad:Nothing I can't handle.	Halledemeyeceğim bir şey değil.
+ad:Uh... fresh out of hound blood. Not a lot of water either.	Şey... tazı kanımız kalmadı. Pek su da yok.
+ad:After all this, why am I not surprised?	Bütün bunlardan sonra neden şaşırmıyorum acaba?
+ad:On second thought, never mind.	Bir daha düşündüm de, boş ver.
+ad:Paladin, we've located the reactor. It's accessible through the Advanced Systems division. Only... you can't reach it.	Paladin, reaktörün yerini bulduk. Gelişmiş Sistemler bölümünden ulaşılıyor. Yalnız... oraya ulaşamazsın.
+ad:I don't need a synth. I found the real Shaun.	Sentetiğe ihtiyacım yok. Gerçek Shaun'u buldum.
+ad:What? I haven't made it readily apparent? You're making us look like monsters out here. How you think I feel about that?	Ne? Yeterince açık değil miyim? Bizi canavar gibi gösteriyorsun. Sence bu konuda ne hissediyorumdur?
+ad:Do not fear... this death.	Bu ölümden... korkmuyorum.
+ad:Who wouldn't? Man's a damned--	Kim sevmez ki? Adam tam bir--
+ad:Look, if there's nothing you need...	Bak, bir şeye ihtiyacın yoksa...
+ad:My note. L-listen. I-I was mad. High Confessor's a good man. I wouldn't... please, please just let me have it back and I'll get rid of it.	Benim notum. Di-dinle. Kı-kızgındım. Yüce Papaz iyi bir insan. Ben asla... lütfen, lütfen onu bana geri ver, ben de ondan kurtulayım.
+ad:No complaints here.	Benden yana şikâyet yok.
+ad:Well. Well, well, well, well. If it isn't the long arm of the law.	Vay. Vay, vay, vay, vay. Kanunun uzun kolu gelmiş.
+ad:Don't I know it.	Bilmez miyim.
+ad:Well, aren't you terrifying.	Amma da korkunçsun.
+ad:This includes but is not limited to: heart attack, stroke, fainting or severe cuts and bruises.	Bunlar arasında kalp krizi, felç, bayılma, ağır kesik ve morluklar sayılabilir ancak bunlarla sınırlı değildir.
+ad:That's a lot of blood. Don't you think that oughta be on your inside?	Çok fazla kan var. Sence onun içinde kalması gerekmez miydi?
+ad:Not sure how they got themselves dead like that. Tsk. A real shame.	Kendilerini nasıl böyle öldürttüler emin değilim. Cık cık. Çok yazık.
+ad:Wasn't Planning To	Niyetim yoktu
+ad:Better not be a prank	Umarım şaka değildir
+ad:Something against cryo?	Dondurmaya karşı mısın?
+ad:More Recipes?	Başka tarif var mı?
+ad:Dad?	Baba?
+ad:Mom?	Anne?
+ad:Baby boy?	Oğlan bebek mi?
+ad:Not with you?	Senden değiller mi?
+ad:Would a machine think this way?	Bir makine böyle düşünür mü?
+ad:See What Happens Next?	Bakalım ne olacak?
+ad:Surprised I'm Alive?	Yaşadığıma şaşırdın mı?
+ad:Are you asking me for help again?	Benden yine yardım mı istiyorsun?
+ad:Whatever happened to loving husband and father?	Sevgi dolu kocaya ve babaya ne oldu peki?
+ad:Aren't you the little mercenary. And what exactly are you planning to do?	Amma da paragözsün. Peki tam olarak ne yapmayı planlıyorsun?
+ad:What just happened?	Az önce ne oldu?
+ad:Do you think Danse's execution was justified?	Sence Danse'in infazı haklı mıydı?
+ad:Think a Commonwealth boy's gonna give up that easy?	Commonwealth delikanlısı bu kadar kolay pes eder mi sandın?
+ad:Now why did I know you'd have me bringin' up the rear?	Beni en arkaya koyacağını nereden biliyordum acaba?
+ad:Maybe they'd rather spend the last few seconds of their lives with a gaping hole in their chest?	Belki de hayatlarının son saniyelerini göğüslerinde koca bir delikle geçirmek isterler?
+ad:Still got some fight left in ya?	Hâlâ dövüşecek gücün var mı?
+ad:No undesirables. Nobody that ain't exactly what they seem, you know?	İstenmeyen kimse olmayacak. Göründüğü gibi olmayan kimse yani, anlarsın ya?
+ad:Aw, I can't pull anything over on you, can I?	Off, sana da hiçbir şey yutturamıyorum, değil mi?
+ad:Why use this Distress Pulser?	Bu Acil Durum Cihazı'nı neden kullanayım?
+ad:You wanted help earlier. Some kind of machine to get into the Institute?	Daha önce yardım istemiştin. Enstitü'ye girmek için bir tür makine, değil mi?
+ad:You are aware, of course, of the many dangers of excessive chem use, yes?	Aşırı kimyasal kullanımının pek çok tehlikesinin elbette farkındasın, değil mi?
+ad:Mutants, sir! Though how could you miss them?	Mutantlar, efendim! Gerçi onları görmemek mümkün mü?
+ad:Mutants, mum! Though how could you miss them?	Mutantlar, hanımefendi! Gerçi onları görmemek mümkün mü?
+ad:I wonder what has happened elsewhere? Is what has befallen the Commonwealth atypical. Less extreme. More?	Başka yerlerde neler olduğunu merak ediyorum. Commonwealth'in başına gelen istisna mı? Başka yerler daha mı iyi, daha mı kötü?
+ad:Seems Simon is doing okay. Maybe you should just... leave him be?	Simon iyi görünüyor. Belki de onu... kendi haline bırakmalısın?
+ad:You've been with the Brotherhood for a while. What's the toughest thing you've ever had the displeasure of meeting?	Uzun süredir Kardeşlik'tesin. Bugüne dek karşına çıkan en çetin şey neydi?
+ad:Damn, brother. Unclench, why don't ya?	Yahu kardeşim, biraz gevşesene.
+ad:Damn, sister. Unclench, why don't ya?	Yahu bacım, biraz gevşesene.
+ad:What's Jet?	Jet nedir?
+ad:You gonna die, already?	Ölmeyecek misin artık?
+ad:Perhaps there's some equipment on board we could liberate?	Belki gemide yürütebileceğimiz birkaç eşya vardır?
+ad:Had one too many?	Fazla mı kaçırdın?
+ad:Surely you can put some of that down?	Birazını yere bırakabilirsin herhalde?
+ad:I could use a hand, if you're willing to take a crack at it?	Bir denemek istersen yardıma hayır demem.
+ad:Wonder if a place like this would be easier to defend that the Old State House?	Böyle bir yeri savunmak Eski Eyalet Binası'nı savunmaktan kolay olur muydu acaba?
+ad:It sounds like things got better?	İşler yoluna girmiş gibi görünüyor?
+ad:What, normal people can't figure out your decoder ring out front?	Ne yani, normal insanlar kapıdaki şifre çarkını çözemiyor mu?
+ad:Where's it at, kitty cat?	Nerede bakalım, kedicik?
+ad:Yeah, thanks for listening. But don't think we're gonna start a knitting circle or anything, ok?	Evet, dinlediğin için sağ ol. Ama oturup birlikte örgü öreceğiz sanma, tamam mı?
+ad:What good is fresh produce if it's always contaminated by its environment?	Çevresi yüzünden hep kirleniyorsa taze ürünün ne faydası var?
+ad:This place needs repairs, unless you want us to torch the place and start over?	Buranın onarıma ihtiyacı var, tabii yakıp baştan başlamamızı istemiyorsan.
+ad:Colter's pushing up daisies. It's a lovely gift, but I think there are others our gang would like more. New territory, maybe?	Colter toprağı boyladı. Hoş bir hediye ama çetemizin daha çok seveceği başkaları da var bence. Yeni bölgeler, mesela?
+ad:Hope the task isn't giving you too much trouble, Overboss. You're still willing to take care of it?	Umarım iş başına çok dert açmamıştır Patron. Hâlâ halletmeye niyetli misin?
+ad:But is there something else, maybe?	Ama belki başka bir şey vardır?
+ad:Hit myself?	Kendime mi vurayım?
+ad:Care about the surface?	Yeryüzünü umursuyor musun?
+ad:Ah. I sail for Zhongguo. Return to China. Where I belong. My jia. My home?	Ah. Zhongguo'ya yelken açıyorum. Çin'e dönüyorum. Ait olduğum yere. Jia'ma. Evime.
+ad:Hmm. I wonder how much of Gage's little plan to replace Colter wasn't just to make sure the bosses didn't take off his head too?	Hmm. Acaba Gage'in Colter'ın yerine başkasını geçirme planı, liderler kendi kellesini de almasın diye miydi?
+ad:Fat Man Shells	Fat Man Mermileri
+ad:Cryo Stasis	Dondurma Uykusu
+ad:I am pleased to announce that Vault 88 is accepting candidates to live in style. Underground.	Sığınak 88'in, şık bir hayat sürmek isteyen adayları kabul ettiğini duyurmaktan mutluluk duyuyorum. Yer altında.
+ad:What a lovely aroma? I don't know what Mirelurk ate a pile of old socks before it died, but how nice of it to share.	Ne hoş bir koku. Hangi Bataklık Yengeci ölmeden önce bir yığın eski çorap yedi bilmiyorum ama bizimle paylaşması büyük incelik.
+ad:Whoever had the ball on the opposing team would try to throw it at his head to knock him out. That's what an official "Out" meant back then.	Rakip takımda top kimdeyse, onu bayıltmak için kafasına fırlatmaya çalışırdı. O zamanlar resmî "Oyun dışı" bu demekti.
+ad:Pit stop time? I've been holding it in for miles.	İhtiyaç molası mı? Kilometrelerdir tutuyorum.
+ad:This must have been quite the bustling metropolis before the bombs fell.	Bombalar düşmeden önce burası pek hareketli bir büyükşehir olmalı.
+ad:What you are doing is quite illegal.	Yaptığın şey tamamen yasa dışı.
+ad:Shit. *cough* Strange gases. Never good.	Kahretsin. *öksürür* Garip gazlar. Asla hayra alamet değil.
+ad:Gas of some kind... *cough* Possibly dangerous... *cough*	Bir çeşit gaz... *öksürür* Tehlikeli olabilir... *öksürür*
+ad:Power nominal. Excellent. Commencing final countdown.	Güç normal. Harika. Son geri sayım başlıyor.
+ad:All systems: nominal. Weapons: hot.	Tüm sistemler: normal. Silahlar: ateşe hazır.
+ad:Control systems all reporting back nominal.	Tüm kontrol sistemleri normal çalışıyor.
+ad:Mmm. Fresh tarberries.	Mmm. Taze katran yemişi.
+ad:Then we give him that sexy "one-eyed" look no pirate should be without.	Sonra da ona her korsanda bulunması gereken o çekici "tek göz" havasını veririz.
+ad:Is that what they said? That whole Compound sounds... insane. Amelia's my daughter and that is that.	Öyle mi dediler? O Yerleşke'nin tamamı... delirmiş. Amelia benim kızım, o kadar.
+ad:You ever heard of dynamite fishing? Waste of time. Use a fat man shell and you'll never go hungry again.	Dinamitle balık avlamayı duydun mu? Zaman kaybı. Bir Fat Man mermisi kullan, bir daha aç kalmazsın.
+ad:Uhh... the... Gunners! Gunners, that's it. That was like their base, sort of... only now they're pretty much all dead.	Iıı... şey... Silahşorlar! Silahşorlar, tamam. Orası onların üssü gibi bir yerdi... ama artık neredeyse hepsi ölü.
+ad:The bartender turns to him and asks, "Olive or twist?"	Barmen ona dönüp sorar: "Zeytin mi, limon kabuğu mu?"
+ad:This song is "Good Neighbor" by, uhh, by Magnolia... who is, uhh, from... well, Goodneighbor.	Bu şarkı "Good Neighbor", söyleyen de, ııı, Magnolia... kendisi de, ııı... şey, Komşuköylü.
+ad:You know the story of the Good Samaritan? Helps a man, even though he has no reason to?	İyi Yürekli Samiriyeli'nin hikâyesini bilir misin? Hiçbir sebebi yokken bir adama yardım eden hani?
+ad:Y-Your Radiance.	Y-Yüce Işığım.
+ad:It can also unlock the true potential of your mind, giving you great mental powers.	Ayrıca zihninin gerçek gücünü açığa çıkarıp sana büyük zihinsel güçler verebilir.
+ad:Through the process of alignment he was able to give his followers great mental powers.	Hizalanma süreciyle takipçilerine büyük zihinsel güçler verebildi.
+ad:If you had my expanded mental powers, you would see the truth about the spaceship.	Benim genişlemiş zihinsel güçlerim sende olsaydı uzay gemisiyle ilgili gerçeği görürdün.
+ad:Nuka-World is proud to announce the grand re-opening of our World of Refreshment ride now featuring delicious Nuka-Cola Quantum.	Nuka-World, artık nefis Nuka-Kola Kuantum'a da yer veren Ferahlama Dünyası gezintimizin görkemli yeniden açılışını gururla duyurur.
+ad:Anyone interested in a night raid, meet up at the monorail station at midnight.	Gece baskınına katılmak isteyenler gece yarısı monoray istasyonunda toplansın.
+ad:gir489's Top o' The Morning Tube Rattler	gir489'un Günaydın Boru Sarsıcısı
+ad:Added gir489's Top o' The Morning Tube Rattler	gir489'un Günaydın Boru Sarsıcısı eklendi
+ad:NPC set to The Ferryman	NPC, Kayıkçı olarak ayarlandı
+ad:Remove Crusader of Atom	Atom'un Savaşçısı'nı kaldır
+ad:Removed Crusader of Atom	Atom'un Savaşçısı kaldırıldı
+ad:Added All Star Cores	Yıldız Çekirdekler eklendi
+ad:Burnt Manta-Man Comic	Yanmış Manta-Man Çizgi Romanı
+ad:Added .50 Beowulf HE	.50 Beowulf HE eklendi
+ad:Added .50 Beowulf HE Magazine	.50 Beowulf HE Şarjörü eklendi
+ad:TEEP Pencil Testing Stick Of Destiny	TEEP Kalemle Dürtme Yöntemiyle Kaderin Değneği
+ad:The Cheat Terminal has quite a learning curve. Make sure to read all the READ ME entries!	Hile Terminali'ni öğrenmek biraz zaman ister. Bütün BENİ OKU yazılarını okumayı unutma!
+ad:Underbarrel - 1mW Laser/Flashlight Combo	Namlu Altı - 1 mW Lazer/El Feneri Takımı
+ad:Rail - 1mW Laser Sight	Ray - 1 mW Lazer Nişangâh
+ad:Busy. We're in Switchboard now. Bolthole went down on fire. Coursers getting very active. But, by God, we're rescuing synths. 9-2-1. Both of those 2 were from goddamned lynch mobs.	Yoğunuz. Artık Santral'deyiz. Sığınma yerimiz yanıp gitti. Süvariler iyice hareketlendi. Ama Tanrı şahidim, sentetikleri kurtarıyoruz. 9-2-1. O 2 kişinin ikisi de lanet linç güruhlarının elinden alındı.
+ad:In case anyone didn't mention it, quiet time runs from 10 p.m. to 6 a.m.	Söyleyen olmadıysa diye, sessizlik saatleri 22:00 ile 06:00 arasıdır.
+ad:Includes two pieces of heavy Dwarven armor as featured in The Elder Scrolls: Blades! Quest by Kris Takahashi.  (Quest "Mightier than the Sword" starts by reading "Looter's Note" at the Silver-Blood Inn in Markarth.)	The Elder Scrolls: Blades oyunundaki iki parça ağır Dwemer zırhını içerir! Görev: Kris Takahashi. ("Kılıçtan Keskin" görevi, Markarth'taki Gümüş-Kan Hanı'nda "Yağmacının Notu" okununca başlar.)
+ad:Includes two pieces of heavy Daedric armor as featured in The Elder Scrolls: Blades! Quest by Kris Takahashi.  (Quest "Beyond the Grave" starts by reading "Death of a Crimson Dirk" in Dragonreach Dungeon in Whiterun.)	The Elder Scrolls: Blades oyunundaki iki parça ağır Daedrik zırhını içerir! Görev: Kris Takahashi. ("Mezarın Ötesinde" görevi, Akçay'daki Ejderkonak Zindanı'nda "Kızıl Kama'nın Ölümü" okununca başlar.)
+ad:A fiery explosion for <mag> points of damage in a 15 foot radius. Targets on fire take extra damage.	4,5 metre yarıçapında <mag> hasar veren ateş patlaması. Tutuşan hedefler fazladan hasar alır.
+ad:Sunlight explosion that does <mag> points of damage in a 15 foot radius to undead.	Hortlaklara 4,5 metre yarıçapında <mag> hasar veren günışığı patlaması.
+ad:Sunlight explosion that does <mag> points of damage in a 15 foot radius to undead, and half that to living targets	Hortlaklara 4,5 metre yarıçapında <mag> hasar, yaşayanlara ise bunun yarısı kadar hasar veren günışığı patlaması.
+ad:Can't you make them stop?	Onları durduramaz mısın?
+ad:Here. This had better be worth it. (3000 gold)	Al bakalım. Umarım buna değer. (3000 altın)
+ad:If you allow me, I'd like to envelop you in the eighth form, to study the mental effects.	Şayet izin verirsen, zihinsel etkilerini incelemek için seni sekizinci formla sarmak isterim.
+ad:Rorikstead's a nice enough little hamlet, but a boring posting for a guard. If a dragon attacks, well... then it'll be a different story.	Rorik Köy hoş, küçük bir yer, lakin bir muhafız için sıkıcı bir görev yeri. Şayet bir ejderha saldırırsa, işte o zaman iş değişir.
+ad:Sir! I... I have... <breathing hard>	Efendim! Ben... bende... <nefes nefese>
+ad:I found you! Na na na, na na na!	Seni buldum! Na na na, na na na!
+ad:Be a dear and fetch me another set of Dwemer diagrams?	Hadi canım, bana bir takım Dwemer çizimi daha getirir misin?
+ad:But as luck would have it, I've tracked down the location of some actual Dwemer diagram drawings!	Lakin şansımıza, gerçek Dwemer çizimlerinin yerini buldum!
+ad:Alright! One more set of dwemer plans to go.	Pekâlâ! Bir takım Dwemer planı daha kaldı.
+ad:Alright! One more set of Dwemer plans to go.	Pekâlâ! Bir takım Dwemer planı daha kaldı.
+ad:Come with me, "pilgrim."	Benimle gel, "hacı."
+ad:Ball of Oblivion's flames that explodes for <mag> magic damage in a large area.	Geniş bir alanda patlayıp <mag> büyü hasarı veren Oblivion alevi topu.
+ad:Does a bard choose who goes in the song? J'zargo has a suggestion.	Şarkıya kimin gireceğini ozan mı seçiyor? J'zargo'nun bir önerisi var.
+ad:Fine robes. Do you think J'zargo would look as grand in them?	Güzel cübbe. Sence J'zargo da bunun içinde böyle görkemli görünür mü?
+ad:Count the volumes before you buy a set. There's usually a good reason it's cheap.	Takım satın almadan önce ciltleri say. Ucuz olmasının genelde iyi bir sebebi vardır.
+ad:Throne of Nirn - Casting while Stationary	Nirn'in Tahtı - Dururken Büyü Yapma
+ad:Ah, I see. You might seem surprised, but I actually know quite a bit about the All-Father!	Ah, anlıyorum. Şaşırmış olabilirsin lakin Yüce Baba hakkında epey şey biliyorum!
+ad:I think you know how I feel. (Proceed With Romance, leads to kissing scene)	Sanırım ne hissettiğimi biliyorsun. (Aşkı ilerlet, öpüşme sahnesine götürür)
+ad:There you defeat Alduin, and somehow come back to the world of the living in one piece. *beat* Yeah, I can't exactly say the plan sits well with me.	Orada Alduin'i yeneceksin ve bir şekilde tek parça halinde yaşayanların dünyasına döneceksin. *duraksar* Evet, bu planın içime sindiğini pek söyleyemem.
+ad:House of Horrors Quest Commentary	Dehşet Evi Görev Yorumu
+ad:Serana's Commentary on The World Eater's Eeyrie	Serana'nın Dünya Yiyen'in Yuvası Yorumu
+ad:You should check in at Dragonsreach too. There's so much going on these days, the Jarl or his Steward might have need of help.	Ejderkonak'a da uğramalısın. Bugünlerde orada olup bitenin haddi hesabı yok, Mevkibeyi ya da Kahya'sı yardımına ihtiyaç duyabilir.
+ad:Thu'um of War - Stagger	Savaş Thu'umu - Sendeletme
+ad:Thu'um of War - Stagger Lockout	Savaş Thu'umu - Sendeletme Bekleme Süresi
+ad:Thu'um of War - Knockdown	Savaş Thu'umu - Yere Devirme
+ad:When a target affected by Thu'um of War dies, you permanently gain +0.5% extra attack damage, up to +30%.	Savaş Thu'umu'ndan etkilenen bir hedef öldüğünde kalıcı olarak +%0,5 ek saldırı hasarı kazanırsın, en fazla +%30.
+ad:Includes Level 2 Clash of Champions and Level 1 Cross Cut.	2. Seviye Şampiyonlar Çarpışması ve 1. Seviye Çapraz Kesik içerir.
+ad:Slaying an enemy under the effect of Clash of Champions restores 100 points of Stamina.	Şampiyonlar Çarpışması etkisindeki bir düşmanı öldürmek 100 Kuvvet yeniler.
+ad:Heart of Creation Proc - Listener	Yaratılışın Kalbi - Dinleyici
+ad:Grants allies within <mag> feet <200> points of Magicka and <50>% faster Magicka regeneration.	<mag> adım yakındaki müttefiklere <200> Efsun ve <50>% daha hızlı Efsun yenilenmesi verir.
+ad:Caster and living or undead allies reflect <mag> fire and sun damage in melee.	Büyüyü yapan ile yaşayan veya hortlak müttefikler yakın dövüşte <mag> ateş ve güneş hasarını geri yansıtır.
+ad:Press [Shout] to cancel. Power attack to steal Magicka. Dual power attack to apply Mark of Hircine.	İptal etmek için [Shout] tuşuna bas. Efsun çalmak için güçlü saldırı yap. Hircine'in Damgası'nı vurmak için çift güçlü saldırı yap.
+ad:Increases False Light damage by 10% and allows the perks Sacred Guardian and Under my Wings to hit and damage enemies.	Sahte Işık hasarını %10 artırır; Kutsal Muhafız ile Kanatlarımın Altında yeteneklerinin düşmanlara isabet edip hasar vermesini sağlar.
+ad:Mindoraan, pah ok middovahhe lahvraan til. I surely do not need to warn you that all his remaining strength is marshaled there.	Mindoraan, pah ok middovahhe lahvraan til. Eminim ki onun kalan tüm gücünün orada toplandığına dair seni uyarmama gerek yoktur.
+ad:Dragonbone Warhammer of Garnering	Ejderha Kemiği Hasat Savaş Çekici
+ad:Um... no. <Lie.>	Iıı... hayır. <Yalan.>
+kurulu:Iıı... no. <Yalan.>	Iıı... hayır. <Yalan.>
+ad:Nope, I'm really not interested.	Yok, gerçekten ilgilenmiyorum.
+ad:All right, thanks.	Pekâlâ, teşekkürler.
+kurulu:Pekâlâ, thanks.	Pekâlâ, teşekkürler.
+ad:Okay, Dad. Wish me luck.	Tamam baba. Bana şans dile.
+ad:Sure, sure. I'm working on it. Really.	Tamam, tamam. Üzerinde çalışıyorum. Gerçekten.
+ad:What do you mean by "repercussions"?	"Sonuçları olur" derken neyi kastediyorsun?
+ad:Sorry. Never mind.	Kusura bakma. Boş ver.
+kurulu:Sorry. Unut gitsin.	Kusura bakma. Boş ver.
+ad:Right on. Thanks.	Harika. Teşekkürler.
+kurulu:Right on. Teşekkürler.	Harika. Teşekkürler.
+ad:That's all for now, I guess.	Sanırım şimdilik bu kadar.
+ad:I'm working on it, okay?	Üzerinde çalışıyorum, tamam mı?
+kurulu:Üzerinde çalışıyorum, okay?	Üzerinde çalışıyorum, tamam mı?
+ad:I understand. Goodbye, Amata.	Anlıyorum. Hoşça kal, Amata.
+ad:Actually, I'm not ready yet.	Aslında henüz hazır değilim.
+kurulu:Actually, Henüz hazır değilim.	Aslında henüz hazır değilim.
+ad:No problem. What are you doing out here?	Sorun değil. Burada ne yapıyorsun?
+kurulu:No problem. Burada ne yapıyorsun?	Sorun değil. Burada ne yapıyorsun?
+ad:I can't wait. What do you want me to do?	Sabırsızlanıyorum. Ne yapmamı istiyorsun?
+ad:Alright, Murphy... I'm in.	Pekâlâ, Murphy... Varım.
+ad:Punk?  Thats my line.	Serseri mi? O benim lafım.
+ad:<Hand Contreras the package> Nah, but he is definitely looking for you.	<Paketi Contreras'a uzat> Hayır, ama kesinlikle seni arıyor.
+kurulu:<Hand Contreras the package> Hayır, ama kesinlikle seni arıyor.	<Paketi Contreras'a uzat> Hayır, ama kesinlikle seni arıyor.
+ad:<cover package> Oh this?  Nothing important.	<paketi gizle> Bu mu? Önemli bir şey değil.
+kurulu:<cover package> Bu mu? Önemli bir şey değil.	<paketi gizle> Bu mu? Önemli bir şey değil.
+ad:<Give 250 caps> Okay, make that 500 caps. I'm sure Contreras can skim for you.	<250 kapak ver> Tamam, 500 kapak olsun. Eminim Contreras senin için biraz ayırabilir.
+kurulu:<250 kapak ver> Okay, make that 500 kapak. I'm sure Contreras can skim for you.	<250 kapak ver> Tamam, 500 kapak olsun. Eminim Contreras senin için biraz ayırabilir.
+ad:<Give 250 caps> I'm sure Contreras would be willing to work with you...	<250 kapak ver> Eminim Contreras seninle çalışmak isteyecektir...
+kurulu:<250 kapak ver> I'm sure Contreras would be willing to work with you...	<250 kapak ver> Eminim Contreras seninle çalışmak isteyecektir...
+ad:<Give 200 caps> Alright.  200 caps it is.	<200 kapak ver> Pekâlâ. 200 kapak olsun.
+kurulu:<200 kapak ver> Alright.  200 kapak it is.	<200 kapak ver> Pekâlâ. 200 kapak olsun.
+ad:Look what I found in your room. <Show him the teddy bear.>	Bak odanda ne buldum. <Ona oyuncak ayıyı göster.>
+kurulu:Bak odanda ne buldum. <Show him the teddy bear.>	Bak odanda ne buldum. <Ona oyuncak ayıyı göster.>
+ad:Thanks. That'd be great.	Teşekkürler. Harika olur.
+ad:You left these at my grave.<Show Benny his cigarette butts.>	Bunları mezarımda unutmuşsun. <Benny'ye sigara izmaritlerini göster.>
+kurulu:Bunları mezarıma bıraktın. <Show Benny his cigarette butts.>	Bunları mezarımda unutmuşsun. <Benny'ye sigara izmaritlerini göster.>
+ad:Seems you dropped something in Boulder City. <Show Benny his lighter.>	Kaya Kent'te bir şey düşürmüşsün galiba. <Benny'ye çakmağını göster.>
+kurulu:Kaya Kent'te bir şey düşürmüşsün gibi görünüyor. <Show Benny his lighter.>	Kaya Kent'te bir şey düşürmüşsün galiba. <Benny'ye çakmağını göster.>
+ad:Woohoo! <assume the position>	Yaşasın! <pozisyon al>
+kurulu:Vay be! <assume the position>	Yaşasın! <pozisyon al>
+ad:Sounds good to me. <Pay 25 caps.>	Bana uyar. <25 kapak öde.>
+kurulu:Sounds good to me. <25 kapak öde.>	Bana uyar. <25 kapak öde.>
+ad:Here you go. <Pay 25 caps>	Al bakalım. <25 kapak öde>
+kurulu:Here you go. <25 kapak öde>	Al bakalım. <25 kapak öde>
+ad:Okay. <Keep holdout weapons>	Tamam. <Gizli silahları sakla>
+kurulu:Tamam aşkım. <Keep holdout Silahlar>	Tamam. <Gizli silahları sakla>
+ad:Here you go. <Hand over all weapons>	Al bakalım. <Bütün silahları teslim et>
+kurulu:Hadi bakalım. <Hand over all Silahlar>	Al bakalım. <Bütün silahları teslim et>
+ad:<Keep holdout weapons> Sure, here you go.	<Gizli silahları sakla> Tabii, buyur.
+kurulu:<Keep holdout Silahlar> Tabii, buyur.	<Gizli silahları sakla> Tabii, buyur.
+ad:<Keep holdout weapons> Here you go.	<Gizli silahları sakla> Al bakalım.
+kurulu:<Keep holdout Silahlar> İşte başlıyoruz.	<Gizli silahları sakla> Al bakalım.
+ad:< Keep holdout weapons. > Sure, here you go.	< Gizli silahları sakla. > Tabii, buyur.
+kurulu:< Keep holdout weapons. > Elbette, buyurun.	< Gizli silahları sakla. > Tabii, buyur.
+ad:< Keep holdout weapons > Sure, I agree to disarm.	< Gizli silahları sakla > Tabii, silahlarımı bırakmayı kabul ediyorum.
+kurulu:< Keep holdout weapons > Elbette, silahsızlandırmayı kabul ediyorum.	< Gizli silahları sakla > Tabii, silahlarımı bırakmayı kabul ediyorum.
+ad:<Lie, give radioactive supplies> These supplies should be "helpful." Enjoy them.	<Yalan söyle, radyoaktif malzemeyi ver> Bu malzemeler "işine yarar." Güle güle kullan.
+kurulu:<Lie, give radioactive supplies> Bu malzemeler "yardımcı" olmalı. Tadını çıkarın.	<Yalan söyle, radyoaktif malzemeyi ver> Bu malzemeler "işine yarar." Güle güle kullan.
+ad:<Give NCR bug> NCR wants intel on Cottonwood Cove.	<NCR böceğini ver> NCR, Cottonwood Koyu hakkında bilgi istiyor.
+kurulu:<Give NCR bug> NCR, Cottonwood Koyu hakkında bilgi istiyor.	<NCR böceğini ver> NCR, Cottonwood Koyu hakkında bilgi istiyor.
+ad:< Tear Sergeant Teddy in half. >	< Çavuş Teddy'yi ikiye yırt. >
+kurulu:<Tear Sergeant Teddy in half.>	<Çavuş Teddy'yi ikiye yırt.>
+ad:Hold still. <Deactivate the charge and remove his collar>	Kıpırdama. <Patlayıcıyı etkisizleştirip tasmasını çıkar>
+kurulu:Hareket etme. <Deactivate the charge and remove his collar>	Kıpırdama. <Patlayıcıyı etkisizleştirip tasmasını çıkar>
+ad:Study this as long as you need. <Show him the Powder Charge schematic.>	Bunu istediğin kadar incele. <Ona Barut Patlayıcısı şemasını göster.>
+kurulu:İhtiyacınız olduğu sürece bunu inceleyin. <Show him the Powder Charge schematic.>	Bunu istediğin kadar incele. <Ona Barut Patlayıcısı şemasını göster.>
+ad:An NCR officer asked me to plant this listening device here. <Give Aurelius the NCR bug>	Bir NCR subayı bu dinleme cihazını buraya yerleştirmemi istedi. <NCR böceğini Aurelius'a ver>
+kurulu:Bir NCR memuru benden bu dinleme cihazını buraya yerleştirmemi istedi. <Give Aurelius the NCR bug>	Bir NCR subayı bu dinleme cihazını buraya yerleştirmemi istedi. <NCR böceğini Aurelius'a ver>
+ad:<Show Mark of Caesar> I was invited.	<Caesar'ın Nişanı'nı göster> Davetliyim.
+kurulu:<Show Mark of Caesar> Davet edildim.	<Caesar'ın Nişanı'nı göster> Davetliyim.
+ad:<Raise arms>Boogedy boogedy boo!	<Kollarını kaldır> Böö! Böö! Böö!
+kurulu:<Raise arms> Boogedy boogedy boo!	<Kollarını kaldır> Böö! Böö! Böö!
+ad:Let's do it. <Final decision.>	Yapalım şu işi. <Son karar.>
+kurulu:Hadi yapalım. <Final decision.>	Yapalım şu işi. <Son karar.>
+ad:Pass the time thinking over your mistakes. <Final decision.>	Zamanını hatalarını düşünerek geçir. <Son karar.>
+kurulu:Hatalarınızı düşünerek zaman geçirin. <Final decision.>	Zamanını hatalarını düşünerek geçir. <Son karar.>
+ad:It's going to hurt. A lot. <Final decision.>	Canın yanacak. Hem de çok. <Son karar.>
+kurulu:Acıtacak. Çok fazla. <Final decision.>	Canın yanacak. Hem de çok. <Son karar.>
+ad:<Give Med-X> Painkillers like these, you mean?	<Med-X ver> Bunlar gibi ağrı kesicilerden mi bahsediyorsun?
+kurulu:<Give Med-X> Bunlar gibi ağrı kesicileri mi kastediyorsun?	<Med-X ver> Bunlar gibi ağrı kesicilerden mi bahsediyorsun?
+ad:I'll upload the data, as you ask.	İstediğin gibi verileri yükleyeceğim.
+kurulu:Dediğin gibi veriyi upload edeceğim.	İstediğin gibi verileri yükleyeceğim.
+ad:{Terrifying Presence}< Cock your head and grin. >	{Korkunç Varlık}< Başını yana eğ ve sırıt. >
+kurulu:{Korkunç Varlık} < Cock your head and grin. >	{Korkunç Varlık}< Başını yana eğ ve sırıt. >
+ad:I see. Yes Man, please throw General Oliver from the Dam.	Anlıyorum. Yes Man, lütfen General Oliver'ı Baraj'dan aşağı at.
+kurulu:Görüyorum. Yes Man, General Oliver'i Barajdan atar mısın lütfen.	Anlıyorum. Yes Man, lütfen General Oliver'ı Baraj'dan aşağı at.
+ad:This is just a site for local Followers to pick up assignments and check in.	Burası yalnızca yöredeki Takipçilerin görev alıp durum bildirdiği bir yer.
+kurulu:Bu sadece yerel Takipçilerin ödev alıp check-in yapabileceği bir sitedir.	Burası yalnızca yöredeki Takipçilerin görev alıp durum bildirdiği bir yer.
+ad:Piece. Of. Shit.	Lanet. Olası. Hurda.
+kurulu:Hass. Of. Siktir.	Lanet. Olası. Hurda.
+ad:So I get to kill you over and over again. <Attack Yes Man.>	Demek seni tekrar tekrar öldürebileceğim. <Yes Man'e saldır.>
+kurulu:Bu yüzden seni tekrar tekrar öldüreceğim. <Attack Yes Man.>	Demek seni tekrar tekrar öldürebileceğim. <Yes Man'e saldır.>
+ad:[Science 60] <Salvage the components>	[Bilim 60] <Parçaları sök>
+kurulu:[Bilim 60] <Salvage the components>	[Bilim 60] <Parçaları sök>
+ad:[DEBUG] Nice Dead Horses camp. What now?	[HATA AYIKLAMA] Ölü Atlar kampı güzelmiş. Şimdi ne olacak?
+kurulu:[DEBUG] Nice Ölü Atlar camp. What now?	[HATA AYIKLAMA] Ölü Atlar kampı güzelmiş. Şimdi ne olacak?
+ad:Travel to The Divide	Ayrım'a Yolculuk Et
+kurulu:The Divide'a Seyahat	Ayrım'a Yolculuk Et
+ad:Mick and Ralph's Crier	Mick ve Ralph'in Çığırtkanı
+ad:Go for the top shelf. On me. <Give 20 caps.>	En kalitelisinden al. Benden olsun. <20 kapak ver.>
+kurulu:Go for the top shelf. On me. <20 kapak ver.>	En kalitelisinden al. Benden olsun. <20 kapak ver.>
+ad:This should buy you something. <Give 10 caps.>	Bununla kendine bir şey alırsın. <10 kapak ver.>
+kurulu:This should buy you something. <10 kapak ver.>	Bununla kendine bir şey alırsın. <10 kapak ver.>
+ad:You ever do a face job on an android from the North? <Jingle purse of 100 caps.>	Kuzeyden gelen bir androide hiç yüz ameliyatı yaptın mı? <100 kapaklık keseyi şıngırdat.>
+kurulu:You ever do a face job on an android from the North? <100 kapaklık keseyi şıngırdat.>	Kuzeyden gelen bir androide hiç yüz ameliyatı yaptın mı? <100 kapaklık keseyi şıngırdat.>
+ad:The Tampico's Stage Terminal	Tampico'nun Sahne Terminali
+ad:Okay, okay, I get it. <Nod slowly.> Better than finger snaps.	Tamam, tamam, anladım. <Yavaşça başını salla.> Parmak şıklatmasından iyidir.
+kurulu:Tamam, tamam, anladım. <Nod slowly.> Parmak şıklatmasından daha iyi.	Tamam, tamam, anladım. <Yavaşça başını salla.> Parmak şıklatmasından iyidir.
+ad:Never mind, then.	Boş ver o zaman.
+kurulu:Boşver, then.	Boş ver o zaman.
+ad:{Slightly predatory}What... no hug? Come here.	{Slightly predatory}Ne o... sarılmak yok mu? Gel buraya.
+kurulu:{Slightly predatory}Ne... sarılma yok mu? Come here.	{Slightly predatory}Ne o... sarılmak yok mu? Gel buraya.
+ad:D-pad Up / Down	Yön Tuşu Yukarı / Aşağı
+kurulu:D-pad Yukarı / Aşağı	Yön Tuşu Yukarı / Aşağı
+ad:D-pad Left / Right	Yön Tuşu Sol / Sağ
+kurulu:D-pad Sol / Sağ	Yön Tuşu Sol / Sağ
+ad:D-pad Up	Yön Tuşu Yukarı
+kurulu:D-pad Yukarı	Yön Tuşu Yukarı
+ad:D-pad Right	Yön Tuşu Sağ
+kurulu:D-pad Sağ	Yön Tuşu Sağ
+ad:D-pad Left	Yön Tuşu Sol
+kurulu:D-pad Sol	Yön Tuşu Sol
+ad:D-pad Down	Yön Tuşu Aşağı
+kurulu:D-pad Aşağı	Yön Tuşu Aşağı
+ad:NCRA Troop Dispositionator ME\nv8.87	NCRA Birlik Konumlandırıcı ME\nv8.87
+kurulu:NCRA Asker Dispozisyonatörü ME\nv8.87	NCRA Birlik Konumlandırıcı ME\nv8.87
+ad:Office of Aurelius of Phoenix	Phoenixli Aurelius'un Ofisi
+ad:I got nothing you need. If it's ass you're looking for, talk to Pretty Sarah.	Bende sana göre bir şey yok. Kadın arıyorsan Pretty Sarah ile konuş.
+kurulu:İhtiyacın olan hiçbir şey yok bende. Aradığınız eşekse Pretty Sarah ile konuşun.	Bende sana göre bir şey yok. Kadın arıyorsan Pretty Sarah ile konuş.
+ad:{10 of Spades dead}Damn that 10 of Spades. Just had to go and get himself killed.	{10 of Spades ölü}Lanet olsun şu 10 of Spades'e. İlla gidip kendini öldürtecekti.
+kurulu:{10 of Spades ölü}Kahretsin 10 of Spades'e. Gidip kendini öldürtmek zorunda kaldı.	{10 of Spades ölü}Lanet olsun şu 10 of Spades'e. İlla gidip kendini öldürtecekti.
+ad:You know it's illegal for us to gamble back home? The government wants to keep us poor.	Bizim orada kumar oynamak yasak, biliyor musun? Devlet yoksul kalmamızı istiyor.
+kurulu:Biz kumarcıların kazanıp eve dönmemiz illegal, biliyor musun? Devlet bizim fakir olmamızı istiyor.	Bizim orada kumar oynamak yasak, biliyor musun? Devlet yoksul kalmamızı istiyor.
+ad:Peek-a-boo! I see you!	Ce-ee! Seni görüyorum!
+kurulu:Peek-a-boo! Seni görüyorum!	Ce-ee! Seni görüyorum!
+ad:Yup. Definitely dead.	Evet. Kesinlikle ölmüş.
+kurulu:Evet. Definitely dead.	Evet. Kesinlikle ölmüş.
+ad:Go on. I'm listening.	Devam et. Dinliyorum.
+ad:Not now. Maybe another time.	Şimdi olmaz. Belki başka zaman.
+ad:100 caps? All right, I'll take a look at it.	100 kapak mı? Pekâlâ, bir bakayım.
+ad:Tell me more about your town.	Bana kasabanızı biraz daha anlat.
+kurulu:Kendinden daha fazla bahsetr town.	Bana kasabanızı biraz daha anlat.
+ad:"Your responsibility"? What does that mean?	"Senin sorumluluğun" mu? O ne demek?
+kurulu:"Your responsibility"? Bu ne anlama geliyor?	"Senin sorumluluğun" mu? O ne demek?
+ad:What are you talking about? You're a robot!	Sen neden bahsediyorsun? Sen bir robotsun!
+kurulu:Sen neden bahsediyorsun? You're a robot!	Sen neden bahsediyorsun? Sen bir robotsun!
+ad:So what's your story, slag heap?	Senin hikâyen ne bakalım, hurda yığını?
+kurulu:Peki senin hikâyen nedir, slag heap?	Senin hikâyen ne bakalım, hurda yığını?
+ad:Okay, I'm off.	Tamam, ben kaçtım.
+ad:That's all I need to know.	Bilmem gereken bu kadar.
+ad:That's all I needed to hear.	Duymam gereken buydu.
+ad:Okay, okay. Sorry.	Tamam, tamam. Özür dilerim.
+ad:All right, let's go to Big Town.	Pekâlâ, Big Town'a gidelim.
+ad:Nothing. Never mind.	Bir şey yok. Boş ver.
+kurulu:Nothing. Unut gitsin.	Bir şey yok. Boş ver.
+ad:Last stand?	Son direniş mi?
+kurulu:Son stand?	Son direniş mi?
+ad:It's all here. <Give 100 Caps.>	Hepsi burada. <100 kapak ver.>
+kurulu:It's all here. <100 kapak ver.>	Hepsi burada. <100 kapak ver.>
+ad:Here you go. <Give 200 Caps.>	Al bakalım. <200 kapak ver.>
+kurulu:Here you go. <200 kapak ver.>	Al bakalım. <200 kapak ver.>
+ad:Okay, here are the caps. <Give 300 Caps.>	Tamam, işte kapaklar. <300 kapak ver.>
+kurulu:Okay, here are the kapak. <300 kapak ver.>	Tamam, işte kapaklar. <300 kapak ver.>
+ad:No, really. Never mind.	Yok, gerçekten. Boş ver.
+ad:Tell me about your travels, Quinn.	Bana yolculuklarını anlat, Quinn.
+ad:Don't worry, I've got a plan.	Endişelenme, bir planım var.
+ad:Okay, I'm on it.	Tamam, hallediyorum.
+ad:Did you just ask for some water?  <Give purified water.>	Az önce su mu istedin? <Arıtılmış su ver.>
+kurulu:Az önce biraz su mu istedin? <Give Arıtılmış Su.>	Az önce su mu istedin? <Arıtılmış su ver.>
+ad:Okay. Goodbye, err... Tree.	Tamam. Hoşça kal, şey... Ağaç.
+ad:What code? What are you talking about?	Ne kodu? Sen neden bahsediyorsun?
+ad:Never mind. Go back to sleep.	Boş ver. Uykuna dön.
+kurulu:Unut gitsin. Go Geri to Uyu.	Boş ver. Uykuna dön.
+ad:Never mind. I'll be fine.	Boş ver. Bana bir şey olmaz.
+ad:Okay. Thanks anyway.	Tamam. Yine de teşekkürler.
+kurulu:Okay. Yine de teşekkürler.	Tamam. Yine de teşekkürler.
+ad:No. That'll do.	Hayır. Bu kadarı yeter.
+ad:All right. Let's do it.	Pekâlâ. Yapalım şu işi.
+ad:Yeah, whatever. Let's talk about something else.	Aman, her neyse. Başka şeylerden konuşalım.
+ad:Whoa, whoa. Let's calm down. I'm supposed to be here.	Hop, hop. Sakin olalım. Benim burada olmam gerekiyor.
+kurulu:Whoa, whoa. Hadi sakin olalım. Burada olmam gerekiyordu.	Hop, hop. Sakin olalım. Benim burada olmam gerekiyor.
+ad:I don't have time for this nonsense.	Bu saçmalığa ayıracak vaktim yok.
+kurulu:Bunun için zamanım yok nonsense.	Bu saçmalığa ayıracak vaktim yok.
+ad:I don't have time for this crap.	Bu saçmalığa ayıracak vaktim yok.
+kurulu:Bunun için zamanım yok crap.	Bu saçmalığa ayıracak vaktim yok.
+ad:All right, I'm sorry.	Pekâlâ, özür dilerim.
+ad:I said: Are you all right?	Dedim ki: İyi misin?
+ad:Okay, thanks. Got to go.	Tamam, teşekkürler. Gitmem gerek.
+ad:I see. Thanks.	Anlıyorum. Teşekkürler.
+ad:Forget it. I'm not interested.	Unut gitsin. İlgilenmiyorum.
+ad:Huh? What are you talking about? Evan King sent me.	Ha? Sen neden bahsediyorsun? Beni Evan King gönderdi.
+kurulu:Huh? Sen neden bahsediyorsun? Evan Kral şunu gönderdi: me.	Ha? Sen neden bahsediyorsun? Beni Evan King gönderdi.
+ad:Sorry, my mistake.	Kusura bakma, benim hatam.
+ad:Evan King sent me. Can I come in?	Beni Evan King gönderdi. İçeri girebilir miyim?
+kurulu:Evan Kral şunu gönderdi: me. İçeri girebilir miyim?	Beni Evan King gönderdi. İçeri girebilir miyim?
+ad:Nothing. Sorry, my mistake.	Bir şey yok. Kusura bakma, benim hatam.
+ses:happy bark	mutlu havlama
+ses:pant pant pant	hah hah hah
+ses:pant pant	hah hah
+ses:makes beeping sounds	bip sesleri çıkarır
+ses:catches himself	kendini toparlar
+ses:gasps air	nefesi kesilir
+ses:Low growl	alçak hırıltı
+ses:Roar of anger	öfke kükremesi
+ses:Mournful whine	kederli inilti
+ses:Dramatic music	dramatik müzik
+ses:Electronic sounds	elektronik sesler
+ses:Various buzzing and clicking noises	çeşitli vızıltı ve tıkırtılar
+ses:Strange electronic caterwauling	tuhaf elektronik uğultu
+ses:sing-song	şarkı söyler gibi
+ses:whispering a line prompt	repliği fısıldayarak
+ses:rushing sotto voce like disclaimers at the end of prescription ads	ilaç reklamı sonundaki uyarılar gibi hızla mırıldanarak
+ses:breathing hard	nefes nefese
+ses:Take a deep breath	Derin bir nefes al
+ses:Relieved smile	Rahatlamış gülümseme
+ad:Just couldn't mind your own business...	Kendi işine bakamadın, değil mi...
+kurulu:Sadce işine odaklan...	Kendi işine bakamadın, değil mi...
+ad:Bosses don't like no trouble in their place.	Patronlar mekânlarında bela istemez.
+kurulu:Patronlar ara sıra belâ çıksın istiyor.	Patronlar mekânlarında bela istemez.
+ad:Legion just came out of nowhere.	Lejyon bir anda karşımıza çıkıverdi.
+kurulu:Lejyon her yerden çıkabilir.	Lejyon bir anda karşımıza çıkıverdi.
+ad:Thanks for the help. That crazy bitch just attacked me out of nowhere.	Yardım için teşekkürler. O çatlak karı durup dururken bana saldırdı.
+kurulu:Yardım için teşekkürler. O çatlak fahişe her yerde bana saldırıyordu.	Yardım için teşekkürler. O çatlak karı durup dururken bana saldırdı.
+ad:Did you see that? That crazy bitch just attacked me out of nowhere.	Gördün mü? O çatlak karı durup dururken bana saldırdı.
+kurulu:Bunu gördün mü? O çatlak fahişe her yerde bana saldırır.	Gördün mü? O çatlak karı durup dururken bana saldırdı.
+ad:You've got nothing!	Elinde hiçbir şey yok!
+kurulu:Bunu ödeyeceksin!	Elinde hiçbir şey yok!
+ad:That didn't even tickle.	Bu gıdıklamadı bile.
+kurulu:Bu biraz gıdıkladı.	Bu gıdıklamadı bile.
+ad:Nobody messes with the Kings.	Kimse Krallar'a bulaşamaz.
+kurulu:Kimse Krallar'la oyun oynayamaz.	Kimse Krallar'a bulaşamaz.
+ad:Nobody messes with the Kings!	Kimse Krallar'a bulaşamaz!
+kurulu:Birileri Krallar'a karşı mı geldi!	Kimse Krallar'a bulaşamaz!
+ad:On second thought, you're not worth the caps.	Bir daha düşündüm de, bu kadar kapağa değmezsin.
+kurulu:Bir daha düşününce, büyük harflere değmezsin.	Bir daha düşündüm de, bu kadar kapağa değmezsin.
+ad:On second thought, maybe I'll hang onto them.	Bir daha düşündüm de, belki onları elimde tutarım.
+kurulu:Bir daha düşününce belki onlara tutunabilirim.	Bir daha düşündüm de, belki onları elimde tutarım.
+ad:Yeah... on second thought, never mind.	Evet... bir daha düşündüm de, boş ver.
+kurulu:Evet... ikinci düşündüğümde, boşver.	Evet... bir daha düşündüm de, boş ver.
+ad:Actually, never mind. I'll hang on to them.	Aslında boş ver. Bende kalsınlar.
+kurulu:Aslında boşver. Onlara asılacağım.	Aslında boş ver. Bende kalsınlar.
+ad:On second thought... I think I'll keep it to myself.	Bir daha düşündüm de... Sanırım bunu kendime saklayacağım.
+kurulu:İkinci kez düşündüm... Sanırım bunu kendime saklayacağım.	Bir daha düşündüm de... Sanırım bunu kendime saklayacağım.
+ad:On second thought, I think I'll pass.	Bir daha düşündüm de, ben almayayım.
+kurulu:Bir daha düşününce, sanırım geçeceğim.	Bir daha düşündüm de, ben almayayım.
+ad:On second thought, hold off.	Bir daha düşündüm de, bekleyelim.
+kurulu:Düşündüm de, uzak dursa daha iyi.	Bir daha düşündüm de, bekleyelim.
+ad:Afternoon patrol enters Fiend territory at 1300. Have them mine that stretch.	Öğleden sonra devriyesi saat 13:00'te Zalim bölgesine giriyor. O yolu mayınlasınlar.
+kurulu:Öğleden sonra devriyesi saat 13:00'te Zalim bölgesine giriyor. O bölgede maden çıkarmalarını sağlayın.	Öğleden sonra devriyesi saat 13:00'te Zalim bölgesine giriyor. O yolu mayınlasınlar.
+ad:The camp is pretty dead at night, especially at 0200 hours when the guard shift changes. That'd be a good place to start looking.	Kamp geceleri epey sessizleşir, özellikle de nöbet değişiminin yapıldığı saat 02.00'de. Aramaya oradan başlayabilirsin.
+kurulu:Kamp geceleri, özellikle de nöbet değişiminin gerçekleştiği saat 02.00'de oldukça ölü durumda. Aramaya başlamak için burası iyi bir yer olabilir.	Kamp geceleri epey sessizleşir, özellikle de nöbet değişiminin yapıldığı saat 02.00'de. Aramaya oradan başlayabilirsin.
+ad:{Terrible NCR rep}The NCR hates me. They won't let me within 1000 feet of Kimball.	{Korkunç NCR temsilcisi}NCR benden nefret ediyor. Kimball'ın 300 metre yakınına bile yaklaştırmazlar.
+kurulu:{Korkunç NCR temsilcisi}NCR benden nefret ediyor. Kimball'a 300 metreden fazla yaklaşmama izin vermiyorlar.	{Korkunç NCR temsilcisi}NCR benden nefret ediyor. Kimball'ın 300 metre yakınına bile yaklaştırmazlar.
+ad:Remorse? Ha!	Pişmanlık mı? Ha!
+kurulu:Pişamnlık mı? Ha1	Pişmanlık mı? Ha!
+ad:I have it on good authority that the city watch sent someone to stop that gang of women from robbing the town's men. Good show I say!	Sağlam bir kaynaktan duydum: Şehir muhafızları, kasabanın erkeklerini soyan o kadın çetesini durdurması için birini göndermiş. Aferin derim!
+kurulu:Şehir gözcülerinin kasababının erkeklerini soyan kadın grubunu durdurması için birilerini görevlendirdiğimi sağlam bir kaynaktan duydum. Bak bu iyi1	Sağlam bir kaynaktan duydum: Şehir muhafızları, kasabanın erkeklerini soyan o kadın çetesini durdurması için birini göndermiş. Aferin derim!
+ad:With Vitellus dead, Vilena thinks only about protecting Viranus. That's a sure way to ruin the boy.	Vitellus öldüğünden beri Vilena, Viranus'u korumaktan başka bir şey düşünmüyor. Çocuğu mahvetmenin en kestirme yolu bu.
+kurulu:Vitellus'ın ölümüyle birlikte, Vilena sadece Viranus2ı korumayı düşünüyor. Bu çocuğu mahvetmenin sağlam bir yolu olur işte.	Vitellus öldüğünden beri Vilena, Viranus'u korumaktan başka bir şey düşünmüyor. Çocuğu mahvetmenin en kestirme yolu bu.
+ad:The Flame is only lit at the command of Sheogorath, from the Altars of Rapture and Despair within the Shrine itself.	Alev yalnızca Sheogorath'ın emriyle, Mabet'in içindeki Coşku ve Umutsuzluk Sunaklarından yakılır.
+kurulu:Alev sadece içinde bizzat Mabedin içinde bulunan Mest ve umutsuzluk Sunağı sayesinde, Sheogorath2ın emir vermesilye yakılabilir.	Alev yalnızca Sheogorath'ın emriyle, Mabet'in içindeki Coşku ve Umutsuzluk Sunaklarından yakılır.
+ad:Suffice to say, they are quite reliable and low cost. That way, you walk out with a full coinpurse!	Epey güvenilir ve ucuz olduklarını söylesem yeter. Böylece buradan dolu bir keseyle çıkarsın!
+kurulu:Oldukça güenilir ve düşük maliyetli olduklarını söylemek yeterli olur. Bu şekilde, dolu bir altın kesesiyle birlikte çıkıp gidersin1	Epey güvenilir ve ucuz olduklarını söylesem yeter. Böylece buradan dolu bir keseyle çıkarsın!
+ad:But it is clear that Mankar Camoran will soon bring all his power to bear against Bruma. I will warn the Countess of the danger.	Ama Mankar Camoran'ın yakında bütün gücüyle Bruma'ya yükleneceği belli. Kontes'i bu tehlikeye karşı uyaracağım.
+kurulu:Martin ile konuşmalısın. Gizemli Xarxes ile ilgili birşeyler bulmuştu.	Ama Mankar Camoran'ın yakında bütün gücüyle Bruma'ya yükleneceği belli. Kontes'i bu tehlikeye karşı uyaracağım.
+ad:I do have a bed available, for 10 gold a night. Would you like to rent it?	Geceliği 10 altına boş bir yatağım var. Kiralamak ister misin?
+kurulu:Bir geceliğine 20 altınlık bir yatak var. Kiralamak ister misin ?	Geceliği 10 altına boş bir yatağım var. Kiralamak ister misin?
+ad:Go and see for yourself! Kvatch is a smoking ruin! We're all that's left, do you understand me? Everyone else is dead!	Git kendin gör! Kvatch dumanı tüten bir harabe! Geriye yalnız biz kaldık, anlıyor musun? Diğer herkes öldü!
+kurulu:Git kendin gör! Kvatch dumanlar altına gömülü bir harabe oldu! Geriye kalanlar sadece bizi, anladın mı? Diğer herkes öldü1	Git kendin gör! Kvatch dumanı tüten bir harabe! Geriye yalnız biz kaldık, anlıyor musun? Diğer herkes öldü!
+ad:Sir Slaughter, huh? I like it! Yeah, that'll do nicely. All right, it's time to see if you're crazy good or just plain crazy.	Sör Katliam ha? Bunu sevdim! Evet, bu çok iyi olur. Pekâlâ, delicesine iyi misin yoksa sadece deli mi, görme vakti geldi.
+kurulu:Konuştuğumuz gibi Gri Prens Arena'ya çıktı. Oraya çık ve onunla buluş, biri Şampiyon çıkacak. Kutsallar ruhuna merhamet göstersin.	Sör Katliam ha? Bunu sevdim! Evet, bu çok iyi olur. Pekâlâ, delicesine iyi misin yoksa sadece deli mi, görme vakti geldi.
+ad:Truly? Very well. I wasn't quite finished with them, but as long as you remain in Sheogorath's favor, I will not conduct experiments on THESE people.	Sahi mi? Pekâlâ. Onlarla işim henüz bitmemişti ama Sheogorath'ın gözünde kaldığın sürece BU insanlar üzerinde deney yapmayacağım.
+kurulu:Hakikaten mi? Pekala. Onlarla henüz işim bitmemişti, fakat Sheogorath2ın iltiması altında kaldığın sürece, BU insnalar üstünde deney yapmayacağım.	Sahi mi? Pekâlâ. Onlarla işim henüz bitmemişti ama Sheogorath'ın gözünde kaldığın sürece BU insanlar üzerinde deney yapmayacağım.
+ad:We are led by Farwil Indarys. Yes, the Count's son himself.	Bize Farwil Indarys önderlik ediyor. Evet, Kont'un oğlunun ta kendisi.
+kurulu:Farwil Indarys önderliğimizi yapar. Evet, bizzat Kont2un oğlu olur kendisi.	Bize Farwil Indarys önderlik ediyor. Evet, Kont'un oğlunun ta kendisi.
+ad:I've reached my goal. I have fenced over 200 gold worth of goods. I should go see S'krivva sometime. She might have something for me.	Hedefime ulaştım. 200 altından fazla çalıntı mal sattım. Bir ara S'krivva'ya uğramalıyım. Bana göre bir işi olabilir.
+kurulu:Amacıma ulaştım. 50 altın değerinde çalıntı mal sattım. S'krivva artık bana bir görev verebilir, onunla konuşmalıyım.	Hedefime ulaştım. 200 altından fazla çalıntı mal sattım. Bir ara S'krivva'ya uğramalıyım. Bana göre bir işi olabilir.
+ad:Okay, you lead from here. Hopefully we can make it to the basement without too much fighting.	Tamam, buradan sonra sen önden git. Umarım mahzene fazla çatışmadan ulaşırız.
+kurulu:Okay, buradan itibaren komuta sende. Umarım mahzene kadar fazla çatışma çıkmadan ilerleyebiliriz.	Tamam, buradan sonra sen önden git. Umarım mahzene fazla çatışmadan ulaşırız.
+ad:Message From "John Hatfield, Station 2"\nMessage To "Management" - Received\n--\nThank you for the upgrade to our new boring machine for Station 2. Output increased 5% in the past week.\n\nJohn\nStation 2 Project Manager	Gönderen: "John Hatfield, İstasyon 2"\nAlıcı: "Yönetim" - Alındı\n--\nİstasyon 2'ye yeni delgi makinesi verdiğiniz için teşekkürler. Üretim geçen hafta %5 arttı.\n\nJohn\nİstasyon 2 Proje Müdürü
+ad:Entry 0039\n\nI've decided to do a little field work and head out to scrounge for parts. One of the traders I do business with said he saw a "whole bunch of robot junk" at the General Atomics Galleria. Anything to get me away from Duff for a few days is certainly fine by me.	Kayıt 0039\n\nBiraz saha çalışması yapıp parça toplamaya karar verdim. İş yaptığım tüccarlardan biri General Atomics Galerisi'nde "bir sürü robot hurdası" gördüğünü söyledi. Beni birkaç günlüğüne Duff'tan uzaklaştıracak her şeye razıyım.
+ad:Cop. Longtime Buffout customer. Running into supply problems. We've had a good thing for years, I'd hate to end it now. And I don't exactly want to risk him getting all noble and law-abiding if he can't get what he wants. That would end VERY badly for me.	Polis. Uzun süredir Buffout müşterisi. Mal bulmakta sorun yaşıyor. Yıllardır iyi bir düzenimiz var, şimdi bitsin istemem. İstediğini alamazsa birden asilleşip kanunlara sarılmasını da göze alamam. Bunun sonu benim için ÇOK kötü olur.
+ad:They're always so hungry, my little Murkies. I have to remember to throw their food away from myself, they almost pinched me again the other day. They don't know what they're doing, the poor things.	Hep çok açlar, benim küçük Yengeççiklerim. Yemeklerini kendimden uzağa atmayı unutmamalıyım, geçen gün az kalsın beni yine kıstırıyorlardı. Ne yaptıklarını bilmiyorlar, zavallıcıklar.
+ad:Subject: Dearing and Kennedy	Konu: Dearing ve Kennedy
+ad:CASE 138-PI: Adams Public Intoxication Logs\n\nEVIDENCE LOG ENTRY: AnAd-00\nOBJECT: 1x set of clothes, abandoned at scene\nSTATUS: In Cambridge Police evidence lock-up - S03-B11.\n\nEVIDENCE LOG ENTRY: AnAd-01\nOBJECT: 2x bottle, "Platinum Inebriater" beverage\nSTATUS: Transferred to trash.	DAVA 138-PI: Adams Alenen Sarhoşluk Kayıtları\n\nDELİL KAYDI: AnAd-00\nNESNE: 1 takım giysi, olay yerinde bırakılmış\nDURUM: Cambridge Polisi delil deposunda - S03-B11.\n\nDELİL KAYDI: AnAd-01\nNESNE: 2 şişe "Platin Sarhoş Edici" içki\nDURUM: Çöpe atıldı.
+ad:Message From "Management"\nMessage To "Bradley Ramone, Station 3" - Received\n--\nBrad,\n\nYou're needed immediately down at Station 4. Will explain when you get here.\n\nManagement	Gönderen: "Yönetim"\nAlıcı: "Bradley Ramone, İstasyon 3" - Alındı\n--\nBrad,\n\nHemen İstasyon 4'e gelmen gerekiyor. Gelince açıklayacağız.\n\nYönetim
+ad:We just got to the marina today, it's hell outside. We should be able to fix one of these damn boats, and sail ourselves out of here. My uptight brother drives me nuts sometimes, but family sticks together, through thick and thin. We've got a lot of work to do, I need a cup of coffee.	Marinaya daha bugün vardık, dışarısı cehennem gibi. Şu lanet teknelerden birini onarıp buradan yelken açabiliriz. Gergin kardeşim bazen beni deli ediyor ama aile dediğin iyi günde kötü günde bir arada durur. Yapacak çok iş var, bir fincan kahveye ihtiyacım var.
+ad:Day 25. After I told that pinhead off, he stopped talking to me. We must go NORTH. That chicken shit has started leaving little notes everywhere instead. Two can play at that game.	25. Gün. O kuş beyinliyi azarladığımdan beri benimle konuşmuyor. KUZEYE gitmeliyiz. O ödlek şimdi de her yere küçük notlar bırakmaya başladı. Bu oyunu iki kişi oynar.
+ad:9/12/77\n\nThe mayor's out of her mind. All the renovation money's being diverted into her pet project-- that ridiculous 'Treasures' thing. Just today, they ripped out my storage room and started laying in marble floors. Craziest thing I ever saw. What's she going to keep in there, gold bars?	12.09.77\n\nBaşkan aklını kaçırmış. Bütün yenileme parası onun gözde projesine, şu saçma "Hazineler" işine akıyor. Daha bugün depomu söküp mermer zemin döşemeye başladılar. Böyle çılgınlık görmedim. Orada ne saklayacak, külçe altın mı?
+ad:Day 45. Well, it's our birthday tomorrow. Eugene wants to bury the hatchet, and I just might bury it in his back. I know a little trick with the robot security protocols. It'll make a nice birthday gift for that bastard... he'll never see it coming.	45. Gün. Yarın doğum günümüz. Eugene kılıcı kınına sokmak istiyor, ben de o kılıcı sırtına sokabilirim. Robot güvenlik protokolleriyle ilgili küçük bir numara biliyorum. O piçe güzel bir doğum günü hediyesi olur... ne olduğunu bile anlamaz.
+ad:Wilson Atomatoys Corporate HQ\nSecurity Log for Saturday, 10/23/77\n\n07:50 - Log Opened\n08:30 - Morning rounds. Escorted Mr. Glass.\n08:55 - Reissued Temp ID to Ms. Marshall.\n11:00 - Lunch break.\n23:59 - --ERR 201: Log Timeout--	Wilson Atomatoys Genel Merkezi\nGüvenlik Kaydı, 23.10.77 Cumartesi\n\n07:50 - Kayıt Açıldı\n08:30 - Sabah devriyesi. Bay Glass'a eşlik edildi.\n08:55 - Bayan Marshall'a yeni geçici kimlik verildi.\n11:00 - Öğle molası.\n23:59 - --HATA 201: Kayıt Zaman Aşımı--
+ad:CASE 151-PI: Mitchell Public Intoxication Logs\n\nEVIDENCE LOG ENTRY: BiMi-00\nOBJECT: 1x keys, recovered from gulley, with remains of tractor\nSTATUS: Returned to Mr. Mitchell after time served.	DAVA 151-PI: Mitchell Alenen Sarhoşluk Kayıtları\n\nDELİL KAYDI: BiMi-00\nNESNE: 1 deste anahtar, traktör kalıntılarıyla birlikte hendekten çıkarıldı\nDURUM: Cezasını çektikten sonra Bay Mitchell'e iade edildi.
+ad:Nope.  Not gonna be that easy.  Still - pump is in better shape than you'd think.  \n\nI'd like to head back and grab some tools, but it's pretty late.  I'll tinker with it some before I bed down tonight, then head out in the morning.	Yok. O kadar kolay olmayacak. Yine de pompa sandığından iyi durumda.\n\nDönüp birkaç alet almak isterdim ama epey geç oldu. Bu gece yatmadan önce biraz kurcalarım, sabah da yola çıkarım.
+ad:9/12/2287\n\nForgot how nice it was to get off the road. Bess seems to be settling in well, too.\n\nHard to believe it's been ten years. I still remember Annika leveling that shotgun at me. What an introduction. Think we were both glad she never pulled the trigger.	12.09.2287\n\nYollardan kurtulmanın ne kadar güzel olduğunu unutmuşum. Bess de iyi alışıyor gibi.\n\nOn yıl olduğuna inanmak zor. Annika'nın o pompalıyı bana doğrulttuğu anı hâlâ hatırlıyorum. Ne tanışmaydı ama. Tetiği hiç çekmediğine sanırım ikimiz de memnunuz.
+ad:Jamaica Plain Raid Team\n\nSal - Lead. Heavy Weapons.\nLuke Silverhand - Gearhead. Tech, intel.\nKen Standish - Scout. Locks, traps, stealth.\nTanya Standish - Small arms & close combat.\nHadrian - Sniper? (No response.)\nCarl Everett - Getting the hell out of here.	Jamaika Düzlüğü Baskın Ekibi\n\nSal - Lider. Ağır silahlar.\nLuke Silverhand - Alet kurdu. Teknoloji, istihbarat.\nKen Standish - Gözcü. Kilitler, tuzaklar, gizlilik.\nTanya Standish - Hafif silahlar ve yakın dövüş.\nHadrian - Keskin nişancı? (Yanıt yok.)\nCarl Everett - Buradan toz oluyor.
+ad:From: Vivian O'Dell\nTo: Tina Hopkins\nSubject: RE: PLEASE HELP\n\nShannon is family. I promise you I will fight for this. This needs to be resolved before Sunday. I'm not cancelling my honeymoon (again) over this. Make sure Babowski doesn't sneak out before I can grab him.	Gönderen: Vivian O'Dell\nAlıcı: Tina Hopkins\nKonu: YNT: LÜTFEN YARDIM EDİN\n\nShannon aileden biri. Söz veriyorum, bunun için savaşacağım. Bu iş pazardan önce çözülmeli. Bunun için balayımı (yine) iptal etmem. Ben onu yakalamadan Babowski'nin sıvışmasına izin verme.
+ad:It's amazing how far the colony has come since the first orphan hatchlings. I was so worried the Mirelurks wouldn't survive, but they've done the opposite, they've thrived! I like to think it's because of my positive energy and love.	İlk yetim yavrulardan bu yana koloninin ne kadar yol aldığına inanamıyorum. Bataklık Yengeçleri yaşayamaz diye çok endişeleniyordum ama tam tersi oldu, serpilip çoğaldılar! Bunun benim olumlu enerjim ve sevgim sayesinde olduğunu düşünmek hoşuma gidiyor.
+ad:Memos to Faculty and Staff	Öğretim Üyeleri ve Personele Notlar
+ad:WARNING: Access to Intel Room strictly prohibited to Intel officers, analysts, and senior officers. Violators will be subject to Court Martial.	UYARI: İstihbarat Odası'na istihbarat subayları, analistler ve kıdemli subaylar dışında kimse giremez. Kurala uymayanlar Askerî Mahkeme'de yargılanır.
+ad:Diamond City: Rumors that Valentine has gone missing. Skinny Malone possibly involved. Assasinated? Doubtful, Valentine is more resourceful than that.\n\n	Elmasşehir: Valentine'ın kaybolduğu söyleniyor. Sıska Malone işin içinde olabilir. Suikast mı? Sanmam, Valentine o kadar kolay lokma değildir.\n\n
+ad:CASE 155-H: Winter Holotape Logs\n\nEVIDENCE LOG ENTRY: EdWi-05\nOBJECT: Holotape 05\nSTATUS: In Nahant evidence lock-up, cabinet K-D8.\n\nEVIDENCE LOG ENTRY: EdWi-06\nOBJECT: Holotape 06\nSTATUS: On loan to Officer Graham, East Boston PD.	DAVA 155-H: Winter Holoteyp Kayıtları\n\nDELİL KAYDI: EdWi-05\nNESNE: Holoteyp 05\nDURUM: Nahant delil deposunda, K-D8 dolabı.\n\nDELİL KAYDI: EdWi-06\nNESNE: Holoteyp 06\nDURUM: Doğu Boston Polisi'nden Memur Graham'a ödünç verildi.
+ad:To All Employees:\n\nBe advised that Mr. Arlen Glass is no longer an employee of Wilson Atomatoys. Should you see him on the premises, please notify security immediately.\n\nMarc Wilson\nPresident & CEO\nWilson Atomatoys	Tüm Çalışanlara:\n\nBay Arlen Glass artık Wilson Atomatoys çalışanı değildir. Onu tesiste görürseniz lütfen derhal güvenliğe haber verin.\n\nMarc Wilson\nBaşkan ve Genel Müdür\nWilson Atomatoys
+ad:Shouldn't be too hard now.  Glad I grabbed that sledge, even if it was a bitch to carry all this way.  Thing was rusted tight.  Few good whacks with the sledge cleared that problem right up.  \n\nThing made the damndest sound each time, though.  You'd swear something was moving around in there.	Artık çok zor olmaz. O balyozu aldığıma sevindim, buraya kadar taşımak anamı ağlatsa da. Meret pastan kaynamıştı. Balyozla birkaç sağlam darbe o sorunu çözüverdi.\n\nYalnız her vuruşta acayip bir ses çıkardı. İçeride bir şey kıpırdıyor diye yemin edersin.
+ad:CASE 155-H: Winter Holotape Logs\n\nEVIDENCE LOG ENTRY: EdWi-00\nOBJECT: Holotape 00\nSTATUS: Returned to Agent Mitchell, Boston BADTFL, 10/06/77. \n\nEVIDENCE LOG ENTRY: EdWi-02\nOBJECT: Holotape 02\nSTATUS: Mailed to Sgt. Sulzbach, Malden PD.\n	DAVA 155-H: Winter Holoteyp Kayıtları\n\nDELİL KAYDI: EdWi-00\nNESNE: Holoteyp 00\nDURUM: Boston BADTFL'den Ajan Mitchell'e iade edildi, 06.10.77.\n\nDELİL KAYDI: EdWi-02\nNESNE: Holoteyp 02\nDURUM: Malden Polisi'nden Çavuş Sulzbach'a postalandı.\n
+ad:We have sent our faithful to the tower on the cliff. They will create a beacon to call forth Atoms children to rejoin us in the glow. Even the heretics shall be made to participate in the Great Division.\n\nLet us bask in the divine glow of Atom!	Müminlerimizi uçurumdaki kuleye gönderdik. Atom'un çocuklarını ışıltıda bize katılmaya çağıracak bir işaret yakacaklar. Kafirler bile Büyük Bölünme'de yerini alacak.\n\nAtom'un ilahi ışıltısıyla yıkanalım!
+ad:Message From "Bradley Ramone, Station 3"\nMessage To "Management" - Received\n--\nHey guys, wanted to check in about those new railings I requested a while back. We almost had another guy fall the other day.\n\nThanks guys,\nBrad, Station 3 PM	Gönderen: "Bradley Ramone, İstasyon 3"\nAlıcı: "Yönetim" - Alındı\n--\nMerhaba arkadaşlar, bir süre önce istediğim yeni korkulukları sormak istedim. Geçen gün az kalsın bir kişi daha düşüyordu.\n\nTeşekkürler,\nBrad, İstasyon 3 Proje Müdürü
+ad:7/4/77\n\nFishing tournament resulted in 27 reports of serious illness following contact with the water. One boat sank; its two surviving crew members were treated for critical radiation burns. No fish caught.\n\nLake Quannapowitt closed to the public until further notice.	04.07.77\n\nBalık tutma turnuvasında suyla temas sonrası 27 ağır hastalık bildirildi. Bir tekne battı; sağ kalan iki mürettebat ağır radyasyon yanığı tedavisi gördü. Hiç balık tutulamadı.\n\nQuannapowitt Gölü ikinci bir duyuruya kadar halka kapatıldı.
+ad:Began work on a late-model motorcycle. Pre-atomic. What seemed to be simply a sticky throttle turned out to be more serious issue with the cables. They're almost all completely degraded. Will replace with platinum parts.	Son model bir motosiklet üzerinde çalışmaya başladım. Atom öncesi. Basit bir gaz kolu takılması sandığım şey kablolarda daha ciddi bir sorun çıktı. Neredeyse hepsi tamamen çürümüş. Platin parçalarla değiştireceğim.
+ad:7/31/77\n\nCouncil finally approved renovations to the basement. Took them long enough. Be nice to get rid of these leaky old pipes, maybe replace the A/C so it doesn't flake out every day it gets above ninety. Sick of fixing the darn thing.	31.07.77\n\nMeclis sonunda bodrumun yenilenmesini onayladı. Amma uzun sürdü. Şu sızdıran eski borulardan kurtulmak iyi olur, belki klimayı da değiştiririz de sıcaklık her otuz dereceyi geçtiğinde bozulmaz. Şu mereti onarmaktan bıktım.
+ad:Opening network connections... done.\nAccessing low-level command parameters... done.\nIssuing Emergency Self Destruct command... done.\n\nThe Emergency Self Destruct is active. Please evacuate the area immediately.	Ağ bağlantıları açılıyor... tamam.\nAlt düzey komut parametrelerine erişiliyor... tamam.\nAcil Kendini İmha komutu veriliyor... tamam.\n\nAcil Kendini İmha etkin. Lütfen bölgeyi derhal boşaltın.
+ad:v1.1\n3/10/2185\nSurgeon's notes:\n* Core processess updated (Captain's orders).\n* Memory leak fixed.\n* Connected terminal to other systems.	v1.1\n10.03.2185\nCerrahın notları:\n* Çekirdek işlemler güncellendi (Kaptan'ın emri).\n* Bellek sızıntısı giderildi.\n* Terminal diğer sistemlere bağlandı.
+ad:Local currency dispensed...\nRe$tu*!...\nGive them hell, sir. Long live the Consitution!	Yerel para veriliyor...\nRe$tu*!...\nOnlara dünyayı dar edin, efendim. Yaşasın Constitution!
+ad:Cory-- This is ridiculous. I know the Manager's Sale provision is built into the franchise agreement, but the Galleria is run entirely by robots. THERE IS NO MANAGER. Why are we wasting development time on functionality that will never be used? --Isaac	Cory-- Bu çok saçma. Müdür İndirimi hükmünün bayilik sözleşmesinde olduğunu biliyorum ama Galeri'yi tamamen robotlar işletiyor. MÜDÜR DİYE BİRİ YOK. Hiç kullanılmayacak bir özellik için neden geliştirme süresi harcıyoruz? --Isaac
+ad:Was able to make most of the connections.  Patched up all the pipe leaks I could find, besides the ones in the water.  \n\nAll the noises I've been hearing, I'm not setting foot in there.  I'll probably head back and drag one of the new guys over here and make him do it.	Bağlantıların çoğunu yapabildim. Suyun içindekiler dışında bulabildiğim bütün boru sızıntılarını yamadım.\n\nDuyduğum onca sesten sonra oraya adım atmam. Herhalde geri dönüp yeni çocuklardan birini buraya sürükler, işi ona yaptırırım.
+ad:CASE 097-DC: Rogers Disorderly Conduct Logs\n\nEVIDENCE LOG ENTRY: DiRo-00\nOBJECT: 1x cooler containing "Gwinett Brewery" beverages\nSTATUS: Cooler in evidence lock-up, cabinet R-T5. Beverages disposed of by staff.	DAVA 097-DC: Rogers Huzuru Bozma Kayıtları\n\nDELİL KAYDI: DiRo-00\nNESNE: İçinde "Gwinnett Bira Fabrikası" içkileri olan 1 soğutucu\nDURUM: Soğutucu delil deposunda, R-T5 dolabı. İçkiler personel tarafından bertaraf edildi.
+ad:CASE 155-H: Winter Holotape Logs\n\nEVIDENCE LOG ENTRY: EdWi-02\nOBJECT: Holotape 02\nSTATUS: Checked out to Sgt. Sulzbach, Malden PD. \n\nEVIDENCE LOG ENTRY: EdWi-05\nOBJECT: Holotape 05\nSTATUS: Transferred to Deputy Gold, Nahant Sheriff Dept.	DAVA 155-H: Winter Holoteyp Kayıtları\n\nDELİL KAYDI: EdWi-02\nNESNE: Holoteyp 02\nDURUM: Malden Polisi'nden Çavuş Sulzbach'a teslim edildi.\n\nDELİL KAYDI: EdWi-05\nNESNE: Holoteyp 05\nDURUM: Nahant Şerifliği'nden Şerif Yardımcısı Gold'a aktarıldı.
+ad:CASE 155-H: Winter Holotape Logs\n\nEVIDENCE LOG ENTRY: EdWi-04\nOBJECT: Holotape 04\nSTATUS: In Natick evidence cabinet GN-1.\n\nEVIDENCE LOG ENTRY: EdWi-09\nOBJECT: Holotape 09\nSTATUS: Turned over to First Officer Bradley, Commonwealth Coast Guard, 10/04/77.	DAVA 155-H: Winter Holoteyp Kayıtları\n\nDELİL KAYDI: EdWi-04\nNESNE: Holoteyp 04\nDURUM: Natick delil dolabı GN-1'de.\n\nDELİL KAYDI: EdWi-09\nNESNE: Holoteyp 09\nDURUM: Commonwealth Sahil Güvenlik'ten Baş Subay Bradley'e teslim edildi, 04.10.77.
+ad:Some student at C.I.T. - Wants Daytripper, X-Cell and an entire palette (yes, palette) of Mentats. Not sure if he's doing crazy experiments, dealing to the other eggheads, or on the verge of a nervous breakdown. Don't care, so long as the money's good.	C.I.T.'den bir öğrenci - Daytripper, X-Cell ve koca bir palet (evet, palet) Mentat istiyor. Çılgın deneyler mi yapıyor, diğer ineklere mi satıyor, yoksa sinir krizinin eşiğinde mi bilmiyorum. Parası iyi olduğu sürece umurumda değil.
+ad:We're overjoyed to have such a decorated war hero like <Alias=Player> giving a speech in Concord. We should try to get him down here, too. It always brings in people (and funding).	<Alias=Player> gibi madalyalı bir savaş kahramanının Concord'da konuşma yapmasından büyük mutluluk duyuyoruz. Onu buraya da getirmeye çalışmalıyız. Böyle şeyler hep insan (ve bağış) çeker.
+ad:Monthly service on the Vault-Tec van. No major issues with the vehicle, but that rep is an uppity asshole.	Sığınak-Tec minibüsünün aylık bakımı. Araçta büyük bir sorun yok ama o temsilci kendini beğenmiş pisliğin teki.
+ad:CASE 155-H: Winter Holotape Logs\n\nEVIDENCE LOG ENTRY: EdWi-06\nOBJECT: Holotape 06\nSTATUS: Checked out to Officer Graham, East Boston PD. \n\nEVIDENCE LOG ENTRY: EdWi-07\nOBJECT: Holotape 07\nSTATUS: Mailed to Officer Doyle, South Boston Police, 10/16/77.	DAVA 155-H: Winter Holoteyp Kayıtları\n\nDELİL KAYDI: EdWi-06\nNESNE: Holoteyp 06\nDURUM: Doğu Boston Polisi'nden Memur Graham'a teslim edildi.\n\nDELİL KAYDI: EdWi-07\nNESNE: Holoteyp 07\nDURUM: Güney Boston Polisi'nden Memur Doyle'a postalandı, 16.10.77.
+ad:As per Captain's orders the ship is to be overhauled for war. All ye tourists fear the awesome might of the USS Constitution!	Kaptan'ın emriyle gemi savaşa hazır hale getirilecektir. Ey turistler, USS Constitution'ın heybetli gücünden korkun!
+ad:CASE 578-Tf: Doe Trafficking Logs\n\nEVIDENCE LOG ENTRY: JoDo-00\nOBJECT: 120x units of injectable drug, stamped with seal "Property of Chase R&D"\nSTATUS: Collected by Maj. Newton, US Army.	DAVA 578-Tf: Doe Kaçakçılık Kayıtları\n\nDELİL KAYDI: JoDo-00\nNESNE: Üzerinde "Chase Ar-Ge'nin Malıdır" mührü bulunan 120 birim enjekte edilebilir ilaç\nDURUM: ABD Ordusu'ndan Binbaşı Newton teslim aldı.
+ad:Message From "Management"\nMessage To "John Hatfield, Station 2" - Received\n--\nJohn,\n\nYou're needed immediately down at Station 4. Will explain when you get here.\n\nManagement	Gönderen: "Yönetim"\nAlıcı: "John Hatfield, İstasyon 2" - Alındı\n--\nJohn,\n\nHemen İstasyon 4'e gelmen gerekiyor. Gelince açıklayacağız.\n\nYönetim
+ad:7:00 pm - Drinks with Fox Company\n\nGo 108th!\n\n(Probability of us getting drunk and singing "The Snows of Anchorage" 5 times - 110%)	19:00 - Fox Bölüğü'yle içki\n\nBastır 108.!\n\n(Sarhoş olup "Anchorage Karları"nı 5 kez söyleme olasılığımız: %110)
+ad:Brotherhood of Steel just showed up in a big way. Need to get some eyes there. Can't afford not to know their plans.	Çelik Kardeşliği az önce gövde gösterisiyle sahneye çıktı. Orada gözümüz kulağımız olmalı. Planlarını bilmemeyi göze alamayız.
+ad:I told them they could leave whenever they wanted to.  I'm not going to force them to stay.  If they don't believe in what we're doing here then it's better if they just get out of our way.   If we don't collect everything then what's the point?	Onlara istedikleri zaman gidebileceklerini söyledim. Kimseyi kalmaya zorlamam. Burada yaptığımız işe inanmıyorlarsa yolumuzdan çekilmeleri daha iyi. Her şeyi toplamayacaksak ne anlamı var?
+ad:We've lost a few more, including Shelby.  She will be missed, but I know she wouldn't have had it any other way.  What we're doing here is important.  There are still a lot of books left.  This knowledge will help all future generations.  It's up to us to keep pressing on.	Shelby dahil birkaç kişiyi daha kaybettik. Onu özleyeceğiz ama başka türlüsünü istemezdi, biliyorum. Burada yaptığımız iş önemli. Hâlâ çok kitap var. Bu bilgi gelecek nesillerin hepsine yardım edecek. Devam etmek bize düşüyor.
+ad:Hm, getting it to the Rexford may be tricky. The body could probably take a direct hit from a truck, but the leg servos on those protectrons are wicked slow. Maybe I'd better rent a truck...\n\nI'll stash the bootup password here in the basement till I get the delivery sorted out.	Hmm, onu Rexford'a götürmek zor olabilir. Gövdesi bir kamyonun çarpmasına bile dayanır herhalde ama o protectronların bacak servoları acayip yavaş. Belki de bir kamyon kiralamalıyım...\n\nTeslimat işini çözene kadar başlatma parolasını burada, bodrumda saklayacağım.
+ad:Attempting to connect to outer Mag-Door lock at Security Checkpoint Alpha.\n...............................................\n...............................................\nUnable connect to outer Mag-Door lock at Security Checkpoint Alpha.\n\nSynth staff please conduct repairs.	Güvenlik Noktası Alfa'daki dış manyetik kapı kilidine bağlanmaya çalışılıyor.\n...............................................\n...............................................\nGüvenlik Noktası Alfa'daki dış manyetik kapı kilidine bağlanılamadı.\n\nSentetik personel lütfen onarım yapsın.
+ad:Taking this down so I don't screw this up next time.\n\nMr. Kincaid - Cappuccino, extra foam, no sugar\nMr. Smidt - Latte, Skim Milk, Three Spoonfuls of sugar\nMr. Nook - Black coffee, absolutely no sugar or milk\nMrs. Calhoun - Coffee with two packets of half and half, one sugar	Bir dahaki sefere batırmayayım diye yazıyorum.\n\nBay Kincaid - Kapuçino, bol köpüklü, şekersiz\nBay Smidt - Latte, yağsız süt, üç kaşık şeker\nBay Nook - Sade kahve, kesinlikle şeker ve süt yok\nBayan Calhoun - İki paket kremalı kahve, bir şeker
+ad:Casey,\n\nI can't find the keys to your office and I need to print out more of the signup sheets and info pamphlets for the harbor blockade. Did you leave them in the ship again?\n\n-Jim	Casey,\n\nOfisinin anahtarlarını bulamıyorum, liman ablukası için kayıt formlarından ve bilgi broşürlerinden biraz daha bastırmam gerekiyor. Yine gemide mi bıraktın?\n\n-Jim
+ad:ID: 10905-0000\n\nName:\n\nProcedure:\n\nResults:\n\nNote: Kyle-- I've stashed the chems in the blood storage room in the basement. They're in a cooler in the second fridge, third row, bottom shelf. The contact expects them tonight. Don't be late. Wipe this message.	KİMLİK: 10905-0000\n\nAd:\n\nİşlem:\n\nSonuçlar:\n\nNot: Kyle-- Kimyasalları bodrumdaki kan deposuna sakladım. İkinci buzdolabı, üçüncü sıra, alt raftaki soğutucuda. Bağlantımız onları bu gece bekliyor. Geç kalma. Bu mesajı sil.
+ad:ID: 10905-2601\n\nName: Thomas, Ethan\n\nProcedure: Pediatric Blood Culture\n\nResults: Negative. Patient likely suffering from flu. Recommend bed rest, fluids. Recheck in two days if fever unchanged.\n\nNote: Instruct aides to sanitize teddy bear.	KİMLİK: 10905-2601\n\nAd: Thomas, Ethan\n\nİşlem: Çocuk Kan Kültürü\n\nSonuçlar: Negatif. Hasta muhtemelen grip. Yatak istirahati ve bol sıvı öneriliyor. Ateş düşmezse iki gün sonra yeniden kontrol edilsin.\n\nNot: Yardımcılara oyuncak ayıyı dezenfekte etmelerini söyle.
+ad:Office Supply Order\nWeek of 10/17\n\n1 Box\nWeston WELLness Stationary\n\n3 Cartons (60)\nWeston Embossed Souvenier Pens\n\n2 Boxes\nBusiness Cards (Mr. Arenson, Mr. Marks)\n\n50 Gallons\nNut Island Drinking Water\n\n1 Crate (400)\nWeston Water Cartons, Empty	Ofis Malzemesi Siparişi\n17.10 haftası\n\n1 Kutu\nWeston WELLness Kırtasiye\n\n3 Karton (60)\nWeston Kabartmalı Hatıra Kalemi\n\n2 Kutu\nKartvizit (Bay Arenson, Bay Marks)\n\n50 Galon\nNut Adası İçme Suyu\n\n1 Kasa (400)\nWeston Su Kartonu, Boş
+ad:This is the 14th month in a row that we have seen a continued increase in toxicity in barnicles and cod. This raises the average month over month increase to 34% compared to those in the control tanks. We've tried contacting the Boston Port Authority, but they refuse to take or return our calls.	Kaya midyesi ve morinalarda zehirlilik üst üste 14 aydır artıyor. Böylece kontrol tanklarındakilere göre aylık ortalama artış %34'e çıktı. Boston Liman İdaresi'ne ulaşmaya çalıştık ama aramalarımızı ne açıyorlar ne de geri dönüyorlar.
+ad:Shipment is procured and on it's way. Leave your payment at the drop off sight in the amount we discussed. Don't get cheap on me now, Felix. These are some high grade robotics I'm getting for you.\n\n--Malcolm	Mal bulundu ve yolda. Ödemeni konuştuğumuz miktarda teslim noktasına bırak. Şimdi bana cimrilik yapma, Felix. Sana üst sınıf robot parçaları getiriyorum.\n\n--Malcolm
+ad:It would seem that the beacon has also drawn Heretics who must be shown the glory of Atom. Those who will not join us must be cleansed, then we may use them to feed the Blessed in the tower.\n\nAll glory unto Atom!	Görünüşe göre işaret, Atom'un ihtişamını görmesi gereken Kafirleri de çekti. Bize katılmayanlar arındırılmalı, sonra onları kuledeki Kutsanmışları beslemek için kullanabiliriz.\n\nŞan yalnız Atom'undur!
+ad:10/19\n\nWell, they work. Emmis was cleaning the sedimentation tank and forgot to close the intake valve again. Big gusher. Turret 4 snapped shut before it took any damage, then popped back out as soon as they got the valve closed. Good as new. Too bad about Emmis, though.	19.10\n\nİşe yarıyorlar işte. Emmis çökeltme tankını temizlerken yine giriş vanasını kapatmayı unuttu. Su fışkırdı. Taret 4 hasar almadan hemen kapandı, vana kapatılır kapatılmaz da geri açıldı. Yepyeni gibi. Emmis'e yazık oldu ama.
+ad:Security system currently disabled. Manual override required to reset system.	Güvenlik sistemi şu anda devre dışı. Sistemi sıfırlamak için elle müdahale gerekiyor.
+ad:To: D. Wahbash, X. Vincent,  B. Thorpe\nFrom: C. Collins, Reactor Control\n\nGandar heeds Shadowfiend's warning and attempts to sidestep the attack he's expecting. At the same time, he takes a mighty swing with his blade. Looks like I got an 18. Not bad.	Alıcı: D. Wahbash, X. Vincent, B. Thorpe\nGönderen: C. Collins, Reaktör Kontrol\n\nGandar, Shadowfiend'in uyarısını dinleyip beklediği saldırıdan yana kaçmaya çalışır. Aynı anda kılıcını bütün gücüyle savurur. Sanırım 18 attım. Fena değil.
+ad:From: V. Summers\nTo: J. Berlin\n\nIt's been weeks now, and you keep avoiding me. Why? What have I done wrong? Why are you tormenting me like this? You keep saying you have plenty of time to decide, but I feel like our time is running out. Please, Jenny - I need an answer.	Gönderen: V. Summers\nAlıcı: J. Berlin\n\nHaftalar oldu, sen hâlâ benden kaçıyorsun. Neden? Ben ne yaptım? Bana neden böyle eziyet ediyorsun? Karar vermek için bol vaktin olduğunu söyleyip duruyorsun ama bence vaktimiz azalıyor. Lütfen Jenny - bir cevaba ihtiyacım var.
+ad:To: Alpha Security Units\nFrom: W. Feld, Security Captain\nCC: T. Reisenbaur, HR Coordinator\n\nPlease inform your security officers that Dr. Noel Chandrow is no longer welcome on Mass Fusion property. If he's seen within 100 yards of the building, please inform me immediately.	Alıcı: Alfa Güvenlik Birimleri\nGönderen: W. Feld, Güvenlik Amiri\nBilgi: T. Reisenbaur, İK Koordinatörü\n\nLütfen güvenlik görevlilerinize Dr. Noel Chandrow'un artık Kütle Füzyonu tesislerine giremeyeceğini bildirin. Binanın 100 metre yakınında görülürse derhal bana haber verin.
+ad:To: D. Wahbash, B. Thorpe, C. Collins\nFrom: X. Vincent, Reactor Attendant\n\nShadowfiend instantly hurls his daggers at the slithering form and yells out "Gandar! Above you, my friend!" I got a 16 for the first dagger and a 7 for the second.	Alıcı: D. Wahbash, B. Thorpe, C. Collins\nGönderen: X. Vincent, Reaktör Görevlisi\n\nShadowfiend hançerlerini anında sürünen şekle fırlatır ve haykırır: "Gandar! Üstünde, dostum!" İlk hançer için 16, ikincisi için 7 attım.
+ad:To: D. Wahbash, X. Vincent,  B. Thorpe\nFrom: C. Collins, Reactor Control\n\nGandar draws his Demonbane Blade from its scabbard and waits for Tamash's incantation to take effect. He carefully watches the room for any signs of movement.\n\n	Alıcı: D. Wahbash, X. Vincent, B. Thorpe\nGönderen: C. Collins, Reaktör Kontrol\n\nGandar, İblis Felaketi Kılıcı'nı kınından çeker ve Tamash'ın büyüsünün etki etmesini bekler. Odada herhangi bir hareket var mı diye dikkatle bakar.\n\n
+ad:Turns out the Lt was right about the Forged. We had a couple of dust ups, but once their leader saw we weren't going to just roll over and take it we were able to come to an arrangement. We stay away from the Ironworks and don't do any recruiting in the area and they keep away from our camp here.	Teğmen, Demirciler konusunda haklıymış. Birkaç kez kapıştık ama liderleri öyle kolay boyun eğmeyeceğimizi görünce anlaşmaya varabildik. Biz Demir Fabrikası'ndan uzak durup o bölgede adam toplamıyoruz, onlar da buradaki kampımıza yaklaşmıyor.
+ad:To: D. Wahbash, X. Vincent, C. Collins\nFrom: B. Thorpe, Prototype Engineering\n\nTamash stops casting and switches to his Staff of Brilliant Sunlight. He incants the words and raises the staff high over his head to illuminate the room. He proudly yells aloud "Dark foe, prepare to be revealed!"	Alıcı: D. Wahbash, X. Vincent, C. Collins\nGönderen: B. Thorpe, Prototip Mühendisliği\n\nTamash büyüyü bırakıp Parlak Günışığı Asası'na geçer. Sözleri okur ve odayı aydınlatmak için asayı başının üzerine kaldırır. Gururla haykırır: "Karanlık düşman, ortaya çıkmaya hazırlan!"
+ad:To: D. Wahbash, B. Thorpe, C. Collins\nFrom: X. Vincent, Reactor Attendant\n\nShadowfiend looks for a safe corner and draws both of his Snakebite Daggers. He crouches and says "Tamash, there's something amiss here."	Alıcı: D. Wahbash, B. Thorpe, C. Collins\nGönderen: X. Vincent, Reaktör Görevlisi\n\nShadowfiend güvenli bir köşe arar ve iki Yılan Isırığı Hançeri'ni de çeker. Çömelir ve der ki: "Tamash, burada bir terslik var."
+ad:From: V. Summers\nTo: J. Berlin\n\nJenny, have you given any thought to my proposal? You haven't said anything to me in over a week and now I'm afraid I've scared you away. I'll wait for you in the cafeteria after work if you want to meet.	Gönderen: V. Summers\nAlıcı: J. Berlin\n\nJenny, teklifimi hiç düşündün mü? Bir haftadan uzun süredir bana tek kelime etmedin, seni ürküttüm diye korkuyorum. Görüşmek istersen işten sonra seni kafeteryada bekleyeceğim.
+ad:To open a new account and begin enjoying the benefits of your nuclear tomorrow, please see one of our Mass Fusion Customer Service Representatives today!	Yeni bir hesap açıp nükleer yarınınızın avantajlarından yararlanmaya başlamak için lütfen bugün Kütle Füzyonu Müşteri Temsilcilerimizden biriyle görüşün!
+ad:To: D. Wahbash, X. Vincent, C. Collins\nFrom: B. Thorpe, Prototype Engineering\n\nTamash reaches into his pouch and sprinkles his communing dust in a circle around himself. He closes his eyes and calls upon the Knowledge of Deeligasa. "Deeligasa, Sage of the Ages, show me what my eyes can't see!"	Alıcı: D. Wahbash, X. Vincent, C. Collins\nGönderen: B. Thorpe, Prototip Mühendisliği\n\nTamash kesesine uzanır ve iletişim tozunu çevresine daire çizerek serper. Gözlerini kapatıp Deeligasa'nın Bilgisi'ni çağırır: "Deeligasa, Çağların Bilgesi, gözlerimin göremediğini bana göster!"
+ad:The Mass Fusion Employee Store is now open! \n\nOrder your very own Mass Fusion branded hats, shirts, shorts, swimsuits, umbrellas, neckties, cufflinks, socks, tumblers, shot glasses, coffee mugs and more. Please see Eric Roanoke in HR for details.	Kütle Füzyonu Çalışan Mağazası açıldı!\n\nKütle Füzyonu markalı şapka, gömlek, şort, mayo, şemsiye, kravat, kol düğmesi, çorap, bardak, shot bardağı, kahve kupası ve daha fazlasını sipariş edin. Ayrıntılar için lütfen İK'dan Eric Roanoke ile görüşün.
+ad:Our next available appointment is in 999999999999E10 days. If you'd like to submit a service request, please see one of our Mass Fusion Customer Service Representatives.	En yakın boş randevumuz 999999999999E10 gün sonra. Servis talebinde bulunmak isterseniz lütfen Kütle Füzyonu Müşteri Temsilcilerimizden biriyle görüşün.
+ad:From: J. Berlin\nTo: V. Summers\n\nPlease stop emailing me, Victor! When I have an answer, I'll give it to you. I don't like being rushed into important decisions like this. Don't wait in the cafeteria for me, I won't be there.	Gönderen: J. Berlin\nAlıcı: V. Summers\n\nLütfen bana mesaj atmayı bırak, Victor! Cevabım belli olunca sana söylerim. Böyle önemli kararlarda sıkıştırılmaktan hoşlanmıyorum. Beni kafeteryada bekleme, orada olmayacağım.
+ad:If your entire street is experiencing a loss of power, then one of our substations or distribution centers is likely having a minor issue. Rest assured, we will work diligently to restore power to your neighborhood as soon as possible.	Sokağınızın tamamında elektrik kesikse trafo veya dağıtım merkezlerimizden birinde muhtemelen küçük bir sorun vardır. İçiniz rahat olsun, mahallenize en kısa sürede yeniden elektrik vermek için var gücümüzle çalışacağız.
+ad:We're sorry, but our billing servers are currently offline. Please see a Mass Fusion Customer Service Representative for assistance.	Üzgünüz, fatura sunucularımız şu anda çevrimdışı. Yardım için lütfen bir Kütle Füzyonu Müşteri Temsilcisi ile görüşün.
+ad:10-23-77\n\nThe key. I forgot the key.	23-10-77\n\nAnahtar. Anahtarı unuttum.
+ad:ERROR: Unable to connect to the security network from this station. Direct network access may be available from the facilities office.	HATA: Bu istasyondan güvenlik ağına bağlanılamıyor. Tesis yönetimi ofisinden doğrudan ağ erişimi olabilir.
+ad:Praise Atom! Our pilgrimage is at an end! He has blessed us with a site ripe with his radiant power. This holy resting place of the Brothers Jalbert shall be our mission, where we shall build a shrine to Atom! Truly we are blessed.	Atom'a şükürler olsun! Haccımız sona erdi! Bizi ışıl ışıl gücüyle dolu bir yerle kutsadı. Jalbert Kardeşler'in bu kutsal istirahat yeri görevimiz olacak, burada Atom'a bir tapınak kuracağız! Gerçekten kutsandık.
+ad:Linehan Family: Sean, wife Martha, sons John and Mitchell\n\nFlaherty Family: Michael, wife Joan, daughter Elizabeth\n\nPressley Family: Jenna, husband Richard	Linehan Ailesi: Sean, eşi Martha, oğulları John ve Mitchell\n\nFlaherty Ailesi: Michael, eşi Joan, kızı Elizabeth\n\nPressley Ailesi: Jenna, eşi Richard
+ad:O'Malley Family: Michael, wife Jennifer, son Robert, daughter Ellen (infant)\n\nBaker Family: Ralph, fiance Sarah, dog "Spike" (Do Not Allow)\n\nYancey Family: Murry, wife Amy, sons Jimmy and Ronnie	O'Malley Ailesi: Michael, eşi Jennifer, oğlu Robert, kızı Ellen (bebek)\n\nBaker Ailesi: Ralph, nişanlısı Sarah, köpeği "Spike" (İzin Verilmesin)\n\nYancey Ailesi: Murry, eşi Amy, oğulları Jimmy ve Ronnie
+ad:Note to Geneva: Please be sure to send any couriers from Mister Ayo into my office as soon as they arrive. Also, our usual need for discretion in city affairs goes double for this matter.	Geneva'ya not: Bay Ayo'dan gelen kuryeleri lütfen gelir gelmez ofisime yolla. Ayrıca şehir işlerindeki alışılmış gizliliğimiz bu konuda iki kat geçerli.
+ad:10/13\nSharon spilled coffee on my new shirt while we were in the lounge this morning.  I told her it was fine and we had a good laugh about the whole thing.  If she does it again I'll stab her in the fucking throat with my pen.  She's a good kid.	13.10\nBu sabah salondayken Sharon yeni gömleğime kahve döktü. Sorun olmadığını söyledim, birlikte epey güldük. Bir daha yaparsa kalemimi boğazına saplayacağım. İyi kız aslında.
+ad:EDITED: 2207.10.12.17:42\n\nReally Alan? You're going through my terminal now?\nI told you that my research was classified.\nQuit being a pathetic worm and just mind your own business.	DÜZENLENDİ: 2207.10.12.17:42\n\nCidden mi Alan? Artık terminalimi de mi karıştırıyorsun?\nSana araştırmamın gizli olduğunu söyledim.\nZavallı bir solucan gibi davranmayı bırak ve kendi işine bak.
+ad:Roger really came through for me.  This work site is right by the old neighborhood and the Union had a placement program for vets that helped me get the foreman gig without too much fuss.  I've got to buy the old bird a beer next I see him.	Roger bana gerçekten arka çıktı. Bu şantiye eski mahallenin hemen yanında, Sendika'nın gaziler için bir işe yerleştirme programı varmış, ustabaşılık işini fazla uğraşmadan almamı sağladı. Bizim ihtiyarı bir dahaki görüşümde ona bir bira ısmarlamalıyım.
+ad:Accessing Decontamination Arches... done.\nInitializing Decontamination Process... done.\n\nDecontamination in progress. Please instruct personnel to proceed into the decontamination chamber.	Arındırma Kemerlerine erişiliyor... tamam.\nArındırma İşlemi başlatılıyor... tamam.\n\nArındırma sürüyor. Lütfen personele arındırma odasına girmesini söyleyin.
+ad:7/13\nAfter 34 days of being accident free, Lester tripped behind the forklift while it was backing up.  Now we're back to 0.  Also, corporate made us put up all the "remember your hardhat" posters, like that would have saved his life.	13.07\n34 kazasız günün ardından Lester, geri gelen forkliftin arkasında tökezledi. Yine sıfıra döndük. Ayrıca şirket bize bütün "baretini unutma" posterlerini astırdı, sanki bu onun hayatını kurtaracaktı.
+ad:Inventory: Science & Medicine Display\n\n1. Research & Lab Equipment of Dr. Damien Hansen (gift HalluciGen, Inc.)\n2. Biometric Scanner (gift Milton General)\n3. Surgical Implements (gift Milton General)\n4. First Aid Kit (gift Milton General)	Envanter: Bilim ve Tıp Sergisi\n\n1. Dr. Damien Hansen'ın Araştırma ve Laboratuvar Donanımı (bağış: HalluciGen, Inc.)\n2. Biyometrik Tarayıcı (bağış: Milton Genel Hastanesi)\n3. Cerrahi Aletler (bağış: Milton Genel Hastanesi)\n4. İlk Yardım Çantası (bağış: Milton Genel Hastanesi)
+ad:Inventory: News & Literature Display\n\n1. Selected local fiction and nonfiction\n2. Selected periodicals (gift RobCo Industries)\n3. Jamaica Plain Bicentennial news (gift Bugle)\n4. Mementos of M. Stahlman, reporter, Canadian Annexation (Mem.)	Envanter: Haber ve Edebiyat Sergisi\n\n1. Yerel kurgu ve kurgu dışı eserlerden seçmeler\n2. Seçme süreli yayınlar (bağış: RobCo Industries)\n3. Jamaika Düzlüğü İki Yüzüncü Yıl haberleri (bağış: Boston'un Sesi)\n4. Muhabir M. Stahlman'dan hatıralar, Kanada'nın İlhakı (Anı.)
+ad:Inventory: Arts & Life Display\n\n1. Landscapes by Burnett and Associates\n2. Jewelry by D. Miller & Sons, local artisans\n3. Colonial Vase, c.1791 (artist unknown)\n4. Modern Clothing (gift Fallon's)	Envanter: Sanat ve Yaşam Sergisi\n\n1. Burnett ve Ortakları'ndan manzaralar\n2. Yerel zanaatkârlar D. Miller ve Oğulları'ndan mücevherler\n3. Kolonyal Vazo, 1791 dolayları (sanatçısı bilinmiyor)\n4. Modern Giyim (bağış: Fallon's)
+ad:Sealant must be giving way for concrete base as water is building up among wiring in the floor. Need to find a solution for resealing and water removal.	Zemindeki kabloların arasında su biriktiğine göre beton tabandaki yalıtım çözülüyor olmalı. Yeniden yalıtmak ve suyu boşaltmak için bir çare bulmam gerek.
+ad:The Principles of Handy Eats\n\n1. At HANDY EATS, serving you is our code!\n2. At HANDY EATS, food is fresh, fast, and flavorful, or it's free!\n3. At HANDY EATS, robotic precision yields dining perfection!	Handy Eats'in İlkeleri\n\n1. HANDY EATS'te size hizmet etmek kodumuzda var!\n2. HANDY EATS'te yemek taze, hızlı ve lezzetlidir, yoksa bedavadır!\n3. HANDY EATS'te robot hassasiyeti kusursuz yemek demektir!
+ad:The Principles of Handy Eats	Handy Eats'in İlkeleri
+ad:Vent has been leaking. Need to investigate shaft for integrity. May need to replace bad section, but hopefully can get by with a patch job.	Havalandırma sızdırıyor. Bacanın sağlamlığını incelemek gerek. Bozuk bölümü değiştirmek gerekebilir ama umarım yamayla idare eder.
+ad:Pipes are suffering from corrosion. Needs welding and sealant. Sections of flooring may need to be replaced. Will need to take a closer look behind the scenes to investigate the extent of the damage.	Borular paslanıyor. Kaynak ve yalıtım gerekiyor. Zeminin bazı bölümlerini değiştirmek gerekebilir. Hasarın boyutunu anlamak için perde arkasına daha yakından bakmalıyım.
+ad:Week 1 Examination\n\nGermination was fast. Seeds have sprouted and are healthy. Radicals and hypocotyls appear strong. Initial examination of cells appears normal. \n\nItems of Note:\nA14-1.5 and A14-1.9 both display three cotyledons. \nA14-1.2 is displaying a purple striped pattern.	1. Hafta İncelemesi\n\nÇimlenme hızlı oldu. Tohumlar filizlendi ve sağlıklı. Kökçükler ve gövdecikler güçlü görünüyor. Hücrelerin ilk incelemesi normal.\n\nDikkat Çekenler:\nA14-1.5 ve A14-1.9'un ikisinde de üç çenek var.\nA14-1.2'de mor çizgili bir desen görülüyor.
+ad:Week 3 Examination\n\nI've transplanted B02-3.01, 3.08, 3.10 and 3.15. The others have not formed a strong enough root bed to safely move. No further seeds have sprouted since Week 2.	3. Hafta İncelemesi\n\nB02-3.01, 3.08, 3.10 ve 3.15'i başka yere diktim. Ötekiler güvenle taşınacak kadar güçlü kök salmadı. 2. Haftadan bu yana başka tohum filizlenmedi.
+ad:Week 3 Examination\n\nAll seedlings have been successfully transplanted. Growth continues to appear healthy. Water intake is normal.	3. Hafta İncelemesi\n\nBütün fideler başarıyla başka yere dikildi. Büyüme sağlıklı görünmeye devam ediyor. Su alımı normal.
+ad:CASE 441-PI: Howe Public Intoxication\n\nEVIDENCE LOG ENTRY: WiHo-00\nOBJECT: 2x bottle "Boot n' Rally" Bourbon, empty\nSTATUS: In Precinct 8 evidence cabinet A02.\n\nEVIDENCE LOG ENTRY: WiHo-01\nOBJECT: 1x set of clothes, taken from Mr. Howe\nSTATUS: Deemed health hazard. Transferred to trash.\n	DAVA 441-PI: Howe Alenen Sarhoşluk\n\nDELİL KAYDI: WiHo-00\nNESNE: 2 şişe "Boot n' Rally" burbon, boş\nDURUM: 8. Karakol delil dolabı A02'de.\n\nDELİL KAYDI: WiHo-01\nNESNE: Bay Howe'dan alınan 1 takım giysi\nDURUM: Sağlığa zararlı bulundu. Çöpe atıldı.\n
+ad:Lily! It's fucking Lily! I'd recognize the bitch anywhere! Dreg brought the hostages from the raid up to my room and the second I saw her, I knew we were saved. \n\nNow Red'll have to deal with us... unless she prefers getting her sister back in pieces.	Lily! Lan bu Lily! O kaltağı nerede görsem tanırım! Dreg baskındaki rehineleri odama getirdi, onu gördüğüm an kurtulduğumuzu anladım.\n\nRed artık bizimle uğraşmak zorunda... kız kardeşini parça parça geri almak istemiyorsa tabii.
+ad:Hey Robert,\n\nWe all wanted to do something nice for you on your birthday. It's only fair since you've gotta work today! Come join us in the cafeteria for coffee and cake, everyone will be there.\n\n- T. Daniels\n\nP.S. You like devil's food cake, right?	Selam Robert,\n\nHepimiz doğum gününde sana güzel bir şey yapmak istedik. Bugün çalışmak zorunda kaldığına göre hakkın! Kahve ve pasta için kafeteryada bize katıl, herkes orada olacak.\n\n- T. Daniels\n\nNot: Çikolatalı pasta seversin, değil mi?
+ad:We hit Shamrock Taphouse before dawn. Cleaver snuck in and jammed the locks on all the exits. Then Torque let his dogs loose and the mutts took care of the rest.\n\nOnce the screaming stopped, we offered a deal. They took it. Now all that's left is Back Street Apparel. Then downtown is ours.	Yonca Meyhanesi'ni şafaktan önce bastık. Cleaver gizlice girip bütün çıkışların kilitlerini tıkadı. Sonra Torque köpeklerini saldı, gerisini itler halletti.\n\nÇığlıklar kesilince bir anlaşma önerdik. Kabul ettiler. Geriye bir tek Arka Sokak Giyim kaldı. Sonra şehir merkezi bizim.
+ad:No Sign of Lily	Lily'den İz Yok
+ad:We're overjoyed to have such a decorated war hero like Nate giving a speech in Concord. We should try to get him down here, too. It always brings in people (and funding).	Nate gibi madalyalı bir savaş kahramanının Concord'da konuşma yapmasından büyük mutluluk duyuyoruz. Onu buraya da getirmeye çalışmalıyız. Böyle şeyler hep insan (ve bağış) çeker.
+ad:Fuck. Fuck. Fuck. The man I sent to Beantown Brewery said there was no sign of Lil anywhere in the place. Tom must've moved her somewhere. I've sent out a crew to start looking for her.\n\nHang in there, Lil. We're coming.	Siktir. Siktir. Siktir. Beantown Bira Fabrikası'na yolladığım adam orada Lil'den hiç iz olmadığını söyledi. Tom onu başka yere taşımış olmalı. Onu aramaya bir ekip çıkardım.\n\nDayan Lil. Geliyoruz.
+ad:Sept. 2077 - Medal of Honor Scholarship Ceremony\nNov. 2077 - History of Mr.Gutsy\nDec. 2077 - Orphan Food Drive\nJan. 2078 - New Year Bingo	Eylül 2077 - Şeref Madalyası Burs Töreni\nKasım 2077 - Mr. Gutsy'nin Tarihi\nAralık 2077 - Yetimler İçin Yiyecek Toplama\nOcak 2078 - Yılbaşı Tombalası
+ad:Never seen so much food! When I told her we had her sister, Red though I was full of shit. But one letter from little sis cleared things up real quick. \n\nNow the crates are pouring in and so are the recruits. At this rate we'll be able to make a move on Corvega or DB Tech before the year's out.	Hayatımda bu kadar yiyecek görmedim! Red'e kız kardeşinin elimizde olduğunu söylediğimde palavra sıktığımı sandı. Ama küçük kardeşten gelen tek bir mektup işi hemen çözdü.\n\nŞimdi sandıklar yağıyor, yeni adamlar da öyle. Bu gidişle yıl bitmeden Corvega'ya ya da DB Tech'e saldırabiliriz.
+ad:Someone iced Red and her whole fucking crew! Gonna send out some scouts, make sure whoever cleared the place out ain't setting up shop. Then the stockpile's ours for the looting. Hope they didn't take too much.	Biri Red'i ve bütün ekibini temizlemiş! Birkaç gözcü yollayıp orayı temizleyenin yerleşmediğinden emin olacağım. Sonra erzak yağmalamak için bizim. Umarım fazla şey almamışlardır.
+ad:We tried to storm the stockpile but Lily, Red, and crew were dug in like ticks. Wiped out half our men before we could bolt. Dreg and Hook managed to grab a couple of hostages. Maybe we can trade them for a couple of snack cakes.\n\nLeast now we got fewer mouths to feed.	Erzak deposunu basmaya çalıştık ama Lily, Red ve ekibi kene gibi yapışmıştı. Biz kaçamadan adamlarımızın yarısını sildiler. Dreg ile Hook birkaç rehine almayı başardı. Belki onları birkaç kekle takas ederiz.\n\nEn azından artık doyuracak daha az boğaz var.
+ad:Someone cut down Tom and his boys, but there's still no sign of Lily. Thank god she got moved before it happened.\n\nWe'll find you, sis. Wherever you are.	Biri Tom'la adamlarını biçmiş ama Lily'den hâlâ iz yok. Tanrı'ya şükür, olaydan önce başka yere taşınmış.\n\nSeni bulacağız kardeşim. Nerede olursan ol.
+ad:Thank God. Someone put a bullet in Bosco over at DB Tech. Guy gave me the fucking creeps.	Tanrı'ya şükür. Biri DB Tech'te Bosco'ya kurşunu yapıştırmış. Herif tüylerimi ürpertiyordu.
+ad:Mayor Hancock's memories are... well, let's just say if you thought he was handsome and dangerous now, you should've seen him before he turned ghoul. And I thought I knew how to have a good time...	Başkan Hancock'un anıları... şöyle diyeyim, şimdi yakışıklı ve tehlikeli buluyorsan onu bir de hortlak olmadan önce görecektin. Ben de eğlenmeyi bildiğimi sanırdım...
+ad:Kill bodyguard first. Strangulation while she sleeps. Then load all doses of chems in the Old State House with poisons. Collateral damage possible, but losses acceptable without too much disruption to the business.	Önce korumayı öldür. O uyurken boğ. Sonra Eski Eyalet Binası'ndaki bütün kimyasal dozlarına zehir kat. Yan hasar olabilir ama işi fazla aksatmadığı sürece kayıplar kabul edilebilir.
+ad:Scrap shipments from Dunwich Borers have halted. Sent Bedlam to light the fire under the worms.	Dunwich Tüneli'nden hurda sevkiyatı durdu. O solucanların altındaki ateşi yaksın diye Bedlam'i yolladım.
+ad:Had to get Rufus to rebuild this terminal. I was on the Psycho high and I was typing and I just... man it was like I couldn't NOT be angry. Just started PUNCHING the keys, man! PUNCHING THEM! PUNCHING AND PUNCHING AND...\n\nI think maybe I should lie down...	Bu terminali Rufus'a yeniden yaptırmak zorunda kaldım. Psycho kafasındaydım, yazı yazıyordum ve... dostum, öfkelenMEMEK elimde değildi sanki. Tuşlara YUMRUK atmaya başladım, dostum! YUMRUK! YUMRUK ÜSTÜNE YUMRUK...\n\nSanırım biraz uzansam iyi olur...
+ad:A fellow working girl. Deserves a chance.\n\nBurn down the Third Rail as a warning. If she resists after that, clean shot to the head.	O da emekçi bir kadın. Bir şansı hak ediyor.\n\nUyarı olsun diye Üçüncü Ray'ı yak. Ondan sonra da direnirse kafasına temiz bir atış.
+ad:Mister Rubins has a standing deal to trade room and board in exchange for various handyman services.	Bay Rubins çeşitli tamirat işleri karşılığında burada yatıp yemek yiyor, anlaşmamız böyle.
+ad:Our entire staff for this hotel comprises myself and one remaining janitor, who I think only works here for easy access to Fred's chem stash.	Bu otelin bütün personeli benden ve geriye kalan tek bir hademeden ibaret. Onun da burada sırf Fred'in kimyasal zulasına yakın olmak için çalıştığını düşünüyorum.
+ad:Despite my sensible objections, Marowski has allowed Fred Allen to relocate the trifling remains of this family's once vast chem business to the basement.\n\nAt least that oaf sleeps down there instead of in the guest rooms. Heaven knows what kind of sty he's wallowing in.	Haklı itirazlarıma rağmen Marowski, Fred Allen'ın bu ailenin bir zamanlar devasa olan kimyasal işinden kalan kırıntıları bodruma taşımasına izin verdi.\n\nEn azından o hödük misafir odaları yerine aşağıda uyuyor. Nasıl bir domuz ahırında yuvarlandığını Tanrı bilir.
+ad:Occassionally rents a room here for "the acoustics" whatever that means.	Ara sıra "akustiği için" burada oda tutar, o da ne demekse.
+ad:Stan will always have a place here, of course. And to think, we used to have dozens of good men like him looking after this place.	Stan'in burada elbette her zaman yeri var. Bir zamanlar buraya göz kulak olan onun gibi onlarca iyi adamımız vardı, düşünsene.
+ad:HQ,\n\nDon't get me wrong, G gets results. But this close to origin we don't always need things shot to pieces. D's too busy and besides with all the nearby activity I need a real heavy. What about TW? Someone new? That last job attracted half of Cambridge to our location. Advise.\n\n- HR	Karargâh,\n\nYanlış anlamayın, G iş bitiriyor. Ama başlangıca bu kadar yakınken her şeyin paramparça edilmesi gerekmiyor. D çok meşgul, üstelik civardaki hareketlilik yüzünden bana gerçek bir ağır silahçı lazım. TW nasıl olur? Yeni biri? Son iş Cambridge'in yarısını yerimize çekti. Görüş bildirin.\n\n- HR
+ad:Clair's memories are quite vivid. Amari says she must have "one of those brains" with great attention to detail. Maybe that's why she's so meticulous.\n\nOh, and she sure had a cute husband back when she was younger. I can see why she misses him.	Clair'in anıları çok canlı. Amari onda ayrıntılara çok dikkat eden "o beyinlerden biri" olduğunu söylüyor. Belki bu kadar titiz olması bundandır.\n\nBir de gençliğinde pek tatlı bir kocası varmış. Onu neden özlediğini anlıyorum.
+ad:Pay off one of his associates. Good help is so hard to hold onto these days.	Ortaklarından birine para yedir. Bu günlerde iyi adamı elde tutmak çok zor.
+ad:Wait until Super Mutant or Raider attack. High explosives at key areas of the defensive perimeter. Relocation necessary afterwards as Goodneighbor would be left vulnerable.	Süper Mutant ya da Yağmacı saldırısını bekle. Savunma hattının kilit noktalarına güçlü patlayıcılar. Sonrasında Komşuköy savunmasız kalacağından yer değiştirmek gerek.
+ad:Weak recruits so far. They break instead of honing to an edge. May have to abandon operations in the Commonwealth altogether unless we uncover a better source.	Yeni gelenler şimdilik zayıf. Bilenip keskinleşecekleri yerde kırılıyorlar. Daha iyi bir kaynak bulamazsak Commonwealth'teki işleri tamamen bırakmamız gerekebilir.
+ad:TO: Michael F. Gelesky, Cpl\nFROM: Dr. Ramarijan\nSUBJECT: Hindu Kush: TPN Intercept\n\nWe need everything you can get from unknown broadcast TPN-03. HumINT, SigINT, anything. I cannot stress the importance enough. Daily updates. The second you have anything actionable run it over to Databank.	ALICI: Michael F. Gelesky, Onbaşı\nGÖNDEREN: Dr. Ramarijan\nKONU: Hindukuş: TPN Dinlemesi\n\nBilinmeyen TPN-03 yayınından alabildiğiniz her şeye ihtiyacımız var. İnsan istihbaratı, sinyal istihbaratı, ne olursa. Önemini ne kadar vurgulasam az. Her gün rapor. İşe yarar bir şey bulduğunuz an koşarak Veri Bankası'na götürün.
+ad:Oh man, I feel, like, "loquacious." I don't even know what that MEANS, man! But it's like my brain is just putting it all together faster than I can even process it.	Oha, dostum, kendimi şey hissediyorum, "belagatli." Bunun ne demek OLDUĞUNU bile bilmiyorum, dostum! Ama beynim her şeyi benim yetişemeyeceğim kadar hızlı birleştiriyor sanki.
+ad:No other name given. He's upstairs in the guest rooms and rarely leaves. At least he's quiet.	Başka bir ad vermedi. Üst kattaki misafir odalarında kalıyor, nadiren çıkıyor. En azından sessiz.
+ad:Good boys. They caught the beast. Brought me its head. \n\nBut now the other gangs need to know who the real monsters are.\n\nTime for us to make a statement.	Aferin çocuklarıma. Canavarı yakaladılar. Bana kellesini getirdiler.\n\nAma artık öteki çeteler gerçek canavarların kim olduğunu öğrenmeli.\n\nGözdağı verme vaktimiz geldi.
+ad:Sensors picked up digging sounds recently. Workers and guards being hired at high rates.\n\nWait until night. Sneak into hideout. Dismantle lights then kill one by one.	Algılayıcılar yakın zamanda kazı sesleri yakaladı. Hızla işçi ve koruma tutuluyor.\n\nGeceyi bekle. Sığınağa gizlice gir. Işıkları sök, sonra teker teker öldür.
+ad:Laser shot at long range. She is too close to home for outright assault to be viable without suspicion.	Uzak mesafeden lazer atışı. Doğrudan saldırı şüphe çekmeden yapılamaz, eve fazla yakın.
+ad:There is no sky.\nWhen I wake up.\nRusted steel is what I see.\nThe smell of blood.\nI know the day is starting.\nBut I don't see the Sun.\n	Gökyüzü yok.\nUyandığım zaman.\nPaslı çelik görürüm.\nKan kokusu.\nGünün başladığını bilirim.\nAma Güneş'i göremem.\n
+ad:Vadim:\n\nPlease at least do your part of the cleaning and keep the bar tidy. Scarlett already cleans half the rooms, the tables, and the patio. I do the rest. May I remind you that I am not Mother, yes?\n\nYefim	Vadim:\n\nLütfen hiç değilse temizlikte payına düşeni yap ve barı derli toplu tut. Scarlett zaten odaların yarısını, masaları ve verandayı temizliyor. Gerisini ben yapıyorum. Annen olmadığımı hatırlatırım, tamam mı?\n\nYefim
+ad:The detective's secretary. Came for a consultation. Will have to follow up with her, perhaps over drinks.	Dedektifin sekreteri. Danışmaya geldi. Onunla yeniden görüşmem gerekecek, belki birer içki eşliğinde.
+ad:America works hard and so do you. Why not bring the same comfort you enjoy at work to your own home?\n\nLook no further. This setpiece you're looking at now can be yours. Don't hesitate, buy now! Contact a sale associate now and bring this beautiful setpiece back home with you...today!	Amerika çok çalışıyor, siz de öyle. İşte bulduğunuz rahatlığı neden kendi evinize de taşımayasınız?\n\nBaşka yerde aramayın. Şu an baktığınız takım sizin olabilir. Tereddüt etmeyin, hemen alın! Bir satış görevlisiyle görüşün ve bu güzel takımı evinize götürün... hem de bugün!
+ad:Poem: I Dance in the Dark	Şiir: Karanlıkta Dans Ederim
+ad:Entered By: Virgil.B\n\nNotes:\nNothing new. Always the same. Have entered formal complaint with Directorate; these tests are not bringing in any valuable information. The organics project was spun off decades ago. Why do we insist on continuing this?	Giren: Virgil.B\n\nNotlar:\nYeni bir şey yok. Hep aynı. Yönetim'e resmî şikâyette bulundum; bu testler hiçbir değerli bilgi sağlamıyor. Organik projesi onlarca yıl önce ayrıldı. Buna devam etmekte neden ısrar ediyoruz?
+ad:This is your reminder, Myrna, that Percy is due for maintenance soon. He's the only one I can really trust. A machine that KNOWS he's a machine. Why couldn't they have stopped there, huh? What's the point in making a robot that thinks it's human? Synths ARE NOT human.	Bu sana hatırlatma, Myrna: Percy'nin bakım vakti yaklaşıyor. Gerçekten güvenebildiğim tek kişi o. Makine olduğunu BİLEN bir makine. Neden orada duramadılar ki? Kendini insan sanan robot yapmanın ne anlamı var? Sentetikler insan DEĞİLDİR.
+ad:I dance in the dark.\nNo one can see me.\nNot even myself.\nJust me and my body.\nFloating free in the air.\nSometimes it's joyous.\nSometimes... chair.\nOh chair.\nI really sould have moved you.\nOver there.	Karanlıkta dans ederim.\nKimse beni göremez.\nBen bile.\nSadece ben ve bedenim.\nHavada özgürce süzülürüz.\nBazen neşe doludur.\nBazen... sandalye.\nAh sandalye.\nSeni gerçekten çekmeliydim.\nŞu tarafa.
+ad:Do you work from home?	Evden mi çalışıyorsun?
+ad:Entered By: DIRECTOR OVERRIDE AZ-99\n\nNotes:\n--REDACTED--\n\nAll inquiries about this project should now go straight to the Director. The lab will be offline until further notice.	Giren: MÜDÜR YETKİSİ AZ-99\n\nNotlar:\n--SANSÜRLENDİ--\n\nBu projeyle ilgili bütün sorular artık doğrudan Müdür'e iletilmelidir. Laboratuvar ikinci bir duyuruya kadar kapalı kalacaktır.
+ad:Now this one was a surprise. Old Abbot. Now there is a man of few words.\n\nList of procedures done: Nasty scar across the abdomen. Rebuffed any attempts to question where it was from. Easy enough to remove for a man of my talents, however.	Bu gerçekten sürpriz oldu. İhtiyar Abbot. Az konuşan bir adamdır kendisi.\n\nYapılan işlemler: Karnında boydan boya kötü bir yara izi. Nereden kaldığını sorma çabalarımı geri çevirdi. Yine de benim yeteneğimdeki biri için silmesi kolay.
+ad:I cry when they deliver the carcass.\nThere was life there once.\nProud and majestic.\nThe Brahmin does not hate us.\nBut we kill it.\nWe eat it.\nWe survive because it dies.\nSo I cry.\nI cry when they deliver the carcass.\nBecause someone has to say goodbye.	Leşi getirdiklerinde ağlarım.\nOrada bir zamanlar hayat vardı.\nGururlu ve görkemli.\nAngus bizden nefret etmez.\nAma biz onu öldürürüz.\nOnu yeriz.\nO öldüğü için yaşarız.\nBu yüzden ağlarım.\nLeşi getirdiklerinde ağlarım.\nÇünkü birinin veda etmesi gerekir.
+ad:Do you like to work?	Çalışmayı sever misin?
+ad:Prisoner: D. Clarke (CL-312I)\nRank: Initiate\nCharges: Larceny, Dereliction, Aiding the Enemy\n\nNotes: Initiate Clarke is to be held pending trial by the Elder.\n\nStatus: Incarcerated	Mahkûm: D. Clarke (CL-312I)\nRütbe: Er\nSuçlamalar: Hırsızlık, Görevi İhmal, Düşmana Yardım\n\nNotlar: Er Clarke, Kadim tarafından yargılanana dek gözaltında tutulacaktır.\n\nDurum: Hapiste
+ad:Tower Tom's been pushing east. In no time will be directly on our trade route. Keeps chasing away (and in one case killing) messengers. Clear we can't deal with him - could be a real problem.	Tosun Tom doğuya doğru ilerliyor. Yakında tam ticaret yolumuzun üstünde olacak. Ulaklarımızı kovalayıp duruyor (birini de öldürdü). Onunla anlaşamayacağımız belli - gerçek bir sorun olabilir.
+ad:That two-bit thief Zeller. Takes in one hand and then hits our caravans with the other. Got to play dumb. At this point, worth hiring some help. Someone reliable, someone that can take out his "army."	Şu üç kuruşluk hırsız Zeller. Bir eliyle alıyor, öbür eliyle kervanlarımızı vuruyor. Anlamazdan gelmeliyim. Artık adam tutmaya değer. Güvenilir biri, "ordusunu" ortadan kaldırabilecek biri.
+ad:Jared's drop - mainly Jet and Psycho. Took a pass on Chem for Kids, but AJ's still got the best prices on the normal garbage. As long as he accepts chems it won't be a problem paying him off.	Jared'in teslimatı - çoğunlukla Jet ve Psycho. Çocuklara kimyasal işini pas geçtim ama sıradan malda en iyi fiyat hâlâ AJ'de. Kimyasal kabul ettiği sürece ona para yedirmek sorun olmaz.
+ad:Monthly with Wire, no issues. Not even a hint of trouble with his boys, thankfully. Getting pressure to lower payment. Hello, remember last time? Maybe some sort of cap equivalent will work?	Wire ile aylık görüşme, sorun yok. Neyse ki adamlarında bela belirtisi bile yok. Ödemeyi düşürmem için sıkıştırıyorlar. Hey, geçen seferi unuttunuz mu? Belki kapak karşılığı bir şey işe yarar?
+ad:Prisoner: L. Rhys (RS-104K)\nRank: Knight\nCharges: Disorderly Conduct\n\nNotes: Due to Knight Rhys's recent acts of uncommon valor, all charges have been dropped.\n\nStatus: Released	Mahkûm: L. Rhys (RS-104K)\nRütbe: Şövalye\nSuçlamalar: Huzuru Bozma\n\nNotlar: Şövalye Rhys'in son dönemdeki olağanüstü cesareti sebebiyle bütün suçlamalar düşürüldü.\n\nDurum: Serbest
+ad:Medical File OG-133ES\nEngineering Scribe Osridge\n\nPatient suffering from discoloration/rash, pustules and radioactive residue in groin area. Symptoms consistent with sexually-transmitted disease from Ghoul species. Patient treated and report has been sent to Proctor Ingram as per regulations.	Tıbbi Dosya OG-133ES\nMühendislik Kâtibi Osridge\n\nHastanın kasık bölgesinde renk değişimi/döküntü, irinli kabarcıklar ve radyoaktif kalıntı var. Belirtiler Hortlak türünden cinsel yolla bulaşan hastalıkla uyumlu. Hasta tedavi edildi, yönetmelik gereği rapor Denetçi Ingram'a gönderildi.
+ad:Uploading command subroutines............................................................................................................................\n\n           !!SYSTEM ERROR!!\n\nBreach detected in propellent injection system.\nCatastrophic failure likely, please clear the area!	Komut alt yordamları yükleniyor............................................................................................................................\n\n           !!SİSTEM HATASI!!\n\nYakıt püskürtme sisteminde sızıntı algılandı.\nFelaketle sonuçlanabilecek arıza bekleniyor, lütfen bölgeyi boşaltın!
+ad:Proposal:\n\nPre-war plasma weapons exist, albeit in a somewhat primitive state. Samples have been collected; with work from a dedicated research team said weapons could be improved upon dramatically.\n\nApproval\n\nPending - Li.M\nNotes: Something to consider, after Phase Three is complete	Öneri:\n\nSavaş öncesinden kalma plazma silahları var, ama biraz ilkeller. Örnekler toplandı; bu işe ayrılmış bir araştırma ekibiyle söz konusu silahlar büyük ölçüde geliştirilebilir.\n\nOnay\n\nBeklemede - Li.M\nNotlar: Üçüncü Aşama tamamlandıktan sonra düşünülecek bir şey
+ad:Incident 2049\nPatient: Director\nPresenting Symptom: Dizziness, shortness of breath\n\nNotes: Test results revealed...\n\nREDACTED\n\nDIRECTOR OVERRIDE AZ-77	Olay 2049\nHasta: Müdür\nBelirtiler: Baş dönmesi, nefes darlığı\n\nNotlar: Test sonuçlarına göre...\n\nSANSÜRLENDİ\n\nMÜDÜR YETKİSİ AZ-77
+ad:Latest batch of food from hydroponics shows increased vitamin-D content; should help with the deficiencies I've been seeing lately.	Topraksız tarımdan gelen son yiyecek partisinde D vitamini daha yüksek; son zamanlarda gördüğüm eksikliklere iyi gelecektir.
+ad:Incident 2058\nPatient: REDACTED\nPresenting symptom: Severe blunt trauma to upper torso\n\nNotes: Injuries received in FEV lab\n\nREDACTED\n\nDIRECTOR OVERRIDE AZ-77	Olay 2058\nHasta: SANSÜRLENDİ\nBelirtiler: Gövdenin üst kısmında ağır künt travma\n\nNotlar: Yaralanma ZEV laboratuvarında oldu\n\nSANSÜRLENDİ\n\nMÜDÜR YETKİSİ AZ-77
+ad:Overwhelmed, hours in surgery, not even a surgeon. Military has started turning people away. Major SSS has ordered a full stop on any incoming patients not of their unit. City council member tried get through and was killed	Yetişemiyoruz, saatlerdir ameliyattayım, cerrah bile değilim. Ordu insanları geri çevirmeye başladı. Binbaşı SSS kendi birliğinden olmayan hiçbir hastanın alınmamasını emretti. Bir belediye meclis üyesi geçmeye çalıştı ve öldürüldü
+ad:Military extracted me from a shelter, brought me here. Med students are still here except for one who tried to leave and was killed by a looter	Ordu beni bir sığınaktan çıkarıp buraya getirdi. Tıp öğrencileri hâlâ burada, yalnız biri ayrılmaya kalktı ve bir yağmacı tarafından öldürüldü
+ad:I thought I was over the stuff. I thought if I ever saw it again, it wouldn't have power over me. I was wrong. It's taking every ounce of my willpower to stay here locked in my room...	O şeyi aştığımı sanıyordum. Bir daha görsem üzerimde gücü olmaz sanıyordum. Yanılmışım. Odamda kilitli kalmak için bütün irademi kullanıyorum...
+ad:Major Howell ordered Director FF to pull the plug on all life support patients, conserve resources for military personel. One of the techs blew out his back helping carry in wounded soldiers and they wouldn't spare him pain killers. going to try to slip some to him later tonight	Binbaşı Howell, askerî personele kaynak kalsın diye Müdür FF'ye yaşam desteğindeki bütün hastaların fişini çekmesini emretti. Teknisyenlerden biri yaralı askerleri taşırken belini sakatladı, ona ağrı kesici bile vermediler. Bu gece ona gizlice biraz vermeye çalışacağım
+ad:Repair Order: 098A112\n\nOkay, now I'm convinced Reinhardt is paranoid. He's had me put in automated security turrets in the main hallway outside his office. You'd think we were working for the military instead of just the United States Space Administration.	Onarım Emri: 098A112\n\nTamam, artık Reinhardt'ın paranoyak olduğuna eminim. Bana ofisinin önündeki ana koridora otomatik güvenlik taretleri taktırdı. Gören de Birleşik Devletler Uzay İdaresi'ne değil orduya çalışıyoruz sanır.
+ad:Another unwanted gift from my loving brother. Still, it might be interesting to play around with.	Sevgili kardeşimden istenmeyen bir hediye daha. Yine de kurcalaması ilginç olabilir.
+ad:Apparently the RobCo techs don't even know how their own systems work. I mean, it's just a simple bat file in the root directory of the database server for crying out loud. Hardly the hack of the century or anything. :)	Anlaşılan RobCo teknisyenleri kendi sistemlerinin nasıl çalıştığını bile bilmiyor. Yahu altı üstü veritabanı sunucusunun kök dizininde basit bir bat dosyası. Yüzyılın hacklemesi falan değil yani. :)
+ad:Ericka, I'm sorry.\n\nI know I haven't been the best husband, but I've done everything I can to try to protect you since the attack. If you are reading this, I hope it is because you finished the project and can use the radio to signal for extraction.\n\nI can't hold out any longer.	Ericka, özür dilerim.\n\nEn iyi koca olmadığımı biliyorum ama saldırıdan beri seni korumak için elimden geleni yaptım. Bunu okuyorsan umarım projeyi bitirdiğin ve kurtarma çağrısı için telsizi kullanabildiğin içindir.\n\nDaha fazla dayanamayacağım.
+ad:Was playing around with some new ideas, and hit upon a good gag. I wonder how long it will take Jack to figure it out?	Yeni fikirlerle oynarken güzel bir şaka buldum. Acaba Jack'in çözmesi ne kadar sürecek?
+ad:I went off the serum for a whole month. I thought I could stick with it this time, but - when you actually feel yourself getting older by the day, and know you can fix it... It's hard to give up youth and beauty, voluntarily. I bet most people couldn't do it, if they had the choice.	Serumu tam bir ay bıraktım. Bu kez dayanabilirim sandım ama - günden güne yaşlandığını gerçekten hissedip bunu düzeltebileceğini bilmek... Gençlikten ve güzellikten gönüllü vazgeçmek zor. Seçme şansları olsa çoğu insan yapamazdı bence.
+ad:If the lock resists, release [RotateLock] and use the mouse to reposition the bobby pin.	Kilit direnirse [RotateLock] tuşunu bırak ve tokayı fareyle yeniden konumlandır.
+ad:[LOG] Liberty Prime is back online.	[KAYIT] Liberty Prime yeniden devrede.
+ad:LOCKPICKING\nAdjust the bobby pin with [RotatePick].\n\nUse [RotateLock] to turn the screwdriver.\n\nIf the spot you've chosen is correct, the lock will rotate and open.\n\nIf the lock resists, release [RotateLock] and use [RotatePick] to reposition the bobby pin.	KİLİT AÇMA\nTokayı [RotatePick] ile ayarla.\n\nTornavidayı çevirmek için [RotateLock] kullan.\n\nSeçtiğin nokta doğruysa kilit döner ve açılır.\n\nKilit direnirse [RotateLock] tuşunu bırak ve tokayı [RotatePick] ile yeniden konumlandır.
+ad:Test firing completed with an efficiency rating of 96.7 percent.	Deneme atışı yüzde 96,7 verimle tamamlandı.
+ad:All citizens please clear the area and find cover. There is an 95.23 percent chance of collateral damage.	Bütün vatandaşlar lütfen bölgeyi boşaltıp siper alsın. Yüzde 95,23 olasılıkla çevre zararı oluşacak.
+ad:When adventuring without a companion, you have 25 more action points.	Yoldaşsız maceraya çıktığında 25 fazla aksiyon puanın olur.
+ad::::SYSTEM ERROR:::\n\nSubsystem access cannot be established due to [UNKNOWN ERROR].\n\nPlease alert management and repair staff.	:::SİSTEM HATASI:::\n\n[BİLİNMEYEN HATA] nedeniyle alt sistem erişimi kurulamıyor.\n\nLütfen yönetime ve onarım personeline haber verin.
+ad:ERROR: Procedure Hein442GZ012 "Gazelle" In Progress\n\nPlease wait until Incubation is complete before selecting a new command.\n\n	HATA: Hein442GZ012 "Ceylan" İşlemi Sürüyor\n\nYeni komut seçmeden önce lütfen Kuluçka tamamlanana kadar bekleyin.\n\n
+ad:Nuka-World Status:\nNuka-Town U.S.A. - CLOSED\nKiddie Kingdom - CLOSED\nGalactic Zone - CLOSED\nDry Rock Gulch - CLOSED\nSafari Adventure - CLOSED\nWorld of Refreshment - CLOSED	Nuka-World Durumu:\nNuka-Town - KAPALI\nKüçükler Krallığı - KAPALI\nGalaktik Bölge - KAPALI\nKurak Kaya Vadi - KAPALI\nSafari Macerası - KAPALI\nFerahlama Dünyası - KAPALI
+ad:Rollout of the Escape to Adventure branding so far has met with very good success. Market studies are showing that 87% of test group subjects feel "Excited" and "Intrigued" by the print ads. 56% said they would be likely to buy a bottle of Vim after seeing these ads. We're still having trouble developing a name for the female figure, which could help in audience branding recognition. Casting has stalled as well due to problems with finance.	"Maceraya Kaçış" markasının tanıtımı şimdiye dek çok başarılı geçti. Pazar araştırmaları, deney grubundakilerin %87'sinin basılı reklamlar karşısında "Heyecanlı" ve "Meraklı" hissettiğini gösteriyor. %56'sı bu reklamları gördükten sonra bir şişe Vim almasının muhtemel olduğunu söyledi. Kadın figürüne hâlâ bir ad bulamıyoruz, oysa bu ad kitlenin markayı tanımasına yardımcı olurdu. Oyuncu seçimi de mali sorunlar yüzünden durdu.
+# Fallout 4: aynı yerin, grubun ve yaratığın her satırda aynı adla geçmesi ("terim:" ile aynı kurallar).
+terim4:Goodneighbor|Goodneighbor,İyi Komşu,İyi komşu,iyi Komşu,Good Neighbor,İyi komşular,İyi Komşular	Komşuköy
+terim4:Diamond City|Diamond City,Elmas Şehir,Elmas şehir,ElmasŞehir	Elmasşehir
+terim4:Commonwealth|İngiliz Milletler Topluluğu,Milletler Topluluğu	Commonwealth
+terim4:Ghouls|Ghouls,Gulyabaniler,Ghoullar	Hortlaklar
+terim4:Ghoul|Ghoul,Gulyabani	Hortlak
+terim4:ghoul|gulyabani	hortlak
+terim4:Mirelurks|Mirelurklar,Mirelurk'lar	Bataklık Yengeçleri*
+terim4:Mirelurk|Mirelurk	Bataklık Yengeci*
+terim4:Minutemen|Minutemen,Dakikalar	Fedailer
+terim4:Minuteman|Minuteman,Dakika Adamı	Fedai
+terim4:Gunners|Gunners,Nişancılar,Topçular,Silahşörler,Gunnerlar,Gunner'lar	Silahşorlar
+terim4:Gunner|Gunner,Nişancı,Topçu,Silahşör	Silahşor
+terim4:Children of Atom|Children of Atom,Atom'un Çocukları,Atomun Çocukları	Atom Çocukları*
+terim4:Super Mutant|Süper mutant,Super Mutant,süpermutant	Süper Mutant
+terim4:Far Harbor|Uzak Liman	Far Harbor
+terim4:Memory Den|Memory Den,Hafıza Odası,Hafıza Sığınağı,Hafıza sığınağı	Hatıralar Salonu*
+terim4:Third Rail|Third Rail,Üçüncü ray	Üçüncü Ray
+terim4:Elder Maxson|Elder Maxson,İhtiyar Maxson	Kadim Maxson
+terim4:Mister Handy|Bay Kullanışlı,Mister Handy,Mr Handy,Bay Handy,Beyefendi Handy	Mr. Handy
+terim4:Mr. Handy|Bay Kullanışlı,Mister Handy,Mr Handy,Bay Handy	Mr. Handy
+terim4:Pip-Boy|Pipboy,PipBoy,Pip-boy	Pip-Boy
+terim4:Raiders|Raiders,Haydutlar,Yağmacıs	Yağmacılar
+terim4:Raider|Raider,Haydut	Yağmacı
+terim4:Brahmin|Brahmin	Angus
+terim4:Overboss|Overboss	Patron
+terim4:Nuka-Cola|Nuka-Cola,Nuka-kola,Nuka Cola	Nuka-Kola
+terim4:Holotape|Holobant	Holoteyp
+terim4:Vault-Tec|Sığınak-tec,Vault-Tec	Sığınak-Tec
+terim4:Vault-tec|Sığınak-tec	Sığınak-Tec
+terim4:Scribe|Scribe,Katip	Kâtip
+ek:Elmasşehir	ir
+ek:Komşuköy	öy
+ek:Angus	us
+ek:Handy	i
+ek:Harbor	or
+ek:Nuka-Kola	la
+ek:Sığınak-Tec	ek
+yama:LAST UPDATED: 9/23/77|23.09.2017	23.09.2077
+yama:LAST UPDATED: 7/20/77|20.07.2017	20.07.2077
+# Yazım yanlışları: yalnız metnin içindeki tek sözcük düzeltilir, büyük/küçük harf düzeni korunur.
+yazim:aaldık	aldık
+yazim:aamacı	amacı
+yazim:aancak	ancak
+yazim:aaptal	aptal
+yazim:acaip	acayip
+yazim:acımıasız	acımasız
+yazim:adaamlar	adamlar
+yazim:adamalrına	adamlarına
+yazim:adındkai	adındaki
+yazim:aedrik	daedrik
+yazim:afusion	fusion
+yazim:agır	ağır
+yazim:agırlık	ağırlık
+yazim:akdar	kadar
+yazim:akillarini	akıllarını
+yazim:alabiliim	alabilirim
+yazim:alabiliyorm	alabiliyorum
+yazim:alacagım	alacağım
+yazim:alacaklr	alacaklar
+yazim:alacağınıı	alacağını
+yazim:alamaycak	alamayacak
+yazim:alamaycaksın	alamayacaksın
+yazim:alanındakı	alanındaki
+yazim:albernathy	abernathy
+yazim:aldi	aldı
+yazim:aldmış	almış
+yazim:aldığmız	aldığımız
+yazim:aldığnı	aldığını
+yazim:almişlar	almışlar
+yazim:almlıyız	almalıyız
+yazim:alılrlar	alırlar
+yazim:amacin	amacın
+yazim:anahtasrı	anahtarı
+yazim:anathar	anahtar
+yazim:anaşma	anlaşma
+yazim:anlaıyorum	anlıyorum
+yazim:anlaşmayi	anlaşmayı
+yazim:anldadığını	anladığını
+yazim:anldım	anladım
+yazim:anllattığını	anlattığını
+yazim:anlmayacağım	anlamayacağım
+yazim:anltabilirim	anlatabilirim
+yazim:anlyışlı	anlayışlı
+yazim:annenın	annenin
+yazim:anthiochus	antiochus
+yazim:anticohus	antiochus
+yazim:antık	antik
+yazim:aonlar	onlar
+yazim:apaçik	apaçık
+yazim:aptalça	aptalca
+yazim:araclığıyla	aracılığıyla
+yazim:arakdaş	arkadaş
+yazim:arakdaşı	arkadaşı
+yazim:arakdaşım	arkadaşım
+yazim:aralarina	aralarına
+yazim:arddından	ardından
+yazim:arentino	aretino
+yazim:argonyaıların	argonyalıların
+yazim:arinmiş	arınmış
+yazim:arkadşaım	arkadaşım
+yazim:arkadşaın	arkadaşın
+yazim:arkadşlar	arkadaşlar
+yazim:arkalarındsan	arkalarından
+yazim:arkaoda	arka oda
+yazim:arkdaşım	arkadaşım
+yazim:arkrep	akrep
+yazim:artiyum	atriyum
+yazim:arıtk	artık
+yazim:asik	aşık
+yazim:aslındaç	aslında
+yazim:assultron	assaultron
+yazim:asırı	aşırı
+yazim:atanmis	atanmış
+yazim:ateşı	ateşi
+yazim:atlaayan	atlayan
+yazim:atrık	artık
+yazim:atöyle	atölye
+yazim:ayaga	ayağa
+yazim:aycıları	avcıları
+yazim:ayilar	ayılar
+yazim:ayir	ayır
+yazim:ayisi	ayısı
+yazim:aylaar	aylar
+yazim:ayni	aynı
+yazim:ayrica	ayrıca
+yazim:ayrilmayi	ayrılmayı
+yazim:azıdan	azından
+yazim:azındna	azından
+yazim:açilabilir	açılabilir
+yazim:açilacaktir	açılacaktır
+yazim:açilmasi	açılması
+yazim:açldı	açıldı
+yazim:açmıycam	açmayacağım
+yazim:açıkca	açıkça
+yazim:açıkcası	açıkçası
+yazim:açıklmamama	açıklamama
+yazim:açııkça	açıkça
+yazim:aışveriş	alışveriş
+yazim:aşşağıda	aşağıda
+yazim:aşşağıdaki	aşağıdaki
+yazim:aşşağısında	aşağısında
+yazim:aşşağıya	aşağıya
+yazim:babani	babanı
+yazim:babşka	başka
+yazim:bagışıklık	bağışıklık
+yazim:bakınn	bakın
+yazim:baltasi	baltası
+yazim:bareziah	barenziah
+yazim:barisin	barışın
+yazim:barjında	barajında
+yazim:barışcıl	barışçıl
+yazim:bashe	bahse
+yazim:baskalarının	başkalarının
+yazim:baskanı	başkanı
+yazim:baskent	başkent
+yazim:baskınçı	baskını
+yazim:baslamış	başlamış
+yazim:baslangıç	başlangıç
+yazim:baslikli	başlıklı
+yazim:basşrahip	başrahip
+yazim:baykan	başkan
+yazim:bazi	bazı
+yazim:bazıalrı	bazıları
+yazim:bağirma	bağırma
+yazim:başarıy	başarıya
+yazim:başin	başın
+yazim:başkalasım	başkalaşım
+yazim:başldı	başladı
+yazim:başlmayayım	başlayayım
+yazim:başımza	başımıza
+yazim:bbence	bence
+yazim:beanotown	beantown
+yazim:beinmle	benimle
+yazim:beiraz	biraz
+yazim:bellki	belki
+yazim:benceo	bence
+yazim:benzsersiz	benzersiz
+yazim:beyfendi	beyefendi
+yazim:beçki	bekçi
+yazim:bigli	bilgi
+yazim:biiyor	biliyor
+yazim:biiyorum	biliyorum
+yazim:biizm	bizim
+yazim:biktim	bıktım
+yazim:bildiğmiz	bildiğimiz
+yazim:bilee	bile
+yazim:bilgier	bilgiler
+yazim:bilirisn	bilirsin
+yazim:biliyormusun	biliyor musun
+yazim:biliyormusunuz	biliyor musunuz
+yazim:biliyorusn	biliyorsun
+yazim:bilmyoruz	bilmiyoruz
+yazim:bilrilerini	birilerini
+yazim:bilyiorsundur	biliyorsundur
+yazim:biolojik	biyolojik
+yazim:birakamam	bırakamam
+yazim:birbirimze	birbirimize
+yazim:birisnin	birisinin
+yazim:birkac	birkaç
+yazim:birlesmiş	birleşmiş
+yazim:birlkte	birlikte
+yazim:birllikte	birlikte
+yazim:birşey	bir şey
+yazim:birşeye	bir şeye
+yazim:birşeyi	bir şeyi
+yazim:birşeyin	bir şeyin
+yazim:birşeyler	bir şeyler
+yazim:bittiğiini	bittiğini
+yazim:bizzi	bizi
+yazim:biırakacak	bırakacak
+yazim:bişey	bir şey
+yazim:bişeyler	bir şeyler
+yazim:bkeçi	bekçi
+yazim:boetha	boethia
+yazim:bombların	bombaların
+yazim:bowlıng	bowling
+yazim:brobco	robco
+yazim:bualcağını	bulacağını
+yazim:budluğun	bulduğun
+yazim:bulabilirsinn	bulabilirsin
+yazim:bulabilirsniz	bulabilirsiniz
+yazim:bulamadik	bulamadık
+yazim:bulamadm	bulamadım
+yazim:bulbildin	bulabildin
+yazim:bulduguma	bulduğuma
+yazim:buldğunda	bulduğunda
+yazim:bulunuğu	bulunduğu
+yazim:bunna	buna
+yazim:bunnda	bunda
+yazim:buradna	burada
+yazim:buralra	buralara
+yazim:buyuk	büyük
+yazim:byücüsü	büyücüsü
+yazim:böglenin	bölgenin
+yazim:bölgedki	bölgedeki
+yazim:bölgesindden	bölgesinden
+yazim:büyülüeri	büyüleri
+yazim:büüyülübuz	büyülübuz
+yazim:bır	bir
+yazim:bırakamazzsın	bırakamazsın
+yazim:bırakamzsın	bırakamazsın
+yazim:bırakcağım	bırakacağım
+yazim:bırakp	bırakıp
+yazim:bırakıyoum	bırakıyorum
+yazim:bıraz	biraz
+yazim:calışıyordum	çalışıyordum
+yazim:cascabell	cascabel
+yazim:cehennemn	cehennem
+yazim:cesaerti	cesareti
+yazim:cevaım	cevabım
+yazim:cevhleri	cevheri
+yazim:cheydinhall	cheydinhal
+yazim:ciddden	cidden
+yazim:ciira	ciirta
+yazim:cizmeleri	çizmeleri
+yazim:cocuklarının	çocuklarının
+yazim:cocuğun	çocuğun
+yazim:cok	çok
+yazim:commonwealt	commonwealth
+yazim:crantiuss	crantius
+yazim:crocer	crocker
+yazim:cuce	cüce
+yazim:curuk	çürük
+yazim:cyrlarne	cylarne
+yazim:dag	dağ
+yazim:dahaa	daha
+yazim:dakıkanızı	dakikanızı
+yazim:davranıyorusn	davranıyorsun
+yazim:davranışlarındna	davranışlarından
+yazim:dedikleine	dediklerine
+yazim:dediğm	dediğim
+yazim:delhpine	delphine
+yazim:delpine	delphine
+yazim:demokrası	demokrasi
+yazim:denedğim	denediğim
+yazim:denetçii	denetçi
+yazim:destetği	desteği
+yazim:devammı	devamı
+yazim:değiilim	değilim
+yazim:değiilsin	değilsin
+yazim:değilekn	değilken
+yazim:değilller	değiller
+yazim:değilm	değilim
+yazim:değilmi	değil mi
+yazim:değisin	değilsin
+yazim:değişmeiş	değişmiş
+yazim:değiştirdinn	değiştirdin
+yazim:değiştirebilirm	değiştirebilirim
+yazim:değiştrin	değiştirin
+yazim:değli	değil
+yazim:değliz	değiliz
+yazim:değşitirebilir	değiştirebilir
+yazim:dikkatlı	dikkatli
+yazim:dinleyci	dinleyici
+yazim:divath	divayth
+yazim:diyalogu	diyaloğu
+yazim:dişinda	dışında
+yazim:doalbında	dolabında
+yazim:dogru	doğru
+yazim:dokungaç	dokunaç
+yazim:dokzulara	dokuzlara
+yazim:dolayiı	dolayı
+yazim:dolaşmasıan	dolaşmasına
+yazim:dolaşıyorz	dolaşıyoruz
+yazim:dorğu	doğru
+yazim:dorğuca	doğruca
+yazim:dostalrım	dostlarım
+yazim:dotum	dostum
+yazim:doğddu	doğdu
+yazim:doğrdudan	doğrudan
+yazim:doğtu	doğru
+yazim:drellaine	drelliane
+yazim:dreug	dreugh
+yazim:drurumda	durumda
+yazim:dunyayi	dünyayı
+yazim:durumna	duruma
+yazim:duydğuma	duyduğuma
+yazim:duymmayı	duymayı
+yazim:duyudğuma	duyduğuma
+yazim:duyuyoorum	duyuyorum
+yazim:dyanlış	yanlış
+yazim:dyarın	diyarın
+yazim:dödün	döndün
+yazim:dödürmek	döndürmek
+yazim:dödüğünde	döndüğünde
+yazim:döndüğüdne	döndüğünde
+yazim:döndüğümzde	döndüğümüzde
+yazim:dönemk	dönmek
+yazim:dönmezç	dönmez
+yazim:dönmüs	dönmüş
+yazim:dönup	dönüp
+yazim:dövüs	dövüş
+yazim:dünmer	dunmer
+yazim:düzeine	düzine
+yazim:düşmanllarımız	düşmanlarımız
+yazim:düşmş	düşmüş
+yazim:düştügünde	düştüğünde
+yazim:düşümre	düşürme
+yazim:düşüneblirsin	düşünebilirsin
+yazim:düşünüüyorsun	düşünüyorsun
+yazim:düşünüğünü	düşündüğünü
+yazim:düşürlmüş	düşürülmüş
+yazim:düşüsü	düşüşü
+yazim:düşüyör	düşüyor
+yazim:dğeişmedi	değişmedi
+yazim:dğeiştirecek	değiştirecek
+yazim:dğmesi	düğmesi
+yazim:dışarıdakı	dışarıdaki
+yazim:ebevynleri	ebeveynleri
+yazim:edcek	edecek
+yazim:edceğine	edeceğine
+yazim:edebmiyorum	edemiyorum
+yazim:edecceğini	edeceğini
+yazim:edeeceksin	edeceksin
+yazim:edeeksin	edeceksin
+yazim:edemedği	edemediği
+yazim:edemiyrum	edemiyorum
+yazim:edilmistir	edilmiştir
+yazim:ediorum	ediyorum
+yazim:edmek	etmek
+yazim:edrim	ederim
+yazim:eeder	eder
+yazim:eerim	ederim
+yazim:efendimın	efendimin
+yazim:efenndim	efendim
+yazim:eger	eğer
+yazim:egitimi	eğitimi
+yazim:eglence	eğlence
+yazim:ejderrha	ejderha
+yazim:ejerha	ejderha
+yazim:ekspress	ekspres
+yazim:eksra	ekstra
+yazim:elferi	elfleri
+yazim:elferin	elflerin
+yazim:elftlerin	elflerin
+yazim:elimndeki	elimdeki
+yazim:elimzdeki	elimizdeki
+yazim:elindenn	elinden
+yazim:ellle	elle
+yazim:elçişi	elçisi
+yazim:emiim	eminim
+yazim:eminm	eminim
+yazim:emniyetl	emniyetli
+yazim:endişelnme	endişelenme
+yazim:enfret	nefret
+yazim:enrede	nerede
+yazim:enrji	enerji
+yazim:enstiünün	enstitünün
+yazim:eskimis	eskimiş
+yazim:esntitü	enstitü
+yazim:esrarkes	esrarkeş
+yazim:esyalarim	eşyalarım
+yazim:etkilediğni	etkilediğini
+yazim:etmeeycek	etmeyecek
+yazim:etmelyim	etmeliyim
+yazim:etmeninn	etmenin
+yazim:etmeycek	etmeyecek
+yazim:etmiceksen	etmeyeceksen
+yazim:etmmek	etmek
+yazim:etmmeliyim	etmeliyim
+yazim:ettiğiö	ettiği
+yazim:ettiğni	ettiğini
+yazim:etttin	ettin
+yazim:ettğini	ettiğini
+yazim:evinee	evine
+yazim:evnanterine	envanterine
+yazim:eşkiya	eşkıya
+yazim:eşylarımı	eşyalarımı
+yazim:eşşek	eşek
+yazim:eşşiz	eşsiz
+yazim:falza	fazla
+yazim:farkındamısınız	farkında mısınız
+yazim:fazlaına	fazlasına
+yazim:fedakarliklar	fedakarlıklar
+yazim:fedakarliği	fedakarlığı
+yazim:felc	felç
+yazim:fiikirler	fikirler
+yazim:fikirleini	fikirlerini
+yazim:filört	flört
+yazim:fisek	fişek
+yazim:flas	flaş
+yazim:floretius	florentius
+yazim:formulü	formülü
+yazim:frekansıı	frekansı
+yazim:fülüt	flüt
+yazim:fıyatı	fiyatı
+yazim:gaetirecek	getirecek
+yazim:gdiyorsunuz	gidiyorsunuz
+yazim:geciş	geçiş
+yazim:geldn	geldin
+yazim:gelecegimiz	geleceğimiz
+yazim:gelecei	geleceği
+yazim:geleecği	geleceği
+yazim:geleek	gelecek
+yazim:geleim	gelelim
+yazim:gelimyorsun	gelmiyorsun
+yazim:gelistirme	geliştirme
+yazim:gelişmis	gelişmiş
+yazim:geliştirilmis	geliştirilmiş
+yazim:gelmedn	gelmeden
+yazim:gemmullus	gemullus
+yazim:generalın	generalin
+yazim:gercekte	gerçekte
+yazim:gereeken	gereken
+yazim:gerekn	gereken
+yazim:gerektği	gerektiği
+yazim:gerkeen	gereken
+yazim:gerçegi	gerçeği
+yazim:gerçeklestirmek	gerçekleştirmek
+yazim:gerçketen	gerçekten
+yazim:getirdği	getirdiği
+yazim:getirdğim	getirdiğim
+yazim:geyiks	geyik
+yazim:geyık	geyik
+yazim:geçemk	geçmek
+yazim:geçirdğim	geçirdiğim
+yazim:geçis	geçiş
+yazim:geçiçi	geçici
+yazim:geçtiğmiz	geçtiğimiz
+yazim:geçtği	geçtiği
+yazim:ggirmesine	girmesine
+yazim:gibip	gibi
+yazim:gida	gıda
+yazim:gidecğim	gideceğim
+yazim:gidier	gider
+yazim:giidp	gidip
+yazim:giittim	gittim
+yazim:girdğin	girdiğin
+yazim:giriiş	giriş
+yazim:giris	giriş
+yazim:girişimçi	girişimci
+yazim:gitmelyiz	gitmeliyiz
+yazim:gitmiişti	gitmişti
+yazim:gitmiyorm	gitmiyorum
+yazim:gitmseine	gitmesine
+yazim:gittiğni	gittiğini
+yazim:gittkçe	gittikçe
+yazim:gleiyor	geliyor
+yazim:gogus	göğüs
+yazim:gorıl	goril
+yazim:gotrwog	gortwog
+yazim:gruplari	grupları
+yazim:grördüm	gördüm
+yazim:guclu	güçlü
+yazim:gumus	gümüş
+yazim:gunnner	gunner
+yazim:gurultu	gürültü
+yazim:gurz	gürz
+yazim:göden	gözden
+yazim:göderdiğin	gönderdiğin
+yazim:göderilen	gönderilen
+yazim:göglgeler	gölgeler
+yazim:gönderidğim	gönderdiğim
+yazim:gönülçelnler	gönülçelenler
+yazim:göremiyrum	göremiyorum
+yazim:görmeidm	görmedim
+yazim:görnüyor	görünüyor
+yazim:görnüyorum	görünüyorum
+yazim:görüdğümü	gördüğümü
+yazim:görülcek	görülecek
+yazim:görünmüyorsün	görünmüyorsun
+yazim:görüsü	görüşü
+yazim:görüyoum	görüyorum
+yazim:görüşecegiz	görüşeceğiz
+yazim:görşene	görene
+yazim:gözkyüzü	gökyüzü
+yazim:gözükmüyorsün	gözükmüyorsun
+yazim:gözüküor	gözüküyor
+yazim:göörünüşe	görünüşe
+yazim:göğzüme	gözüme
+yazim:güenilir	güvenilir
+yazim:güncllemesi	güncellemesi
+yazim:gündne	günden
+yazim:günety	güney
+yazim:günlk	günlük
+yazim:günvenceye	güvenceye
+yazim:güvendğim	güvendiğim
+yazim:güvenemzsin	güvenemezsin
+yazim:güveniyorz	güveniyoruz
+yazim:güyya	güya
+yazim:güzeel	güzel
+yazim:güçlendr	güçlendir
+yazim:güçü	gücü
+yazim:güçşüz	güçsüz
+yazim:güölü	güçlü
+yazim:haberlesme	haberleşme
+yazim:hadii	hadi
+yazim:hadta	hafta
+yazim:hakknda	hakkında
+yazim:hakkındakı	hakkındaki
+yazim:haklsın	haklısın
+yazim:haklıı	haklı
+yazim:halihazirda	halihazırda
+yazim:halkkı	halkı
+yazim:hallucigenz	halluciGen
+yazim:hancer	hançer
+yazim:hanniabl	hannibal
+yazim:haribden	harbiden
+yazim:harikulde	harikulade
+yazim:harrbi	harbi
+yazim:hastalıgı	hastalığı
+yazim:hatalrı	hataları
+yazim:hatırlaıyorum	hatırlamıyorum
+yazim:hayattta	hayatta
+yazim:hayırr	hayır
+yazim:hayıır	hayır
+yazim:hazrı	hazır
+yazim:haırlıyor	hatırlıyor
+yazim:haıyr	hayır
+yazim:heepsi	hepsi
+yazim:helselth	helseth
+yazim:hepmiz	hepimiz
+yazim:heralde	herhalde
+yazim:herkez	herkes
+yazim:hermaus	hermaeus
+yazim:hermeus	hermaeus
+yazim:herşey	her şey
+yazim:herşeye	her şeye
+yazim:herşeyi	her şeyi
+yazim:herşeyin	her şeyin
+yazim:heünz	henüz
+yazim:hicbir	hiçbir
+yazim:hiclik	hiçlik
+yazim:hikayeşini	hikayesini
+yazim:hirsizi	hırsızı
+yazim:hirsli	hırslı
+yazim:hisseediyorum	hissediyorum
+yazim:hiz	hız
+yazim:hizmetkları	hizmetkarı
+yazim:hiçbirşey	hiçbir şey
+yazim:hiçbrinin	hiçbirinin
+yazim:hjaltı	hjalti
+yazim:holdern	holdren
+yazim:hoppeville	hopeville
+yazim:hortlagi	hortlağı
+yazim:hoşeldin	hoşgeldin
+yazim:hoşlanmadim	hoşlanmadım
+yazim:hrotmund	hrothmund
+yazim:hurdaci	hurdacı
+yazim:icin	için
+yazim:ifaede	ifade
+yazim:igrenç	iğrenç
+yazim:ihityar	ihtiyar
+yazim:ihtiacın	ihtiyacın
+yazim:ihtimalı	ihtimali
+yazim:ihtityacın	ihtiyacın
+yazim:ihtiyacıno	ihtiyacın
+yazim:ihtiyacınınz	ihtiyacınız
+yazim:ihtiyaçı	ihtiyacı
+yazim:ihtiyaçım	ihtiyacım
+yazim:ihtiyaın	ihtiyacın
+yazim:ihtyacın	ihtiyacın
+yazim:ihtyiacı	ihtiyacı
+yazim:ihtyiacın	ihtiyacın
+yazim:iiçin	için
+yazim:ikicni	ikinci
+yazim:ikimzin	ikimizin
+yazim:ikşirin	iksirin
+yazim:ilani	ilanı
+yazim:ilaça	ilaca
+yazim:ilgilieniyoruz	ilgileniyoruz
+yazim:ilgiln	ilgilen
+yazim:imparatoırluk	imparatorluk
+yazim:imzai	imza
+yazim:inanamyorum	inanamıyorum
+yazim:inanbiliyor	inanabiliyor
+yazim:inanmmıyorum	inanmıyorum
+yazim:inanmıyorumş	inanmıyorum
+yazim:inanıyorn	inanıyorum
+yazim:inaıyorum	inanıyorum
+yazim:incelemk	incelemek
+yazim:incitmicem	incitmem
+yazim:innan	inan
+yazim:insa	inşa
+yazim:insanalrı	insanları
+yazim:insanlarini	insanlarını
+yazim:insiyatif	inisiyatif
+yazim:insna	insan
+yazim:insnalar	insanlar
+yazim:insnalardı	insanlardı
+yazim:insnalarla	insanlarla
+yazim:insnaların	insanların
+yazim:insnların	insanların
+yazim:inşaatin	inşaatın
+yazim:ipucları	ipuçları
+yazim:isiginda	ışığında
+yazim:isimi	ismi
+yazim:isinlanma	ışınlanma
+yazim:isityorsan	istiyorsan
+yazim:islah	ıslah
+yazim:istdiğimi	istediğimi
+yazim:istedğimiz	istediğimiz
+yazim:istedğin	istediğin
+yazim:istemiiyor	istemiyor
+yazim:istemyorum	istemiyorum
+yazim:istersne	istersen
+yazim:isteyebileceğni	isteyebileceğini
+yazim:istiyorumç	istiyorum
+yazim:istiyoum	istiyorum
+yazim:istiyouz	istiyoruz
+yazim:istmezdim	istemezdim
+yazim:istyan	isyan
+yazim:istyorum	istiyorum
+yazim:isçi	işçi
+yazim:isçiler	işçiler
+yazim:isçilik	işçilik
+yazim:iyilerştirmek	iyileştirmek
+yazim:iyiyizz	iyiyiz
+yazim:izdirap	ızdırap
+yazim:izlemyi	izlemeyi
+yazim:içerigi	içeriği
+yazim:içeçekler	içecekler
+yazim:içindeiler	içindekiler
+yazim:içindekii	içindeki
+yazim:içnde	içinde
+yazim:içın	için
+yazim:işgacli	işgalci
+yazim:işleriim	işlerim
+yazim:iştediğin	istediğin
+yazim:işttim	işittim
+yazim:işıklar	ışıklar
+yazim:işığı	ışığı
+yazim:jerrall	jerall
+yazim:kadaar	kadar
+yazim:kadahr	kadar
+yazim:kadım	kadim
+yazim:kadınalr	kadınlar
+yazim:kadıın	kadın
+yazim:kafseten	kafesten
+yazim:kahramanin	kahramanın
+yazim:kahramanlarin	kahramanların
+yazim:kalabalik	kalabalık
+yazim:kalabilirsinn	kalabilirsin
+yazim:kalboları	kabloları
+yazim:kaldirin	kaldırın
+yazim:kalknı	kalkanı
+yazim:kalltak	kaltak
+yazim:kalmalisin	kalmalısın
+yazim:kalmayacğım	kalmayacağım
+yazim:kanimi	kanımı
+yazim:kapaklaın	kapakların
+yazim:kapanmş	kapanmış
+yazim:kapattğın	kapattığın
+yazim:kapi	kapı
+yazim:kapkları	kapakları
+yazim:kapmlarına	kamplarına
+yazim:kapnın	kapının
+yazim:kararmıydı	karar mıydı
+yazim:kararorman	karaorman
+yazim:kararğahi	karargahı
+yazim:karaısık	karaışık
+yazim:kardesliği	kardeşliği
+yazim:kardeşliiği	kardeşliği
+yazim:kardeşliğın	kardeşliğin
+yazim:karimin	karımın
+yazim:karincalar	karıncalar
+yazim:karişma	karışma
+yazim:karsiladi	karşıladı
+yazim:karsilama	karşılama
+yazim:karsı	karşı
+yazim:karsılaştı	karşılaştı
+yazim:karsılaştığım	karşılaştığım
+yazim:karsısına	karşısına
+yazim:karsısında	karşısında
+yazim:karsıya	karşıya
+yazim:kartwasten	karthwasten
+yazim:karşimdan	karşımdan
+yazim:karşlı	karşı
+yazim:karşlığı	karşılığı
+yazim:karşlığını	karşılığını
+yazim:karşılıkllı	karşılıklı
+yazim:karşılşaştık	karşılaştık
+yazim:kasabaay	kasabaya
+yazim:kasabvayı	kasabayı
+yazim:kasbada	kasabada
+yazim:kasim	kasım
+yazim:katilacağim	katılacağım
+yazim:kavustu	kavuştu
+yazim:kayanğı	kaynağı
+yazim:kaybediyouz	kaybediyoruz
+yazim:kaybettın	kaybettin
+yazim:kayitlarina	kayıtlarına
+yazim:kayybolan	kaybolan
+yazim:kayıbı	kaybı
+yazim:kazanmya	kazanmaya
+yazim:kaçakçilik	kaçakçılık
+yazim:kaçik	kaçık
+yazim:kaçirilmiş	kaçırılmış
+yazim:kaçirma	kaçırma
+yazim:kaçmasini	kaçmasını
+yazim:kaçrdım	kaçırdım
+yazim:kaçrdın	kaçırdın
+yazim:kaötü	kötü
+yazim:kaıklar	kaçıklar
+yazim:kendisnin	kendisinin
+yazim:kesfetmek	keşfetmek
+yazim:kesfettik	keşfettik
+yazim:kildiin	kilidin
+yazim:kilic	kılıç
+yazim:kiliçi	kılıcı
+yazim:kiliçtan	kılıçtan
+yazim:kirbit	kibrit
+yazim:kirikliği	kırıklığı
+yazim:kirikliğina	kırıklığına
+yazim:kirmak	kırmak
+yazim:kisa	kısa
+yazim:kisaca	kısaca
+yazim:kishisar	kışhisar
+yazim:kitapalrını	kitaplarını
+yazim:kivilcim	kıvılcım
+yazim:kiz	kız
+yazim:kizdiriyor	kızdırıyor
+yazim:kizi	kızı
+yazim:kizil	kızıl
+yazim:kişiydı	kişiydi
+yazim:kişişden	kişiden
+yazim:kkendinizi	kendinizi
+yazim:kkokuları	kokuları
+yazim:kntrol	kontrol
+yazim:knuşlanmış	konuşlanmış
+yazim:koaly	kolay
+yazim:kolaydi	kolaydı
+yazim:kolejiu	koleji
+yazim:koljborn	kolbjorn
+yazim:kolumuu	kolumu
+yazim:konrol	kontrol
+yazim:konrolü	kontrolü
+yazim:konrolüne	kontrolüne
+yazim:konrolünü	kontrolünü
+yazim:kontuun	kontun
+yazim:konuusnda	konusunda
+yazim:konuşacagız	konuşacağız
+yazim:konuşaccak	konuşacak
+yazim:konuşayim	konuşayım
+yazim:konuşeur	konuşur
+yazim:konuşmalııyım	konuşmalıyım
+yazim:konuşuoyrduk	konuşuyorduk
+yazim:konuşuyorusn	konuşuyorsun
+yazim:konuşşan	konuşsan
+yazim:kopardilar	kopardılar
+yazim:korkraım	korkarım
+yazim:korkususz	korkusuz
+yazim:koruyacağınza	koruyacağına
+yazim:kotu	kötü
+yazim:kounşmaya	konuşmaya
+yazim:kounşuyorsun	konuşuyorsun
+yazim:koyaacğım	koyacağım
+yazim:koykuyorum	korkuyorum
+yazim:krmaya	kurmaya
+yazim:krorumak	korumak
+yazim:ksabaya	kasabaya
+yazim:ktiabı	kitabı
+yazim:kualk	kulak
+yazim:kuede	kulede
+yazim:kulaklarıan	kulaklarına
+yazim:kulce	külçe
+yazim:kullanabilrim	kullanabilirim
+yazim:kullanbilirsin	kullanabilirsin
+yazim:kullanılırz	kullanılır
+yazim:kullmanımı	kullanımı
+yazim:kullnadı	kullandı
+yazim:kulpü	kulüp
+yazim:kulube	kulübe
+yazim:kulubesi	kulübesi
+yazim:kumpar	kumpas
+yazim:kurtarmanıın	kurtarmanın
+yazim:kuvvtli	kuvvetli
+yazim:kuzeyller	kuzeyliler
+yazim:kyafet	kıyafet
+yazim:kyafetler	kıyafetler
+yazim:kyakın	yakın
+yazim:kyaratmaz	yaratmaz
+yazim:kçamaya	kaçmaya
+yazim:köfezi	körfezi
+yazim:köseyi	köşeyi
+yazim:kılik	kılık
+yazim:kılıc	kılıç
+yazim:kılıça	kılıca
+yazim:kılıçını	kılıcını
+yazim:kılııcı	kılıcı
+yazim:kılııcın	kılıcın
+yazim:kırumak	korumak
+yazim:kırıklıgı	kırıklığı
+yazim:kırıklığna	kırıklığına
+yazim:kırıklıına	kırıklığına
+yazim:kısacaı	kısaca
+yazim:kısmıda	kısmı da
+yazim:kıyaslanamz	kıyaslanamaz
+yazim:kşisel	kişisel
+yazim:lafi	lafı
+yazim:lanetlei	lanetli
+yazim:lazimsa	lazımsa
+yazim:ldier	lider
+yazim:ldierlik	liderlik
+yazim:leşçilerı	leşçiler
+yazim:libety	liberty
+yazim:liderliik	liderlik
+yazim:lnaetli	lanetli
+yazim:loncasındakii	loncasındaki
+yazim:loncaın	loncanın
+yazim:lonccası	loncası
+yazim:lordlari	lordları
+yazim:lüfen	lütfen
+yazim:lütfne	lütfen
+yazim:lütften	lütfen
+yazim:maazeret	mazeret
+yazim:maaşi	maaşı
+yazim:madaylonunu	madalyonunu
+yazim:maelone	malone
+yazim:mahküm	mahkum
+yazim:makinesı	makinesi
+yazim:mallarıın	mallarını
+yazim:malzewmeleri	malzemeleri
+yazim:manüel	manuel
+yazim:martn	martin
+yazim:marus	maruz
+yazim:matyınlar	mayınlar
+yazim:mbunu	bunu
+yazim:mdison	madison
+yazim:mdıır	mıdır
+yazim:measi	mesai
+yazim:measj	mesaj
+yazim:mektupu	mektubu
+yazim:memenun	memnun
+yazim:menegeur	menegur
+yazim:menzun	mezun
+yazim:merasım	merasim
+yazim:merhunes	mehrunes
+yazim:merkeznin	merkezinin
+yazim:mesale	meşale
+yazim:mesasj	mesaj
+yazim:meslği	mesleği
+yazim:mesşgul	meşgul
+yazim:meteroik	meteorik
+yazim:mevut	mevcut
+yazim:mezarıa	mezarına
+yazim:meçbur	mecbur
+yazim:meşgulum	meşgulüm
+yazim:meşgül	meşgul
+yazim:meşgülüm	meşgulüm
+yazim:micheal	michael
+yazim:migfer	miğfer
+yazim:miisn	misin
+yazim:misir	mısır
+yazim:mistisiszm	mistisizm
+yazim:mithyrn	mithryn
+yazim:miğdem	midem
+yazim:modelb	model
+yazim:modlünü	modülünü
+yazim:modülu	modülü
+yazim:msana	sana
+yazim:mseni	seni
+yazim:msisin	misin
+yazim:msizin	sizin
+yazim:muahfızları	muhafızları
+yazim:mudyu	muydu
+yazim:muhafizlar	muhafızlar
+yazim:muhafızlrı	muhafızları
+yazim:muhahfızlar	muhafızlar
+yazim:muhhafızları	muhafızları
+yazim:mutatntlar	mutantlar
+yazim:mutemel	muhtemel
+yazim:mutemelen	muhtemelen
+yazim:muthemelen	muhtemelen
+yazim:mutheşem	muhteşem
+yazim:mutluy	mutlu
+yazim:muysdu	muydu
+yazim:muzzam	muazzam
+yazim:muısın	mısın
+yazim:myıdı	mıydı
+yazim:müddettçe	müddetçe
+yazim:müydünüz	muydunuz
+yazim:müşteirm	müşterim
+yazim:mısınn	mısın
+yazim:mıyımz	mıyız
+yazim:naahtara	anahtara
+yazim:naereden	nereden
+yazim:namlü	namlu
+yazim:napacağım	ne yapacağım
+yazim:naıslsın	nasılsın
+yazim:neltoh	neloth
+yazim:nese	nesne
+yazim:nordsları	nordları
+yazim:nsanları	insanları
+yazim:nsayısı	sayısı
+yazim:nuclesu	nucleus
+yazim:nufüs	nüfus
+yazim:nıck	nick
+yazim:oalbileceğini	olabileceğini
+yazim:oalcak	olacak
+yazim:oalcakları	olacakları
+yazim:oalcağım	olacağım
+yazim:oalcağının	olacağının
+yazim:oalsı	olası
+yazim:oalyda	olayda
+yazim:oalyın	olayın
+yazim:odluğumu	olduğumu
+yazim:ofsimde	ofisimde
+yazim:okudğum	okuduğum
+yazim:okuyosan	okuyorsan
+yazim:olaak	olarak
+yazim:olabailirim	olabilirim
+yazim:olabilirm	olabilirim
+yazim:olabilrdi	olabilirdi
+yazim:olacagız	olacağız
+yazim:olacağz	olacağız
+yazim:olacağınu	olacağını
+yazim:olağaünüstü	olağanüstü
+yazim:oldugu	olduğu
+yazim:olduça	oldukça
+yazim:olduğnu	olduğunu
+yazim:olduğunua	olduğuna
+yazim:olduğuu	olduğunu
+yazim:oldğuna	olduğuna
+yazim:oldğunu	olduğunu
+yazim:ollduğuna	olduğuna
+yazim:olmadığmızı	olmadığımızı
+yazim:olmadığıına	olmadığına
+yazim:olmalyım	olmalıyım
+yazim:olmalıym	olmalıyım
+yazim:olmamalıyd	olmamalıydı
+yazim:olmamaız	olmamız
+yazim:olmamaıştım	olmamıştım
+yazim:olmasınu	olmasını
+yazim:olmayaccak	olmayacak
+yazim:olmaycak	olmayacak
+yazim:olmazk	olmaz
+yazim:olmsın	olmasın
+yazim:olnara	onlara
+yazim:olnarı	onları
+yazim:olrak	olarak
+yazim:olrsa	olursa
+yazim:olsalradı	olsalardı
+yazim:olurç	olur
+yazim:oluurm	olurum
+yazim:olşmuş	olmuş
+yazim:onalr	onlar
+yazim:onaylandi	onaylandı
+yazim:onayli	onaylı
+yazim:ondna	ondan
+yazim:onlarn	onların
+yazim:operassyon	operasyon
+yazim:oraay	oraya
+yazim:oradaa	orada
+yazim:oradaydim	oradaydım
+yazim:orjinal	orijinal
+yazim:ortya	ortaya
+yazim:oynmaya	oynamaya
+yazim:oytunu	oyunu
+yazim:oyuncuyai	oyuncuya
+yazim:oşuma	hoşuma
+yazim:padomy	padomay
+yazim:parcası	parçası
+yazim:parmakalrı	parmakları
+yazim:parçalamakk	parçalamak
+yazim:parşomenleri	parşömenleri
+yazim:patlamta	patlama
+yazim:patlatmakdan	patlatmaktan
+yazim:pelaguis	pelagius
+yazim:periodik	periyodik
+yazim:perkı	perki
+yazim:pislık	pislik
+yazim:pismiş	pişmiş
+yazim:pişamnlık	pişmanlık
+yazim:pişmanim	pişmanım
+yazim:ppeki	peki
+yazim:prbolem	problem
+yazim:proctectron	protectron
+yazim:profesyönel	profesyonel
+yazim:profesörr	profesör
+yazim:protecron	protectron
+yazim:prydwn	prydwen
+yazim:prywden	prydwen
+yazim:psuuya	pusuya
+yazim:raahatsız	rahatsız
+yazim:radyason	radyasyon
+yazim:radyasyn	radyasyon
+yazim:randolphh	randolph
+yazim:razi	razı
+yazim:redddetti	reddetti
+yazim:renklte	renkte
+yazim:renlki	renkli
+yazim:ritueller	ritüeller
+yazim:rmusun	musun
+yazim:rolu	rolü
+yazim:ronni	ronnie
+yazim:rotasini	rotasını
+yazim:rtren	tren
+yazim:rzorlu	zorlu
+yazim:rüsvet	rüşvet
+yazim:rşehrin	şehrin
+yazim:saaat	saat
+yazim:sabahdı	sabahtı
+yazim:sabahınn	sabahın
+yazim:sabirsiz	sabırsız
+yazim:sabtoaj	sabotaj
+yazim:sadce	sadece
+yazim:sadec	sadece
+yazim:sagladi	sağladı
+yazim:saglık	sağlık
+yazim:sagılı	saygılı
+yazim:sahhte	sahte
+yazim:sahteo	sahte
+yazim:saklanığı	saklandığı
+yazim:sakliyorum	saklıyorum
+yazim:saklnaıyor	saklanıyor
+yazim:saldiracak	saldıracak
+yazim:saldirma	saldırma
+yazim:saldrdı	saldırdı
+yazim:saldrıyor	saldırıyor
+yazim:salonı	salonu
+yazim:sanatçlar	sanatçılar
+yazim:sanirsam	sanırsam
+yazim:sanmmıyorum	sanmıyorum
+yazim:sanmıyoum	sanmıyorum
+yazim:sansını	şansını
+yazim:santaj	şantaj
+yazim:sanıoyrum	sanıyorum
+yazim:sanıyorrdum	sanıyordum
+yazim:sanşını	şansını
+yazim:sapkası	şapkası
+yazim:sarj	şarj
+yazim:sarmısak	sarımsak
+yazim:sart	sarf
+yazim:savasbaltasi	savaşbaltası
+yazim:savasbalyozu	savaşbalyozu
+yazim:savasçı	savaşçı
+yazim:savaçı	savaşçı
+yazim:savaçılar	savaşçılar
+yazim:savaşboyunuzu	savaşboynuzu
+yazim:savaşcının	savaşçının
+yazim:savaşda	savaşta
+yazim:savaşıyoryuz	savaşıyoruz
+yazim:savaşşbalyozu	savaşbalyozu
+yazim:sayaci	sayacı
+yazim:saygıymla	saygıyla
+yazim:saysız	sayısız
+yazim:sayıd	sayıda
+yazim:sayısınıa	sayısını
+yazim:sağlklı	sağlıklı
+yazim:sağlmak	sağlamak
+yazim:sağüda	sağda
+yazim:saırım	sanırım
+yazim:sdece	sadece
+yazim:sebebpsiz	sebepsiz
+yazim:sekilde	şekilde
+yazim:seklinde	şeklinde
+yazim:sekline	şekline
+yazim:selamlağr	selamlar
+yazim:senedki	sendeki
+yazim:senei	seni
+yazim:senein	senin
+yazim:senlle	senle
+yazim:sentetği	sentetiği
+yazim:seogorath	sheogorath
+yazim:serbetsçe	serbestçe
+yazim:sertbestsin	serbestsin
+yazim:sesnin	senin
+yazim:sevidğin	sevdiğin
+yazim:sevig	sevgi
+yazim:sevinmdim	sevindim
+yazim:sevkıyatı	sevkiyatı
+yazim:seyehatı	seyehat
+yazim:seçtiginiz	seçtiğiniz
+yazim:seççmek	seçmek
+yazim:sheaogorath	sheogorath
+yazim:sheogorat	sheogorath
+yazim:sifresini	şifresini
+yazim:sikintilar	sıkıntılar
+yazim:sikintili	sıkıntılı
+yazim:sikintiya	sıkıntıya
+yazim:sikişmiş	sıkışmış
+yazim:silahtir	silahtır
+yazim:sinyalı	sinyali
+yazim:sirri	sırrı
+yazim:sirrin	sırrın
+yazim:sirt	sırt
+yazim:sisstemi	sistemi
+yazim:siçanlar	sıçanlar
+yazim:siğinak	sığınak
+yazim:skoom	skooma
+yazim:slında	aslında
+yazim:snaırsam	sanırsam
+yazim:solsthheim	solstheim
+yazim:soltheim	solstheim
+yazim:sormalııyım	sormalıyım
+yazim:sorudn	sordun
+yazim:sorularim	sorularım
+yazim:sorunlarımıız	sorunlarımız
+yazim:sorunlşar	sorunlar
+yazim:ssandığının	sandığının
+yazim:stogu	stoğu
+yazim:stoğuuz	stoğumuz
+yazim:struges	sturges
+yazim:subat	şubat
+yazim:sukiastçılar	suikastçılar
+yazim:sunağnı	sunağını
+yazim:suçalrının	suçlarının
+yazim:suçlarinin	suçlarının
+yazim:suçlayamzsın	suçlayamazsın
+yazim:symamchus	symmachus
+yazim:sövalye	şövalye
+yazim:söyeleyebilirim	söyleyebilirim
+yazim:söyeleyecek	söyleyecek
+yazim:söyledğin	söylediğin
+yazim:söylemeyeek	söylemeyecek
+yazim:söylemeyez	söylemeyiz
+yazim:söyleycek	söyleyecek
+yazim:söyleycektim	söyleyecektim
+yazim:söyleyebilecğeim	söyleyebileceğim
+yazim:söylmeliyim	söylemeliyim
+yazim:sözlesme	sözleşme
+yazim:sözüümü	sözümü
+yazim:süphe	şüphe
+yazim:süpheleniyor	şüpheleniyor
+yazim:süpheleri	şüpheleri
+yazim:süpheli	şüpheli
+yazim:süpriz	sürpriz
+yazim:sılahsız	silahsız
+yazim:sırıtşı	sırıtış
+yazim:taaruz	taarruz
+yazim:tabiki	tabii ki
+yazim:tabiyki	tabii ki
+yazim:tabki	tabii ki
+yazim:taehditlere	tehditlere
+yazim:talmor	thalmor
+yazim:tamaen	tamamen
+yazim:tamamne	tamamen
+yazim:tanıştığımzdan	tanıştığımızdan
+yazim:tapinagi	tapınağı
+yazim:tapnak	tapınak
+yazim:tarafndan	tarafından
+yazim:tararfından	tarafından
+yazim:taretı	tareti
+yazim:tarhip	tahrip
+yazim:tasima	taşıma
+yazim:tasların	taşların
+yazim:taçı	tacı
+yazim:taıyacak	taşıyacak
+yazim:taşıdğın	taşıdığın
+yazim:tebdiri	tedbiri
+yazim:techizat	teçhizat
+yazim:tecriti	tecrit
+yazim:tehditde	tehdide
+yazim:tehdti	tehdit
+yazim:tehlikedeo	tehlikede
+yazim:tehtit	tehdit
+yazim:teizleyecek	temizleyecek
+yazim:tekdi	tek
+yazim:teklfi	teklifi
+yazim:teklfimi	teklifimi
+yazim:teknlojinin	teknolojinin
+yazim:teknolojiisne	teknolojisine
+yazim:termianli	terminali
+yazim:tesekkur	teşekkür
+yazim:teshisi	teşhisi
+yazim:teöri	teori
+yazim:teşekkkür	teşekkür
+yazim:teşeküllü	teşekküllü
+yazim:teşekür	teşekkür
+yazim:teşekürler	teşekkürler
+yazim:threanis	theranis
+yazim:tikili	tıkılı
+yazim:titrk	titrek
+yazim:toopraklarda	topraklarda
+yazim:toplandi	toplandı
+yazim:toplanmis	toplanmış
+yazim:topldaığın	topladığın
+yazim:tornsten	torsten
+yazim:traş	tıraş
+yazim:treddüt	tereddüt
+yazim:tsaeşci	tsaesci
+yazim:tuneller	tüneller
+yazim:tusuna	tuşuna
+yazim:tutyor	tutuyor
+yazim:tuzakalr	tuzaklar
+yazim:tvşanı	tavşanı
+yazim:tıbbı	tıbbi
+yazim:ucuş	uçuş
+yazim:uediyor	ediyor
+yazim:ugramış	uğramış
+yazim:ugrayip	uğrayıp
+yazim:umarm	umarım
+yazim:umaırm	umarım
+yazim:uniforması	üniforması
+yazim:unvanınıı	unvanını
+yazim:ureil	uriel
+yazim:urumda	umrumda
+yazim:ustabaşi	ustabaşı
+yazim:uyandırıc	uyandırıcı
+yazim:uyarıorum	uyarıyorum
+yazim:uynık	uyanık
+yazim:uyugn	uygun
+yazim:uzaklas	uzaklaş
+yazim:uzerime	üzerime
+yazim:uzkata	uzakta
+yazim:vahşiçe	vahşice
+yazim:vardığıında	vardığında
+yazim:varmı	var mı
+yazim:varrsa	varsa
+yazim:varıdr	vardır
+yazim:vaullt	vault
+yazim:vaulrt	vault
+yazim:vauult	vault
+yazim:veelim	verelim
+yazim:verdiğm	verdiğim
+yazim:verdm	verdim
+yazim:vermeycek	vermeyecek
+yazim:vermezdm	vermezdim
+yazim:vucüduna	vücuduna
+yazim:vucüdü	vücudu
+yazim:vurusu	vuruşu
+yazim:vücdunda	vücudunda
+yazim:vücüdundan	vücudundan
+yazim:welyknd	welkynd
+yazim:wlkynd	welkynd
+yazim:xedillian	xedilian
+yazim:yabanccı	yabancı
+yazim:yabancilari	yabancıları
+yazim:yabni	yabani
+yazim:yadıgarları	yadigarları
+yazim:yagi	yağı
+yazim:yakıno	yakın
+yazim:yalancisin	yalancısın
+yazim:yalnz	yalnız
+yazim:yanildim	yanıldım
+yazim:yanlis	yanlış
+yazim:yanlız	yalnız
+yazim:yanlızca	yalnızca
+yazim:yanmda	yanımda
+yazim:yapabilecğeim	yapabileceğim
+yazim:yapacağm	yapacağım
+yazim:yapamadim	yapamadım
+yazim:yapcağını	yapacağını
+yazim:yapcağınız	yapacağınız
+yazim:yapdın	yaptın
+yazim:yapmamaı	yapmamı
+yazim:yapmasıan	yapmasına
+yazim:yapmayaa	yapmaya
+yazim:yapmicam	yapmayacağım
+yazim:yapmıycam	yapmayacağım
+yazim:yaprım	yaparım
+yazim:yaptğını	yaptığını
+yazim:yaptıgı	yaptığı
+yazim:yaptığnı	yaptığını
+yazim:yaptığındna	yaptığından
+yazim:yapıalcak	yapılacak
+yazim:yapıyormuiş	yapıyormuş
+yazim:yapıyorz	yapıyoruz
+yazim:yapıılmış	yapılmış
+yazim:yaraıkları	yaratıkları
+yazim:yardımna	yardımına
+yazim:yardımıan	yardımına
+yazim:yarışıi	yarışı
+yazim:yasakli	yasaklı
+yazim:yatpığınız	yaptığınız
+yazim:yavasça	yavaşça
+yazim:yazıkk	yazık
+yazim:yazıyorm	yazıyorum
+yazim:yaınlarında	yakınlarında
+yazim:yaıyorlar	yaşıyorlar
+yazim:yaşadiğina	yaşadığına
+yazim:yaşamasi	yaşaması
+yazim:yaşamasna	yaşamasına
+yazim:yaşayacaksin	yaşayacaksın
+yazim:yaşi	yaşı
+yazim:yediğni	yediğini
+yazim:yeinden	yeniden
+yazim:yengeçi	yengeci
+yazim:yenien	yeniden
+yazim:yerlde	yerde
+yazim:yerleim	yerleşim
+yazim:yerlesim	yerleşim
+yazim:yerleşmcileri	yerleşimcileri
+yazim:yetenege	yeteneğe
+yazim:yeterlı	yeterli
+yazim:yetneeği	yeteneği
+yazim:yikil	yıkıl
+yazim:yikildi	yıkıldı
+yazim:yikmak	yıkmak
+yazim:yil	yıl
+yazim:yilanlar	yılanlar
+yazim:yiğini	yığını
+yazim:ylladı	yolladı
+yazim:ymapmadım	yapmadım
+yazim:yogun	yoğun
+yazim:yokmu	yok mu
+yazim:yoluu	yolu
+yazim:yooksa	yoksa
+yazim:ypatım	yaptım
+yazim:ypaılan	yapılan
+yazim:ytapmıştım	yapmıştım
+yazim:ytaptığın	yaptığın
+yazim:ytutacağını	tutacağını
+yazim:yumurtasi	yumurtası
+yazim:yuvarrlak	yuvarlak
+yazim:yöneticii	yönetici
+yazim:yönnde	yönünde
+yazim:yüüznde	yüzünde
+yazim:yıldırm	yıldırım
+yazim:yıllari	yılları
+yazim:yırmı	yirmi
+yazim:zaamanların	zamanların
+yazim:zamndır	zamandır
+yazim:zavalı	zavallı
+yazim:zayifsin	zayıfsın
+yazim:zayılfığı	zayıflığı
+yazim:zehrli	zehirli
+yazim:zevktiğ	zevkti
+yazim:zirh	zırh
+yazim:zirhi	zırhı
+yazim:ziveye	zirveye
+yazim:ziyaretçierin	ziyaretçilerin
+yazim:zorbalik	zorbalık
+yazim:zorudnayız	zorundayız
+yazim:zorundamyım	zorunda mıyım
+yazim:zorundaym	zorundayım
+yazim:zrıhını	zırhını
+yazim:zıhlarının	zırhlarının
+yazim:zıhına	zırhına
+yazim:zırhda	zırhta
+yazim:zırhıda	zırhı da
+yazim:zırıhını	zırhını
+yazim:çagır	çağır
+yazim:çalıaşcağız	çalışacağız
+yazim:çalıdğını	çaldığını
+yazim:çalılşmalar	çalışmalar
+yazim:çalıstım	çalıştım
+yazim:çalışmları	çalışmaları
+yazim:çalışnmış	çalınmış
+yazim:çalıştığnı	çalıştığını
+yazim:çalışıtğını	çalıştığını
+yazim:çalışıyoer	çalışıyor
+yazim:çalışıyrum	çalışıyorum
+yazim:çalşıyor	çalışıyor
+yazim:çaorak	çorak
+yazim:çatlmaış	çatlamış
+yazim:çağrsına	çağrısına
+yazim:çağımra	çağırma
+yazim:çaışarak	çalışarak
+yazim:çaışıyorsan	çalışıyorsan
+yazim:çekic	çekiç
+yazim:çesit	çeşit
+yazim:çeteisini	çetesini
+yazim:çevrimdisi	çevrimdışı
+yazim:çiftlk	çiftlik
+yazim:çiftçie	çiftçiye
+yazim:çik	çık
+yazim:çikar	çıkar
+yazim:çikart	çıkart
+yazim:çikartmak	çıkartmak
+yazim:çikiyor	çıkıyor
+yazim:çikma	çıkma
+yazim:çikmak	çıkmak
+yazim:çikmam	çıkmam
+yazim:çikmaz	çıkmaz
+yazim:çikmişti	çıkmıştı
+yazim:çikti	çıktı
+yazim:çiktik	çıktık
+yazim:çiktilar	çıktılar
+yazim:çiktim	çıktım
+yazim:çiktin	çıktın
+yazim:çildirdi	çıldırdı
+yazim:çilgin	çılgın
+yazim:çilginca	çılgınca
+yazim:çilginlik	çılgınlık
+yazim:çilgın	çılgın
+yazim:çiplak	çıplak
+yazim:çiğlik	çığlık
+yazim:çkmış	çıkmış
+yazim:çlıntı	çalıntı
+yazim:çocugu	çocuğu
+yazim:çocuklarlaa	çocuklarla
+yazim:çogunlukla	çoğunlukla
+yazim:çoz	çöz
+yazim:çoşku	coşku
+yazim:çıakbiliriz	çıkabiliriz
+yazim:çıakrabilir	çıkarabilir
+yazim:çıakrdın	çıkardın
+yazim:çıakrdığını	çıkardığını
+yazim:çıarıyor	çıkarıyor
+yazim:çıkışşı	çıkışı
+yazim:öalışmak	çalışmak
+yazim:ödnüç	ödünç
+yazim:öemli	önemli
+yazim:öenmli	önemli
+yazim:öerilen	önerilen
+yazim:öfekli	öfkeli
+yazim:ögren	öğren
+yazim:ögrendik	öğrendik
+yazim:ögrenecek	öğrenecek
+yazim:ögrenir	öğrenir
+yazim:ögretmek	öğretmek
+yazim:ögrevim	görevim
+yazim:ölcek	ölecek
+yazim:ölceksin	öleceksin
+yazim:öldüdüğümü	öldürdüğümü
+yazim:öldüreceim	öldüreceğim
+yazim:ölnceden	önceden
+yazim:ömerta	omerta
+yazim:öncec	önce
+yazim:önümzüde	önümüzde
+yazim:öyeleyse	öyleyse
+yazim:öyelyse	öyleyse
+yazim:öyleyd	öyleydi
+yazim:özelliikle	özellikle
+yazim:özgürlügüne	özgürlüğüne
+yazim:öğgrettiğim	öğrettiğim
+yazim:öğrencielr	öğrenciler
+yazim:ünvan	unvan
+yazim:ünvanı	unvanı
+yazim:üpertici	ürpertici
+yazim:üzgünm	üzgünüm
+yazim:üzgünum	üzgünüm
+yazim:üzrinde	üzerinde
+yazim:üzrindeki	üzerindeki
+yazim:üzügnüm	üzgünüm
+yazim:üzügünüm	üzgünüm
+yazim:üçücü	üçüncü
+yazim:üçünçü	üçüncü
+yazim:ıhanete	ihanete
+yazim:ıki	iki
+yazim:ıkna	ikna
+yazim:ıletişim	iletişim
+yazim:ılk	ilk
+yazim:ılliac	ıliac
+yazim:ıllüzyon	illüzyon
+yazim:ımparatora	imparatora
+yazim:ımparatorluk	imparatorluk
+yazim:ınandirici	inandırıcı
+yazim:ınfaz	infaz
+yazim:ınsan	insan
+yazim:ınsana	insana
+yazim:ınsanlardan	insanlardan
+yazim:ıpucu	ipucu
+yazim:ırkgnthand	ırkngthand
+yazim:ıstediğimi	istediğimi
+yazim:ıstediğin	istediğin
+yazim:ıstemiyor	istemiyor
+yazim:ıstersen	istersen
+yazim:ıyi	iyi
+yazim:ızdirap	ızdırap
+yazim:ıçecek	içecek
+yazim:ıçeri	içeri
+yazim:ıçeriye	içeriye
+yazim:ığrenç	iğrenç
+yazim:ışe	işe
+yazim:ışiığı	ışığı
+yazim:ışkence	işkence
+yazim:ışler	işler
+yazim:ışte	işte
+yazim:ışınlayıcıy	ışınlayıcıya
+yazim:şansimi	şansımı
+yazim:şansliydim	şanslıydım
+yazim:şansımz	şansımız
+yazim:şanşlar	şanslar
+yazim:şanşölye	şansölye
+yazim:şarhoş	sarhoş
+yazim:şarkici	şarkıcı
+yazim:şavaş	savaş
+yazim:şağlam	sağlam
+yazim:şaşırtcı	şaşırtıcı
+yazim:şaşırıyorunm	şaşırıyorum
+yazim:şeeyi	şeyi
+yazim:şefir	sefir
+yazim:şentinel	sentinel
+yazim:şeryler	şeyler
+yazim:şeylei	şeyleri
+yazim:şeçti	seçti
+yazim:şidddetli	şiddetli
+yazim:şifrfe	şifre
+yazim:şiimdi	şimdi
+yazim:şise	şişe
+yazim:şovalye	şövalye
+yazim:şurbu	şurubu
+yazim:şyler	şeyler
+yazim:şöför	şoför
+yazim:şöylediği	söylediği
+yazim:şühelerim	şüphelerim
+yazim:şühesiz	şüphesiz
+yazim:şüpeci	şüpheci
+yazim:şüphhe	şüphe
+yazim:şıkışık	sıkışık
+yazim:olurmusunuz	olur musunuz
+yazim:bakildi	bakıldı
+yazim:istermisiniz	ister misiniz
+yazim:istermisin	ister misin
+yazim:musunuzz	musunuz
+ses:keep holdout weapons	gizli silahları sakla
+ses:cover package	paketi gizle
+ses:assume the position	pozisyon al
+ses:tear sergeant teddy in half	Çavuş Teddy'yi ikiye yırt
+ses:cock your head and grin	başını yana eğ ve sırıt
+yama:Subject Status:|Konu Durumu:	Denek Durumu:
+yama:Subject unintentionally terminated|konu kasıtsız olarak sonlandırıldı	denek istenmeden öldürüldü
+yama:Data should be culled from future reports|Veriler gelecekteki raporlardan seçilmelidir	Verileri gelecekteki raporlardan çıkarılmalıdır
+yama:Test Subject 946|Test Konusu 946	Denek 946
+yama:one of our first test subjects|deneme konularından birisiydi	deneklerimizden biriydi
+yama:Notes: Subject ex-military|Notlar: Konu eski asker	Notlar: Şahıs eski asker
+terim4:Glowing Sea|Glowing Sea,Parlak Deniz,Parıldak Deniz	Parlayan Deniz
+kurulu:Tops Hotel and Casino'ya	Tops Oteli ve Kumarhanesi'ne
+kurulu:Tops Hotel and Casino'da	Tops Oteli ve Kumarhanesi'nde
+kurulu:Şanslı 38 Resort and Casino	Şanslı 38 Oteli ve Kumarhanesi

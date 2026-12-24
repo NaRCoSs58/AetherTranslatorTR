@@ -1,0 +1,169 @@
+# Mod kütüphanesi kartları. Satır: site<BOŞLUK>Nexus numarası (ya da mod adı)<TAB>Türkçe ad<TAB>kısa özet
+# Burada olmayan modun özeti Nexus'taki açıklamasından kendiliğinden çevrilir.
+skyrimspecialedition 32444	SKSE Adres Kitaplığı	SKSE eklentilerinin her oyun sürümünde çalışmasını sağlayan ortak dosya.
+skyrimspecialedition 272	Farklı Başlangıç: Başka Bir Hayat	Helgen girişini atlar; oyuna seçtiğin bambaşka bir hayatla başlarsın.
+skyrimspecialedition 105488	Kadim Büyü Paketi	Oyundaki büyülerin çok daha güçlü hâllerini ve normalde alınamayan büyüleri ekler.
+skyrimspecialedition 1090	Apocalypse: Skyrim Büyüleri	Oyuna uygun, dengeli 175 yeni büyü ile parşömen ve asalar ekler.
+skyrimspecialedition 24296	Okçuluk Yenilemesi	Yay kullanımını yeniler: yeni hareketler, kanama ve saplı kalan oklar.
+skyrimspecialedition Archery Gameplay Overhaul SE - Belt-Fastened Quivers Support	Okçuluk Yenilemesi: Kemer Sadağı	Okçuluk Yenilemesi'ne belde taşınan sadak desteği ekler.
+skyrimspecialedition 28563	Otomatik Tek El Arbaleti	Doldurma ve ok istemeyen, tuşa basılı tutunca seri atan çok güçlü arbalet.
+skyrimspecialedition 106441	BEES: Eski Sürüm ESL Desteği	Eski oyun sürümlerinin yeni tür hafif eklentileri (ESL) açabilmesini sağlar.
+skyrimspecialedition 1429	Daha İyi Konuşma Denetimi	Konuşmalarda klavye ve fareyle yanlış seçeneğin seçilmesini önler.
+skyrimspecialedition 18967	Daha İyi Zıplama	Koşarken zıplatır; zıplama yüksekliği ve çift zıplama ayarlanabilir.
+skyrimspecialedition 1428	Daha İyi İleti Kutusu Denetimi	İleti kutularında yön tuşları ve E ile gezdirir, düğmelere tıklamayı kolaylaştırır.
+skyrimspecialedition 4496	Skyrim'in Yüce Kralı Ol	Skyrim'in Yüce Kralı olmanı sağlayan görev modunun yenilenmiş sürümü.
+skyrimspecialedition 7636	Karamenzil Kısayolu	Mzark Kulesi'ne kapıyı açan bir kol koyar; Kadim Tomar'a çabuk ulaşırsın.
+skyrimspecialedition 24489	Güçlü Kanskal Kılıcı	Kanskal Kılıcı'nın büyü hasarını 30'dan 1000'e çıkarır.
+skyrimspecialedition 901	Skyrim Kitap Kapakları	Bütün kitap, günlük ve notlara kendine özgü kapaklar ve kâğıtlar verir.
+skyrimspecialedition 58217	Parayla Dost Edin	Yeterince altının varsa neredeyse herkesi dostun ya da müttefikin yaparsın.
+skyrimspecialedition 7717	Bitmeyen Efsun Yükü	Bazı efsunlar silahın yükünü hiç harcamaz.
+skyrimspecialedition 6369	Skyrim Pelerinleri	Oyuna pek çok pelerin ekler.
+skyrimspecialedition 204363	Kışhisar Akademisi Yeni Konuşmaları	Akademi öğretmen ve öğrencilerine 1.332 yeni konuşma ve 25 sahne ekler.
+skyrimspecialedition 9519	Kullanışlı Atlar	Skyrim'in en kapsamlı at modu: atla yağma, konuşma, dövüş ve çağırma.
+skyrimspecialedition 2359	Üretim Malzemeleri: Hepsi Bir Arada	Üretim malzemelerini tek ve kolay bulunan bir yerde toplar.
+skyrimspecialedition 4532	Aura Sezme Büyüsü	Yakındaki canlı, ölümsüz, makine ve daedraları duvarların ardından gösterir.
+skyrimspecialedition 10546	DLL Eklenti Yükleyici	Oyuna DLL eklentilerini yükleyen basit yardımcı araç.
+skyrimspecialedition 201634	Rahatsız Etmeyin: Han Odası	Kiraladığın han odası yalnız senin olur; yabancılar çıkar, kapı kilitlenir.
+skyrimspecialedition 47329	Ejder Pençesi Kendiliğinden Açar	Ejder pençeleri bulmaca kapılarını kendiliğinden açar.
+skyrimspecialedition 17230	SSE Motor Düzeltmeleri	Oyun motorundaki pek çok hatayı ve çökmeyi giderir.
+skyrimspecialedition 203854	Karliah Konuşmaları: Uyum Yamaları	Karliah yoldaş modunun öbür modlarla uyum yamaları ve ek içerikleri.
+skyrimspecialedition 203922	Yoldaş Konuşmaları: Karliah	Karliah'ı 765 konuşmalı, kendi öyküsü ve aşk seçeneği olan bir yoldaş yapar.
+skyrimspecialedition 3038	FNIS: Yeni Karakter Hareketleri	Oyuna yeni duruş, dövüş ve yaratık hareketleri eklenebilmesini sağlar.
+skyrimspecialedition 15869	Hepsini Güçlendir	Efsun becerisini güçlendiren bir efsun ekler; çok güçlü eşyalar yaparsın.
+skyrimspecialedition 15109	Fuz Ro D-oh: Sessiz Konuşma	Seslendirmesi olmayan konuşmaların altyazısını okunacak süre ekranda tutar.
+skyrimspecialedition 33306	Tanrısal Eşya Kulübesi	Yüzlerce aşırı güçlü eşya ve bunların durduğu ganimet dolu bir kulübe ekler.
+skyrimspecialedition 62130	GOG Kılıcı	Neredeyse her şeyi tek vuruşta öldüren bir kılıç.
+skyrimspecialedition 2647	Yurt Evlerine At Arabası	Akorman, Gölmanzara ve Yelkonak evlerini at arabası duraklarına ekler.
+skyrimspecialedition 3862	Çok Çocuklu Aile	Altı çocuğa kadar evlat edindirir; aileni özel evlere de taşıyabilirsin.
+skyrimspecialedition 203460	Demirpost: Zırhlı Savaş Ayısı	Parayla tutabileceğin zırhlı bir savaş ayısı ekler.
+skyrimspecialedition 114790	ImGui Simgeleri	Fotoğraf Modu gibi modların kullandığı simge ve yazı tipi kitaplığı.
+skyrimspecialedition 3479	Sürükleyici Zırhlar	Oyunun dünyasına ve dengesine uygun pek çok yeni zırh takımı ekler.
+skyrimspecialedition 173	Sürükleyici Halk: Yapay Zekâ	Halkın daha akıllı davranmasını sağlar; tehlikeden kaçar, gerçek insan gibi yaşarlar.
+skyrimspecialedition 202468	Sürükleyici Güneş Tutulması	Ara sıra güneş tutulması olur; o sırada daha çok ölümsüz ortaya çıkar.
+skyrimspecialedition 718	Sürükleyici Devriyeler	Fırtınapelerin, İmparatorluk, Thalmor ve Şafakmuhafızı devriyeleri yollarda gezer.
+skyrimspecialedition 16788	Sürükleyici Silahlar	Oyunun dünyasına ve dengesine uygun pek çok yeni silah ekler.
+skyrimspecialedition 2320	Bitmeyen Maden Damarları	Maden damarları hiç tükenmez.
+skyrimspecialedition 32254	Bitmeyen Zehir	Silahına sürdüğün zehir hiç bitmez.
+skyrimspecialedition 3879	Bitmeyen Meşale	Meşaleler hiç sönmez.
+skyrimspecialedition 54491	Infinium: Sınırsız Üretim Gücü	Simya, efsun ve demircilik gücünü dilediğin kadar artıran bir kitap ekler.
+skyrimspecialedition 89163	Konuşmayı Anında Geç	Normalde geçilemeyenler dâhil bütün konuşmaları beklemeden geçirir.
+skyrimspecialedition 6289	JK'nin Skyrim'i	Bütün şehir ve kasabaları ayrıntılarla güzelleştirip canlandırır.
+skyrimspecialedition 2017	LeanWolf'un Biçimli Silahları	Kalın ve kaba silahları daha ince ve gerçekçi biçimlere sokar.
+skyrimspecialedition 3951	Uzun Süren Kutsamalar	Sunak kutsamalarının süresini 8 saatten 999 saate çıkarır.
+skyrimspecialedition 1539	Büyülü Kışhisar Akademisi	Kışhisar Akademisi'ne hafif büyülü, güzel bir görünüm verir.
+skyrimspecialedition 53000	MCM Yardımcısı	Mod ayar menülerini geliştirir; ayarların kalıcı olmasını sağlar.
+skyrimspecialedition 19829	Miraak: Ejderdoğan Yoldaş	Miraak'ı yanında gezebilen bir yoldaş yapar.
+skyrimspecialedition 73728	Görev Başına Daha Çok Altın	Görevlerden alınan altını 2000'e çıkarır.
+skyrimspecialedition 7018	Seviye Başına Daha Çok Yetenek Puanı	Her seviyede daha çok yetenek puanı verir.
+skyrimspecialedition 27839	Mysticism: Büyü Yenilemesi	Büyü sistemini baştan dengeler, güçlü yeni büyüler ekler.
+skyrimspecialedition 10410	Neocatzeo'nun Diriltme Asası	Vurduğun ölü karakteri dirilten bir topuz ekler.
+skyrimspecialedition 55653	Nether'ın Yoldaş Sistemi	Aynı anda 10 yoldaşa kadar gezdirir; yoldaş yönetimine pek çok özellik ekler.
+skyrimspecialedition 5210	Düşme Hasarı Yok	Yüksekten düşünce hasar almazsın.
+skyrimspecialedition 81130	Hırsızlar Loncası Kolay İlerleme	Lonca ödülleri için gereken tekrar görevlerinin sayısını azaltır.
+skyrimspecialedition 6858	Güçlü Kılıçlar: Yetenek Eki	Saldırı hızı ve zırh delme veren iki kılıç yeteneği ekler.
+skyrimspecialedition 1137	Ordinator: Skyrim Yetenekleri	Yetenek ağaçlarını yüzlerce yeni yetenekle baştan yapar.
+skyrimspecialedition 13048	PapyrusUtil: Betik Araçları	Öbür modların veri saklamak için kullandığı ortak betik aracı.
+skyrimspecialedition 25607	Kusursuz Uyum ve Yoldaş Edinme	Herkesi sakinleştiren ve istediğin kişiyi yoldaş yapan büyüler ekler.
+skyrimspecialedition 2254	Yetenek Puanı Kitabı	Her okuyuşta bir yetenek puanı veren bir kitap ekler.
+skyrimspecialedition 6832	QASmoke 2: İkinci Deneme Odası	Bütün eşyaların bulunduğu, daha kullanışlı ikinci bir deneme odası ekler.
+skyrimspecialedition 19080	RaceMenu: Karakter Yaratma	Karakter yaratma ekranını savaş boyası, vücut boyası ve ince ayarlarla geliştirir.
+skyrimspecialedition 1187	İlişki Konuşmaları Yenilemesi (RDO)	Dost, eş, yoldaş ve rakiplere oyunun kendi sesleriyle 5.000'den çok konuşma ekler.
+skyrimspecialedition 5870	Yenilenmiş Harabe Eşyaları	Zindanlardaki eşyaların görünümünü iyileştirir, kaplama hatalarını düzeltir.
+skyrimspecialedition 70782	Serana Konuşmaları: Uyum Yamaları	Serana Konuşma Eklentisi'nin öbür modlarla uyum yamaları.
+skyrimspecialedition 32161	Serana Konuşma Eklentisi	Serana'ya yeni sesli konuşmalar, görev yorumları, dostluk ve aşk seçeneği ekler.
+skyrimspecialedition 48809	Kolay Barenziah Taşları	Bütün Barenziah taşlarını ve tacı birkaç dakikada toplatır.
+skyrimspecialedition 203961	Basit İlişkiler	Karakterlere iltifat, sohbet, flört ve hediyeyle dostluk ya da aşk kurarsın.
+skyrimspecialedition 120352	SKSE Menü Altyapısı	SKSE modlarının kendi ayar sayfalarını ekleyebildiği ortak menü.
+skyrimspecialedition 463	SkyHUD: Ekran Göstergeleri	Ekrandaki göstergeleri gizler, büyütür, taşır ya da yenileriyle değiştirir.
+skyrimspecialedition 70159	Skyrim Hile Menüsü	İstediğin eşya, büyü, yetenek ve haykırışı ekler; karakter çağırır.
+skyrimspecialedition 203289	Skyrim İşlemci İyileştirmeleri	Oyunun işlemciyi daha verimli kullanmasını sağlar.
+skyrimspecialedition 30379	Skyrim Betik Genişletici (SKSE64)	Pek çok modun çalışması için gereken temel araç.
+skyrimspecialedition 2300	Genişletilmiş Skyrim Silahları	Bütün ana malzemelerden 105 yeni silah ekler.
+skyrimspecialedition 12604	SkyUI: Yeni Arayüz	Envanter ve menüleri bilgisayara uygun yapar; mod ayar menüsünü ekler.
+skyrimspecialedition 659	SMIM: Eşya ve Yapı Modelleri	Sayısız eşya, mobilya ve yapının üç boyutlu modelini güzelleştirir.
+skyrimspecialedition 8286	Skyrim'in Sesleri: Tam Paket	Şehirlere, doğaya ve zindanlara yüzlerce yeni ortam sesi ekler.
+skyrimspecialedition 36869	SPID: Büyü ve Eşya Dağıtıcı	Modların karakterlere büyü, yetenek ve eşya dağıtmasını sağlayan araç.
+skyrimspecialedition 113214	Çoklu Altyazı	Aynı anda konuşan birden çok kişinin altyazısını gösterir.
+skyrimspecialedition 910	Vampir Avı Çağırma	Vampirken beslenebileceğin birini 10 saniyeliğine çağıran bir güç ekler.
+skyrimspecialedition 114558	Hırsızlar Loncası: Farklı Sonlar	Loncaya seslendirmeli 4 yeni son, yeni ödüller ve düşmanlar ekler.
+skyrimspecialedition 39170	Triumvirate: Büyücü Sınıfları	Druid, gölge büyücüsü, cadı, rahip ve şaman için 75 dengeli büyü ekler.
+skyrimspecialedition 8274	Kırılmaz Ruh Taşları	Ruh taşları kullanınca kırılmaz.
+skyrimspecialedition 2923	Daedra Eşyalarına Sınırsız Yük	Daedra ve eşsiz eşyaların efsun yükü hiç bitmez.
+skyrimspecialedition 3402	Sınırsız Haykırış	Haykırışların bekleme süresini azaltır.
+skyrimspecialedition 5098	Sınırsız Koşu	Koşarken dayanıklılık harcanmaz.
+skyrimspecialedition 774	Sınırsız Eğitim	Seviye atlamayı beklemeden dilediğin kadar eğitim alırsın.
+skyrimspecialedition 4134	Sınırsız Kurtadam Dönüşümü	Günde bir kez yerine istediğin kadar kurtadama dönüşürsün.
+skyrimspecialedition 266	Resmî Olmayan Skyrim Yaması (USSEP)	Geliştiricilerin bıraktığı yüzlerce oyun, görev ve eşya hatasını düzeltir.
+skyrimspecialedition 18994	Silah, Zırh ve Eşya Düzeltmeleri	Silah, zırh, giysi ve takılardaki hataları ve tutarsızlıkları giderir.
+skyrimspecialedition 149616	Malzemesiz Üretim	Üretim ve geliştirme için hiç malzeme istemez.
+skyrimspecialedition 196247	Ağırlıksız Envanter	Seçtiğin eşya türleri envanterde ağırlık yapmaz.
+skyrimspecialedition 54923	Miğferyeli Pencere Düzeltmesi	Miğferyeli'ndeki sahte pencereleri gerçek modellerle değiştirir.
+skyrimspecialedition 191059	5 Kat Ödül ve Altın	Görev ödüllerini ve bulunan altını beş katına çıkarır.
+skyrimspecialedition 130354	Koleksiyon Yardımcısı	Barenziah taşları gibi koleksiyonları haritada gösterir ya da toplar.
+skyrimspecialedition 191670	Efsun Özgürlüğü	Efsun kısıtlamalarını kaldırır; bir eşyaya 50 efsuna kadar koyarsın.
+skyrimspecialedition 168925	Sonsuz Bağ: Bitmeyen Silah Yükü	Seçtiğin efsunlu silahın yükü bitmez, ruh taşı gerekmez.
+skyrimspecialedition 198916	Çabuk Balıkçı Yüzükleri	Balıkçılık yüzüklerini çok daha çabuk buldurur.
+skyrimspecialedition 154424	Yüzen Altyazılar	Konuşanın altyazısını başının üstünde gösterir.
+skyrimspecialedition 2810	Beklemesiz Haykırış	Haykırışlar arasında bekleme süresi olmaz.
+skyrimspecialedition 180254	Beceri Artınca Yetenek Puanı	Her beceri artışında bir yetenek puanı kazandırır.
+skyrimspecialedition 149442	Kolay Taşıma Kapasitesi	Taşıma kapasitene ne kadar ekleneceğini ayar menüsünden seçersin.
+skyrimspecialedition 189500	Artırılmış Eğitim Sınırı	Seviye başına alınabilen eğitim sayısını artırır.
+skyrimspecialedition prospector's residence	Madencinin Evi	Skyrim'e oyuncu için yeni bir ev ekler.
+fallout4 10198	10 S.P.E.C.I.A.L.	Yeni oyuna bütün S.P.E.C.I.A.L. değerleri 10 olarak başlatır.
+fallout4 47327	F4SE Adres Kitaplığı	F4SE eklentilerinin oyun sürümleriyle uyumlu çalışmasını sağlayan ortak dosya.
+fallout4 11258	Robot Taşıma Kapasitesi	Automatron robot parçalarının verdiği taşıma kapasitesini katlar.
+fallout4 11213	Automatron: Silah Yenilemesi	Robot yoldaşlara yeni silahlar ve özelleştirme seçenekleri ekler.
+fallout4 29858	Automatron: Genişletilmiş Silahlar	Robot yoldaşlar için yepyeni bir silah deposu ekler.
+fallout4 12530	Automatron: Hepsi Açık	Robot yapımını ve bütün robot parçalarını oyunun başında açar.
+fallout4 43627	Baka Altyapısı	Öbür modların kullandığı ortak araç; birkaç oyun hatasını da düzeltir.
+fallout4 52147	Başkent Çorak Diyarı Robotları	Fallout 3 ve New Vegas'tan, Securitron dâhil dört robot ekler.
+fallout4 13285	Hile Terminali	Pip-Boy'dan kapak, Stimpak, malzeme ve SPECIAL puanı eklenen hile menüsü.
+fallout4 50505	Combined Arms: Çağdaş Silahlar	Bol eklentili, büyük bir çağdaş silah paketi.
+fallout4 44969	Kolay Korsanlık ve Maymuncuk	Kilitler her noktada açılır, terminalde tek parola seçeneği çıkar.
+fallout4 30644	Dürbün Altyapısı	Silah modlarının kendi dürbün ve nişangâh görüntülerini kullanmasını sağlar.
+fallout4 42147	Fallout 4 Betik Genişletici (F4SE)	Pek çok modun çalışması için gereken temel araç.
+fallout4 103153	Yüzen Altyazılar: Bütün Sürümler	Yüzen Altyazılar'ın eski oyun sürümlerinde de çalışan hâli.
+fallout4 97893	Yüzen Altyazılar	Konuşanın altyazısını başının üstünde gösterir.
+fallout4 11134	Mutluluk Makinesi 9000	Yerleşimcileri mutlu eden bir müzik kutusu ekler.
+fallout4 818	Yüksek Yerleşim Sınırı	Yerleşimlerde yapı sınırını en az üç katına çıkarır.
+fallout4 88107	ImGui Yazı Tipleri	Fotoğraf Modu gibi modların kullandığı yazı tipi kitaplığı.
+fallout4 121	Anında Yakınlık	Yoldaşının sana olan yakınlığını en üste çıkarır.
+fallout4 70352	ITO: Enstitü Silahları	Enstitü ve Demiryolu için 30'dan çok yeni silah ekler.
+fallout4 4056	Yıkılmaz Taretler	Taretler hasar almaz, elektrik ve kablo istemez.
+fallout4 13842	İndirilmiş Silahlar: DLC Eki	Silahı indirerek yürüme modunu DLC'lerle uyumlu yapar.
+fallout4 11976	Özelleştirilebilir Robot Yerleşimciler	Robot yerleşimcileri ve Codsworth'ü robot tezgâhında değiştirebilirsin.
+fallout4 13519	Yoldaş Silahlarını Değiştir	Yoldaşların kendi silahlarını alıp geliştirebilirsin.
+fallout4 24081	Çoklu Yoldaş: Çay Partisi	Herkesi yoldaş yapar; aynı anda 52 yoldaşa kadar gezdirir.
+fallout4 66051	Munitions: Yeni Mermiler	Silah modlarının kullandığı yeni mermi türlerini ekler.
+fallout4 8265	Nate'in Eski Sandığı	Sığınak'tan çıkınca bahçede başlangıç eşyası dolu bir sandık bulursun.
+fallout4 208	Koşarken AP Harcanmaz	Koşmanın AP bedelini kaldırır.
+fallout4 264	Düşme Hasarı Yok	Yüksekten düşünce hasar almazsın.
+fallout4 62797	Nuka World Plus: Hazır Parçalar	İki Nuka World Plus görevi için gereken parçaları bir alet kutusuna koyar.
+fallout4 31164	Nuka World Plus	İyi karakterlere Nuka-World'ü temizledikten sonra yapacak yeni işler ekler.
+fallout4 14077	Far Harbor Bellek Bulmacasını Geç	Far Harbor'daki bellek bulmacalarını atlayıp anıları alırsın.
+fallout4 2727	Zengin Tüccarlar	Tüccarların kapağı çoğalır; pahalı eşyalarını rahatça satarsın.
+fallout4 5787	Robot Ev Savunması	Yerleşimlere kendi yaptığın robot muhafızları koyar, yanına da alırsın.
+fallout4 6306	Başlangıç Takımları	Yolculuğa azdan çoğa dört farklı eşya takımıyla başlatır.
+fallout4 4517	Sınırsız Jetpack Uçuşu	Jetpack uçarken AP harcamaz.
+fallout4 21571	Hile Sığınağı	Bütün eşyaların bulunduğu bir sığınak ekler; bu, ana dosyadır.
+fallout4 29678	Hilecinin İni	İçinde güçlü eşyaların bulunduğu bir hile odası ekler.
+fallout4 51303	Sınırsız Taşıma Kapasitesi	Karakterin taşıma kapasitesini neredeyse sınırsız yapar.
+fallout4 5407	Kırılmaz Güç Zırhı	Giydiğin güç zırhı hasar görmez, onarım istemez.
+fallout4 111008	Sınırsız Yoldaş: Yeni Sürüm Uyumu	Sınırsız Yoldaş modunu güncel oyun sürümünde çalıştırır.
+fallout4 651	Sınırsız Koşu	Koşarken AP harcanmaz.
+newvegas 62552	New Vegas 4 GB Yaması	Oyunun 4 GB bellek kullanmasını sağlar, çökmeleri azaltır.
+newvegas 100827	Ucuz Tüccar Onarımı	Tüccarların onarım ücretini çok düşürür.
+newvegas 99484	Ücretsiz İlginç Silahlar	Tezgâhtan eşsiz ve DLC silahlarını ücretsiz alırsın.
+newvegas 84171	Uzak Görünüm Düzeltmeleri	Uzaktaki yapı ve arazinin çizim hatalarını ve sınırlarını giderir.
+newvegas 100206	Uzun Süren Dergiler	Okuduğun dergilerin etkisi çok daha uzun sürer.
+newvegas 67883	New Vegas Betik Genişletici (xNVSE)	Pek çok modun çalışması için gereken temel araç.
+newvegas 64698	HD Uzak Görünüm Kaplamaları	Uzaktaki yapı ve duvarlara daha net kaplamalar verir.
+newvegas 88902	Nuclear LOD: Uzak Görünüm	Uzak görüntüyü güzelleştirirken bellek kullanımını düşürür.
+newvegas 90747	Kendiliğinden İyileşen Uzuvlar	Yaralanan uzuvların kendiliğinden iyileşir.
+newvegas 100853	Hileli Rulet	Rulet masası bahislerine göre en kazançlı sayıyı getirir.
+newvegas 70155	TCM'nin Uzak Görünüm Yenilemesi	Uzaktaki yapılar için yeni model ve kaplamalar ekler.
+newvegas 42507	Mod Ayar Menüsü (MCM)	Bütün modların ayarını oyun içinde tek menüde toplar.
+newvegas 100613	Uzun Menzilli VATS	VATS'ta uzaktan isabet şansını %95 yapar.
+newvegas 39651	WMX: Genişletilmiş Silah Parçaları	Eşsiz ve yakın dövüş dâhil bütün silahlara üç silah parçası verir.
+fallout4 ptrfo4001_t60pistol	T-60 Tabancası	Güç zırhına yakışan, Çelik Kardeşliği yapımı güçlü bir tabanca ekler.
+fallout4 kinggathcreations_fev	Kinggath Yapımı: FEV	Oyunun Creations mağazasından gelen ek içerik.

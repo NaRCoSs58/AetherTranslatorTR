@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,20 +14,31 @@ namespace BethesdaTrTranslator.App;
 
 /// <summary>
 /// "Mod Kütüphanesi": Vortex / MO2 ile kurulu modları kart kart (görsel, ad, sürüm, açıklama, güncelleme durumu) gösterir.
-/// Salt okunur; modlara dokunmaz. Görsel yalnızca mod klasöründeki yerel dosyalardan gelir (ağ sorgusu yok).
+/// Resim ve özetler önceden hazırlanır; eksikler Nexus'un herkese açık bilgisinden kendiliğinden tamamlanır.
 /// </summary>
 public sealed class ModLibraryWindow : Window
 {
+    private sealed record Card(ManagedMod Mod, ModMetadata Meta, long Size, ModTranslationDecision Decision, string Title, string Original, string Summary, BitmapImage? Picture);
+
+    // Oyun başına son hazır kartlar: pencere bunlarla anında açılır, tarama arkada tazelenir.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<Card>> Ready = new();
+
+    /// <summary>Türkçe özeti hazır olmayan modların açıklamasını çeviren motor (ana pencere verir).</summary>
+    public static Func<IReadOnlyList<string>, Task<List<string>>>? Translate { get; set; }
+
     private readonly Func<List<ManagedMod>> _loader;
     private readonly Action _addFolder;
     private readonly string _gameName;
-    // Her zaman 2 sütun: pencere tam ekran da olsa küçük de olsa aynı düzen (kartlar genişliğe yayılır).
+    // Her zaman 3 sütun: pencere tam ekran da olsa küçük de olsa aynı düzen (kartlar genişliğe yayılır).
     private readonly System.Windows.Controls.Primitives.UniformGrid _cards = new() { Margin = new Thickness(10), Columns = 3 };
-    private readonly TextBlock _summary = new() { Foreground = Brush("#BAC4D2"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-
+    private readonly TextBlock _summary = new() { Foreground = Brush("#BAC4D2"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock _notice = new() { Foreground = Brush("#FCD34D"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 0, 18, 6), Visibility = Visibility.Collapsed };
     private readonly BethesdaTrTranslator.Core.Models.GameType? _gameType;
+    private readonly Func<List<MissingMod>>? _findMissing;
+    private List<Card> _shown = new();
+    private int _generation;
 
-    public ModLibraryWindow(string gameName, Func<List<ManagedMod>> loader, Action addFolder, BethesdaTrTranslator.Core.Models.GameType? gameType = null, Func<List<MissingMod>>? findMissing = null, Func<Window>? missingVoices = null)
+    public ModLibraryWindow(string gameName, Func<List<ManagedMod>> loader, Action addFolder, BethesdaTrTranslator.Core.Models.GameType? gameType = null, Func<List<MissingMod>>? findMissing = null)
     {
         _findMissing = findMissing;
         _gameType = gameType;
@@ -35,7 +46,7 @@ public sealed class ModLibraryWindow : Window
         _loader = loader;
         _addFolder = addFolder;
         Title = $"Mod Kütüphanesi — {gameName}";
-        Width = 1300; Height = 800; MinWidth = 1100; MinHeight = 420;
+        Width = 1300; Height = 800; MinWidth = 1000; MinHeight = 420;
         Background = Brush("#0E1015");
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
@@ -45,13 +56,6 @@ public sealed class ModLibraryWindow : Window
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         DockPanel.SetDock(buttons, Dock.Right);
         buttons.Children.Add(MakeButton("Nexus'ta gözat", (_, _) => new NexusBrowserWindow(_gameName) { Owner = this }.Show()));
-        if (_findMissing != null && gameType is { } gt)
-        {
-            _missingButton = MakeButton("Eksik modlar", (_, _) => new MissingModsWindow(GameCatalog.GetByType(gt), _findMissing) { Owner = this }.Show());
-            buttons.Children.Add(_missingButton);
-        }
-        if (missingVoices != null)
-            buttons.Children.Add(MakeButton("Eksik sesler", (_, _) => { var w = missingVoices(); w.Owner = this; w.Show(); }));
         var modeBox = new ComboBox { Margin = new Thickness(8, 0, 0, 0), MinWidth = 170, VerticalContentAlignment = VerticalAlignment.Center };
         modeBox.Items.Add("Otomatik (hepsi çevrilir)"); modeBox.Items.Add("Manuel (işaretlediklerim)");
         modeBox.SelectedIndex = ModSelectionStore.Manual ? 1 : 0;
@@ -62,6 +66,8 @@ public sealed class ModLibraryWindow : Window
         bar.Children.Add(buttons);
         bar.Children.Add(_summary);
         root.Children.Add(bar);
+        DockPanel.SetDock(_notice, Dock.Top);
+        root.Children.Add(_notice);
 
         root.Children.Add(new ScrollViewer
         {
@@ -70,68 +76,173 @@ public sealed class ModLibraryWindow : Window
         });
         Content = root;
         Loaded += async (_, _) => { PageTransition.SlideIn(root); await RefreshAsync(); };
-        Closed += (_, _) => NexusImageCache.Shutdown();
+        Closed += (_, _) => { _generation++; NexusImageCache.Shutdown(); };
     }
 
-    private readonly Func<List<MissingMod>>? _findMissing;
-    private readonly Button? _missingButton;
-
-    private async Task CountMissingAsync()
+    /// <summary>Kartları ve resimleri pencere açılmadan arkada hazırlar; eksik resim ve özetleri de indirir.</summary>
+    public static async Task WarmAsync(string gameName, Func<List<ManagedMod>> loader, BethesdaTrTranslator.Core.Models.GameType? gameType)
     {
-        if (_missingButton == null || _findMissing == null) return;
-        int n;
-        try { n = (await Task.Run(_findMissing)).Count; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
-        _missingButton.Content = n == 0 ? "Eksik mod yok" : $"Eksik modlar ({n})";
-        if (n > 0) _missingButton.Foreground = Brush("#FCD34D"); else _missingButton.ClearValue(ForegroundProperty);
+        try
+        {
+            var cards = await Task.Run(() => Load(gameName, loader, gameType));
+            Ready[gameName] = cards;
+            if (await FillFromNexusAsync(gameName, cards, allowBrowser: false))
+                Ready[gameName] = await Task.Run(() => cards.AsParallel().AsOrdered().Select(c => Complete(gameName, c)).ToList());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException) { }
+    }
+
+    private static List<Card> Load(string gameName, Func<List<ManagedMod>> loader, BethesdaTrTranslator.Core.Models.GameType? gameType) => loader()
+        // Programın kendi menü eklentisi ve oyunun resmî doku paketi mod değildir.
+        .Where(m => !Path.GetFileName(m.PluginPath).Equals(BethesdaTrTranslator.Core.Formats.GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase)
+                 && !Path.GetFileName(m.PluginPath).StartsWith("DLCUltraHighResolution", StringComparison.OrdinalIgnoreCase))
+        .AsParallel().WithDegreeOfParallelism(Math.Max(2, Environment.ProcessorCount - 1))
+        .Select(m => { var (mod, meta, size, decision) = ComputeItem(m, gameType); return Complete(gameName, new Card(mod, meta, size, decision, "", "", "", null)); })
+        .OrderByDescending(c => c.Mod.HasUpdate)
+        .ThenByDescending(c => c.Decision.ShouldTranslate)
+        .ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase)
+        .ToList();
+
+    /// <summary>Diskte hazır olan ad, özet ve resmi karta koyar (ağ kullanmaz).</summary>
+    private static Card Complete(string gameName, Card c)
+    {
+        string site = NexusBrowserWindow.DomainFor(gameName);
+        string own = ModCardTexts.Shorten(c.Meta.ShortDescription.Length > 0 ? c.Meta.ShortDescription : c.Meta.Description ?? string.Empty);
+        if (!ModCardTexts.TryGet(site, c.Meta.NexusId, c.Meta.Name, out string title, out string summary))
+        {
+            title = ModCardTexts.CleanName(c.Meta.Name);
+            summary = NexusImageCache.TurkishSummary(site, c.Meta.NexusId, c.Meta.Name);
+            if (summary.Length == 0) summary = own;
+        }
+        var picture = c.Picture;
+        foreach (string? src in new[] { c.Meta.ImagePath, c.Meta.NexusId > 0 ? NexusImageCache.Cached(site, c.Meta.NexusId) : NexusImageCache.CachedUrl(c.Meta.PictureUrl) })
+            if (picture == null && !string.IsNullOrEmpty(src)) picture = LoadFrozen(src);
+        return c with { Title = title, Original = title.Equals(c.Meta.Name, StringComparison.OrdinalIgnoreCase) ? string.Empty : c.Meta.Name, Summary = summary, Picture = picture };
+    }
+
+    /// <summary>Eksik resimleri ve özetleri tamamlar; bir şey değiştiyse true.</summary>
+    private static async Task<bool> FillFromNexusAsync(string gameName, List<Card> cards, bool allowBrowser)
+    {
+        string site = NexusBrowserWindow.DomainFor(gameName);
+        bool NoText(Card c) => !ModCardTexts.TryGet(site, c.Meta.NexusId, c.Meta.Name, out _, out _) && NexusImageCache.TurkishSummary(site, c.Meta.NexusId, c.Meta.Name).Length == 0;
+        var needPicture = cards.Where(c => c.Picture == null).ToList();
+        var needText = cards.Where(NoText).ToList();
+        if (needPicture.Count == 0 && needText.Count == 0) return false;
+        await Task.WhenAll(needPicture.Where(c => c.Meta.PictureUrl.Length > 0).Select(c => NexusImageCache.DownloadUrlAsync(site, c.Meta.NexusId, c.Meta.PictureUrl)));
+        var ids = needPicture.Concat(needText).Select(c => c.Meta.NexusId).Where(i => i > 0).Distinct().ToList();
+        await NexusImageCache.SyncAsync(site, cards.Select(c => c.Meta.NexusId).Where(i => i > 0).Distinct().ToList(), ids, allowBrowser);
+        bool changed = needPicture.Any(c => c.Meta.NexusId > 0 ? NexusImageCache.Cached(site, c.Meta.NexusId) != null : NexusImageCache.CachedUrl(c.Meta.PictureUrl) != null);
+        if (Translate is { } translate)
+            foreach (var chunk in needText.Chunk(20))
+            {
+                var source = chunk.Select(c => (Card: c, Text: ModCardTexts.Shorten(NexusImageCache.EnglishSummary(site, c.Meta.NexusId) is { Length: > 0 } s ? s
+                    : c.Meta.ShortDescription.Length > 0 ? c.Meta.ShortDescription : c.Meta.Description ?? string.Empty))).Where(x => x.Text.Length > 3).ToList();
+                if (source.Count == 0) continue;
+                List<string> turkish;
+                try { turkish = await translate(source.Select(x => x.Text).ToList()); }
+                catch (Exception) { break; } // ağ yok: sonraki açılışta yeniden denenir
+                for (int i = 0; i < source.Count && i < turkish.Count; i++)
+                    if (!string.IsNullOrWhiteSpace(turkish[i]) && (turkish[i] != source[i].Text || BethesdaTrTranslator.Core.Translation.TurkishTextHeuristics.LooksTurkish(turkish[i])))
+                    { NexusImageCache.SaveTurkishSummary(site, source[i].Card.Meta.NexusId, source[i].Card.Meta.Name, turkish[i].Trim()); changed = true; }
+            }
+        return changed;
     }
 
     private async Task RefreshAsync()
     {
-        _ = CountMissingAsync();
-        _summary.Text = "Modlar taranıyor...";
-        _cards.Children.Clear();
-        int myGen = ++_generation;
-        _usedImages.Clear();
-        _pendingImages.Clear();
-        List<(ManagedMod Mod, ModMetadata Meta, long Size, ModTranslationDecision Decision)> items;
-        try
-        {
-            items = await Task.Run(() => _loader()
-                .AsParallel().WithDegreeOfParallelism(Math.Max(2, Environment.ProcessorCount - 1))
-                .Select(m => ComputeItem(m, _gameType))
-                .OrderByDescending(t => t.Mod.HasUpdate)
-                .ThenByDescending(t => t.Decision.ShouldTranslate)
-                .ThenBy(t => t.Meta.Name, StringComparer.OrdinalIgnoreCase)
-                .ToList());
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        int gen = ++_generation;
+        var gameType = _gameType;
+        _translatedNames = await Task.Run(() => LoadTranslatedNames(gameType));
+        if (gen != _generation) return;
+        if (_shown.Count == 0 && Ready.TryGetValue(_gameName, out var ready)) await ShowAsync(ready, gen);
+        else if (_shown.Count == 0) _summary.Text = "Modlar taranıyor...";
+        List<Card> cards;
+        try { cards = await Task.Run(() => Load(_gameName, _loader, gameType)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException)
         {
             _summary.Text = "Modlar okunamadı: " + ex.Message;
             return;
         }
-
-        _ = NexusImageCache.SyncAsync(NexusBrowserWindow.DomainFor(_gameName), items.Where(i => i.Meta.NexusId > 0).Select(i => i.Meta.NexusId).Distinct().ToList());
-        if (myGen != _generation) return;
-        var gameTypeForNames = _gameType;
-        var translatedNames = await Task.Run(() => LoadTranslatedNames(gameTypeForNames));
-        if (myGen != _generation) return; // bu sırada yeni bir yenileme başladı
-        _translatedNames = translatedNames;
-        int upd = items.Count(i => i.Mod.HasUpdate);
-        int on = items.Count(i => i.Mod.Enabled);
-        int tr = items.Count(i => i.Decision.ShouldTranslate && i.Mod.Enabled && !i.Meta.PluginFiles.Any(p => _translatedNames.Contains(System.IO.Path.GetFileName(p))));
-        _summary.Text = items.Count == 0
-            ? "Vortex / MO2 / Data klasöründe mod bulunamadı. Taşınabilir kurulum için \"Mod klasörü ekle\" kullanın."
-            : $"{items.Count} mod ({on} oyunda etkin) • {tr} tanesi çevrilecek • {upd} güncelleme var • Güncelleme MO2/Vortex içinden yapılır.";
-        // Kartlar 12'şerli gruplar halinde eklenir; aralarda UI boşta kalır, pencere hemen tepki verir.
-        const int batchSize = 12;
-        for (int i = 0; i < items.Count; i++)
+        if (gen != _generation) return;
+        Ready[_gameName] = cards;
+        await ShowAsync(cards, gen);
+        _ = CheckMissingAsync(gen);
+        // Resmi ya da özeti gelmeyen (ağ yok) modlar pencere açıkken birkaç kez yeniden denenir.
+        for (int i = 0; i < 6 && gen == _generation; i++)
         {
-            if (myGen != _generation || !IsLoaded) return;
-            var (mod, meta, size, decision) = items[i];
-            _cards.Children.Add(BuildCard(mod, meta, size, decision));
-            if ((i + 1) % batchSize == 0)
-                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+            bool changed = false;
+            try { changed = await FillFromNexusAsync(_gameName, cards, allowBrowser: i > 0); } catch (Exception ex) when (ex is IOException or InvalidOperationException) { }
+            if (gen != _generation) return;
+            if (changed)
+            {
+                var current = cards;
+                cards = await Task.Run(() => current.AsParallel().AsOrdered().Select(c => Complete(_gameName, c)).ToList());
+                if (gen != _generation) return;
+                Ready[_gameName] = cards;
+                await ShowAsync(cards, gen);
+            }
+            if (i == 0) continue; // hızlı yol bitti; kalan varsa hemen yedek yol
+            if (cards.All(c => c.Picture != null || c.Meta.NexusId == 0 || NexusImageCache.HasNoPicture(NexusBrowserWindow.DomainFor(_gameName), c.Meta.NexusId))) return;
+            await Task.Delay(TimeSpan.FromSeconds(20));
+        }
+    }
+
+    private static string Look(Card c) => string.Join("|", c.Mod.SelectionKey, c.Title, c.Original, c.Summary, c.Mod.Enabled, c.Mod.HasUpdate, c.Mod.LatestVersion, c.Mod.Version, c.Size, c.Decision.Verdict, c.Decision.TextLines, c.Decision.LanguageLabel);
+
+    // Yalnız değişen kart yeniden çizilir: resimler titremez, kaydırma yeri kaybolmaz.
+    private async Task ShowAsync(List<Card> cards, int gen)
+    {
+        int upd = cards.Count(c => c.Mod.HasUpdate), on = cards.Count(c => c.Mod.Enabled);
+        int todo = cards.Count(c => c.Decision.ShouldTranslate && c.Mod.Enabled && !c.Meta.PluginFiles.Any(p => _translatedNames.Contains(Path.GetFileName(p))));
+        _summary.Text = cards.Count == 0
+            ? "Mod bulunamadı. Taşınabilir kurulum için \"Mod klasörü ekle\" kullanın."
+            : $"{cards.Count} mod • {on} etkin" + (todo > 0 ? $" • {todo} çevrilecek" : string.Empty) + (upd > 0 ? $" • {upd} güncelleme" : string.Empty);
+        var before = _shown;
+        _shown = cards;
+        while (_cards.Children.Count > cards.Count) _cards.Children.RemoveAt(_cards.Children.Count - 1);
+        int built = 0;
+        for (int i = 0; i < cards.Count; i++)
+        {
+            if (gen != _generation) { _shown = new(); return; }
+            if (i < _cards.Children.Count && i < before.Count && ReferenceEquals(before[i].Picture, cards[i].Picture) && Look(before[i]) == Look(cards[i])) continue;
+            var card = BuildCard(cards[i]);
+            if (i < _cards.Children.Count) { _cards.Children.RemoveAt(i); _cards.Children.Insert(i, card); }
+            else _cards.Children.Add(card);
+            if (++built % 24 == 0) await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+        }
+    }
+
+    /// <summary>
+    /// Eksik mod denetimi kendiliğinden yapılır: MO2'de kurulu ama kapalı olan gerekli mod açılır. İndirilmesi gereken
+    /// bir mod kalırsa yalnız o zaman tek satır uyarı çıkar; tıklanınca Nexus sayfası açılır.
+    /// </summary>
+    private async Task CheckMissingAsync(int gen)
+    {
+        if (_findMissing is not { } find) return;
+        List<MissingMod> missing;
+        try
+        {
+            missing = await Task.Run(() =>
+            {
+                var list = find();
+                bool open = System.Diagnostics.Process.GetProcessesByName("ModOrganizer").Length > 0;
+                return list.Where(m => open || m.State != MissingModState.Disabled || m.DisabledMod is not { ModListPath.Length: > 0 } off || !ModManagerLocator.SetMo2ModEnabled(off, true)).ToList();
+            });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
+        if (gen != _generation) return;
+        _notice.Visibility = missing.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _notice.Inlines.Clear();
+        if (missing.Count == 0) return;
+        _notice.Inlines.Add("Çalışması için gereken modlar: ");
+        foreach (var m in missing.Take(6))
+        {
+            string site = NexusBrowserWindow.DomainFor(_gameName);
+            string url = m.NexusId > 0 ? $"https://www.nexusmods.com/{site}/mods/{m.NexusId}?tab=files" : $"https://www.nexusmods.com/games/{site}/mods?keyword={Uri.EscapeDataString(m.SearchText)}";
+            var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(m.Title)) { Foreground = Brush("#8FB4FF") };
+            link.Click += (_, _) => new NexusBrowserWindow(_gameName, url) { Owner = this }.Show();
+            _notice.Inlines.Add(link);
+            _notice.Inlines.Add(m.State switch { MissingModState.Disabled => " (kurulu ama kapalı)   ", MissingModState.Downloaded => " (indirilmiş, kurulmamış)   ", _ => "   " });
         }
     }
 
@@ -183,8 +294,9 @@ public sealed class ModLibraryWindow : Window
         b >= 1L << 30 ? $"{b / (double)(1L << 30):0.0} GB" :
         b >= 1L << 20 ? $"{b / (double)(1L << 20):0} MB" : $"{Math.Max(1, b / 1024)} KB";
 
-    private UIElement BuildCard(ManagedMod mod, ModMetadata meta, long size, ModTranslationDecision decision)
+    private UIElement BuildCard(Card item)
     {
+        var (mod, meta, size, decision, title, original, desc, picture) = item;
         var card = new Border
         {
             Margin = new Thickness(6), Opacity = mod.Enabled ? 1.0 : 0.6,
@@ -194,16 +306,18 @@ public sealed class ModLibraryWindow : Window
         var grid = new Grid { Margin = new Thickness(10) };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var img = BuildImage(mod, meta, _gameName);
+        var img = BuildImage(title, picture, _gameName);
         grid.Children.Add(img);
 
         var text = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         Grid.SetRow(text, 1);
         text.Children.Add(new TextBlock
         {
-            Text = meta.Name, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White,
-            TextTrimming = TextTrimming.CharacterEllipsis
+            // Uzun ad iki satıra sığar; daha da uzunsa yazı biraz küçülür.
+            Text = title, FontSize = title.Length > 46 ? 13 : 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White,
+            TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 42, ToolTip = meta.Name
         });
+        if (original.Length > 0) text.Children.Add(Line(original, "#7C8798"));
         string manager = mod.Manager switch
         {
             "Vortex" => mod.Enabled ? "Vortex (oyunda etkin)" : "Vortex (oyuna dağıtılmamış / kapalı)",
@@ -219,14 +333,11 @@ public sealed class ModLibraryWindow : Window
                    : meta.Category.Length > 0 && meta.Category != "0" ? meta.Category : "bilinmiyor";
         text.Children.Add(Line($"Kategori: {cat}" + (meta.Author.Length > 0 ? $" • Yazar: {meta.Author}" : string.Empty) +
                                (version.Length > 0 ? $" • Sürüm: {version}" : string.Empty), "#C7D2FE"));
-        string desc = meta.ShortDescription.Length > 0 ? meta.ShortDescription : meta.Description ?? string.Empty;
-        desc = Regex.Replace(desc, "<[^>]+>|\\[/?[a-z*]+[^\\]]*\\]", " ");
-        desc = Regex.Replace(WebUtility(desc), @"\s+", " ").Trim();
         text.Children.Add(new TextBlock
         {
             Text = desc.Length > 0 ? desc : "Açıklama yok.",
-            FontSize = 11.5, Foreground = Brush("#BAC4D2"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0),
-            TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 48
+            FontSize = 12.5, Foreground = Brush("#E2E8F0"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 2),
+            TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 52, ToolTip = desc.Length > 0 ? desc : null
         });
         string lines = decision.TextLines > 0 ? $" ({decision.TextLines} satır)" : string.Empty;
         text.Children.Add(Line($"Metin dili: {decision.LanguageLabel}{lines}", decision.Language == ModTextLanguage.Turkish ? "#86EFAC" : "#FCD34D"));
@@ -276,7 +387,7 @@ public sealed class ModLibraryWindow : Window
         }
         if (meta.NexusId > 0)
         {
-            var page = MakeButton("Nexus sayfası (resim/açıklama)", (_, _) =>
+            var page = MakeButton("Nexus sayfası", (_, _) =>
                 new NexusBrowserWindow(_gameName, $"https://www.nexusmods.com/{NexusBrowserWindow.DomainFor(_gameName)}/mods/{meta.NexusId}") { Owner = this }.Show());
             page.Margin = new Thickness(0, 6, 0, 0);
             page.HorizontalAlignment = HorizontalAlignment.Left;
@@ -294,118 +405,14 @@ public sealed class ModLibraryWindow : Window
         Text = s, FontSize = 11.5, Foreground = Brush(color), Margin = new Thickness(0, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis
     };
 
-    private static string WebUtility(string s) => System.Net.WebUtility.HtmlDecode(s);
-
-    // Kartlarda aynı resim iki kez gösterilmez: ilk kart alır, sonrakiler kendine özgü kapak alır.
-    // resim (yol/içerik anahtarı) → sahibi ("id:<NexusId>" ya da "path:<yol>"); aynı sahip paylaşabilir.
-    private readonly Dictionary<string, string> _usedImages = new(StringComparer.OrdinalIgnoreCase);
-    private bool UsedByOther(string k, string owner) => _usedImages.TryGetValue(k, out var o) && !string.Equals(o, owner, StringComparison.OrdinalIgnoreCase);
-    // Resmi henüz gelmemiş kartlar: pencere açıkken düzenli olarak yeniden denenir.
-    private readonly List<(ModMetadata Meta, Image Target, Border NameTag, int Tries)> _pendingImages = new();
-    private System.Windows.Threading.DispatcherTimer? _imageRetryTimer;
-
-    private UIElement BuildImage(ManagedMod mod, ModMetadata meta, string gameName)
+    private static UIElement BuildImage(string title, BitmapImage? picture, string gameName)
     {
         var frame = new Border { CornerRadius = new CornerRadius(0), ClipToBounds = true, Background = Brush("#1C1E26"), VerticalAlignment = VerticalAlignment.Top };
         // Her kartta 16:9 sabit oran: resim tam sığar, hepsi eşit boyda.
         frame.SizeChanged += (_, e) => { if (e.WidthChanged) frame.Height = e.NewSize.Width * 9.0 / 16.0; };
-        // Resim gelene kadar moda özgü renkli kapak + modun adı (her mod farklı görünür; aynı resim tekrarlanmaz).
-        var art = new Image { Stretch = Stretch.UniformToFill };
-        var placeholder = PlaceholderArt(meta.Name, gameName);
-        var nameTag = new Border
-        {
-            Background = new SolidColorBrush(Color.FromArgb(170, 0, 0, 0)), VerticalAlignment = VerticalAlignment.Bottom, Padding = new Thickness(8, 4, 8, 4),
-            Child = new TextBlock { Text = meta.Name, Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 40 }
-        };
-        var holder = new Grid(); holder.Children.Add(placeholder); holder.Children.Add(art); holder.Children.Add(nameTag);
-        frame.Child = holder;
-        _ = ApplyImageAsync(meta, art, nameTag, 0);
+        frame.Child = picture != null ? new Image { Stretch = Stretch.UniformToFill, Source = picture } : PlaceholderArt(title, gameName);
         return frame;
     }
-
-    /// <summary>Sırayla: moddaki yerel resim → disk önbelleği → Vortex resim adresi (doğrudan indirme) → Nexus sayfası.</summary>
-    private int _generation;
-
-    private async Task ApplyImageAsync(ModMetadata meta, Image target, Border nameTag, int tries)
-    {
-        int gen = _generation;
-        string domain = NexusBrowserWindow.DomainFor(_gameName);
-        var candidates = new List<Func<Task<string?>>>();
-        if (meta.ImagePath.Length > 0) candidates.Add(() => Task.FromResult<string?>(meta.ImagePath));
-        if (meta.NexusId > 0) candidates.Add(() => Task.FromResult(NexusImageCache.Cached(domain, meta.NexusId)));
-        if (meta.PictureUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            candidates.Add(() => NexusImageCache.DownloadUrlAsync(domain, meta.NexusId, meta.PictureUrl));
-        if (meta.NexusId > 0) candidates.Add(() => NexusImageCache.FetchAsync(domain, meta.NexusId));
-
-        foreach (var next in candidates)
-        {
-            string? src;
-            try { src = await next(); } catch (Exception ex) { ImgLog($"{meta.Name}: kaynak hatası {ex.Message}"); src = null; }
-            // Eski taramaya ait (yenilenmiş/atılmış) kart: hiçbir şeyi işaretlemeden çık.
-            if (gen != _generation) return;
-            if (string.IsNullOrEmpty(src)) continue;
-            string owner = meta.NexusId > 0 ? "id:" + meta.NexusId : "path:" + src;
-            if (UsedByOther(src, owner)) { ImgLog($"{meta.Name}: başka modun resmi, atlandı {src}"); continue; }
-            var bmp = await Task.Run(() => LoadFrozen(src));
-            if (gen != _generation) return;
-            if (bmp == null) { ImgLog($"{meta.Name}: çözülemedi {src}"); continue; }
-            string key = ImageKey(src, bmp);
-            if (UsedByOther(key, owner)) { ImgLog($"{meta.Name}: aynı içerik başka modda, atlandı"); continue; }
-            _usedImages[src] = owner; _usedImages[key] = owner;
-            try
-            {
-                if (target.Dispatcher.CheckAccess()) { target.Source = bmp; nameTag.Visibility = Visibility.Collapsed; }
-                else await target.Dispatcher.InvokeAsync(() => { target.Source = bmp; nameTag.Visibility = Visibility.Collapsed; });
-            }
-            catch (Exception ex) { ImgLog($"{meta.Name}: gösterilemedi {ex.Message}"); continue; }
-            ImgLog($"{meta.Name}: gösterildi");
-            return;
-        }
-        if (gen != _generation) return;
-        ImgLog($"{meta.Name}: resim yok (id={meta.NexusId}, önbellek={(meta.NexusId > 0 && NexusImageCache.Cached(domain, meta.NexusId) != null)}, url={(meta.PictureUrl.Length > 0)}, yerel={(meta.ImagePath.Length > 0)})");
-        // Gelmedi (ağ yok, Nexus oturumu açılmadı...): pencere açıkken birkaç kez yeniden denenir.
-        if (meta.NexusId > 0 || meta.PictureUrl.Length > 0)
-        {
-            _pendingImages.Add((meta, target, nameTag, tries + 1));
-            EnsureImageRetryTimer();
-        }
-    }
-
-    private static readonly object ImgLogLock = new();
-    private static void ImgLog(string line)
-    {
-        try
-        {
-            lock (ImgLogLock)
-                File.AppendAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "mod_resim.log"),
-                    $"[{DateTime.Now:HH:mm:ss}] {line}{Environment.NewLine}");
-        }
-        catch (IOException) { }
-    }
-
-    private void EnsureImageRetryTimer()
-    {
-        if (_imageRetryTimer != null) return;
-        _imageRetryTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(25) };
-        _imageRetryTimer.Tick += (_, _) =>
-        {
-            var batch = _pendingImages.Where(p => p.Tries <= 6).ToList();
-            _pendingImages.Clear();
-            foreach (var p in batch) _ = ApplyImageAsync(p.Meta, p.Target, p.NameTag, p.Tries);
-            if (batch.Count == 0) { _imageRetryTimer?.Stop(); _imageRetryTimer = null; }
-        };
-        _imageRetryTimer.Start();
-        Closed += (_, _) => { _imageRetryTimer?.Stop(); _imageRetryTimer = null; };
-    }
-
-    // Aynı resmin farklı yollardan gelen kopyalarını da yakalamak için boyut tabanlı anahtar.
-    private static string ImageKey(string src, BitmapSource bmp)
-    {
-        long len = 0;
-        try { if (File.Exists(src)) len = new FileInfo(src).Length; } catch (IOException) { }
-        return $"#{bmp.PixelWidth}x{bmp.PixelHeight}:{len}";
-    }
-
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, BitmapImage> _imgCache = new();
 
     // Arka plan iş parçacığında dosyadan çözülür, dondurulur, bellekte saklanır. Başarısızlık saklanmaz (sonra yeniden denenir).
@@ -430,23 +437,23 @@ public sealed class ModLibraryWindow : Window
                                       or ArgumentException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { return null; }
     }
 
-    /// <summary>Resmi olmayan mod için moda özgü kapak: adından türetilen renk + soluk oyun görseli (her kart farklı).</summary>
+    /// <summary>Nexus'ta da resmi olmayan mod için kapak: oyunun görseli, moda özgü renk ve modun adı (her kart farklı).</summary>
     private static UIElement PlaceholderArt(string name, string gameName)
     {
         int h = 0; foreach (char c in name) h = unchecked(h * 31 + c);
         double hue = (uint)h % 360;
-        Color a = FromHsl(hue, 0.45, 0.30), b = FromHsl((hue + 40) % 360, 0.55, 0.12);
-        var g = new Grid { Background = new LinearGradientBrush(a, b, 35) };
-        if (FallbackArt(gameName) is { } art) g.Children.Add(new Image { Source = art, Stretch = Stretch.UniformToFill, Opacity = 0.18 });
-        string initials = string.Concat(name.Split(new[] { ' ', '-', '_', '.' }, StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsLetterOrDigit(w[0])).Take(3).Select(w => char.ToUpperInvariant(w[0])));
+        var g = new Grid { Background = Brushes.Black };
+        if (FallbackArt(gameName) is { } art) g.Children.Add(new Image { Source = art, Stretch = Stretch.UniformToFill, Opacity = 0.75 });
+        Color a = FromHsl(hue, 0.55, 0.22), b = FromHsl((hue + 40) % 360, 0.55, 0.08);
+        a.A = 150; b.A = 215;
+        g.Children.Add(new Border { Background = new LinearGradientBrush(a, b, 60) });
         g.Children.Add(new TextBlock
         {
-            Text = initials, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)),
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 24)
+            Text = name, FontSize = 24, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
+            TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 104, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 8, 20, 8)
         });
         return g;
     }
-
     private static Color FromHsl(double h, double s, double l)
     {
         double c = (1 - Math.Abs(2 * l - 1)) * s, x = c * (1 - Math.Abs(h / 60 % 2 - 1)), m = l - c / 2;
@@ -484,5 +491,3 @@ public sealed class ModLibraryWindow : Window
 
     private static SolidColorBrush Brush(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
 }
-
-

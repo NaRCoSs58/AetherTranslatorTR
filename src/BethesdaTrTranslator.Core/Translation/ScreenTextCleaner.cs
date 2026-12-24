@@ -35,9 +35,9 @@ namespace BethesdaTrTranslator.Core.Translation
         {
             text = RuneText(PlainPunctuation(BookCover.Fix(english, ModUiLabels.ApplyPatches(english, FalseFriends(english, text)))));
             text = AngleNotes.Apply(text);
-            if (FalloutTermUnifier.Applies(game)) text = FalloutTermUnifier.Fix(english, text);
+            if (FalloutTermUnifier.Applies(game)) text = FalloutTermUnifier.Fix(english, text, game!.Value);
             if (text == PlainPunctuation(english)) return text;
-            text = NameSuffixFixer.Fix(text);
+            text = QuestionMark(english, SpellingFixer.Fix(NameSuffixFixer.Fix(text), english));
             if (!TurkishTextHeuristics.LooksTurkish(text)) return text;
             // Tırnaklı adlar ("The Lusty..."), lakaplar ("Fryssa the Wide") ve etiketler korunur.
             var parts = Regex.Split(text, "(\"[^\"\\r\\n]*\"|<[^<>]*>)");
@@ -45,6 +45,18 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (parts[i].Length > 0 && parts[i][0] != '"' && parts[i][0] != '<')
                     parts[i] = ArticleRx.Replace(parts[i], m => EpithetRx.IsMatch(parts[i][..(m.Index + m.Length)]) ? m.Value : string.Empty);
             return string.Concat(parts);
+        }
+
+        private static readonly Regex AskRx = new(@"(?i)(?:(?<!\p{L})m[ıiuü](?:s[ıiuü]n(?:[ıiuü]z)?|y[ıiuü]m|y[ıiuü]z|yd[ıiuü]\p{L}*)?$|^(?:neden|niye|nasıl|nerede|nereye|ne zaman|ne |kim|kimin|hangi|kaç)(?!\p{L}))", RegexOptions.Compiled);
+
+        /// <summary>İngilizcesi soru olan kısa cevapta düşen soru işareti geri konur: "Neden şimdi" → "Neden şimdi?".</summary>
+        internal static string QuestionMark(string english, string text)
+        {
+            string core = text.TrimEnd();
+            if (core.Length is 0 or > 60 || text.Contains('?') || !english.TrimEnd().EndsWith('?') || english.Count(c => c == '?') != 1) return text;
+            if (core.EndsWith("...", StringComparison.Ordinal) || core.TrimEnd('.').IndexOfAny(new[] { '.', '!', ':' }) >= 0) return text;
+            string bare = core.TrimEnd('.', '_');
+            return bare.Length > 0 && char.IsLetter(bare[^1]) && AskRx.IsMatch(bare) ? bare + "?" + text[core.Length..] : text;
         }
 
         private static readonly Regex VatsRx = new(@"\bV\.?A\.?T\.?S\b\.?", RegexOptions.Compiled | RegexOptions.CultureInvariant);

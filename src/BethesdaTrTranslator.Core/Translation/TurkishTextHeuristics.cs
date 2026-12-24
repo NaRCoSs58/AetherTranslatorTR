@@ -130,6 +130,21 @@ namespace BethesdaTrTranslator.Core.Translation
             return StrayWordRx.IsMatch(plain);
         }
 
+        // Türkçede bulunmayan, özel ad olması da beklenmeyen sözcükler: "Pekâlâ, I'm off.", "Sorry. Unut gitsin."
+        private static readonly Regex LeftoverRx = new(
+            @"(?<![\p{L}'\u2019.\-])(?:(?:[Ii]|[Yy]ou|[Ww]e|[Tt]hey)['\u2019](?:m|re|ve|ll|d)|(?:[Dd]on|[Cc]an|[Ww]on|[Dd]idn|[Ii]sn)['\u2019]t|(?:[Ii]t|[Tt]hat|[Ll]et|[Ww]hat)['\u2019]s|[Tt]hanks|[Ss]orry|[Aa]lright|[Oo]kay|with|for|what|your|you|the|then|really|understand|going|please|something|nothing|anything)(?![\p{L}'\u2019\-])",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        /// <summary>İngilizcesinde de geçen gündelik bir İngilizce sözcük Türkçe metinde kalmışsa true. Yalnız yeniden çeviri adayı seçer.</summary>
+        public static bool HasLeftoverEnglish(string? source, string? translated)
+        {
+            if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(translated) || source == translated || translated.Length > 600 || !LooksTurkish(translated) && translated.IndexOfAny("çğıöşüÇĞİÖŞÜâîû".ToCharArray()) < 0) return false;
+            string plain = StageNoteRx.Replace(QuotedRx.Replace(TagProtector.TokenPattern.Replace(translated, " | "), " | "), " | ");
+            foreach (Match m in LeftoverRx.Matches(plain))
+                if (Regex.IsMatch(source, $@"(?<!\p{{L}}){Regex.Escape(m.Value)}(?!\p{{L}})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return true;
+            return false;
+        }
+
         /// <summary>Kaynakta soru yokken çeviri soru işaretiyle bitiyorsa (ifade soruya dönmüş) true.</summary>
         public static bool StatementTurnedIntoQuestion(string? source, string? translated)
         {

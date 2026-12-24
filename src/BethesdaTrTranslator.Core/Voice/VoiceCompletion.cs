@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using BethesdaTrTranslator.Core.Formats;
+using BethesdaTrTranslator.Core.Games;
 using BethesdaTrTranslator.Core.Models;
 
 namespace BethesdaTrTranslator.Core.Voice
@@ -200,6 +201,32 @@ namespace BethesdaTrTranslator.Core.Voice
                     File.WriteAllText(Path.Combine(backup, "manifest.json"), JsonSerializer.Serialize(manifest));
                 }
             }
+            return written;
+        }
+
+        /// <summary>
+        /// Modlar değiştiyse sessiz konuşmaları kendiliğinden tamamlar; değişmediyse hiçbir şey okumaz. Oyun açıkken çalışmaz.
+        /// </summary>
+        public static int CompleteNew(GameProfile profile, string gamePath, IReadOnlyList<string> extraFolders, string appDataRoot)
+        {
+            if (!Supports(profile.GameType) || Automation.ModAutoTranslator.IsGameRunning(profile)) return 0;
+            var plugins = PluginScanner.ScanPlugins(profile, gamePath, extraFolders).Where(p => p.Category == PluginCategory.Mod && !p.IsTextCarrier).ToList();
+            string signature = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", plugins.Select(p => p.FilePath).OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                .Select(f => $"{f}|{new FileInfo(f).Length}")))));
+            string marker = Path.Combine(appDataRoot, "ModLedger", $"sesler_{profile.GameType}.txt");
+            if (File.Exists(marker) && File.ReadAllText(marker) == signature) return 0;
+            var voices = Load(gamePath);
+            string modBackups = Path.Combine(appDataRoot, "ModBackups"), voiceBackups = Path.Combine(appDataRoot, "VoiceBackups");
+            int written = 0;
+            foreach (var plugin in plugins)
+            {
+                var gap = voices.Inspect(plugin, ReadOriginal(plugin.FilePath, modBackups));
+                if (gap.Ready.Count == 0) continue;
+                if (Automation.ModAutoTranslator.IsGameRunning(profile)) return written;
+                written += voices.Apply(gap, voiceBackups);
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
+            File.WriteAllText(marker, signature);
             return written;
         }
 

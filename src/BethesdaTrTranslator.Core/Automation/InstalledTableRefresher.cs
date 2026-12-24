@@ -27,7 +27,7 @@ namespace BethesdaTrTranslator.Core.Automation
     /// </summary>
     public static class InstalledTableRefresher
     {
-        public const int Version = 8;
+        public const int Version = 9;
         private static string MarkerPath(GameType type, string appDataRoot) => Path.Combine(appDataRoot, "ModLedger", $"tables_{type}.txt");
 
         private static string Signature(BackupManifest m) => $"{Version}|{m.BackupId}";
@@ -37,7 +37,24 @@ namespace BethesdaTrTranslator.Core.Automation
             var m = Installed(profile, installPath);
             if (m == null) return false;
             string marker = MarkerPath(profile.GameType, appDataRoot);
-            return !File.Exists(marker) || File.ReadAllText(marker).Trim() != Signature(m);
+            return Pending(File.Exists(marker) ? File.ReadAllText(marker) : null, Signature(m));
+        }
+
+        // İnternet yokken İngilizce kalan satırlar için sonraki açılışlarda yeniden denenir: "imza#1" ... "imza#4".
+        private const int MaxTries = 4;
+
+        internal static bool Pending(string? marker, string signature)
+        {
+            string[] p = (marker ?? string.Empty).Trim().Split('#');
+            return p[0] != signature || p.Length > 1 && int.TryParse(p[1], out int tries) && tries < MaxTries;
+        }
+
+        internal static string NextMarker(string? marker, string signature, bool complete)
+        {
+            if (complete) return signature;
+            string[] p = (marker ?? string.Empty).Trim().Split('#');
+            int tries = p[0] == signature && p.Length > 1 && int.TryParse(p[1], out int n) ? n : 0;
+            return $"{signature}#{tries + 1}";
         }
 
         private static BackupManifest? Installed(GameProfile profile, string installPath) =>
@@ -71,7 +88,8 @@ namespace BethesdaTrTranslator.Core.Automation
             var pending = new Dictionary<string, List<(StringsEntry Item, int Table)>>(StringComparer.Ordinal);
             void Set(int table, StringsEntry item, string en, string tr)
             {
-                tr = ScreenTextCleaner.Clean(en, tr);
+                // Yeni çevrilen satırda bir düzeltme ötekinin önünü açar; ikinci geçiş aynı açılışta bitirir.
+                tr = ScreenTextCleaner.Clean(en, ScreenTextCleaner.Clean(en, tr, profile.GameType), profile.GameType);
                 if (tr == item.Text || !TagProtector.IsEngineSafe(en, tr)) return;
                 report.Changes.Add((Path.GetFileName(tables[table].Rel), item.Id, en, item.Text, tr));
                 item.Text = tr;
@@ -150,7 +168,7 @@ namespace BethesdaTrTranslator.Core.Automation
             }
             string marker = MarkerPath(profile.GameType, appDataRoot);
             Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
-            File.WriteAllText(marker, Signature(manifest));
+            File.WriteAllText(marker, NextMarker(File.Exists(marker) ? File.ReadAllText(marker) : null, Signature(manifest), report.StillEnglish.Count == 0));
             report.Finished = true;
             return report;
         }
@@ -164,7 +182,7 @@ namespace BethesdaTrTranslator.Core.Automation
             (TranslationAuditor.LooksUntranslatedEnglish(en, tr, glossary) || TranslationPipeline.IsUntranslatedEcho(en, tr) ||
              // Baştan sona Türkçe uzun kitap, içindeki bir dükkân adı ("Plot and Plaster") yüzünden yeniden çevrilmez.
              tr.Length <= 600 && TurkishTextHeuristics.HasMixedEnglishClause(tr) ||
-             en != tr && TurkishTextHeuristics.HasStrayEnglishWord(tr));
+             en != tr && TurkishTextHeuristics.HasStrayEnglishWord(tr) || TurkishTextHeuristics.HasLeftoverEnglish(en, tr));
 
         private static bool Accept(string en, string tr, TurkishGlossary glossary) =>
             !string.IsNullOrWhiteSpace(tr) && !TranslationQualityGuard.HasMojibake(tr) && !NeedsTranslation(en, tr, glossary) &&

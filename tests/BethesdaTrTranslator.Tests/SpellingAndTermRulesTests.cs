@@ -1,0 +1,68 @@
+using BethesdaTrTranslator.Core.Automation;
+using BethesdaTrTranslator.Core.Games;
+using BethesdaTrTranslator.Core.Models;
+using BethesdaTrTranslator.Core.Translation;
+
+namespace BethesdaTrTranslator.Tests
+{
+    public class SpellingAndTermRulesTests
+    {
+        [Theory]
+        [InlineData("Birşey varmı?", "Bir şey var mı?")]
+        [InlineData("ÇILGIN birşey", "ÇILGIN bir şey")]
+        [InlineData("<Alias=birşey> birşey", "<Alias=birşey> bir şey")]
+        [InlineData("Sayıca biraz azız.", "Sayıca biraz azız.")]
+        [InlineData("Bizimle iletişim kursunlar.", "Bizimle iletişim kursunlar.")]
+        [InlineData("Büyücü asama odun lazım.", "Büyücü asama odun lazım.")]
+        public void Spelling_FixesOnlyListedWords(string text, string expected) => Assert.Equal(expected, SpellingFixer.Fix(text));
+
+        [Fact]
+        public void Spelling_KeepsNamesFoundInEnglish() => Assert.Equal("Micheal geldi.", SpellingFixer.Fix("Micheal geldi.", "Micheal is here."));
+
+        [Theory]
+        [InlineData("Watch out for Mirelurks.", "Mirelurklara dikkat et.", "Bataklık Yengeçlerine dikkat et.")]
+        [InlineData("Keep the Mirelurks away.", "Mirelurk'ları uzak tut.", "Bataklık Yengeçlerini uzak tut.")]
+        [InlineData("Gunners?", "Silahşörler mi?", "Silahşorlar mı?")]
+        [InlineData("Elder Maxson?", "Elder Maxson mi?", "Kadim Maxson mu?")]
+        [InlineData("Go to Diamond City.", "Diamond City'ye git.", "Elmasşehir'e git.")]
+        [InlineData("Talk to the ghoul.", "Gulyabani ile konuş.", "Gulyabani ile konuş.")]
+        public void Fallout4Terms_KeepOneNameWithRightSuffix(string en, string tr, string expected)
+        {
+            string got = FalloutTermUnifier.Fix(en, tr, GameType.Fallout4);
+            if (en.Contains("ghoul")) Assert.DoesNotContain("Ghoul", got);
+            else Assert.Equal(expected, got);
+        }
+
+        [Fact]
+        public void Fallout4Terms_DoNotTouchLinesWithoutTheName() =>
+            Assert.Equal("Dakikalar geçti.", FalloutTermUnifier.Fix("Minutes passed.", "Dakikalar geçti.", GameType.Fallout4));
+
+        [Theory]
+        [InlineData("All right, I'm off.", "Pekâlâ, I'm off.", true)]
+        [InlineData("Sorry. Forget it.", "Sorry. Boş ver, unut gitsin.", true)]
+        [InlineData("Sing \"What a Day\" for me.", "Bana \"What a Day\" şarkısını söyle.", false)]
+        [InlineData("I'm off.", "Ben kaçtım, görüşürüz.", false)]
+        public void LeftoverEnglish_IsFound(string en, string tr, bool expected) => Assert.Equal(expected, TurkishTextHeuristics.HasLeftoverEnglish(en, tr));
+
+        [Fact]
+        public void TableMarker_RetriesUnfinishedLinesAFewTimes()
+        {
+            Assert.True(InstalledTableRefresher.Pending(null, "9|a"));
+            string? marker = null;
+            for (int i = 0; i < 4; i++) { Assert.True(InstalledTableRefresher.Pending(marker, "9|a")); marker = InstalledTableRefresher.NextMarker(marker, "9|a", false); }
+            Assert.False(InstalledTableRefresher.Pending(marker, "9|a"));
+            Assert.True(InstalledTableRefresher.Pending(marker, "10|a"));
+            Assert.False(InstalledTableRefresher.Pending(InstalledTableRefresher.NextMarker("9|a#2", "9|a", true), "9|a"));
+        }
+
+        [Fact]
+        public void ModCards_HaveShortTurkishTexts()
+        {
+            Assert.True(ModCardTexts.TryGet("fallout4", 0, "ptrfo4001_t60pistol", out string name, out string summary));
+            Assert.Equal("T-60 Tabancası", name);
+            Assert.InRange(summary.Length, 10, 150);
+            Assert.Equal("RaceMenu Anniversary Edition", ModCardTexts.CleanName("RaceMenu - RaceMenu Anniversary Edition v0-5-0-0"));
+            Assert.True(ModCardTexts.Shorten(new string('a', 100) + " " + new string('b', 100)).Length <= 151);
+        }
+    }
+}

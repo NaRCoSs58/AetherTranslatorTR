@@ -247,3 +247,8 @@ AÇIK KALANLAR:
   - Güncellenen ya da kaldırılan moda, oyun açıkken hiçbir dosyaya dokunulmaz. Bilerek kaldırılan yama geri gelmez (`geri_alindi.txt`).
   - Kurulu dosyayı sonradan düzelten her kod yedek listesine yeni özeti yazmalı (`PatchGuard.RecordRewrite`); yoksa dosya "yabancı" sayılır. Oblivion'da 4 dosya böyle kalmıştı.
   - Fallout 76'ya program yama kurmaz; koruma yalnız orada zaten Türkçe olan `Data\strings` dosyası içindir ve Quick Configuration'da kapatılan mod geri konmaz. Diğer oyunlar Vortex/MO2 iledir.
+- **Mod kütüphanesi kartları (24.12):** resimler ve özetler diskteki kopyadan açılır, "Yenile" gerekmez. Türkçe ad ve kısa özet `dictionaries/mod_kartlari_tr.txt` içinde; listede olmayan modun özeti Nexus açıklamasından kendiliğinden çevrilir. Eksik mod ve eksik ses düğmeleri yok, iş otomatik.
+- **Yazım yanlışları (`SpellingFixer`):** kurulu topluluk yamalarında binlerce harf hatası vardı ("varmı", "Çilginlik"). `yazim:yanlış<TAB>doğrusu` satırları sözcüğün tamamını değiştirir. Satır eklerken geçtiği cümleye bak: "azız", "asama", "kursunlar" doğru sözcüktür; "marus" → "maruz", "Marcus" değil.
+- **Fallout 4 adları:** `terim4:` satırları (Elmasşehir, Komşuköy, Hortlak, Silahşor, Parlayan Deniz ...). Tamlama olan karşılığın sonuna `*` konur; yoksa "Yengeçleriye" gibi yanlış ek çıkar. Soru eki de yeni ada uyar.
+- **İnternet kesilince İngilizce kalan satırlar:** onarım yine de "bitti" sayılıyordu; Fallout 4'te 180 terminal yazısı böyle kalmıştı. İşaret artık `imza#deneme` olur, sonraki açılışlarda en çok 4 kez yeniden denenir.
+- **Uygulanmayan `kurulu:` satırı:** `<...>` notunun karşılığı `ses:` tablosunda yoksa güvenlik denetimi satırı sessizce reddeder. `CuratedScriptTexts_AreSafeAndTurkish` testi böyle satırları listeler.
