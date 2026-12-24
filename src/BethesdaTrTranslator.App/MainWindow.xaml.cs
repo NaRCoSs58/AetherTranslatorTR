@@ -255,6 +255,7 @@ namespace BethesdaTrTranslator.App
             SettingsFallbackCheck.IsChecked = _userSettings.AllowAutomaticFallback;
             SettingsMinimizeToTrayCheck.IsChecked = _userSettings.MinimizeToTray;
             SettingsAutoModsCheck.IsChecked = _userSettings.AutoTranslateMods;
+            SettingsAutoPluginsCheck.IsChecked = _userSettings.AutoEnablePlugins;
             ThemeFontCombo.SelectedIndex = _userSettings.UiFontFamily == "Theme" ? 0 : Math.Max(1, ThemeFontCombo.Items.Cast<ComboBoxItem>().ToList().FindIndex(i => string.Equals(i.Content?.ToString(), _userSettings.UiFontFamily, StringComparison.OrdinalIgnoreCase)));
             ThemeFontScaleSlider.Value = Math.Clamp(_userSettings.UiFontScale, 0.85, 1.25);
             _onlineTranslator.Configure(_userSettings.DeepLApiKey, _userSettings.GoogleCloudApiKey,
@@ -1115,7 +1116,8 @@ namespace BethesdaTrTranslator.App
             double fontScale = ThemeFontScaleSlider.Value;
             string appLang = _userSettings.ApplicationLanguageCode, targetLang = _userSettings.TargetLanguageCode;
             bool useLocal = SettingsMusicUseLocalFiles.IsChecked == true, shuffle = _musicShuffleEnabled;
-            bool tray = SettingsMinimizeToTrayCheck.IsChecked == true, autoMods = SettingsAutoModsCheck.IsChecked == true;
+            bool tray = SettingsMinimizeToTrayCheck.IsChecked == true, autoMods = SettingsAutoModsCheck.IsChecked == true,
+                autoPlugins = SettingsAutoPluginsCheck.IsChecked == true;
             _settingsSaveRunning = true;
             try
             {
@@ -1123,7 +1125,7 @@ namespace BethesdaTrTranslator.App
                     google, azure, azureRegion, qualityIdx, fallback,
                     accent, background, text, font, fontScale, appLang, targetLang,
                     musicFolderPath: musicRoot, musicUseLocalFiles: useLocal,
-                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods));
+                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods, autoEnablePlugins: autoPlugins));
             }
             catch (Exception ex)
             {

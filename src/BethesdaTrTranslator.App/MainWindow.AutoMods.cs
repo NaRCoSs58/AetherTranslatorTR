@@ -78,10 +78,34 @@ namespace BethesdaTrTranslator.App
                 if (!GuardMustWait()) _guardDeepDone = true;
                 if (report.Restored.Count > 0)
                     AppendLog($"Türkçe yama korundu: {report.Restored.Count} dosya yeniden Türkçeleştirildi ({string.Join(", ", report.Restored.Take(5).Select(Path.GetFileName))}{(report.Restored.Count > 5 ? "…" : "")}).");
+                await EnablePluginsAsync(games);
             }
             catch (Exception ex)
             {
                 try { AppendLog("Yama koruması bu turda çalışamadı: " + ex.Message); } catch { }
+            }
+        }
+
+        private readonly HashSet<string> _pluginNotes = new(StringComparer.OrdinalIgnoreCase);
+
+        // Oyunda ya da Vortex'te kapalı kalan eklentiler açılır; ayardan kapatılabilir.
+        private async Task EnablePluginsAsync(List<(GameProfile, string)> games)
+        {
+            foreach (var (profile, path) in games)
+            {
+                if (!_userSettings.AutoEnablePlugins || GuardMustWait()) return;
+                try
+                {
+                    var r = await Task.Run(() => BethesdaTrTranslator.Core.Deployment.PluginAutoEnabler.Run(profile, path, _appDataRoot));
+                    if (r.Enabled.Count > 0) AppendLog($"{profile.DisplayName}: kapalı {r.Enabled.Count} eklenti etkinleştirildi ({string.Join(", ", r.Enabled.Take(6))}{(r.Enabled.Count > 6 ? "…" : "")}).");
+                    foreach (var (plugin, missing) in r.Skipped)
+                        if (_pluginNotes.Add($"{profile.GameType}|{plugin}|{missing}"))
+                            AppendLog($"{profile.DisplayName}: {plugin} açılmadı, " + (missing.Length > 0 ? $"gereken {missing} yok." : "oyunun eklenti sınırı dolu."));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DllNotFoundException)
+                {
+                    if (_pluginNotes.Add($"{profile.GameType}|{ex.Message}")) AppendLog($"{profile.DisplayName}: eklenti listesi denetlenemedi: {ex.Message}");
+                }
             }
         }
 

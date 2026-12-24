@@ -29,6 +29,7 @@ namespace BethesdaTrTranslator.App
         public bool MusicShuffleEnabled { get; init; }
         public bool MinimizeToTray { get; init; }
         public bool AutoTranslateMods { get; init; }
+        public bool AutoEnablePlugins { get; init; } = true;
     }
 
     internal sealed class UserSettingsStore
@@ -56,6 +57,7 @@ namespace BethesdaTrTranslator.App
             public bool MusicShuffleEnabled { get; set; }
             public bool MinimizeToTray { get; set; }
             public bool AutoTranslateMods { get; set; }
+            public bool AutoEnablePlugins { get; set; } = true;
         }
 
         private readonly string _path;
@@ -131,7 +133,8 @@ namespace BethesdaTrTranslator.App
                     MusicUseLocalFiles = stored.MusicUseLocalFiles,
                     MusicShuffleEnabled = stored.MusicShuffleEnabled,
                     MinimizeToTray = stored.MinimizeToTray,
-                    AutoTranslateMods = stored.AutoTranslateMods
+                    AutoTranslateMods = stored.AutoTranslateMods,
+                    AutoEnablePlugins = stored.AutoEnablePlugins
                 };
             }
             catch
@@ -148,7 +151,8 @@ namespace BethesdaTrTranslator.App
             string applicationLanguageCode = "tr-TR", string targetLanguageCode = "tr-TR",
             bool? musicEnabled = null, double? musicVolume = null,
             string? musicFolderPath = null, bool? musicUseLocalFiles = null,
-            bool? musicShuffleEnabled = null, bool? minimizeToTray = null, bool? autoTranslateMods = null)
+            bool? musicShuffleEnabled = null, bool? minimizeToTray = null, bool? autoTranslateMods = null,
+            bool? autoEnablePlugins = null)
         {
             var previous = Load();
             var stored = new StoredSettings
@@ -173,7 +177,8 @@ namespace BethesdaTrTranslator.App
                 MusicUseLocalFiles = musicUseLocalFiles ?? previous.MusicUseLocalFiles,
                 MusicShuffleEnabled = musicShuffleEnabled ?? previous.MusicShuffleEnabled,
                 MinimizeToTray = minimizeToTray ?? previous.MinimizeToTray,
-                AutoTranslateMods = autoTranslateMods ?? previous.AutoTranslateMods
+                AutoTranslateMods = autoTranslateMods ?? previous.AutoTranslateMods,
+                AutoEnablePlugins = autoEnablePlugins ?? previous.AutoEnablePlugins
             };
 
             string? directory = Path.GetDirectoryName(_path);
@@ -204,7 +209,8 @@ namespace BethesdaTrTranslator.App
                 MusicUseLocalFiles = stored.MusicUseLocalFiles,
                 MusicShuffleEnabled = stored.MusicShuffleEnabled,
                 MinimizeToTray = stored.MinimizeToTray,
-                AutoTranslateMods = stored.AutoTranslateMods
+                AutoTranslateMods = stored.AutoTranslateMods,
+                AutoEnablePlugins = stored.AutoEnablePlugins
             };
         }
 

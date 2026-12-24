@@ -4,7 +4,20 @@
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RustProject>$(MSBuildThisFileDirectory)..\aether_eklenti</RustProject>
+    <RustTarget>$(MSBuildThisFileDirectory)obj\rust</RustTarget>
   </PropertyGroup>
+
+  <!-- Eklenti listesi kitaplığı Rust ile yazılıdır; derleme için rustup (cargo) gerekir. -->
+  <ItemGroup>
+    <RustSource Include="$(RustProject)\Cargo.toml;$(RustProject)\.cargo\config.toml;$(RustProject)\src\**\*.rs" />
+    <None Include="$(RustTarget)\release\aether_eklenti.dll" Link="aether_eklenti.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <Target Name="BuildRust" BeforeTargets="PrepareForBuild" Inputs="@(RustSource)" Outputs="$(RustTarget)\release\aether_eklenti.dll">
+    <Exec Command="cargo build --release --quiet --target-dir &quot;$(RustTarget)&quot;" WorkingDirectory="$(RustProject)" />
+    <Touch Files="$(RustTarget)\release\aether_eklenti.dll" />
+  </Target>
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">

@@ -1505,6 +1505,9 @@
                             <CheckBox x:Name="SettingsAutoModsCheck" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
                                 <TextBlock Text="Modları otomatik Türkçeleştir (yeni ve güncellenen modlar açılışta ve arka planda çevrilir; oyun güncellenince yeniden kontrol edilir)" TextWrapping="Wrap"/>
                             </CheckBox>
+                            <CheckBox x:Name="SettingsAutoPluginsCheck" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
+                                <TextBlock Text="Kapalı eklentileri (ESM / ESP / ESL) otomatik etkinleştir (Vortex'te devre dışı kalan eklenti yeniden açılır; gerektirdiği dosya eksik olan açılmaz)" TextWrapping="Wrap"/>
+                            </CheckBox>
                             <TextBlock Text="Etkin oyun için anlatım profili" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
                             <ComboBox x:Name="SettingsCharacterProfileCombo" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="SettingsCharacterProfileCombo_SelectionChanged">
                                 <ComboBoxItem Content="Oyunun aslına sadık (önerilen)"/><ComboBoxItem Content="Tarihsel / destansı"/><ComboBoxItem Content="Resmî / askerî"/><ComboBoxItem Content="Gerçekçi / gündelik"/>

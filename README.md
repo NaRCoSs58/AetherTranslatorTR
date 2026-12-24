@@ -56,6 +56,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 - Mod yöneticisi ya da Steam dosyaları İngilizceye döndürürse program açıkken Türkçesini kendiliğinden geri koyar.
 - Mod adları, diyaloglar, MCM ve oyun içi mod menüleri ile güvenli betik metinleri.
 - Mod Kütüphanesi: Türkçe ad ve kısa özetle resimli liste; eksik gereksinimler kartta görünür, eksik sesler kendiliğinden tamamlanır.
+- Kapalı eklentiler: oyunda ya da Vortex'te devre dışı kalan ESM, ESP ve ESL dosyaları otomatik etkinleştirilir (Ayarlar'dan kapatılabilir).
 - Skyrim SE/AE'de sessiz kalan mod konuşmalarını, aynı cümlenin oyundaki özgün kaydı varsa tamamlar.
 
 **Görünüm ve oyun**
@@ -93,7 +94,7 @@ Gereksinimler: Windows 10/11 (64 bit) ve internet bağlantısı. .NET kurman ger
 
 ## Kaynaktan derleme
 
-Windows 10/11 x64, .NET 6 SDK ve WebView2 Runtime gerekir.
+Windows 10/11 x64, .NET 6 SDK, Rust (`rustup`, MSVC) ve WebView2 Runtime gerekir.
 
 ```powershell
 dotnet build BethesdaTrTranslator.sln -c Release
@@ -105,6 +106,7 @@ dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c R
 |---|---|
 | `src/BethesdaTrTranslator.Core` | Dosya biçimleri, çeviri hattı, kalite denetimi, yazı tipi ve kurulum |
 | `src/BethesdaTrTranslator.App` | WPF arayüzü |
+| `src/aether_eklenti` | Eklenti listesi kitaplığı (Rust) |
 | `tests` | xUnit testleri |
 | `tools` | Arayüz denetleyicisi (ekran görüntülerini de üretir) |
 | `dictionaries` | Oyun sözlükleri |
