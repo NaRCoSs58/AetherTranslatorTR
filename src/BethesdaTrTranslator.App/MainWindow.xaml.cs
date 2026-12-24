@@ -3144,9 +3144,16 @@ namespace BethesdaTrTranslator.App
             PanelPerformanceOverlay.Visibility = Visibility.Visible;
             BtnOpenPerformance_Click(this, new RoutedEventArgs());
             await Task.Delay(9000);
+            await PerfPanel.RunAutoAsync(apply: false); // önizleme hiçbir ayarı değiştirmez
+            await Task.Delay(900);
+            await CaptureAsync("01c_tek_tus.png");
+            PerfPanel.ShowTab(0);
+            await Task.Delay(2500);
             await CaptureAsync("01c_performans.png");
             PerfPanel.ShowTab(1);
             await Task.Delay(700);
+            PerfPanel.ShowCustomChoices();
+            await Task.Delay(300);
             await CaptureAsync("01d_oyun_ayari.png");
             PerfPanel.ShowTab(2);
             await Task.Delay(3500);

@@ -57,10 +57,10 @@ namespace BethesdaTrTranslator.App
             foreach (var g in new[] { _cpu, _gpu, _ram, _vram }) Gauges.Children.Add(g);
             CloseButton.Click += (_, _) => CloseRequested?.Invoke();
             FpsButton.Click += (_, _) => FpsRequested?.Invoke();
-            foreach (var (tab, page) in new (RadioButton, FrameworkElement)[] { (TabLive, PageLive), (TabGame, PageGame), (TabSafe, PageSafe) })
+            foreach (var (tab, page) in new (RadioButton, FrameworkElement)[] { (TabAuto, PageAuto), (TabLive, PageLive), (TabGame, PageGame), (TabSafe, PageSafe) })
                 tab.Checked += (_, _) => ShowPage(page);
             GameCombo.SelectionChanged += (_, _) => SelectRecommended();
-            foreach (var b in new[] { PresetSmooth, PresetBalanced, PresetQuality }) b.Checked += (_, _) => RefreshPlan();
+            foreach (var b in new[] { PresetSmooth, PresetBalanced, PresetQuality, PresetCustom }) b.Checked += (_, _) => RefreshPlan();
             ApplyButton.Click += (_, _) => Guard(GameStatus, ApplyGame);
             UndoButton.Click += (_, _) => Guard(GameStatus, UndoGame);
             WindowsButton.Click += (_, _) => Guard(WindowsStatus, ApplyWindows);
@@ -128,6 +128,7 @@ namespace BethesdaTrTranslator.App
                 return (null, "Güvenli nokta oluşturuldu.");
             });
             RestoreButton.Click += async (_, _) => await RestoreAsync();
+            SetupAuto();
             Graph.SizeChanged += (_, _) => DrawGraph();
         }
 
@@ -154,12 +155,15 @@ namespace BethesdaTrTranslator.App
                 _loading = true;
                 GameCombo.ItemsSource = options;
                 SafeCombo.ItemsSource = options;
+                AutoCombo.ItemsSource = options.Select(o => (object)o).Prepend(new AllGames("Bütün oyunlar")).ToList();
+                AutoCombo.SelectedIndex = 0;
                 int index = Math.Max(0, options.FindIndex(o => o.Profile.GameType == current));
                 GameCombo.SelectedIndex = SafeCombo.SelectedIndex = options.Count > 0 ? index : -1;
                 _loading = false;
             }
             SelectRecommended();
             RefreshPoints();
+            if (!_autoRunning) ShowParts();
         }
 
         private static string ShortName(GameType type) => type switch
@@ -183,11 +187,12 @@ namespace BethesdaTrTranslator.App
 
         private void ShowPage(FrameworkElement page)
         {
-            foreach (var p in new FrameworkElement[] { PageLive, PageGame, PageSafe }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var p in new FrameworkElement[] { PageAuto, PageLive, PageGame, PageSafe }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
             PageTransition.SlideIn(page);
         }
 
-        internal void ShowTab(int index) => (index switch { 1 => TabGame, 2 => TabSafe, _ => TabLive }).IsChecked = true;
+        internal void ShowCustomChoices() => PresetCustom.IsChecked = true;
+        internal void ShowTab(int index) => (index switch { 1 => TabGame, 2 => TabSafe, 3 => TabAuto, _ => TabLive }).IsChecked = true;
 
         // ---- Canlı izleme ----
         internal void Show(LoadSample s, FrameStats? frames, string? gameName)
@@ -262,7 +267,10 @@ namespace BethesdaTrTranslator.App
         {
             if (_loading || _hardware == null || GameCombo.SelectedItem is not Option o) return;
             bool supported = GraphicsTuner.Supports(o.Profile.GameType);
-            foreach (var b in new[] { PresetSmooth, PresetBalanced, PresetQuality }) b.IsEnabled = supported;
+            foreach (var b in new[] { PresetSmooth, PresetBalanced, PresetQuality, PresetCustom }) b.IsEnabled = supported;
+            bool custom = supported && PresetCustom.IsChecked == true;
+            CustomList.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
+            ChangeList.Visibility = custom ? Visibility.Collapsed : Visibility.Visible;
             if (!supported)
             {
                 PresetNote.Text = o.Profile.GameType == GameType.Fallout76
@@ -274,6 +282,7 @@ namespace BethesdaTrTranslator.App
             }
             try
             {
+                if (custom) { ShowCustom(o); return; }
                 var changes = GraphicsTuner.Plan(o.Profile.GameType, Preset);
                 bool best = GraphicsTuner.Recommend(o.Profile.GameType, _hardware) == Preset;
                 bool file = GraphicsTuner.FileFor(o.Profile.GameType) is { } f && File.Exists(f);
@@ -317,7 +326,7 @@ namespace BethesdaTrTranslator.App
         private void ApplyGame()
         {
             if (GameCombo.SelectedItem is not Option o || GameOpen(o, GameStatus)) return;
-            int n = GraphicsTuner.Apply(o.Profile.GameType, Preset, _root);
+            int n = PresetCustom.IsChecked == true ? GraphicsTuner.ApplyCustom(o.Profile.GameType, CustomChoices(), _root) : GraphicsTuner.Apply(o.Profile.GameType, Preset, _root);
             RefreshPlan();
             GameStatus.Text = $"{n} ayar uygulandı. Eski ayarın yedeği saklandı.";
         }

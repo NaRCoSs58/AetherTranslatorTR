@@ -37,6 +37,19 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void ManualChoicesAreLimitedToKnownLevels()
+        {
+            string before = "[Display]\r\niMaxAnisotropy=16\r\nbSAOEnable=1\r\niSize W=1920\r\n";
+            string file = Put(GraphicsTuner.FileFor(GameType.SkyrimSE, Docs)!, before);
+            Assert.Equal(new[] { "bSAOEnable", "iMaxAnisotropy" }, GraphicsTuner.Options(GameType.SkyrimSE, Docs).Select(o => o.Key));
+            var chosen = new System.Collections.Generic.Dictionary<string, string> { ["iMaxAnisotropy"] = "999", ["bSAOEnable"] = "0", ["iSize W"] = "1" };
+            Assert.Equal(1, GraphicsTuner.ApplyCustom(GameType.SkyrimSE, chosen, App, Docs));
+            Assert.Equal(before.Replace("bSAOEnable=1", "bSAOEnable=0"), Encoding.Latin1.GetString(File.ReadAllBytes(file)));
+            Assert.Equal(1, GraphicsTuner.Restore(GameType.SkyrimSE, App, Docs));
+            Assert.Equal(before, Encoding.Latin1.GetString(File.ReadAllBytes(file)));
+        }
+
+        [Fact]
         public void OnlineGameSettingsAreNeverTouched()
         {
             Assert.False(GraphicsTuner.Supports(GameType.Fallout76));

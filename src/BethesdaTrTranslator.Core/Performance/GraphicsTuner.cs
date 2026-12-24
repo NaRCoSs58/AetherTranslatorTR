@@ -5,6 +5,9 @@ namespace BethesdaTrTranslator.Core.Performance
 {
     public enum GraphicsPreset { Smooth, Balanced, Quality }
 
+    /// <summary>Elle ayarlanabilen satır: şimdiki değer ve üç basamağın değerleri.</summary>
+    public sealed record GraphicsOption(string Section, string Key, string Now, string Low, string Medium, string High);
+
     public sealed record IniChange(string File, string Section, string Key, string? Before, string After);
 
     /// <summary>
@@ -139,10 +142,25 @@ namespace BethesdaTrTranslator.Core.Performance
             return changes;
         }
 
-        /// <summary>Önce dosyanın yedeği alınır, sonra yalnız değişen satırlar yazılır.</summary>
-        public static int Apply(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null)
+        /// <summary>Oyunun ayar dosyasında bulunan ve elle değiştirilebilen satırlar.</summary>
+        public static List<GraphicsOption> Options(GameType game, string? documents = null)
         {
-            var changes = Plan(game, preset, documents);
+            if (For(game) is not { } g || FileFor(game, documents) is not { } file || !File.Exists(file)) return new();
+            var ini = IniText.Load(file);
+            return g.Rules.Select(r => (Rule: r, Now: ini.Get(r.Section, r.Key))).Where(x => x.Now != null)
+                .Select(x => new GraphicsOption(x.Rule.Section, x.Rule.Key, x.Now!, x.Rule.Smooth, x.Rule.Balanced, x.Rule.Quality)).ToList();
+        }
+
+        /// <summary>Kullanıcının elle seçtiği değerler; yalnız bilinen satırlar ve bilinen basamaklar yazılır.</summary>
+        public static int ApplyCustom(GameType game, IReadOnlyDictionary<string, string> chosen, string appDataRoot, string? documents = null) =>
+            Write(game, Options(game, documents).Where(o => chosen.TryGetValue(o.Key, out var v) && !Same(o.Now, v) && (v == o.Low || v == o.Medium || v == o.High))
+                .Select(o => new IniChange(FileFor(game, documents)!, o.Section, o.Key, o.Now, chosen[o.Key])).ToList(), appDataRoot);
+
+        public static int Apply(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null) => Write(game, Plan(game, preset, documents), appDataRoot);
+
+        /// <summary>Önce dosyanın yedeği alınır, sonra yalnız değişen satırlar yazılır.</summary>
+        private static int Write(GameType game, List<IniChange> changes, string appDataRoot)
+        {
             if (changes.Count == 0) return 0;
             string file = changes[0].File, first = BackupFile(game, appDataRoot);
             Directory.CreateDirectory(Path.GetDirectoryName(first)!);
@@ -171,6 +189,8 @@ namespace BethesdaTrTranslator.Core.Performance
         }
 
         private static string BackupFile(GameType game, string appDataRoot) => Path.Combine(appDataRoot, "Performans", game.ToString(), "ilk_" + (For(game)?.File ?? "yok"));
+
+        public static bool IsSame(string a, string b) => Same(a, b);
 
         private static bool Same(string a, string b) => a.Trim() == b ||
             double.TryParse(a, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double x) &&

@@ -72,12 +72,62 @@
                 </StackPanel>
             </DockPanel>
             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,10">
-                <RadioButton x:Name="TabLive" Content="Canlı izleme" Style="{StaticResource PerfTab}" GroupName="Perf" IsChecked="True"/>
-                <RadioButton x:Name="TabGame" Content="Oyun ayarı" Style="{StaticResource PerfTab}" GroupName="Perf"/>
+                <RadioButton x:Name="TabAuto" Content="Tek tuşla ayar" Style="{StaticResource PerfTab}" GroupName="Perf" IsChecked="True"/>
+                <RadioButton x:Name="TabLive" Content="Canlı izleme" Style="{StaticResource PerfTab}" GroupName="Perf"/>
+                <RadioButton x:Name="TabGame" Content="Elle ayar" Style="{StaticResource PerfTab}" GroupName="Perf"/>
                 <RadioButton x:Name="TabSafe" Content="Denetim ve yedek" Style="{StaticResource PerfTab}" GroupName="Perf"/>
             </StackPanel>
 
-            <ScrollViewer x:Name="PageLive" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="PageAuto" Grid.Row="2">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource PerfCard}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Ayarlanacak oyun" Style="{StaticResource PerfHead}"/>
+                            <ComboBox x:Name="AutoCombo" Height="32" DisplayMemberPath="Label"/>
+                        </StackPanel>
+                        <Viewbox Grid.Row="1" MaxHeight="270" Margin="6,12">
+                            <Button x:Name="AutoButton" Width="250" Height="250" Cursor="Hand" AutomationProperties.Name="Otomatik ayarla">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Grid RenderTransformOrigin="0.5,0.5">
+                                            <Grid.RenderTransform><ScaleTransform x:Name="Press"/></Grid.RenderTransform>
+                                            <Ellipse x:Name="Glow" Margin="4" Opacity="0.55"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#6638BDF8" Offset="0.55"/><GradientStop Color="#0038BDF8" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+                                            <Ellipse Margin="34" StrokeThickness="1" Stroke="#5594A3B8"><Ellipse.Fill><RadialGradientBrush GradientOrigin="0.5,0.2"><GradientStop Color="#FF1B3A57" Offset="0"/><GradientStop Color="#FF0B1422" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+                                            <ContentPresenter/>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.18"/><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.18"/><DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                                <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.18"/><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.18"/><DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Grid x:Name="AutoFace">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="AutoBig" Text="Otomatik&#x0a;Ayarla" Foreground="White" FontSize="25" FontWeight="Bold" TextAlignment="Center" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="AutoSmall" Text="tara ve uygula" Foreground="#CBD5E1" FontSize="12.5" Margin="0,4,0,0" MaxWidth="140" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </Viewbox>
+                        <StackPanel Grid.Row="2">
+                            <TextBlock x:Name="AutoStatus" Style="{StaticResource PerfText}" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" MinHeight="34" Text="Donanımın taranır, her oyuna uygun ayar kendiliğinden yapılır. Eski ayarların saklanır."/>
+                            <Button x:Name="AutoUndoButton" Content="Yapılanları geri al" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <UniformGrid x:Name="PartTiles" Columns="2" Margin="-4,-4,0,6"/>
+                        <StackPanel x:Name="AutoGames"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <ScrollViewer x:Name="PageLive" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <UniformGrid x:Name="Gauges" Rows="1" Margin="-5,0,-5,10"/>
                     <Grid>
@@ -132,9 +182,11 @@
                                 <RadioButton x:Name="PresetSmooth" GroupName="Preset" Content="Akıcı" Style="{StaticResource PerfTab}" Margin="4,0"/>
                                 <RadioButton x:Name="PresetBalanced" GroupName="Preset" Content="Dengeli" Style="{StaticResource PerfTab}" Margin="4,0"/>
                                 <RadioButton x:Name="PresetQuality" GroupName="Preset" Content="Kaliteli" Style="{StaticResource PerfTab}" Margin="4,0"/>
+                                <RadioButton x:Name="PresetCustom" GroupName="Preset" Content="Kendim seçeyim" Style="{StaticResource PerfTab}" Margin="4,0"/>
                             </UniformGrid>
                             <TextBlock x:Name="PresetNote" Style="{StaticResource PerfText}" Margin="0,4,0,8"/>
                             <ItemsControl x:Name="ChangeList"/>
+                            <StackPanel x:Name="CustomList" Visibility="Collapsed"/>
                             <WrapPanel Margin="0,10,0,0">
                                 <Button x:Name="ApplyButton" Content="Bu ayarı uygula" Style="{StaticResource PrimaryGoldButton}" Padding="14,7" Margin="0,0,8,0"/>
                                 <Button x:Name="UndoButton" Content="Eski ayarıma dön" Style="{StaticResource SecondaryButton}" Padding="12,7"/>
