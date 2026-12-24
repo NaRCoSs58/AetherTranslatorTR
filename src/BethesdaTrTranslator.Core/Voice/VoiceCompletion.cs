@@ -35,6 +35,9 @@ namespace BethesdaTrTranslator.Core.Voice
         private readonly string _data;
         private readonly Dictionary<string, Dictionary<string, VoiceSource>> _byText = new(StringComparer.Ordinal);
         private readonly Dictionary<string, VoicePlugin> _official = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<(string Plugin, uint Info, int Response), List<(string Voice, VoiceSource Source)>> _modRecordings = new();
+        private readonly List<(string Text, List<(string Voice, VoiceSource Source)> Voices)> _recordings = new();
+        internal IReadOnlyList<(string Text, List<(string Voice, VoiceSource Source)> Voices)> Recordings => _recordings;
         private readonly HashSet<string> _existing = new(StringComparer.OrdinalIgnoreCase);
 
         public static bool Supports(GameType game) => game is GameType.SkyrimSE;
@@ -57,9 +60,9 @@ namespace BethesdaTrTranslator.Core.Voice
                         var m = VoiceRx.Match(f.VirtualPath);
                         if (!m.Success) continue;
                         c._existing.Add(Key(m.Groups[1].Value, Convert.ToUInt32(m.Groups[4].Value, 16), int.Parse(m.Groups[5].Value)));
-                        if (!official) continue;
                         var key = (m.Groups[1].Value.ToLowerInvariant(), Convert.ToUInt32(m.Groups[4].Value, 16) & 0xFFFFFF, int.Parse(m.Groups[5].Value));
-                        if (!recordings.TryGetValue(key, out var list)) recordings[key] = list = new();
+                        var target = official ? recordings : c._modRecordings;
+                        if (!target.TryGetValue(key, out var list)) target[key] = list = new();
                         list.Add((m.Groups[2].Value, new VoiceSource(archive, f.VirtualPath)));
                     }
                 }
@@ -84,11 +87,30 @@ namespace BethesdaTrTranslator.Core.Voice
                     if (!recordings.TryGetValue((name.ToLowerInvariant(), line.InfoId & 0xFFFFFF, line.Response), out var voices)) continue;
                     string key = Normalize(text);
                     if (key.Length == 0) continue;
+                    c._recordings.Add((text, voices));
                     if (!c._byText.TryGetValue(key, out var map)) c._byText[key] = map = new(StringComparer.OrdinalIgnoreCase);
                     foreach (var (voice, source) in voices) map.TryAdd(voice, source);
                 }
             }
             return c;
+        }
+
+        /// <summary>Kurulu modların kendi arşivindeki kayıtlar da kaynak olur (ör. ilişki modlarının oyunun sesleriyle hazırlanmış cümleleri).</summary>
+        public void AddMod(DiscoveredPlugin plugin, byte[] original)
+        {
+            string name = Path.GetFileName(plugin.FilePath).ToLowerInvariant();
+            if (!_modRecordings.Keys.Any(k => k.Plugin == name)) return;
+            var p = VoicePlugin.Read(original);
+            if (p.IsLocalized) return;
+            foreach (var line in p.Lines)
+            {
+                if (!_modRecordings.TryGetValue((name, line.InfoId & 0xFFFFFF, line.Response), out var voices)) continue;
+                string text = Encoding.UTF8.GetString(line.RawText).TrimEnd('\0').Trim(), key = Normalize(text);
+                if (key.Length == 0) continue;
+                _recordings.Add((text, voices));
+                if (!_byText.TryGetValue(key, out var map)) _byText[key] = map = new(StringComparer.OrdinalIgnoreCase);
+                foreach (var (voice, source) in voices) map.TryAdd(voice, source); // oyunun kendi kaydı önceliklidir
+            }
         }
 
         /// <param name="original">Çevrilmiş eklentinin İngilizce aslı; yoksa eklentinin kendisi okunur.</param>
@@ -218,9 +240,11 @@ namespace BethesdaTrTranslator.Core.Voice
             var voices = Load(gamePath);
             string modBackups = Path.Combine(appDataRoot, "ModBackups"), voiceBackups = Path.Combine(appDataRoot, "VoiceBackups");
             int written = 0;
-            foreach (var plugin in plugins)
+            var originals = plugins.Select(p => (Plugin: p, Bytes: ReadOriginal(p.FilePath, modBackups))).ToList();
+            foreach (var (plugin, bytes) in originals) voices.AddMod(plugin, bytes);
+            foreach (var (plugin, bytes) in originals)
             {
-                var gap = voices.Inspect(plugin, ReadOriginal(plugin.FilePath, modBackups));
+                var gap = voices.Inspect(plugin, bytes);
                 if (gap.Ready.Count == 0) continue;
                 if (Automation.ModAutoTranslator.IsGameRunning(profile)) return written;
                 written += voices.Apply(gap, voiceBackups);

@@ -98,6 +98,16 @@ namespace BethesdaTrTranslator.Core.Translation
             return EnglishWordRx.Matches(t).Count >= 2;
         }
 
+        /// <summary>Bu çalışmada bütün aşamalardan geçen satırların son hâlini saklar; sonraki çalışmada yeniden sorulmaz.</summary>
+        private void RememberSettled(Dictionary<string, List<TranslatableEntry>> groups, string scope)
+        {
+            var done = groups.Select(g => (Source: g.Key, Text: g.Value[0].TranslatedText ?? string.Empty)).Where(g => g.Text.Length > 0 && TagProtector.IsEngineSafe(g.Source, g.Text)).ToList();
+            int changed = done.Count(g => g.Text != g.Source);
+            // Çoğu satır aynen kaldıysa internet kesilmiş olabilir; yalnız gerçekten çevrilenler yazılır.
+            bool online = changed * 2 >= groups.Count;
+            _cache.UpsertBatch(done.Where(g => g.Text != g.Source || online).Select(g => (g.Source, g.Text, "yerlesik")), scope);
+        }
+
         /// <summary>
         /// Önbelleğe yazma/okuma kapısı: etiket/değişkenleri kaynağa birebir eşit olmayan, Türkçe kaynağı
         /// başka metne çeviren, karışık dilli veya ifadeyi soruya çeviren kayıtlar önbelleğe girmez/kullanılmaz.
@@ -550,6 +560,21 @@ namespace BethesdaTrTranslator.Core.Translation
                 Total = analysis.TotalScanned
             });
 
+            // Önceki çalışmada bütün motorlardan geçip kabul edilen ama denetimin yine şüpheli bulduğu satırlar her seferinde
+            // yeniden sorulmaz (aynı 60 satır her "Modları Çevir"de 10 dakika tutuyordu). Kayıt ay başında yenilenir.
+            string settledScope = $"yerlesik1|{DateTime.UtcNow:yyyyMM}|{cacheScope}";
+            foreach (var (source, tr) in _cache.LoadForSources(pendingGroups.Keys, settledScope))
+            {
+                if (!TagProtector.IsEngineSafe(source, tr) || !pendingGroups.TryGetValue(source, out var same)) continue;
+                foreach (var entry in same)
+                {
+                    entry.TranslatedText = tr;
+                    entry.Status = TranslationEntryStatus.Cached;
+                    entry.QualityValidated = true;
+                }
+                pendingGroups.Remove(source);
+            }
+
             // STAGE 1 + STAGE 2: Chunked high-throughput translation + incremental SQLite WAL persistence
             var uniqueTexts = pendingGroups.Keys.OrderBy(s => s.Length).ToList();
             metrics.UniqueTextsSentToTranslation = uniqueTexts.Count;
@@ -573,6 +598,7 @@ namespace BethesdaTrTranslator.Core.Translation
             await FinalEnglishSweepAsync(workspace.Entries, cachedMap, cachedIgnoreCase, cacheScope, progress, ct);
             FixMirroredAnswers(workspace.Entries);
             AcceptLongBooks(workspace.Entries);
+            RememberSettled(pendingGroups, settledScope);
             await TurkishizeEpithetNamesAsync(workspace.Entries, ct);
             ResolveRemainingFailures(workspace.Entries, audit, progress);
             metrics.QualityControl += finalAuditStopwatch.Elapsed;

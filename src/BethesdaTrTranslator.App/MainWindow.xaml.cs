@@ -4294,6 +4294,14 @@ namespace BethesdaTrTranslator.App
 
             // Oyun çevirisi ve mod çevirisi ayrı düğmelerle başlatılır.
             bool modsOnly = ReferenceEquals(sender, BtnStartMods);
+            if (modsOnly && BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(profile))
+            {
+                _runningGames.Add(profile.GameType);
+                _modsWhenClosed.Add(profile.GameType);
+                AppendLog($"{profile.DisplayName} açık; mod çevirisi ve ses tamamlama oyun kapanınca kendiliğinden başlayacak.");
+                ShowSystemNotice(ShortGameName(GameCatalog.GetFamily(profile.GameType)) + " — Mod Çevirisi", "Oyun şu an açık. Oyunu kapatınca modların çevirisi ve sesleri kendiliğinden başlar.", false, profile.GameType);
+                return;
+            }
             if (_plugins.Count > 0 && !string.Equals(_pluginsGamePath, game.InstallPath, StringComparison.OrdinalIgnoreCase))
             {
                 System.Windows.MessageBox.Show("Oyun az önce değiştirildi; dosyalar bu oyun için yeniden taranıyor. Birkaç saniye sonra tekrar başlatın.", "Dosyalar Taranıyor", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -4308,6 +4316,7 @@ namespace BethesdaTrTranslator.App
             foreach (var p in selectedPlugins) p.Selected = true;
             if (selectedPlugins.Count == 0)
             {
+                if (modsOnly) _voicesDue = true;
                 System.Windows.MessageBox.Show(modsOnly ? "Çevrilecek seçili mod eklentisi yok. Mod Kütüphanesi'nden mod klasörü ekleyin." : "Çevrilecek en az bir oyun eklentisi seçin.", "Seçim Yok", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -4579,12 +4588,14 @@ namespace BethesdaTrTranslator.App
                         : $"OYUNA KURULAMADI: {pluginInstall.Error}");
                 }
                 ModInPlaceResult? modInPlace = null;
+                int modVoices = 0;
                 if (modsOnly && !string.IsNullOrEmpty(result.Deployment.OutputFolder))
                 {
                     var inPlace = await Task.Run(() => ApplyModTranslationInPlace(selectedPlugins, result.Deployment.OutputFolder, profile, game.InstallPath, modOriginals, options.CharacterProfile));
                     modInPlace = inPlace;
                     AppendTranslationJobLog(job, $"Mod dosyalarına Türkçe yazıldı: {inPlace.Replaced} dosya değişti, {inPlace.Created} yeni çeviri dosyası, {inPlace.Skipped} atlandı. Orijinaller yedeklendi: {inPlace.BackupDirectory} (\"Modları Kurtar\" ile geri alınır).");
                     foreach (string m in inPlace.Messages.Take(30)) AppendTranslationJobLog(job, "  atlandı: " + m);
+                    modVoices = await CompleteVoicesAsync(profile, game.InstallPath, _extraModFolders.ToList());
                 }
                 try
                 {
@@ -4651,7 +4662,11 @@ namespace BethesdaTrTranslator.App
                         ? postflightHasCritical ? "⚠ YAMA SONRASI KRİTİK SAĞLIK BULGUSU — TAMAMLANDI SAYILMADI" : "⚠ ÇEVİRİLER DENETİMDEN GEÇTİ; UYARI VAR"
                         : $"⚠ YAMA TAMAMLANMADI ({audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining:N0} eksik/şüpheli satır)";
                 var dep = result.Deployment;
-                bool notInstalled = dep.Mode != InstallMode.DirectInstall && !dep.InstalledToMo2 && !dep.InstalledToVortex && pluginInstall?.Success != true;
+                bool notInstalled = dep.Mode != InstallMode.DirectInstall && !dep.InstalledToMo2 && !dep.InstalledToVortex && pluginInstall?.Success != true && modInPlace == null;
+                if (modInPlace != null)
+                    outcome = (modInPlace.Replaced + modInPlace.Created > 0
+                        ? $"✔ MODLAR TÜRKÇELEŞTİRİLDİ — {modInPlace.Replaced + modInPlace.Created} dosya oyundaki modlara yazıldı."
+                        : "✔ MODLAR ZATEN TÜRKÇE — değişen dosya yok.") + (modVoices > 0 ? $" {modVoices} eksik ses eklendi." : string.Empty) + "\n" + outcome;
                 if (pluginInstall?.Success == true)
                     outcome = $"✔ OYUNA KURULDU — {pluginInstall.Copied} dosya Data klasörüne yazıldı; orijinaller yedekte: {pluginInstall.BackupDirectory} " +
                               $"(geri almak için içindeki Aether_Geri_Al.bat). Oyunu açıp gerçekten Türkçe olduğunu kontrol edin; bu program oyunu başlatmadı.\n" + outcome;
@@ -4688,7 +4703,7 @@ namespace BethesdaTrTranslator.App
                 }
                 // Hangi oyunun sayfası açık olursa olsun, biten her işlem kendi bildirimini ve müziğini alır.
                 NotificationService.QueueCompletionSound(profile.GameType, _musicService.Volume);
-                ShowSystemNotice(job.Card.GameName + " — " + (notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved, profile.GameType);
+                ShowSystemNotice(job.Card.GameName + " — " + (modInPlace != null && runApproved ? "modlar Türkçe" : notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved, profile.GameType);
             }
             catch (OperationCanceledException)
             {

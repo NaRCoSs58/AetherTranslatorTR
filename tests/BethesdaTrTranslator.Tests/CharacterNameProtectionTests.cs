@@ -164,6 +164,43 @@ namespace BethesdaTrTranslator.Tests
             }
         }
 
+        [Fact]
+        public async Task Pipeline_DoesNotAskSettledLinesAgain()
+        {
+            string root = Path.Combine(Path.GetTempPath(), $"Settled_{Guid.NewGuid():N}"), dataDir = Path.Combine(root, "Data");
+            Directory.CreateDirectory(dataDir);
+            try
+            {
+                File.WriteAllBytes(Path.Combine(root, "SkyrimSE.exe"), Array.Empty<byte>());
+                File.WriteAllBytes(Path.Combine(dataDir, "Skyrim.esm"), BuildPlugin(localized: true, Npc(0x102, "BanditRef", acbsFlags: 0, full: BitConverter.GetBytes(3u))));
+                File.WriteAllBytes(Path.Combine(dataDir, "Skyrim - Misc.bsa"), EngineTests.BuildSyntheticBsaV105("Strings", "Skyrim_English.STRINGS",
+                    StringsFileCodec.Write(new[]
+                    {
+                        new StringsEntry { Id = 3, Text = "Enter the house" }, new StringsEntry { Id = 4, Text = "Start New Adventure" },
+                        new StringsEntry { Id = 5, Text = "The lantern keeper walked slowly beyond the old bridge." }
+                    }, StringsFileKind.Strings, new UTF8Encoding(false))));
+                var detected = GameDetector.DetectFromManualFolder(root, GameType.SkyrimSE);
+                var glossary = new TurkishGlossary();
+                glossary.LoadEmbeddedDefault();
+                using var cache = new TranslationCacheDb(Path.Combine(root, "cache.db"));
+                var asked = new int[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    var res = await new TranslationPipeline(glossary, cache, new PrefixTranslator()).RunAsync(detected.Profile!, detected.InstallPath,
+                        PluginScanner.ScanPlugins(detected.Profile!, detected.InstallPath), new TranslationOptions
+                        { InstallMode = InstallMode.ModManager, OutputDirectory = root + "_out" + i, ModName = "Settled", CreateZipArchive = false, PatchTurkishFontGlyphs = false });
+                    asked[i] = res.Metrics.UniqueTextsSentToTranslation;
+                }
+                Assert.True(asked[0] > 0);
+                Assert.Equal(0, asked[1]);
+            }
+            finally
+            {
+                foreach (string dir in new[] { root, root + "_out0", root + "_out1" })
+                    if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+            }
+        }
+
         private sealed class PrefixTranslator : IOnlineTranslator
         {
             public TranslationEngineMode EngineMode { get; set; }

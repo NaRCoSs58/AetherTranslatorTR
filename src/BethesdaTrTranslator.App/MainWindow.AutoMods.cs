@@ -40,6 +40,7 @@ namespace BethesdaTrTranslator.App
         private List<(GameProfile, string)> _guardGames = new();
         private DateTime _guardGamesUtc;
         private bool _guardDeepDone;
+        private bool _voicesDue;
 
         // Kurulu Türkçe yama oyunda kalır: Vortex, MO2, Quick Configuration ya da Steam dosyaları geri çevirirse Türkçesi yerine konur.
         // Otomatik mod çevirisi ayarından ve internetten bağımsızdır; mod yöneticilerinin açık ya da kurulu olması gerekmez.
@@ -47,7 +48,7 @@ namespace BethesdaTrTranslator.App
         {
             if (_guardTimer != null) return;
             _guardTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
-            _guardTimer.Tick += (_, _) => { if (_guardTask.IsCompleted && !_autoModRunning && !GuardMustWait()) _guardTask = RunPatchGuardAsync(); };
+            _guardTimer.Tick += (_, _) => { ResumeModsAfterGame(); if (_guardTask.IsCompleted && !_autoModRunning && !GuardMustWait()) _guardTask = RunPatchGuardAsync(); };
             _guardTimer.Start();
             _guardTask = RunPatchGuardAsync();
         }
@@ -65,6 +66,7 @@ namespace BethesdaTrTranslator.App
                     if (_currentGame is { Found: true, Profile: { } p } cur && !_guardGames.Any(g => string.Equals(g.Item2.TrimEnd('\\'), cur.InstallPath.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
                         _guardGames.Add((p, cur.InstallPath));
                     _guardGamesUtc = DateTime.UtcNow;
+                    _voicesDue = true;
                 }
                 var games = _guardGames;
                 bool deep = !_guardDeepDone;
@@ -79,6 +81,16 @@ namespace BethesdaTrTranslator.App
                 if (report.Restored.Count > 0)
                     AppendLog($"Türkçe yama korundu: {report.Restored.Count} dosya yeniden Türkçeleştirildi ({string.Join(", ", report.Restored.Take(5).Select(Path.GetFileName))}{(report.Restored.Count > 5 ? "…" : "")}).");
                 await EnablePluginsAsync(games);
+                // Sesler internete ve otomatik çeviri ayarına bağlı değildir.
+                if (_voicesDue && !GuardMustWait())
+                {
+                    _voicesDue = false;
+                    foreach (var (profile, path) in games)
+                    {
+                        if (GuardMustWait()) { _voicesDue = true; break; }
+                        await CompleteVoicesAsync(profile, path, path == _currentGame?.InstallPath ? _extraModFolders.ToList() : new List<string>());
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -122,6 +134,43 @@ namespace BethesdaTrTranslator.App
             ChkIncludeMods.Visibility = vis;
             BtnStartMods.Visibility = vis;
             if (ModLibraryRow != null) ModLibraryRow.Visibility = vis;
+        }
+
+        // Sessiz mod konuşmaları oyunun ve kurulu modların kayıtlarıyla tamamlanır; eklenen dosya sayısını döndürür.
+        private async Task<int> CompleteVoicesAsync(GameProfile profile, string installPath, List<string> extra)
+        {
+            try
+            {
+                int voices = await Task.Run(() => BethesdaTrTranslator.Core.Voice.VoiceCompletion.CompleteNew(profile, installPath, extra, _appDataRoot), _autoModCts.Token);
+                if (voices > 0) AppendLog($"{profile.DisplayName}: modların sessiz konuşmalarına {voices} ses eklendi.");
+                return voices;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                AppendLog($"{profile.DisplayName}: eksik sesler tamamlanamadı: {ex.Message}");
+                return 0;
+            }
+        }
+
+        private readonly HashSet<GameType> _runningGames = new();
+        private readonly HashSet<GameType> _modsWhenClosed = new();
+
+        // Oyun açıkken mod dosyasına yazılmaz. Oyun kapanınca bekleyen mod işi 10 dakikalık turu beklemeden başlar.
+        private void ResumeModsAfterGame()
+        {
+            bool closed = false;
+            foreach (var (profile, _) in _guardGames)
+            {
+                if (ModAutoTranslator.IsGameRunning(profile)) { _runningGames.Add(profile.GameType); continue; }
+                if (!_runningGames.Remove(profile.GameType)) continue;
+                closed = _voicesDue = true;
+                if (_modsWhenClosed.Remove(profile.GameType) && _currentGame?.Profile?.GameType == profile.GameType)
+                {
+                    BtnStartTranslation_Click(BtnStartMods, new RoutedEventArgs());
+                    return;
+                }
+            }
+            if (closed && !_autoModRunning) _autoModTask = RunAutoModsAsync();
         }
 
         private async Task RunAutoModsAsync()
@@ -264,13 +313,6 @@ namespace BethesdaTrTranslator.App
                         extraModFolders: isCurrent ? extra : null,
                         narration: narration);
 
-                    // Sessiz mod konuşmaları oyunun kendi kayıtlarıyla kendiliğinden tamamlanır.
-                    try
-                    {
-                        int voices = await Task.Run(() => BethesdaTrTranslator.Core.Voice.VoiceCompletion.CompleteNew(profile, game.InstallPath, isCurrent ? extra : new List<string>(), _appDataRoot), _autoModCts.Token);
-                        if (voices > 0) AppendLog($"{profile.DisplayName}: modların sessiz konuşmalarına {voices} ses eklendi.");
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { AppendLog($"{profile.DisplayName}: eksik sesler tamamlanamadı: {ex.Message}"); }
 
                     if (report.Translated > 0 || report.GameUpdated)
                     {
