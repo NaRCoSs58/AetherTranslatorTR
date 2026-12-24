@@ -354,7 +354,7 @@ namespace BethesdaTrTranslator.App
             foreach (TranslationJobContext job in _translationJobs.Values)
                 job.Cancellation.Cancel();
 
-            var pending = Task.WhenAll(new[] { _workspaceArtworkTask, _autoModTask.IsCompleted ? Task.CompletedTask : _autoModTask }
+            var pending = Task.WhenAll(new[] { _workspaceArtworkTask, _guardTask, _autoModTask.IsCompleted ? Task.CompletedTask : _autoModTask }
                 .Concat(_translationJobs.Values.Select(job => job.Completion.Task)));
             try
             {
@@ -4361,6 +4361,7 @@ namespace BethesdaTrTranslator.App
             {
                 job.Card.Phase = "Ön sağlık kontrolü";
                 job.Card.Detail = "Oyun dosyaları salt okunur denetleniyor…";
+                await _guardTask; // yama koruması çeviri sürerken dosyalara dokunmaz
                 var preflight = await Task.Run(() => GameHealthService.Analyze(profile, game.InstallPath, deep: false), job.Cancellation.Token);
                 job.Cancellation.Token.ThrowIfCancellationRequested();
                 string preflightPath = GameHealthService.SaveReport(preflight, _appDataRoot);

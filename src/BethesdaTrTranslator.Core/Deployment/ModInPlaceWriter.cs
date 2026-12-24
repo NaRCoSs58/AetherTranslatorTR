@@ -44,13 +44,14 @@ namespace BethesdaTrTranslator.Core.Deployment
     /// </summary>
     public static class ModInPlaceWriter
     {
-        private sealed class ManifestEntry
+        internal sealed class ManifestEntry
         {
             public string Target { get; set; } = string.Empty;
             public string Backup { get; set; } = string.Empty;   // empty when the file was created
             public string OriginalSha { get; set; } = string.Empty;
             public string NewSha { get; set; } = string.Empty;
             public bool Created { get; set; }
+            public string Owner { get; set; } = string.Empty;    // plugin this file belongs to; empty in older manifests
         }
 
         public const string ManifestName = "manifest.json";
@@ -270,7 +271,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 {
                     if (!File.Exists(c))
                     {
-                        if (c == t.TargetPath) entries.Add(new ManifestEntry { Target = c, Created = true, NewSha = newSha });
+                        if (c == t.TargetPath) entries.Add(new ManifestEntry { Target = c, Created = true, NewSha = newSha, Owner = t.OwnerPlugin });
                         continue;
                     }
                     try
@@ -283,7 +284,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                         string backupPath = Path.Combine(dir, backupName);
                         File.WriteAllBytes(backupPath, orig);
                         if (Sha(File.ReadAllBytes(backupPath)) != sha) throw new IOException("yedek doğrulanamadı");
-                        entries.Add(new ManifestEntry { Target = c, Backup = backupName, OriginalSha = sha, NewSha = newSha });
+                        entries.Add(new ManifestEntry { Target = c, Backup = backupName, OriginalSha = sha, NewSha = newSha, Owner = t.OwnerPlugin });
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
@@ -414,6 +415,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             string manifest = Path.Combine(backupDirectory, ManifestName);
             if (!File.Exists(manifest)) { result.Messages.Add("Yedek bilgisi (manifest.json) yok."); return result; }
             var entries = JsonSerializer.Deserialize<List<ManifestEntry>>(File.ReadAllText(manifest)) ?? new();
+            PatchGuard.MarkReleased(backupDirectory);
             foreach (var e in entries)
             {
                 try
@@ -448,7 +450,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 : null;
 
         // FNV/FO3/Oblivion load order follows file dates: keep the original LastWriteTime across write and restore.
-        private static void WriteInPlace(string path, byte[] bytes)
+        internal static void WriteInPlace(string path, byte[] bytes)
         {
             DateTime stamp = File.GetLastWriteTimeUtc(path);
             using (var fs = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Read))

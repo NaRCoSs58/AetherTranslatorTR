@@ -22,7 +22,7 @@ namespace BethesdaTrTranslator.Core.Deployment
     /// </summary>
     public static class PluginGameInstaller
     {
-        private sealed class Record
+        internal sealed class Record
         {
             public string Path { get; set; } = string.Empty;
             public bool Existed { get; set; }
@@ -53,7 +53,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             return true; // legacy non-plugin record: previous behaviour
         }
 
-        private sealed class Manifest
+        internal sealed class Manifest
         {
             public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
             public string GameDataPath { get; set; } = string.Empty;
@@ -163,21 +163,12 @@ namespace BethesdaTrTranslator.Core.Deployment
         }
 
         /// <summary>Menü yazısı eklentisini oyunun plugins.txt listesine ekler; önceki liste yedek klasörüne kopyalanır.</summary>
-        private static void ActivateUiPlugin(GameType game, string data, string backupDir, string localAppData, Action<string>? log)
+        internal static void ActivateUiPlugin(GameType game, string data, string backupDir, string localAppData, Action<string>? log)
         {
             string? folder = game switch { GameType.Fallout3 => "Fallout3", GameType.FalloutNV => "FalloutNV", GameType.OblivionClassic => "Oblivion", _ => null };
             if (folder == null) return;
             string list = System.IO.Path.Combine(localAppData, folder, "plugins.txt");
-            if (File.Exists(list))
-            {
-                byte[] old = File.ReadAllBytes(list);
-                string text = Encoding.Latin1.GetString(old);
-                if (text.Split('\n').Any(l => l.Trim().Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase))) return;
-                File.WriteAllBytes(System.IO.Path.Combine(backupDir, "plugins.txt"), old);
-                string sep = text.Length == 0 || text.EndsWith('\n') ? string.Empty : "\r\n";
-                File.WriteAllText(list, text + sep + GamebryoUiText.PluginName + "\r\n", Encoding.Latin1);
-            }
-            else
+            if (File.Exists(list)) { AddToPluginList(list, backupDir, log); return; }
             {
                 // Liste hiç oluşmamış (oyun başlatıcısı açılmamış): resmî eklentilerle birlikte yaz ki DLC kapanmasın.
                 var names = Directory.GetFiles(data, "*.esm").Concat(Directory.GetFiles(data, "*.esp"))
@@ -187,6 +178,20 @@ namespace BethesdaTrTranslator.Core.Deployment
                 Directory.CreateDirectory(System.IO.Path.GetDirectoryName(list)!);
                 File.WriteAllText(list, string.Join("\r\n", names) + "\r\n", Encoding.Latin1);
             }
+            log?.Invoke($"Menü yazıları eklentisi oyunda açıldı: {GamebryoUiText.PluginName}");
+        }
+
+        /// <summary>Var olan bir plugins.txt listesinde (oyunun kendisi ya da MO2 profili) menü yazısı eklentisini açar.</summary>
+        internal static void AddToPluginList(string list, string backupDir, Action<string>? log)
+        {
+            if (!File.Exists(list)) return;
+            byte[] old = File.ReadAllBytes(list);
+            string text = Encoding.Latin1.GetString(old);
+            if (text.Split('\n').Any(l => l.Trim().Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase))) return;
+            Directory.CreateDirectory(backupDir);
+            File.WriteAllBytes(System.IO.Path.Combine(backupDir, "plugins.txt"), old);
+            string sep = text.Length == 0 || text.EndsWith('\n') ? string.Empty : "\r\n";
+            File.WriteAllText(list, text + sep + GamebryoUiText.PluginName + "\r\n", Encoding.Latin1);
             log?.Invoke($"Menü yazıları eklentisi oyunda açıldı: {GamebryoUiText.PluginName}");
         }
 
@@ -276,6 +281,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             {
                 var manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(System.IO.Path.Combine(backupDir, "manifest.json")));
                 if (manifest == null) return (0, "Yedek listesi okunamadı.");
+                PatchGuard.MarkReleased(backupDir);
                 int n = 0;
                 foreach (var rec in manifest.Files)
                 {
@@ -312,12 +318,20 @@ namespace BethesdaTrTranslator.Core.Deployment
             }
         }
 
+        /// <summary>Eski sürümün geri alma betiği "bilerek kaldırıldı" işaretini bırakmıyordu; yamayı koruyan sistem onu tanısın.</summary>
+        internal static void RefreshRestoreScript(string backupDir)
+        {
+            string ps = System.IO.Path.Combine(backupDir, "Aether_Geri_Al.ps1");
+            if (File.Exists(ps) && !File.ReadAllText(ps).Contains(PatchGuard.ReleaseMarker, StringComparison.Ordinal)) WriteRestoreScript(backupDir);
+        }
+
         private static string WriteRestoreScript(string backupDir)
         {
             string ps = System.IO.Path.Combine(backupDir, "Aether_Geri_Al.ps1");
             File.WriteAllText(ps,
 @"$ErrorActionPreference='Stop'
 $b=$PSScriptRoot; $m=Get-Content (Join-Path $b 'manifest.json') -Raw | ConvertFrom-Json
+Set-Content -LiteralPath (Join-Path $b 'geri_alindi.txt') -Value ([DateTime]::UtcNow.ToString('o'))
 foreach($r in $m.Files){ $dst=Join-Path $m.GameDataPath $r.Path; $src=Join-Path (Join-Path $b 'Data') $r.Path
   if($r.InstalledSha256 -and (Test-Path -LiteralPath $dst)){ $h=(Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash; if($h -ne $r.InstalledSha256 -and $h -ne $r.OriginalSha256){ Write-Host ('Atlandi (mod guncellenmis): ' + $r.Path); continue } }
   if($r.Existed -and (Test-Path -LiteralPath $src)){ Copy-Item -LiteralPath $src -Destination $dst -Force; if($r.Path -match '\.(esm|esp)$'){ (Get-Item -LiteralPath $dst).LastWriteTimeUtc=[datetime]$r.OriginalWriteUtc } }

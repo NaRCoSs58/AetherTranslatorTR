@@ -243,3 +243,7 @@ AÇIK KALANLAR:
 - **Açılı ayraç:** `<Say nothing.>` ve `<sigh>` etiket sanılıp İngilizce kalıyordu. Notlar `ses:` satırlarından çevrilir (`AngleNotes`).
 - **Tek bozuk önbellek turu:** Vegas'taki yarım İngilizce adların çoğu 21.12 16:00 çevirisinden geliyordu. Yeniden çeviriden önce önbellekteki bozuk satırlar silinmeli; yoksa aynı hata geri gelir.
 - **Fallout 76:** çevrim içi oyun olduğu için dosyaları elle değiştirilmez; topluluk yaması yalnız bu bilgisayarda çeviri belleği olarak kullanılır, depoya konmaz.
+- **Yama oyunda kalır (`PatchGuard`, 24.12):** Vortex, MO2, Quick Configuration ya da Steam dosyayı İngilizceye çevirir veya silerse Türkçesi 30 saniyelik denetimde geri konur; bu programların açık ya da kurulu olması gerekmez. Kaynak, yedek listeleri ve `PatchGuard\kopya` içindeki kopyalardır.
+  - Güncellenen ya da kaldırılan moda, oyun açıkken hiçbir dosyaya dokunulmaz. Bilerek kaldırılan yama geri gelmez (`geri_alindi.txt`).
+  - Kurulu dosyayı sonradan düzelten her kod yedek listesine yeni özeti yazmalı (`PatchGuard.RecordRewrite`); yoksa dosya "yabancı" sayılır. Oblivion'da 4 dosya böyle kalmıştı.
+  - Fallout 76'ya program yama kurmaz; koruma yalnız orada zaten Türkçe olan `Data\strings` dosyası içindir ve Quick Configuration'da kapatılan mod geri konmaz. Diğer oyunlar Vortex/MO2 iledir.

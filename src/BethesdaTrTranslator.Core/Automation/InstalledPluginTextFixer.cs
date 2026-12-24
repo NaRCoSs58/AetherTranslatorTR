@@ -73,7 +73,7 @@ namespace BethesdaTrTranslator.Core.Automation
             {
                 ct.ThrowIfCancellationRequested();
                 var entries = PluginRecordCodec.Extract(path, enc, profile.GameType).EmbeddedEntries;
-                if (entries.Count(e => e.OriginalText.IndexOfAny(TurkishOnly) >= 0) < Math.Min(MinTurkishLines, entries.Count / 4 + 1)) continue;
+                if (!IsTurkish(entries)) continue;
                 var map = new Dictionary<string, string>(StringComparer.Ordinal);
                 foreach (var e in entries)
                 {
@@ -92,12 +92,14 @@ namespace BethesdaTrTranslator.Core.Automation
                     report.Changes.Where(c => c.File == Path.GetFileName(path)).Select(c => $"{c.English}\t{Escape(c.Old)}\t{Escape(c.New)}"));
                 // Bu oyunlarda yükleme sırası dosya tarihinden gelir; tarih korunur.
                 DateTime stamp = File.GetLastWriteTimeUtc(path);
+                byte[] before = File.ReadAllBytes(path);
                 string temp = path + ".aether_yeni";
                 try
                 {
                     File.WriteAllBytes(temp, bytes);
                     File.SetLastWriteTimeUtc(temp, stamp);
                     File.Move(temp, path, overwrite: true);
+                    PatchGuard.RecordRewrite(appDataRoot, path, before, bytes);
                 }
                 finally { if (File.Exists(temp)) File.Delete(temp); }
             }
@@ -109,6 +111,12 @@ namespace BethesdaTrTranslator.Core.Automation
             report.Finished = true;
             return report;
         }
+
+        private static bool IsTurkish(IReadOnlyCollection<TranslatableEntry> entries) =>
+            entries.Count(e => e.OriginalText.IndexOfAny(TurkishOnly) >= 0) >= Math.Min(MinTurkishLines, entries.Count / 4 + 1);
+
+        internal static bool IsTurkishPlugin(GameProfile profile, string path) =>
+            Applies(profile) && IsTurkish(PluginRecordCodec.Extract(path, profile.GetStringsEncoding(false), profile.GameType).EmbeddedEntries);
 
         private static readonly char[] TurkishOnly = { 'ı', 'ş', 'ğ', 'İ', 'Ş', 'Ğ' };
         private static string Escape(string s) => s.Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t");

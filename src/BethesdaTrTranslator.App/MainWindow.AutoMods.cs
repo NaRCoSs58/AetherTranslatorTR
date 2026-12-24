@@ -24,8 +24,7 @@ namespace BethesdaTrTranslator.App
         private void StartAutoModTimer()
         {
             _autoModTimer?.Stop();
-            // Önceki açılışta yarıda kesilen çeviri mod dosyalarını İngilizce bıraktıysa Türkçesi hemen geri konur.
-            _ = Task.Run(() => { try { BethesdaTrTranslator.Core.Deployment.ModOriginalSession.Recover(ModBackupRoot); } catch (Exception) { } });
+            StartPatchGuard();
             if (!_userSettings.AutoTranslateMods) return;
             if (_autoModTimer == null)
             {
@@ -34,6 +33,56 @@ namespace BethesdaTrTranslator.App
             }
             _autoModTimer.Start();
             if (!_autoModRunning) _autoModTask = RunAutoModsAsync();
+        }
+
+        private DispatcherTimer? _guardTimer;
+        private Task _guardTask = Task.CompletedTask;
+        private List<(GameProfile, string)> _guardGames = new();
+        private DateTime _guardGamesUtc;
+        private bool _guardDeepDone;
+
+        // Kurulu Türkçe yama oyunda kalır: Vortex, MO2, Quick Configuration ya da Steam dosyaları geri çevirirse Türkçesi yerine konur.
+        // Otomatik mod çevirisi ayarından ve internetten bağımsızdır; mod yöneticilerinin açık ya da kurulu olması gerekmez.
+        private void StartPatchGuard()
+        {
+            if (_guardTimer != null) return;
+            _guardTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+            _guardTimer.Tick += (_, _) => { if (_guardTask.IsCompleted && !_autoModRunning && !GuardMustWait()) _guardTask = RunPatchGuardAsync(); };
+            _guardTimer.Start();
+            _guardTask = RunPatchGuardAsync();
+        }
+
+        private bool GuardMustWait() => _isClosing || _translationJobs.Count > 0;
+
+        private async Task RunPatchGuardAsync()
+        {
+            try
+            {
+                if (_guardGames.Count == 0 || DateTime.UtcNow - _guardGamesUtc > TimeSpan.FromMinutes(10))
+                {
+                    var found = await Task.Run(GameDetector.AutoDetectAll);
+                    _guardGames = found.Where(g => g.Found && g.Profile != null).Select(g => (g.Profile!, g.InstallPath)).ToList();
+                    if (_currentGame is { Found: true, Profile: { } p } cur && !_guardGames.Any(g => string.Equals(g.Item2.TrimEnd('\\'), cur.InstallPath.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
+                        _guardGames.Add((p, cur.InstallPath));
+                    _guardGamesUtc = DateTime.UtcNow;
+                }
+                var games = _guardGames;
+                bool deep = !_guardDeepDone;
+                var report = await Task.Run(() =>
+                {
+                    // Önceki açılışta yarıda kesilen çeviri mod dosyalarını İngilizce bıraktıysa Türkçesi hemen geri konur.
+                    if (deep) BethesdaTrTranslator.Core.Deployment.ModOriginalSession.Recover(ModBackupRoot);
+                    return BethesdaTrTranslator.Core.Deployment.PatchGuard.Sync(games, _appDataRoot, deep,
+                        deep ? TimeSpan.Zero : TimeSpan.FromSeconds(20), GuardMustWait);
+                });
+                if (!GuardMustWait()) _guardDeepDone = true;
+                if (report.Restored.Count > 0)
+                    AppendLog($"Türkçe yama korundu: {report.Restored.Count} dosya yeniden Türkçeleştirildi ({string.Join(", ", report.Restored.Take(5).Select(Path.GetFileName))}{(report.Restored.Count > 5 ? "…" : "")}).");
+            }
+            catch (Exception ex)
+            {
+                try { AppendLog("Yama koruması bu turda çalışamadı: " + ex.Message); } catch { }
+            }
         }
 
         private void BtnLoot_Click(object sender, RoutedEventArgs e)
@@ -59,6 +108,7 @@ namespace BethesdaTrTranslator.App
             try { System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal; } catch (Exception) { }
             try
             {
+                await _guardTask; // önce kurulu Türkçe dosyalar yerine konur, sonra yeni modlara bakılır
                 if (!await _onlineTranslator.CheckInternetAsync()) return;
                 var games = await Task.Run(GameDetector.AutoDetectAll);
                 int engineIndex = EngineCombo.SelectedIndex;

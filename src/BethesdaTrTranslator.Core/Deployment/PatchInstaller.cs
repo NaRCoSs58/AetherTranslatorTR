@@ -751,6 +751,7 @@ try {
       $ops += ,@('delete', $target, $null)
     }
   }
+  Set-Content -LiteralPath (Join-Path $dir.FullName 'geri_alindi.txt') -Value ([DateTime]::UtcNow.ToString('o'))
   foreach ($o in $ops) {
     if ($o[0] -eq 'delete') { Remove-Item -LiteralPath $o[1] -Force }
     else {

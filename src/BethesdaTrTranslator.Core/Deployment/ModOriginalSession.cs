@@ -98,6 +98,13 @@ namespace BethesdaTrTranslator.Core.Deployment
             return restored;
         }
 
+        /// <summary>A translation (in this or another process) has put originals in place for a while; nobody else may touch the mod files.</summary>
+        internal static bool AnyActive(string backupRoot)
+        {
+            string root = Path.Combine(backupRoot, JournalFolder);
+            return Directory.Exists(root) && Directory.GetDirectories(root).Any(d => int.TryParse(Path.GetFileName(d).Split('_')[0], out int pid) && IsAlive(pid));
+        }
+
         private static bool IsAlive(int pid)
         {
             if (pid == Environment.ProcessId) return true;

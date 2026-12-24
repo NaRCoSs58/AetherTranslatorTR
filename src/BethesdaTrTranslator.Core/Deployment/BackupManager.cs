@@ -476,6 +476,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 }
             }
 
+            PatchGuard.MarkReleased(backupDir);
             int restoredCount = 0;
             foreach (var operation in operations)
             {
