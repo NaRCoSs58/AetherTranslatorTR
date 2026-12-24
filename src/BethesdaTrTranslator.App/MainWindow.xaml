@@ -427,7 +427,7 @@
                                 <RadialGradientBrush Center="0.5,0.18" RadiusX="0.85" RadiusY="0.85">
                                     <GradientStop x:Name="PortalAmbientStopA" Color="#2694A3B8" Offset="0.0"/>
                                     <GradientStop x:Name="PortalAmbientStopB" Color="#18C5A059" Offset="0.45"/>
-                                    <GradientStop Color="#E8040508" Offset="1.0"/>
+                                    <GradientStop Color="#8C040508" Offset="1.0"/>
                                 </RadialGradientBrush>
                             </Border.Background>
                         </Border>
@@ -472,6 +472,12 @@
                                         </StackPanel>
                                     </StackPanel>
                                     <WrapPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <Button x:Name="BtnOpenPerformancePortal" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="0,0,8,0" Click="BtnOpenPerformance_Click" ToolTip="Bilgisayarını izle, oyunları hızlandır, modları denetle">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="M7,0 L1,8 L5.5,8 L4,14 L11,5.5 L6.5,5.5 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Height="13" Stretch="Uniform" Margin="0,0,7,0"/>
+                                                <TextBlock Text="Performans" FontSize="11" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Button>
                                         <Button x:Name="BtnOpenMusicPortal" Content="Müzik" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="10.5" Margin="0,0,8,0" Click="BtnOpenMusicDrawer_Click" ToolTip="Oyun müzik çalarını aç"/>
                                         <Button x:Name="BtnOpenSettingsPortal" Style="{StaticResource CogSettingsButton}"
                                                 Padding="8,6" Click="BtnOpenSettings_Click" ToolTip="Ayarlar">
@@ -1405,6 +1411,7 @@
                                     </StackPanel>
                                     <!-- SAĞ: ses + MP3 ekle -->
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <Button Content="Performans" Style="{StaticResource SecondaryButton}" Padding="10,5" FontSize="11.5" Margin="0,0,6,0" Click="BtnOpenPerformance_Click" ToolTip="Bilgisayarını izle, oyunu hızlandır"/>
                                         <Button x:Name="BtnMusicCompactMute" Content="🔊" Style="{StaticResource MusicFlatButton}" FontSize="13" Click="BtnMusicMute_Click" ToolTip="Sesi kapat / aç"/>
                                         <Slider x:Name="MusicVolumeSlider" Width="72" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="0.35"
                                                 VerticalAlignment="Center" ValueChanged="MusicVolumeSlider_ValueChanged" ToolTip="Müzik ses düzeyi"/>
@@ -1438,6 +1445,10 @@
                             </ScrollViewer>
                         </DockPanel>
                     </Border>
+                </Grid>
+
+                <Grid x:Name="PanelPerformanceOverlay" Background="#CC040508" Visibility="Collapsed">
+                    <local:PerformancePanel x:Name="PerfPanel"/>
                 </Grid>
 
                 <Grid x:Name="PanelSettingsOverlay" Background="#CC040508" Visibility="Collapsed">

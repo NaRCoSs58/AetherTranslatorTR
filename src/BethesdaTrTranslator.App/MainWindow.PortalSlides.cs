@@ -113,7 +113,7 @@ namespace BethesdaTrTranslator.App
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or System.Net.Http.HttpRequestException) { /* çevrimdışı: eldeki görseller yeter */ }
         }
 
-        private static BitmapImage? DecodeCardSlide(Uri uri)
+        private static BitmapImage? DecodeCardSlide(Uri uri, int width = 800)
         {
             try
             {
@@ -122,7 +122,7 @@ namespace BethesdaTrTranslator.App
                 bmp.UriSource = uri;
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
                 if (uri.IsFile) bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                bmp.DecodePixelWidth = 800;
+                bmp.DecodePixelWidth = width;
                 bmp.EndInit();
                 bmp.Freeze();
                 return bmp;

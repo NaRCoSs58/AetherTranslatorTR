@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Pipes;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using BethesdaTrTranslator.Core.Models;
+using BethesdaTrTranslator.Core.Performance;
+
+namespace BethesdaTrTranslator.App
+{
+    /// <summary>Performans Merkezi: canlı izleme, oyun açılınca geçici destek, kare ölçümü ve oyunun üstündeki gösterge.</summary>
+    public partial class MainWindow
+    {
+        private readonly DispatcherTimer _loadTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+        private readonly DispatcherTimer _gameWatchTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+        private PerformanceSettings _performance = new();
+        private HardwareInfo? _hardware;
+        private LoadMonitor? _loadMonitor;
+        private GameBooster? _booster;
+        private (GameProfile Profile, int Id)? _runningGame;
+        private bool _loadReading, _watching, _textChecked;
+        private CancellationTokenSource? _frameCts;
+        private Dictionary<int, FrameStats> _frames = new();
+        private FpsOverlay? _fpsOverlay;
+
+        private void StartPerformance()
+        {
+            _performance = PerformanceSettings.Load(_appDataRoot);
+            _booster = new GameBooster(_appDataRoot);
+            PerfPanel.CloseRequested += () => PanelPerformanceOverlay.Visibility = Visibility.Collapsed;
+            PerfPanel.FpsRequested += ToggleFrames;
+            PerfPanel.SettingsChanged += () => { if (!_performance.Overlay) CloseFpsOverlay(); };
+            _loadTimer.Tick += async (_, _) => await ReadLoadAsync();
+            _gameWatchTimer.Tick += async (_, _) => await WatchGameAsync();
+            if (!App.IsPreview) _gameWatchTimer.Start();
+        }
+
+        private async void BtnOpenPerformance_Click(object sender, RoutedEventArgs e)
+        {
+            PanelPerformanceOverlay.Visibility = Visibility.Visible;
+            var games = _guardGames.Count > 0 ? _guardGames.ToList()
+                : _cachedPortalDetections.Where(d => d.Found && d.Profile != null).Select(d => (d.Profile!, d.InstallPath)).ToList();
+            GameType? current = _runningGame?.Profile.GameType ?? _currentGame?.Profile?.GameType;
+            PerfPanel.Setup(_appDataRoot, _performance, _hardware, games, current);
+            await EnsureMonitorAsync();
+            PerfPanel.Setup(_appDataRoot, _performance, _hardware, games, current);
+            _loadTimer.Start();
+        }
+
+        private async Task EnsureMonitorAsync()
+        {
+            if (_loadMonitor != null) return;
+            var hardware = _hardware ?? await Task.Run(HardwareInfo.Detect);
+            _hardware = hardware;
+            var monitor = await Task.Run(() => new LoadMonitor(hardware));
+            if (_loadMonitor == null) _loadMonitor = monitor; else monitor.Dispose();
+        }
+
+        private async Task ReadLoadAsync()
+        {
+            bool panel = PanelPerformanceOverlay.Visibility == Visibility.Visible && WindowState != WindowState.Minimized && IsVisible;
+            if (!panel && _fpsOverlay == null) { _loadTimer.Stop(); return; }
+            if (_loadReading || _loadMonitor is not { } monitor) return;
+            _loadReading = true;
+            try
+            {
+                int id = _runningGame?.Id ?? 0;
+                var sample = await Task.Run(() => monitor.Read(id));
+                FrameStats? frames = id > 0 && _frames.TryGetValue(id, out var f) ? f : null;
+                string? name = _runningGame is { } g ? ShortGameName(BethesdaTrTranslator.Core.Games.GameCatalog.GetFamily(g.Profile.GameType)) : null;
+                if (panel) PerfPanel.Show(sample, frames, name);
+                if (_fpsOverlay != null) { if (id == 0) CloseFpsOverlay(); else _fpsOverlay.Show(sample, frames); }
+            }
+            finally { _loadReading = false; }
+        }
+
+        private static (GameProfile, int)? FindGame(IEnumerable<(GameProfile Profile, string Path)> games)
+        {
+            foreach (var (profile, _) in games)
+                foreach (string exe in profile.ExecutableNames)
+                    foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe)))
+                        using (p) return (profile, p.Id);
+            return null;
+        }
+
+        private async Task WatchGameAsync()
+        {
+            if (_watching || _isClosing) return;
+            _watching = true;
+            try
+            {
+                var games = _guardGames.ToList();
+                if (games.Count == 0) return;
+                var before = _runningGame;
+                var now = await Task.Run(() => FindGame(games));
+                if (now == null && !_textChecked)
+                {
+                    // Yalnız kullanıcı onarımı bir kez istemişse: oyun güncellemesiyle gelen yeni satırlar tabloya eklenir.
+                    _textChecked = true;
+                    var online = games.FirstOrDefault(g => g.Item1.GameType == GameType.Fallout76);
+                    if (online.Item1 != null && OnlineTextTable.HasBackup(_appDataRoot))
+                        try { await Task.Run(() => OnlineTextTable.Repair(online.Item2, _appDataRoot)); }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { } // Steam dosyayı yazıyor olabilir; sonraki açılışta denenir
+                }
+                if (now?.Item2 == before?.Id) return;
+                _runningGame = now;
+                if (before is { } closed)
+                {
+                    await Task.Run(() => _booster!.Stop());
+                    CloseFpsOverlay();
+                    var type = closed.Profile.GameType;
+                    if (SafePoint.Supports(type))
+                    {
+                        await Task.Run(() => SafePoint.Create(type, _appDataRoot));
+                        AppendLog($"{closed.Profile.DisplayName}: eklenti listesi, ayarlar ve son kayıtlar yedeklendi (güvenli nokta).");
+                    }
+                }
+                if (now is { } opened)
+                {
+                    if (_performance.Boost)
+                    {
+                        var done = await Task.Run(() => _booster!.Start(opened.Item1.GameType, opened.Item2));
+                        if (done.Count > 0) AppendLog($"{opened.Item1.DisplayName} açıldı; geçici destek: {string.Join(", ", done)}. Oyun kapanınca eski hâline döner.");
+                    }
+                    if (_frameCts != null) await OpenFpsOverlayAsync();
+                }
+                else if (before == null) await Task.Run(() => _booster!.Stop()); // önceki açılıştan kalan destek geri alınır
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                AppendLog("Performans desteği bu turda çalışamadı: " + ex.Message);
+            }
+            finally { _watching = false; }
+        }
+
+        private void StopPerformance()
+        {
+            _loadTimer.Stop();
+            _gameWatchTimer.Stop();
+            _frameCts?.Cancel();
+            CloseFpsOverlay();
+            try { _booster?.Stop(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            _loadMonitor?.Dispose();
+            _loadMonitor = null;
+        }
+
+        // ---- Kare ölçümü: yönetici izni yalnız küçük yardımcı işleme verilir ----
+        private async void ToggleFrames()
+        {
+            if (_frameCts != null) { _frameCts.Cancel(); return; }
+            var cts = _frameCts = new CancellationTokenSource();
+            string pipe = "aether_kare_" + Guid.NewGuid().ToString("N");
+            string message = "Ölçüm durduruldu.";
+            try
+            {
+                using var server = new NamedPipeServerStream(pipe, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                PerfPanel.ShowFpsState("Windows'un izin penceresi bekleniyor…", true);
+                string exe = Environment.ProcessPath!;
+                using var helper = await Task.Run(() => Process.Start(new ProcessStartInfo(exe, $"{FrameTrace.Argument} {pipe} {Environment.ProcessId}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden }));
+                using (var wait = CancellationTokenSource.CreateLinkedTokenSource(cts.Token))
+                {
+                    wait.CancelAfter(TimeSpan.FromSeconds(20));
+                    await server.WaitForConnectionAsync(wait.Token);
+                }
+                PerfPanel.ShowFpsState(_runningGame == null ? "Ölçüm açık. Oyunu başlatınca FPS burada görünür." : "Ölçüm açık.", true);
+                if (_runningGame != null) await OpenFpsOverlayAsync();
+                using var reader = new StreamReader(server);
+                using var stop = cts.Token.Register(() => server.Dispose());
+                while (await reader.ReadLineAsync() is { } line)
+                {
+                    if (line.StartsWith("HATA")) { message = $"Windows kare kaydını açmadı (kod {line[4..].Trim()})."; break; }
+                    _frames = FrameTrace.Parse(line);
+                }
+            }
+            catch (System.ComponentModel.Win32Exception) { message = "İzin verilmedi; ölçüm başlamadı."; }
+            catch (OperationCanceledException) { if (!cts.IsCancellationRequested) message = "Yardımcı işlem yanıt vermedi; ölçüm başlamadı."; }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or UnauthorizedAccessException) { if (!cts.IsCancellationRequested) message = "Ölçüm kesildi: " + ex.Message; }
+            finally
+            {
+                _frames = new();
+                _frameCts = null;
+                cts.Dispose();
+                CloseFpsOverlay();
+                if (!_isClosing) PerfPanel.ShowFpsState(message, false);
+            }
+        }
+
+        private async Task OpenFpsOverlayAsync()
+        {
+            if (!_performance.Overlay || _fpsOverlay != null || _isClosing) return;
+            await EnsureMonitorAsync();
+            _fpsOverlay = new FpsOverlay();
+            _fpsOverlay.Show();
+            _loadTimer.Start();
+        }
+
+        private void CloseFpsOverlay()
+        {
+            _fpsOverlay?.Close();
+            _fpsOverlay = null;
+        }
+    }
+
+    /// <summary>Oyunun üstünde, fareyi ve klavyeyi hiç almayan küçük gösterge. Tam ekran (özel) kipte Windows üstüne çizdirmez.</summary>
+    internal sealed class FpsOverlay : Window
+    {
+        private readonly TextBlock _text = new() { FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White };
+
+        public FpsOverlay()
+        {
+            WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false;
+            ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; Left = 12; Top = 12; IsHitTestVisible = false;
+            Content = new Border { Background = new SolidColorBrush(Color.FromArgb(0xA0, 5, 8, 12)), Padding = new Thickness(10, 5, 10, 6), Child = _text };
+            SourceInitialized += (_, _) =>
+            {
+                IntPtr h = new WindowInteropHelper(this).Handle;
+                SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x20 | 0x80 | 0x8000000); // tıklama geçer, listede görünmez, odak almaz
+            };
+        }
+
+        public void Show(LoadSample s, FrameStats? f)
+        {
+            string gpu = s.Gpu is { } g ? $"   Ekran kartı %{g:0}" + (s.GpuTemperature is { } t ? $" {t:0}°" : "") : "";
+            _text.Text = (f != null ? $"{f.Fps:0} FPS   en düşük {f.Low1:0}" : "FPS bekleniyor") + $"   İşlemci %{s.Cpu:0}{gpu}   RAM %{100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal):0}";
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr h, int index);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr h, int index, int value);
+    }
+}

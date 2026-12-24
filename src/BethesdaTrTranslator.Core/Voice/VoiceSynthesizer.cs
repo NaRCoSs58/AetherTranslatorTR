@@ -129,7 +129,7 @@ namespace BethesdaTrTranslator.Core.Voice
                 var queue = new System.Collections.Concurrent.ConcurrentQueue<(string Text, int Speaker)>(missing);
                 Task.WaitAll(Enumerable.Range(0, Math.Clamp(workers, 1, 4)).Select(w => Task.Run(() =>
                 {
-                    using var piper = Start();
+                    using var piper = Start(gentle: workers <= 1);
                     using var stop = ct.Register(() => { try { piper.Kill(); } catch (InvalidOperationException) { } });
                     var errors = piper.StandardError.ReadToEndAsync();
                     int number = 0;
@@ -159,7 +159,8 @@ namespace BethesdaTrTranslator.Core.Voice
             return done;
         }
 
-        private Process Start()
+        // Oyun açıkken Piper bütün çekirdekleri doldurup oyunu yavaşlatıyordu; yalnız son iki iş parçacığında çalışır.
+        private Process Start(bool gentle)
         {
             var info = new ProcessStartInfo(Exe)
             {
@@ -168,7 +169,13 @@ namespace BethesdaTrTranslator.Core.Voice
             };
             foreach (string a in new[] { "-q", "-m", Path.Combine(_root, Model), "--json-input" }) info.ArgumentList.Add(a);
             var p = Process.Start(info) ?? throw new InvalidDataException("Piper başlatılamadı.");
-            try { p.PriorityClass = ProcessPriorityClass.Idle; } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            try
+            {
+                p.PriorityClass = ProcessPriorityClass.Idle;
+                int n = Math.Min(Environment.ProcessorCount, 62);
+                if (gentle && n > 4) p.ProcessorAffinity = (IntPtr)(3L << (n - 2));
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             return p;
         }
 

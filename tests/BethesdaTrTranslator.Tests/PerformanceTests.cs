@@ -1,0 +1,124 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using BethesdaTrTranslator.Core.Formats;
+using BethesdaTrTranslator.Core.Models;
+using BethesdaTrTranslator.Core.Performance;
+using Xunit;
+
+namespace BethesdaTrTranslator.Tests
+{
+    public sealed class PerformanceTests : IDisposable
+    {
+        private readonly string _root = Path.Combine(Path.GetTempPath(), "aether_perf_" + Guid.NewGuid().ToString("N"));
+        private string Docs => Path.Combine(_root, "belgeler");
+        private string App => Path.Combine(_root, "uygulama");
+        public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+
+        private string Put(string path, string text)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, Encoding.Latin1.GetBytes(text));
+            return path;
+        }
+
+        [Fact]
+        public void GraphicsSettingsChangeOnlyKnownLinesAndComeBack()
+        {
+            string before = "[Display]\r\niMaxAnisotropy=16\r\nsNot=\xFE\xFD\xF0 ; yorum\r\n\r\n[Launcher]\r\niMaxAnisotropy=16\r\n";
+            string file = Put(GraphicsTuner.FileFor(GameType.SkyrimSE, Docs)!, before);
+            Assert.Equal(1, GraphicsTuner.Apply(GameType.SkyrimSE, GraphicsPreset.Smooth, App, Docs));
+            Assert.Equal(before.Replace("[Display]\r\niMaxAnisotropy=16", "[Display]\r\niMaxAnisotropy=4"), Encoding.Latin1.GetString(File.ReadAllBytes(file)));
+            Assert.Equal(1, GraphicsTuner.Apply(GameType.SkyrimSE, GraphicsPreset.Balanced, App, Docs)); // ilk yedek korunur
+            Assert.Equal(1, GraphicsTuner.Restore(GameType.SkyrimSE, App, Docs));
+            Assert.Equal(before, Encoding.Latin1.GetString(File.ReadAllBytes(file)));
+            Assert.False(GraphicsTuner.HasBackup(GameType.SkyrimSE, App));
+        }
+
+        [Fact]
+        public void OnlineGameSettingsAreNeverTouched()
+        {
+            Assert.False(GraphicsTuner.Supports(GameType.Fallout76));
+            Assert.False(SafePoint.Supports(GameType.Fallout76));
+            Assert.Empty(GraphicsTuner.Plan(GameType.Fallout76, GraphicsPreset.Smooth, Docs));
+        }
+
+        [Theory]
+        [InlineData("NVIDIA GeForce RTX 3050 Laptop GPU", 0x10DE, 4.0, 1)]
+        [InlineData("NVIDIA GeForce RTX 4090", 0x10DE, 24.0, 3)]
+        [InlineData("NVIDIA GeForce GTX 750 Ti", 0x10DE, 2.0, 0)]
+        [InlineData("AMD Radeon RX 6700 XT", 0x1002, 12.0, 3)]
+        [InlineData("AMD Radeon RX 580", 0x1002, 8.0, 1)]
+        [InlineData("Intel(R) Iris(R) Xe Graphics", 0x8086, 0.1, 0)]
+        public void GraphicsCardsAreGraded(string name, uint vendor, double gb, int tier) =>
+            Assert.Equal(tier, HardwareInfo.GpuTier(new GpuInfo(name, vendor, (long)(gb * (1L << 30)), 0, "")));
+
+        [Fact]
+        public void FramesAreCountedPerSecond()
+        {
+            var counter = new FrameCounter();
+            for (int i = 0; i <= 600; i++) counter.Add(i / 60.0);
+            var stats = counter.Read(10)!;
+            Assert.InRange(stats.Fps, 59, 61);
+            Assert.InRange(stats.Low1, 59, 61);
+            Assert.Null(counter.Read(20)); // oyun durdu
+            Assert.Equal(new FrameStats(59.5, 41.2, 16.8), FrameTrace.Parse("K 1234:59.5:41.2:16.8")[1234]);
+            Assert.Empty(FrameTrace.Parse("bozuk 1:2"));
+        }
+
+        [Fact]
+        public void SafePointBringsBackListAndLostSavesButKeepsNewerSaves()
+        {
+            string local = Path.Combine(_root, "yerel"), games = Path.Combine(Docs, "My Games", "Skyrim Special Edition");
+            string list = Put(Path.Combine(local, "Skyrim Special Edition", "plugins.txt"), "*A.esp");
+            string save = Put(Path.Combine(games, "Saves", "kayit1.ess"), "eski"), script = Put(Path.Combine(games, "Saves", "kayit1.skse"), "betik");
+            string point = SafePoint.Create(GameType.SkyrimSE, App, Docs, local);
+            File.WriteAllText(list, "*B.esp"); File.Delete(script); File.WriteAllText(save, "yeni");
+            Assert.Equal(2, SafePoint.Restore(GameType.SkyrimSE, point, Docs, local));
+            Assert.Equal("*A.esp", File.ReadAllText(list));
+            Assert.Equal("betik", File.ReadAllText(script));
+            Assert.Equal("yeni", File.ReadAllText(save));
+        }
+
+        private static byte[] Table(params (uint Id, string Text)[] rows) => StringsFileCodec.Write(
+            rows.Select(r => new StringsEntry { Id = r.Id, Text = r.Text }).ToList(), StringsFileKind.Strings, new UTF8Encoding(false));
+
+        private static byte[] Archive(string name, byte[] content)
+        {
+            using var ms = new MemoryStream();
+            using var w = new BinaryWriter(ms);
+            w.Write(Encoding.ASCII.GetBytes("BTDX")); w.Write(1u); w.Write(Encoding.ASCII.GetBytes("GNRL")); w.Write(1u); w.Write((ulong)(60 + content.Length));
+            w.Write(0u); w.Write(Encoding.ASCII.GetBytes("stri")); w.Write(0u); w.Write(0x00100100u); w.Write(60ul); w.Write(0u); w.Write((uint)content.Length); w.Write(0xBAADF00Du);
+            w.Write(content);
+            w.Write((ushort)name.Length); w.Write(Encoding.ASCII.GetBytes(name));
+            w.Flush();
+            return ms.ToArray();
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void OldOnlineTextTableGetsOnlyItsMissingLines(bool loose)
+        {
+            const string name = "seventysix_en.strings";
+            string data = Path.Combine(_root, "Fallout76", "Data"), install = Path.GetDirectoryName(data)!, table = Path.Combine(data, "strings", name), mod = Path.Combine(data, "Mod.ba2");
+            Directory.CreateDirectory(Path.Combine(data, "strings"));
+            File.WriteAllBytes(Path.Combine(data, "SeventySix - Localization.ba2"), Archive("strings\\" + name, Table((1, "One"), (2, "Two"), (5, "Five"))));
+            byte[] old = Table((1, "Bir ğış"), (9, "Mod")), archive = Archive("strings\\" + name, old);
+            Assert.Empty(OnlineTextTable.Check(install)); // eski tablo yokken oyununki geçerlidir
+            if (loose) File.WriteAllBytes(table, old); else File.WriteAllBytes(mod, archive);
+
+            Assert.Equal(2, Assert.Single(OnlineTextTable.Check(install)).Missing);
+            Assert.Equal(2, OnlineTextTable.Repair(install, App));
+            Assert.Equal(new[] { "1:Bir ğış", "2:Two", "5:Five", "9:Mod" },
+                StringsFileCodec.Read(File.ReadAllBytes(table), StringsFileKind.Strings, new UTF8Encoding(false)).Select(e => $"{e.Id}:{e.Text}"));
+            if (!loose) Assert.Equal(archive, File.ReadAllBytes(mod));
+            Assert.Equal(0, OnlineTextTable.Repair(install, App));
+
+            Assert.Equal(1, OnlineTextTable.Restore(install, App));
+            if (loose) Assert.Equal(old, File.ReadAllBytes(table)); else Assert.False(File.Exists(table));
+            Assert.False(OnlineTextTable.HasBackup(App));
+        }
+    }
+}

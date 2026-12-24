@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+namespace BethesdaTrTranslator.App
+{
+    /// <summary>
+    /// Ana ekranın sahnesi: fare bir oyunun üstüne gelince bütün pencerenin arka planı o oyunun görsellerine döner; seçim yokken
+    /// oyunlar sırayla ve soluk geçer. Üstünde oyuna göre kar, kor, kül ya da toz süzülür.
+    /// </summary>
+    public partial class MainWindow
+    {
+        private readonly Image[] _stage = new Image[2];
+        private readonly DispatcherTimer _stageTimer = new();
+        private ParticleField? _particles;
+        private AppVisualMode _stageMode = AppVisualMode.Bethesda;
+        private int _stageFront, _stageIndex, _stageRun;
+
+        private Border[] PortalCards => new[] { BtnCardSkyrim, BtnCardOblivion, BtnCardFallout4, BtnCardFallout3, BtnCardFalloutNV, BtnCardFallout76 };
+
+        // Seçilen oyunun sahnesi öne çıksın diye diğer kartlar hafifçe geri çekilir.
+        private void DimPortalCards(AppVisualMode mode)
+        {
+            var keep = mode switch
+            {
+                AppVisualMode.Skyrim => BtnCardSkyrim, AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => BtnCardOblivion, AppVisualMode.Fallout4 => BtnCardFallout4,
+                AppVisualMode.Fallout3 => BtnCardFallout3, AppVisualMode.FalloutNV => BtnCardFalloutNV, AppVisualMode.Fallout76 => BtnCardFallout76, _ => null
+            };
+            foreach (var card in PortalCards)
+                card.BeginAnimation(OpacityProperty, new DoubleAnimation(keep == null || card == keep ? 1 : 0.58, TimeSpan.FromMilliseconds(320)));
+        }
+
+        private static readonly AppVisualMode[] StageTour = { AppVisualMode.Skyrim, AppVisualMode.Fallout4, AppVisualMode.OblivionClassic, AppVisualMode.FalloutNV, AppVisualMode.OblivionRemastered, AppVisualMode.Fallout76, AppVisualMode.Fallout3 };
+
+        private void StartPortalStage()
+        {
+            if (PortalSkyrimAtmosphere.Parent is not Grid host) return;
+            for (int i = 0; i < 2; i++)
+            {
+                _stage[i] = new Image { Stretch = Stretch.UniformToFill, Opacity = 0, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(1, 1) };
+                RenderOptions.SetBitmapScalingMode(_stage[i], BitmapScalingMode.LowQuality);
+                host.Children.Insert(i, _stage[i]);
+            }
+            _particles = new ParticleField(() => IsActive && PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null);
+            host.Children.Add(_particles);
+            // Kartlar yarı saydamdır; arkadaki sahne aralarından ve içlerinden görünür.
+            foreach (var card in PortalCards)
+                if (card.Background is { } solid) { var glass = solid.Clone(); glass.Opacity = 0.42; card.Background = glass; }
+            _stageTimer.Tick += (_, _) => { if (PanelPortal.IsVisible && IsActive && _runningGame == null) _ = NextStageAsync(); };
+            PanelPortal.IsVisibleChanged += (_, _) => { if (PanelPortal.IsVisible) { _ = NextStageAsync(); AnimatePortalCards(); } };
+            foreach (var overlay in new[] { PanelSettingsOverlay, PanelMusicOverlay, PanelChangelogOverlay, PanelPerformanceOverlay }) AnimateOverlay(overlay);
+            SetStage(AppVisualMode.Bethesda);
+            AnimatePortalCards();
+        }
+
+        /// <param name="mode">Bethesda = seçim yok, oyunlar arasında gezinti.</param>
+        private void SetStage(AppVisualMode mode)
+        {
+            if (_stage[0] == null || _stageMode == mode && _stageRun > 0) return;
+            _stageMode = mode;
+            _stageIndex = 0;
+            _stageRun++;
+            bool tour = mode == AppVisualMode.Bethesda;
+            _stageTimer.Stop();
+            _stageTimer.Interval = TimeSpan.FromSeconds(tour ? 7 : 4.5);
+            _stageTimer.Start();
+            if (!tour) _particles?.Change(mode);
+            DimPortalCards(mode);
+            _ = tour ? LeaveStageAsync(_stageRun) : NextStageAsync();
+        }
+
+        // Fare kartlar arasında gezerken arka plan titremesin: kart boşalınca kısa süre son oyun kalır.
+        private async Task LeaveStageAsync(int run)
+        {
+            if (run > 1) await Task.Delay(900);
+            if (run == _stageRun) await NextStageAsync();
+        }
+
+        private async Task NextStageAsync()
+        {
+            int run = _stageRun;
+            var mode = _stageMode;
+            bool tour = mode == AppVisualMode.Bethesda;
+            var game = tour ? StageTour[_stageIndex % StageTour.Length] : mode;
+            var slides = await PortalSlidesAsync(game);
+            BitmapImage? picture = null;
+            for (int i = 0; i < Math.Max(1, slides.Count) && picture == null; i++)
+            {
+                if (slides.Count == 0) break;
+                Uri uri = slides[(tour ? _stageIndex / StageTour.Length + i : _stageIndex + i) % slides.Count];
+                picture = await Task.Run(() => DecodeCardSlide(uri, 1600));
+            }
+            if (picture == null || run != _stageRun) return;
+            _stageIndex++;
+            if (tour) _particles?.Change(game);
+            _stageFront = 1 - _stageFront;
+            Image incoming = _stage[_stageFront], outgoing = _stage[1 - _stageFront];
+            Panel.SetZIndex(incoming, 0);
+            incoming.Source = picture;
+            var time = TimeSpan.FromMilliseconds(tour ? 1800 : 700);
+            var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
+            incoming.BeginAnimation(OpacityProperty, new DoubleAnimation(tour ? 0.5 : 0.85, time) { EasingFunction = ease });
+            outgoing.BeginAnimation(OpacityProperty, new DoubleAnimation(0, time) { EasingFunction = ease });
+            var zoom = (ScaleTransform)incoming.RenderTransform;
+            var drift = new DoubleAnimation(1.02, 1.09, TimeSpan.FromSeconds(tour ? 10 : 7));
+            Timeline.SetDesiredFrameRate(drift, 30);
+            zoom.BeginAnimation(ScaleTransform.ScaleXProperty, drift);
+            zoom.BeginAnimation(ScaleTransform.ScaleYProperty, drift);
+        }
+
+        /// <summary>Kartlar sırayla belirir.</summary>
+        private void AnimatePortalCards()
+        {
+            int i = 0;
+            foreach (var card in PortalCards)
+            {
+                if (card.RenderTransform is not TransformGroup { IsFrozen: false } group || group.Children.OfType<TranslateTransform>().FirstOrDefault() is not { } move) continue;
+                var begin = TimeSpan.FromMilliseconds(55 * i++);
+                var time = TimeSpan.FromMilliseconds(420);
+                var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+                card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time) { BeginTime = begin, EasingFunction = ease });
+                move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(26, 0, time) { BeginTime = begin, EasingFunction = ease });
+            }
+        }
+
+        /// <summary>Ayarlar, müzik ve performans pencereleri birden belirmez; zemin kararır, içerik hafifçe büyüyerek gelir.</summary>
+        private static void AnimateOverlay(Grid overlay)
+        {
+            overlay.IsVisibleChanged += (_, _) =>
+            {
+                if (!overlay.IsVisible) return;
+                var time = TimeSpan.FromMilliseconds(240);
+                var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+                overlay.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time) { EasingFunction = ease });
+                if (overlay.Children.OfType<FrameworkElement>().FirstOrDefault() is not { } body) return;
+                var scale = new ScaleTransform(0.96, 0.96);
+                body.RenderTransformOrigin = new Point(0.5, 0.5);
+                body.RenderTransform = scale;
+                scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.96, 1, time) { EasingFunction = ease });
+                scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.96, 1, time) { EasingFunction = ease });
+            };
+        }
+    }
+
+    /// <summary>Hafif parçacık katmanı. Pencere arkadayken ya da oyun açıkken çalışmaz.</summary>
+    internal sealed class ParticleField : FrameworkElement
+    {
+        private struct Particle { public double X, Y, Speed, Drift, Size, Phase; public int Shade; }
+
+        private static readonly Random Rng = new();
+        private readonly Particle[] _items = new Particle[46];
+        private readonly Func<bool> _allowed;
+        private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(33) };
+        private readonly Brush[] _brushes = new Brush[3];
+        private bool _rising;
+        private double _time;
+
+        public ParticleField(Func<bool> allowed)
+        {
+            _allowed = allowed;
+            IsHitTestVisible = false;
+            for (int i = 0; i < _items.Length; i++)
+                _items[i] = new Particle { X = Rng.NextDouble(), Y = Rng.NextDouble(), Speed = 0.012 + Rng.NextDouble() * 0.03, Drift = 0.004 + Rng.NextDouble() * 0.012, Size = 0.8 + Rng.NextDouble() * 1.9, Phase = Rng.NextDouble() * 6.3, Shade = i % 3 };
+            Change(AppVisualMode.Skyrim);
+            _timer.Tick += (_, _) => { if (_allowed()) { Step(0.033); InvalidateVisual(); } };
+            Loaded += (_, _) => _timer.Start();
+            Unloaded += (_, _) => _timer.Stop();
+        }
+
+        public void Change(AppVisualMode mode)
+        {
+            var (colour, rising) = mode switch
+            {
+                AppVisualMode.Skyrim => (Color.FromRgb(0xE8, 0xF4, 0xFF), false),
+                AppVisualMode.OblivionClassic => (Color.FromRgb(0xF2, 0xD3, 0x8A), true),
+                AppVisualMode.OblivionRemastered => (Color.FromRgb(0xFF, 0x7A, 0x3C), true),
+                AppVisualMode.Fallout4 => (Color.FromRgb(0x9E, 0xE3, 0xFF), true),
+                AppVisualMode.Fallout3 => (Color.FromRgb(0xB9, 0xC9, 0xAE), false),
+                AppVisualMode.FalloutNV => (Color.FromRgb(0xFF, 0xB0, 0x66), true),
+                _ => (Color.FromRgb(0x7C, 0xF0, 0xC0), true)
+            };
+            _rising = rising;
+            for (int i = 0; i < 3; i++)
+            {
+                var b = new SolidColorBrush(Color.FromArgb((byte)(60 + i * 55), colour.R, colour.G, colour.B));
+                b.Freeze();
+                _brushes[i] = b;
+            }
+        }
+
+        private void Step(double dt)
+        {
+            _time += dt;
+            for (int i = 0; i < _items.Length; i++)
+            {
+                ref var p = ref _items[i];
+                p.Y += (_rising ? -1 : 1) * p.Speed * dt * 1.6;
+                p.X += Math.Sin(_time * 0.7 + p.Phase) * p.Drift * dt;
+                if (p.Y > 1.02) { p.Y = -0.02; p.X = Rng.NextDouble(); }
+                else if (p.Y < -0.02) { p.Y = 1.02; p.X = Rng.NextDouble(); }
+            }
+        }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            foreach (var p in _items) dc.DrawEllipse(_brushes[p.Shade], null, new Point(p.X * ActualWidth, p.Y * ActualHeight), p.Size, p.Size);
+        }
+    }
+}

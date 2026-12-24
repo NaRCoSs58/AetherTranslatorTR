@@ -1,0 +1,216 @@
+using System.Text;
+using BethesdaTrTranslator.Core.Models;
+
+namespace BethesdaTrTranslator.Core.Performance
+{
+    public enum GraphicsPreset { Smooth, Balanced, Quality }
+
+    public sealed record IniChange(string File, string Section, string Key, string? Before, string After);
+
+    /// <summary>
+    /// Oyunların kendi grafik ayar dosyalarını donanıma göre düzenler. Yalnız listedeki anahtarlar değişir; dosyanın geri kalanı,
+    /// sırası ve yazı kodlaması aynı kalır. Fallout 76'nın ayar dosyalarına hiç dokunulmaz (özel ayarlar kullanıcıya aittir).
+    /// </summary>
+    public static class GraphicsTuner
+    {
+        private sealed record Rule(string Section, string Key, string Smooth, string Balanced, string Quality);
+
+        // Değerler oyunların kendi başlatıcılarının Düşük/Orta/Yüksek aralığındadır; fizik hızını bozan kare sınırı anahtarlarına dokunulmaz.
+        private static readonly Rule[] SkyrimSe =
+        {
+            new("Display", "iShadowMapResolution", "1024", "2048", "2048"),
+            new("Display", "fShadowDistance", "2000.0000", "3000.0000", "6000.0000"),
+            new("Display", "fInteriorShadowDistance", "2000.0000", "3000.0000", "3000.0000"),
+            new("Display", "iShadowMaskQuarter", "3", "4", "4"),
+            new("Display", "iVolumetricLightingQuality", "0", "0", "1"),
+            new("Display", "bVolumetricLightingEnable", "0", "1", "1"),
+            new("Display", "bSAOEnable", "0", "1", "1"),
+            new("Display", "bScreenSpaceReflectionEnabled", "0", "1", "1"),
+            new("Display", "bUse64bitsHDRRenderTarget", "0", "0", "1"),
+            new("Display", "iMaxAnisotropy", "4", "8", "16"),
+            new("Grass", "fGrassStartFadeDistance", "2000.0000", "3500.0000", "7000.0000"),
+            new("Imagespace", "bDoDepthOfField", "0", "0", "1"),
+            new("LOD", "fLODFadeOutMultObjects", "6.0000", "9.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultItems", "4.0000", "8.0000", "12.0000"),
+            new("LOD", "fLODFadeOutMultActors", "7.0000", "11.0000", "15.0000"),
+            new("Particles", "iMaxDesired", "500", "750", "750"),
+        };
+
+        private static readonly Rule[] SkyrimLe =
+        {
+            new("Display", "iShadowMapResolution", "1024", "2048", "4096"),
+            new("Display", "fShadowDistance", "2500.0000", "4000.0000", "8000.0000"),
+            new("Display", "iMaxAnisotropy", "4", "8", "16"),
+            new("Display", "iMultiSample", "0", "4", "8"),
+            new("Grass", "fGrassStartFadeDistance", "3000.0000", "7000.0000", "7000.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "5.0000", "10.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultItems", "3.0000", "8.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultActors", "6.0000", "10.0000", "15.0000"),
+        };
+
+        private static readonly Rule[] Fallout4 =
+        {
+            new("Display", "iShadowMapResolution", "1024", "2048", "2048"),
+            new("Display", "fShadowDistance", "2000.0000", "3000.0000", "6000.0000"),
+            new("Display", "fDirShadowDistance", "2000.0000", "3000.0000", "6000.0000"),
+            new("Display", "uiOrthoShadowFilter", "1", "2", "3"),
+            new("Display", "uiShadowFilter", "1", "2", "3"),
+            new("Display", "iVolumetricLightingQuality", "0", "0", "1"),
+            new("Display", "bVolumetricLightingEnable", "0", "1", "1"),
+            new("Display", "bSAOEnable", "0", "1", "1"),
+            new("Display", "iMaxAnisotropy", "4", "8", "16"),
+            new("LightingShader", "bScreenSpaceSubsurfaceScattering", "0", "0", "1"),
+            new("LightingShader", "bScreenSpaceReflections", "0", "1", "1"),
+            new("Imagespace", "bMBEnable", "0", "0", "1"),
+            new("Imagespace", "bDoDepthOfField", "0", "0", "1"),
+            new("Grass", "fGrassStartFadeDistance", "2000.0000", "3500.0000", "7000.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "6.0000", "9.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultItems", "4.0000", "8.0000", "12.0000"),
+            new("LOD", "fLODFadeOutMultActors", "7.0000", "11.0000", "15.0000"),
+            new("NVFlex", "bNVFlexEnable", "0", "0", "0"), // yeni kartlarda çökme nedeni
+        };
+
+        private static readonly Rule[] Gamebryo =
+        {
+            new("Display", "iMultiSample", "0", "2", "4"),
+            new("Display", "iMaxAnisotropy", "4", "8", "16"),
+            new("Display", "iShadowMapResolution", "512", "1024", "2048"),
+            new("Display", "iActorShadowCountInt", "2", "4", "6"),
+            new("Display", "iActorShadowCountExt", "1", "2", "4"),
+            new("Display", "bTransparencyMultisampling", "0", "0", "1"),
+            new("Imagespace", "bDoDepthOfField", "0", "0", "1"),
+            new("Water", "iWaterReflectWidth", "256", "512", "1024"),
+            new("Water", "iWaterReflectHeight", "256", "512", "1024"),
+            new("Grass", "fGrassStartFadeDistance", "2000.0000", "5000.0000", "7000.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "5.0000", "10.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultItems", "4.0000", "8.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultActors", "6.0000", "10.0000", "15.0000"),
+        };
+
+        private static readonly Rule[] Oblivion =
+        {
+            new("Display", "iActorShadowCountInt", "2", "6", "10"),
+            new("Display", "iActorShadowCountExt", "1", "3", "6"),
+            new("Display", "iShadowFilter", "0", "1", "2"),
+            new("Water", "bUseWaterReflectionsMisc", "0", "0", "1"),
+            new("Water", "bUseWaterReflectionsTrees", "0", "1", "1"),
+            new("Grass", "iMinGrassSize", "120", "80", "80"),
+            new("LOD", "fLODFadeOutMultActors", "8.0000", "12.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultItems", "5.0000", "10.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "8.0000", "15.0000", "15.0000"),
+        };
+
+        private static (string Folder, string File, Rule[] Rules, int Easier)? For(GameType game) => game switch
+        {
+            GameType.SkyrimSE => ("Skyrim Special Edition", "SkyrimPrefs.ini", SkyrimSe, 0),
+            GameType.SkyrimLE => ("Skyrim", "SkyrimPrefs.ini", SkyrimLe, 1),
+            GameType.Fallout4 => ("Fallout4", "Fallout4Prefs.ini", Fallout4, 0),
+            GameType.FalloutNV => ("FalloutNV", "FalloutPrefs.ini", Gamebryo, 2),
+            GameType.Fallout3 => ("Fallout3", "FalloutPrefs.ini", Gamebryo, 2),
+            GameType.OblivionClassic => ("Oblivion", "Oblivion.ini", Oblivion, 2),
+            _ => null
+        };
+
+        public static bool Supports(GameType game) => For(game) != null;
+
+        public static string? FileFor(GameType game, string? documents = null) => For(game) is { } g
+            ? Path.Combine(documents ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", g.Folder, g.File) : null;
+
+        /// <summary>Donanıma uygun ayar: eski oyunlar aynı kartta daha yüksek ayarda akıcı çalışır.</summary>
+        public static GraphicsPreset Recommend(GameType game, HardwareInfo hardware)
+        {
+            int level = hardware.Tier + (For(game)?.Easier ?? 0);
+            return level >= 2 ? GraphicsPreset.Quality : level == 1 ? GraphicsPreset.Balanced : GraphicsPreset.Smooth;
+        }
+
+        /// <summary>Uygulanırsa değişecek satırlar; hiçbir şey yazılmaz.</summary>
+        public static List<IniChange> Plan(GameType game, GraphicsPreset preset, string? documents = null)
+        {
+            var changes = new List<IniChange>();
+            if (For(game) is not { } g || FileFor(game, documents) is not { } file || !File.Exists(file)) return changes;
+            var ini = IniText.Load(file);
+            foreach (var r in g.Rules)
+            {
+                string after = preset switch { GraphicsPreset.Smooth => r.Smooth, GraphicsPreset.Balanced => r.Balanced, _ => r.Quality };
+                string? before = ini.Get(r.Section, r.Key);
+                if (before == null || Same(before, after)) continue; // oyunun yazmadığı anahtar eklenmez
+                changes.Add(new IniChange(file, r.Section, r.Key, before, after));
+            }
+            return changes;
+        }
+
+        /// <summary>Önce dosyanın yedeği alınır, sonra yalnız değişen satırlar yazılır.</summary>
+        public static int Apply(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null)
+        {
+            var changes = Plan(game, preset, documents);
+            if (changes.Count == 0) return 0;
+            string file = changes[0].File, first = BackupFile(game, appDataRoot);
+            Directory.CreateDirectory(Path.GetDirectoryName(first)!);
+            if (!File.Exists(first)) File.Copy(file, first); // ilk yedek kullanıcının kendi ayarıdır, üstüne yazılmaz
+            var ini = IniText.Load(file);
+            foreach (var c in changes) ini.Set(c.Section, c.Key, c.After);
+            ini.Save(file);
+            return changes.Count;
+        }
+
+        public static bool HasBackup(GameType game, string appDataRoot) => File.Exists(BackupFile(game, appDataRoot));
+
+        /// <summary>Yalnız programın değiştirebildiği grafik satırları geri döner; oyunda sonradan yapılan diğer ayarlar korunur.</summary>
+        public static int Restore(GameType game, string appDataRoot, string? documents = null)
+        {
+            string backup = BackupFile(game, appDataRoot);
+            if (For(game) is not { } g || FileFor(game, documents) is not { } file || !File.Exists(backup) || !File.Exists(file)) return 0;
+            var old = IniText.Load(backup);
+            var ini = IniText.Load(file);
+            int count = 0;
+            foreach (var r in g.Rules)
+                if (old.Get(r.Section, r.Key) is { } value && ini.Get(r.Section, r.Key) is { } now && now != value) { ini.Set(r.Section, r.Key, value); count++; }
+            if (count > 0) ini.Save(file);
+            File.Delete(backup);
+            return count;
+        }
+
+        private static string BackupFile(GameType game, string appDataRoot) => Path.Combine(appDataRoot, "Performans", game.ToString(), "ilk_" + (For(game)?.File ?? "yok"));
+
+        private static bool Same(string a, string b) => a.Trim() == b ||
+            double.TryParse(a, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double x) &&
+            double.TryParse(b, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double y) && Math.Abs(x - y) < 0.0001;
+    }
+
+    /// <summary>Satır sırasını, yorumları ve kodlamayı bozmadan INI okur/yazar.</summary>
+    internal sealed class IniText
+    {
+        private readonly List<string> _lines;
+        private IniText(List<string> lines) => _lines = lines;
+
+        public static IniText Load(string file) => new(Encoding.Latin1.GetString(File.ReadAllBytes(file)).Split('\n').ToList());
+
+        private int Find(string section, string key)
+        {
+            bool inside = false;
+            for (int i = 0; i < _lines.Count; i++)
+            {
+                string t = _lines[i].Trim();
+                if (t.StartsWith('[')) { inside = t.Equals($"[{section}]", StringComparison.OrdinalIgnoreCase); continue; }
+                int eq = t.IndexOf('=');
+                if (inside && eq > 0 && t[..eq].Trim().Equals(key, StringComparison.OrdinalIgnoreCase)) return i;
+            }
+            return -1;
+        }
+
+        public string? Get(string section, string key) => Find(section, key) is >= 0 and var i ? _lines[i][(_lines[i].IndexOf('=') + 1)..].Trim() : null;
+
+        public void Set(string section, string key, string value)
+        {
+            int i = Find(section, key);
+            if (i >= 0) _lines[i] = _lines[i][..(_lines[i].IndexOf('=') + 1)] + value + (_lines[i].EndsWith('\r') ? "\r" : string.Empty);
+        }
+
+        public void Save(string file)
+        {
+            string temp = file + ".aether_yeni";
+            File.WriteAllBytes(temp, Encoding.Latin1.GetBytes(string.Join('\n', _lines)));
+            File.Move(temp, file, overwrite: true);
+        }
+    }
+}

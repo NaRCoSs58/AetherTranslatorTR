@@ -265,6 +265,7 @@ namespace BethesdaTrTranslator.App
                 _userSettingsStore.TryReserveMyMemoryCharacters);
             T("pre-theme");
             ApplyVisualTheme(AppVisualMode.Bethesda, animate: false);
+            StartPortalStage();
             AttachPortalCardInteractions(); // kart ve düğme renkleri ilk çizimden önce hazır olsun (soluk → renkli sıçraması olmasın)
             T("theme-done");
 
@@ -354,6 +355,7 @@ namespace BethesdaTrTranslator.App
             _backdropTimer.Stop();
             _artworkSyncCts?.Cancel();
             _autoModCts.Cancel(); // yarıda kalan mod çevirisi: modların Türkçesi kapanmadan yerine konur
+            StopPerformance();
             foreach (TranslationJobContext job in _translationJobs.Values)
                 job.Cancellation.Cancel();
 
@@ -553,7 +555,6 @@ namespace BethesdaTrTranslator.App
             var startupSw = System.Diagnostics.Stopwatch.StartNew();
             // "Kurulu" rozetleri sözlüğü beklemez: iki iş birlikte yürür.
             var badges = RefreshPortalDetectionBadgesAsync();
-            PreloadPortalHeroes();
             await LoadDictionariesAsync();
             long tDict = startupSw.ElapsedMilliseconds;
             T("dicts-done");
@@ -576,13 +577,13 @@ namespace BethesdaTrTranslator.App
                 _suppressGameThemeChange = true;
                 try { GameProfileCombo_SelectionChanged(GameProfileCombo, null!); } finally { _suppressGameThemeChange = prevSuppress; }
             }
-            StartAutoModTimer();
+            StartPerformance();
+            if (!App.IsPreview) StartAutoModTimer();
             AppendLog($"Açılış süresi: sözlük {tDict} ms, oyun algılama {tDetect - tDict} ms, kalan {startupSw.ElapsedMilliseconds - tDetect} ms (toplam {startupSw.ElapsedMilliseconds} ms, işlem başlangıcından {_traceSw.ElapsedMilliseconds} ms).");
             AppendLog($"Sistem donanımı: {Environment.ProcessorCount} mantıksal çekirdek • Hibrit Turbo Motor (Clients5 + 12 Bing LLM + Google-AT + DeepL) 3 aşamalı boru hattı hazır.");
         }
         private List<GameDetectionResult> _cachedPortalDetections = new();
         private bool _portalInteractionsAttached;
-        private readonly Dictionary<string, BitmapImage> _portalHeroCache = new(StringComparer.OrdinalIgnoreCase);
 
         private async Task RefreshPortalDetectionBadgesAsync()
         {
@@ -729,9 +730,7 @@ namespace BethesdaTrTranslator.App
             Color ambientB = hasPalette ? palette!.AmbientB : Color.FromArgb(0x18, 0xC5, 0xA0, 0x59);
             Color glow = hasPalette ? palette!.HeaderGlow : Color.FromArgb(0xBB, 0xD4, 0xB4, 0x6A);
             Color border = hasPalette ? palette!.HeaderBorder : Color.FromArgb(0x4C, 0x64, 0x74, 0x8B);
-            string hero = hasPalette ? palette!.Hero : "skyrim_hero.jpg";
             var animationDuration = duration == TimeSpan.Zero ? TimeSpan.FromMilliseconds(1) : duration;
-            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
 
             PortalAmbientStopA?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ambientA, animationDuration));
             PortalAmbientStopB?.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ambientB, animationDuration));
@@ -748,13 +747,7 @@ namespace BethesdaTrTranslator.App
             if (PortalHeaderBorder?.BorderBrush is SolidColorBrush headerBrush)
                 headerBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(border, animationDuration));
 
-            if (PortalSkyrimAtmosphere != null && TryGetPortalHero(hero) is BitmapImage image)
-            {
-                PortalSkyrimAtmosphere.Source = image;
-                double targetOpacity = isHover ? 0.24 : hasPalette ? 0.17 : 0.06;
-                PortalSkyrimAtmosphere.BeginAnimation(OpacityProperty,
-                    new DoubleAnimation(targetOpacity, animationDuration) { EasingFunction = ease });
-            }
+            SetStage(isHover ? mode : AppVisualMode.Bethesda);
         }
 
         private static Color Lighten(Color c) => Color.FromRgb((byte)(c.R + (255 - c.R) / 2), (byte)(c.G + (255 - c.G) / 2), (byte)(c.B + (255 - c.B) / 2));
@@ -776,39 +769,6 @@ namespace BethesdaTrTranslator.App
                 button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
-        private BitmapImage? TryGetPortalHero(string assetName)
-        {
-            if (_portalHeroCache.TryGetValue(assetName, out var cached)) return cached;
-            return DecodePortalHero(assetName) is { } bmp ? _portalHeroCache[assetName] = bmp : null;
-        }
-
-        // Soluk arka plan resmi: 1280 px yeter; tam boy çözmek fare kartın üstüne ilk gelişinde takılma yapıyordu.
-        private static BitmapImage? DecodePortalHero(string assetName)
-        {
-            try
-            {
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.UriSource = new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{assetName}", UriKind.Absolute);
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.DecodePixelWidth = 1280;
-                bmp.EndInit();
-                bmp.Freeze();
-                return bmp;
-            }
-            catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException) { return null; }
-        }
-
-        private void PreloadPortalHeroes()
-        {
-            string[] names = _portalPalettes.Values.Select(p => p.Hero).Distinct().ToArray();
-            _ = Task.Run(() =>
-            {
-                foreach (string name in names)
-                    if (DecodePortalHero(name) is { } bmp)
-                        Dispatcher.BeginInvoke(() => _portalHeroCache.TryAdd(name, bmp));
-            });
-        }
         private void PlayGameEntranceAnimation(AppVisualMode mode)
         {
             if (PanelWorkspace == null || WorkspaceEnterScale == null || WorkspaceEnterTranslate == null) return;
@@ -3178,6 +3138,20 @@ namespace BethesdaTrTranslator.App
             UpdateLayout();
             await CaptureAsync("01_portal.png");
 
+            SetStage(AppVisualMode.Fallout4);
+            await Task.Delay(1500);
+            await CaptureAsync("01b_portal_fallout4.png");
+            PanelPerformanceOverlay.Visibility = Visibility.Visible;
+            BtnOpenPerformance_Click(this, new RoutedEventArgs());
+            await Task.Delay(9000);
+            await CaptureAsync("01c_performans.png");
+            PerfPanel.ShowTab(1);
+            await Task.Delay(700);
+            await CaptureAsync("01d_oyun_ayari.png");
+            PerfPanel.ShowTab(2);
+            await Task.Delay(3500);
+            await CaptureAsync("01e_denetim.png");
+            PanelPerformanceOverlay.Visibility = Visibility.Collapsed;
             PanelPortal.Visibility = Visibility.Collapsed;
             PanelWorkspace.Visibility = Visibility.Visible;
 

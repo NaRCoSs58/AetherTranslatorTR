@@ -17,11 +17,24 @@ namespace BethesdaTrTranslator.App
     [SupportedOSPlatform("windows10.0.17763")]
     public partial class App : Application
     {
+        /// <summary>Yalnız ekran görüntüsü alınır; oyunlara ve arka plan işlerine dokunulmaz.</summary>
+        internal static bool IsPreview { get; private set; }
+
         private Mutex? _instanceMutex;
         private bool _ownsMutex;
 
         protected override void OnStartup(StartupEventArgs e)
         {
+            // Yükseltilmiş küçük yardımcı: pencere açmaz, yalnız kare zamanlarını sayar.
+            if (e.Args.Length == 3 && e.Args[0] == BethesdaTrTranslator.Core.Performance.FrameTrace.Argument && int.TryParse(e.Args[2], out int parentId))
+            {
+                int code = 1;
+                try { code = BethesdaTrTranslator.Core.Performance.FrameTrace.RunHelper(e.Args[1], parentId); }
+                catch (Exception ex) { CrashLogWriter.TryWrite(ex, "FrameTrace"); }
+                Environment.Exit(code);
+                return;
+            }
+
             string? previewOutDir = null;
             for (int i = 0; i < e.Args.Length - 1; i++)
             {
@@ -34,6 +47,7 @@ namespace BethesdaTrTranslator.App
 
             if (!string.IsNullOrWhiteSpace(previewOutDir))
             {
+                IsPreview = true;
                 base.OnStartup(e);
                 var previewWin = new MainWindow { ShowInTaskbar = false, Opacity = 0, Left = -4000, Top = -4000 };
                 MainWindow = previewWin;

@@ -261,3 +261,6 @@ AÇIK KALANLAR:
   - Oyunun biçimi: FUZ içinde xWMA, 44,1 kHz tek kanal, 4000 bayt/sn, blok 1487. Windows'un WMA kodlayıcısı aynısını üretir; `dpds` tablosu çözücüden bir kare (2048 örnek) ileri yazılır.
   - Koşulun "kime bakıyor" alanı (CTDA 20. bayt) 0 değilse koşul oyuncuyadır; konuşanın sesi ondan çıkarılmaz ("Efendim" / "Hanımım" satırları).
 - **Ek hikâye (`StoryMod`):** `AetherHikaye.esp` kodla üretilir, ESL işaretlidir. Başta çalışan görev `Seq\*.seq` dosyasında yazmazsa konuşma eski kayıtlarda görünmez.
+- **Performans Merkezi (24.12, `Core/Performance`):** her değişiklik önce `Performans\` altına yedeklenir ve geri alınır. Yalnız oyunun kendi başlatıcısının yazdığı anahtarlar değişir; oyunun yazmadığı anahtar eklenmez. FPS ölçümü PresentMon'un yöntemidir (ETW), oyuna kod sokmaz ama Windows yönetici izni ister.
+- **Yapay ses oyunu yavaşlatıyordu:** Piper oyun açıkken işlemcinin %60'ını kullanıyordu. Oyun açıkken tek işçiyle ve yalnız son iki iş parçacığında çalışır (`Start(gentle)`).
+- **Fallout 76 "LOOKUP FAILED" (`OnlineTextTable`):** nedeni bozuk mod değil, eski metin tablosudur. `Data\strings` içindeki ya da mod arşivindeki tablo oyunun güncel tablosunun önüne geçer; güncellemeyle gelen kimlikler onda yoktur (24.12'de 49.188 satır). Yalnız eksik kimlikler eklenir, kimlik sırası korunur; ini ve .ba2 dosyalarına dokunulmaz.
