@@ -3141,10 +3141,20 @@ namespace BethesdaTrTranslator.App
             SetStage(AppVisualMode.Fallout4);
             await Task.Delay(1500);
             await CaptureAsync("01b_portal_fallout4.png");
+            WindowState = WindowState.Normal;
             PanelPerformanceOverlay.Visibility = Visibility.Visible;
             BtnOpenPerformance_Click(this, new RoutedEventArgs());
             await Task.Delay(9000);
-            await PerfPanel.RunAutoAsync(apply: false); // önizleme hiçbir ayarı değiştirmez
+            PerfPanel.SelectGame(GameType.FalloutNV);
+            await Task.Delay(1800);
+            await CaptureAsync("01c_secim.png");
+            var scan = PerfPanel.RunAutoAsync(apply: false); // önizleme hiçbir ayarı değiştirmez
+            await Task.Delay(420);
+            await CaptureAsync("01c_tarama.png");
+            await CaptureAsync("01c_tarama2.png");
+            await scan;
+            PerfPanel.SelectGame(GameType.SkyrimSE);
+            await PerfPanel.RunAutoAsync(apply: false);
             await Task.Delay(900);
             await CaptureAsync("01c_tek_tus.png");
             PerfPanel.ShowTab(0);

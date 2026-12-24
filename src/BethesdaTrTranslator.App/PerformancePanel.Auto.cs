@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -19,69 +20,172 @@ namespace BethesdaTrTranslator.App
     /// <summary>Tek tuşla tarama ve ayar; ayrıca satır satır elle ayar.</summary>
     public partial class PerformancePanel
     {
-        private sealed record AllGames(string Label);
-        private sealed class GameRow
+        private sealed class GameTile
         {
-            public Option Game = null!;
-            public TextBlock Status = null!, Badge = null!;
-            public Border Card = null!;
+            public Option? Game; // boş = bütün oyunlar
+            public TextBlock Status = null!;
+            public Border Card = null!, Glow = null!;
         }
+        private sealed class Meter { public UniformGrid Bars = null!; public TextBlock Text = null!; }
 
-        private static readonly Color Good = Color.FromRgb(0x4A, 0xDE, 0x80), Warn = Color.FromRgb(0xFB, 0xBF, 0x24), Calm = Color.FromRgb(0x7D, 0xD3, 0xFC), Idle = Color.FromArgb(0x4C, 0x64, 0x74, 0x8B);
-        private readonly RingShape _autoRing = new() { Stroke = Frozen(Calm), Margin = new Thickness(18) };
-        private readonly List<GameRow> _rows = new();
-        private bool _autoRunning;
+        private readonly NeonDial _dial = new();
+        private readonly List<GameTile> _tiles = new();
+        private readonly System.Windows.Threading.DispatcherTimer _backTimer = new() { Interval = TimeSpan.FromSeconds(9) };
+        private Meter? _cpuMeter, _gpuMeter, _ramMeter;
+        private Option? _selected;
+        private bool _autoRunning, _backFront, _measured;
+        private int _backIndex, _backRun;
+
+        /// <summary>Oyunun arka plan görselini getirir (boş = bütün oyunlar, sırayla).</summary>
+        internal Func<GameType?, int, Task<BitmapImage?>>? Backdrop { get; set; }
+
+        private static Color ColourOf(GameType? game) => game switch
+        {
+            null => Color.FromRgb(0xE2, 0xE8, 0xF0),
+            GameType.SkyrimSE or GameType.SkyrimLE or GameType.SkyrimVR => Color.FromRgb(0x9C, 0xCB, 0xF5),
+            GameType.OblivionClassic => Color.FromRgb(0xE8, 0xBE, 0x5A),
+            GameType.OblivionRemastered => Color.FromRgb(0xFF, 0x6A, 0x3D),
+            GameType.Fallout4 or GameType.Fallout4VR => Color.FromRgb(0x38, 0xBD, 0xF8),
+            GameType.Fallout3 => Color.FromRgb(0xA8, 0xD0, 0x8D),
+            GameType.FalloutNV => Color.FromRgb(0xFF, 0x9A, 0x3D),
+            _ => Color.FromRgb(0x34, 0xD3, 0x99)
+        };
+        private Color Accent => ColourOf(_selected?.Profile.GameType);
 
         private void SetupAuto()
         {
-            AutoFace.Children.Insert(0, new Ellipse { Margin = new Thickness(18), StrokeThickness = 9, Stroke = Frozen(Color.FromArgb(0x30, 0x94, 0xA3, 0xB8)) });
-            AutoFace.Children.Insert(1, _autoRing);
+            AutoFace.Children.Insert(0, _dial);
             AutoButton.Click += async (_, _) => await RunAutoAsync(apply: true);
             AutoUndoButton.Click += async (_, _) => await UndoAutoAsync();
-            AutoCombo.SelectionChanged += (_, _) => { if (!_autoRunning) ShowRows(); };
+            AutoManualButton.Click += (_, _) => ShowTab(1);
+            GameCombo.SelectionChanged += (_, _) => FollowCombo(GameCombo);
+            SafeCombo.SelectionChanged += (_, _) => FollowCombo(SafeCombo);
+            _backTimer.Tick += async (_, _) => await ShowBackAsync();
+            IsVisibleChanged += async (_, _) =>
+            {
+                if (!IsVisible) { _backTimer.Stop(); return; }
+                _backTimer.Start();
+                await ShowBackAsync();
+            };
         }
 
-        private IEnumerable<Option> Targets() => AutoCombo.SelectedItem is Option one ? new[] { one } : AutoCombo.Items.OfType<Option>();
+        // Elle ayar ve denetim sayfalarındaki seçim de aynı oyunu gösterir.
+        private void FollowCombo(ComboBox combo)
+        {
+            if (!_loading && combo.IsDropDownOpen | combo.IsKeyboardFocusWithin && combo.SelectedItem is Option o && _selected != o) SelectGame(o);
+        }
 
-        // ---- Donanım ve oyun kartları ----
+        internal void SelectGame(GameType game) { if (_tiles.FirstOrDefault(t => t.Game?.Profile.GameType == game)?.Game is { } o) SelectGame(o); }
+
+        private void SelectGame(Option? game)
+        {
+            if (_autoRunning) return;
+            _selected = game;
+            if (game != null) { GameCombo.SelectedItem = game; SafeCombo.SelectedItem = game; }
+            ApplyColour();
+            ResetDial();
+            _backIndex = 0;
+            _ = ShowBackAsync();
+        }
+
+        private void ApplyColour()
+        {
+            var brush = Frozen(Accent);
+            Resources["AccentGold"] = brush;
+            Resources["AccentSecondary"] = brush;
+            _dial.SetColour(Accent);
+            foreach (var tile in _tiles)
+            {
+                bool on = tile.Game == _selected;
+                var colour = ColourOf(tile.Game?.Profile.GameType);
+                tile.Card.BorderBrush = Frozen(on ? colour : Color.FromArgb(0x4C, 0x64, 0x74, 0x8B));
+                tile.Glow.Background = new LinearGradientBrush(Color.FromArgb(0x10, colour.R, colour.G, colour.B), Color.FromArgb(0x70, colour.R, colour.G, colour.B), 90);
+                tile.Glow.BeginAnimation(OpacityProperty, new DoubleAnimation(on ? 1 : 0, TimeSpan.FromMilliseconds(260)));
+            }
+            ShowLevels();
+        }
+
+        private void ResetDial()
+        {
+            AutoBig.Text = "OPTİMİZE ET";
+            AutoSmall.Text = "tek tuşla tara ve ayarla";
+            _dial.To(0);
+            AutoHeadline.Text = _selected == null ? "Bütün oyunların için hazır" : $"{_selected.Label} için hazır";
+            AutoStatus.Text = _selected == null ? "Donanımın taranır, her oyuna uygun ayar kendiliğinden yapılır. Eski ayarların saklanır." : Describe(_selected);
+            AutoUndoButton.IsEnabled = CanUndo();
+            AutoManualButton.IsEnabled = _selected == null || GraphicsTuner.Supports(_selected.Profile.GameType);
+        }
+
+        private async Task ShowBackAsync()
+        {
+            if (Backdrop == null || !IsVisible) return;
+            int run = ++_backRun;
+            var picture = await Backdrop(_selected?.Profile.GameType, _backIndex++);
+            if (picture == null || run != _backRun) return;
+            _backFront = !_backFront;
+            var (incoming, outgoing) = _backFront ? (BackA, BackB) : (BackB, BackA);
+            incoming.Source = picture;
+            var time = TimeSpan.FromMilliseconds(900);
+            incoming.BeginAnimation(OpacityProperty, new DoubleAnimation(0.62, time));
+            outgoing.BeginAnimation(OpacityProperty, new DoubleAnimation(0, time));
+        }
+
+        // ---- Donanım kartları ----
         private void ShowParts()
         {
             if (_hardware is not { } h) return;
-            PartTiles.Children.Clear();
+            PartsLeft.Children.Clear();
+            PartsRight.Children.Clear();
             var gpu = h.MainGpu;
-            string driver = gpu is not { DriverVersion.Length: > 0 } ? "Okunamadı" : gpu.DriverVersion;
+            _cpuMeter = Part(PartsLeft, "İşlemci", h.Processor, $"{h.Cores} çekirdek, {h.Threads} iş parçacığı  •  {LevelName(h.CpuLevel)}");
+            _ramMeter = Part(PartsLeft, "Bellek", $"{Gb(h.Memory)} GB RAM", $"Ekran {h.ScreenWidth} × {h.ScreenHeight}, {h.RefreshRate} Hz  •  {LevelName(h.MemoryLevel)}");
+            _gpuMeter = Part(PartsRight, "Ekran kartı", gpu?.Name ?? "Bulunamadı", gpu == null ? "" : $"{(gpu.IsIntegrated ? "İşlemciye bağlı" : $"{Gb(gpu.VideoMemory)} GB ekran belleği")}  •  {LevelName(h.GpuLevel)}");
             int months = gpu?.DriverDate is { } d ? (int)((DateTime.Today - d).TotalDays / 30.4) : 0;
-            Tile("Ekran kartı", gpu?.Name ?? "Bulunamadı", gpu == null ? "" : gpu.IsIntegrated ? "İşlemciye bağlı" : $"{Gb(gpu.VideoMemory)} GB ekran belleği", h.GpuLevel);
-            Tile("İşlemci", h.Processor, $"{h.Cores} çekirdek, {h.Threads} iş parçacığı", h.CpuLevel);
-            Tile("Bellek", $"{Gb(h.Memory)} GB RAM", $"Ekran {h.ScreenWidth} × {h.ScreenHeight}, {h.RefreshRate} Hz", h.MemoryLevel);
-            var tile = Tile("Ekran kartı sürücüsü", driver, gpu?.DriverDate is { } date ? $"{date:dd.MM.yyyy} tarihli{(months >= 12 ? "; yenisi çıkmış olabilir" : "")}" : "", null);
+            Part(PartsRight, "Ekran kartı sürücüsü", gpu is { DriverVersion.Length: > 0 } ? gpu.DriverVersion : "Okunamadı",
+                gpu?.DriverDate is { } date ? $"{date:dd.MM.yyyy} tarihli{(months >= 12 ? "; yenisi çıkmış olabilir" : "")}" : "", meter: false);
             string? page = gpu?.Vendor switch { "NVIDIA" => "https://www.nvidia.com/Download/index.aspx", "AMD" => "https://www.amd.com/en/support", "Intel" => "https://www.intel.com/content/www/us/en/download-center/home.html", _ => null };
-            if (page != null && tile.Child is StackPanel body)
+            if (page != null && PartsRight.Children[^1] is Border { Child: StackPanel body })
             {
                 var open = new Button { Content = "Üreticinin sürücü sayfası", Padding = new Thickness(8, 3, 8, 3), FontSize = 11.5, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
                 open.SetResourceReference(StyleProperty, "SecondaryButton");
                 open.Click += (_, _) => Guard(AutoStatus, () => Process.Start(new ProcessStartInfo(page) { UseShellExecute = true })?.Dispose());
                 body.Children.Add(open);
             }
-            ShowRows();
+            if (_tiles.Count != GameCombo.Items.Count + 1) BuildStrip();
+            ApplyColour();
         }
 
-        private Border Tile(string title, string value, string detail, int? level)
+        private static string LevelName(int level) => level switch { 0 => "başlangıç", 1 => "orta", 2 => "iyi", _ => "üst düzey" };
+
+        private Meter? Part(StackPanel host, string title, string value, string detail, bool meter = true)
         {
-            var body = new StackPanel { Children = { Text(title, 11.5, "TextSecondary"), Text(value, 14, "TextPrimary", bold: true), Text(detail, 12, "TextSecondary") } };
-            if (level is { } l)
+            var head = Text(title, 12, "AccentGold", bold: true);
+            var body = new StackPanel { Children = { head, Text(value, 14, "TextPrimary", bold: true), Text(detail, 12, "TextSecondary") } };
+            Meter? result = null;
+            if (meter)
             {
-                var bars = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-                var on = Frozen(l >= 2 ? Good : l == 1 ? Calm : Warn);
-                for (int i = 0; i < 4; i++) bars.Children.Add(new Rectangle { Width = 26, Height = 5, Margin = new Thickness(0, 0, 4, 0), Fill = i <= l ? on : GridBrush });
-                var name = Text(l switch { 0 => "Başlangıç", 1 => "Orta", 2 => "İyi", _ => "Üst düzey" }, 11.5, "TextSecondary");
-                name.Margin = new Thickness(4, -5, 0, 0);
-                bars.Children.Add(name);
-                body.Children.Add(bars);
+                result = new Meter { Bars = new UniformGrid { Rows = 1, Height = 9, Margin = new Thickness(0, 8, 0, 0) }, Text = Text(" ", 11.5, "TextSecondary") };
+                for (int i = 0; i < 24; i++) result.Bars.Children.Add(new Rectangle { Margin = new Thickness(0, 0, 3, 0), Fill = GridBrush });
+                result.Text.Margin = new Thickness(0, 3, 0, 0);
+                body.Children.Add(result.Bars);
+                body.Children.Add(result.Text);
             }
-            var tile = new Border { Style = (Style)Resources["PerfCard"], Margin = new Thickness(4), Child = body };
-            PartTiles.Children.Add(tile);
-            return tile;
+            host.Children.Add(new Border { Style = (Style)Resources["PerfCard"], Background = Frozen(Color.FromArgb(0xD0, 0x0B, 0x0F, 0x16)), Margin = new Thickness(0, 5, 0, 5), Child = body });
+            return result;
+        }
+
+        private double _cpuNow, _gpuNow, _ramNow;
+        private void ShowLevels(double cpu, double gpu, double ram) { _measured = true; _cpuNow = cpu; _gpuNow = gpu; _ramNow = ram; if (PageAuto.IsVisible) ShowLevels(); }
+        private void ShowLevels()
+        {
+            var on = Frozen(Accent);
+            foreach (var (meter, value) in new[] { (_cpuMeter, _cpuNow), (_gpuMeter, _gpuNow), (_ramMeter, _ramNow) })
+            {
+                if (meter == null) continue;
+                int lit = (int)Math.Round(Math.Clamp(value, 0, 100) * 0.24);
+                for (int i = 0; i < meter.Bars.Children.Count; i++) ((Rectangle)meter.Bars.Children[i]).Fill = i < lit ? on : GridBrush;
+                meter.Text.Text = _measured ? $"Şu an %{value:0} {(meter == _ramMeter ? "dolu" : "kullanımda")}" : "Ölçülüyor…";
+            }
         }
 
         private static TextBlock Text(string text, double size, string brush, bool bold = false)
@@ -91,52 +195,71 @@ namespace BethesdaTrTranslator.App
             return t;
         }
 
-        private void ShowRows()
+        // ---- Alttaki oyun şeridi ----
+        private void BuildStrip()
         {
-            AutoGames.Children.Clear();
-            _rows.Clear();
-            foreach (var o in Targets())
+            GameStrip.Children.Clear();
+            _tiles.Clear();
+            foreach (var game in GameCombo.Items.OfType<Option>().Select(o => (Option?)o).Prepend(null))
             {
-                var row = new GameRow { Game = o, Status = Text(Describe(o), 12, "TextSecondary"), Badge = Text(_hardware != null && GraphicsTuner.Supports(o.Profile.GameType) ? PresetName(GraphicsTuner.Recommend(o.Profile.GameType, _hardware)) : "Destek", 12.5, "TextPrimary", bold: true) };
-                row.Badge.VerticalAlignment = VerticalAlignment.Center;
-                var panel = new DockPanel();
-                var cover = new Border { Width = 38, Height = 54, Margin = new Thickness(0, 0, 12, 0) };
-                if (Cover(o.Profile.GameType) is { } image) cover.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
-                DockPanel.SetDock(row.Badge, Dock.Right);
-                panel.Children.Add(cover);
-                panel.Children.Add(row.Badge);
-                panel.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Text(o.Label, 13.5, "TextPrimary", bold: true), row.Status } });
-                row.Card = new Border { Style = (Style)Resources["PerfCard"], Padding = new Thickness(10, 7, 14, 7), Margin = new Thickness(0, 0, 4, 6), BorderBrush = new SolidColorBrush(Idle), Child = panel };
-                AutoGames.Children.Add(row.Card);
-                _rows.Add(row);
+                var tile = new GameTile { Game = game, Status = Text(" ", 11.5, "TextSecondary"), Glow = new Border { Opacity = 0, IsHitTestVisible = false } };
+                tile.Status.TextAlignment = TextAlignment.Center;
+                tile.Status.TextWrapping = TextWrapping.NoWrap;
+                tile.Status.TextTrimming = TextTrimming.CharacterEllipsis;
+                tile.Status.Margin = new Thickness(4, 0, 4, 5);
+                FrameworkElement face = game != null && Logo(game.Profile.GameType) is { } logo
+                    ? new Image { Source = logo, Stretch = Stretch.Uniform, Margin = new Thickness(10, 8, 10, 4) }
+                    : new TextBlock { Text = game?.Label ?? "Bütün oyunlar", FontSize = 13, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(6, 4, 6, 0) };
+                var body = new Grid { RowDefinitions = { new RowDefinition(), new RowDefinition { Height = GridLength.Auto } } };
+                Grid.SetRow(tile.Status, 1);
+                Grid.SetRowSpan(tile.Glow, 2);
+                body.Children.Add(tile.Glow);
+                body.Children.Add(face);
+                body.Children.Add(tile.Status);
+                tile.Card = new Border { Height = 76, Background = Frozen(Color.FromArgb(0xD0, 0x0B, 0x0F, 0x16)), BorderThickness = new Thickness(1), Child = body };
+                var button = new Button { Content = tile.Card, Margin = new Thickness(4, 0, 4, 0), Cursor = System.Windows.Input.Cursors.Hand, ToolTip = game?.Label ?? "Bütün oyunları tek seferde ayarla", Template = (ControlTemplate)Resources["BareButton"] };
+                System.Windows.Automation.AutomationProperties.SetName(button, game?.Label ?? "Bütün oyunlar");
+                button.Click += (_, _) => SelectGame(game);
+                button.MouseEnter += (_, _) => { if (tile.Game != _selected) tile.Glow.BeginAnimation(OpacityProperty, new DoubleAnimation(0.5, TimeSpan.FromMilliseconds(160))); };
+                button.MouseLeave += (_, _) => { if (tile.Game != _selected) tile.Glow.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(200))); };
+                GameStrip.Children.Add(button);
+                _tiles.Add(tile);
             }
-            AutoUndoButton.IsEnabled = CanUndo();
+            foreach (var tile in _tiles) tile.Status.Text = tile.Game is not { } o ? "tek seferde" : ShortState(o);
+            ResetDial();
         }
 
-        private bool CanUndo() => new GameBooster(_root).WindowsApplied || AutoCombo.Items.OfType<Option>().Any(o => GraphicsTuner.Supports(o.Profile.GameType) && GraphicsTuner.HasBackup(o.Profile.GameType, _root));
+        private string ShortState(Option o) => _hardware != null && GraphicsTuner.Supports(o.Profile.GameType) ? $"Önerilen: {PresetName(GraphicsTuner.Recommend(o.Profile.GameType, _hardware))}" : "Oyun açıkken destek";
+
+        private bool CanUndo() => new GameBooster(_root).WindowsApplied || GameCombo.Items.OfType<Option>().Any(o => GraphicsTuner.Supports(o.Profile.GameType) && GraphicsTuner.HasBackup(o.Profile.GameType, _root));
 
         private string Describe(Option o)
         {
             var game = o.Profile.GameType;
-            if (game == GameType.Fallout76) return "Dosyalarına dokunulmaz; oyun açıkken destek verilir";
-            if (!GraphicsTuner.Supports(game)) return "Oyun açıkken destek verilir";
-            if (GraphicsTuner.FileFor(game) is not { } f || !File.Exists(f)) return "Ayar dosyası henüz yok; oyunu bir kez açıp kapat";
-            return "Taranmaya hazır";
+            if (game == GameType.Fallout76) return "Fallout 76'nın dosyalarına ve ayarlarına dokunulmaz; Windows ayarları yapılır, oyun açıkken destek verilir.";
+            if (!GraphicsTuner.Supports(game)) return "Bu oyunun grafik ayarı kendi menüsündedir; Windows ayarları yapılır, oyun açıkken destek verilir.";
+            if (GraphicsTuner.FileFor(game) is not { } f || !File.Exists(f)) return "Oyunun ayar dosyası henüz yok; oyunu bir kez açıp kapat.";
+            return _hardware == null ? string.Empty : $"Bilgisayarına uygun ayar: {PresetName(GraphicsTuner.Recommend(game, _hardware))}. Eski ayarın saklanır.";
         }
 
         private static string PresetName(GraphicsPreset p) => p switch { GraphicsPreset.Smooth => "Akıcı", GraphicsPreset.Quality => "Kaliteli", _ => "Dengeli" };
 
-        private static ImageSource? Cover(GameType game)
+        private static ImageSource? Logo(GameType game)
         {
-            string file = game switch
+            string? file = game switch
             {
-                GameType.SkyrimSE or GameType.SkyrimLE or GameType.SkyrimVR => "portal_skyrim_se.jpg", GameType.Fallout4 or GameType.Fallout4VR => "portal_fallout4.jpg", GameType.Fallout3 => "portal_fallout3.jpg",
-                GameType.FalloutNV => "portal_fallout_nv.jpg", GameType.Fallout76 => "portal_fallout76.jpg", GameType.OblivionClassic => "oblivion_classic_cover.jpg", _ => "oblivion_remastered_cover.jpg"
+                GameType.SkyrimSE or GameType.SkyrimLE => "skyrim_logo.png", GameType.Fallout4 => "fallout4_logo.png", GameType.Fallout3 => "fallout3_logo.png", GameType.FalloutNV => "fallout_nv_logo.png",
+                GameType.Fallout76 => "fallout76_logo.png", GameType.OblivionClassic => "oblivion_logo.png", GameType.OblivionRemastered => "oblivion_remastered_logo.png", _ => null
             };
+            return file == null ? null : DecodeAsset(file);
+        }
+
+        private static ImageSource? DecodeAsset(string file)
+        {
             try
             {
                 var b = new BitmapImage();
-                b.BeginInit(); b.UriSource = new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file); b.DecodePixelWidth = 90; b.CacheOption = BitmapCacheOption.OnLoad; b.EndInit();
+                b.BeginInit(); b.UriSource = new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file); b.DecodePixelWidth = 260; b.CacheOption = BitmapCacheOption.OnLoad; b.EndInit();
                 b.Freeze();
                 return b;
             }
@@ -148,78 +271,85 @@ namespace BethesdaTrTranslator.App
         {
             AutoBig.Text = $"%{percent:0}";
             AutoSmall.Text = text;
-            _autoRing.BeginAnimation(RingShape.ValueProperty, new DoubleAnimation(percent, TimeSpan.FromMilliseconds(350)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            _dial.To(percent);
         }
 
-        private static void Mark(GameRow row, string text, Color colour)
+        private static void Mark(GameTile tile, string text, string? detail = null)
         {
-            row.Status.Text = text;
-            row.Card.BorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(colour, TimeSpan.FromMilliseconds(300)));
+            tile.Status.Text = text;
+            tile.Status.ToolTip = detail;
+            tile.Status.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(300)));
         }
 
         internal async Task RunAutoAsync(bool apply)
         {
-            if (_autoRunning || _root.Length == 0) return;
+            if (_autoRunning || _root.Length == 0 || _tiles.Count == 0) return;
             _autoRunning = true;
-            AutoCombo.IsEnabled = AutoUndoButton.IsEnabled = AutoButton.IsHitTestVisible = false;
-            int settings = 0, problems = 0;
-            _autoRing.Stroke = Frozen(Calm);
-            AutoStatus.Text = string.Empty;
+            GameStrip.IsHitTestVisible = AutoButton.IsHitTestVisible = AutoUndoButton.IsEnabled = AutoManualButton.IsEnabled = false;
+            int settings = 0;
+            var skipped = new List<string>();
+            _dial.Spin(true);
+            AutoHeadline.Text = "Taranıyor";
+            AutoStatus.Text = " ";
             try
             {
-                Progress(5, "Donanım taranıyor");
+                Progress(4, "Donanım taranıyor");
                 var hardware = await Task.Run(HardwareInfo.Detect);
                 _hardware = hardware;
                 ShowParts();
-                Progress(20, "Sürücü ve kart okundu");
-                var booster = new GameBooster(_root);
-                for (int i = 0; i < _rows.Count; i++)
+                Progress(18, "Ekran kartı ve sürücü okundu");
+                await Task.Delay(300);
+                var targets = _tiles.Where(t => t.Game != null && (_selected == null || t.Game == _selected)).ToList();
+                for (int i = 0; i < targets.Count; i++)
                 {
-                    var row = _rows[i];
-                    var game = row.Game.Profile.GameType;
-                    Progress(20 + 60.0 * i / _rows.Count, row.Game.Label);
-                    Mark(row, "Taranıyor…", Calm);
-                    await Task.Delay(220); // sıradaki oyun gözle izlenebilsin
-                    if (!GraphicsTuner.Supports(game) || GraphicsTuner.FileFor(game) is not { } file || !File.Exists(file)) { Mark(row, Describe(row.Game), Idle); continue; }
+                    var (tile, o) = (targets[i], targets[i].Game!);
+                    var game = o.Profile.GameType;
+                    Progress(20 + 62.0 * i / targets.Count, o.Label);
+                    Mark(tile, "Taranıyor…");
+                    await Task.Delay(320); // sıradaki oyun gözle izlenebilsin
+                    if (!GraphicsTuner.Supports(game)) { Mark(tile, "Destek hazır", Describe(o)); continue; }
+                    if (GraphicsTuner.FileFor(game) is not { } file || !File.Exists(file)) { Mark(tile, "Oyunu bir kez aç", Describe(o)); skipped.Add($"{o.Label}: ayar dosyası yok, oyunu bir kez açıp kapat"); continue; }
                     try
                     {
+                        if (await Task.Run(() => Core.Automation.ModAutoTranslator.IsGameRunning(o.Profile))) { Mark(tile, "Oyun açık"); skipped.Add($"{o.Label} açık; kapatınca yeniden dene"); continue; }
                         var preset = GraphicsTuner.Recommend(game, hardware);
-                        if (await Task.Run(() => Core.Automation.ModAutoTranslator.IsGameRunning(row.Game.Profile))) { problems++; Mark(row, "Oyun açık; kapatınca yeniden dene", Warn); continue; }
                         int n = await Task.Run(() => apply ? GraphicsTuner.Apply(game, preset, _root) : GraphicsTuner.Plan(game, preset).Count);
                         settings += n;
-                        Mark(row, n == 0 ? "Zaten en uygun ayarda" : apply ? $"{n} ayar yapıldı" : $"{n} ayar yapılacak", Good);
+                        Mark(tile, n == 0 ? "✓ Zaten uygun" : apply ? $"✓ {n} ayar yapıldı" : $"{n} ayar bulundu");
                     }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { problems++; Mark(row, "Ayar dosyası yazılamadı: " + ex.Message, Warn); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Mark(tile, "Yazılamadı", ex.Message); skipped.Add($"{o.Label}: ayar dosyası yazılamadı"); }
                 }
-                Progress(85, "Windows oyun ayarları");
+                Progress(86, "Windows oyun ayarları");
                 if (apply)
                 {
-                    var exes = _rows.SelectMany(r => r.Game.Profile.ExecutableNames.Select(e => Path.Combine(r.Game.Path, e))).Where(File.Exists).ToList();
-                    settings += (await Task.Run(() => booster.ApplyWindows(exes, hardware.HasTwoGpus))).Count;
+                    var exes = targets.SelectMany(t => t.Game!.Profile.ExecutableNames.Select(e => Path.Combine(t.Game.Path, e))).Where(File.Exists).ToList();
+                    settings += (await Task.Run(() => new GameBooster(_root).ApplyWindows(exes, hardware.HasTwoGpus))).Count;
                     _settings.Boost = true;
                     BoostCheck.IsChecked = true;
                     _settings.Save(_root);
                     SettingsChanged?.Invoke();
                 }
-                await Task.Delay(250);
-                Progress(100, settings == 0 ? "her şey uygun" : apply ? $"{settings} ayar yapıldı" : $"{settings} ayar bulundu");
-                AutoBig.Text = problems == 0 ? "Hazır" : "Bitti";
-                _autoRing.Stroke = Frozen(problems == 0 ? Good : Warn);
-                AutoStatus.Text = problems > 0 ? $"{problems} oyun atlandı; nedeni yanında yazıyor." : "Oyun açılınca destek kendiliğinden başlar. Eski ayarların saklandı.";
+                await Task.Delay(400);
+                Progress(100, settings == 0 ? "zaten en uygun ayarda" : apply ? $"{settings} ayar yapıldı" : $"{settings} ayar bulundu");
+                AutoBig.Text = skipped.Count == 0 ? "HAZIR" : "BİTTİ";
+                AutoHeadline.Text = !apply ? "Tarama bitti" : _selected == null ? "Oyunların optimize edildi" : $"{_selected.Label} optimize edildi";
+                AutoStatus.Text = skipped.Count > 0 ? string.Join(". ", skipped) + "." : "Oyun açılınca destek kendiliğinden başlar. Eski ayarlarına istediğin an dönebilirsin.";
                 SelectRecommended();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
-                AutoBig.Text = "Durdu";
+                AutoBig.Text = "DURDU";
                 AutoSmall.Text = "yeniden dene";
-                _autoRing.Stroke = Frozen(Warn);
-                AutoStatus.Text = "Tamamlanamadı: " + ex.Message;
+                AutoHeadline.Text = "Tamamlanamadı";
+                AutoStatus.Text = ex.Message;
             }
             finally
             {
                 _autoRunning = false;
-                AutoCombo.IsEnabled = AutoButton.IsHitTestVisible = true;
+                _dial.Spin(false);
+                GameStrip.IsHitTestVisible = AutoButton.IsHitTestVisible = true;
                 AutoUndoButton.IsEnabled = CanUndo();
+                AutoManualButton.IsEnabled = _selected == null || GraphicsTuner.Supports(_selected.Profile.GameType);
             }
         }
 
@@ -228,29 +358,26 @@ namespace BethesdaTrTranslator.App
             if (_autoRunning) return;
             _autoRunning = true;
             AutoUndoButton.IsEnabled = false;
+            string? result = null;
             try
             {
                 int count = 0, open = 0;
-                foreach (var row in _rows)
+                foreach (var tile in _tiles.Where(t => t.Game != null && (_selected == null || t.Game == _selected)))
                 {
-                    var game = row.Game.Profile.GameType;
+                    var game = tile.Game!.Profile.GameType;
                     if (!GraphicsTuner.Supports(game) || !GraphicsTuner.HasBackup(game, _root)) continue;
-                    if (await Task.Run(() => Core.Automation.ModAutoTranslator.IsGameRunning(row.Game.Profile))) { open++; Mark(row, "Oyun açık; kapatınca yeniden dene", Warn); continue; }
+                    if (await Task.Run(() => Core.Automation.ModAutoTranslator.IsGameRunning(tile.Game.Profile))) { open++; Mark(tile, "Oyun açık"); continue; }
                     int n = await Task.Run(() => GraphicsTuner.Restore(game, _root));
                     count += n;
-                    Mark(row, $"{n} ayar eski değerine döndü", Idle);
+                    Mark(tile, $"{n} ayar geri alındı");
                 }
-                if (AutoCombo.SelectedItem is AllGames) count += await Task.Run(() => new GameBooster(_root).RestoreWindows());
-                AutoStatus.Text = open > 0 ? "Açık olan oyunun ayarı geri alınmadı." : $"{count} ayar eski hâline döndü.";
-                AutoBig.Text = "Otomatik\nAyarla";
-                AutoSmall.Text = "tara ve uygula";
-                _autoRing.BeginAnimation(RingShape.ValueProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(400)));
+                if (_selected == null) count += await Task.Run(() => new GameBooster(_root).RestoreWindows());
+                result = $"{count} ayar eski hâline döndü." + (open > 0 ? " Açık olan oyunun ayarı geri alınmadı." : "");
                 RefreshPlan();
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { AutoStatus.Text = "Geri alınamadı: " + ex.Message; }
-            finally { _autoRunning = false; AutoUndoButton.IsEnabled = CanUndo(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { result = "Geri alınamadı: " + ex.Message; }
+            finally { _autoRunning = false; ResetDial(); AutoStatus.Text = result ?? string.Empty; }
         }
-
         // ---- Elle ayar ----
         private readonly List<(string[] Keys, ComboBox Box)> _custom = new();
         private sealed record Level(string Label, string? Value);
@@ -283,30 +410,5 @@ namespace BethesdaTrTranslator.App
 
         private Dictionary<string, string> CustomChoices() => _custom.Where(c => c.Box.SelectedItem is Level { Value: not null })
             .SelectMany(c => c.Keys.Select(k => (Key: k, ((Level)c.Box.SelectedItem).Value!))).ToDictionary(x => x.Key, x => x.Item2);
-    }
-
-    /// <summary>Tepeden başlayıp saat yönünde dolan halka.</summary>
-    internal sealed class RingShape : FrameworkElement
-    {
-        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(double), typeof(RingShape), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
-        public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(nameof(Stroke), typeof(Brush), typeof(RingShape), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
-        public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
-        public Brush? Stroke { get => (Brush?)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
-        public double Thickness { get; init; } = 9;
-
-        protected override void OnRender(DrawingContext drawing)
-        {
-            double r = (Math.Min(ActualWidth, ActualHeight) - Thickness) / 2, cx = ActualWidth / 2, cy = ActualHeight / 2;
-            if (r <= 0 || Value <= 0) return;
-            double sweep = 359.9 * Math.Clamp(Value, 0, 100) / 100, end = (sweep - 90) * Math.PI / 180;
-            var g = new StreamGeometry();
-            using (var c = g.Open())
-            {
-                c.BeginFigure(new System.Windows.Point(cx, cy - r), false, false);
-                c.ArcTo(new System.Windows.Point(cx + r * Math.Cos(end), cy + r * Math.Sin(end)), new Size(r, r), 0, sweep > 180, SweepDirection.Clockwise, true, true);
-            }
-            g.Freeze();
-            drawing.DrawGeometry(null, new Pen(Stroke, Thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, g);
-        }
     }
 }

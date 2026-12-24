@@ -155,8 +155,6 @@ namespace BethesdaTrTranslator.App
                 _loading = true;
                 GameCombo.ItemsSource = options;
                 SafeCombo.ItemsSource = options;
-                AutoCombo.ItemsSource = options.Select(o => (object)o).Prepend(new AllGames("Bütün oyunlar")).ToList();
-                AutoCombo.SelectedIndex = 0;
                 int index = Math.Max(0, options.FindIndex(o => o.Profile.GameType == current));
                 GameCombo.SelectedIndex = SafeCombo.SelectedIndex = options.Count > 0 ? index : -1;
                 _loading = false;
@@ -203,6 +201,7 @@ namespace BethesdaTrTranslator.App
             long total = _hardware?.MainGpu?.VideoMemory ?? 0;
             double video = total > 0 && s.VideoMemoryUsed is { } u ? 100.0 * u / total : 0;
             _vram.Set(video, s.VideoMemoryUsed != null && total > 0 ? $"%{Math.Min(100, video):0}" : "—", s.VideoMemoryUsed is { } used ? $"{used / 1073741824.0:0.0} / {Gb(total)} GB" : "");
+            ShowLevels(s.Cpu, s.Gpu ?? 0, 100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal));
             _history.Enqueue((s.Cpu, s.Gpu ?? 0));
             while (_history.Count > 60) _history.Dequeue();
             DrawGraph();

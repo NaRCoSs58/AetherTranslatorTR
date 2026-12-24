@@ -37,6 +37,15 @@ namespace BethesdaTrTranslator.App
             _booster = new GameBooster(_appDataRoot);
             PerfPanel.CloseRequested += () => PanelPerformanceOverlay.Visibility = Visibility.Collapsed;
             PerfPanel.FpsRequested += ToggleFrames;
+            PerfPanel.Backdrop = async (game, index) =>
+            {
+                if (_runningGame != null || !IsActive && !App.IsPreview) return null;
+                var mode = game is { } g ? ResolveGameVisualMode(g) : StageTour[index % StageTour.Length];
+                var slides = await PortalSlidesAsync(mode);
+                if (slides.Count == 0) return null;
+                var uri = slides[(game == null ? index / StageTour.Length : index) % slides.Count];
+                return await Task.Run(() => DecodeCardSlide(uri, 1280));
+            };
             PerfPanel.SettingsChanged += () => { if (!_performance.Overlay) CloseFpsOverlay(); };
             _loadTimer.Tick += async (_, _) => await ReadLoadAsync();
             _gameWatchTimer.Tick += async (_, _) => await WatchGameAsync();
@@ -67,7 +76,11 @@ namespace BethesdaTrTranslator.App
         private async Task ReadLoadAsync()
         {
             bool panel = PanelPerformanceOverlay.Visibility == Visibility.Visible && WindowState != WindowState.Minimized && IsVisible;
-            if (!panel && _fpsOverlay == null) { _loadTimer.Stop(); return; }
+            if (!panel && _fpsOverlay == null)
+            {
+                if (PanelPerformanceOverlay.Visibility != Visibility.Visible) _loadTimer.Stop(); // simge durumundayken yalnız bekler
+                return;
+            }
             if (_loadReading || _loadMonitor is not { } monitor) return;
             _loadReading = true;
             try

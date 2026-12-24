@@ -49,7 +49,7 @@ namespace BethesdaTrTranslator.App
             {
                 IsPreview = true;
                 base.OnStartup(e);
-                var previewWin = new MainWindow { ShowInTaskbar = false, Opacity = 0, Left = -4000, Top = -4000 };
+                var previewWin = new MainWindow { ShowInTaskbar = false, ShowActivated = false, Focusable = false, Opacity = 0, Left = -4000, Top = -4000 };
                 MainWindow = previewWin;
                 previewWin.Loaded += async (_, _) =>
                 {

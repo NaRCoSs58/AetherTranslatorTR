@@ -150,7 +150,7 @@ namespace BethesdaTrTranslator.App
 
             string modeDir = Path.Combine(_cacheRoot, mode.ToString());
             Directory.CreateDirectory(modeDir);
-            string stampPath = Path.Combine(modeDir, "last_sync_v2.txt"); // v2: official key art first
+            string stampPath = Path.Combine(modeDir, "last_sync_v3.txt"); // v3: oyunun bütün mağaza görselleri ve ek paketleri
 
             if (!forceRefresh && File.Exists(stampPath))
             {
@@ -162,13 +162,17 @@ namespace BethesdaTrTranslator.App
                 }
             }
 
+            const int maxImages = 24;
             var remoteUrls = new List<string>();
-            foreach (string appId in appIds)
+            var pages = new List<string>(appIds);
+            for (int page = 0; page < pages.Count && remoteUrls.Count < maxImages; page++)
             {
                 ct.ThrowIfCancellationRequested();
+                string appId = pages[page];
+                bool addOn = page >= appIds.Length;
                 // Official high-resolution key art (no HUD/UI) — the best-looking themed background Steam publishes.
                 string keyArt = $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/library_hero.jpg";
-                if (!remoteUrls.Contains(keyArt, StringComparer.OrdinalIgnoreCase)) remoteUrls.Add(keyArt);
+                if (!addOn && !remoteUrls.Contains(keyArt, StringComparer.OrdinalIgnoreCase)) remoteUrls.Add(keyArt);
                 try
                 {
                     string jsonStr = await _http.GetStringAsync(
@@ -187,17 +191,20 @@ namespace BethesdaTrTranslator.App
                                     string? u = urlEl.GetString();
                                     if (IsTrustedSteamImageUrl(u) && !remoteUrls.Contains(u!, StringComparer.OrdinalIgnoreCase))
                                         remoteUrls.Add(u!);
-                                    if (remoteUrls.Count >= 10) break;
+                                    if (remoteUrls.Count >= maxImages) break;
                                 }
                             }
                         }
+                        // Ana oyunun görselleri yetmezse kendi ek paketlerinin (Far Harbor, Dead Money...) mağaza görselleri eklenir.
+                        if (!addOn && data.TryGetProperty("dlc", out var dlc) && dlc.ValueKind == JsonValueKind.Array)
+                            foreach (var id in dlc.EnumerateArray().Take(8))
+                                if (id.TryGetInt32(out int number) && !pages.Contains(number.ToString())) pages.Add(number.ToString());
                     }
                 }
                 catch
                 {
                     // Non-fatal: fall back seamlessly to built-in curated slides
                 }
-                if (remoteUrls.Count >= 10) break;
             }
 
             var syncedUris = new List<Uri>();
