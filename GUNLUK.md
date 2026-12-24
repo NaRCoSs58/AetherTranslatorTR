@@ -6,7 +6,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 **Yapılacaklar**
 - [ ] **Oyunu programdan başlatıp Türkçe yamayı test etme:** seçilen oyun programdan açılacak; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
-- [ ] **Önce / sonra karşılaştırması:** Game Optimizer ayarından önceki ve sonraki FPS ile takılma değerleri yan yana gösterilecek. Fikir kaynağı: [SCSKiller](https://github.com/BlueHeisenberg/SCSKiller) (GPL-3.0 olduğu için kodu alınmaz, yalnız fikir).
+- [ ] FPS ölçümünün ve önce / sonra ekranının gerçek oyunlarda denenmesi.
 - [ ] Fallout 76'da metin onarımının oyun içinde denenmesi.
 - [ ] Fallout 3'ün baştan sona denenmesi.
 
@@ -34,6 +34,9 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - Üç ayar: Performans, Dengeli, Kaliteli. Ekran belleğine göre kart listesi, isteyene satır satır elle ayar.
 - Neon tarama çarkı; altta oyun logoları. Renk ve arka plan seçilen oyuna göre değişir.
 - Canlı işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek.
+- **Önce / sonra:** ayar değiştirilmeden önceki ve sonraki oyun oturumları yan yana; ortalama FPS, en yavaş anlar, takılma, ekran belleği. Fikir kaynağı: [SCSKiller](https://github.com/BlueHeisenberg/SCSKiller) (yalnız fikir, kodu alınmadı).
+- **En iyi ayar ölçümle seçilir:** oyun takıldıysa bir alt ayar önerilir; kendiliğinden daha ağır ayara çıkılmaz.
+- Ölçüm motoru yenilendi: kareleri C++ toplar, hesabı Rust yapar.
 - Mod çakışması taraması ve oyun kapandıkça alınan güvenli noktalar.
 - Fallout 4: 8 GB'tan az ekran belleğinde HD doku paketi kapatılır (silinmez, geri açılır).
 

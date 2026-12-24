@@ -93,16 +93,55 @@ namespace BethesdaTrTranslator.Tests
             Assert.Equal(tier, HardwareInfo.GpuTier(new GpuInfo(name, vendor, (long)(gb * (1L << 30)), 0, "")));
 
         [Fact]
-        public void FramesAreCountedPerSecond()
+        public void FramesPassThroughNativeQueueAndAreCounted()
         {
-            var counter = new FrameCounter();
-            for (int i = 0; i <= 600; i++) counter.Add(i / 60.0);
-            var stats = counter.Read(10)!;
+            FrameTrace.Stop();
+            for (int i = 0; i <= 600; i++) FrameTrace.Add(4242, 1000 + i / 60.0);
+            var stats = FrameTrace.Parse(FrameTrace.ReadLine(1010))[4242];
             Assert.InRange(stats.Fps, 59, 61);
             Assert.InRange(stats.Low1, 59, 61);
-            Assert.Null(counter.Read(20)); // oyun durdu
-            Assert.Equal(new FrameStats(59.5, 41.2, 16.8), FrameTrace.Parse("K 1234:59.5:41.2:16.8")[1234]);
-            Assert.Empty(FrameTrace.Parse("bozuk 1:2"));
+            Assert.InRange(stats.SessionLow1, 59, 61);
+            Assert.Equal((0, 10), (stats.Stutters, (int)stats.Seconds));
+            Assert.Equal("K", FrameTrace.ReadLine(1020)); // oyun durdu
+            FrameTrace.Stop();
+            Assert.Empty(FrameTrace.Parse("K 1:2 bozuk"));
+            Assert.Empty(FrameTrace.Parse("HATA 5"));
+        }
+
+        private static PlaySession Session(string label, double? fps, double? low, double stutters = 0) =>
+            new(new DateTime(2026, 12, 24), label + "-1", label, 10, fps, low, fps == null ? null : stutters, 80, 90, 30, 70, "Kart");
+
+        [Fact]
+        public void BestSettingFollowsMeasuredPlay()
+        {
+            var pc = new HardwareInfo { Cores = 8, Memory = 16L << 30, Gpus = new[] { new GpuInfo("Kart", 0x10DE, 4L << 30, 0, "") } };
+            GraphicsPreset Best(params PlaySession[] s) => BestSettings.For(pc, s).Preset;
+            Assert.Equal(GraphicsPreset.Balanced, Best());
+            Assert.Equal(GraphicsPreset.Balanced, Best(Session("Balanced", null, null)));
+            Assert.Equal(GraphicsPreset.Smooth, Best(Session("Balanced", 38, 20)));
+            Assert.Equal(GraphicsPreset.Smooth, Best(Session("Balanced", 60, 40, stutters: 9)));
+            Assert.Equal(GraphicsPreset.Balanced, Best(Session("Quality", 60, 50))); // yukarı yalnız kullanıcı çıkar
+            Assert.Equal(GraphicsPreset.Smooth, Best(Session("Balanced", 38, 20), Session("Smooth", 60, 50)));
+            Assert.Equal(GraphicsPreset.Balanced, Best(Session("elle", 20, 10)));
+            Assert.Equal(GraphicsPreset.Balanced, Best(Session("Balanced", 38, 20) with { Card = "Eski kart" }));
+        }
+
+        [Fact]
+        public void SessionsAreSummarisedAndComparedByTheirSettings()
+        {
+            var start = new DateTime(2026, 12, 24, 20, 0, 0);
+            var recorder = new SessionRecorder(("Balanced-1", "Balanced"), new GpuInfo("Kart", 0x10DE, 4L << 30, 0, ""), start);
+            recorder.Add(new LoadSample(20, null, 8, 16, 60, null, 2L << 30, null, null, null, null), null);
+            recorder.Add(new LoadSample(40, null, 12, 16, 80, null, 4L << 30, null, null, null, null), new FrameStats(60, 50, 16, 58, 42, 10, 300));
+            Assert.Null(recorder.Finish(start.AddMinutes(1)));
+            var s = recorder.Finish(start.AddMinutes(6))!;
+            Assert.Equal((58d, 42d, 2d, 70d, 100d, 30d, 75d), (s.Fps, s.Low1, s.StuttersPerMinute, s.Gpu, s.VideoMemoryPeak, s.Cpu, s.MemoryPeak));
+
+            Assert.Equal((null, null), SessionLog.Compare(SessionLog.Load(GameType.Fallout4, App)));
+            foreach (var x in new[] { Session("Quality", 40, 20), s, Session("Balanced", null, null) }) SessionLog.Add(GameType.Fallout4, App, x);
+            var (before, after) = SessionLog.Compare(SessionLog.Load(GameType.Fallout4, App));
+            Assert.Equal(("Quality", 40d), (before!.Label, before.Fps));
+            Assert.Equal(s, after); // aynı ayarın ölçülmüş oturumu yeğlenir
         }
 
         [Fact]

@@ -25,6 +25,7 @@ namespace BethesdaTrTranslator.App
         private HardwareInfo? _hardware;
         private LoadMonitor? _loadMonitor;
         private GameBooster? _booster;
+        private SessionRecorder? _recorder;
         private (GameProfile Profile, int Id)? _runningGame;
         private bool _loadReading, _watching, _textChecked;
         private CancellationTokenSource? _frameCts;
@@ -123,13 +124,25 @@ namespace BethesdaTrTranslator.App
                         try { await Task.Run(() => OnlineTextTable.Repair(online.Item2, _appDataRoot)); }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { } // Steam dosyayı yazıyor olabilir; sonraki açılışta denenir
                 }
-                if (now?.Item2 == before?.Id) return;
+                if (now?.Item2 == before?.Id)
+                {
+                    if (now is { } playing && _recorder is { } recorder && _loadMonitor is { } monitor)
+                        recorder.Add(await Task.Run(() => monitor.Read(playing.Item2)), _frames.TryGetValue(playing.Item2, out var frames) ? frames : null);
+                    return;
+                }
                 _runningGame = now;
                 if (before is { } closed)
                 {
                     await Task.Run(() => _booster!.Stop());
                     CloseFpsOverlay();
                     var type = closed.Profile.GameType;
+                    if (_recorder?.Finish(DateTime.Now) is { } session)
+                    {
+                        await Task.Run(() => SessionLog.Add(type, _appDataRoot, session));
+                        AppendLog($"{closed.Profile.DisplayName}: oturum kaydedildi{(session.Fps is { } fps ? $" ({fps:0} FPS, en yavaş anlar {session.Low1:0})" : "")}. Game Optimizer > Önce / sonra bölümünde görünür.");
+                        PerfPanel.ShowCompare();
+                    }
+                    _recorder = null;
                     if (SafePoint.Supports(type))
                     {
                         await Task.Run(() => SafePoint.Create(type, _appDataRoot));
@@ -138,6 +151,10 @@ namespace BethesdaTrTranslator.App
                 }
                 if (now is { } opened)
                 {
+                    await EnsureMonitorAsync();
+                    string install = games.First(g => g.Item1 == opened.Item1).Item2;
+                    var settings = await Task.Run(() => BestSettings.Current(opened.Item1.GameType, install));
+                    _recorder = new SessionRecorder(settings, _hardware?.MainGpu, DateTime.Now);
                     if (_performance.Boost)
                     {
                         var done = await Task.Run(() => _booster!.Start(opened.Item1.GameType, opened.Item2));
@@ -158,6 +175,9 @@ namespace BethesdaTrTranslator.App
         {
             _loadTimer.Stop();
             _gameWatchTimer.Stop();
+            try { if (_runningGame is { } g && _recorder?.Finish(DateTime.Now) is { } session) SessionLog.Add(g.Profile.GameType, _appDataRoot, session); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            _recorder = null;
             _frameCts?.Cancel();
             CloseFpsOverlay();
             try { _booster?.Stop(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }

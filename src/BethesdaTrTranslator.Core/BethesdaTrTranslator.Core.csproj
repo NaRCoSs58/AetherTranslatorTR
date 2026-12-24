@@ -9,9 +9,9 @@
     <RustTarget>$(MSBuildThisFileDirectory)obj\rust</RustTarget>
   </PropertyGroup>
 
-  <!-- Eklenti listesi kitaplığı Rust ile yazılıdır; derleme için rustup (cargo) gerekir. -->
+  <!-- Eklenti listesi kitaplığı Rust ile, kare ölçümü C++ ile yazılıdır; derleme için rustup (cargo) ve Visual Studio C++ araçları gerekir. -->
   <ItemGroup>
-    <RustSource Include="$(RustProject)\Cargo.toml;$(RustProject)\.cargo\config.toml;$(RustProject)\src\**\*.rs" />
+    <RustSource Include="$(RustProject)\Cargo.toml;$(RustProject)\.cargo\config.toml;$(RustProject)\build.rs;$(RustProject)\cpp\**\*.cpp;$(RustProject)\src\**\*.rs" />
     <None Include="$(RustTarget)\release\aether_eklenti.dll" Link="aether_eklenti.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
   <Target Name="BuildRust" BeforeTargets="PrepareForBuild" Inputs="@(RustSource)" Outputs="$(RustTarget)\release\aether_eklenti.dll">

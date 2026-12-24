@@ -79,6 +79,7 @@
             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,10">
                 <RadioButton x:Name="TabAuto" Content="Optimize et" Style="{StaticResource PerfTab}" GroupName="Perf" IsChecked="True"/>
                 <RadioButton x:Name="TabLive" Content="Canlı izleme" Style="{StaticResource PerfTab}" GroupName="Perf"/>
+                <RadioButton x:Name="TabCompare" Content="Önce / sonra" Style="{StaticResource PerfTab}" GroupName="Perf"/>
                 <RadioButton x:Name="TabGame" Content="Elle ayar" Style="{StaticResource PerfTab}" GroupName="Perf"/>
                 <RadioButton x:Name="TabSafe" Content="Denetim ve yedek" Style="{StaticResource PerfTab}" GroupName="Perf"/>
             </StackPanel>
@@ -170,6 +171,22 @@
                             </Border>
                         </StackPanel>
                     </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <ScrollViewer x:Name="PageCompare" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource PerfCard}">
+                        <DockPanel>
+                            <Button x:Name="CompareFpsButton" DockPanel.Dock="Right" Content="FPS ölçümünü başlat" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                            <StackPanel>
+                                <TextBlock x:Name="CompareTitle" Style="{StaticResource PerfHead}" Margin="0,0,0,3"/>
+                                <TextBlock x:Name="CompareNote" Style="{StaticResource PerfText}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Grid x:Name="CompareGrid" Margin="0,10,0,0"/>
+                    <StackPanel x:Name="CompareHistory" Margin="0,10,0,0"/>
                 </StackPanel>
             </ScrollViewer>
 

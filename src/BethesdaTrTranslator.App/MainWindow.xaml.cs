@@ -3162,6 +3162,17 @@ namespace BethesdaTrTranslator.App
             PerfPanel.ShowTab(0);
             await Task.Delay(2500);
             await CaptureAsync("01c_performans.png");
+            PerfPanel.ShowTab(4);
+            await Task.Delay(1200);
+            await CaptureAsync("01c_once_sonra_bos.png");
+            var day = new DateTime(2026, 12, 24, 20, 0, 0);
+            PerfPanel.ShowCompare(new()
+            {
+                new BethesdaTrTranslator.Core.Performance.PlaySession(day, "q", "Quality", 14, 41, 22, 7.5, 97, 100, 38, 72),
+                new BethesdaTrTranslator.Core.Performance.PlaySession(day.AddHours(1), "b", "Balanced", 16, 60, 47, 0.8, 78, 86, 35, 66)
+            });
+            await Task.Delay(1000);
+            await CaptureAsync("01c_once_sonra.png");
             PerfPanel.ShowTab(1);
             await Task.Delay(700);
             PerfPanel.ShowCustomChoices();

@@ -33,7 +33,7 @@ namespace BethesdaTrTranslator.App
         private readonly System.Windows.Threading.DispatcherTimer _backTimer = new() { Interval = TimeSpan.FromSeconds(9) };
         private Meter? _cpuMeter, _gpuMeter, _ramMeter;
         private Option? _selected;
-        private bool _autoRunning, _backFront, _measured;
+        private bool _autoRunning, _backFront, _measured, _presetChosen;
         private int _backIndex, _backRun;
 
         /// <summary>Oyunun arka plan görselini getirir (boş = bütün oyunlar, sırayla).</summary>
@@ -57,7 +57,7 @@ namespace BethesdaTrTranslator.App
             AutoFace.Children.Insert(0, _dial);
             AutoButton.Click += async (_, _) => await RunAutoAsync(apply: true);
             AutoUndoButton.Click += async (_, _) => await UndoAutoAsync();
-            foreach (var b in new[] { AutoSmooth, AutoBalanced, AutoQuality }) b.Click += (_, _) => { if (!_autoRunning) ResetDial(); };
+            foreach (var b in new[] { AutoSmooth, AutoBalanced, AutoQuality }) b.Click += (_, _) => { if (!_autoRunning) { _presetChosen = true; ResetDial(); } };
             AutoManualButton.Click += (_, _) => ShowTab(1);
             GameCombo.SelectionChanged += (_, _) => FollowCombo(GameCombo);
             SafeCombo.SelectionChanged += (_, _) => FollowCombo(SafeCombo);
@@ -72,13 +72,17 @@ namespace BethesdaTrTranslator.App
 
         private GraphicsPreset AutoPreset => AutoSmooth.IsChecked == true ? GraphicsPreset.Smooth : AutoQuality.IsChecked == true ? GraphicsPreset.Quality : GraphicsPreset.Balanced;
 
+        // Kullanıcı elle seçmedikçe her oyun kendi ölçümüne göre en iyi ayarı alır.
+        private (GraphicsPreset Preset, string Reason) Best(Option o) => BestSettings.For(_hardware!, SessionLog.Load(o.Profile.GameType, _root));
+        private GraphicsPreset PresetFor(Option o) => _presetChosen ? AutoPreset : Best(o).Preset;
+
         // Bilgisayara uygun olan kendiliğinden seçilir; kullanıcı değiştirirse onun seçimi kalır.
         private void ShowPresets(HardwareInfo hardware)
         {
-            var best = GraphicsTuner.Recommend(hardware);
+            var best = _selected == null ? GraphicsTuner.Recommend(hardware) : Best(_selected).Preset;
             var buttons = new[] { (AutoSmooth, GraphicsPreset.Smooth), (AutoBalanced, GraphicsPreset.Balanced), (AutoQuality, GraphicsPreset.Quality) };
             foreach (var (button, preset) in buttons) button.Content = PresetName(preset) + (preset == best ? " (önerilen)" : "");
-            if (!buttons.Any(b => b.Item1.IsChecked == true)) buttons.First(b => b.Item2 == best).Item1.IsChecked = true;
+            if (!_presetChosen) buttons.First(b => b.Item2 == best).Item1.IsChecked = true;
 
             CardRows.Children.Clear();
             for (int i = 0; i < GraphicsTuner.CardList.Count; i++)
@@ -120,6 +124,9 @@ namespace BethesdaTrTranslator.App
         {
             if (_autoRunning) return;
             _selected = game;
+            _presetChosen = false;
+            if (_hardware != null) ShowPresets(_hardware);
+            if (PageCompare.IsVisible) ShowCompare();
             if (game != null) { GameCombo.SelectedItem = game; SafeCombo.SelectedItem = game; }
             ApplyColour();
             ResetDial();
@@ -269,7 +276,7 @@ namespace BethesdaTrTranslator.App
             ResetDial();
         }
 
-        private string ShortState(Option o) => _hardware != null && GraphicsTuner.Supports(o.Profile.GameType) ? $"Önerilen: {PresetName(GraphicsTuner.Recommend(_hardware))}" : "Oyun açıkken destek";
+        private string ShortState(Option o) => _hardware != null && GraphicsTuner.Supports(o.Profile.GameType) ? $"Önerilen: {PresetName(Best(o).Preset)}" : "Oyun açıkken destek";
 
         private bool CanUndo() => new GameBooster(_root).WindowsApplied || GameCombo.Items.OfType<Option>().Any(o => GraphicsTuner.Supports(o.Profile.GameType) && HasUndo(o));
 
@@ -280,8 +287,9 @@ namespace BethesdaTrTranslator.App
             if (!GraphicsTuner.Supports(game)) return "Bu oyunun grafik ayarı kendi menüsündedir; Windows ayarları yapılır, oyun açıkken destek verilir.";
             if (GraphicsTuner.FileFor(game) is not { } f || !File.Exists(f)) return "Oyunun ayar dosyası henüz yok; oyunu bir kez açıp kapat.";
             if (_hardware == null) return string.Empty;
-            var best = GraphicsTuner.Recommend(_hardware);
-            string text = AutoPreset > best ? $"{PresetName(AutoPreset)} ayarı bu bilgisayar için ağır; oyun takılabilir. Önerilen: {PresetName(best)}." : $"{PresetName(AutoPreset)} ayarı yapılacak. Eski ayarın saklanır.";
+            var (best, reason) = Best(o);
+            var chosen = PresetFor(o);
+            string text = chosen > best ? $"{PresetName(chosen)} ayarı bu bilgisayar için ağır; oyun takılabilir. Önerilen: {PresetName(best)}." : $"{PresetName(chosen)} ayarı yapılacak. {(chosen == best ? reason : "Eski ayarın saklanır.")}";
             return TexturePack.Plan(game, o.Path, _hardware) == false ? text + " 8 GB ekran belleği isteyen HD doku paketi de kapatılacak." : text;
         }
 
@@ -355,7 +363,7 @@ namespace BethesdaTrTranslator.App
                     try
                     {
                         if (await Task.Run(() => Core.Automation.ModAutoTranslator.IsGameRunning(o.Profile))) { Mark(tile, "Oyun açık"); skipped.Add($"{o.Label} açık; kapatınca yeniden dene"); continue; }
-                        var preset = AutoPreset;
+                        var preset = PresetFor(o);
                         int n = await Task.Run(() => apply ? ApplyPreset(o, preset, hardware) : GraphicsTuner.Plan(game, preset).Count + (TexturePack.Plan(game, o.Path, hardware) == null ? 0 : 1));
                         settings += n;
                         Mark(tile, n == 0 ? "✓ Zaten uygun" : apply ? $"✓ {n} ayar yapıldı" : $"{n} ayar bulundu");
@@ -421,6 +429,74 @@ namespace BethesdaTrTranslator.App
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { result = "Geri alınamadı: " + ex.Message; }
             finally { _autoRunning = false; ResetDial(); AutoStatus.Text = result ?? string.Empty; }
         }
+        // ---- Önce / sonra ----
+        internal void ShowCompare(System.Collections.Generic.List<PlaySession>? sample = null)
+        {
+            CompareGrid.Children.Clear();
+            CompareGrid.ColumnDefinitions.Clear();
+            CompareHistory.Children.Clear();
+            var o = _selected ?? GameCombo.SelectedItem as Option;
+            if (o == null || _hardware == null) return;
+            var sessions = sample ?? SessionLog.Load(o.Profile.GameType, _root);
+            var (before, after) = SessionLog.Compare(sessions);
+            CompareTitle.Text = o.Label + (sample == null ? "" : "  (örnek veri)");
+            CompareNote.Text = after == null ? "Henüz kayıt yok. FPS ölçümünü başlat, oyunda en az 3 dakika dolaş; oyunu kapatınca sonucun burada görünür."
+                : before == null ? "İlk ölçüm kaydedildi. Ayarı değiştirip aynı yerde yeniden oynayınca fark yan yana görünür."
+                : (before.Measured && after.Measured ? Verdict(before, after) : "FPS iki oturumda da ölçülmediği için yalnız yük karşılaştırılıyor. ") + "En doğru sonuç için oyunun aynı yerinde dolaş.";
+            if (after == null) return;
+            var columns = new[] { ("Önce", before), ("Sonra", after) }.Where(c => c.Item2 != null).ToList();
+            for (int i = 0; i < columns.Count; i++)
+            {
+                if (i > 0) CompareGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
+                CompareGrid.ColumnDefinitions.Add(new ColumnDefinition());
+                var (title, s) = (columns[i].Item1, columns[i].Item2!);
+                var body = new StackPanel { Children = { Text(columns.Count == 1 ? "Şimdiki ayar" : title, 13, "AccentGold", bold: true), Text($"{LabelName(s.Label)}  •  {s.Ended:dd.MM.yyyy HH:mm}  •  {s.Minutes:0} dakika", 12, "TextSecondary") } };
+                var big = Text(s.Fps is { } f ? $"{f:0} FPS" : "FPS ölçülmedi", s.Fps == null ? 20 : 36, "TextPrimary", bold: true);
+                big.Margin = new Thickness(0, 6, 0, 4);
+                body.Children.Add(big);
+                double top = Math.Max(60, columns.Max(c => c.Item2!.Fps ?? 0));
+                if (s.Fps is { } fps) Bar(body, "Ortalama FPS", fps, top, $"{fps:0}");
+                if (s.Low1 is { } low) Bar(body, "En yavaş anlar (FPS)", low, top, $"{low:0}");
+                if (s.StuttersPerMinute is { } st) Bar(body, "Dakikada takılma", st, Math.Max(10, columns.Max(c => c.Item2!.StuttersPerMinute ?? 0)), $"{st:0.#}");
+                if (s.VideoMemoryPeak is { } v) Bar(body, "Ekran belleği (en çok)", v, 100, $"%{v:0}");
+                if (s.Gpu is { } g) Bar(body, "Ekran kartı", g, 100, $"%{g:0}");
+                Bar(body, "İşlemci", s.Cpu, 100, $"%{s.Cpu:0}");
+                Bar(body, "Bellek (en çok)", s.MemoryPeak, 100, $"%{s.MemoryPeak:0}");
+                var card = new Border { Style = (Style)Resources["PerfCard"], Child = body };
+                Grid.SetColumn(card, i * 2);
+                CompareGrid.Children.Add(card);
+            }
+            if (sessions.Count > 1) CompareHistory.Children.Add(Text("Son oturumlar", 13, "AccentGold", bold: true));
+            if (sessions.Count > 1)
+                foreach (var s in sessions.AsEnumerable().Reverse().Take(8))
+                    CompareHistory.Children.Add(Text($"{s.Ended:dd.MM HH:mm}   {LabelName(s.Label)}   {(s.Fps is { } f ? $"{f:0} FPS, en yavaş {s.Low1:0}" : "FPS ölçülmedi")}   {s.Minutes:0} dakika", 12.5, "TextPrimary"));
+        }
+
+        private static string Verdict(PlaySession before, PlaySession after)
+        {
+            double fps = after.Fps!.Value - before.Fps!.Value, low = after.Low1!.Value - before.Low1!.Value;
+            string Sign(double v) => (v >= 0 ? "+" : "") + v.ToString("0");
+            return Math.Abs(fps) < 2 && Math.Abs(low) < 2 ? "Belirgin bir fark yok. " : $"Ortalama {Sign(fps)} FPS, en yavaş anlarda {Sign(low)} FPS. ";
+        }
+
+        private static string LabelName(string label) => Enum.TryParse<GraphicsPreset>(label, out var p) ? PresetName(p) : label == "elle" ? "Kendi ayarın" : "Oyunun ayarı";
+
+        private void Bar(StackPanel host, string name, double value, double top, string text)
+        {
+            var row = new Grid { Margin = new Thickness(0, 5, 0, 0), ColumnDefinitions = { new ColumnDefinition { Width = new GridLength(150) }, new ColumnDefinition(), new ColumnDefinition { Width = new GridLength(52) } } };
+            var fill = new Rectangle { Height = 9, HorizontalAlignment = HorizontalAlignment.Stretch, RenderTransformOrigin = new System.Windows.Point(0, 0.5), RenderTransform = new ScaleTransform(0, 1), Fill = Frozen(Accent) };
+            fill.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(Math.Clamp(value / Math.Max(1, top), 0, 1), TimeSpan.FromMilliseconds(600)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            var track = new Grid { VerticalAlignment = VerticalAlignment.Center, Children = { new Rectangle { Height = 9, Fill = GridBrush }, fill } };
+            var number = Text(text, 12.5, "TextPrimary", bold: true);
+            number.TextAlignment = TextAlignment.Right;
+            Grid.SetColumn(track, 1);
+            Grid.SetColumn(number, 2);
+            row.Children.Add(Text(name, 12.5, "TextSecondary"));
+            row.Children.Add(track);
+            row.Children.Add(number);
+            host.Children.Add(row);
+        }
+
         // ---- Elle ayar ----
         private readonly List<(string[] Keys, ComboBox Box)> _custom = new();
         private sealed record Level(string Label, string? Value);

@@ -57,7 +57,9 @@ namespace BethesdaTrTranslator.App
             foreach (var g in new[] { _cpu, _gpu, _ram, _vram }) Gauges.Children.Add(g);
             CloseButton.Click += (_, _) => CloseRequested?.Invoke();
             FpsButton.Click += (_, _) => FpsRequested?.Invoke();
-            foreach (var (tab, page) in new (RadioButton, FrameworkElement)[] { (TabAuto, PageAuto), (TabLive, PageLive), (TabGame, PageGame), (TabSafe, PageSafe) })
+            CompareFpsButton.Click += (_, _) => FpsRequested?.Invoke();
+            TabCompare.Checked += (_, _) => ShowCompare();
+            foreach (var (tab, page) in new (RadioButton, FrameworkElement)[] { (TabAuto, PageAuto), (TabLive, PageLive), (TabCompare, PageCompare), (TabGame, PageGame), (TabSafe, PageSafe) })
                 tab.Checked += (_, _) => ShowPage(page);
             GameCombo.SelectionChanged += (_, _) => SelectRecommended();
             foreach (var b in new[] { PresetSmooth, PresetBalanced, PresetQuality, PresetCustom }) b.Checked += (_, _) => RefreshPlan();
@@ -185,12 +187,12 @@ namespace BethesdaTrTranslator.App
 
         private void ShowPage(FrameworkElement page)
         {
-            foreach (var p in new FrameworkElement[] { PageAuto, PageLive, PageGame, PageSafe }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var p in new FrameworkElement[] { PageAuto, PageLive, PageCompare, PageGame, PageSafe }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
             PageTransition.SlideIn(page);
         }
 
         internal void ShowCustomChoices() => PresetCustom.IsChecked = true;
-        internal void ShowTab(int index) => (index switch { 1 => TabGame, 2 => TabSafe, 3 => TabAuto, _ => TabLive }).IsChecked = true;
+        internal void ShowTab(int index) => (index switch { 1 => TabGame, 2 => TabSafe, 3 => TabAuto, 4 => TabCompare, _ => TabLive }).IsChecked = true;
 
         // ---- Canlı izleme ----
         internal void Show(LoadSample s, FrameStats? frames, string? gameName)
@@ -213,6 +215,7 @@ namespace BethesdaTrTranslator.App
         internal void ShowFpsState(string text, bool running)
         {
             FpsDetail.Text = text;
+            CompareFpsButton.Content = running ? "Ölçümü durdur" : "FPS ölçümünü başlat";
             FpsButton.Content = running ? "Ölçümü durdur" : "FPS ölçümünü başlat";
         }
 
@@ -256,7 +259,7 @@ namespace BethesdaTrTranslator.App
         private void SelectRecommended()
         {
             if (_loading || _hardware == null || GameCombo.SelectedItem is not Option o) return;
-            var preset = GraphicsTuner.Recommend(_hardware);
+            var preset = Best(o).Preset;
             (preset switch { GraphicsPreset.Smooth => PresetSmooth, GraphicsPreset.Quality => PresetQuality, _ => PresetBalanced }).IsChecked = true;
             GameStatus.Text = string.Empty;
             RefreshPlan();
@@ -283,7 +286,7 @@ namespace BethesdaTrTranslator.App
             {
                 if (custom) { ShowCustom(o); return; }
                 var changes = GraphicsTuner.Plan(o.Profile.GameType, Preset);
-                bool best = GraphicsTuner.Recommend(_hardware) == Preset;
+                bool best = Best(o).Preset == Preset;
                 bool file = GraphicsTuner.FileFor(o.Profile.GameType) is { } f && File.Exists(f);
                 bool? pack = TexturePack.Plan(o.Profile.GameType, o.Path, _hardware);
                 PresetNote.Text = (best ? "Bu bilgisayar için önerilen ayar. " : string.Empty) +

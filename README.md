@@ -49,6 +49,8 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 | ![Game Optimizer](docs/screenshots/06_game_optimizer.png) | ![Tarama](docs/screenshots/07_tarama.png) |
 | **Canlı izleme** | **Elle ayar ve ekran kartı listesi** |
 | ![Canlı izleme](docs/screenshots/08_canli_izleme.png) | ![Ekran kartı listesi](docs/screenshots/09_ekran_karti_listesi.png) |
+| **Önce / sonra (örnek veri)** | |
+| ![Önce / sonra](docs/screenshots/10_once_sonra.png) | |
 
 ## Özellikler
 
@@ -73,7 +75,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 - Her oyuna özel tema, canlı arka plan ve müzik.
 - Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
 - İlerleme yüzdesi, kalan süre ve Windows bildirimi.
-- Game Optimizer: tek tuşla donanımı ve oyunları tarar; ekran kartına ve belleğine göre Performans, Dengeli ya da Kaliteli ayarı yapar, istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek.
+- Game Optimizer: tek tuşla donanımı ve oyunları tarar; ekran kartına ve belleğine göre Performans, Dengeli ya da Kaliteli ayarı yapar, istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek; önce / sonra karşılaştırması ve ölçüme göre en iyi ayar.
 - Mod çakışması taraması ve güvenli noktalar: eklenti listesi, oyun ayarları ve son kayıtlar oyun kapandıkça yedeklenir.
 - Fallout 76'da eskiyen metin dosyasının eksik satırlarını (LOOKUP FAILED) oyunun kendi metniyle tamamlar; oyun çevrilmez, modlara ve ayarlara dokunulmaz.
 
@@ -106,7 +108,7 @@ Gereksinimler: Windows 10/11 (64 bit) ve internet bağlantısı. .NET kurman ger
 
 ## Kaynaktan derleme
 
-Windows 10/11 x64, .NET 6 SDK, Rust (`rustup`, MSVC) ve WebView2 Runtime gerekir.
+Windows 10/11 x64, .NET 6 SDK, Rust (`rustup`, MSVC), Visual Studio C++ derleme araçları ve WebView2 Runtime gerekir.
 
 ```powershell
 dotnet build BethesdaTrTranslator.sln -c Release
@@ -118,7 +120,7 @@ dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c R
 |---|---|
 | `src/BethesdaTrTranslator.Core` | Dosya biçimleri, çeviri hattı, kalite denetimi, yazı tipi ve kurulum |
 | `src/BethesdaTrTranslator.App` | WPF arayüzü |
-| `src/aether_eklenti` | Eklenti listesi kitaplığı (Rust) |
+| `src/aether_eklenti` | Eklenti listesi ve kare ölçümü kitaplığı (Rust + C++) |
 | `tests` | xUnit testleri |
 | `tools` | Arayüz denetleyicisi (ekran görüntülerini de üretir) |
 | `dictionaries` | Oyun sözlükleri |
