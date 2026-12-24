@@ -57,6 +57,7 @@ namespace BethesdaTrTranslator.App
             AutoFace.Children.Insert(0, _dial);
             AutoButton.Click += async (_, _) => await RunAutoAsync(apply: true);
             AutoUndoButton.Click += async (_, _) => await UndoAutoAsync();
+            foreach (var b in new[] { AutoSmooth, AutoBalanced, AutoQuality }) b.Click += (_, _) => { if (!_autoRunning) ResetDial(); };
             AutoManualButton.Click += (_, _) => ShowTab(1);
             GameCombo.SelectionChanged += (_, _) => FollowCombo(GameCombo);
             SafeCombo.SelectionChanged += (_, _) => FollowCombo(SafeCombo);
@@ -68,6 +69,44 @@ namespace BethesdaTrTranslator.App
                 await ShowBackAsync();
             };
         }
+
+        private GraphicsPreset AutoPreset => AutoSmooth.IsChecked == true ? GraphicsPreset.Smooth : AutoQuality.IsChecked == true ? GraphicsPreset.Quality : GraphicsPreset.Balanced;
+
+        // Bilgisayara uygun olan kendiliğinden seçilir; kullanıcı değiştirirse onun seçimi kalır.
+        private void ShowPresets(HardwareInfo hardware)
+        {
+            var best = GraphicsTuner.Recommend(hardware);
+            var buttons = new[] { (AutoSmooth, GraphicsPreset.Smooth), (AutoBalanced, GraphicsPreset.Balanced), (AutoQuality, GraphicsPreset.Quality) };
+            foreach (var (button, preset) in buttons) button.Content = PresetName(preset) + (preset == best ? " (önerilen)" : "");
+            if (!buttons.Any(b => b.Item1.IsChecked == true)) buttons.First(b => b.Item2 == best).Item1.IsChecked = true;
+
+            CardRows.Children.Clear();
+            for (int i = 0; i < GraphicsTuner.CardList.Count; i++)
+            {
+                var (memory, cards) = GraphicsTuner.CardList[i];
+                bool mine = i == HardwareInfo.LevelOf(hardware.MainGpu);
+                var name = Text(PresetName(GraphicsTuner.ForLevel(i)), 12.5, mine ? "AccentGold" : "TextPrimary", bold: true);
+                name.Width = 84;
+                name.VerticalAlignment = VerticalAlignment.Center;
+                DockPanel.SetDock(name, Dock.Right);
+                name.TextAlignment = TextAlignment.Right;
+                var row = new Border { Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 0, 0, 5), BorderThickness = new Thickness(1), BorderBrush = GridBrush,
+                    Child = new DockPanel { Children = { name, new StackPanel { Children = { Text(memory + (mine ? "  •  senin kartın" : ""), 12.5, "TextPrimary", bold: true), Text(cards, 11.5, "TextSecondary") } } } } };
+                if (mine) row.SetResourceReference(Border.BorderBrushProperty, "AccentGold");
+                CardRows.Children.Add(row);
+            }
+        }
+
+        private int ApplyPreset(Option o, GraphicsPreset preset, HardwareInfo hardware)
+        {
+            int n = GraphicsTuner.Apply(o.Profile.GameType, preset, _root);
+            if (TexturePack.Plan(o.Profile.GameType, o.Path, hardware) is { } on && TexturePack.Set(o.Profile.GameType, o.Path, on)) n++;
+            return n;
+        }
+
+        private int UndoPreset(Option o) => GraphicsTuner.Restore(o.Profile.GameType, _root) + (TexturePack.Set(o.Profile.GameType, o.Path, on: true) ? 1 : 0);
+
+        private bool HasUndo(Option o) => GraphicsTuner.HasBackup(o.Profile.GameType, _root) || TexturePack.IsOff(o.Profile.GameType, o.Path);
 
         // Elle ayar ve denetim sayfalarındaki seçim de aynı oyunu gösterir.
         private void FollowCombo(ComboBox combo)
@@ -134,6 +173,7 @@ namespace BethesdaTrTranslator.App
         private void ShowParts()
         {
             if (_hardware is not { } h) return;
+            ShowPresets(h);
             PartsLeft.Children.Clear();
             PartsRight.Children.Clear();
             var gpu = h.MainGpu;
@@ -229,9 +269,9 @@ namespace BethesdaTrTranslator.App
             ResetDial();
         }
 
-        private string ShortState(Option o) => _hardware != null && GraphicsTuner.Supports(o.Profile.GameType) ? $"Önerilen: {PresetName(GraphicsTuner.Recommend(o.Profile.GameType, _hardware))}" : "Oyun açıkken destek";
+        private string ShortState(Option o) => _hardware != null && GraphicsTuner.Supports(o.Profile.GameType) ? $"Önerilen: {PresetName(GraphicsTuner.Recommend(_hardware))}" : "Oyun açıkken destek";
 
-        private bool CanUndo() => new GameBooster(_root).WindowsApplied || GameCombo.Items.OfType<Option>().Any(o => GraphicsTuner.Supports(o.Profile.GameType) && GraphicsTuner.HasBackup(o.Profile.GameType, _root));
+        private bool CanUndo() => new GameBooster(_root).WindowsApplied || GameCombo.Items.OfType<Option>().Any(o => GraphicsTuner.Supports(o.Profile.GameType) && HasUndo(o));
 
         private string Describe(Option o)
         {
@@ -239,10 +279,13 @@ namespace BethesdaTrTranslator.App
             if (game == GameType.Fallout76) return "Fallout 76'nın dosyalarına ve ayarlarına dokunulmaz; Windows ayarları yapılır, oyun açıkken destek verilir.";
             if (!GraphicsTuner.Supports(game)) return "Bu oyunun grafik ayarı kendi menüsündedir; Windows ayarları yapılır, oyun açıkken destek verilir.";
             if (GraphicsTuner.FileFor(game) is not { } f || !File.Exists(f)) return "Oyunun ayar dosyası henüz yok; oyunu bir kez açıp kapat.";
-            return _hardware == null ? string.Empty : $"Bilgisayarına uygun ayar: {PresetName(GraphicsTuner.Recommend(game, _hardware))}. Eski ayarın saklanır.";
+            if (_hardware == null) return string.Empty;
+            var best = GraphicsTuner.Recommend(_hardware);
+            string text = AutoPreset > best ? $"{PresetName(AutoPreset)} ayarı bu bilgisayar için ağır; oyun takılabilir. Önerilen: {PresetName(best)}." : $"{PresetName(AutoPreset)} ayarı yapılacak. Eski ayarın saklanır.";
+            return TexturePack.Plan(game, o.Path, _hardware) == false ? text + " 8 GB ekran belleği isteyen HD doku paketi de kapatılacak." : text;
         }
 
-        private static string PresetName(GraphicsPreset p) => p switch { GraphicsPreset.Smooth => "Akıcı", GraphicsPreset.Quality => "Kaliteli", _ => "Dengeli" };
+        private static string PresetName(GraphicsPreset p) => p switch { GraphicsPreset.Smooth => "Performans", GraphicsPreset.Quality => "Kaliteli", _ => "Dengeli" };
 
         private static ImageSource? Logo(GameType game)
         {
@@ -312,8 +355,8 @@ namespace BethesdaTrTranslator.App
                     try
                     {
                         if (await Task.Run(() => Core.Automation.ModAutoTranslator.IsGameRunning(o.Profile))) { Mark(tile, "Oyun açık"); skipped.Add($"{o.Label} açık; kapatınca yeniden dene"); continue; }
-                        var preset = GraphicsTuner.Recommend(game, hardware);
-                        int n = await Task.Run(() => apply ? GraphicsTuner.Apply(game, preset, _root) : GraphicsTuner.Plan(game, preset).Count);
+                        var preset = AutoPreset;
+                        int n = await Task.Run(() => apply ? ApplyPreset(o, preset, hardware) : GraphicsTuner.Plan(game, preset).Count + (TexturePack.Plan(game, o.Path, hardware) == null ? 0 : 1));
                         settings += n;
                         Mark(tile, n == 0 ? "✓ Zaten uygun" : apply ? $"✓ {n} ayar yapıldı" : $"{n} ayar bulundu");
                     }
@@ -365,9 +408,9 @@ namespace BethesdaTrTranslator.App
                 foreach (var tile in _tiles.Where(t => t.Game != null && (_selected == null || t.Game == _selected)))
                 {
                     var game = tile.Game!.Profile.GameType;
-                    if (!GraphicsTuner.Supports(game) || !GraphicsTuner.HasBackup(game, _root)) continue;
+                    if (!GraphicsTuner.Supports(game) || !HasUndo(tile.Game)) continue;
                     if (await Task.Run(() => Core.Automation.ModAutoTranslator.IsGameRunning(tile.Game.Profile))) { open++; Mark(tile, "Oyun açık"); continue; }
-                    int n = await Task.Run(() => GraphicsTuner.Restore(game, _root));
+                    int n = await Task.Run(() => UndoPreset(tile.Game));
                     count += n;
                     Mark(tile, $"{n} ayar geri alındı");
                 }
@@ -405,7 +448,7 @@ namespace BethesdaTrTranslator.App
                 _custom.Add((group.Select(x => x.Key).ToArray(), box));
             }
             ApplyButton.IsEnabled = options.Count > 0;
-            UndoButton.IsEnabled = GraphicsTuner.HasBackup(o.Profile.GameType, _root);
+            UndoButton.IsEnabled = HasUndo(o);
         }
 
         private Dictionary<string, string> CustomChoices() => _custom.Where(c => c.Box.SelectedItem is Level { Value: not null })

@@ -41,6 +41,9 @@ namespace BethesdaTrTranslator.Core.Performance
         public int MemoryLevel => Memory >= 15L << 30 ? 3 : Memory >= 7L << 30 ? 1 : 0;
         public int Tier => Math.Min(GpuLevel, Math.Min(CpuLevel, MemoryLevel));
 
+        /// <summary>Kartın GraphicsTuner.CardList içindeki sırası.</summary>
+        public static int LevelOf(GpuInfo? gpu) => GpuTier(gpu);
+
         internal static int GpuTier(GpuInfo? g)
         {
             if (g == null || g.IsIntegrated) return 0;

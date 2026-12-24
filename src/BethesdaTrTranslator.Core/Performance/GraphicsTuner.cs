@@ -31,11 +31,16 @@ namespace BethesdaTrTranslator.Core.Performance
             new("Display", "bScreenSpaceReflectionEnabled", "0", "1", "1"),
             new("Display", "bUse64bitsHDRRenderTarget", "0", "0", "1"),
             new("Display", "iMaxAnisotropy", "4", "8", "16"),
-            new("Grass", "fGrassStartFadeDistance", "2000.0000", "3500.0000", "7000.0000"),
+            new("Grass", "fGrassStartFadeDistance", "1500.0000", "2500.0000", "7000.0000"),
             new("Imagespace", "bDoDepthOfField", "0", "0", "1"),
-            new("LOD", "fLODFadeOutMultObjects", "6.0000", "9.0000", "15.0000"),
-            new("LOD", "fLODFadeOutMultItems", "4.0000", "8.0000", "12.0000"),
-            new("LOD", "fLODFadeOutMultActors", "7.0000", "11.0000", "15.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "5.0000", "7.0000", "12.0000"),
+            new("LOD", "fLODFadeOutMultItems", "3.0000", "5.0000", "10.0000"),
+            new("LOD", "fLODFadeOutMultActors", "5.0000", "7.0000", "12.0000"),
+            new("TerrainManager", "fBlockLevel0Distance", "15000.0000", "20000.0000", "35000.0000"),
+            new("TerrainManager", "fBlockLevel1Distance", "25000.0000", "32000.0000", "70000.0000"),
+            new("TerrainManager", "fBlockMaximumDistance", "100000.0000", "100000.0000", "250000.0000"),
+            new("TerrainManager", "fTreeLoadDistance", "25000.0000", "75000.0000", "75000.0000"),
+            new("Display", "iNumFocusShadow", "1", "2", "4"),
             new("Particles", "iMaxDesired", "500", "750", "750"),
         };
 
@@ -66,10 +71,18 @@ namespace BethesdaTrTranslator.Core.Performance
             new("LightingShader", "bScreenSpaceReflections", "0", "1", "1"),
             new("Imagespace", "bMBEnable", "0", "0", "1"),
             new("Imagespace", "bDoDepthOfField", "0", "0", "1"),
-            new("Grass", "fGrassStartFadeDistance", "2000.0000", "3500.0000", "7000.0000"),
-            new("LOD", "fLODFadeOutMultObjects", "6.0000", "9.0000", "15.0000"),
-            new("LOD", "fLODFadeOutMultItems", "4.0000", "8.0000", "12.0000"),
-            new("LOD", "fLODFadeOutMultActors", "7.0000", "11.0000", "15.0000"),
+            new("Grass", "fGrassStartFadeDistance", "1500.0000", "2500.0000", "7000.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "5.0000", "7.0000", "12.0000"),
+            new("LOD", "fLODFadeOutMultItems", "3.0000", "5.0000", "10.0000"),
+            new("LOD", "fLODFadeOutMultActors", "5.0000", "7.0000", "12.0000"),
+            new("TerrainManager", "fBlockLevel0Distance", "15000.0000", "20000.0000", "30000.0000"),
+            new("TerrainManager", "fBlockLevel1Distance", "25000.0000", "32000.0000", "60000.0000"),
+            new("TerrainManager", "fBlockLevel2Distance", "75000.0000", "80000.0000", "110000.0000"),
+            new("TerrainManager", "fBlockMaximumDistance", "100000.0000", "100000.0000", "180000.0000"),
+            new("TerrainManager", "fTreeLoadDistance", "25000.0000", "75000.0000", "75000.0000"),
+            new("Display", "iMaxFocusShadows", "1", "2", "4"),
+            new("Display", "iMaxDecalsPerFrame", "10", "30", "100"),
+            new("Display", "iTexMipMapSkip", "1", "0", "0"),
             new("NVFlex", "bNVFlexEnable", "0", "0", "0"), // yeni kartlarda çökme nedeni
         };
 
@@ -103,14 +116,14 @@ namespace BethesdaTrTranslator.Core.Performance
             new("LOD", "fLODFadeOutMultObjects", "8.0000", "15.0000", "15.0000"),
         };
 
-        private static (string Folder, string File, Rule[] Rules, int Easier)? For(GameType game) => game switch
+        private static (string Folder, string File, Rule[] Rules)? For(GameType game) => game switch
         {
-            GameType.SkyrimSE => ("Skyrim Special Edition", "SkyrimPrefs.ini", SkyrimSe, 0),
-            GameType.SkyrimLE => ("Skyrim", "SkyrimPrefs.ini", SkyrimLe, 1),
-            GameType.Fallout4 => ("Fallout4", "Fallout4Prefs.ini", Fallout4, 0),
-            GameType.FalloutNV => ("FalloutNV", "FalloutPrefs.ini", Gamebryo, 2),
-            GameType.Fallout3 => ("Fallout3", "FalloutPrefs.ini", Gamebryo, 2),
-            GameType.OblivionClassic => ("Oblivion", "Oblivion.ini", Oblivion, 2),
+            GameType.SkyrimSE => ("Skyrim Special Edition", "SkyrimPrefs.ini", SkyrimSe),
+            GameType.SkyrimLE => ("Skyrim", "SkyrimPrefs.ini", SkyrimLe),
+            GameType.Fallout4 => ("Fallout4", "Fallout4Prefs.ini", Fallout4),
+            GameType.FalloutNV => ("FalloutNV", "FalloutPrefs.ini", Gamebryo),
+            GameType.Fallout3 => ("Fallout3", "FalloutPrefs.ini", Gamebryo),
+            GameType.OblivionClassic => ("Oblivion", "Oblivion.ini", Oblivion),
             _ => null
         };
 
@@ -119,12 +132,18 @@ namespace BethesdaTrTranslator.Core.Performance
         public static string? FileFor(GameType game, string? documents = null) => For(game) is { } g
             ? Path.Combine(documents ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", g.Folder, g.File) : null;
 
-        /// <summary>Donanıma uygun ayar: eski oyunlar aynı kartta daha yüksek ayarda akıcı çalışır.</summary>
-        public static GraphicsPreset Recommend(GameType game, HardwareInfo hardware)
+        /// <summary>Donanıma uygun ayar; bütün oyunlarda aynıdır. Listedeki basamağı zayıf işlemci ya da az RAM bir alta indirebilir.</summary>
+        public static GraphicsPreset Recommend(HardwareInfo hardware) => ForLevel(hardware.Tier);
+        public static GraphicsPreset ForLevel(int level) => level >= 2 ? GraphicsPreset.Quality : level == 1 ? GraphicsPreset.Balanced : GraphicsPreset.Smooth;
+
+        /// <summary>Kullanıcıya gösterilen liste: ekran belleği, örnek kartlar ve ayar. Sıra, HardwareInfo.GpuLevel basamağıdır.</summary>
+        public static readonly IReadOnlyList<(string Memory, string Cards)> CardList = new[]
         {
-            int level = hardware.Tier + (For(game)?.Easier ?? 0);
-            return level >= 2 ? GraphicsPreset.Quality : level == 1 ? GraphicsPreset.Balanced : GraphicsPreset.Smooth;
-        }
+            ("3 GB ve altı", "GTX 750 / 960 / 1050, MX serisi, işlemciye bağlı Intel ve AMD"),
+            ("4 - 5 GB", "RTX 3050 Laptop, GTX 1050 Ti / 1650, RX 570 / 580 / 6500 XT"),
+            ("6 - 8 GB", "RTX 2060 / 3060 Ti / 4060, GTX 1070 / 1080, RX 5700 / 6600 / 7600"),
+            ("10 GB ve üstü", "RTX 3060 12 GB / 3080 / 4070 ve üstü, RX 6700 XT / 7800 XT ve üstü"),
+        };
 
         /// <summary>Uygulanırsa değişecek satırlar; hiçbir şey yazılmaz.</summary>
         public static List<IniChange> Plan(GameType game, GraphicsPreset preset, string? documents = null)

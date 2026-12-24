@@ -256,7 +256,7 @@ namespace BethesdaTrTranslator.App
         private void SelectRecommended()
         {
             if (_loading || _hardware == null || GameCombo.SelectedItem is not Option o) return;
-            var preset = GraphicsTuner.Recommend(o.Profile.GameType, _hardware);
+            var preset = GraphicsTuner.Recommend(_hardware);
             (preset switch { GraphicsPreset.Smooth => PresetSmooth, GraphicsPreset.Quality => PresetQuality, _ => PresetBalanced }).IsChecked = true;
             GameStatus.Text = string.Empty;
             RefreshPlan();
@@ -283,13 +283,15 @@ namespace BethesdaTrTranslator.App
             {
                 if (custom) { ShowCustom(o); return; }
                 var changes = GraphicsTuner.Plan(o.Profile.GameType, Preset);
-                bool best = GraphicsTuner.Recommend(o.Profile.GameType, _hardware) == Preset;
+                bool best = GraphicsTuner.Recommend(_hardware) == Preset;
                 bool file = GraphicsTuner.FileFor(o.Profile.GameType) is { } f && File.Exists(f);
+                bool? pack = TexturePack.Plan(o.Profile.GameType, o.Path, _hardware);
                 PresetNote.Text = (best ? "Bu bilgisayar için önerilen ayar. " : string.Empty) +
-                    (!file ? "Oyunun ayar dosyası henüz yok; oyunu bir kez açıp kapat." : changes.Count == 0 ? "Oyun zaten bu ayarda." : $"{changes.Count} ayar değişecek:");
-                ChangeList.ItemsSource = changes.Select(c => $"{SettingName(c.Key)}:  {Short(c.Before)} → {Short(c.After)}").Distinct().Select(Row).ToList();
-                ApplyButton.IsEnabled = changes.Count > 0;
-                UndoButton.IsEnabled = GraphicsTuner.HasBackup(o.Profile.GameType, _root);
+                    (!file ? "Oyunun ayar dosyası henüz yok; oyunu bir kez açıp kapat." : changes.Count == 0 && pack == null ? "Oyun zaten bu ayarda." : $"{changes.Count + (pack == null ? 0 : 1)} ayar değişecek:");
+                ChangeList.ItemsSource = changes.Select(c => $"{SettingName(c.Key)}:  {Short(c.Before)} → {Short(c.After)}").Distinct()
+                    .Concat(pack == null ? Array.Empty<string>() : new[] { pack == true ? "HD doku paketi:  Kapalı → Açık" : "HD doku paketi:  Açık → Kapalı (8 GB ekran belleği ister)" }).Select(Row).ToList();
+                ApplyButton.IsEnabled = changes.Count > 0 || pack != null;
+                UndoButton.IsEnabled = HasUndo(o);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { PresetNote.Text = "Ayar dosyası okunamadı: " + ex.Message; }
         }
@@ -309,7 +311,8 @@ namespace BethesdaTrTranslator.App
             "iShadowMaskQuarter" => "Gölge ayrıntısı", "iVolumetricLightingQuality" => "Işık huzmesi kalitesi", "bVolumetricLightingEnable" => "Işık huzmeleri", "bSAOEnable" => "Ortam gölgesi",
             "bScreenSpaceReflectionEnabled" or "bScreenSpaceReflections" => "Ekran yansımaları", "bUse64bitsHDRRenderTarget" => "Yüksek renk derinliği", "iMaxAnisotropy" => "Doku keskinliği",
             "fGrassStartFadeDistance" => "Çimen uzaklığı", "iMinGrassSize" => "Çimen seyrekliği", "bDoDepthOfField" => "Alan derinliği bulanıklığı", "fLODFadeOutMultObjects" => "Nesne görüş uzaklığı",
-            "fLODFadeOutMultItems" => "Eşya görüş uzaklığı", "fLODFadeOutMultActors" => "Karakter görüş uzaklığı", "iMaxDesired" => "Parçacık sayısı", "iMultiSample" => "Kenar yumuşatma",
+            "fLODFadeOutMultItems" => "Eşya görüş uzaklığı", "fLODFadeOutMultActors" => "Karakter görüş uzaklığı", "iMaxDesired" => "Parçacık sayısı", "fBlockLevel0Distance" => "Yakın arazi ayrıntısı", "fBlockLevel1Distance" => "Orta arazi ayrıntısı", "fBlockLevel2Distance" => "Uzak arazi ayrıntısı", "fBlockMaximumDistance" => "Arazi görüş uzaklığı", "fTreeLoadDistance" => "Ağaç görüş uzaklığı",
+            "iMaxFocusShadows" or "iNumFocusShadow" => "Ayrıntılı gölge sayısı", "iMaxDecalsPerFrame" => "İz ve leke sayısı", "iTexMipMapSkip" => "Doku küçültme", "iMultiSample" => "Kenar yumuşatma",
             "uiOrthoShadowFilter" or "uiShadowFilter" or "iShadowFilter" => "Gölge yumuşaklığı", "bScreenSpaceSubsurfaceScattering" => "Ten ışığı", "bMBEnable" => "Hareket bulanıklığı", "bNVFlexEnable" => "Taş kırığı efekti",
             "iActorShadowCountInt" => "İçeride gölgeli karakter", "iActorShadowCountExt" => "Dışarıda gölgeli karakter", "bTransparencyMultisampling" => "Saydam yüzey yumuşatma",
             "iWaterReflectWidth" or "iWaterReflectHeight" => "Su yansıması", "bUseWaterReflectionsMisc" => "Suda nesne yansıması", "bUseWaterReflectionsTrees" => "Suda ağaç yansıması", _ => key
@@ -325,7 +328,7 @@ namespace BethesdaTrTranslator.App
         private void ApplyGame()
         {
             if (GameCombo.SelectedItem is not Option o || GameOpen(o, GameStatus)) return;
-            int n = PresetCustom.IsChecked == true ? GraphicsTuner.ApplyCustom(o.Profile.GameType, CustomChoices(), _root) : GraphicsTuner.Apply(o.Profile.GameType, Preset, _root);
+            int n = PresetCustom.IsChecked == true ? GraphicsTuner.ApplyCustom(o.Profile.GameType, CustomChoices(), _root) : ApplyPreset(o, Preset, _hardware!);
             RefreshPlan();
             GameStatus.Text = $"{n} ayar uygulandı. Eski ayarın yedeği saklandı.";
         }
@@ -333,7 +336,7 @@ namespace BethesdaTrTranslator.App
         private void UndoGame()
         {
             if (GameCombo.SelectedItem is not Option o || GameOpen(o, GameStatus)) return;
-            int n = GraphicsTuner.Restore(o.Profile.GameType, _root);
+            int n = UndoPreset(o);
             RefreshPlan();
             GameStatus.Text = $"{n} ayar senin eski değerine döndü.";
         }

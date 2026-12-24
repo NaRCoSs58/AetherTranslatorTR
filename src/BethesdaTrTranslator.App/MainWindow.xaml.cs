@@ -3153,7 +3153,9 @@ namespace BethesdaTrTranslator.App
             await CaptureAsync("01c_tarama.png");
             await CaptureAsync("01c_tarama2.png");
             await scan;
-            PerfPanel.SelectGame(GameType.SkyrimSE);
+            PerfPanel.SelectGame(GameType.Fallout4);
+            await Task.Delay(900);
+            await CaptureAsync("01c_f4.png");
             await PerfPanel.RunAutoAsync(apply: false);
             await Task.Delay(900);
             await CaptureAsync("01c_tek_tus.png");

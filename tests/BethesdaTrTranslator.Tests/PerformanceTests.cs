@@ -36,6 +36,24 @@ namespace BethesdaTrTranslator.Tests
             Assert.False(GraphicsTuner.HasBackup(GameType.SkyrimSE, App));
         }
 
+        [Theory]
+        [InlineData(4, false)]
+        [InlineData(8, null)]
+        public void TexturePackFollowsVideoMemory(int gb, bool? expected)
+        {
+            string install = Path.Combine(_root, "Fallout 4"), pack = Put(Path.Combine(install, "Data", "DLCUltraHighResolution - Textures01.ba2"), "HD"), own = Put(Path.Combine(install, "Data", "Fallout4 - Textures1.ba2"), "SD");
+            HardwareInfo Pc(int g) => new() { Gpus = new[] { new GpuInfo("NVIDIA GeForce RTX", 0x10DE, (long)g << 30, 0, "") } };
+            Assert.Equal(expected, TexturePack.Plan(GameType.Fallout4, install, Pc(gb)));
+            Assert.Null(TexturePack.Plan(GameType.SkyrimSE, install, Pc(gb)));
+            Assert.True(TexturePack.Set(GameType.Fallout4, install, on: false));
+            Assert.False(File.Exists(pack));
+            Assert.True(File.Exists(own));
+            Assert.Null(TexturePack.Plan(GameType.Fallout4, install, Pc(4)));
+            Assert.Equal(true, TexturePack.Plan(GameType.Fallout4, install, Pc(8)));
+            Assert.True(TexturePack.Set(GameType.Fallout4, install, on: true));
+            Assert.Equal("HD", File.ReadAllText(pack));
+        }
+
         [Fact]
         public void ManualChoicesAreLimitedToKnownLevels()
         {
@@ -64,6 +82,13 @@ namespace BethesdaTrTranslator.Tests
         [InlineData("AMD Radeon RX 6700 XT", 0x1002, 12.0, 3)]
         [InlineData("AMD Radeon RX 580", 0x1002, 8.0, 1)]
         [InlineData("Intel(R) Iris(R) Xe Graphics", 0x8086, 0.1, 0)]
+        [InlineData("NVIDIA GeForce GTX 1050", 0x10DE, 2.0, 0)]
+        [InlineData("NVIDIA GeForce GTX 1650", 0x10DE, 4.0, 1)]
+        [InlineData("AMD Radeon RX 6500 XT", 0x1002, 4.0, 1)]
+        [InlineData("NVIDIA GeForce RTX 2060", 0x10DE, 6.0, 2)]
+        [InlineData("NVIDIA GeForce GTX 1080", 0x10DE, 8.0, 2)]
+        [InlineData("AMD Radeon RX 6600", 0x1002, 8.0, 2)]
+        [InlineData("NVIDIA GeForce RTX 3060", 0x10DE, 12.0, 3)]
         public void GraphicsCardsAreGraded(string name, uint vendor, double gb, int tier) =>
             Assert.Equal(tier, HardwareInfo.GpuTier(new GpuInfo(name, vendor, (long)(gb * (1L << 30)), 0, "")));
 

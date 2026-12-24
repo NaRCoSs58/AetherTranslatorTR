@@ -86,10 +86,16 @@
             <Grid x:Name="PageAuto" Grid.Row="2">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <TextBlock x:Name="AutoHeadline" Text="Bütün oyunların için hazır" Foreground="{DynamicResource AccentGold}" FontSize="23" FontWeight="SemiBold" FontFamily="{DynamicResource GameHeadingFont}" HorizontalAlignment="Center" TextAlignment="Center"/>
-                <Grid Grid.Row="1" Margin="0,6">
+                <Grid Grid.Row="1" Margin="0,2">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <StackPanel x:Name="PartsLeft" VerticalAlignment="Center"/>
-                    <Viewbox Grid.Column="1" MaxHeight="330" Margin="8,0">
+                    <StackPanel Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="22,2,0,2">
+                        <RadioButton x:Name="AutoSmooth" GroupName="AutoPreset" Content="Performans" Style="{StaticResource PerfTab}"/>
+                        <RadioButton x:Name="AutoBalanced" GroupName="AutoPreset" Content="Dengeli" Style="{StaticResource PerfTab}"/>
+                        <RadioButton x:Name="AutoQuality" GroupName="AutoPreset" Content="Kaliteli" Style="{StaticResource PerfTab}"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PartsLeft" Grid.Row="1" VerticalAlignment="Center"/>
+                    <Viewbox Grid.Row="1" Grid.Column="1" MaxHeight="330" Margin="8,0">
                         <Button x:Name="AutoButton" Cursor="Hand" AutomationProperties.Name="Otomatik ayarla">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
@@ -113,7 +119,7 @@
                             </Grid>
                         </Button>
                     </Viewbox>
-                    <StackPanel x:Name="PartsRight" Grid.Column="2" VerticalAlignment="Center"/>
+                    <StackPanel x:Name="PartsRight" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center"/>
                 </Grid>
                 <StackPanel Grid.Row="2">
                     <TextBlock x:Name="AutoStatus" Style="{StaticResource PerfText}" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="680"/>
@@ -175,7 +181,7 @@
                             <TextBlock Text="Oyunun grafik ayarı" Style="{StaticResource PerfHead}"/>
                             <ComboBox x:Name="GameCombo" Height="32" DisplayMemberPath="Label"/>
                             <UniformGrid Rows="1" Margin="-4,10,-4,4">
-                                <RadioButton x:Name="PresetSmooth" GroupName="Preset" Content="Akıcı" Style="{StaticResource PerfTab}" Margin="4,0"/>
+                                <RadioButton x:Name="PresetSmooth" GroupName="Preset" Content="Performans" Style="{StaticResource PerfTab}" Margin="4,0"/>
                                 <RadioButton x:Name="PresetBalanced" GroupName="Preset" Content="Dengeli" Style="{StaticResource PerfTab}" Margin="4,0"/>
                                 <RadioButton x:Name="PresetQuality" GroupName="Preset" Content="Kaliteli" Style="{StaticResource PerfTab}" Margin="4,0"/>
                                 <RadioButton x:Name="PresetCustom" GroupName="Preset" Content="Kendim seçeyim" Style="{StaticResource PerfTab}" Margin="4,0"/>
@@ -191,6 +197,13 @@
                         </StackPanel>
                     </Border>
                     <StackPanel Grid.Column="2">
+                        <Border Style="{StaticResource PerfCard}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Ekran kartına göre ayar" Style="{StaticResource PerfHead}"/>
+                                <StackPanel x:Name="CardRows"/>
+                                <TextBlock Style="{StaticResource PerfText}" FontSize="11.5" Text="Zayıf işlemci, az RAM ya da 4K ekran bir alt ayarı getirebilir."/>
+                            </StackPanel>
+                        </Border>
                         <Border Style="{StaticResource PerfCard}">
                             <StackPanel>
                                 <TextBlock Text="Oyun açıkken destek" Style="{StaticResource PerfHead}"/>
