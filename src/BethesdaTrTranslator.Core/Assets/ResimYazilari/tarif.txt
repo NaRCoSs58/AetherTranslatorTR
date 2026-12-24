@@ -1,0 +1,219 @@
+doku terminals\english\vitomatic_page_4.dds terminals\vitomatic_page_4.dds
+kopya bu 50 26 135 90 180 26 4
+kopya bu 336 26 135 90 200 26 4
+kopya bu 516 130 504 44 4 130 1
+kagit terminals\english\vitomatic_page_4.dds 796 284 378 170 88
+kopya bu 520 478 496 240 8 478 1
+koyu 20 742 472 62
+kopya bu 335 746 145 56 150 746 8
+kopya bu 335 746 145 56 225 746 8
+kopya bu 520 812 496 148 8 812 1
+kopya bu 572 945 394 74 60 945 1
+sakla p4
+yazi page_4
+doku terminals\english\vitomatic_page_1.dds terminals\vitomatic_page_1.dds
+kopya p4 30 26 452 90 30 26 1
+kopya p4 516 130 504 44 4 130 1
+kagit p4 796 284 378 170 88
+kopya p4 520 478 496 240 8 478 1
+kopya p4 20 742 472 62 20 742 1
+kopya p4 520 812 496 148 8 812 1
+kopya p4 572 945 394 74 60 945 1
+kopya p4 30 26 452 90 542 26 1
+kopya p4 516 130 504 44 516 130 1
+kagit p4 796 796 378 170 88
+kopya p4 520 478 496 240 520 478 1
+kopya p4 20 742 472 62 532 742 1
+kopya p4 520 812 496 148 520 812 1
+kopya p4 572 945 394 74 572 945 1
+yazi page_1
+doku terminals\english\vitomatic_page_2.dds terminals\vitomatic_page_2.dds
+kopya p4 30 26 452 90 30 26 1
+kopya p4 516 130 504 44 4 130 1
+kagit p4 796 284 378 170 88
+kopya p4 520 478 496 240 8 478 1
+kopya p4 20 742 472 62 20 742 1
+kopya p4 520 812 496 148 8 812 1
+kopya p4 572 945 394 74 60 945 1
+kopya p4 30 26 452 90 542 26 1
+kopya p4 516 130 504 44 516 130 1
+kagit p4 796 796 378 170 88
+kopya p4 520 478 496 240 520 478 1
+kopya p4 20 742 472 62 532 742 1
+kopya p4 520 812 496 148 520 812 1
+kopya p4 572 945 394 74 572 945 1
+yazi page_2
+doku terminals\english\vitomatic_page_3.dds terminals\vitomatic_page_3.dds
+kopya p4 30 26 452 90 30 26 1
+kopya p4 516 130 504 44 4 130 1
+kagit p4 796 284 378 170 88
+kopya p4 520 478 496 240 8 478 1
+kopya p4 20 742 472 62 20 742 1
+kopya p4 520 812 496 148 8 812 1
+kopya p4 572 945 394 74 60 945 1
+kopya p4 30 26 452 90 542 26 1
+kopya p4 516 130 504 44 516 130 1
+kagit p4 796 796 378 170 88
+kopya p4 520 478 496 240 520 478 1
+kopya p4 20 742 472 62 532 742 1
+kopya p4 520 812 496 148 520 812 1
+kopya p4 572 945 394 74 572 945 1
+yazi page_3
+doku terminals\english\vitomatic_page_0.dds terminals\vitomatic_page_0.dds
+koyu 24 28 464 82
+koyu 536 28 464 82
+kopya bu 50 34 410 72 50 917 3
+kopya bu 640 32 330 72 682 878 3
+kopya bu 640 38 308 66 682 926 4
+kopya p4 542 668 456 234 30 668 3
+kopya p4 544 672 258 190 544 672 3
+kopya p4 641 118 355 81 129 118 0
+kopya p4 738 118 264 81 738 118 0
+kopya p4 641 199 355 77 129 199 0
+kopya p4 738 199 264 77 738 199 0
+kopya p4 637 276 359 77 125 276 0
+kopya p4 735 276 267 77 735 276 0
+kopya p4 636 353 360 78 124 353 0
+kopya p4 733 353 269 78 733 353 0
+kopya p4 632 431 364 76 120 431 0
+kopya p4 730 431 272 76 730 431 0
+kopya p4 638 507 358 76 126 507 0
+kopya p4 738 507 140 76 738 507 0
+kopya p4 640 583 356 91 128 583 0
+kopya p4 738 583 116 91 738 583 0
+yazi page_0
+doku terminals\english\vitomatic_special-values1.dds terminals\vitomatic_special-values1.dds
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 5 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 5 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 61 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 61 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 117 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 117 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 173 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 173 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 229 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 229 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 285 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 285 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 341 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 341 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 397 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 397 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 453 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 453 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 509 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 509 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 565 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 565 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 621 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 621 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 677 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 677 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 733 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 733 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 789 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 789 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 845 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 845 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 901 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 901 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 957 2
+yazi special-values1
+doku terminals\english\vitomatic_special-values2.dds terminals\vitomatic_special-values2.dds
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 5 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 5 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 61 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 61 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 117 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 117 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 173 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 173 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 229 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 229 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 285 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 285 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 341 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 341 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 397 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 397 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 453 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 453 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 509 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 509 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 565 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 565 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 621 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 621 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 677 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 677 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 733 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 733 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 789 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 789 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 845 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 845 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 901 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 901 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 0 957 2
+kopya terminals\english\vitomatic_special-values1.dds 512 957 512 46 512 957 2
+yazi special-values2
+doku terminals\med_history_paper.dds
+sil koyu 30 34 14 166 22
+sil koyu 26 370 56 350 28
+sil koyu 26 128 82 850 860
+sil beyaz 213 126 170 850 600
+sil koyu 40 76 944 820 42
+yazi med_history_paper
+doku terminals\racesexinterface01.dds terminals\pc\english\racesexinterface01.dds terminals\xbox\english\racesexinterface01.dds
+sil sari 80 232 542 38 31
+sil sari 80 306 573 54 25
+sil sari 80 388 578 50 21
+sil sari 80 472 542 44 32
+yazi racesexinterface01
+doku terminals\nv_reflectron.dds
+sil acik 14 240 742 280 34
+yazi nv_reflectron
+doku pipboy3000\pipboyarm01.dds pipboy3000\xbox\pipboyarm01.dds pipboy3000\pc\english\pipboyarm01.dds pipboy3000\xbox\english\pipboyarm01.dds
+sil acik 25 736 130 184 18
+yazi pipboyarm01
+doku pimpboy3billion\pc\english\pimpboy3billion.dds pimpboy3billion\xbox\english\pimpboy3billion.dds
+sil koyu 25 730 130 190 18
+yazi pimpboy3billion
+doku terminals\english\babybook01.dds terminals\babybook01.dds
+sil kara 62 611 640 334 46
+sil kara 62 545 686 400 269
+yazi babybook01
+doku terminals\english\babybook02.dds terminals\babybook02.dds
+sil kara 62 614 139 331 41
+sil kara 62 545 180 400 270
+sil kara 62 630 603 315 86
+sil kara 62 545 689 400 266
+yazi babybook02
+doku terminals\english\babybook03.dds terminals\babybook03.dds
+sil kara 62 613 106 332 48
+sil kara 62 545 154 400 301
+sil kara 62 615 634 330 56
+sil kara 62 545 690 400 270
+yazi babybook03
+doku terminals\english\babybook04.dds terminals\babybook04.dds
+sil kara 62 638 106 307 51
+sil kara 62 545 157 400 293
+sil kara 62 660 630 285 50
+sil kara 62 545 680 400 280
+yazi babybook04
+doku terminals\english\babybook05.dds terminals\babybook05.dds
+renkli terminals\english\babybook05.dds 60 60 28 395 92 540
+sil kara 90 584 60 160 392
+sil kara 90 868 372 100 108
+yazi babybook05
+doku terminals\english\bbmessage01.dds terminals\bbmessage01.dds
+alfa bbmessage01
+doku terminals\english\bbmessage02.dds terminals\bbmessage02.dds
+alfa bbmessage02
+doku terminals\english\bbmessage03.dds terminals\bbmessage03.dds
+alfa bbmessage03
+doku terminals\english\bbmessage04.dds terminals\bbmessage04.dds
+alfa bbmessage04
+doku interface\loading\loading_screen01.dds
+sil koyu 14 306 226 412 56
+yazi loading_screen01

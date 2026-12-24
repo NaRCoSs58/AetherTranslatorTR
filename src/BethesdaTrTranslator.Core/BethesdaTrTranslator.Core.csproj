@@ -27,6 +27,7 @@
     <EmbeddedResource Include="..\..\dictionaries\gamebryo_ui_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.gamebryo_ui_tr.txt" />
     <EmbeddedResource Include="..\..\dictionaries\betik_yazilari_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.betik_yazilari_tr.txt" />
     <EmbeddedResource Include="..\..\dictionaries\kitap_kapaklari_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.kitap_kapaklari_tr.txt" />
+    <EmbeddedResource Include="Assets\ResimYazilari\*" LogicalName="BethesdaTrTranslator.Core.Resources.resim.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\SkyrimFonts\fonts_tr.swf" LogicalName="BethesdaTrTranslator.Core.Resources.skyrim_fonts_tr.swf" />
     <EmbeddedResource Include="Assets\SkyrimFonts\fontconfig.txt" LogicalName="BethesdaTrTranslator.Core.Resources.skyrim_fontconfig.txt" />
   </ItemGroup>

@@ -236,3 +236,10 @@ AÇIK KALANLAR:
 - **Yarım İngilizce başlıklar (23.12):** Fallout 4 terminal başlıkları ("Security System Status") ve Skyrim yetenek satırları ("derecesi by %60") atlanmıştı; ~380 elle yazılmış `ad:`/`yama:` satırıyla düzeltildi. `yama:|yanlış` biçiminde İngilizce koşulu boş bırakılabilir.
 - **Yarım çevirileri makineye yeniden sormak denendi, bırakıldı:** kişi ve yer adlarını ("Jun Long" → "Haziran Uzun") ve ejder dilini bozuyordu. Bu tür satırlar elle yazılır.
 - **Anlamsız karşılıklar (`FalseFriends`):** makine V.A.T.S. için "KDV", Disabled için "Engelli", invulnerability için "güvenlik açığı" yazıyordu; İngilizcesine bakılarak düzeltilir. Tarama: kurulu metinleri dök, cümle cümle İngilizce oranına bak (uzun kitapta tek İngilizce cümle de yakalanır).
+- **Vegas resimli yazılar (24.12):** Vit-o-Matic, form, Pip-Boy ve yükleme ekranı yazıları DDS resminin içindedir. `TextureTextLocalizer` yalnız yazılı bölümü değiştirir, `GamebryoMenuLocalizer` kurar. SPECIAL adı ve S P E C I A L harfleri aynen kalır; Türkçe harf uydurulmaz.
+- **Sığmayan seçim kutusu:** ana menüde "Hayır" kesiliyordu; onay kutusunun kaydırması ve kırpması XML'de düzeltilir (`WidenConfirmBox`).
+- **Ek uyumu (`NameSuffixFixer`):** yabancı adın eki okunuşa göre yazılır (Caesar'ın, NCR'nin, 3'te). Okunuş `ek:Ad<TAB>son hece` satırındadır; listede olmayan ada dokunulmaz.
+- **Ad kayması (`FalloutTermUnifier`):** Vegas/Fallout 3'te grup, yer ve rütbe tek karşılıkla geçer (`terim:`, `unvan:`). Yeni ad eklenince İngilizcesi satırda aranır.
+- **Açılı ayraç:** `<Say nothing.>` ve `<sigh>` etiket sanılıp İngilizce kalıyordu. Notlar `ses:` satırlarından çevrilir (`AngleNotes`).
+- **Tek bozuk önbellek turu:** Vegas'taki yarım İngilizce adların çoğu 21.12 16:00 çevirisinden geliyordu. Yeniden çeviriden önce önbellekteki bozuk satırlar silinmeli; yoksa aynı hata geri gelir.
+- **Fallout 76:** çevrim içi oyun olduğu için dosyaları elle değiştirilmez; topluluk yaması yalnız bu bilgisayarda çeviri belleği olarak kullanılır, depoya konmaz.

@@ -4551,6 +4551,13 @@ namespace BethesdaTrTranslator.App
                     else
                         pluginInstall = await Task.Run(() => PluginGameInstaller.Install(result.Deployment.OutputFolder!, game.InstallPath, _appDataRoot,
                             m => AppendTranslationJobLog(job, m), profile.GameType));
+                    if (pluginInstall.Success)
+                    {
+                        // Menü dosyalarına ve resimlere gömülü yazılar eklentilerle birlikte Türkçeleşsin.
+                        try { await Task.Run(() => BethesdaTrTranslator.Core.Automation.GamebryoMenuLocalizer.Run(profile, game.InstallPath, _appDataRoot, m => AppendTranslationJobLog(job, m))); }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+                        { AppendTranslationJobLog(job, $"Menü resimleri Türkçeleştirilemedi: {ex.Message}"); }
+                    }
                     AppendTranslationJobLog(job, pluginInstall.Success
                         ? $"Oyuna kuruldu: {pluginInstall.Copied} dosya. Yedek: {pluginInstall.BackupDirectory}"
                         : $"OYUNA KURULAMADI: {pluginInstall.Error}");

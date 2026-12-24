@@ -593,7 +593,7 @@ namespace BethesdaTrTranslator.Core.Translation
             NarrationStyle.Apply(workspace.Entries, options.CharacterProfile);
             TextPolisher.Apply(workspace.Entries, spelling, family == GameFamily.Skyrim);
             MenuTextFitter.Apply(workspace.Entries);
-            ScreenTextCleaner.Apply(workspace.Entries);
+            ScreenTextCleaner.Apply(workspace.Entries, profile.GameType);
 
             var coverage = CoverageReportBuilder.Build(workspace.Entries);
             coverage.GameLabel = profile.DisplayName;

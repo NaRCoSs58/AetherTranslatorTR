@@ -174,6 +174,11 @@ namespace BethesdaTrTranslator.App
                             var fix = await Task.Run(() => InstalledPluginTextFixer.Run(profile, game.InstallPath, _appDataRoot, write: true, _autoModCts.Token), _autoModCts.Token);
                             if (fix.Finished && fix.Lines > 0) AppendLog($"{profile.DisplayName}: kurulu oyun metinlerinde {fix.Lines} satır düzeltildi ({fix.Files} dosya).");
                         }
+                        if (GamebryoMenuLocalizer.IsNeeded(profile, game.InstallPath, _appDataRoot))
+                        {
+                            var fix = await Task.Run(() => GamebryoMenuLocalizer.Run(profile, game.InstallPath, _appDataRoot), _autoModCts.Token);
+                            if (fix.Finished && fix.Files > 0) AppendLog($"{profile.DisplayName}: {fix.Files} menü/resim dosyası Türkçeleştirildi.");
+                        }
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
                     {

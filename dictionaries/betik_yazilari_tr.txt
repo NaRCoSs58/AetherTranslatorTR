@@ -1775,3 +1775,1241 @@ yama:|Rain'in Elinin 27'si	27 Yağmur Eli
 yama:|Rain'in Elinin 25'incisi	25 Yağmur Eli
 yama:|Rain'in Elinin 9'uncusu	9 Yağmur Eli
 yama:|Rain'in Elinin 1'i	1 Yağmur Eli
+# New Vegas: oyuncu seçimleri, kişi türleri, yer ve eşya adları (elle)
+ad:<Raise an eyebrow back.>	<Sen de kaşını kaldır.>
+ad:<Allow Vance to continue.>	<Vance'in devam etmesine izin ver.>
+ad:<Ask Mr. House why the place doesn't seem to have any power.>	<Bay House'a buranın neden elektriksiz göründüğünü sor.>
+ad:<Attack>	<Saldır>
+ad:<Barter down 25 caps>	<Pazarlıkla 25 kapak düşür>
+ad:<Be mean>	<Kaba davran>
+ad:<Blink slowly with a blank expression.>	<Boş bir ifadeyle yavaşça göz kırp.>
+ad:<Change subject.>	<Konuyu değiştir.>
+ad:<Change the subject.>	<Konuyu değiştir.>
+ad:<Close eyelids, breathe deeply, then stretch languidly.>	<Göz kapaklarını kapat, derin nefes al, sonra ağır ağır gerin.>
+ad:<Continue Listening>	<Dinlemeye Devam Et>
+ad:<Continue to say nothing.>	<Sessiz kalmaya devam et.>
+ad:<Decline quest to neutralize Boomers.>	<Bombacıları etkisizleştirme görevini reddet.>
+ad:<Destroy the dam generators.>	<Baraj jeneratörlerini yok et.>
+ad:<Disable Cerberus' combat inhibitor.>	<Cerberus'un savaş kısıtlayıcısını kapat.>
+ad:<Display middle finger.>	<Orta parmağını göster.>
+ad:<Donate 10 caps.>	<10 kapak bağışla.>
+ad:<Donate 50 caps.>	<50 kapak bağışla.>
+ad:<Donate 100 caps.>	<100 kapak bağışla.>
+ad:<Give Kenny the key from Canyon Runner>	<Canyon Runner'dan aldığın anahtarı Kenny'ye ver>
+ad:<Give Mrs. Weathers the key from Canyon Runner>	<Canyon Runner'dan aldığın anahtarı Bayan Weathers'a ver>
+ad:<Give Sammy the key from Canyon Runner>	<Canyon Runner'dan aldığın anahtarı Sammy'ye ver>
+ad:<Give two taps back.>	<İki kez vurarak karşılık ver.>
+ad:<Go on.>	<Devam et.>
+ad:<Go to sleep.>	<Uyu.>
+ad:<House about himself.>	<House'a kendisini sor.>
+ad:<I can give you a few moments.>	<Sana biraz zaman tanıyabilirim.>
+ad:<I will save them.>	<Onları kurtaracağım.>
+ad:<Kill Benny in his sleep.>	<Benny'yi uykusunda öldür.>
+ad:<Log Playback::Continue>	<Kayıt Oynatma::Devam Et>
+ad:<Log Playback::End>	<Kayıt Oynatma::Bitir>
+ad:<Major factions.>	<Büyük gruplar.>
+ad:<Secondary factions.>	<Küçük gruplar.>
+ad:<Secondary factions>	<Küçük gruplar>
+ad:<Vegas history.>	<Vegas'ın tarihi.>
+ad:<Benny's fate.>	<Benny'nin akıbeti.>
+ad:<75 caps needed>	<75 kapak gerekli>
+ad:<Pay caps>	<Kapakları öde>
+ad:<Play Jason's Speech.>	<Jason'ın konuşmasını oynat.>
+ad:<Player asks about the Chairmen>	<Reisler hakkında sor>
+ad:<Press for clothing>	<Kıyafet için bastır>
+ad:<Press for extra caps>	<Fazladan kapak için bastır>
+ad:<Press the blue button to draw a card.>	<Kart çekmek için mavi düğmeye bas.>
+ad:<Press the red button to hold.>	<Beklemek için kırmızı düğmeye bas.>
+ad:<Press the yellow button to quit.>	<Çıkmak için sarı düğmeye bas.>
+ad:<Press the blue Draw button.>	<Mavi Çek düğmesine bas.>
+ad:<Press the red Hold button.>	<Kırmızı Bekle düğmesine bas.>
+ad:<Run your hands along the sides of your face, then exhale rapidly.>	<Ellerini yüzünün iki yanında gezdir, sonra hızla nefes ver.>
+ad:<Say nothing.>	<Hiçbir şey söyleme.>
+ad:<Science skill>	<Bilim becerisi>
+ad:<Show her the Pip-Boy.>	<Ona Pip-Boy'u göster.>
+ad:<Speech Check>	<Hitabet Sınaması>
+ad:<Take her hand.>	<Elini tut.>
+ad:<That sucks, sorry. No Thanks.>	<Kötü olmuş, üzgünüm. İstemem, sağ ol.>
+ad:<Turn and cough roughly, then slowly scratch nose.>	<Dönüp sertçe öksür, sonra yavaşça burnunu kaşı.>
+ad:<Turn on Securitrons.>	<Securitronları çalıştır.>
+ad:<Upgrade Status::Verification>	<Yükseltme Durumu::Doğrulama>
+ad:<Use Barter to negotiate for higher reward.>	<Daha yüksek ödül için pazarlık et.>
+ad:<Use Speech to deny responsibility.>	<Hitabetle sorumluluğu reddet.>
+ad:<no prob.>	<sorun değil.>
+ad:<Wait.>	<Bekle.>
+ad:<Play Elijah Audio Tape.>	<Elijah'ın ses kaydını oynat.>
+ad:<sniff>	<burnunu çeker>
+ad:<Aggressive music>	<Saldırgan müzik>
+ad:<Alert music>	<Uyarı müziği>
+ad:<Combat music>	<Savaş müziği>
+ad:<Violent music>	<Şiddetli müzik>
+ad:<Aggressive beeping>	<Saldırgan bipleme>
+ad:<Combat beeping>	<Savaş biplemesi>
+ad:<Curious beeping>	<Meraklı bipleme>
+ad:<Frustrated beeping>	<Sinirli bipleme>
+ad:<Happy beeping>	<Neşeli bipleme>
+ad:<Sad beeping>	<Üzgün bipleme>
+ad:<Scanning beeping>	<Tarama biplemesi>
+ad:<Scared beeping>	<Korkmuş bipleme>
+ad:<Seeking beeping>	<Arayış biplemesi>
+ad:<Triumphant beeping>	<Zafer biplemesi>
+ad:<Warning beeping>	<Uyarı biplemesi>
+ad:<turret beep>	<taret biplemesi>
+ad:<makes beeping sounds>	<bip sesleri çıkarır>
+ad:<Death sound.>	<Ölüm sesi.>
+ad:<Dispensing sage wisdom>	<Bilgece öğütler verir>
+ad:<Four gunshots in succession>	<Art arda dört el silah sesi>
+ad:<Sound of a pistol dropping to the floor>	<Yere düşen tabanca sesi>
+ad:<Brothers! Attack!>	<Kardeşler! Saldırın!>
+ad:<Jean-Baptiste just stares at you.>	<Jean-Baptiste öylece sana bakıyor.>
+ad:<White Bird stares at you wordlessly.>	<White Bird tek söz etmeden sana bakıyor.>
+ad:<Large number of bones rattling loudly>	<Yüksek sesle takırdayan bir sürü kemik>
+ad:<Large number of bones shattering>	<Parçalanan bir sürü kemik>
+ad:<Small number of bones rattling>	<Takırdayan birkaç kemik>
+ad:<Soft sound of a bone cracking>	<Hafif bir kemik çatırtısı>
+ad:<Pained Grunt>	<Acı dolu homurtu>
+ad:<Sad stare>	<Üzgün bakış>
+ad:<Strenuous grunt.>	<Zorlanma homurtusu.>
+ad:<Unintelligible Grunt/Burp>	<Anlaşılmaz Homurtu/Geğirti>
+ad:<hacking cough>	<kuru öksürük>
+ad:<pant pant pant>	<nefes nefese>
+ad:<pant! pant!>	<nefes nefese!>
+ad:<happy bark!>	<neşeli havlama!>
+ad:<bark! bark!>	<hav! hav!>
+ad:<bark!>	<hav!>
+ad:<bark!><bark!>	<hav!><hav!>
+ad:<growl>	<hırlama>
+ad:<growl...>	<hırlama...>
+ad:<grunt>	<homurtu>
+ad:<Grunt.>	<Homurtu.>
+ad:<groan>	<inleme>
+ad:<Groans>	<İnler>
+ad:<whimper>	<inilti>
+ad:<snuffle>	<burnunu çeker>
+ad:<snuffle!>	<burnunu çeker!>
+ad:<whuff>	<boğuk havlama>
+ad:<aroo!>	<auuu!>
+ad:<Singing>	<Şarkı söyler>
+ad:<Static>	<Parazit>
+ad:<Humming>	<Mırıldanır>
+ad:<Cheering>	<Tezahürat>
+ad:<Aggression Level::Aggressive>	<Saldırganlık Düzeyi::Saldırgan>
+ad:<Aggression Level::Passive>	<Saldırganlık Düzeyi::Pasif>
+ad:<Combat Interface::Open>	<Savaş Arayüzü::Aç>
+ad:<Companion Protocol::Begin>	<Yoldaş Protokolü::Başlat>
+ad:<Companion Protocol::Continue Companion Protocol>	<Yoldaş Protokolü::Yoldaşlığı Sürdür>
+ad:<Companion Protocol::End Companion Protocol>	<Yoldaş Protokolü::Yoldaşlığı Bitir>
+ad:<Companion Protocol::Return Base>	<Yoldaş Protokolü::Üsse Dön>
+ad:<Companion Protocol::Terminate>	<Yoldaş Protokolü::Sonlandır>
+ad:<Control Interface::Close>	<Kontrol Arayüzü::Kapat>
+ad:<Deposit your Sunset Sarsaparilla Stars in the slot.>	<Sunset Sarsaparilla Yıldızlarını yuvaya bırak.>
+ad:<Follow Distance Protocol::Close>	<Takip Mesafesi Protokolü::Kapat>
+ad:<Follow Distance Protocol::Open>	<Takip Mesafesi Protokolü::Aç>
+ad:<Follow Distance::Close>	<Takip Mesafesi::Yakın>
+ad:<Follow Distance::Far>	<Takip Mesafesi::Uzak>
+ad:<Follow Protocol::Reinitiate>	<Takip Protokolü::Yeniden Başlat>
+ad:<Follow Protocol::Wait>	<Takip Protokolü::Bekle>
+ad:<Hold up one finger, point at self. Point at them, hold up five fingers.>	<Bir parmağını kaldır, kendini göster. Onları göster, beş parmağını kaldır.>
+ad:<Log 1 Playback::Begin>	<Kayıt 1 Oynatma::Başlat>
+ad:<Log 2 Playback::Begin>	<Kayıt 2 Oynatma::Başlat>
+ad:<Log Off>	<Oturumu Kapat>
+ad:<Storage::Open>	<Depo::Aç>
+ad:<Reprogram Primm Slim to serve as Primm's Sheriff using 3 fission batteries and 4 conductors.>	<3 fisyon pili ve 4 iletken kullanarak Primm Slim'i Primm'in şerifi olarak yeniden programla.>
+ad:<Reprogram Primm Slim to serve as Primm's Sheriff.>	<Primm Slim'i Primm'in şerifi olarak yeniden programla.>
+ad:<Try to reprogram Primm Slim to act as Sheriff of Primm.>	<Primm Slim'i Primm şerifi yapmak için yeniden programlamayı dene.>
+ad:<Stealth Protocol::Initiate>	<Gizlilik Protokolü::Başlat>
+ad:<Tactics Interface::Close>	<Taktik Arayüzü::Kapat>
+ad:<Tactics Interface::Open>	<Taktik Arayüzü::Aç>
+ad:<Watch Festus draw a card.>	<Festus'un kart çekmesini izle.>
+ad:<Wave hands and nod.>	<El salla ve başınla onayla.>
+ad:<Weapon Type::Melee>	<Silah Türü::Yakın Dövüş>
+ad:<Weapon Type::Ranged>	<Silah Türü::Menzilli>
+ad:<Sound that can only loosely be labeled music comes from the speaker.>	<Hoparlörden, müzik demeye bin şahit isteyen bir ses geliyor.>
+ad:<Use Maintenance Pass Key to open the door.>	<Kapıyı açmak için Bakım Anahtarını kullan.>
+ad:<Use maintenance pass key to open the door>	<Kapıyı açmak için bakım anahtarını kullan>
+ad:<Pay 10 caps>	<10 kapak öde>
+ad:<Pay 25 caps>	<25 kapak öde>
+ad:<Pay 40 caps>	<40 kapak öde>
+ad:<Pay 45 caps>	<45 kapak öde>
+ad:<Pay 50 caps>	<50 kapak öde>
+ad:<Pay 60 caps>	<60 kapak öde>
+ad:<Pay 67 caps>	<67 kapak öde>
+ad:<Pay 75 caps>	<75 kapak öde>
+ad:<Pay 80 caps>	<80 kapak öde>
+ad:<Pay 90 caps>	<90 kapak öde>
+ad:<Pay 100 caps>	<100 kapak öde>
+ad:The Strip	Strip
+ad:Gate	Kapı
+ad:Steam Room	Buhar Odası
+ad:Casino Cashier	Kumarhane Veznedarı
+ad:Gomorrah Cashier	Gomorrah Veznedarı
+ad:Gomorrah Floor Manager	Gomorrah Salon Müdürü
+ad:Ultra-Luxe Cashier	Ultra-Lüks Veznedarı
+ad:Cashier	Veznedar
+ad:Blackjack Dealer	Yirmibir Krupiyesi
+ad:Blackjack	Yirmibir
+ad:Prospector	Maden Arayıcısı
+ad:Escaped Convict	Firari Mahkûm
+ad:Escaped Convict Leader	Firari Mahkûm Lideri
+ad:Convict	Mahkûm
+ad:NCR Ranger	NCR Korucusu
+ad:NCR Prospector	NCR Maden Arayıcısı
+ad:NCR Deputy	NCR Şerif Yardımcısı
+ad:NCR Sergeant	NCR Çavuşu
+ad:Fiend	Zalim
+ad:Powder Ganger	Barut Çeteli
+ad:Powder Ganger Deputy	Barut Çetesi Yardımcısı
+ad:Dead Squatter	Ölü İşgalci
+ad:Squatter	İşgalci
+ad:Narrator	Anlatıcı
+ad:Wasteland Adventurer	Çorak Topraklar Maceracısı
+ad:Followers Doctor	Takipçiler Doktoru
+ad:Followers Medical Student	Takipçiler Tıp Öğrencisi
+ad:Boomer Teacher	Bombacı Öğretmeni
+ad:Boomer Munitions Manager	Bombacı Cephane Sorumlusu
+ad:Disguised Frumentarius	Kılık Değiştirmiş Frumentarius
+ad:Suite Upgrade	Süit Yükseltmesi
+ad:Training Dummy	Eğitim Mankeni
+ad:Testing Dummy	Deneme Mankeni
+ad:Great Khan Armorer	Büyük Kağan Zırhçısı
+ad:Vagrant	Serseri
+ad:Vertibird Pilot	Vertibird Pilotu
+ad:Gourmand Food Supplier	Obur Yiyecek Tedarikçisi
+ad:White Glove Greeter	Beyaz Eldiven Karşılayıcısı
+ad:Crucified Victim	Çarmıha Gerilmiş Kurban
+ad:Silver Rush Crier	Silver Rush Tellalı
+ad:Atomic Wrangler Crier	Atomic Wrangler Tellalı
+ad:Receptionist	Resepsiyonist
+ad:Street Vendor	Sokak Satıcısı
+ad:Assistant	Asistan
+ad:Head Waiter	Başgarson
+ad:Commissary	Kantin
+ad:Beast	Canavar
+ad:Marked Men	Damgalı Adamlar
+ad:Irradiated Marked Men Ravager	Işınlanmış Damgalı Yağmacı
+ad:Irradiated Marked Men Marauder	Işınlanmış Damgalı Çapulcu
+ad:Captive Sorrows Tribal	Esir Sorrows Kabilelisi
+ad:Sorrows Tribal	Sorrows Kabilelisi
+ad:Dead Sorrows Tribal	Ölü Sorrows Kabilelisi
+ad:White Legs Tribal	Beyaz Bacaklar Kabilelisi
+ad:Dead White Legs Tribal	Ölü Beyaz Bacaklar Kabilelisi
+ad:White Legs Sapper	Beyaz Bacaklar İstihkâmcısı
+ad:Test Subject 1	Denek 1
+ad:Number 27	27 Numara
+ad:Number 34	34 Numara
+ad:Y-17 Master Trauma Harness	Y-17 Usta Travma Koşumu
+ad:Y-17 Advanced Animatronic Skeleton	Y-17 Gelişmiş Animatronik İskelet
+ad:Countdown	Geri Sayım
+ad:Sleeping Guy	Uyuyan Adam
+ad:Drill Sergeant	Talim Çavuşu
+ad:Water Brahmin	Su Brahmini
+ad:Fiend Brahmin	Zalim Brahmini
+ad:Vault-Tec Recording Speaker	Vault-Tec Kayıt Hoparlörü
+ad:Motel Room	Motel Odası
+ad:El Rey Motel Room	El Rey Motel Odası
+ad:Manny Vargas' Room	Manny Vargas'ın Odası
+ad:Nellis Medical Station	Nellis Sağlık Merkezi
+ad:Ranger Station Alpha	Alfa Korucu Karakolu
+ad:Ranger Station Bravo	Bravo Korucu Karakolu
+ad:Ranger Station Charlie	Charlie Korucu Karakolu
+ad:Ranger Station Delta	Delta Korucu Karakolu
+ad:Ranger Station Echo	Eko Korucu Karakolu
+ad:Ranger Station Foxtrot	Foxtrot Korucu Karakolu
+ad:Zion Ranger Station	Zion Korucu Karakolu
+ad:Ranger Station Charlie Audio Log 1	Charlie Korucu Karakolu Ses Kaydı 1
+ad:Ranger Station Charlie Audio Log 2	Charlie Korucu Karakolu Ses Kaydı 2
+ad:Alpha Station	Alfa Karakolu
+ad:Bravo Station	Bravo Karakolu
+ad:Charlie Station	Charlie Karakolu
+ad:Delta Station	Delta Karakolu
+ad:Echo Station	Eko Karakolu
+ad:Foxtrot Station	Foxtrot Karakolu
+ad:Alpha Station updated.	Alfa Karakolu güncellendi.
+ad:Alpha Station Password	Alfa Karakolu Parolası
+ad:Snyder Prospector Camp	Snyder Maden Arayıcısı Kampı
+ad:Smith Mesa Prospector Camp	Smith Mesa Maden Arayıcısı Kampı
+ad:Camp McCarran	McCarran Kampı
+ad:Camp Golf	Golf Kampı
+ad:Camp Guardian	Muhafız Kampı
+ad:Camp Guardian Cave	Muhafız Kampı Mağarası
+ad:Camp Guardian Caves	Muhafız Kampı Mağaraları
+ad:Camp Guardian Radio	Muhafız Kampı Telsizi
+ad:Camp Guardian Log Page	Muhafız Kampı Kayıt Sayfası
+ad:Camp Searchlight	Searchlight Kampı
+ad:Camp Forlorn Hope	Forlorn Hope Kampı
+ad:Camp Forlorn Hope Barracks	Forlorn Hope Kampı Kışlası
+ad:Camp Forlorn Hope Mess Hall	Forlorn Hope Kampı Yemekhanesi
+ad:Camp Forlorn Hope Command Center	Forlorn Hope Kampı Komuta Merkezi
+ad:Camp Forlorn Hope Medical Center	Forlorn Hope Kampı Sağlık Merkezi
+ad:Camp Forlorn Hope Storage Shed	Forlorn Hope Kampı Deposu
+ad:Camp Forlorn Hope Shack	Forlorn Hope Kampı Barakası
+ad:Camp Forlorn Hope Jail	Forlorn Hope Kampı Hapishanesi
+ad:Camp Forlorn Hope Supply Crate	Forlorn Hope Kampı Erzak Sandığı
+ad:Camp Forlorn Hope Supply Shipment	Forlorn Hope Kampı Erzak Sevkiyatı
+ad:White Legs Camp	Beyaz Bacaklar Kampı
+ad:Sorrows Camp	Sorrows Kampı
+ad:Marked Men Camp	Damgalı Adamlar Kampı
+ad:Searchlight Police Station	Searchlight Polis Karakolu
+ad:Searchlight Fire Station	Searchlight İtfaiyesi
+ad:Searchlight Police Station Key	Searchlight Polis Karakolu Anahtarı
+ad:Searchlight Fire Station Key	Searchlight İtfaiyesi Anahtarı
+ad:Goodsprings Gas Station	Güzelpınar Benzin İstasyonu
+ad:Poseidon Gas Station	Poseidon Benzin İstasyonu
+ad:Las Vegas Boulevard Station	Las Vegas Bulvarı İstasyonu
+ad:Boulder City Train Station	Kaya Kent Tren İstasyonu
+ad:Junction 15 Railway Station	15. Kavşak Tren İstasyonu
+ad:Train Station	Tren İstasyonu
+ad:Nevada Highway Patrol Station	Nevada Otoyol Devriyesi Karakolu
+ad:Weather Monitoring Station	Hava Gözlem İstasyonu
+ad:Police Station	Polis Karakolu
+ad:Villa Police Station	Villa Polis Karakolu
+ad:Villa Police Station Basement	Villa Polis Karakolu Bodrumu
+ad:Switching Station	Şalt İstasyonu
+ad:Salida Switching Station	Salida Şalt İstasyonu
+ad:Elevator to Switching Station	Şalt İstasyonu Asansörü
+ad:Security Station	Güvenlik Noktası
+ad:Medical District	Hastane Bölgesi
+ad:Nellis Men's Barracks	Nellis Erkekler Kışlası
+ad:REPCONN Office Main Floor	REPCONN Ofisi Ana Kat
+ad:Crimson Caravan Main Office	Kızıl Kervan Merkez Ofisi
+ad:White Glove Members Only Section	Beyaz Eldiven Üyelere Özel Bölüm
+ad:White Glove Society	Beyaz Eldiven Topluluğu
+ad:White Glove Society Attire	Beyaz Eldiven Topluluğu Kıyafeti
+ad:White Glove Society Mask	Beyaz Eldiven Topluluğu Maskesi
+ad:White Glove Society Members Key	Beyaz Eldiven Topluluğu Üye Anahtarı
+ad:Lucky 38 Control Room	Lucky 38 Kontrol Odası
+ad:Red Rock Drug Lab	Red Rock Uyuşturucu Laboratuvarı
+ad:Freeside's East Gate	Serbest Bölge Doğu Kapısı
+ad:Freeside's North Gate	Serbest Bölge Kuzey Kapısı
+ad:The Strip North Gate	Strip Kuzey Kapısı
+ad:The Fort Gate	Kale Kapısı
+ad:Legion Raid Camp	Lejyon Baskın Kampı
+ad:Mesquite Mountains Camp Site	Mesquite Dağları Kamp Alanı
+ad:Control Room	Kontrol Odası
+ad:Main Level	Ana Kat
+ad:Head	Kafa
+ad:Lens	Mercek
+ad:Arms	Kollar
+ad:Legs	Bacaklar
+ad:Right Legs	Sağ Bacaklar
+ad:Left Legs	Sol Bacaklar
+ad:Right Leg	Sağ Bacak
+ad:RightLeg	Sağ Bacak
+ad:Right Track	Sağ Palet
+ad:Left Track	Sol Palet
+ad:Tracking Sensor	Takip Sensörü
+ad:Enclave Mind Control	Enclave Zihin Kontrolü
+ad:Zapper	Elektrik Çarpıcı
+ad:Combat Inhibitor	Savaş Kısıtlayıcı
+ad:Heavy Handed	Ağır Elli
+ad:Loose Cannon	Serseri Mayın
+ad:Child at Heart	Çocuk Ruhlu
+ad:Light Step	Hafif Adım
+ad:Light Touch	Hafif Dokunuş
+ad:Travel Light	Hafif Yolcu
+ad:Calm Heart	Sakin Yürek
+ad:Machine Head	Makine Kafa
+ad:Tag!	Uzmanlık!
+ad:Miss Fortune	Bayan Talihsizlik
+ad:Kamikaze	Kamikaze
+ad:Marked	Damgalı
+ad:Shotgun Surgeon	Pompalı Cerrahı
+ad:Hand Loader	El Doldurucu
+ad:Jury Rigging	Eğreti Tamir
+ad:Stonewall	Taş Duvar
+ad:Hit the Deck	Yere Yat
+ad:Center of Mass	Tam Ortadan
+ad:Spray and Pray	Sık ve Dua Et
+ad:Animal Control	Hayvan Kontrolü
+ad:Beautiful Beatdown	Güzel Bir Dayak
+ad:Melee Hacker	Yakın Dövüş Ustası
+ad:Fast Times	Hızlı Zamanlar
+ad:Day Tripper	Günübirlikçi
+ad:Full Maintenance	Tam Bakım
+ad:Regular Maintenance	Düzenli Bakım
+ad:Scribe Assistant	Kâtip Yardımcısı
+ad:Scribe Counter	Kâtip Karşılaması
+ad:Ranger Takedown	Korucu Devirmesi
+ad:Companion Suite	Yoldaş Süiti
+ad:Whiskey Rose	Viski Gülü
+ad:Living Anatomy	Canlı Anatomi
+ad:Built to Destroy	Yıkmak İçin Doğmuş
+ad:Trigger Discipline	Tetik Disiplini
+ad:Run 'n Gun	Koş ve Vur
+ad:Fast Shot	Seri Atış
+ad:Lead Belly	Demir Mide
+ad:Nerd Rage!	İnek Öfkesi!
+ad:Junior Survivor	Acemi Hayatta Kalan
+ad:Demolition Expert	Patlayıcı Uzmanı
+ad:Solar Powered	Güneş Enerjili
+ad:Infiltrator	Sızmacı
+ad:Power Armor Training	Güç Zırhı Eğitimi
+ad:Gun Strength Fail	Silah Gücü Cezası
+ad:Certified Tech	Diplomalı Teknisyen
+ad:Alertness	Tetikte
+ad:Roughin' It	Zor Şartlarda
+ad:Burden to Bear	Çekilecek Yük
+ad:Walker Instinct	Gezgin İçgüdüsü
+ad:Irradiated Beauty	Işınlanmış Güzellik
+ad:Broad Daylight	Güpegündüz
+ad:Heart-full	Yürekli
+ad:Brain-full	Beyinli
+ad:Spine-full	Omurgalı
+ad:Cardiac Arrest	Kalp Durması
+ad:Cardiac Arrest!	Kalp Durması!
+ad:Mobius Strip	Möbius Şeridi
+ad:Compass	Pusula
+ad:Cloned Maize	Klonlanmış Mısır
+ad:Cloned White Horsenettle	Klonlanmış Beyaz Isırgan
+ad:Cloned Honey Mesquite	Klonlanmış Ballı Mesquite
+ad:Cloned Xander Root	Klonlanmış Xander Kökü
+ad:Cloned Prickly Pear Fruit	Klonlanmış Dikenli İncir
+ad:Cloned Broc Flower	Klonlanmış Broc Çiçeği
+ad:Cloned Banana Yucca	Klonlanmış Muz Avizesi
+ad:Cloned Pinto Bean Pod	Klonlanmış Barbunya Kapçığı
+ad:Cloned Barrel Cactus Fruit	Klonlanmış Fıçı Kaktüsü Meyvesi
+ad:Cloned Nevada Agave Fruit	Klonlanmış Nevada Agave Meyvesi
+ad:White Horse Nettle	Beyaz Isırgan
+ad:White Horsenettle	Beyaz Isırgan
+ad:Skill Book: Unarmed	Beceri Kitabı: Silahsız
+ad:Skill Book: Survival	Beceri Kitabı: Hayatta Kalma
+ad:Skill Book: Speech	Beceri Kitabı: Hitabet
+ad:Skill Book: Sneak	Beceri Kitabı: Gizlilik
+ad:Skill Book: Science	Beceri Kitabı: Bilim
+ad:Skill Book: Repair	Beceri Kitabı: Tamir
+ad:Skill Book: Melee Weapons	Beceri Kitabı: Yakın Dövüş Silahları
+ad:Skill Book: Medicine	Beceri Kitabı: Tıp
+ad:Skill Book: Lockpick	Beceri Kitabı: Kilit Açma
+ad:Skill Book: Guns	Beceri Kitabı: Ateşli Silahlar
+ad:Skill Book: Explosives	Beceri Kitabı: Patlayıcılar
+ad:Skill Book: Energy Weapons	Beceri Kitabı: Enerji Silahları
+ad:Skill Book: Barter	Beceri Kitabı: Pazarlık
+ad:Conversion, Blank Magazine to Book	Dönüştür, Boş Dergiden Kitaba
+ad:Cactus Water	Kaktüs Suyu
+ad:Mass Purified Water	Toplu Arıtılmış Su
+ad:Purified Water	Arıtılmış Su
+ad:Dirty Water	Kirli Su
+ad:Rushing Water	Coşkun Su
+ad:Healing Powder	Şifa Tozu
+ad:Powder Charge	Barut Şarjı
+ad:Powder Charge, Efficient (GRA)	Barut Şarjı, Verimli (GRA)
+ad:Bottlecap Mine, Efficient (GRA)	Şişekapağı Mayını, Verimli (GRA)
+ad:Fat Mine (GRA)	Fat Mayını (GRA)
+ad:Nuka-Grenade (GRA)	Nuka Bombası (GRA)
+ad:Schematics - Powder Charge	Şema - Barut Şarjı
+ad:Powder, Rifle	Tüfek Barutu
+ad:Powder, Pistol	Tabanca Barutu
+ad:Jar, Rifle Powder	Tüfek Barutu Kavanozu
+ad:Jar, Pistol Powder	Tabanca Barutu Kavanozu
+ad:Combat Armor	Savaş Zırhı
+ad:Combat Armor, Reinforced	Savaş Zırhı, Güçlendirilmiş
+ad:Combat Armor, Reinforced Mark 2	Savaş Zırhı, Güçlendirilmiş Mark 2
+ad:Combat Helmet	Savaş Miğferi
+ad:Combat Helmet, Reinforced	Savaş Miğferi, Güçlendirilmiş
+ad:Combat Helmet, Reinforced Mark 2	Savaş Miğferi, Güçlendirilmiş Mark 2
+ad:Shellshocked Combat Armor	Yıpranmış Savaş Zırhı
+ad:Desert Ranger Combat Armor	Çöl Korucusu Savaş Zırhı
+ad:Powder Gangers	Barut Çetesi
+ad:Powder Gang Simple Outfit	Barut Çetesi Basit Kıyafeti
+ad:Powder Gang Plain Outfit	Barut Çetesi Sade Kıyafeti
+ad:Powder Gang Guard Armor	Barut Çetesi Muhafız Zırhı
+ad:Powder Gang Soldier Outfit	Barut Çetesi Asker Kıyafeti
+ad:Followers of the Apocalypse	Kıyametin Takipçileri
+ad:Boomers	Bombacılar
+ad:Brotherhood of Steel	Çelik Kardeşliği
+ad:Great Khans	Büyük Kağanlar
+ad:Caesar's Legion	Caesar'ın Lejyonu
+ad:Light Machine Gun	Hafif Makineli Tüfek
+ad:Ripper	Kesici
+ad:Shoulder Mounted Machine Gun	Omuza Monteli Makineli Tüfek
+ad:Arc Welder	Ark Kaynak Makinesi
+ad:Heal Zap	İyileştirici Elektrik
+ad:Blade of the East	Doğunun Kılıcı
+ad:Blade of the West	Batının Kılıcı
+ad:A Light Shining in Darkness	Karanlıkta Parlayan Işık
+ad:Green Gecko Spit	Yeşil Kertenkele Tükürüğü
+ad:Salient Green	Yeşil Lokma
+ad:.45 Spr.	.45 Sup.
+ad:12ga DB	12ka EN
+ad:12 Gauge, Pulse Slug (GRA)	12 Kalibre, Manyetik Kurşun (GRA)
+ad:20 Gauge, Pulse Slug (GRA)	20 Kalibre, Manyetik Kurşun (GRA)
+ad:5.56mm, Match (Hand Load) (GRA)	5.56mm, Denk (El Yapımı) (GRA)
+ad:9mm, JHP (Hand Load) (GRA)	9mm, JHP (El Yapımı) (GRA)
+ad:5mm, JSP (Hand Load) (GRA)	5mm, JSP (El Yapımı) (GRA)
+ad:12.7mm Round (Hand Load) (GRA)	12.7mm Mermi (El Yapımı) (GRA)
+ad:9mm JHP	9mm JHP
+ad:5mm JSP	5mm JSP
+ad:12.7mm JHP	12.7mm JHP
+ad:Scotch	Viski
+ad:Irradiated Scotch	Radyasyonlu Viski
+ad:Weathered 10mm Pistol	Yıpranmış 10mm Tabanca
+ad:Boone's Scoped Hunting Rifle	Boone'un Dürbünlü Av Tüfeği
+ad:Hunting Rev. Match Barrel	Av Tabancası Hassas Namlusu
+ad:Assault Carb. Light Bolt	Saldırı Tüfeği Hafif Mekanizması
+ad:Assault Carb. Forged Receiver	Saldırı Tüfeği Dövme Gövdesi
+ad:Assault Carb. Ext. Mags	Saldırı Tüfeği Uzun Şarjörü
+ad:10mm SMG Extended Mags	10mm Hafif Makineli Uzun Şarjörü
+ad:10mm Pistol Extended Mags	10mm Tabanca Uzun Şarjörü
+ad:9mm Pistol Extended Mags	9mm Tabanca Uzun Şarjörü
+ad:Varmint Rifle Extended Mags	Serseri Tüfek Uzun Şarjörü
+ad:9mm SMG Light Bolt	9mm Hafif Makineli Hafif Mekanizması
+ad:Light MG Expanded Drums	Hafif Makineli Geniş Tamburu
+ad:Katana Authentic Blade	Katana Özgün Ağzı
+ad:Katana Balanced Grip	Katana Dengeli Kabzası
+ad:Laser Pistol Combat Sights	Lazer Tabancası Savaş Nişangâhı
+ad:Fight the Power!	İktidara Karşı Savaş!
+ad:Large Wasteland Tequila	Büyük Çorak Toprak Tekilası
+ad:Green Gecko Hide Belt	Yeşil Kertenkele Derisi Kemer
+ad:Tanned Green Gecko Hide	Tabaklanmış Yeşil Kertenkele Derisi
+ad:Tanned Golden Gecko Hide	Tabaklanmış Altın Kertenkele Derisi
+ad:Tanned Fire Gecko Hide	Tabaklanmış Ateş Kertenkelesi Derisi
+ad:Tanned Gecko Hide	Tabaklanmış Kertenkele Derisi
+ad:Green Gecko	Yeşil Kertenkele
+ad:Young Green Gecko	Yavru Yeşil Kertenkele
+ad:Medical Supply Kit	Tıbbi Malzeme Kiti
+ad:Contaminated Medical Supply Kit	Kirlenmiş Tıbbi Malzeme Kiti
+ad:Medical Supplies	Tıbbi Malzemeler
+ad:Medical Supply Cabinet	Tıbbi Malzeme Dolabı
+ad:Medical Cabinet	İlaç Dolabı
+ad:Medical Storage	Tıbbi Depo
+ad:Medical Brace	Tıbbi Destek
+ad:Medical Clipboard	Tıbbi Kayıt Panosu
+ad:Spare Medical Supplies	Yedek Tıbbi Malzemeler
+ad:Clinic Medical Supplies	Klinik Tıbbi Malzemeleri
+ad:Medical Emergency	Tıbbi Acil Durum
+ad:Medical Mystery	Tıbbi Gizem
+ad:Cash Register	Yazar Kasa
+ad:Water Valve	Su Vanası
+ad:Water Fountain	Su Çeşmesi
+ad:Water Tower Valve	Su Kulesi Vanası
+ad:Water Leak	Su Sızıntısı
+ad:The Water Situation	Su Durumu
+ad:Bad Water	Kötü Su
+ad:Good Water	İyi Su
+ad:Average Water	Vasat Su
+ad:Terrible Water	Berbat Su
+ad:Electrical Switch	Elektrik Şalteri
+ad:Corroded Electrical Switch	Paslanmış Elektrik Şalteri
+ad:East Power Electrical Switch	Doğu Güç Şalteri
+ad:Generator Main Power Switch	Jeneratör Ana Güç Şalteri
+ad:Door Switch	Kapı Düğmesi
+ad:Pre-War Book	Savaş Öncesi Kitap
+ad:Sheet Music Book	Nota Kitabı
+ad:Small Burned Book	Küçük Yanmış Kitap
+ad:Large Burned Book	Büyük Yanmış Kitap
+ad:Large Destroyed Book	Büyük Parçalanmış Kitap
+ad:Small Destroyed Book	Küçük Parçalanmış Kitap
+ad:Large Scorched Book	Büyük Kavrulmuş Kitap
+ad:Small Scorched Book	Küçük Kavrulmuş Kitap
+ad:Large Ruined Book	Büyük Harap Kitap
+ad:Small Ruined Book	Küçük Harap Kitap
+ad:Big Book of Science	Büyük Bilim Kitabı
+ad:You're SPECIAL!	Sen SPECIAL'sın!
+ad:Green Plate	Yeşil Tabak
+ad:White Plate	Beyaz Tabak
+ad:Dog Plate	Köpek Tabağı
+ad:White Mask	Beyaz Maske
+ad:Head Wrap	Baş Sargısı
+ad:Zombie Head	Zombi Kafası
+ad:Lawn Mower Blade	Çim Biçme Makinesi Bıçağı
+ad:Cook-Cook's Mangled Head	Cook-Cook'un Parçalanmış Kafası
+ad:Vault Lab Uniform	Sığınak Laboratuvar Üniforması
+ad:Lab Technician Outfit	Laboratuvar Teknisyeni Kıyafeti
+ad:Lesko's Lab Coat	Lesko'nun Laboratuvar Önlüğü
+ad:Arcade's Lab Coat	Arcade'in Laboratuvar Önlüğü
+ad:The Surgeon's Lab Coat	Cerrahın Laboratuvar Önlüğü
+ad:Arcade Gannon's Lab Coat	Arcade Gannon'ın Laboratuvar Önlüğü
+ad:Front Gate Key	Ön Kapı Anahtarı
+ad:Main Hall Key	Ana Salon Anahtarı
+ad:Storage Room Key	Depo Anahtarı
+ad:Storage Room Safe	Depo Kasası
+ad:Storage Room Terminal	Depo Terminali
+ad:Unlock Storage Room Doors	Depo Kapılarının Kilidini Aç
+ad:Gate Control Terminal	Kapı Kontrol Terminali
+ad:Lock Gate	Kapıyı Kilitle
+ad:Gun Runner Gate Key	Silah Simsarları Kapı Anahtarı
+ad:White Leg Mongrel	Beyaz Bacaklar Köpeği
+ad:Large White Leg Mongrel	İri Beyaz Bacaklar Köpeği
+ad:White Leg Key	Beyaz Bacaklar Anahtarı
+ad:Hollow Log	İçi Boş Kütük
+ad:Caps Lock	Caps Lock
+ad:Personal Log	Kişisel Kayıt
+ad:Security Log	Güvenlik Kaydı
+ad:Status Log	Durum Kaydı
+ad:Cloning Log	Klonlama Kaydı
+ad:Vault Status Log	Sığınak Durum Kaydı
+ad:V34 Reactor Log	V34 Reaktör Kaydı
+ad:V34 Boomer Log	V34 Bombacı Kaydı
+ad:V34 North Gate Warning Note	V34 Kuzey Kapısı Uyarı Notu
+ad:Flight Control Log	Uçuş Kontrol Kaydı
+ad:Control Tower Log	Kontrol Kulesi Kaydı
+ad:Control Tower Access Log	Kontrol Kulesi Erişim Kaydı
+ad:Accident Report Log	Kaza Raporu Kaydı
+ad:Accessing Log...	Kayda erişiliyor...
+ad:Post-War Audio Log	Savaş Sonrası Ses Kaydı
+ad:Erasmus' Log	Erasmus'un Kaydı
+ad:Lab Reports	Laboratuvar Raporları
+ad:Transfer Control To This Station.	Denetimi Bu İstasyona Aktar.
+ad:East Station Status	Doğu İstasyonu Durumu
+ad:West Station Status	Batı İstasyonu Durumu
+ad:Head of State	Devlet Başkanı
+ad:Shoot 'em in the Head	Kafalarından Vur
+ad:Movement and Combat	Hareket ve Dövüş
+ad:Head Topside.	Yukarı Çık.
+ad:At Camp	Kampta
+ad:Can You Find it in Your Heart?	Yüreğin El Verir mi?
+ad:Left My Heart	Kalbimi Bıraktım
+ad:Cold, Cold Heart	Buz Gibi Bir Kalp
+ad:Let There Be Light!	Işık Olsun!
+ad:The White Wash	Badana
+ad:Like Water For Stealth Boys	Gizli Çocuk İçin Su Gibi
+ad:You Run Barter Town	Takas Kasabası Senden Sorulur
+ad:Healthy Glow	Sağlıklı Işıltı
+ad:At a Loss for Words	Söyleyecek Söz Yok
+ad:Knocked Up	Sopalı Usta
+ad:A Matter of Heart	Yürek Meselesi
+ad:A Matter of Perception	Algı Meselesi
+ad:...And Boy are My Arms Tired	...Kollarım da Koptu
+ad:You'll Blind Somebody	Birini Kör Edeceksin
+ad:Up Closer	Daha Yakından
+ad:Up Close	Yakından
+ad:Up to the Challenge	Zorluklara Hazır
+ad:Just Point and Click	Nişan Al ve Tıkla
+ad:Nuke it From Orbit	Yörüngeden Nükle
+ad:All For One	Hepimiz Birimiz İçin
+ad:Safety Deposit Box	Kiralık Kasa
+ad:Cash Out	Kazancını Al
+ad:Having a Ball	Keyif Çatmak
+ad:Authority Issues	Otorite Sorunu
+ad:Coin Operator	Jetonla Çalışır
+ad:Old World Gourmet	Eski Dünya Gurmesi
+ad:And Stay Back	Uzak Dur
+ad:Elijah's Ramblings	Elijah'ın Sayıklamaları
+ad:Unclean Living	Kirli Yaşam
+ad:Loose Ends	Yarım Kalan İşler
+ad:Free Chips	Bedava Fişler
+ad:Sierra Madre Slugs	Sierra Madre Jetonları
+ad:Sierra Madre Souvenir Aficionado	Sierra Madre Hatıra Tutkunu
+ad:Camel of the Mojave	Mojave Devesi
+ad:Demolition Charge	Yıkım Şarjı
+ad:Surprise Aid Item	Sürpriz Tıbbi Eşya
+ad:Yum Yum Deviled Eggs	Yum Yum Baharatlı Yumurta
+ad:Pork N Beans	Etli Fasulye
+ad:Pork N' Beans	Etli Fasulye
+ad:Irr. Pork N' Beans	Rad. Etli Fasulye
+ad:Hologram Starlet Faction	Yıldız Hologramları
+# Yabancı adların okunan son hecesi: ek uyumu bununla bulunur (Caesar'ın, NCR'nin)
+ek:NCR	re
+ek:Caesar	ar
+ek:Kaisar	ar
+ek:Strip	ip
+ek:Vegas	as
+ek:Cass	as
+ek:Jonas	as
+ek:House	us
+ek:Mobius	us
+ek:Lanius	us
+ek:Lucius	us
+ek:Festus	us
+ek:Marcus	us
+ek:Decanus	us
+ek:Dorus	us
+ek:Cerberus	us
+ek:Erasmus	us
+ek:Mojave	vi
+ek:Benny	ni
+ek:Kimball	al
+ek:Primm	im
+ek:Divide	ayd
+ek:Freeside	ayd
+ek:Westside	ayd
+ek:McCarran	an
+ek:Klein	an
+ek:Morgan	an
+ek:Dog	og
+ek:Pip-Boy	oy
+ek:Pipboy	oy
+ek:PipBoy	oy
+ek:Nelson	on
+ek:Zion	on
+ek:Gunderson	on
+ek:Jackson	on
+ek:Anderson	on
+ek:Johnson	on
+ek:Gibson	on
+ek:Watson	on
+ek:Dixon	on
+ek:Bannon	on
+ek:REPCONN	on
+ek:Securitron	on
+ek:Legion	on
+ek:Nipton	on
+ek:Megaton	on
+ek:Tuscon	on
+ek:Jason	on
+ek:Canyon	on
+ek:Sloan	on
+ek:Stone	on
+ek:Brimstone	on
+ek:Gannon	on
+ek:Boston	on
+ek:Wilson	on
+ek:Gomorrah	rah
+ek:Elijah	car
+ek:Kurye	ye
+ek:Sorrows	ovs
+ek:Auto-Doc	ok
+ek:Cook-Cook	ok
+ek:Grelok	ok
+ek:Rex	eks
+ek:Med-X	eks
+ek:Nellis	is
+ek:Chris	is
+ek:James	is
+ek:Novac	ak
+ek:ED-E	i
+ek:Betsy	i
+ek:Lily	i
+ek:Andy	i
+ek:Lucy	i
+ek:Henry	i
+ek:Keely	i
+ek:Eddie	i
+ek:Reilly	i
+ek:Cassidy	i
+ek:Tenpenny	i
+ek:Trudy	i
+ek:Tommy	i
+ek:McLafferty	i
+ek:McCaffery	i
+ek:McCafferty	i
+ek:Moriarty	i
+ek:Polatli	i
+ek:Dhatri	i
+ek:Usanagi	i
+ek:Li	i
+ek:Vikki	i
+ek:Sweetie	i
+ek:Charlie	i
+ek:Kenny	i
+ek:Sammy	i
+ek:Manny	i
+ek:Emily	i
+ek:Hope	op
+ek:Cachino	no
+ek:Tampico	no
+ek:Moreno	no
+ek:Reno	no
+ek:Domino	no
+ek:Sinclair	er
+ek:Oliver	er
+ek:Pacer	er
+ek:Crocker	er
+ek:Motor-Runner	er
+ek:Hostetler	er
+ek:Mortimer	er
+ek:Reisler	er
+ek:Parker	er
+ek:Walter	er
+ek:Denver	er
+ek:Followers	ers
+ek:Boomers	ırs
+ek:Gangers	ırs
+ek:Rangers	ırs
+ek:Moore	ur
+ek:Daniel	el
+ek:Miguel	el
+ek:Gabriel	el
+ek:Mitchell	el
+ek:Ethel	el
+ek:Dean	in
+ek:Christine	in
+ek:Hardin	in
+ek:Keene	in
+ek:Graham	am
+ek:Hologram	am
+ek:Adam	am
+ek:Vera	ra
+ek:Sarah	ra
+ek:McNamara	ra
+ek:Veronica	ra
+ek:Lupa	ra
+ek:Tabitha	ta
+ek:Violetta	ta
+ek:Joshua	va
+ek:Melissa	sa
+ek:Ana	na
+ek:Martina	na
+ek:Joana	na
+ek:Gloria	ya
+ek:Vance	ens
+ek:Vulpes	es
+ek:Ralph	elf
+ek:Colorado	o
+ek:Dorado	o
+ek:RobCo	o
+ek:Ringo	o
+ek:Santiago	o
+ek:Angelo	o
+ek:Leo	o
+ek:Lorenzo	o
+ek:Nero	o
+ek:Navarro	o
+ek:Echo	o
+ek:Bravo	o
+ek:Boone	un
+ek:Cooke	uk
+ek:Troike	ke
+ek:Arcade	eyd
+ek:Diane	en
+ek:Rush	aş
+ek:Butch	uç
+ek:Raul	ul
+ek:Astor	or
+ek:Victor	or
+ek:Prospector	or
+ek:Hsu	u
+ek:Arefu	u
+# New Vegas / Fallout 3: rütbe ve hitaplar
+# (yalnız İngilizcesinde o sözcük bir addan önce geçiyorsa)
+unvan:First Sergeant	Başçavuş
+unvan:Drill Sergeant	Talim Çavuşu
+unvan:Major	Binbaşı
+unvan:Captain	Yüzbaşı
+unvan:Private	Er
+unvan:Sergeant	Çavuş
+unvan:Lieutenant	Teğmen
+unvan:Colonel	Albay
+unvan:Corporal	Onbaşı
+unvan:Doctor	Doktor
+unvan:Chief	Şef
+unvan:Father	Peder
+unvan:President	Başkan
+unvan:Mr.	Bay
+unvan:Mrs.	Bayan
+unvan:Ms.	Bayan
+unvan:Miss	Bayan
+unvan:Elder	Kıdemli
+unvan:Scribe	Kâtip
+unvan:Ambassador	Büyükelçi
+unvan:Quartermaster	Levazımcı
+unvan:Sheriff	Şerif
+unvan:Deputy	Şerif Yardımcısı
+unvan:Trooper	Asker
+unvan:Paladin	Şövalye
+unvan:Ranger	Korucu
+unvan:Old Lady	Yaşlı
+# Grup ve yer adları tek karşılıkla geçer; sonu * olanlar tamlamadır (Topluluğu'na)
+terim:Followers of the Apocalypse|Kıyametin Followers'i,Kıyametin Followers'ı,Kıyamet Followers'i,Kıyamet Followers'ı,Apocalypse'in Followers'i,Apocalypse Followers'i,Followers of the Apocalypse,Kıyametin Followers	Kıyametin Takipçileri*
+terim:Followers|Followers	Takipçiler
+terim:Follower|Follower	Takipçi
+terim:Great Khans|Büyük Hanlar,Büyük Khanlar,Büyük Khans,Great Khans	Büyük Kağanlar
+terim:Great Khan|Büyük Han,Büyük Khan,Great Khan	Büyük Kağan
+terim:Boomers|Boomers	Bombacılar
+terim:Boomer|Boomer	Bombacı
+terim:Powder Gangers|Powder Gangers	Barut Çetesi*
+terim:Powder Ganger|Powder Ganger	Barut Çeteli
+terim:Gun Runners|Gun Runners,Silah Kaçakçıları	Silah Simsarları*
+terim:White Glove Society|White Eldiven Topluluğu,White Glove Topluluğu,White Glove Society	Beyaz Eldiven Topluluğu*
+terim:White Glove|White Eldiven,White Glove	Beyaz Eldiven
+terim:Fiends|Fiends,Şeytanlar,İblisler	Zalimler
+terim:Fiend|Fiend	Zalim
+terim:Freeside|Freeside	Serbest Bölge
+terim:Strip|Şerit	Strip
+terim:Crimson Caravan|Kızıl Karavan,Crimson Caravan	Kızıl Kervan
+terim:Elder|Mürver	Kıdemli
+terim:NCR Ranger|NCR Ranger	NCR Korucusu*
+terim:Rangers|Rangers	Korucular
+terim:Ranger|Ranger	Korucu
+terim:Omertas|Ömertalar,Ömertaş	Omertalar
+terim:Searchlight|Projektör	Searchlight
+terim:Forlorn Hope|Umutsuz Umut,Kimsesiz Umut,Ümitsiz Umut,Terkedilmiş Umut,Umutsuz Beklenti	Forlorn Hope
+terim:Caesar's Legion|Caesar's Legion,Caesar'in Legion'u,Caesar Legion	Caesar'ın Lejyonu*
+terim:Legion|Legion	Lejyon
+terim:Brotherhood|Brotherhood	Kardeşlik
+terim:Courier|Courier	Kurye
+terim:Ghoul|Ghoul,Gulyabani	Hortlak
+terim:Ghouls|Ghouls	Hortlaklar
+terim:Super Mutant|Super Mutant	Süper Mutant
+terim:Deathclaw|Deathclaw,Ölümpençesi,Ölümpençe	Ölümcülpençe
+terim:Gecko|Gecko	Kertenkele
+terim:Chairmen|Chairmen	Reisler
+terim:caps|caps	kapak
+terim:Camp Forlorn Hope|Camp Forlorn Hope	Forlorn Hope Kampı*
+terim:Camp McCarran|Camp McCarran	McCarran Kampı*
+terim:Camp Searchlight|Camp Searchlight	Searchlight Kampı*
+terim:Camp Golf|Camp Golf	Golf Kampı*
+terim:Camp Guardian|Camp Guardian	Guardian Kampı*
+ek:Searchlight	ayt
+ek:Lejyon	on
+ek:Bölge	ge
+ek:Kervan	an
+ek:Kardeşlik	ik
+ek:Dünya	ya
+ad:Followers Doctor Coat	Takipçiler Doktor Önlüğü
+ad:Followers Lab Coat	Takipçiler Laboratuvar Önlüğü
+ad:Powder Ganger Camp East	Barut Çetesi Doğu Kampı
+ad:Powder Ganger Camp West	Barut Çetesi Batı Kampı
+ad:Powder Ganger Camp North	Barut Çetesi Kuzey Kampı
+ad:Powder Ganger Camp South	Barut Çetesi Güney Kampı
+ek:Commonwealth	elt
+ek:Nuka-World	örd
+ek:Burd	örd
+ek:Prydwen	en
+ek:Haylen	en
+ek:Allen	en
+ek:Arlen	en
+ek:Maven	en
+ek:Traven	en
+ek:Aren	en
+ek:Kellen	en
+ek:Prime	aym
+ek:Shaun	on
+ek:Maxson	on
+ek:Malone	on
+ek:Dagon	on
+ek:Harkon	on
+ek:Falion	on
+ek:Danse	ens
+ek:DiMA	ma
+ek:Dima	ma
+ek:Colter	er
+ek:Winter	er
+ek:Piper	er
+ek:Roger	er
+ek:Mercer	er
+ek:Dwemer	er
+ek:Dunmer	er
+ek:Bosmer	er
+ek:Chimer	er
+ek:Altmer	er
+ek:Cassynder	er
+ek:Henantier	er
+ek:Kleppr	er
+ek:Hancock	ok
+ek:Jack	ek
+ek:Valentine	ayn
+ek:Morvayn	ayn
+ek:Resdayn	ayn
+ek:Avulstein	ayn
+ek:Ingram	am
+ek:Stockton	ın
+ek:Bradberton	ın
+ek:Deacon	ın
+ek:Skuldafn	ın
+ek:Cito	to
+ek:Earl	örl
+ek:Jearl	örl
+ek:McDonough	ug
+ek:Ezra	ra
+ek:Kendra	ra
+ek:Herma-Mora	ra
+ek:Umbra	ra
+ek:Tyra	ra
+ek:Sturges	is
+ek:Ashes	is
+ek:Rhys	is
+ek:Sedarys	is
+ek:Eltrys	is
+ek:Indarys	is
+ek:SAB	ab
+ek:Pickman	an
+ek:Clarke	ark
+ek:Rachel	el
+ek:Campbell	el
+ek:Tamriel	el
+ek:Joe	o
+ek:Stimpak	ak
+ek:Miraak	ak
+ek:Ejderkonak	ak
+ek:Hevnoraak	ak
+ek:Mauhulakh	ak
+ek:Jak	ak
+ek:Gilda	da
+ek:Ysolda	da
+ek:Shank	enk
+ek:Mags	egs
+ek:Magnolia	ya
+ek:Arcadia	ya
+ek:Almalexia	ya
+ek:Jyllia	ya
+ek:Duff	af
+ek:Jared	ed
+ek:Strong	ong
+ek:RadAway	ey
+ek:Issızkent	ent
+ek:Solstheim	eym
+ek:Newheim	eym
+ek:Falkreath	at
+ek:Sheogorath	at
+ek:Malacath	at
+ek:Sovngarde	de
+ek:Serana	na
+ek:Nocturnal	al
+ek:Bal	al
+ek:Pelinal	al
+ek:Ahzidal	al
+ek:Faendal	al
+ek:Cheydinhal	al
+ek:Ysgramor	or
+ek:Skjor	or
+ek:Thongvor	or
+ek:Cicero	ro
+ek:Maro	ro
+ek:Fırtınapelerin	in
+ek:Jensine	in
+ek:Muurine	in
+ek:Arkay	ay
+ek:Athay	ay
+ek:Neloth	ot
+ek:Karliah	ah
+ek:Barenziah	ah
+ek:Calcelmo	mo
+ek:Kyne	ne
+ek:Torygg	ig
+ek:Apokrif	if
+ek:Mephala	la
+ek:Aela	la
+ek:Balgruuf	uf
+ek:Valerica	ka
+ek:Harald	ald
+ek:Crescius	us
+ek:Hroggar	ar
+ek:Vile	ayl
+ek:Eadwyre	ir
+ek:Vilkas	as
+ek:Urag	ag
+ek:Irkngthand	and
+ek:Savos	os
+ek:Idgrod	od
+ek:Valdr	ır
+ek:Gorm	orm
+ek:Syl	il
+ek:Neville	il
+ek:Oreyn	eyn
+ek:Lachance	ans
+ek:Ulrich	ih
+ek:Kud-Ei	i
+ek:Nels	els
+ek:Hale	eyl
+ek:Lynch	inç
+# <sigh> gibi açılı ayraçlı ses ve durum notları
+ses:lie	yalan
+ses:sigh	iç çeker
+ses:sighs	iç çeker
+ses:cough	öksürür
+ses:coughs	öksürür
+ses:coughing	öksürük
+ses:hacking cough	kuru öksürük
+ses:wheezing cough	hırıltılı öksürük
+ses:disgusting hacking cough	iğrenç kuru öksürük
+ses:howl	uluma
+ses:howling	uluma
+ses:hissing	tıslama
+ses:growl	hırlama
+ses:growls	hırlar
+ses:growling	hırlama
+ses:growling noises	hırlama sesleri
+ses:grunt	homurtu
+ses:grunts	homurdanır
+ses:bored grunt	bıkkın homurtu
+ses:heavy grunt	ağır homurtu
+ses:strenuous grunt	zorlanma homurtusu
+ses:bark	hav
+ses:pant	soluma
+ses:whine	inleme
+ses:whimper	inilti
+ses:whimpering	inilti
+ses:grumble	homurdanma
+ses:grumbles	homurdanır
+ses:grumbles to himself	kendi kendine homurdanır
+ses:mumbles to himself	kendi kendine mırıldanır
+ses:belches	geğirir
+ses:burp	geğirti
+ses:aroo	auuu
+ses:yawn	esneme
+ses:yawns	esner
+ses:gurgle	guruldama
+ses:death gurgle	can çekişme hırıltısı
+ses:unintelligible	anlaşılmıyor
+ses:shriek	çığlık
+ses:static	parazit
+ses:morse code clicking	mors kodu tıkırtısı
+ses:screaming in fear	korkuyla bağırır
+ses:screaming in pain	acıyla bağırır
+ses:sobbing in pain	acıyla hıçkırır
+ses:sob	hıçkırık
+ses:sobs	hıçkırır
+ses:crying	ağlama
+ses:clears throat	boğazını temizler
+ses:giggles	kıkırdar
+ses:giggling	kıkırdama
+ses:groan	inleme
+ses:moan	inleme
+ses:zap	cızırtı
+ses:zot	cızırtı
+ses:whistles tunelessly	ahenksizce ıslık çalar
+ses:whistling tunelessly	ahenksizce ıslık çalar
+ses:whistle	ıslık
+ses:hic	hık
+ses:hiccup	hıçkırık
+ses:hiccups	hıçkırır
+ses:click	klik
+ses:sniffing	koklama
+ses:sniffs	burnunu çeker
+ses:sniff	burnunu çeker
+ses:snort	burnundan solur
+ses:slap	tokat
+ses:pounding noise	gümbürtü
+ses:mooing	böğürme
+ses:humming	mırıldanma
+ses:humming a tune	ezgi mırıldanır
+ses:drunken muttering	sarhoş mırıltısı
+ses:hocks something up	balgam çıkarır
+ses:battle cry	savaş narası
+ses:turret beep	taret biplemesi
+ses:incoherent screams	anlaşılmaz çığlıklar
+ses:strange breathing	tuhaf nefes sesi
+ses:sound of spitting	tükürme sesi
+ses:wheeze	hırıltı
+ses:gulp	yutkunma
+ses:takes a deep breath	derin nefes alır
+ses:take a deep breath	derin nefes al
+ses:elevator music	asansör müziği
+ses:sinister laugh	uğursuz kahkaha
+ses:laughter	kahkaha
+ses:relieved smile	rahatlamış gülümseme
+ses:cheering	tezahürat
+ses:attention	dikkat
+ses:access denied	erişim engellendi
+ses:redacted	sansürlendi
+ses:redcated	sansürlendi
+ses:deleted	silindi
+ses:deleted by user	kullanıcı sildi
+ses:error	hata
+ses:error: spotlight destroyed	hata: projektör yok edildi
+ses:error: spotlight busy	hata: projektör meşgul
+ses:error no file found	hata: dosya bulunamadı
+ses:waiting for eyebot to return	EyeBot'un dönmesi bekleniyor
+ses:remote system lockdown active	uzaktan sistem kilidi etkin
+ses:authorized user credentials required	yetkili kullanıcı bilgisi gerekli
+ses:local perimeter assault detected	çevreye saldırı algılandı
+ses:total system lockdown initiated	tam sistem kilidi başlatıldı
+ses:lockdown in effect until conflict resolved	çatışma bitene kadar kilit sürecek
+ses:active scan in progress	tarama sürüyor
+ses:no turrets connected	bağlı taret yok
+ses:no protectron connected	bağlı Protectron yok
+ses:connection lost	bağlantı koptu
+ses:unsafe levels of radiation	tehlikeli radyasyon düzeyi
+ses:administrative override	yönetici yetkisi
+ses:emergency shutdown	acil kapatma
+ses:launch imminent	fırlatma an meselesi
+ses:message contents deleted	ileti içeriği silindi
+ses:deletion event log generated	silme kaydı oluşturuldu
+ses:missing name	isim yok
+ses:active	etkin
+ses:command	komut
+ses:data corrupt	veri bozuk
+ses:corruption	veri bozuk
+ses:most recent	en yeni
+ses:transfer audio record	ses kaydını aktar
+ses:secure room	odayı güvenceye al
+ses:open cell door	hücre kapısını aç
+ses:unlock doors	kapıların kilidini aç
+ses:arm security systems	güvenlik sistemlerini kur
+ses:disarm security system	güvenlik sistemini kapat
+ses:begin file	dosya başı
+ses:end file	dosya sonu
+ses:memo	not
+ses:unpaid	ödenmedi
+ses:hotkey command	kısayol komutu
+ses:untranslatable	çevrilemez
+ses:client name goes here	müşteri adı buraya
+ses:dungeon name goes here	zindan adı buraya
+ses:city name	şehir adı
+ses:give a nuka-cola quantum	bir Nuka-Cola Quantum ver
+ses:give him your weapons	silahlarını ona ver
+ses:spit on the sweetroll and give it to him	tatlı çöreğe tükürüp ona ver
+ses:give 1 water	1 su ver
+ses:give purified water	arıtılmış su ver
+ses:jingle purse of 100 caps	100 kapaklık keseyi şıngırdat
+ses:say nothing	hiçbir şey söyleme
+ses:continue to say nothing	sessiz kalmaya devam et
+terim:Goodsprings|Güzelbaharlar,Goodsprings	Güzelpınar
+terim:Bitter Springs|Acı Baharlar,Bitter Yaylar,Bitter Springs	Acıpınar
+terim:Red Rock Canyon|Kızıl Kaya Kanyon,Red Rock Kanyonu,Red Rock Canyon	Kızıl Kaya Kanyonu*
+terim:Boulder City|Boulder City	Kaya Kent
+terim:Cottonwood Cove|Cottonwood Cove	Cottonwood Koyu*
+terim:Silver Rush|Gümüş Rush,Silver Rush	Gümüşe Hücum
+terim:Atomic Wrangler|Atomic Wrangler	Atomik Kovboy
+terim:Lucky 38|Lucky 38	Şanslı 38
+terim:White Legs|White Legs	Beyaz Bacaklar
+terim:Dead Horses|Dead Horses,Ölü Beygirler	Ölü Atlar
+terim:Dead Horse|Ölü Beygir	Ölü At
+terim:New Canaan|New Canaan	Yeni Canaan
+terim:Stealth Boy|Stealth Boy,GörünmezÇocuk,Görünmez Çocuk	Gizli Çocuk
+terim:Westside|Batı Tarafı,Westside	Batı Yakası*
+terim:Remnant|Remnants	Geriye Kalanlar
+terim:Gutsy|Bay Gusty,Bay Gutsy	Bay Cesur
+terim:Protectron|Protektron	Protectron
+terim:Radscorpion|Radakarep	Radakrep
+terim:Aerotech|Aeroteknoloji	Aerotech
+terim:Tunneler|Tünel Açıcı,Tunneler,Tunnelers	Tünelci
+terim:Think Tank|Think Tank,Düşünce Tankı	Beyin Takımı*
+terim:Big Empty|Big Empty,Big Boş	Büyük Boş
+terim:Black Mountain|Black Mountain	Kara Dağ
+terim:Hidden Valley|Hidden Valley	Gizli Vadi
+terim:caps|kep,kaps	kapak
+terim:Camp McCarran|Mccarran Kampı	McCarran Kampı*
+yama:get McNamara out of that chair|Mürverlik	Kıdemlilik
+yama:he must be replaced|Mürver mutlaka	Kıdemli mutlaka
+yama:bringing this up with the Elder|Kendin Mürverliğe gelmeyi hiç denedin mi?	Bunu Kıdemliye kendin açmayı denedin mi?
+yama:kind of short on caps|büyük harfler konusunda biraz eksiğim	kapak konusunda biraz eksiğim
+yama:What's wrong?|Why? Sorun	Neden? Sorun
+yama:Head Scribe|Head Kâtip	Baş Kâtip
+ek:Hücum	um
+ek:Kovboy	oy
+ek:Kent	ent
+ek:Canaan	an
+ek:Dağ	ağ
+ek:Güzelpınar	ar
+ek:Acıpınar	ar
+ek:Protectron	on
+ek:Aerotech	ek
+ses:draw weapon	silahını çek
+ses:reputation check	ün sınaması
+ses:medicine options	tıp seçenekleri
+ses:end	son
+ad:You left ED-E behind in Ulysses' Temple - not that you needed the help anyway. As long as you have no companions, your attacks inflict +10 percent damage and you have +10 percent accuracy in VATS.	ED-E'yi Ulysses'in Tapınağı'nda bıraktın; zaten yardıma ihtiyacın yoktu. Yanında yoldaş olmadığı sürece saldırıların yüzde 10 fazla hasar verir ve VATS'ta isabetin yüzde 10 artar.
+ad:Isaac,\n\nI need to increase the number of weapons and crates of ammunition from our previous arrangement.  Things might heat up with Caesar's Legion again and we'd like to be prepared.  We need to increase the number of weapons by 25% and ammunition by 50%.\n\n-Contreras	Isaac,\n\nÖnceki anlaşmamızdaki silah ve cephane sandığı sayısını artırmam gerekiyor. Caesar'ın Lejyonu ile işler yeniden kızışabilir, hazırlıklı olmak istiyoruz. Silahları %25, cephaneyi %50 artırmamız lazım.\n\n-Contreras
+ad:C'mon guy.  You're no merchant.  You've got Ranger all over you.	Hadi ama dostum. Sen tüccar falan değilsin. Her hâlinden Korucu olduğun belli.
+ad:Who are you anyway.	Sen kimsin ki zaten.
+ad:[Ladykiller] Miss Cassidy... are you flirting with me?	[Çapkın] Bayan Cassidy... benimle flört mü ediyorsunuz?
+ad:Hold still. <Deactivate the charge and remove her collar>	Kıpırdama. <Patlayıcıyı devre dışı bırak ve tasmasını çıkar>
+ad:Hold still! <Deactivate the charge and remove his collar>	Kıpırdama! <Patlayıcıyı devre dışı bırak ve tasmasını çıkar>
+ad:And now Nat King Cole, reminding us what really matters with "Love Me As Though There Were No Tomorrow." Because in New Vegas, hey, you never know.	Ve şimdi Nat King Cole, "Love Me As Though There Were No Tomorrow" ile bize asıl önemli olanı hatırlatıyor. Çünkü New Vegas'ta yarının ne getireceği hiç belli olmaz.
+ad:Initial tests of the override system are promising. Against unsecured or lightly-encrypted targets, the Eyebots have a 98% success rate.	Geçersiz kılma sisteminin ilk testleri umut verici. Korumasız ya da zayıf şifreli hedeflere karşı Gözbotların başarı oranı %98.
+ad:Well, now that you've sweet-talked me...	Eh, madem bu kadar tatlı dil döktün...
+ad:Uh oh.	Eyvah.
+ad:... Huh?	... Ha?
+ad:[Christine points at mine, then taps her temple.]	[Christine benimkini gösterir, sonra şakağına dokunur.]
+ad:[FAILED] Naw, why don't you just get out of here?	[BAŞARISIZ] Yok, sen en iyisi buradan çek git.
+ad:[She calls up the local map of the Puesta del Sol Switching Station, zooms in. Her intent expression loses some of its edge as she notes the marker.]	[Puesta del Sol Şalt İstasyonu'nun haritasını açıp yakınlaştırır. İşareti fark edince yüzündeki gergin ifade biraz yumuşar.]
+ad:[She shakes her head, draws the two fingers together, then shakes her head more emphatically.]	[Başını iki yana sallar, iki parmağını birleştirir, sonra başını daha kararlı biçimde sallar.]
+ad:[The holographic cashier faces you, flickering. It seems to be waiting for you to speak.]	[Hologram veznedar titreyerek sana dönüyor. Konuşmanı bekliyor gibi.]
+ad:[Do your best attempts at first aid to treat Snuffles' injured leg.]	[Snuffles'ın yaralı bacağına elinden geldiğince ilk yardım yap.]
+ad:[INT/PER] Hey, that wasn't the right response for the password!	[ZEK/ALG] Hey, bu parolanın doğru karşılığı değildi!
+ad:< Waking Cloud talks about the sappers / traps >	< Waking Cloud istihkâmcıları / tuzakları anlatır >
+ad:<Black Widow/Lady's Man Options>	<Karadul/Çapkın Seçenekleri>
+ad:<Medicine Check - Bye Bye Love>	<Tıp Sınaması - Elveda Aşkım>
+ad:<Speech for allowing meds>	<İlaca izin için Hitabet>
+ad:<Roof Guard Warning Dialogs>	<Çatı Muhafızı Uyarıları>
+ad:<Talks about being a rancher>	<Çiftçiliğini anlatır>
+ad:Tank	Depo
+ad:Aggr.	Sald.
+ad:BB	Saçma
+ad:Dean Hologram	Dean Hologramı
+ad:Starlet Hologram	Yıldız Hologramı
+ad:NightStalker	Gecegezer
+ad:RE: Bannon	YNT: Bannon
+yama:He was our Elder when|Mürverimizdi	Kıdemlimizdi

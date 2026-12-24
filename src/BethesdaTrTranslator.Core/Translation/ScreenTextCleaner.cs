@@ -13,21 +13,32 @@ namespace BethesdaTrTranslator.Core.Translation
         private static readonly Regex ArticleRx = new(@"(?<![\p{L}\p{N}""“'’.\-]|\p{L} )[Tt]he (?=\p{Lu}\p{L})|(?<=\p{Ll} )[Tt]he (?=\p{Lu}\p{L})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
         private static readonly Regex EpithetRx = new(@"\p{Lu}[\p{L}'’]* the $", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-        public static void Apply(IEnumerable<TranslatableEntry> entries) =>
+        public static void Apply(IEnumerable<TranslatableEntry> entries, GameType? game = null) =>
             System.Threading.Tasks.Parallel.ForEach(entries, e =>
             {
                 if (string.IsNullOrWhiteSpace(e.TranslatedText)) return;
                 bool same = e.TranslatedText == e.OriginalText;
                 // Çevrilmeyen kod adları (betik, dosya yolu) olduğu gibi kalır; ekranda görünen adlar temizlenir.
                 if (same && (e.SourceKind == TextSourceKind.PapyrusScript || e.SubrecordType == "VMAD")) return;
-                string text = Clean(e.OriginalText, e.TranslatedText);
-                if (text != e.TranslatedText && TagProtector.IsEngineSafe(e.OriginalText, text)) e.TranslatedText = text;
+                // <Kaşını kaldır.> gibi oyuncu seçimleri etikete benzediği için önceki adımlarda atlanabilir.
+                string text = e.OriginalText.TrimStart().StartsWith('<') && ModUiLabels.TryGetName(e.OriginalText.Trim(), out string curated)
+                    ? curated : Clean(e.OriginalText, e.TranslatedText, game);
+                if (text != e.TranslatedText && TagProtector.IsEngineSafe(e.OriginalText, text))
+                {
+                    e.TranslatedText = text;
+                    // Özgün bırakılan kişi adında da rütbe Türkçe olur: Private Edwards → Er Edwards.
+                    if (same && !e.QualityValidated) { e.QualityValidated = true; e.Status = TranslationEntryStatus.GlossaryMatched; }
+                }
             });
 
-        public static string Clean(string english, string text)
+        public static string Clean(string english, string text, GameType? game = null)
         {
             text = RuneText(PlainPunctuation(BookCover.Fix(english, ModUiLabels.ApplyPatches(english, FalseFriends(english, text)))));
-            if (text == PlainPunctuation(english) || !TurkishTextHeuristics.LooksTurkish(text)) return text;
+            text = AngleNotes.Apply(text);
+            if (FalloutTermUnifier.Applies(game)) text = FalloutTermUnifier.Fix(english, text);
+            if (text == PlainPunctuation(english)) return text;
+            text = NameSuffixFixer.Fix(text);
+            if (!TurkishTextHeuristics.LooksTurkish(text)) return text;
             // Tırnaklı adlar ("The Lusty..."), lakaplar ("Fryssa the Wide") ve etiketler korunur.
             var parts = Regex.Split(text, "(\"[^\"\\r\\n]*\"|<[^<>]*>)");
             for (int i = 0; i < parts.Length; i++)

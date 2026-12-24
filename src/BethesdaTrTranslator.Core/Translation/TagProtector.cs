@@ -18,7 +18,7 @@ namespace BethesdaTrTranslator.Core.Translation
     {
         // Order matters: longest/most specific patterns first.
         internal static readonly Regex TokenPattern = new(
-            @"(<(?!<?[^<>=]* [^<>=]*>>)[^>]+>%?|&[A-Za-z][A-Za-z0-9_]*;|\[(?:pip-?boy|vats|special|camp)\]|\b(?:S\.P\.E\.C\.I\.A\.L|V\.A\.T\.S|C\.A\.M\.P)\.|\[pagebreak\]|\[[A-Za-z]+=[^\[\]]*\]|\[(?:Activate|Jump|Sprint|Sneak|Crouch|Attack|Left Attack(?:/Block)?|Right Attack(?:/Block)?|Block|Shout|Power|Wait|Journal|Favorites|Tween Menu|Ready Weapon|Toggle POV|Run|Always Run|Auto-?Move|Forward|Back|Strafe Left|Strafe Right|Quick ?Save|Quick ?Load|Use|Reload|Grab|Pip-?Boy|Pipboy|Hotkey ?\d*|Melee|Throw|Bash|Workshop|Command|Favorites Menu|Quick Inventory|Map|Inventory|Magic|Skills|Sprint/Run)\]|\[/?(?:b|i|u|font[^\]]*|color[^\]]*)\]|\\n|\\r|\r\n|\n|\t|%(?:\d+\$)?[+\-#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[hlL]?[diuoxXfFeEgGaAcspn%]|\{\d+(?:,[^}]+)?(?::[^}]+)?\}|\$[A-Za-z][A-Za-z0-9_]{1,})",
+            @"(<(?!<?[^<>=]* [^<>=]*>>)(?!(?-i:[A-Z])[^<>=/]* [^<>=/]*>)[^>]+>%?|&[A-Za-z][A-Za-z0-9_]*;|\[(?:pip-?boy|vats|special|camp)\]|\b(?:S\.P\.E\.C\.I\.A\.L|V\.A\.T\.S|C\.A\.M\.P)\.|\[pagebreak\]|\[[A-Za-z]+=[^\[\]]*\]|\[(?:Activate|Jump|Sprint|Sneak|Crouch|Attack|Left Attack(?:/Block)?|Right Attack(?:/Block)?|Block|Shout|Power|Wait|Journal|Favorites|Tween Menu|Ready Weapon|Toggle POV|Run|Always Run|Auto-?Move|Forward|Back|Strafe Left|Strafe Right|Quick ?Save|Quick ?Load|Use|Reload|Grab|Pip-?Boy|Pipboy|Hotkey ?\d*|Melee|Throw|Bash|Workshop|Command|Favorites Menu|Quick Inventory|Map|Inventory|Magic|Skills|Sprint/Run)\]|\[/?(?:b|i|u|font[^\]]*|color[^\]]*)\]|\\n|\\r|\r\n|\n|\t|%(?:\d+\$)?[+\-#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[hlL]?[diuoxXfFeEgGaAcspn%]|\{\d+(?:,[^}]+)?(?::[^}]+)?\}|\$[A-Za-z][A-Za-z0-9_]{1,})",
             RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         private static readonly Regex RestorePattern = new(
@@ -105,6 +105,11 @@ namespace BethesdaTrTranslator.Core.Translation
 
         private static bool TokensMatch(string original, string? translated)
         {
+            // <sigh> gibi okunan notlar çevrilebilir; iki taraf da aynı karşılığa indirilerek karşılaştırılır.
+            original = AngleNotes.Apply(original ?? string.Empty);
+            translated = AngleNotes.Apply(translated ?? string.Empty);
+            if (original.StartsWith("[Attack] ", StringComparison.Ordinal) && translated.StartsWith("[Saldır] ", StringComparison.Ordinal)) (original, translated) = (original[9..], translated[9..]);
+
             if (PlaceholderResidue.IsMatch(translated ?? string.Empty) &&
                 !PlaceholderResidue.IsMatch(original ?? string.Empty))
                 return false;
@@ -187,7 +192,7 @@ namespace BethesdaTrTranslator.Core.Translation
         // Sonraki adımlar (yazım, üslup) metne küçük dokunuşlar yapar; aynı kitabın düzeltilmiş hali de güvenli sayılmalı.
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> TrustedOriginals = new(StringComparer.Ordinal);
         private static bool IsTrusted(string? original, string? translated) =>
-            translated != null && (TrustedLayouts.ContainsKey(translated) ||
+            translated != null && (original is { Length: > 2 } && original[0] == '<' && ModUiLabels.TryGetName(original, out string curated) && curated == translated || TrustedLayouts.ContainsKey(translated) ||
             original != null && TrustedOriginals.ContainsKey(original) && TrustBookLayout(original, translated));
 
         internal static bool IsTrustedLayout(string translated) => TrustedLayouts.ContainsKey(translated);
