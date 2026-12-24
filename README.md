@@ -57,7 +57,8 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 - Mod adları, diyaloglar, MCM ve oyun içi mod menüleri ile güvenli betik metinleri.
 - Mod Kütüphanesi: Türkçe ad ve kısa özetle resimli liste; eksik gereksinimler kartta görünür, eksik sesler kendiliğinden tamamlanır.
 - Kapalı eklentiler: oyunda ya da Vortex'te devre dışı kalan ESM, ESP ve ESL dosyaları otomatik etkinleştirilir (Ayarlar'dan kapatılabilir).
-- Skyrim SE/AE'de sessiz kalan mod konuşmalarını, aynı cümlenin oyundaki özgün kaydı varsa tamamlar.
+- Skyrim SE/AE'de sessiz kalan mod konuşmalarını önce oyunun özgün kayıtlarıyla tamamlar; kaydı olmayanları, Ayarlar'dan kurulursa yapay sesle İngilizce seslendirir.
+- İsteğe bağlı küçük Skyrim hikâyesi: hancılar "Fener Bekçisi"ni anlatır (Ayarlar'dan kurulur ve kaldırılır).
 
 **Görünüm ve oyun**
 - Oyunun kendi yazı tipine Türkçe harf ekler; menü yazılarını kutulara sığacak biçimde seçer.

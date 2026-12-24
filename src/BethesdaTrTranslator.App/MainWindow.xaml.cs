@@ -256,6 +256,8 @@ namespace BethesdaTrTranslator.App
             SettingsMinimizeToTrayCheck.IsChecked = _userSettings.MinimizeToTray;
             SettingsAutoModsCheck.IsChecked = _userSettings.AutoTranslateMods;
             SettingsAutoPluginsCheck.IsChecked = _userSettings.AutoEnablePlugins;
+            RefreshVoiceStatus();
+            RefreshStoryStatus();
             ThemeFontCombo.SelectedIndex = _userSettings.UiFontFamily == "Theme" ? 0 : Math.Max(1, ThemeFontCombo.Items.Cast<ComboBoxItem>().ToList().FindIndex(i => string.Equals(i.Content?.ToString(), _userSettings.UiFontFamily, StringComparison.OrdinalIgnoreCase)));
             ThemeFontScaleSlider.Value = Math.Clamp(_userSettings.UiFontScale, 0.85, 1.25);
             _onlineTranslator.Configure(_userSettings.DeepLApiKey, _userSettings.GoogleCloudApiKey,
@@ -4595,7 +4597,9 @@ namespace BethesdaTrTranslator.App
                     modInPlace = inPlace;
                     AppendTranslationJobLog(job, $"Mod dosyalarına Türkçe yazıldı: {inPlace.Replaced} dosya değişti, {inPlace.Created} yeni çeviri dosyası, {inPlace.Skipped} atlandı. Orijinaller yedeklendi: {inPlace.BackupDirectory} (\"Modları Kurtar\" ile geri alınır).");
                     foreach (string m in inPlace.Messages.Take(30)) AppendTranslationJobLog(job, "  atlandı: " + m);
-                    modVoices = await CompleteVoicesAsync(profile, game.InstallPath, _extraModFolders.ToList());
+                    // Yapay ses üretimi dakikalar sürebilir; çeviri sonucu onu beklemez, sesler arka planda eklenir.
+                    if (!_voiceTask.IsCompleted || new BethesdaTrTranslator.Core.Voice.VoiceSynthesizer(_appDataRoot).IsInstalled) _voicesDue = true;
+                    else modVoices = await CompleteVoicesAsync(profile, game.InstallPath, _extraModFolders.ToList());
                 }
                 try
                 {

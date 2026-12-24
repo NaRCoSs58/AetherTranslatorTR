@@ -48,7 +48,8 @@ namespace BethesdaTrTranslator.Core.Games
 
             var pluginFiles = Directory.GetFiles(dataPath, "*.*", SearchOption.TopDirectoryOnly)
                 .Where(f => PluginExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase) &&
-                            !Path.GetFileName(f).Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase)) // kendi arayüz eklentimiz mod değildir
+                            !Path.GetFileName(f).Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase) && // kendi eklentilerimiz mod değildir
+                            !Path.GetFileName(f).Equals(Voice.StoryMod.FileName, StringComparison.OrdinalIgnoreCase))
                 .OrderBy(f => GetSortWeight(Path.GetFileName(f), profile, ccList))
                 .ThenBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase);
 

@@ -1508,6 +1508,10 @@
                             <CheckBox x:Name="SettingsAutoPluginsCheck" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
                                 <TextBlock Text="Kapalı eklentileri (ESM / ESP / ESL) otomatik etkinleştir (Vortex'te devre dışı kalan eklenti yeniden açılır; gerektirdiği dosya eksik olan açılmaz)" TextWrapping="Wrap"/>
                             </CheckBox>
+                            <Button x:Name="SettingsVoiceButton" Content="Yapay sesi kur (100 MB)" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,5" Click="SettingsVoiceButton_Click"/>
+                            <TextBlock x:Name="SettingsVoiceStatus" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <Button x:Name="SettingsStoryButton" Content="Skyrim: ek hikâyeyi kur" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,5" Click="SettingsStoryButton_Click"/>
+                            <TextBlock x:Name="SettingsStoryStatus" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
                             <TextBlock Text="Etkin oyun için anlatım profili" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
                             <ComboBox x:Name="SettingsCharacterProfileCombo" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="SettingsCharacterProfileCombo_SelectionChanged">
                                 <ComboBoxItem Content="Oyunun aslına sadık (önerilen)"/><ComboBoxItem Content="Tarihsel / destansı"/><ComboBoxItem Content="Resmî / askerî"/><ComboBoxItem Content="Gerçekçi / gündelik"/>

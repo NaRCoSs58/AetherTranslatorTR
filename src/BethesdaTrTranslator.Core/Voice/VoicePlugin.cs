@@ -13,7 +13,7 @@ namespace BethesdaTrTranslator.Core.Voice
         public string Quest { get; init; } = string.Empty;
         public uint QuestId { get; init; }
         public string Topic { get; init; } = string.Empty;
-        /// <summary>Koşullar: (işlev, 1. parametre, "eşit mi" sonucu).</summary>
+        /// <summary>Konuşan karaktere bakan koşullar: (işlev, 1. parametre, "eşit mi" sonucu).</summary>
         public IReadOnlyList<(int Function, uint Parameter, bool Wanted, bool Or)> Conditions { get; init; } = Array.Empty<(int, uint, bool, bool)>();
     }
 
@@ -92,7 +92,7 @@ namespace BethesdaTrTranslator.Core.Voice
             foreach (var (t, info, subs) in pending)
             {
                 var (topicName, questId) = topics.GetValueOrDefault(t);
-                var conditions = subs.Where(s => s.Type == "CTDA" && s.Data.Length >= 16).Select(s =>
+                var conditions = subs.Where(s => s.Type == "CTDA" && s.Data.Length >= 16 && (s.Data.Length < 24 || U32(s.Data, 20) == 0)).Select(s => // yalnız konuşanın kendisi
                 {
                     int op = s.Data[0] >> 5;
                     float value = BitConverter.ToSingle(s.Data, 4);

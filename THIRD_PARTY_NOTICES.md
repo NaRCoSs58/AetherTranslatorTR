@@ -14,6 +14,15 @@ AetherTranslator TR'nin kendi kodu MIT lisanslıdır. Aşağıdaki bileşenler k
 | [SQLite](https://www.sqlite.org/copyright.html) | Kamu malı |
 | [Microsoft WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) | Microsoft lisansı (paketin içindeki LICENSE) |
 
+## İsteğe bağlı indirilenler
+
+Pakette yoktur; yalnız Ayarlar'daki "Yapay sesi kur" düğmesiyle yapımcısının sayfasından indirilir.
+
+| Bileşen | Lisans |
+|---|---|
+| [Piper](https://github.com/rhasspy/piper) (içinde [eSpeak NG](https://github.com/espeak-ng/espeak-ng)) | MIT (eSpeak NG: GPL-3.0) |
+| [en_US-libritts_r-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts_r/medium) sesi, [LibriTTS-R](https://www.openslr.org/141/) verisiyle | CC BY 4.0 |
+
 ## Yazı tipleri
 
 | Yazı tipi | Lisans |

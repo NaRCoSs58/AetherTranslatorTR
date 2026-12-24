@@ -42,7 +42,7 @@ namespace BethesdaTrTranslator.Core.Voice
 
         public static bool Supports(GameType game) => game is GameType.SkyrimSE;
 
-        private VoiceCompletion(string data) => _data = data;
+        internal VoiceCompletion(string data) => _data = data;
 
         /// <summary>Oyunun kendi ses kayıtlarını cümleye göre dizinler (yaklaşık 1-2 sn, salt okunur).</summary>
         public static VoiceCompletion Load(string gamePath)
@@ -142,9 +142,7 @@ namespace BethesdaTrTranslator.Core.Voice
                 if (_existing.Contains(id) || loose.Contains(id)) continue;
                 gap.Silent.Add((line, english));
                 if (!_byText.TryGetValue(key, out var voices)) continue;
-                // Görev ana oyundaysa adı oradan alınır; bulunamazsa dosya adı bilinemez, ses eklenmez.
-                string quest = line.Quest;
-                if (quest.Length == 0) { var (owner, questId) = Resolve(line.QuestId, p); quest = owner?.Quests.GetValueOrDefault(questId) ?? string.Empty; }
+                string quest = QuestName(line, p);
                 if (quest.Length == 0) continue;
                 string stem = VoiceFileName.Stem(quest, line.Topic, line.InfoId, line.Response);
                 var allowed = AllowedVoices(line, p);
@@ -155,6 +153,69 @@ namespace BethesdaTrTranslator.Core.Voice
                 if (gap.Ready.Count > before) gap.ReadyLines++;
             }
             return gap;
+        }
+
+        /// <summary>Kaydı olmayan satırlar: hangi ses tipine hangi dosya adıyla hangi söz okunacak.</summary>
+        public List<(string Relative, string Text, int Speaker)> PlanSynthesis(VoiceGap gap, byte[] original)
+        {
+            var plan = new List<(string, string, int)>();
+            var p = VoicePlugin.Read(original);
+            string pluginName = Path.GetFileName(gap.Plugin.FilePath);
+            // Mod birkaç karakterin modu ise (kendi kayıtlarının neredeyse tümü birkaç ses tipinde) satırlar o seslere aittir.
+            var ownAll = _modRecordings.Where(r => r.Key.Plugin == pluginName.ToLowerInvariant()).SelectMany(r => r.Value).GroupBy(r => r.Voice, StringComparer.OrdinalIgnoreCase)
+                .Where(g => !g.Key.Contains("player", StringComparison.OrdinalIgnoreCase)).OrderByDescending(g => g.Count()).Select(g => (g.Key, Count: g.Count())).ToList();
+            var own = ownAll.Take(2).Sum(v => v.Count) * 10 >= ownAll.Sum(v => v.Count) * 7 ? ownAll.Take(2).Where(v => v.Count * 10 >= ownAll[0].Count).Select(v => v.Key).ToList() : new();
+            var npcs = p.NpcVoice.Values.Distinct().Select(id => Resolve(id, p) is var (o, own) && o != null && o.VoiceTypes.TryGetValue(own, out var v) ? v.Name : string.Empty).Where(n => n.Length > 0).ToList();
+            var general = VoiceSynthesizer.GeneralVoices.Union(npcs, StringComparer.OrdinalIgnoreCase).ToList();
+            var female = _official.Values.Append(p).SelectMany(v => v.VoiceTypes.Values).GroupBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First().Female, StringComparer.OrdinalIgnoreCase);
+            foreach (var (line, english) in gap.Silent)
+            {
+                string text = VoiceSynthesizer.Speakable(english), quest = QuestName(line, p);
+                if (text.Length == 0 || quest.Length == 0) continue;
+                var allowed = AllowedVoices(line, p);
+                IEnumerable<string> voices = allowed is { Count: > 0 } ? allowed : own.Count > 0 ? own : general;
+                bool IsFemale(string v) => female.TryGetValue(v, out bool f) ? f : VoiceSynthesizer.IsFemale(v);
+                var sexes = line.Conditions.Where(c => c.Function == 70).Select(c => c.Wanted == (c.Parameter == 1)).Distinct().ToList();
+                if (sexes.Count == 1) voices = voices.Where(v => IsFemale(v) == sexes[0]);
+                string stem = VoiceFileName.Stem(quest, line.Topic, line.InfoId, line.Response);
+                foreach (string voice in voices.Where(v => !v.Contains("child", StringComparison.OrdinalIgnoreCase) &&
+                    (!v.StartsWith("Cr", StringComparison.OrdinalIgnoreCase) || v.StartsWith("CrDremora", StringComparison.OrdinalIgnoreCase))))
+                {
+                    string folder = Path.Combine("Sound", "Voice", pluginName, voice);
+                    if (new[] { ".fuz", ".wav", ".xwm" }.Any(x => gap.Ready.ContainsKey(Path.Combine(folder, stem + x)))) continue;
+                    plan.Add((Path.Combine(folder, stem + ".fuz"), text, VoiceSynthesizer.SpeakerFor(voice, IsFemale(voice))));
+                }
+            }
+            return plan;
+        }
+
+        /// <summary>Oyunun kendi kayıtlarından dudak hareketi örnekleri; yapay sese uzunluğu en yakın olan verilir.</summary>
+        public List<(double Seconds, byte[] Lip)> LipSamples(int count = 240)
+        {
+            var list = new List<(double, byte[])>();
+            var sources = _recordings.SelectMany(r => r.Voices.Take(1)).Where(v => Path.GetFileName(v.Source.ArchivePath).StartsWith("Skyrim - Voices", StringComparison.OrdinalIgnoreCase) &&
+                v.Source.VirtualPath.EndsWith(".fuz", StringComparison.OrdinalIgnoreCase)).Select(v => v.Source).ToList();
+            foreach (var archive in Enumerable.Range(0, Math.Min(count, sources.Count)).Select(i => sources[(int)((long)i * sources.Count / count % sources.Count)]).GroupBy(s => s.ArchivePath))
+            {
+                using var bsa = BsaArchiveReader.Open(archive.Key);
+                foreach (var s in archive)
+                    try
+                    {
+                        var (lip, sound) = XwmaCodec.SplitFuz(bsa.ReadFile(s.VirtualPath));
+                        if (lip.Length > 0) list.Add((XwmaCodec.Seconds(sound), lip));
+                    }
+                    catch (InvalidDataException) { }
+            }
+            return list;
+        }
+
+        // Görev ana oyundaysa adı oradan alınır; bulunamazsa dosya adı bilinemez, ses eklenmez.
+        private string QuestName(DialogueLine line, VoicePlugin p)
+        {
+            if (line.Quest.Length > 0) return line.Quest;
+            var (owner, id) = Resolve(line.QuestId, p);
+            return owner?.Quests.GetValueOrDefault(id) ?? string.Empty;
         }
 
         /// <summary>Koşullar belirli ses tipi ya da karakter istiyorsa onların ses tipleri; istemiyorsa null (herkes).</summary>
@@ -190,7 +251,8 @@ namespace BethesdaTrTranslator.Core.Voice
         }
 
         /// <summary>Hazır kayıtları yazar. Liste, çeviri yedeklerinden ayrı klasöre konur; "Sesleri kaldır" yalnızca bunları siler.</summary>
-        public int Apply(VoiceGap gap, string voiceBackupRoot)
+        /// <param name="made">Yapay sesle hazırlanan dosyalar: Data'ya göre ad → hazır FUZ.</param>
+        public int Apply(VoiceGap gap, string voiceBackupRoot, IReadOnlyList<(string Relative, string Source)>? made = null)
         {
             // Vortex ve elle kurulan modlarda Data'ya, MO2'de modun kendi klasörüne.
             string root = gap.Plugin.SourceDirectory is { Length: > 0 } dir && string.IsNullOrEmpty(gap.Plugin.StagingFilePath) &&
@@ -213,6 +275,17 @@ namespace BethesdaTrTranslator.Core.Voice
                     manifest.Add(new { Target = target, Created = true, NewSha = Convert.ToHexString(SHA256.HashData(sound)) });
                     written++;
                 }
+                var hashes = new Dictionary<string, string>();
+                foreach (var (relative, source) in made ?? Array.Empty<(string, string)>())
+                {
+                    string target = Path.Combine(root, relative);
+                    if (File.Exists(target)) continue;
+                    if (!hashes.TryGetValue(source, out string? sha)) hashes[source] = sha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(source)));
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    VoiceSynthesizer.Place(source, target);
+                    manifest.Add(new { Target = target, Created = true, NewSha = sha });
+                    written++;
+                }
             }
             finally
             {
@@ -229,30 +302,45 @@ namespace BethesdaTrTranslator.Core.Voice
         /// <summary>
         /// Modlar değiştiyse sessiz konuşmaları kendiliğinden tamamlar; değişmediyse hiçbir şey okumaz. Oyun açıkken çalışmaz.
         /// </summary>
-        public static int CompleteNew(GameProfile profile, string gamePath, IReadOnlyList<string> extraFolders, string appDataRoot)
+        public static int CompleteNew(GameProfile profile, string gamePath, IReadOnlyList<string> extraFolders, string appDataRoot,
+            IProgress<(int Done, int Total)>? progress = null, CancellationToken ct = default)
         {
-            if (!Supports(profile.GameType) || Automation.ModAutoTranslator.IsGameRunning(profile)) return 0;
+            if (!Supports(profile.GameType)) return 0;
+            var synthesizer = new VoiceSynthesizer(appDataRoot);
+            // Oyun açıkken mod klasörüne yazılmaz; yapay sesler ise düşük öncelikle şimdiden hazırlanabilir.
+            bool running = Automation.ModAutoTranslator.IsGameRunning(profile);
+            if (running && !synthesizer.IsInstalled) return 0;
             var plugins = PluginScanner.ScanPlugins(profile, gamePath, extraFolders).Where(p => p.Category == PluginCategory.Mod && !p.IsTextCarrier).ToList();
+            string story = StoryMod.PathIn(gamePath);
+            if (File.Exists(story)) plugins.Add(new DiscoveredPlugin { FilePath = story, FileName = StoryMod.FileName, Category = PluginCategory.Mod });
             string signature = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", plugins.Select(p => p.FilePath).OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-                .Select(f => $"{f}|{new FileInfo(f).Length}")))));
+                .Select(f => $"{f}|{new FileInfo(f).Length}")) + (synthesizer.IsInstalled ? "\nyapay1" : string.Empty))));
             string marker = Path.Combine(appDataRoot, "ModLedger", $"sesler_{profile.GameType}.txt");
             if (File.Exists(marker) && File.ReadAllText(marker) == signature) return 0;
+            if (running && Prepared.TryGetValue(profile.GameType, out string? before) && before == signature) return 0;
             var voices = Load(gamePath);
             string modBackups = Path.Combine(appDataRoot, "ModBackups"), voiceBackups = Path.Combine(appDataRoot, "VoiceBackups");
             int written = 0;
-            var originals = plugins.Select(p => (Plugin: p, Bytes: ReadOriginal(p.FilePath, modBackups))).ToList();
+            var originals = plugins.Select(p => (Plugin: p, Bytes: p.FileName == StoryMod.FileName ? StoryMod.Build(true) : ReadOriginal(p.FilePath, modBackups))).ToList();
             foreach (var (plugin, bytes) in originals) voices.AddMod(plugin, bytes);
-            foreach (var (plugin, bytes) in originals)
+            var work = originals.Select(o => { var gap = voices.Inspect(o.Plugin, o.Bytes); return (Gap: gap, Plan: synthesizer.IsInstalled ? voices.PlanSynthesis(gap, o.Bytes) : new()); })
+                .Where(w => w.Gap.Ready.Count + w.Plan.Count > 0).ToList();
+            var wanted = work.SelectMany(w => w.Plan).Select(l => (l.Text, l.Speaker)).Distinct().Where(w => synthesizer.Find(w.Text, w.Speaker) == null).ToList();
+            if (wanted.Count > 0) synthesizer.Produce(wanted, voices.LipSamples(), running ? 1 : Math.Max(1, Environment.ProcessorCount / 4), progress, ct);
+            Prepared[profile.GameType] = signature;
+            foreach (var (gap, plan) in work)
             {
-                var gap = voices.Inspect(plugin, bytes);
-                if (gap.Ready.Count == 0) continue;
+                ct.ThrowIfCancellationRequested();
                 if (Automation.ModAutoTranslator.IsGameRunning(profile)) return written;
-                written += voices.Apply(gap, voiceBackups);
+                written += voices.Apply(gap, voiceBackups, plan.Select(l => (l.Relative, synthesizer.Find(l.Text, l.Speaker)!)).ToList());
             }
             Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
             File.WriteAllText(marker, signature);
             return written;
         }
+
+        // Oyun açıkken sesler bir kez hazırlanır; oyun kapanana dek mod klasörü yeniden okunmaz.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<GameType, string> Prepared = new();
 
         /// <summary>Programın eklediği sesleri siler; sonradan değişmiş dosyaya dokunmaz.</summary>
         public static int RemoveAll(string voiceBackupRoot)

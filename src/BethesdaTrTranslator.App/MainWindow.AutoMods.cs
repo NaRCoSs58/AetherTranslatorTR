@@ -67,6 +67,7 @@ namespace BethesdaTrTranslator.App
                         _guardGames.Add((p, cur.InstallPath));
                     _guardGamesUtc = DateTime.UtcNow;
                     _voicesDue = true;
+                    RefreshStoryStatus();
                 }
                 var games = _guardGames;
                 bool deep = !_guardDeepDone;
@@ -81,16 +82,7 @@ namespace BethesdaTrTranslator.App
                 if (report.Restored.Count > 0)
                     AppendLog($"Türkçe yama korundu: {report.Restored.Count} dosya yeniden Türkçeleştirildi ({string.Join(", ", report.Restored.Take(5).Select(Path.GetFileName))}{(report.Restored.Count > 5 ? "…" : "")}).");
                 await EnablePluginsAsync(games);
-                // Sesler internete ve otomatik çeviri ayarına bağlı değildir.
-                if (_voicesDue && !GuardMustWait())
-                {
-                    _voicesDue = false;
-                    foreach (var (profile, path) in games)
-                    {
-                        if (GuardMustWait()) { _voicesDue = true; break; }
-                        await CompleteVoicesAsync(profile, path, path == _currentGame?.InstallPath ? _extraModFolders.ToList() : new List<string>());
-                    }
-                }
+                if (_voicesDue && _voiceTask.IsCompleted && !GuardMustWait()) _voiceTask = RunVoicesAsync(games);
             }
             catch (Exception ex)
             {
@@ -141,14 +133,114 @@ namespace BethesdaTrTranslator.App
         {
             try
             {
-                int voices = await Task.Run(() => BethesdaTrTranslator.Core.Voice.VoiceCompletion.CompleteNew(profile, installPath, extra, _appDataRoot), _autoModCts.Token);
-                if (voices > 0) AppendLog($"{profile.DisplayName}: modların sessiz konuşmalarına {voices} ses eklendi.");
+                int step = -1;
+                var progress = new Progress<(int Done, int Total)>(p =>
+                {
+                    if (p.Done * 10 / p.Total == step || _isClosing) return;
+                    step = p.Done * 10 / p.Total;
+                    string text = $"Mod konuşmaları seslendiriliyor: {p.Done:N0} / {p.Total:N0}";
+                    AppendLog($"{profile.DisplayName}: {text}");
+                    if (!_voiceInstalling) SettingsVoiceStatus.Text = text;
+                });
+                int voices = await Task.Run(() => BethesdaTrTranslator.Core.Voice.VoiceCompletion.CompleteNew(profile, installPath, extra, _appDataRoot, progress, _autoModCts.Token), _autoModCts.Token);
+                if (voices > 0)
+                {
+                    AppendLog($"{profile.DisplayName}: modların sessiz konuşmalarına {voices} ses eklendi.");
+                    ShowSystemNotice(profile.DisplayName + " — mod sesleri", $"Sessiz konuşmalara {voices:N0} ses dosyası eklendi.", false, profile.GameType);
+                }
                 return voices;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
             {
                 AppendLog($"{profile.DisplayName}: eksik sesler tamamlanamadı: {ex.Message}");
                 return 0;
+            }
+        }
+
+        private Task _voiceTask = Task.CompletedTask;
+
+        // Sesler internete ve otomatik çeviri ayarına bağlı değildir. Yapay ses üretimi uzun sürebilir; yama korumasını bekletmez.
+        private async Task RunVoicesAsync(List<(GameProfile, string)> games)
+        {
+            _voicesDue = false;
+            foreach (var (profile, path) in games)
+            {
+                if (_isClosing) return;
+                try { await CompleteVoicesAsync(profile, path, path == _currentGame?.InstallPath ? _extraModFolders.ToList() : new List<string>()); }
+                catch (OperationCanceledException) { return; }
+            }
+            RefreshVoiceStatus();
+        }
+
+        private bool _voiceInstalling;
+
+        private void RefreshVoiceStatus(string? text = null)
+        {
+            if (_voiceInstalling && text == null) return;
+            bool installed = new BethesdaTrTranslator.Core.Voice.VoiceSynthesizer(_appDataRoot).IsInstalled;
+            SettingsVoiceButton.Content = installed ? "Yapay sesi kaldır" : "Yapay sesi kur (100 MB)";
+            SettingsVoiceStatus.Text = text ?? (installed
+                ? "Kurulu. Skyrim modlarında kaydı olmayan konuşmalar arka planda İngilizce seslendirilir."
+                : "Skyrim modlarında kaydı olmayan konuşmaları İngilizce seslendirir. Piper ve LibriTTS-R sesi, yapımcılarının GitHub ve Hugging Face sayfalarından indirilir.");
+        }
+
+        private void RefreshStoryStatus(string? text = null)
+        {
+            var skyrim = _guardGames.FirstOrDefault(g => g.Item1.GameType == GameType.SkyrimSE);
+            bool installed = skyrim.Item2 != null && File.Exists(BethesdaTrTranslator.Core.Voice.StoryMod.PathIn(skyrim.Item2));
+            SettingsStoryButton.Content = installed ? "Skyrim: ek hikâyeyi kaldır" : "Skyrim: ek hikâyeyi kur";
+            SettingsStoryStatus.Text = text ?? (installed
+                ? "Kurulu. Herhangi bir hancıya \"Bana yol üstünde duyulmayan bir hikâye anlat.\" de."
+                : "Hancılara \"Fener Bekçisi\" adlı kısa bir hikâye ekler: seçenekli Türkçe konuşma; yapay ses kuruluysa İngilizce seslendirilir.");
+        }
+
+        private void SettingsStoryButton_Click(object sender, RoutedEventArgs e)
+        {
+            var (profile, path) = _guardGames.FirstOrDefault(g => g.Item1.GameType == GameType.SkyrimSE);
+            if (path == null) { RefreshStoryStatus("Skyrim bulunamadı ya da oyunlar hâlâ aranıyor; birazdan yeniden dene."); return; }
+            if (ModAutoTranslator.IsGameRunning(profile)) { RefreshStoryStatus("Skyrim açık. Oyunu kapatıp yeniden dene."); return; }
+            try
+            {
+                if (File.Exists(BethesdaTrTranslator.Core.Voice.StoryMod.PathIn(path))) BethesdaTrTranslator.Core.Voice.StoryMod.Uninstall(path);
+                else { BethesdaTrTranslator.Core.Voice.StoryMod.Install(path); _voicesDue = true; }
+                RefreshStoryStatus();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { RefreshStoryStatus("Tamamlanamadı: " + ex.Message); }
+        }
+
+        private async void SettingsVoiceButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_voiceInstalling) return;
+            var synthesizer = new BethesdaTrTranslator.Core.Voice.VoiceSynthesizer(_appDataRoot);
+            if (synthesizer.IsInstalled && !_voiceTask.IsCompleted) { RefreshVoiceStatus("Sesler şu an hazırlanıyor; bitince kaldırabilirsin."); return; }
+            if (synthesizer.IsInstalled && _guardGames.Any(g => ModAutoTranslator.IsGameRunning(g.Item1))) { RefreshVoiceStatus("Oyun açık. Oyunu kapatıp yeniden dene."); return; }
+            _voiceInstalling = true;
+            SettingsVoiceButton.IsEnabled = false;
+            string? result = null;
+            try
+            {
+                if (synthesizer.IsInstalled)
+                {
+                    SettingsVoiceStatus.Text = "Kaldırılıyor…";
+                    int removed = await Task.Run(() => synthesizer.Uninstall(_appDataRoot));
+                    result = $"Yapay ses kaldırıldı; modlara eklenen {removed} ses dosyası silindi.";
+                }
+                else
+                {
+                    var progress = new Progress<string>(t => { if (_voiceInstalling) SettingsVoiceStatus.Text = t; });
+                    await Task.Run(() => synthesizer.InstallAsync(progress, _autoModCts.Token));
+                }
+                _voicesDue = true;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Net.Http.HttpRequestException or OperationCanceledException)
+            {
+                result = "Tamamlanamadı: " + ex.Message;
+            }
+            finally
+            {
+                _voiceInstalling = false;
+                SettingsVoiceButton.IsEnabled = true;
+                RefreshVoiceStatus(result);
             }
         }
 
