@@ -10,7 +10,7 @@
 ![.NET](https://img.shields.io/badge/.NET-6-512bd4)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-3c8064)](LICENSE)
 
-[**İndir**](../../releases/latest) · [Özellikler](#özellikler) · [Kurulum](#kurulum) · [Yedek ve geri alma](#yedek-ve-geri-alma) · [Lisans](#lisans-ve-haklar)
+[**İndir**](../../releases/latest) · [Özellikler](#özellikler) · [Kurulum](#kurulum) · [Güncelleme günlüğü](GUNLUK.md) · [Yedek ve geri alma](#yedek-ve-geri-alma) · [Lisans](#lisans-ve-haklar)
 
 ![Oyun seçme ekranı](docs/screenshots/01_portal.png)
 
@@ -42,6 +42,14 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 | **Fallout: New Vegas** | **Oblivion** |
 | ![New Vegas](docs/screenshots/04_new_vegas.png) | ![Oblivion](docs/screenshots/05_oblivion.png) |
 
+### Game Optimizer
+
+| Oyunu seç, tek tuşla ayarla | Tarama sırasında |
+|:---:|:---:|
+| ![Game Optimizer](docs/screenshots/06_game_optimizer.png) | ![Tarama](docs/screenshots/07_tarama.png) |
+| **Canlı izleme** | **Elle ayar ve ekran kartı listesi** |
+| ![Canlı izleme](docs/screenshots/08_canli_izleme.png) | ![Ekran kartı listesi](docs/screenshots/09_ekran_karti_listesi.png) |
+
 ## Özellikler
 
 **Çeviri**
@@ -65,7 +73,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 - Her oyuna özel tema, canlı arka plan ve müzik.
 - Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
 - İlerleme yüzdesi, kalan süre ve Windows bildirimi.
-- Game Optimizer: tek tuşla donanımı ve oyunları tarar, her oyuna uygun grafik ayarını yapar ve istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek.
+- Game Optimizer: tek tuşla donanımı ve oyunları tarar; ekran kartına ve belleğine göre Performans, Dengeli ya da Kaliteli ayarı yapar, istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek.
 - Mod çakışması taraması ve güvenli noktalar: eklenti listesi, oyun ayarları ve son kayıtlar oyun kapandıkça yedeklenir.
 - Fallout 76'da eskiyen metin dosyasının eksik satırlarını (LOOKUP FAILED) oyunun kendi metniyle tamamlar; oyun çevrilmez, modlara ve ayarlara dokunulmaz.
 

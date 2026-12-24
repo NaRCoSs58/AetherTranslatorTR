@@ -1,0 +1,90 @@
+# Güncelleme günlüğü
+
+Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. Sürüm numarası, program tamamlanana kadar **2.0.0** olarak kalır; indirme dosyası her güncellemede yenilenir.
+
+## Sırada
+
+**Yapılacaklar**
+- [ ] **Oyunu programdan başlatıp Türkçe yamayı test etme:** seçilen oyun programdan açılacak; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
+- [ ] **Önce / sonra karşılaştırması:** Game Optimizer ayarından önceki ve sonraki FPS ile takılma değerleri yan yana gösterilecek. Fikir kaynağı: [SCSKiller](https://github.com/BlueHeisenberg/SCSKiller) (GPL-3.0 olduğu için kodu alınmaz, yalnız fikir).
+- [ ] Fallout 76'da metin onarımının oyun içinde denenmesi.
+- [ ] Fallout 3'ün baştan sona denenmesi.
+
+**Düşünülenler**
+- [ ] Çeviri metinlerini dışarıdaki bir yapay zekâ programına doğrudan bağlama.
+- [ ] Türkçe seslendirme.
+- [ ] Starfield desteği.
+
+## Bilerek eklenmeyenler
+
+| Ne | Neden |
+|---|---|
+| "+%23 hızlandı" gibi sayılar | Ölçülmeden yazılan sayı yanıltır; yapılan ayarın sayısı gösterilir |
+| Bellek boşaltma | Boşaltılan veri yeniden yüklenirken oyun takılabilir |
+| Ekran kartı hız aşırtma | Donanımı zorlar, bilgisayarı kilitleyebilir |
+| Sürücüyü kendiliğinden kurma | Yanlış sürücü riski; yalnız üreticinin sayfası açılır |
+| Fallout 76 çevirisi | Çevrim içi oyun; dosyaları ve ayarları değiştirilmez |
+| Oyuncuların sesini taklit etme | Yapay sesler hazır ve serbest seslerdir |
+| Çevrim dışı Mozilla çeviri modeli | Denendi, çeviri kalitesi yetersiz kaldı |
+
+## 24.12.2026
+
+**Game Optimizer (yeni)**
+- Ekran kartını, sürücüsünü, işlemciyi, belleği ve ekranı tanır; oyuna uygun ayarı tek tuşla yapar, tek tuşla geri alır.
+- Üç ayar: Performans, Dengeli, Kaliteli. Ekran belleğine göre kart listesi, isteyene satır satır elle ayar.
+- Neon tarama çarkı; altta oyun logoları. Renk ve arka plan seçilen oyuna göre değişir.
+- Canlı işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek.
+- Mod çakışması taraması ve oyun kapandıkça alınan güvenli noktalar.
+- Fallout 4: 8 GB'tan az ekran belleğinde HD doku paketi kapatılır (silinmez, geri açılır).
+
+**Çeviri ve modlar**
+- Kurulan Türkçe yama; Vortex, MO2, Quick Configuration ya da Steam dosyaları değiştirse de oyunda kalır.
+- Kapalı ESM / ESP / ESL dosyaları kendiliğinden etkinleşir (Ayarlar'dan kapatılabilir).
+- Mod kütüphanesi Türkçe ad, özet ve resimlerle hemen açılır.
+- Sesi eksik mod konuşmaları tamamlanır; kaydı hiç olmayanlar için isteğe bağlı yapay ses.
+- Skyrim için isteğe bağlı küçük hancı hikâyesi.
+- Fallout 4, New Vegas ve Oblivion'da yaklaşık 4.200 yazım, ad ve İngilizce kalmış satır düzeltildi.
+- New Vegas'ın resimli menüleri ve seçim kutuları Türkçe.
+- Fallout 76'da eskiyen metin dosyasının "LOOKUP FAILED" görünen eksik satırları tamamlanır.
+
+**Görünüm**
+- Ana ekranda fare hangi oyunun üstündeyse arka plan o oyuna döner; oyun başına en çok 24 görsel.
+
+**Düzeltilenler**
+- Mod çevirisi bittiği hâlde "oyuna kurulmadı" yazıyordu.
+- Yapay ses üretimi, oyun açıkken işlemciyi yoruyordu.
+
+## 23.12.2026
+
+- Modlar, program çeviri sırasında kapanınca İngilizceye dönmüyor.
+- Mod betikleri, takipçi menüleri, eşya adları ve arşiv içindeki konuşmalar çevriliyor.
+- Yarısı İngilizce kalan satırlar yakalanıp onarılıyor; Skyrim kitap kapakları yenilendi.
+- Oblivion menü sözcükleri kutulara sığan, anlamlı karşılıklarla değişti.
+- New Vegas modlarında düğme resimleri korunuyor.
+
+## 22.12.2026
+
+- Yeni dişli logo; oyun seçme ekranında kapaklar ve oyuna özel renkler.
+- Fallout 3, New Vegas ve Oblivion menüleri ile yazı tipleri Türkçe.
+- Menü yazıları kutulara sığacak biçimde seçiliyor; büyük / küçük harf tutarlı.
+- Oyun içi mod menüleri (MCM, SKSE Menu Framework) Türkçe.
+- Biten her iş için bildirim ve ses.
+- Sessiz mod konuşmaları oyunun kendi kayıtlarıyla tamamlanıyor (Skyrim SE).
+
+## 19 - 21.12.2026
+
+- Mod çeviri sistemi, mod kütüphanesi ve Yapay Zeka Köprüsü.
+- Çeviri motorları birlikte çalışıyor; kısa satırlar kendiliğinden onarılıyor.
+- İlerleme yüzdesi, kalan süre ve Windows bildirimleri.
+- Oyun sürümüyle uyumsuz SKSE / F4SE eklentilerini bulan sağlık denetimi.
+- Kurulumdan önce var olan Türkçe dosyalar silinmiyor, kenara kopyalanıyor.
+
+## 13 - 17.12.2026
+
+- İlk sürüm: oyun tarama, çeviri, denetim, yedekli kurulum ve kaldırma aracı.
+- Karakter adlarının korunması, betik metinleri ve eski oyunların yazı tiplerine Türkçe harf.
+- Oyuna özel arayüz temaları, arka plan seçici ve müzik.
+
+---
+
+Teknik ayrıntılar ve öğrenilenler: [docs/EKSIKLER_VE_DERSLER.md](docs/EKSIKLER_VE_DERSLER.md)
