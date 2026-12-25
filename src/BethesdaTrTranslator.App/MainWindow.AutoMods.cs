@@ -411,6 +411,8 @@ namespace BethesdaTrTranslator.App
                     {
                         var done = await Task.Run(() => LeftoverFixer.CompleteIfChanged(profile, game.InstallPath, isCurrent ? extra : null, _appDataRoot, _autoModCts.Token), _autoModCts.Token);
                         if (done is { Lines: > 0 }) AppendLog($"{profile.DisplayName}: yarım kalmış {done.Lines} satır tamamlandı ({done.Files} dosya, yedekli).");
+                        if (!ModAutoTranslator.IsGameRunning(profile))
+                            foreach (string mod in await Task.Run(() => ModLanguageFiles.Apply(game.InstallPath), _autoModCts.Token)) AppendLog($"{profile.DisplayName}: {mod} modunun kendi menüsü ve raporu Türkçe yapıldı.");
                         if (done != null && BethesdaTrTranslator.Core.Performance.ConflictScanner.Supports(profile.GameType))
                             foreach (var p in (await Task.Run(() => BethesdaTrTranslator.Core.Performance.ConflictScanner.Scan(profile.GameType, game.InstallPath), _autoModCts.Token)).Where(p => p.Title.EndsWith("yok ya da kapalı")))
                                 if (_pluginNotes.Add($"{profile.GameType}|{p.Title}")) AppendLog($"{profile.DisplayName}: eksik mod var. {p.Title}. Gereken modu kur ya da bu eklentiyi kapat.");

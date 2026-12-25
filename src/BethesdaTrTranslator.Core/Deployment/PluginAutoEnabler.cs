@@ -8,6 +8,8 @@ namespace BethesdaTrTranslator.Core.Deployment
     public sealed class PluginEnableReport
     {
         public List<string> Enabled { get; } = new();
+        /// <summary>Oyuncunun kapattığı, bu yüzden kapalı bırakılanlar.</summary>
+        public List<string> KeptOff { get; } = new();
         /// <summary>Açılamayanlar: eksik dosyanın adı; boşsa oyunun eklenti sınırı dolu.</summary>
         public List<(string Plugin, string Missing)> Skipped { get; } = new();
     }
@@ -49,6 +51,23 @@ namespace BethesdaTrTranslator.Core.Deployment
             if ((rule.Mode & Starred) != 0)
                 foreach (string ccc in Directory.GetFiles(installPath, "*.ccc")) official.AddRange(File.ReadAllLines(ccc));
 
+            // Oyuncunun bilerek kapattığı eklenti ve ona bağlı olanlar yeniden açılmaz.
+            string stateFile = StatePath(appDataRoot, rule.Folder);
+            var on = Enabled(before, (rule.Mode & Starred) != 0);
+            var off = KeptOff(stateFile, on, data);
+            if (write)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(stateFile)!);
+                File.WriteAllLines(stateFile, on.Select(n => "+" + n).Concat(off.Select(n => "-" + n)));
+            }
+            report.KeptOff.AddRange(off);
+            if (off.Count > 0)
+            {
+                foreach (string file in Directory.EnumerateFiles(data).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".esp" or ".esm" or ".esl"))
+                    if (!on.Contains(Path.GetFileName(file)) && Masters(file, rule.Folder == "Oblivion" ? 20 : 24).Any(off.Contains)) official.Add(Path.GetFileName(file));
+                official.AddRange(off);
+            }
+
             byte[] answer = Plan(data, before, string.Join('\n', official), rule.Mode);
             int cut = Array.IndexOf(answer, (byte)0);
             foreach (string line in Encoding.Latin1.GetString(answer, 0, cut).Split('\n', StringSplitOptions.RemoveEmptyEntries))
@@ -72,6 +91,46 @@ namespace BethesdaTrTranslator.Core.Deployment
             }
             finally { if (File.Exists(temp)) File.Delete(temp); }
             return report;
+        }
+
+        public static string StatePath(string appDataRoot, string folder) => Path.Combine(appDataRoot, "ModLedger", "eklenti_durumu", folder + ".txt");
+
+        private static HashSet<string> Enabled(byte[] list, bool starred) => Encoding.Latin1.GetString(list).Split('\n').Select(l => l.Trim())
+            .Where(l => l.Length > 0 && l[0] != '#' && (!starred || l[0] == '*')).Select(l => starred ? l[1..] : l).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Son denetimde açık olup şimdi kapalı duran eklentiyi oyuncu kapatmıştır. Çok sayıda eklenti birden kapandıysa bu mod yöneticisinin
+        /// işidir ve seçim sayılmaz. Yeniden açılan eklenti listeden çıkar.
+        /// </summary>
+        internal static HashSet<string> KeptOff(string stateFile, HashSet<string> on, string data)
+        {
+            var lines = File.Exists(stateFile) ? File.ReadAllLines(stateFile) : Array.Empty<string>();
+            var off = lines.Where(l => l.StartsWith('-')).Select(l => l[1..]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var closed = lines.Where(l => l.StartsWith('+')).Select(l => l[1..]).Where(n => !on.Contains(n) && File.Exists(Path.Combine(data, n))).ToList();
+            if (closed.Count <= 5) off.UnionWith(closed);
+            off.ExceptWith(on);
+            return off;
+        }
+
+        private static List<string> Masters(string file, int header)
+        {
+            var list = new List<string>();
+            try
+            {
+                using var s = File.OpenRead(file);
+                byte[] h = new byte[header];
+                if (s.Read(h) < header || Encoding.ASCII.GetString(h, 0, 4) != "TES4") return list;
+                byte[] b = new byte[Math.Clamp(BitConverter.ToInt32(h, 4), 0, 1 << 20)];
+                int n = s.Read(b);
+                for (int at = 0; at + 6 <= n;)
+                {
+                    int size = BitConverter.ToUInt16(b, at + 4);
+                    if (Encoding.ASCII.GetString(b, at, 4) == "MAST" && at + 6 + size <= n) list.Add(Encoding.Latin1.GetString(b, at + 6, size).TrimEnd('\0'));
+                    at += 6 + size;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return list;
         }
 
         private static unsafe byte[] Plan(string data, byte[] list, string official, uint mode)

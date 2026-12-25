@@ -46,6 +46,9 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - **Türkçe dil denetimi (yeni):** her çeviri, oyunda ve modlarda, yazılmadan önce yazım kurallarından geçer: soru eki ("geçmiyor mı" → "mu"), adların ekleri ("Sığınak'da" → "Sığınak'ta", "Kalesi'u" → "Kalesi'ni"), ayrı yazılanlar ("yada", "farketti", "birşey", "bende geliyorum"), çift sözcükler, harf kaymaları ve noktalama.
 - **Anlam denetimi (yeni):** çeviri motorunun ters anlam ya da farklı sayı verdiği satır kabul edilmez, ikinci motora gönderilir.
 - **Kurulu yamalar düzeltildi:** Fallout 4'te 2.909, Oblivion'da 1.466, New Vegas'ta 490 satır. İkinci okumada düzeltilecek satır kalmadı.
+- **Çökme ve takılma nedeni arama (yeni):** Skyrim ve Fallout 4'te modların gösterdiği ama var olmayan kayıtlar (ırk, davranış, nesne, çimen) bulunur; son çökme kaydı ve betik gecikme raporu Türkçe özetlenir. Fikir kaynağı: Nexus'taki "Crash and Bug Fix Bundle" (204915) ve "Script and DLL Lag Recorder" (203822); kodları kullanılmadı.
+- **Kendi dil dosyası olan modlar:** "Script and DLL Lag Recorder" menüsü ve raporu Türkçe olur.
+- **Bilerek kapatılan eklenti kapalı kalır:** oyuncunun kapattığı mod ve ona bağlı yama yeniden açılmaz.
 - **Kardan adam (yeni):** kış temasında alt kenarda gezer, fareyi gözleriyle izler. Tıklayınca kaçar; kaçarken yakalanırsa dağılır, yeniden toplanıp el sallar. Başlığı, atkısı ve eldivenleri oyuna göre değişir. HD, ışıklı ve gölgeli çizim; tasarım tamamen özgündür.
 - **Mevsim teması (yeni):** baloncuklar kalktı. Yılbaşı, kış, ilkbahar, yaz ve sonbahar; Ayarlar'dan seçilir, otomatik bırakılır ya da kapatılır.
 - Oyunun üstündeki FPS göstergesi küçüldü ve sağ üst köşeye alındı.

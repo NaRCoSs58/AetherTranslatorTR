@@ -131,10 +131,10 @@ namespace BethesdaTrTranslator.App
                         old.Count > 0 ? "Eski metin dosyası bulundu. \"Eksik metinleri tamamla\" düğmesi yalnız eksik satırları ekler." : "Oyun metinlerinde eksik yok.");
                 }
                 if (!ConflictScanner.Supports(o.Profile.GameType)) return (new List<ModProblem>(), "Bu oyunda mod çakışması taranmaz.");
-                var found = ConflictScanner.Scan(o.Profile.GameType, o.Path);
+                var found = ConflictScanner.Scan(o.Profile.GameType, o.Path).Concat(ModDoctor.Examine(o.Profile.GameType, o.Path)).OrderByDescending(p => p.Level).ToList();
                 int critical = found.Count(p => p.Level == ProblemLevel.Critical);
                 return (found, critical > 0 ? $"{critical} önemli sorun bulundu; önce bunları düzelt."
-                    : found.Count > 0 ? "Oyunu bozacak bir sorun yok. Aşağıdakiler aynı şeyi değiştiren modlar; listede altta yüklenen mod geçerlidir."
+                    : found.Count > 0 ? "Oyunun açılmasını engelleyen bir sorun yok. Aşağıdaki uyarılara ve aynı şeyi değiştiren modlara göz at."
                     : "Sorun bulunmadı.");
             });
             EnglishButton.Click += async (_, _) => await FindEnglishAsync();

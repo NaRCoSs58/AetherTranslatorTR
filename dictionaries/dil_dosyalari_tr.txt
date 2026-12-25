@@ -1,0 +1,117 @@
+# Kendi dil dosyası olan modların Türkçesi (lang\template.txt, en / tr biçimi). Sütunlar: İngilizce, Türkçe (sekmeyle ayrılır); {} alanlarının sırası değişmez.
+# Script and DLL Lag Recorder (Nexus 203822)
+the game itself	oyunun kendisi
+Data folder (loose file)	Data klasörü (ayrı dosya)
+not found	bulunamadı
+Skyrim (a loose copy in the Data folder)	Skyrim (Data klasöründe ayrı bir kopya)
+Skyrim (base game)	Skyrim (ana oyun)
+Data folder	Data klasörü
+in the folder {}	{} klasöründe
+Language	Dil
+Open Papyrus is loaded. It replaces the script engine, so only DLL time is recorded.	Open Papyrus yüklü. Betik motorunun yerine geçtiği için yalnız DLL süresi kaydediliyor.
+The recorder could not start. See ScriptLagRecorder.log.	Kaydedici başlatılamadı. ScriptLagRecorder.log dosyasına bak.
+Record script lag	Betik gecikmesini kaydet
+Record DLL time	DLL süresini kaydet
+Looks about 10 times a second at which DLL the game is busy in.	Oyunun hangi DLL ile meşgul olduğuna saniyede yaklaşık 10 kez bakar.
+DLL time could not be started	DLL süresi kaydı başlatılamadı
+{:.1f} minutes of play recorded. A long line of waiting scripts for {:.0f}% of it.	{:.1f} dakikalık oyun kaydedildi. Sürenin %{:.0f} kadarında uzun bir betik sırası vardı.
+{} looks at the DLLs. A normal frame takes {:.1f} ms. {} stutters.	DLL'lere {} kez bakıldı. Normal bir kare {:.1f} ms sürüyor. {} takılma.
+Working...	Hazırlanıyor...
+Make a report	Rapor hazırla
+Start over	Baştan başla
+Forgets what was counted so far, for a clean test.	Temiz bir deneme için şimdiye kadar sayılanları siler.
+Open the report folder	Rapor klasörünü aç
+Copy the report	Raporu kopyala
+Heaviest scripts now	Şu an en ağır betikler
+Nothing yet. Play for a few minutes.	Henüz bir şey yok. Birkaç dakika oyna.
+Script	Betik
+Mod	Mod
+Waiting	Bekleme
+Runs a minute	Dakikada çalışma
+Longest	En uzun
+Why	Neden
+{:.1f} s	{:.1f} sn
+DLLs using the most time	En çok süre harcayan DLL'ler
+DLL	DLL
+Work	İş
+Of every frame	Her kareden
+Windows/driver for it	Windows/sürücü payı
+Busiest in stutters	Takılmalarda en meşgul
+{:.2f} ms	{:.2f} ms
+The report	Rapor
+Saved: {}	Kaydedildi: {}
+never got to start	hiç başlayamadı
+These scripts were thrown away before they could begin.	Bu betikler daha başlayamadan atıldı.
+Make the heavy scripts above lighter; this follows by itself.	Yukarıdaki ağır betikleri hafiflet; bu kendiliğinden düzelir.
+mod menus signing in again and again	mod menüleri tekrar tekrar kaydoluyor
+Every mod menu ({} of them here) answers SkyUI's call at the same moment and they stand in line for each other.	Bütün mod menüleri (burada {} tane) SkyUI'nin çağrısına aynı anda yanıt veriyor ve birbirini bekliyor.
+Fewer mod menus, or a patched SKI_ConfigManager that calls less often than every 30 seconds.	Daha az mod menüsü ya da 30 saniyeden daha seyrek çağrı yapan yamalı bir SKI_ConfigManager.
+hits queue up behind each other	vuruşlar üst üste birikiyor
+Each new hit waits until the script is done with the one before. In a fight they come in faster than it can work.	Her yeni vuruş, betik öncekini bitirene kadar bekler. Dövüşte vuruşlar betiğin yetişebileceğinden hızlı gelir.
+While one hit is being worked on, count or drop the others instead of letting them queue (a busy flag at the top).	Bir vuruş işlenirken diğerlerini sıraya koymak yerine say ya da atla (en başa bir meşgul işareti koy).
+waits for another script	başka bir betiği bekliyor
+It mostly stands in line for a script that is busy, often another copy of itself.	Çoğunlukla meşgul olan bir betiği, sık sık da kendi kopyasını bekliyor.
+Look at the heavy scripts of the same mod first. In this script: do less while other scripts wait for it.	Önce aynı modun ağır betiklerine bak. Bu betikte: başka betikler onu beklerken daha az iş yap.
+checks over and over	durmadan denetliyor
+It wakes up {:.0f} times a minute, all the time, and asks the game about {:.0f} things each time.	Dakikada {:.0f} kez, sürekli uyanıyor ve her seferinde oyuna yaklaşık {:.0f} şey soruyor.
+A longer time between checks, and no checks at all while the feature is not in use.	Denetimlerin arasını aç, özellik kullanılmıyorken hiç denetleme.
+runs far too often	çok sık çalışıyor
+It runs {:.0f} times a minute. Each run is short, but every one takes a place in the line.	Dakikada {:.0f} kez çalışıyor. Her çalışma kısa ama her biri sırada yer tutuyor.
+Leave at the very top when there is nothing to do, before asking the game anything.	Yapılacak iş yoksa oyuna bir şey sormadan en başta çık.
+asks the game too much per run	her çalışmada oyuna çok fazla şey soruyor
+One run waits about {:.0f} times for the game, roughly a frame each time.	Bir çalışma oyunu yaklaşık {:.0f} kez bekliyor, her biri aşağı yukarı bir kare.
+Ask for each thing once and keep the answer; do long loops in small pieces.	Her şeyi bir kez sor ve yanıtı sakla; uzun döngüleri küçük parçalara böl.
+waits to begin	başlamayı bekliyor
+It is started while the line is already long.	Sıra zaten uzunken başlatılıyor.
+Not the cause by itself: the scripts above it in this list are.	Tek başına neden bu değil: neden, bu listede üstünde duran betikler.
+ordinary waiting	olağan bekleme
+It waits its turn like every script; there is simply a lot of it.	Her betik gibi sırasını bekliyor; yalnızca sayısı çok.
+Nothing stands out. Run it less often if you can.	Göze çarpan bir şey yok. Mümkünse daha seyrek çalıştır.
+{:.0f} seconds	{:.0f} saniye
+{:.1f} minutes	{:.1f} dakika
+5. DLL TIME ON THE GAME'S MAIN THREAD\n	5. OYUNUN ANA İŞ PARÇACIĞINDA DLL SÜRESİ\n
+Not recorded: the main thread was not found. See ScriptLagRecorder.log.\n\n	Kaydedilmedi: ana iş parçacığı bulunamadı. ScriptLagRecorder.log dosyasına bak.\n\n
+Not enough yet: {} looks so far, 600 needed (about a minute of play).\n\n	Henüz yeterli değil: şimdiye kadar {} bakış, 600 gerekiyor (yaklaşık bir dakikalık oyun).\n\n
+{} looks in {} of play. A normal frame took {:.1f} ms ({:.0f} a second).\n\n	{} bakış, {} oyun süresi. Normal bir kare {:.1f} ms sürdü (saniyede {:.0f}).\n\n
+  work  ms a frame  Windows/driver for it  waiting  through it  stutters  DLL  [mod]\n	   iş  kare başına ms  Windows/sürücü payı  bekleme  içinden geçen  takılma  DLL  [mod]\n
+Other DLLs, under 0.1% each: {}\n	Her biri %0,1 altında kalan diğer DLL'ler: {}\n
+{} ({}) had the game wait {:.0f}% of the time. For a frame limiter, an upscaler or an ENB that is normal: it is waiting for the next frame or the graphics card.	{} ({}) sürenin %{:.0f} kadarında oyunu bekletti. Kare sınırlayıcı, görüntü yükseltici ya da ENB için bu olağandır: sıradaki kareyi ya da ekran kartını bekler.
+\nSTUTTERS (a frame of 50 ms or more, and 3 times longer than normal): {}	\nTAKILMALAR (50 ms ve üstü, normalden 3 kat uzun kareler): {}
+, {:.1f} a minute	, dakikada {:.1f}
+{}  {:6.0f} ms  {} {:.0f}%{}  [{}]{}\n	{}  {:6.0f} ms  {} %{:.0f}{}  [{}]{}\n
+, waiting (disk, another thread or the graphics card)	, bekliyor (disk, başka bir iş parçacığı ya da ekran kartı)
+  (in a menu)	  (menüde)
+Left out, 5 seconds or longer: {}\n	Sayılmayanlar, 5 saniye ve üstü: {}\n
+SCRIPT AND DLL LAG REPORT\nMade {} by {} {}, game {}. Recording since {}.\n	BETİK VE DLL GECİKME RAPORU\nTarih: {}, hazırlayan: {} {}, oyun {}. Kayıt başlangıcı: {}.\n
+Recorded: {} of play, {} of loading (loading screens and the 45 seconds after each).\n\n	Kaydedilen: {} oyun, {} yükleme (yükleme ekranları ve her birinden sonraki 45 saniye).\n\n
+Recorded: {} of play (the DLL recording; with Open Papyrus the script recording does not run).\n\n	Kaydedilen: {} oyun (DLL kaydı; Open Papyrus varken betik kaydı çalışmaz).\n\n
+1. THE SHORT ANSWER\n	1. KISA CEVAP\n
+Scripts: not recorded, because Open Papyrus replaces the script engine.\n	Betikler: kaydedilmedi, çünkü Open Papyrus betik motorunun yerine geçiyor.\n
+Scripts: not enough play yet. Play 10 minutes or more, with a fight and a town, then make the report again.\n	Betikler: henüz yeterince oynanmadı. İçinde bir dövüş ve bir şehir olan en az 10 dakika oyna, sonra raporu yeniden hazırla.\n
+Scripts keep up well.	Betikler rahatça yetişiyor.
+Scripts fall behind now and then.	Betikler ara sıra geride kalıyor.
+Scripts fall behind a lot. Expect late or missed events.	Betikler çok geride kalıyor. Geciken ya da kaçan olaylar beklenir.
+{}\nOn average {:.0f} scripts were waiting. More than 40 were waiting for {:.0f}% of the play time (most at once: {}).\n	{}\nOrtalama {:.0f} betik bekliyordu. Oyun süresinin %{:.0f} kadarında 40'tan fazla betik bekledi (aynı anda en çok: {}).\n
+Biggest: {}.\n	En büyüğü: {}.\n
+(3% and 12% are this mod's own rough marks, not official limits.)\n	(%3 ve %12 bu modun kendi kaba sınırlarıdır, resmî sınır değildir.)\n
+{}{} ({:.1f}%, {:.1f} ms of every frame)	{}{} (%{:.1f}, her kareden {:.1f} ms)
+DLLs: no mod's DLL used 1% or more of the main thread's time.\n	DLL'ler: hiçbir modun DLL'i ana iş parçacığının %1'ini ya da fazlasını kullanmadı.\n
+DLLs using the most time: {}.\n	En çok süre harcayan DLL'ler: {}.\n
+2. WAITING PER MOD, DURING PLAY\n	2. OYUN SIRASINDA MOD BAŞINA BEKLEME\n
+{:5.1f}%  all other mods together\n\n	%{:5.1f}  diğer bütün modlar birlikte\n\n
+3. PROBLEM SCRIPTS, DURING PLAY\n	3. OYUN SIRASINDA SORUN ÇIKARAN BETİKLER\n
+   Mod:    {}\n	   Mod:    {}\n
+1 script: {}{}	1 betik: {}{}
+at least {} scripts: {}{}	en az {} betik: {}{}
+{} scripts: {}{}	{} betik: {}{}
+   Used by: 	   Kullanan: 
+   Share:  {:.1f}% of all waiting; something of it was always waiting for {:.0f}% of the play time\n	   Payı:   bütün beklemenin %{:.1f} kadarı; oyun süresinin %{:.0f} kadarında bir parçası hep bekliyordu\n
+   Runs:   {} ({:.1f} a minute), longest {:.1f} s, {} over 1 second\n	   Çalışma: {} (dakikada {:.1f}), en uzunu {:.1f} sn, {} tanesi 1 saniyeden uzun\n
+   Waited: {:.0f}% for the game to answer, {:.0f}% behind another script, {:.0f}% to begin\n	   Bekleme: %{:.0f} oyunun yanıtını, %{:.0f} başka bir betiği, %{:.0f} başlamayı\n
+   Why:    	   Neden:  
+   Fix:    	   Çözüm:  
+4. LONGEST SINGLE WAITS\n	4. EN UZUN TEK BEKLEMELER\n
+None over 1 second.\n	1 saniyeyi aşan yok.\n
+  (loading)	  (yükleme)
+6. AROUND LOADING SCREENS (a long line here is normal)\n	6. YÜKLEME EKRANLARI ÇEVRESİNDE (burada uzun sıra olağandır)\n
+\nHOW TO READ THIS\nSCRIPTS: late scripts make things happen late. They do not lower the frame rate.\nWaiting is time a script was held up, not computer time. Several scripts wait at once, so the shares matter, not the seconds.\nPauses a script asks for itself (Utility.Wait) are not counted. The fixes are general advice from the numbers; the scripts themselves were not read.\nSend a mod's part of this report to its author. Scripts marked Skyrim are often called by a mod.\nDLLS: time spent here makes every frame longer. The numbers are estimates from about 10 looks a second; small ones can be off.\nWork: the DLL's own code was running. Windows/driver for it: Windows or the graphics driver was busy for it; for an overlay or ENB that hooks\nthe frame's Present, that is mostly the driver handing over the game's own frame, not the overlay's cost. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\nOnly the main thread is looked at. Work on other threads and on the graphics card (textures, ENB effects) is not in here.\n	\nBU RAPOR NASIL OKUNUR\nBETİKLER: geciken betikler olayları geciktirir. Kare hızını düşürmezler.\nBekleme, betiğin bekletildiği süredir, işlemci süresi değildir. Aynı anda birkaç betik bekler; bu yüzden saniyeler değil paylar önemlidir.\nBetiğin kendi istediği duraklamalar (Utility.Wait) sayılmaz. Çözümler sayılara dayanan genel önerilerdir; betiklerin kendisi okunmadı.\nBu raporun bir modla ilgili bölümünü o modun yazarına gönder. Skyrim olarak işaretlenen betikleri çoğu zaman bir mod çağırır.\nDLL'LER: burada harcanan süre her kareyi uzatır. Sayılar saniyede yaklaşık 10 bakıştan yapılan tahmindir; küçük olanlar yanılabilir.\nİş: DLL'in kendi kodu çalışıyordu. Windows/sürücü payı: Windows ya da ekran kartı sürücüsü onun için meşguldü; karenin Present adımına\nbağlanan bir kaplama ya da ENB için bu çoğunlukla sürücünün oyunun kendi karesini teslim etmesidir, kaplamanın yükü değildir. İçinden geçen: çağrı zincirinin bir yerindeydi; bağlandığı ya da çağırdığı oyun işleri de buna dahildir.\nYalnız ana iş parçacığına bakılır. Diğer iş parçacıklarındaki ve ekran kartındaki işler (dokular, ENB etkileri) burada yoktur.\n

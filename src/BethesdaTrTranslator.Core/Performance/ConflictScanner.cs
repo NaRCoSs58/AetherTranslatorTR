@@ -48,19 +48,29 @@ namespace BethesdaTrTranslator.Core.Performance
             GameType.FalloutNV => "FalloutNV", GameType.Fallout3 => "Fallout3", GameType.OblivionClassic => "Oblivion", _ => null
         };
 
-        public static List<ModProblem> Scan(GameType game, string installPath, string? localAppData = null, CancellationToken ct = default)
+        internal static bool IsOfficial(string name) => Official.Contains(name);
+
+        /// <summary>Oyunun yüklediği eklentiler, yükleme sırasıyla.</summary>
+        internal static List<string> ActivePlugins(GameType game, string installPath, string? localAppData = null)
         {
-            var problems = new List<ModProblem>();
-            if (ListFolder(game) is not { } folder) return problems;
+            if (ListFolder(game) is not { } folder) return new();
             string data = Path.Combine(installPath, "Data");
             string list = Path.Combine(localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), folder, "plugins.txt");
-            if (!File.Exists(list) || !Directory.Exists(data)) return problems;
+            if (!File.Exists(list) || !Directory.Exists(data)) return new();
             bool starred = game is GameType.SkyrimSE or GameType.Fallout4;
             var names = File.ReadAllLines(list, Encoding.Latin1).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#').ToList();
             if (starred) names = names.Where(n => n[0] == '*').Select(n => n[1..]).ToList();
             else names = names.OrderBy(n => File.GetLastWriteTimeUtc(Path.Combine(data, n))).ToList(); // eski motorlar sırayı dosya tarihinden okur
             var always = starred ? Directory.GetFiles(installPath, "*.ccc").SelectMany(File.ReadAllLines).Select(l => l.Trim()) : Enumerable.Empty<string>();
-            names = Official.Where(o => File.Exists(Path.Combine(data, o))).Concat(always).Concat(names).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            return Official.Where(o => File.Exists(Path.Combine(data, o))).Concat(always).Concat(names).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        public static List<ModProblem> Scan(GameType game, string installPath, string? localAppData = null, CancellationToken ct = default)
+        {
+            var problems = new List<ModProblem>();
+            string data = Path.Combine(installPath, "Data");
+            var names = ActivePlugins(game, installPath, localAppData);
+            if (names.Count == 0) return problems;
 
             int header = game == GameType.OblivionClassic ? 20 : 24;
             var plugins = new List<Plugin>();

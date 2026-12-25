@@ -39,6 +39,23 @@ namespace BethesdaTrTranslator.Tests
             PluginAutoEnabler.Run(GameCatalog.AllProfiles.First(p => p.GameType == type), Game, Path.Combine(_root, "uygulama"), write, Path.Combine(_root, "yerel"));
 
         [Fact]
+        public void PlayerDisabledPluginAndItsPatchStayOff()
+        {
+            Plugin("Skyrim.esm", 1); Plugin("Takipci.esp", 0, "Skyrim.esm"); Plugin("Yama.esp", 0, "Takipci.esp"); Plugin("Baska.esp", 0, "Skyrim.esm");
+            string list = List("Skyrim Special Edition", "*Takipci.esp\r\n*Yama.esp\r\n*Baska.esp\r\n");
+            Assert.Empty(Run(GameType.SkyrimSE).Enabled);
+            List("Skyrim Special Edition", "Takipci.esp\r\nYama.esp\r\n*Baska.esp\r\n");
+            Plugin("Yeni.esp", 0, "Skyrim.esm"); Plugin("Yeni Yama.esp", 0, "Takipci.esp");
+            var r = Run(GameType.SkyrimSE);
+            Assert.Equal(new[] { "Yeni.esp" }, r.Enabled);
+            Assert.Equal(new[] { "Takipci.esp", "Yama.esp" }, r.KeptOff.OrderBy(n => n));
+            Assert.Empty(Run(GameType.SkyrimSE).Enabled);
+            // Oyuncu yeniden açarsa kural kalkar.
+            List("Skyrim Special Edition", "*Takipci.esp\r\n*Yama.esp\r\n*Baska.esp\r\n*Yeni.esp\r\n");
+            Assert.Equal(new[] { "Yeni Yama.esp" }, Run(GameType.SkyrimSE).Enabled);
+        }
+
+        [Fact]
         public void Vegas_DisabledDlcIsEnabledAndVortexHeaderStays()
         {
             Plugin("FalloutNV.esm", 1); Plugin("DeadMoney.esm", 1, "FalloutNV.esm"); Plugin("Ek ü.esp", 0, "DeadMoney.esm"); Plugin("Bozuk.esp", 0, "Yok.esm");
