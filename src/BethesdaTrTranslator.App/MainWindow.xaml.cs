@@ -3162,6 +3162,16 @@ namespace BethesdaTrTranslator.App
             PerfPanel.ShowTab(0);
             await Task.Delay(2500);
             await CaptureAsync("01c_performans.png");
+            var overlay = new FpsOverlay();
+            overlay.Show(new BethesdaTrTranslator.Core.Performance.LoadSample(78, null, 8, 16, 35, null, 3L << 30, 61, null, null, null), new BethesdaTrTranslator.Core.Performance.FrameStats(60, 47, 16, 60, 47, 0, 60));
+            overlay.Show();
+            await Task.Delay(400);
+            var small = new RenderTargetBitmap((int)overlay.ActualWidth, (int)overlay.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            small.Render(overlay);
+            var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(small) } };
+            using (var fs = File.Create(Path.Combine(outputDir, "01c_gosterge.png"))) png.Save(fs);
+            File.WriteAllText(Path.Combine(outputDir, "gosterge.txt"), $"{overlay.Left} {overlay.Top} {overlay.ActualWidth}x{overlay.ActualHeight} / {SystemParameters.PrimaryScreenWidth}");
+            overlay.Close();
             PerfPanel.ShowTab(4);
             await Task.Delay(1200);
             await CaptureAsync("01c_once_sonra_bos.png");

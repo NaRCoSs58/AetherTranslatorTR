@@ -21,6 +21,8 @@ namespace BethesdaTrTranslator.App
     {
         public bool Boost { get; set; } = true;
         public bool Overlay { get; set; } = true;
+        /// <summary>Oyun başına elle seçilen başlatma yolu; boşsa en uygunu kullanılır.</summary>
+        public Dictionary<string, LaunchKind> Launch { get; set; } = new();
 
         public static PerformanceSettings Load(string root)
         {
@@ -57,7 +59,9 @@ namespace BethesdaTrTranslator.App
             foreach (var g in new[] { _cpu, _gpu, _ram, _vram }) Gauges.Children.Add(g);
             CloseButton.Click += (_, _) => CloseRequested?.Invoke();
             FpsButton.Click += (_, _) => FpsRequested?.Invoke();
-            CompareFpsButton.Click += (_, _) => FpsRequested?.Invoke();
+            foreach (var b in new[] { PlayButton, ComparePlayButton, AutoPlayButton }) b.Click += (_, _) => Play();
+            GameCombo.SelectionChanged += async (_, _) => await ShowLaunchAsync();
+            LaunchCombo.SelectionChanged += (_, _) => ChooseLaunch();
             TabCompare.Checked += (_, _) => ShowCompare();
             foreach (var (tab, page) in new (RadioButton, FrameworkElement)[] { (TabAuto, PageAuto), (TabLive, PageLive), (TabCompare, PageCompare), (TabGame, PageGame), (TabSafe, PageSafe) })
                 tab.Checked += (_, _) => ShowPage(page);
@@ -215,8 +219,8 @@ namespace BethesdaTrTranslator.App
         internal void ShowFpsState(string text, bool running)
         {
             FpsDetail.Text = text;
-            CompareFpsButton.Content = running ? "Ölçümü durdur" : "FPS ölçümünü başlat";
-            FpsButton.Content = running ? "Ölçümü durdur" : "FPS ölçümünü başlat";
+            _measuring = running;
+            FpsButton.Content = running ? "Ölçümü durdur" : "Yalnız ölçümü başlat";
         }
 
         private string _adviceKey = string.Empty;

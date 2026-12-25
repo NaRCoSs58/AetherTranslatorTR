@@ -57,6 +57,7 @@ namespace BethesdaTrTranslator.App
                     {
                         await previewWin.RenderUiPreviewSnapshotsAsync(previewOutDir);
                     }
+                    catch (Exception ex) { CrashLogWriter.TryWrite(ex, "UiPreview"); }
                     finally
                     {
                         Shutdown(0);

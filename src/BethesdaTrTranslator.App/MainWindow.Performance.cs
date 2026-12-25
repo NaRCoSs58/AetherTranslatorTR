@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using BethesdaTrTranslator.Core.Games;
 using BethesdaTrTranslator.Core.Models;
 using BethesdaTrTranslator.Core.Performance;
 
@@ -37,7 +38,9 @@ namespace BethesdaTrTranslator.App
             _performance = PerformanceSettings.Load(_appDataRoot);
             _booster = new GameBooster(_appDataRoot);
             PerfPanel.CloseRequested += () => PanelPerformanceOverlay.Visibility = Visibility.Collapsed;
-            PerfPanel.FpsRequested += ToggleFrames;
+            PerfPanel.FpsRequested += () => { if (_frameCts != null) _frameCts.Cancel(); else _ = MeasureFramesAsync(null); };
+            PerfPanel.PlayRequested += async (profile, install, choice) => await PlayAsync(profile, install, choice);
+            PerfPanel.ExtraModFolders = install => string.Equals(install, _currentGame?.InstallPath, StringComparison.OrdinalIgnoreCase) ? _extraModFolders.ToList() : new List<string>();
             PerfPanel.Backdrop = async (game, index) =>
             {
                 if (_runningGame != null || !IsActive && !App.IsPreview) return null;
@@ -186,9 +189,8 @@ namespace BethesdaTrTranslator.App
         }
 
         // ---- Kare ölçümü: yönetici izni yalnız küçük yardımcı işleme verilir ----
-        private async void ToggleFrames()
+        private async Task MeasureFramesAsync(TaskCompletionSource<bool>? ready)
         {
-            if (_frameCts != null) { _frameCts.Cancel(); return; }
             var cts = _frameCts = new CancellationTokenSource();
             string pipe = "aether_kare_" + Guid.NewGuid().ToString("N");
             string message = "Ölçüm durduruldu.";
@@ -204,6 +206,7 @@ namespace BethesdaTrTranslator.App
                     await server.WaitForConnectionAsync(wait.Token);
                 }
                 PerfPanel.ShowFpsState(_runningGame == null ? "Ölçüm açık. Oyunu başlatınca FPS burada görünür." : "Ölçüm açık.", true);
+                ready?.TrySetResult(true);
                 if (_runningGame != null) await OpenFpsOverlayAsync();
                 using var reader = new StreamReader(server);
                 using var stop = cts.Token.Register(() => server.Dispose());
@@ -220,10 +223,60 @@ namespace BethesdaTrTranslator.App
             {
                 _frames = new();
                 _frameCts = null;
+                ready?.TrySetResult(false);
                 cts.Dispose();
                 CloseFpsOverlay();
                 if (!_isClosing) PerfPanel.ShowFpsState(message, false);
             }
+        }
+
+        // ---- Oyunu başlatma ----
+        private bool _playing;
+
+        private async Task PlayAsync(GameProfile profile, string install, LaunchChoice choice)
+        {
+            if (_playing) return;
+            _playing = true;
+            try
+            {
+                if (choice.Problem != null) { PerfPanel.ShowPlayNote(choice.Problem); return; }
+                if (await Task.Run(() => FindGame(new[] { (profile, install) })) != null) { PerfPanel.ShowPlayNote("Oyun zaten açık."); return; }
+                string working = Path.Combine(_appDataRoot, "ModBackups", "_cevrim_surerken");
+                if (Directory.Exists(working) && Directory.EnumerateDirectories(working).Any()) { PerfPanel.ShowPlayNote("Modların çevirisi sürüyor. Dosyalar yarım kalmasın diye oyun, çeviri bitince başlatılabilir."); return; }
+                bool measured = _frameCts != null;
+                if (!measured)
+                {
+                    PerfPanel.ShowPlayNote("Windows izin penceresi bekleniyor. İzin vermezsen oyun yine açılır, yalnız FPS ölçülmez.");
+                    var ready = new TaskCompletionSource<bool>();
+                    _ = MeasureFramesAsync(ready);
+                    measured = await ready.Task;
+                }
+                // Script yükleyicisi Steam kapalıyken çalışırsa Steam oyunu eklentisiz yeniden açar; bu yüzden önce Steam beklenir.
+                if (GameLauncher.InSteam(install) && !choice.IsUrl && !SteamReady())
+                {
+                    PerfPanel.ShowPlayNote("Steam açılıyor…");
+                    if (Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamExe", null) is not string steam || !File.Exists(steam)) { PerfPanel.ShowPlayNote("Steam bulunamadı; oyun başlatılmadı."); return; }
+                    Process.Start(new ProcessStartInfo(steam, "-silent") { UseShellExecute = true })?.Dispose();
+                    for (int i = 0; i < 60 && !SteamReady(); i++) await Task.Delay(1000);
+                    if (!SteamReady()) { PerfPanel.ShowPlayNote("Steam oturumu açılmadı. Steam'e girip yeniden dene."); return; }
+                }
+                Process.Start(new ProcessStartInfo(choice.File, choice.Arguments) { UseShellExecute = true, WorkingDirectory = choice.Folder })?.Dispose();
+                AppendLog($"{profile.DisplayName} başlatıldı: {choice.Label}.");
+                PerfPanel.ShowPlayNote($"Oyun başlatıldı: {choice.Label}." + (measured ? " FPS ölçülüyor." : " FPS ölçümü kapalı."));
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                PerfPanel.ShowPlayNote("Oyun başlatılamadı: " + ex.Message);
+            }
+            finally { _playing = false; }
+        }
+
+        private static bool SteamReady()
+        {
+            const string key = @"HKEY_CURRENT_USER\Software\Valve\Steam\ActiveProcess";
+            if (Microsoft.Win32.Registry.GetValue(key, "pid", 0) is not int id || id == 0 || Microsoft.Win32.Registry.GetValue(key, "ActiveUser", 0) is not int user || user == 0) return false;
+            try { using var p = Process.GetProcessById(id); return p.ProcessName.Equals("steam", StringComparison.OrdinalIgnoreCase); }
+            catch (ArgumentException) { return false; }
         }
 
         private async Task OpenFpsOverlayAsync()
@@ -245,13 +298,14 @@ namespace BethesdaTrTranslator.App
     /// <summary>Oyunun üstünde, fareyi ve klavyeyi hiç almayan küçük gösterge. Tam ekran (özel) kipte Windows üstüne çizdirmez.</summary>
     internal sealed class FpsOverlay : Window
     {
-        private readonly TextBlock _text = new() { FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White };
+        private readonly TextBlock _text = new() { FontSize = 11, Foreground = Brushes.White, TextAlignment = TextAlignment.Right };
 
         public FpsOverlay()
         {
             WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false;
-            ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; Left = 12; Top = 12; IsHitTestVisible = false;
-            Content = new Border { Background = new SolidColorBrush(Color.FromArgb(0xA0, 5, 8, 12)), Padding = new Thickness(10, 5, 10, 6), Child = _text };
+            ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; Top = 6; IsHitTestVisible = false;
+            Content = new Border { Background = new SolidColorBrush(Color.FromArgb(0x80, 5, 8, 12)), Padding = new Thickness(6, 2, 6, 3), Child = _text };
+            SizeChanged += (_, _) => Left = SystemParameters.PrimaryScreenWidth - ActualWidth - 6; // sağ üst köşe; sol üst oyunun kendi iletilerine kalır
             SourceInitialized += (_, _) =>
             {
                 IntPtr h = new WindowInteropHelper(this).Handle;
@@ -261,8 +315,10 @@ namespace BethesdaTrTranslator.App
 
         public void Show(LoadSample s, FrameStats? f)
         {
-            string gpu = s.Gpu is { } g ? $"   Ekran kartı %{g:0}" + (s.GpuTemperature is { } t ? $" {t:0}°" : "") : "";
-            _text.Text = (f != null ? $"{f.Fps:0} FPS   en düşük {f.Low1:0}" : "FPS bekleniyor") + $"   İşlemci %{s.Cpu:0}{gpu}   RAM %{100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal):0}";
+            string gpu = s.Gpu is { } g ? $"Kart %{g:0}" + (s.GpuTemperature is { } t ? $" {t:0}°" : "") + "  " : "";
+            _text.Inlines.Clear();
+            _text.Inlines.Add(new System.Windows.Documents.Run(f != null ? $"{f.Fps:0} FPS" : "FPS bekleniyor") { FontWeight = FontWeights.Bold, FontSize = 12 });
+            _text.Inlines.Add((f != null ? $"  en düşük {f.Low1:0}" : "") + $"\n{gpu}İşlemci %{s.Cpu:0}  RAM %{100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal):0}");
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr h, int index);

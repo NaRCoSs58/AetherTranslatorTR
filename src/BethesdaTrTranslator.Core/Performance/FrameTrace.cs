@@ -25,7 +25,7 @@ namespace BethesdaTrTranslator.Core.Performance
         {
             using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out);
             pipe.Connect(10000);
-            using var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
+            var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
             try
             {
                 uint error = Start();

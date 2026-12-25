@@ -207,6 +207,23 @@ namespace BethesdaTrTranslator.Core.Games
             }
         }
 
+        /// <summary>MO2 instances of this game. Name is empty for a portable instance, whose folder also holds ModOrganizer.exe.</summary>
+        public static List<(string Dir, string Name, IReadOnlyDictionary<string, string> Ini)> Mo2Instances(GameProfile profile, string installPath, IEnumerable<string>? extraFolders = null, string? localAppData = null)
+        {
+            string app = Path.Combine(localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ModOrganizer");
+            var dirs = System.IO.Directory.Exists(app) ? System.IO.Directory.GetDirectories(app).ToList() : new List<string>();
+            dirs.AddRange(extraFolders ?? Array.Empty<string>());
+            var found = new List<(string, string, IReadOnlyDictionary<string, string>)>();
+            foreach (string dir in dirs)
+            {
+                string ini = Path.Combine(dir, "ModOrganizer.ini");
+                if (!File.Exists(ini)) continue;
+                var kv = ReadIni(ini);
+                if (MatchesGame(kv, profile, installPath)) found.Add((dir, File.Exists(Path.Combine(dir, "ModOrganizer.exe")) ? "" : Path.GetFileName(dir.TrimEnd('\\')), kv));
+            }
+            return found;
+        }
+
         /// <summary>Switches a mod on/off in the MO2 profile modlist.txt ("+Name" / "-Name"). Returns false if not possible.</summary>
         public static bool SetMo2ModEnabled(ManagedMod mod, bool enable)
         {

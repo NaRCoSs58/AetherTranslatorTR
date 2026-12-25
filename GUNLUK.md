@@ -5,7 +5,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 ## Sırada
 
 **Yapılacaklar**
-- [ ] **Oyunu programdan başlatıp Türkçe yamayı test etme:** seçilen oyun programdan açılacak; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
+- [ ] **Türkçe yamayı oyunda test etme:** oyun artık programdan açılıyor; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
 - [ ] FPS ölçümünün ve önce / sonra ekranının gerçek oyunlarda denenmesi.
 - [ ] Fallout 76'da metin onarımının oyun içinde denenmesi.
 - [ ] Fallout 3'ün baştan sona denenmesi.
@@ -31,6 +31,8 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 - **Game Optimizer her oyunu kendi sistem gereksinimine göre ayarlıyor.** Fallout 4 ve Skyrim Special Edition: 4 - 6 GB ekran belleğinde Dengeli, 8 GB ve üstünde Kaliteli. Fallout 3, New Vegas, Oblivion (2 GB) ve eski Skyrim (4 GB): Kaliteli.
 - Seçilen oyunun en düşük ve önerilen sistemi ekranda yazıyor; ekran kartı listesi de oyuna göre değişiyor.
+- **Oyunu programdan başlatma:** seçilen oyun doğru yerden açılır: Mod Organizer 2, Vortex, script yükleyicisi (SKSE, F4SE, NVSE, FOSE, OBSE), Quick Configuration (yalnız Fallout 76) ya da modsuz oyunda normal. Script modu olan oyun asla eklentisiz açılmaz. FPS ölçümü de aynı düğmeyle başlar.
+- Oyunun üstündeki FPS göstergesi küçüldü ve sağ üst köşeye alındı.
 
 ## 24.12.2026
 

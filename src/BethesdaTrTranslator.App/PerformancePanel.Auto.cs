@@ -169,6 +169,7 @@ namespace BethesdaTrTranslator.App
             AutoStatus.Text = _selected == null ? "Donanımın taranır, her oyun kendi sistem gereksinimine göre ayarlanır. Eski ayarların saklanır." : Describe(_selected);
             AutoUndoButton.IsEnabled = CanUndo();
             AutoManualButton.IsEnabled = _selected == null || GraphicsTuner.Supports(_selected.Profile.GameType);
+            AutoPlayButton.Visibility = _selected == null ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private async Task ShowBackAsync()
@@ -449,7 +450,7 @@ namespace BethesdaTrTranslator.App
             var sessions = sample ?? SessionLog.Load(o.Profile.GameType, _root);
             var (before, after) = SessionLog.Compare(sessions);
             CompareTitle.Text = o.Label + (sample == null ? "" : "  (örnek veri)");
-            CompareNote.Text = after == null ? "Henüz kayıt yok. FPS ölçümünü başlat, oyunda en az 3 dakika dolaş; oyunu kapatınca sonucun burada görünür."
+            CompareNote.Text = after == null ? "Henüz kayıt yok. Oyunu buradan başlat, en az 3 dakika dolaş; oyunu kapatınca sonucun burada görünür."
                 : before == null ? "İlk ölçüm kaydedildi. Ayarı değiştirip aynı yerde yeniden oynayınca fark yan yana görünür."
                 : (before.Measured && after.Measured ? Verdict(before, after) : "FPS iki oturumda da ölçülmediği için yalnız yük karşılaştırılıyor. ") + "En doğru sonuç için oyunun aynı yerinde dolaş.";
             if (after == null) return;

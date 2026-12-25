@@ -127,6 +127,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
                         <Button x:Name="AutoUndoButton" Content="Yapılanları geri al" Style="{StaticResource SecondaryButton}" Padding="14,7" Margin="0,0,8,0"/>
                         <Button x:Name="AutoManualButton" Content="Elle ayarla" Style="{StaticResource SecondaryButton}" Padding="14,7"/>
+                        <Button x:Name="AutoPlayButton" Content="Oyunu başlat" Style="{StaticResource PrimaryGoldButton}" Padding="14,7" Margin="8,0,0,0" Visibility="Collapsed"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -142,7 +143,7 @@
                                         <TextBlock x:Name="GraphLegend" DockPanel.Dock="Right" Style="{StaticResource PerfText}" FontSize="11.5"/>
                                         <TextBlock Text="Son 60 saniye" Style="{StaticResource PerfHead}"/>
                                     </DockPanel>
-                                    <Canvas x:Name="Graph" Height="120" ClipToBounds="True"/>
+                                    <Canvas x:Name="Graph" Height="82" ClipToBounds="True"/>
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource PerfCard}" Margin="0,10,0,0">
@@ -153,9 +154,13 @@
                                         <TextBlock x:Name="FpsText" Text="—" Foreground="{DynamicResource TextPrimary}" FontSize="38" FontWeight="Bold"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <DockPanel Margin="0,0,0,7">
+                                            <Button x:Name="PlayButton" Content="Oyunu başlat" Style="{StaticResource PrimaryGoldButton}" Padding="14,6" Margin="0,0,10,0"/>
+                                            <ComboBox x:Name="LaunchCombo" Height="30" DisplayMemberPath="Label" VerticalAlignment="Center" AutomationProperties.Name="Başlatma yolu"/>
+                                        </DockPanel>
                                         <TextBlock x:Name="FpsDetail" Style="{StaticResource PerfText}" Text="Ölçüm kapalı. Windows, kare ölçümü için bir kez yönetici izni sorar; oyuna dokunulmaz."/>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                            <Button x:Name="FpsButton" Content="FPS ölçümünü başlat" Style="{StaticResource PrimaryGoldButton}" Padding="12,6"/>
+                                            <Button x:Name="FpsButton" Content="Yalnız ölçümü başlat" Style="{StaticResource SecondaryButton}" Padding="12,5"/>
                                             <CheckBox x:Name="OverlayCheck" Content="Oyunun üstünde göster" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="14,0,0,0"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -178,7 +183,7 @@
                 <StackPanel>
                     <Border Style="{StaticResource PerfCard}">
                         <DockPanel>
-                            <Button x:Name="CompareFpsButton" DockPanel.Dock="Right" Content="FPS ölçümünü başlat" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                            <Button x:Name="ComparePlayButton" DockPanel.Dock="Right" Content="Oyunu başlat" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="14,0,0,0" VerticalAlignment="Center"/>
                             <StackPanel>
                                 <TextBlock x:Name="CompareTitle" Style="{StaticResource PerfHead}" Margin="0,0,0,3"/>
                                 <TextBlock x:Name="CompareNote" Style="{StaticResource PerfText}"/>
