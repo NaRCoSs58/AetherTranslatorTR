@@ -3124,6 +3124,25 @@ namespace BethesdaTrTranslator.App
                 await Task.Delay(1500);
                 await CaptureAsync($"01b_mevsim_{season}.png");
             }
+            SeasonField.Theme = SeasonTheme.NewYear;
+            foreach (var hat in new[] { AppVisualMode.Bethesda, AppVisualMode.Skyrim, AppVisualMode.Fallout4, AppVisualMode.FalloutNV, AppVisualMode.Fallout3, AppVisualMode.OblivionClassic, AppVisualMode.Fallout76 })
+            {
+                _snowmanGame = hat;
+                await Task.Delay(150);
+                await CaptureAsync($"01g_kardan_{hat}.png");
+            }
+            var man = _portalSnowman!;
+            var steps = new List<string>();
+            Point at = man.TransformToAncestor(this).Transform(man.Center);
+            steps.Add($"tıklanan: {VisualTreeHelper.HitTest(this, at)?.VisualHit.GetType().Name}, yanı: {VisualTreeHelper.HitTest(this, new Point(at.X - 60, at.Y))?.VisualHit.GetType().Name}");
+            foreach (string shot in new[] { "kacis", "patlama", "toplanma", "selam" })
+            {
+                if (shot is "kacis" or "patlama") man.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = MouseLeftButtonDownEvent });
+                await Task.Delay(shot switch { "patlama" => 320, "toplanma" => 1150, "selam" => 1000, _ => 500 });
+                steps.Add($"{shot}: {man.State}");
+                await CaptureAsync($"01h_{shot}.png");
+            }
+            File.WriteAllLines(Path.Combine(outputDir, "kardan.txt"), steps);
             SeasonField.Theme = SeasonTheme.Auto;
             WindowState = WindowState.Normal;
             PanelPerformanceOverlay.Visibility = Visibility.Visible;

@@ -11,6 +11,9 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - [ ] FPS ölçümünün ve önce / sonra ekranının gerçek oyunlarda denenmesi.
 - [ ] Fallout 76'da metin onarımının oyun içinde denenmesi.
 
+- [ ] Oyuna ve mevsime göre değişen özgün bir maskot; daha sonra kıyafet, zırh ve silah seçimi, olabilirse kayıttaki donanımın yansıtılması.
+- [ ] En son: dosyaların imzalanması, kurulumlu ve kurulumsuz (taşınabilir) sürüm.
+
 **Düşünülenler**
 - [ ] Çeviri metinlerini dışarıdaki bir yapay zekâ programına doğrudan bağlama.
 - [ ] Türkçe seslendirme.
@@ -37,6 +40,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - **Eksik çeviriler tamamlandı:** Skyrim, Fallout 4, New Vegas ve Oblivion'da taramanın bulduğu İngilizce ve yarım kalmış satırlar düzeltildi. Kalanlar özel adlar, terminal kodları ve bilerek yabancı dilde olan sözlerdir. Tarama artık ana oyun, DLC, Creation Club ve modları ayrı yüzdelerle gösterir; "Bulunanları düzelt" düğmesi önce yedek alır.
 - **Dağlardaki bulanık düzlükler (Skyrim):** en olası nedeni olan uzak görünüm ayarı artık her seçimde doğru değere çekiliyor. Dengeli ayar, Steam'deki en düşük ve önerilen sistemin ortasına getirildi; NVIDIA ve AMD kartlar için aynı biçimde çalışır.
 - **Ayarlar korunuyor:** başka bir program oyunun grafik ayarını topluca değiştirirse seçilen ayar geri yazılır.
+- **Kardan adam (yeni):** kış temasında alt kenarda gezer, fareyi gözleriyle izler. Tıklayınca kaçar; kaçarken yakalanırsa dağılır, yeniden toplanıp el sallar. Başlığı oyuna göre değişir. Tasarım tamamen özgündür.
 - **Mevsim teması (yeni):** baloncuklar kalktı. Yılbaşı, kış, ilkbahar, yaz ve sonbahar; Ayarlar'dan seçilir, otomatik bırakılır ya da kapatılır.
 - Oyunun üstündeki FPS göstergesi küçüldü ve sağ üst köşeye alındı.
 

@@ -21,6 +21,8 @@ namespace BethesdaTrTranslator.App
         private readonly DispatcherTimer _stageTimer = new();
         private AppVisualMode _stageMode = AppVisualMode.Bethesda;
         private int _stageFront, _stageIndex, _stageRun;
+        private AppVisualMode _snowmanGame = AppVisualMode.Bethesda;
+        private Snowman? _portalSnowman, _workspaceSnowman;
 
         private Border[] PortalCards => new[] { BtnCardSkyrim, BtnCardOblivion, BtnCardFallout4, BtnCardFallout3, BtnCardFalloutNV, BtnCardFallout76 };
 
@@ -49,6 +51,16 @@ namespace BethesdaTrTranslator.App
             }
             host.Children.Add(new SeasonField(() => IsActive && PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null));
             if (WorkspaceFxCanvas.Parent is Panel workspace) workspace.Children.Insert(workspace.Children.IndexOf(WorkspaceFxCanvas) + 1, new SeasonField(() => IsActive && !PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null) { Opacity = 0.6 });
+            // Kardan adam kartların üstünde gezer; oyun ekranında müzik çubuğunun üstündeki günlük alanında kalır, düğmeleri örtmez.
+            bool Awake() => (IsActive || App.IsPreview) && WindowState != WindowState.Minimized && _runningGame == null;
+            PanelPortal.Children.Add(_portalSnowman = new Snowman(() => Awake() && PanelPortal.IsVisible, () => _snowmanGame, 8, 0));
+            Panel.SetZIndex(_portalSnowman, 50);
+            if (PanelPortal.RowDefinitions.Count > 1) Grid.SetRowSpan(_portalSnowman, PanelPortal.RowDefinitions.Count);
+            if (PanelPortal.ColumnDefinitions.Count > 1) Grid.SetColumnSpan(_portalSnowman, PanelPortal.ColumnDefinitions.Count);
+            PanelWorkspace.Children.Add(_workspaceSnowman = new Snowman(() => Awake() && !PanelPortal.IsVisible, () => _activeVisualMode, 72, 285));
+            Panel.SetZIndex(_workspaceSnowman, 50);
+            if (PanelWorkspace.RowDefinitions.Count > 1) Grid.SetRowSpan(_workspaceSnowman, PanelWorkspace.RowDefinitions.Count);
+            if (PanelWorkspace.ColumnDefinitions.Count > 1) Grid.SetColumnSpan(_workspaceSnowman, PanelWorkspace.ColumnDefinitions.Count);
             // Kartlar yarı saydamdır; arkadaki sahne aralarından ve içlerinden görünür.
             foreach (var card in PortalCards)
                 if (card.Background is { } solid) { var glass = solid.Clone(); glass.Opacity = 0.42; card.Background = glass; }
@@ -64,6 +76,8 @@ namespace BethesdaTrTranslator.App
         {
             if (_stage[0] == null || _stageMode == mode && _stageRun > 0) return;
             _stageMode = mode;
+            // Kardan adama uzanırken fare karttan çıkar; başlık son oyunda kalır.
+            if (mode != AppVisualMode.Bethesda) _snowmanGame = mode;
             _stageIndex = 0;
             _stageRun++;
             bool tour = mode == AppVisualMode.Bethesda;

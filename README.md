@@ -74,7 +74,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 
 **Görünüm ve oyun**
 - Oyunun kendi yazı tipine Türkçe harf ekler; menü yazılarını kutulara sığacak biçimde seçer.
-- Her oyuna özel tema, canlı arka plan ve müzik; açılıp kapanabilen mevsim temaları (yılbaşı, kış, ilkbahar, yaz, sonbahar).
+- Her oyuna özel tema, canlı arka plan ve müzik; açılıp kapanabilen mevsim temaları (yılbaşı, kış, ilkbahar, yaz, sonbahar) ve kışın başlığı oyuna göre değişen kardan adam.
 - Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
 - İlerleme yüzdesi, kalan süre ve Windows bildirimi.
 - Game Optimizer: tek tuşla donanımı ve oyunları tarar; her oyunun kendi sistem gereksinimine ve ekran kartına göre Performans, Dengeli ya da Kaliteli ayarı yapar, istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek; önce / sonra karşılaştırması ve ölçüme göre en iyi ayar.

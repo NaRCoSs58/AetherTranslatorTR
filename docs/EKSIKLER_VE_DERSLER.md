@@ -278,3 +278,4 @@ AÇIK KALANLAR:
 - **Kalanları düzeltme (25.12, `LeftoverRules` + `LeftoverFixer`):** doğrular `dictionaries/kalanlar_tr.txt` içindedir (`=` bütün satır, `~` parça, `!` özgün kalan ad) ve yeni çevirilere de uygulanır. Yazma yedeklidir, dosya tarihi korunur, yama koruması ve mod defteri güncellenir.
 - **Sekmeli menü satırları (25.12):** Fallout 4'ün `Translate_en.txt` dosyasında bazı değerlerin içinde fazladan sekme vardır; `InterfaceTextCodec.Write` bunları etiket denetiminde geri çevirir. `LeftoverFixer` sekmeleri koruyarak ayrıca yazar.
 - **Core DLL'i PowerShell'den çağırırken** `null` metin boş metin olarak gider; belge klasörü açıkça verilmelidir.
+- **Kardan adam (25.12, `Snowman.cs`):** yalnız gövdesi tıklanır (`HitTestCore`), altındaki düğmeler çalışır; oyun açıkken ve pencere arkadayken durur. Fare karttan çıkınca başlık değişmesin diye son oyun saklanır. Karakterler özgün çizilir; oyunların karakter, simge ve animasyonları kopyalanmaz.
