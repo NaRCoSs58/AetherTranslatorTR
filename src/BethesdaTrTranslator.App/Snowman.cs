@@ -70,7 +70,7 @@ namespace BethesdaTrTranslator.App
             var game = _game();
             if (_x < 0) { _x = MinX + (MaxX - MinX) * 0.82; _hat = game; Say(game == AppVisualMode.Bethesda ? SnowmanTalk.Greeting(NewYear, _said) : SnowmanTalk.Game(game, _said), 8); }
             else if (game != _hat) { _hat = game; if (game != AppVisualMode.Bethesda && State is not (Mood.Burst or Mood.Gather)) Say(SnowmanTalk.Game(game, _said), 6); }
-            else if (_time > _nextTalk && State is Mood.Walk or Mood.Rest) Say(SnowmanTalk.For(_hat, NewYear, _said), 6);
+            else if (_time > _nextTalk && State is Mood.Walk or Mood.Rest) Say(SnowmanTalk.For(_hat, NewYear, _said), 8);
             switch (State)
             {
                 case Mood.Walk:
@@ -107,7 +107,7 @@ namespace BethesdaTrTranslator.App
         private string _said = string.Empty;
         private double _sayFrom, _sayUntil, _nextTalk, _teased = -1;
         private FormattedText? _words;
-        private void Say(string text, double seconds)
+        internal void Say(string text, double seconds)
         {
             (_said, _sayFrom, _sayUntil, _nextTalk) = (text, _time, _time + seconds, _time + seconds + 40 + Rng.NextDouble() * 25);
             _words = new FormattedText(text, System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 13, Ink, VisualTreeHelper.GetDpi(this).PixelsPerDip) { MaxTextWidth = 236, LineHeight = 18 };

@@ -3142,6 +3142,21 @@ namespace BethesdaTrTranslator.App
                 await CaptureAsync($"01g_kardan_{hat}.png");
             }
             var man = _portalSnowman!;
+            var said = new List<string>();
+            foreach (var g in new[] { AppVisualMode.Skyrim, AppVisualMode.Fallout4, AppVisualMode.FalloutNV, AppVisualMode.Fallout3, AppVisualMode.OblivionClassic, AppVisualMode.OblivionRemastered, AppVisualMode.Fallout76 })
+            {
+                SnowmanTalk.Known(g);
+                await Task.Delay(400);
+                var facts = SnowmanTalk.Known(g);
+                said.Add($"[{g}] {(facts == null ? "kayıt yok" : string.Empty)}");
+                if (facts == null) continue;
+                var lines = SnowmanTalk.About(g, facts, DateTime.Now);
+                said.AddRange(lines);
+                man.Say(lines.OrderByDescending(l => l.Length).First(), 8);
+                await Task.Delay(700);
+                await CaptureAsync($"01i_kayit_{g}.png");
+            }
+            File.WriteAllLines(Path.Combine(outputDir, "kayit_sozleri.txt"), said);
             var steps = new List<string>();
             Point at = man.TransformToAncestor(this).Transform(man.Center);
             steps.Add($"tıklanan: {VisualTreeHelper.HitTest(this, at)?.VisualHit.GetType().Name}, yanı: {VisualTreeHelper.HitTest(this, new Point(at.X - 60, at.Y))?.VisualHit.GetType().Name}");

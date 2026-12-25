@@ -30,11 +30,14 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 | Ekran kartı hız aşırtma | Donanımı zorlar, bilgisayarı kilitleyebilir |
 | Sürücüyü kendiliğinden kurma | Yanlış sürücü riski; yalnız üreticinin sayfası açılır |
 | Fallout 76 çevirisi (şimdilik) | Çevrim içi oyun; deneme planı hazır, dosyaları henüz değiştirilmedi |
+| Kardan adamın ölüm sayını söylemesi | Oyunlar oyuncunun kaç kez öldüğünü kayda yazmıyor |
+| Fallout 76 ve Oblivion Remastered kaydını okuma | Fallout 76 kaydı sunucuda; Remastered kurulu olmadığı için biçimi denenemedi |
 | Oyuncuların sesini taklit etme | Yapay sesler hazır ve serbest seslerdir |
 | Çevrim dışı Mozilla çeviri modeli | Denendi, çeviri kalitesi yetersiz kaldı |
 
 ## 25.12.2026
 
+- **Kardan adam oyunu tanıyor:** her oyunun kendi şakaları var; klasik Oblivion ile Remastered ayrı. Skyrim, Fallout 4, New Vegas, Fallout 3 ve klasik Oblivion'da son kaydı yalnız okuyup seviyene, yerine, alt ettiklerine, topladıklarına göre konuşur. Kayıt değiştirilmez, hiçbir yere gönderilmez.
 - **Ayarlar menüsü yenilendi:** Genel, Görünüm, Çeviri, Modlar ve ses, Müzik, API anahtarları ve Yapay zekâ bölümleri. Her satırda ad ve açıklama solda, eşit genişlikteki denetim sağda.
 - **İmzalama adımı hazır:** sertifika tanımlanınca yayın dosyası imzalanır; henüz sertifika yok, program imzasızdır.
 - **Game Optimizer her oyunu kendi sistem gereksinimine göre ayarlıyor.** Fallout 4 ve Skyrim Special Edition: 4 - 6 GB ekran belleğinde Dengeli, 8 GB ve üstünde Kaliteli. Fallout 3, New Vegas, Oblivion (2 GB) ve eski Skyrim (4 GB): Kaliteli.
