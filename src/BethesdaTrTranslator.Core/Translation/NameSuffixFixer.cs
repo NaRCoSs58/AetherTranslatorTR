@@ -19,21 +19,44 @@ namespace BethesdaTrTranslator.Core.Translation
             if (text.IndexOf('\'') < 0) return text;
             return Rx.Replace(text, m =>
             {
-                string? tail = Tail(m.Groups[1].Value);
-                string? suffix = tail == null ? null : Harmonise(tail, m.Groups[2].Value);
+                string? suffix = Owned(m.Groups[1].Value, m.Groups[2].Value) ?? (Tail(m.Groups[1].Value) is { } tail ? Harmonise(tail, m.Groups[2].Value) : null);
                 return suffix == null ? m.Value : m.Groups[1].Value + "'" + suffix;
             });
         }
 
         private static string? Tail(string word)
         {
-            if (!char.IsDigit(word[^1])) return ModUiLabels.AllScriptTexts.TryGetValue("ek:" + word, out string? tail) ? tail : null;
+            if (!char.IsDigit(word[^1])) return ModUiLabels.AllScriptTexts.TryGetValue("ek:" + word, out string? tail) ? tail : TurkishRx.IsMatch(word) ? word : null;
             // Saat ve kesirli sıfırların okunuşu belirsizdir (9.00'da, 8:00'de).
             if (Regex.IsMatch(word, @"[.,:]0{1,2}$")) return null;
             string number = NumberRx.Match(word).Value.Replace(".", "");
             if (number.Trim('0').Length == 0) return Ones[0];
             int zeros = number.Length - number.TrimEnd('0').Length;
             return zeros switch { 0 => Ones[number[^1] - '0'], 1 => Tens[number[^2] - '0'], 2 => "yüz", < 6 => "bin", < 9 => "milyon", _ => "milyar" };
+        }
+
+        // Türkçe harf taşıyan ya da Türkçeye çevrilmiş adlar yazıldığı gibi okunur: Sığınak'da → Sığınak'ta, Kolej'ın → Kolej'in.
+        private static readonly Regex TurkishRx = new(@"^\p{Lu}\p{Ll}*[çğıöşü]\p{Ll}*$|^[ÇĞİÖŞÜ]\p{Ll}{2,}$|^(?:\p{Lu}\p{Ll}+(?:kent|yurt|koru|diyar|konak)|Kolej|Lejyon|Lonca|Kral|Kurye|Kale|Kaya|Kovboy|Tomar|Saray|Vadi|Baraj|Patron|Sentetik|\p{Lu}\p{Ll}{3,}(?:lar|ler)|Cumhuriyet|Tapınak|Mahzen|Kont|Kasaba|Orman|Liman|Kuzey|Meclis|Konsey|Tarikat|Mabet|Mabed)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        // Tamlama adları araya "n" alır: Kalesi'a → Kalesi'ne, Kampı'ta → Kampı'nda.
+        private static readonly Regex OwnedRx = new(@"(?:Kalesi|Salonu|Testi|Ruhu|Kurdu|Kampı|Koleji|Hanı|Höyüğü|Tepesi|Kulesi|Adası|Zırhı|[Oo]cağı|[Aa]na(?:sı|ları)|Çocukları|Toprakları|Simsarları|Animusları|Konağı|Koruluğu|Kardeşliği|Alanı|Tezg[aâ]hı|İzcisi|İşaretçisi|Dövüşçüsü|Gözcüsü|Aslanı|Gölü|Çölü|Nişanı|Çetesi|Kayası|Çiftliği|Bölgesi|Direnişi|[Çç]eşmesi|Doruğu|Çağrısı|Lügatı|Yıldızı|Mülkü|Hazinesi|Kapanı|Kulübü|Geçidi|Işığı|Laboratuvarı|Isırığı|Tuzağı|Konyağı|[Şş]arabı|Bayırı|Duvarı|Çekirdeği|Köyü|Şehri|Madeni|Mabedi|Tapınağı|Sarayı|Kapısı|Mağarası|Loncası|Lejyonu|Barajı|Köprüsü|Limanı|Ormanı|Vadisi|Meclisi|Konseyi|Malikanesi|Şafakmuhafızı|Harabeleri|Kabri|İstasyonu|Şirketi|[Mm]ührü)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        private static string? Owned(string word, string suffix)
+        {
+            if (!OwnedRx.IsMatch(word)) return null;
+            char last = word[^1];
+            string a = last is 'i' or 'ü' ? "e" : "a", i = last.ToString();
+            string shape = string.Concat(suffix.Select(c => "ae".Contains(c) ? 'A' : "ıiuü".Contains(c) ? 'I' : c == 't' ? 'd' : c));
+            return shape switch
+            {
+                "A" or "yA" or "nA" => "n" + a,
+                "I" or "yI" or "nI" => "n" + i,
+                "In" or "nIn" or "InIn" => "n" + i + "n",
+                "dA" or "ndA" => "nd" + a,
+                "dAn" or "ndAn" => "nd" + a + "n",
+                "lA" or "ylA" => "yl" + a,
+                _ when shape.StartsWith("dAkI", StringComparison.Ordinal) => "nd" + a + suffix[2..],
+                _ => null
+            };
         }
 
         private const string Vowels = "aeıioöuüâîû";

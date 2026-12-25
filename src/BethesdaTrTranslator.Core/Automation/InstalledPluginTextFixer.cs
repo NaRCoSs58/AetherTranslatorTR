@@ -56,7 +56,7 @@ namespace BethesdaTrTranslator.Core.Automation
                     if (result.Contains(bad, StringComparison.Ordinal)) result = result.Replace(bad, better);
             result = AngleNotes.Apply(result);
             // Adların ekleri okunuşa uyar: Sheogorath'e → Sheogorath'a. İngilizce kalmış satıra dokunulmaz.
-            if (TurkishTextHeuristics.LooksTurkish(result)) result = SpellingFixer.Fix(NameSuffixFixer.Fix(result));
+            if (TurkishTextHeuristics.LooksTurkish(result)) result = ScreenTextCleaner.RuneText(TurkishProofreader.Fix(SpellingFixer.Fix(NameSuffixFixer.Fix(result))));
             if (result == plain) return text;
             return text.Contains("\r\n") ? result.Replace("\n", "\r\n") : result;
         }

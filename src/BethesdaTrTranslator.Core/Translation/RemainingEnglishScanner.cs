@@ -34,6 +34,9 @@ namespace BethesdaTrTranslator.Core.Translation
         /// <summary>Doğrusu bilinen yarım satırlar; LeftoverFixer bunları dosyalara yazar.</summary>
         public List<(TranslatableEntry Entry, string Now, string Fixed)> Fixable { get; } = new();
         internal List<DiscoveredPlugin> Plugins { get; } = new();
+        /// <summary>Oyunun gösterdiği bütün metinler; dil denetimi bunları okur.</summary>
+        public List<(TranslatableEntry Entry, string Text)> Texts { get; private set; } = new();
+        internal void SetTexts(List<(TranslatableEntry Entry, string Text)> rows) => Texts = rows;
 
         /// <summary>Bütün satırlar, mod mod; oyuncunun not defterinde okuyabileceği düz yazı.</summary>
         public string ToText(string game)
@@ -123,6 +126,7 @@ namespace BethesdaTrTranslator.Core.Translation
             var english = memory?.EnglishOnlyWords(out turkishWords) ?? new HashSet<string>();
             var report = new RemainingEnglishReport();
             report.Plugins.AddRange(plugins);
+            report.SetTexts(rows);
             var rules = LeftoverRules.For(profile.GameType);
             var fixes = new string?[rows.Count];
             var marks = new (bool Count, bool English, string? Known, string? Mixed)[rows.Count];
@@ -134,6 +138,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 // Eski motorun menüleri exe'den okunur; ekranda görünen Türkçeleri ayrı eklentide durur, burada sayılmaz.
                 if (e.PluginFileName == GamebryoUiText.PluginName || e.StringsFilePathInOutput == GamebryoUiText.OblivionStringsXml || IsSceneName(e)) { skipped[i] = e.RecordType == "CREDITS" ? "Emeği geçenler (kişi adları)" : "Oyuncunun görmediği iç adlar"; return; }
                 string better = rules.Fix(text);
+                if (TurkishTextHeuristics.LooksTurkish(better)) better = ScreenTextCleaner.RuneText(TurkishProofreader.Fix(SpellingFixer.Fix(NameSuffixFixer.Fix(better))));
                 if (better != text && (TagProtector.IsEngineSafe(text, better) || DocumentCode.IsMatch(text.Trim()))) fixes[i] = better;
                 if (IsInternalName(text, EditorIdOf(e)) || IsHiddenRecord(e, text)) { skipped[i] = "Oyuncunun görmediği iç adlar"; return; }
                 if (ContentAnalyzer.Classify(probe, true, family) != ContentDisposition.Translate) { skipped[i] = "Kod, etiket ve özgün kalan metinler (Ejderha dili gibi)"; return; }

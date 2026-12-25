@@ -599,3 +599,25 @@ O!	This is default
 O!	Ph'
 F=	By selecting "CREATE ACCOUNT", I confirm that I have read and acknowledged the ZeniMax Media Privacy Policy and I agree to the Hizmet Şartları and Code of Conduct. Creating an account will link your Bethesda.net account for automatic logging in. Please note that linking your account to your Bethesda.net account will apply to all ZeniMax titles that support Bethesda.net accounts.	"HESAP OLUŞTUR" seçeneğini seçerek ZeniMax Media Gizlilik Politikasını okuyup anladığımı, Hizmet Şartlarını ve Davranış Kurallarını kabul ettiğimi onaylıyorum. Hesap oluşturduğunda Bethesda.net hesabın otomatik giriş için bağlanır. Hesabını Bethesda.net hesabına bağlaman, Bethesda.net hesaplarını destekleyen bütün ZeniMax oyunlarında geçerli olur.
 F=	By selecting "CREATE ACCOUNT", I confirm that I have read and acknowledged the ZeniMax Media Privacy Policy and I agree to the Terms of Service and Code of Conduct. Creating an account will link your Bethesda.net account for automatic logging in. Please note that linking your account to your Bethesda.net account will apply to all ZeniMax titles that support Bethesda.net accounts.	"HESAP OLUŞTUR" seçeneğini seçerek ZeniMax Media Gizlilik Politikasını okuyup anladığımı, Hizmet Şartlarını ve Davranış Kurallarını kabul ettiğimi onaylıyorum. Hesap oluşturduğunda Bethesda.net hesabın otomatik giriş için bağlanır. Hesabını Bethesda.net hesabına bağlaman, Bethesda.net hesaplarını destekleyen bütün ZeniMax oyunlarında geçerli olur.
+# Kayan ekler ve bozuk satırlar (dil denetimi).
+*~	yardı metmeye	yardım etmeye
+*~	yardı metmene	yardım etmene
+*~	Ne olduki	Ne oldu ki
+F~	bilhassa de	bilhassa da
+*~	va de	ve de
+F~	44 mm çapındaバーに適用できます(Creationsは武器作業台に出現します)	44 mm çapında.
+O~	hortlakları de	hortlakları da
+*~	detaycı de	detaycı da
+*~	ustalıkları de	ustalıkları da
+*~	Elmasşehire'e	Elmasşehir'e
+*~	Geçitduvara'a	Geçitduvar'a
+*~	Deriçiyi'e	Dericiye
+F=	DaddyO: Arttırılmış Karizma	DaddyO: Karizma Azaltıldı
+F~	Spotlar üzerinizde efendim. Yaptıklarınız her zaman etkileyici.	Tam isabet efendim. Yaptıklarınız her zaman etkileyici.
+F=	Gözümü sonuna kadar açmam gerekmese güzel yer.	Biraz kestirmek için güzel bir yer olabilir.
+F=	Sığınak Asansörü Kilitlendi!	Sığınak Asansörünün Kilidi Açıldı!
+O~	Kan havuzunda sırt üstü yatıyor!	Kan gölünün içinde yüzüstü yatıyor!
+S=	Yukarı Yüz	Aşağı Süzül
+S=	Aşağı Yüz	Yukarı Süzül
+S=	Kilitlenmemiş Potansiyel	Açığa Çıkan Potansiyel
+S~	Şafakmuhafizi	Şafakmuhafızı

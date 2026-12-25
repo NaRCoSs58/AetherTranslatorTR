@@ -1269,6 +1269,9 @@ namespace BethesdaTrTranslator.Core.Translation
                                 }
                                 if ((isBookBatch || isFalloutNoteBatch) && !TranslationContextProfile.PreservesBookParagraphs(orig, clean))
                                     verdict = QualityVerdict.NeedsRetranslation;
+                                // Ters anlam ya da değişmiş sayı: satır ikinci motora gider.
+                                if (MeaningCheck.Find(orig, clean) != MeaningCheck.Fault.None)
+                                    verdict = QualityVerdict.NeedsRetranslation;
                                 if (verdict != QualityVerdict.NeedsRetranslation)
                                 {
                                     restored = clean;

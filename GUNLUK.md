@@ -43,6 +43,9 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - **Ekran kartına göre ayrıntılı ayar:** kart marka, nesil, model ve dizüstü / masaüstü olarak tanınır (GTX 700 - RTX 50, RX 400 - RX 9000, Arc). Önerilen ayarda her satır, yorduğu parçaya (kart gücü, ekran belleği, işlemci) göre ayrı seçilir.
 - **Kendiliğinden tamamlama:** modlar değişince yarım kalmış çeviri satırları arka planda yedekli tamamlanır; oyunu çökertecek eksik modlar adıyla bildirilir.
 - **Kardan adamın konuşma balonu:** karşılama ve oyuna özel sözler. İlk tıklamada kaçar, ikincide dağılır; yılbaşında havai fişek patlar. Otomatik temada 1 Ocak'tan sonra gizlenir, Ayarlar'dan yeniden açılabilir.
+- **Türkçe dil denetimi (yeni):** her çeviri, oyunda ve modlarda, yazılmadan önce yazım kurallarından geçer: soru eki ("geçmiyor mı" → "mu"), adların ekleri ("Sığınak'da" → "Sığınak'ta", "Kalesi'u" → "Kalesi'ni"), ayrı yazılanlar ("yada", "farketti", "birşey", "bende geliyorum"), çift sözcükler, harf kaymaları ve noktalama.
+- **Anlam denetimi (yeni):** çeviri motorunun ters anlam ya da farklı sayı verdiği satır kabul edilmez, ikinci motora gönderilir.
+- **Kurulu yamalar düzeltildi:** Fallout 4'te 2.909, Oblivion'da 1.466, New Vegas'ta 490 satır. İkinci okumada düzeltilecek satır kalmadı.
 - **Kardan adam (yeni):** kış temasında alt kenarda gezer, fareyi gözleriyle izler. Tıklayınca kaçar; kaçarken yakalanırsa dağılır, yeniden toplanıp el sallar. Başlığı, atkısı ve eldivenleri oyuna göre değişir. HD, ışıklı ve gölgeli çizim; tasarım tamamen özgündür.
 - **Mevsim teması (yeni):** baloncuklar kalktı. Yılbaşı, kış, ilkbahar, yaz ve sonbahar; Ayarlar'dan seçilir, otomatik bırakılır ya da kapatılır.
 - Oyunun üstündeki FPS göstergesi küçüldü ve sağ üst köşeye alındı.
