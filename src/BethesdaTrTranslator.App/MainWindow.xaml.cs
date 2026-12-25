@@ -3138,7 +3138,7 @@ namespace BethesdaTrTranslator.App
             foreach (string shot in new[] { "kacis", "patlama", "toplanma", "selam" })
             {
                 if (shot is "kacis" or "patlama") man.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = MouseLeftButtonDownEvent });
-                await Task.Delay(shot switch { "patlama" => 320, "toplanma" => 900, "selam" => 1500, _ => 500 });
+                await Task.Delay(shot switch { "patlama" => 900, "toplanma" => 1650, "selam" => 1500, _ => 500 });
                 steps.Add($"{shot}: {man.State}");
                 await CaptureAsync($"01h_{shot}.png");
             }

@@ -13,6 +13,42 @@ namespace BethesdaTrTranslator.Core.Automation
     /// </summary>
     public static class LeftoverFixer
     {
+        /// <summary>Oyunu ve modları kendi sözlüğü ve çeviri hafızasıyla okur; hiçbir dosyaya yazmaz.</summary>
+        public static RemainingEnglishReport Read(GameProfile profile, string installPath, IEnumerable<string>? extraFolders, string appDataRoot, CancellationToken ct = default)
+        {
+            var glossary = new TurkishGlossary();
+            glossary.LoadEmbeddedForFamily(Games.GameCatalog.GetFamily(profile.GameType));
+            string games = Path.Combine(appDataRoot, "Games", profile.GameType.ToString());
+            string? db = Directory.Exists(games) ? Directory.GetFiles(games, "translation_cache.db", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault() : null;
+            using var memory = db == null ? null : new TranslationCacheDb(db);
+            return RemainingEnglishScanner.Scan(profile, installPath, extraFolders, glossary, memory, null, ct);
+        }
+
+        private static string StampFile(GameProfile profile, string appDataRoot) => Path.Combine(appDataRoot, "Raporlar", profile.GameType + "_tamamlama.txt");
+
+        // Program sürümü, mod dosyaları ya da metinler değişmediyse yeniden okumaya gerek yoktur.
+        private static string Stamp(string installPath)
+        {
+            string data = Path.Combine(installPath, "Data");
+            var files = new[] { data, Path.Combine(data, "Strings"), Path.Combine(data, "Interface") }.Where(Directory.Exists)
+                .SelectMany(d => new DirectoryInfo(d).EnumerateFiles()).Where(f => f.Extension.ToLowerInvariant() is ".esp" or ".esm" or ".esl" or ".strings" or ".dlstrings" or ".ilstrings" or ".txt")
+                .OrderBy(f => f.FullName, StringComparer.OrdinalIgnoreCase).Select(f => $"{f.Name}|{f.Length}|{f.LastWriteTimeUtc.Ticks}");
+            return typeof(LeftoverFixer).Assembly.ManifestModule.ModuleVersionId + " " + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join("\n", files))));
+        }
+
+        /// <summary>Arka planda çalışır: yalnız bir şey değiştiyse okur, doğrusu bilinen satırları yedekli yazar. Gerek yoksa null döner.</summary>
+        public static LeftoverResult? CompleteIfChanged(GameProfile profile, string installPath, IEnumerable<string>? extraFolders, string appDataRoot, CancellationToken ct = default)
+        {
+            if (ModAutoTranslator.IsGameRunning(profile)) return null;
+            string file = StampFile(profile, appDataRoot);
+            if (File.Exists(file) && File.ReadAllText(file) == Stamp(installPath)) return null;
+            var result = Apply(profile, installPath, Read(profile, installPath, extraFolders, appDataRoot, ct), appDataRoot);
+            if (ModAutoTranslator.IsGameRunning(profile)) return result;
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllText(file, Stamp(installPath));
+            return result;
+        }
+
         public static LeftoverResult Apply(GameProfile profile, string installPath, RemainingEnglishReport report, string appDataRoot, IProgress<string>? log = null)
         {
             var skipped = new List<string>();

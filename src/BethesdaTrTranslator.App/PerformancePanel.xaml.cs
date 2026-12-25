@@ -29,11 +29,15 @@ namespace BethesdaTrTranslator.App
         /// <summary>Başka programın bozduğu ayarları geri yazar; düzeltilen oyunların adını döndürür. Oyun kapalıyken çağrılır.</summary>
         public List<string> KeepApplied(IEnumerable<GameProfile> games, string root)
         {
+            if (Applied.IsEmpty) return new();
+            var hardware = _keeper ??= HardwareInfo.Detect(); // karta göre yazılan satırlar yine aynı karta göre denetlenir
             var fixedGames = new List<string>();
             foreach (var g in games)
-                if (Applied.TryGetValue(g.GameType.ToString(), out var preset) && GraphicsTuner.Keep(g.GameType, preset, root) > 0) fixedGames.Add(g.DisplayName);
+                if (Applied.TryGetValue(g.GameType.ToString(), out var preset) && GraphicsTuner.Keep(g.GameType, preset, root, null, hardware) > 0) fixedGames.Add(g.DisplayName);
             return fixedGames;
         }
+
+        private static HardwareInfo? _keeper;
 
         public static PerformanceSettings Load(string root)
         {
@@ -167,7 +171,7 @@ namespace BethesdaTrTranslator.App
                 Subtitle.Text = $"{gpu?.Name ?? "Ekran kartı bulunamadı"}  •  {hardware.Processor}  •  {Gb(hardware.Memory)} GB RAM";
                 Specs.Children.Clear();
                 Spec("İşlemci", $"{hardware.Processor} ({hardware.Cores} çekirdek, {hardware.Threads} iş parçacığı)");
-                foreach (var g in hardware.Gpus) Spec(g.IsIntegrated ? "Dahili ekran kartı" : "Ekran kartı", $"{g.Name}{(g.IsIntegrated ? "" : $", {Gb(g.VideoMemory)} GB")}{(g.DriverVersion.Length > 0 ? $", sürücü {g.DriverVersion}" : "")}");
+                foreach (var g in hardware.Gpus) Spec(g.IsIntegrated ? "Dahili ekran kartı" : "Ekran kartı", $"{g.Name}{(g.IsIntegrated ? "" : $", {Gb(g.VideoMemory)} GB, {GpuCatalog.Identify(g)!.PowerName.ToLowerInvariant()} sınıf")}{(g.DriverVersion.Length > 0 ? $", sürücü {g.DriverVersion}" : "")}");
                 Spec("Bellek", string.Join(" + ", hardware.Modules.Select(m => $"{m.Size >> 30} GB")) + (hardware.Modules.Count > 0 && hardware.Modules[0].SpeedMhz > 0 ? $", {hardware.Modules.Min(m => m.SpeedMhz)} MHz" : $"{Gb(hardware.Memory)} GB"));
                 Spec("Ekran", $"{hardware.ScreenWidth} × {hardware.ScreenHeight}, {hardware.RefreshRate} Hz");
                 Spec("Sistem", hardware.Windows);
@@ -307,7 +311,7 @@ namespace BethesdaTrTranslator.App
             try
             {
                 if (custom) { ShowCustom(o); return; }
-                var changes = GraphicsTuner.Plan(o.Profile.GameType, Preset);
+                var changes = GraphicsTuner.Plan(o.Profile.GameType, Preset, null, _hardware);
                 bool best = Best(o).Preset == Preset;
                 bool file = GraphicsTuner.FileFor(o.Profile.GameType) is { } f && File.Exists(f);
                 bool? pack = TexturePack.Plan(o.Profile.GameType, o.Path, _hardware);
@@ -420,13 +424,7 @@ namespace BethesdaTrTranslator.App
             int fixable = 0;
             await RunAsync("Oyunun ve modların bütün metinleri okunuyor…", o =>
             {
-                var type = o.Profile.GameType;
-                var glossary = new Core.Translation.TurkishGlossary();
-                glossary.LoadEmbeddedForFamily(GameCatalog.GetFamily(type));
-                string games = Path.Combine(_root, "Games", type.ToString());
-                string? db = Directory.Exists(games) ? Directory.GetFiles(games, "translation_cache.db", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault() : null;
-                using var memory = db == null ? null : new Core.Translation.TranslationCacheDb(db);
-                Core.Translation.RemainingEnglishReport Scan() => Core.Translation.RemainingEnglishScanner.Scan(o.Profile, o.Path, ExtraModFolders?.Invoke(o.Path), glossary, memory);
+                Core.Translation.RemainingEnglishReport Scan() => Core.Automation.LeftoverFixer.Read(o.Profile, o.Path, ExtraModFolders?.Invoke(o.Path), _root);
                 var report = Scan();
                 string done = "";
                 var notes = new List<string>();

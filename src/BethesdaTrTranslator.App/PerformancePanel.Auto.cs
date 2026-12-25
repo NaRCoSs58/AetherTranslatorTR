@@ -112,7 +112,7 @@ namespace BethesdaTrTranslator.App
 
         private int ApplyPreset(Option o, GraphicsPreset preset, HardwareInfo hardware)
         {
-            int n = GraphicsTuner.Apply(o.Profile.GameType, preset, _root);
+            int n = GraphicsTuner.Apply(o.Profile.GameType, preset, _root, null, hardware);
             _settings.Applied[o.Profile.GameType.ToString()] = preset;
             _settings.Save(_root);
             if (TexturePack.Plan(o.Profile.GameType, o.Path, hardware) is { } on && TexturePack.Set(o.Profile.GameType, o.Path, on)) n++;
@@ -194,6 +194,13 @@ namespace BethesdaTrTranslator.App
             outgoing.BeginAnimation(OpacityProperty, new DoubleAnimation(0, time));
         }
 
+        private static string CardLine(GpuInfo gpu)
+        {
+            var model = GpuCatalog.Identify(gpu)!;
+            return gpu.IsIntegrated ? "İşlemciye bağlı ekran birimi"
+                : $"{Gb(gpu.VideoMemory)} GB ekran belleği{(model.Laptop ? "  •  dizüstü sürümü" : "")}{(model.Known ? $"  •  {model.Year} nesli" : "")}  •  oyun gücü {model.Power}/6 ({model.PowerName})";
+        }
+
         // ---- Donanım kartları ----
         private void ShowParts()
         {
@@ -204,7 +211,7 @@ namespace BethesdaTrTranslator.App
             var gpu = h.MainGpu;
             _cpuMeter = Part(PartsLeft, "İşlemci", h.Processor, $"{h.Cores} çekirdek, {h.Threads} iş parçacığı  •  {LevelName(h.CpuLevel)}");
             _ramMeter = Part(PartsLeft, "Bellek", $"{Gb(h.Memory)} GB RAM", $"Ekran {h.ScreenWidth} × {h.ScreenHeight}, {h.RefreshRate} Hz  •  {LevelName(h.MemoryLevel)}");
-            _gpuMeter = Part(PartsRight, "Ekran kartı", gpu?.Name ?? "Bulunamadı", gpu == null ? "" : $"{(gpu.IsIntegrated ? "İşlemciye bağlı" : $"{Gb(gpu.VideoMemory)} GB ekran belleği")}  •  {LevelName(h.GpuLevel)}");
+            _gpuMeter = Part(PartsRight, "Ekran kartı", gpu?.Name ?? "Bulunamadı", gpu == null ? "" : CardLine(gpu));
             int months = gpu?.DriverDate is { } d ? (int)((DateTime.Today - d).TotalDays / 30.4) : 0;
             Part(PartsRight, "Ekran kartı sürücüsü", gpu is { DriverVersion.Length: > 0 } ? gpu.DriverVersion : "Okunamadı",
                 gpu?.DriverDate is { } date ? $"{date:dd.MM.yyyy} tarihli{(months >= 12 ? "; yenisi çıkmış olabilir" : "")}" : "", meter: false);
@@ -382,7 +389,7 @@ namespace BethesdaTrTranslator.App
                     {
                         if (await Task.Run(() => Core.Automation.ModAutoTranslator.IsGameRunning(o.Profile))) { Mark(tile, "Oyun açık"); skipped.Add($"{o.Label} açık; kapatınca yeniden dene"); continue; }
                         var preset = PresetFor(o);
-                        int n = await Task.Run(() => apply ? ApplyPreset(o, preset, hardware) : GraphicsTuner.Plan(game, preset).Count + (TexturePack.Plan(game, o.Path, hardware) == null ? 0 : 1));
+                        int n = await Task.Run(() => apply ? ApplyPreset(o, preset, hardware) : GraphicsTuner.Plan(game, preset, null, hardware).Count + (TexturePack.Plan(game, o.Path, hardware) == null ? 0 : 1));
                         settings += n;
                         Mark(tile, n == 0 ? "✓ Zaten uygun" : apply ? $"✓ {n} ayar yapıldı" : $"{n} ayar bulundu");
                     }

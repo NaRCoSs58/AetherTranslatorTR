@@ -106,6 +106,39 @@ namespace BethesdaTrTranslator.Tests
             Assert.Equal(tier, HardwareInfo.GpuTier(new GpuInfo(name, vendor, (long)(gb * (1L << 30)), 0, "")));
 
         [Theory]
+        [InlineData("NVIDIA GeForce RTX 5060", 8, 2025, 4)]
+        [InlineData("NVIDIA GeForce RTX 5060 Laptop GPU", 8, 2025, 3)]
+        [InlineData("NVIDIA GeForce RTX 4060", 8, 2022, 4)]
+        [InlineData("NVIDIA GeForce RTX 3050 Laptop GPU", 4, 2021, 2)]
+        [InlineData("NVIDIA GeForce RTX 3050", 8, 2020, 3)]
+        [InlineData("NVIDIA GeForce GTX 970", 4, 2014, 2)]
+        [InlineData("AMD Radeon RX 580 Series", 8, 2017, 2)]
+        [InlineData("AMD Radeon RX 6600 XT", 8, 2021, 4)]
+        [InlineData("AMD Radeon RX 7800 XT", 16, 2022, 5)]
+        [InlineData("AMD Radeon RX 9070 XT", 16, 2025, 6)]
+        [InlineData("Intel(R) Arc(TM) B580 Graphics", 12, 2024, 4)]
+        public void CardModelIsRecognised(string name, int gb, int year, int power)
+        {
+            var model = GpuCatalog.Identify(new GpuInfo(name, name.StartsWith("Intel") ? 0x8086u : 0x10DEu, (long)gb << 30, 0, ""))!;
+            Assert.True(model.Known);
+            Assert.Equal((year, power, name.Contains("Laptop")), (model.Year, model.Power, model.Laptop));
+        }
+
+        [Fact]
+        public void RecommendedSettingsFollowEachPartOfTheComputer()
+        {
+            Put(GraphicsTuner.FileFor(GameType.SkyrimSE, Docs)!, "[Display]\r\niShadowMapResolution=512\r\n[LOD]\r\nfLODFadeOutMultActors=1.0000\r\n[TerrainManager]\r\nfBlockLevel0Distance=1.0000\r\n");
+            string Value(string card, int gb, int width, string key)
+            {
+                var pc = new HardwareInfo { Cores = 12, Memory = 24L << 30, ScreenWidth = width, ScreenHeight = width * 9 / 16, Gpus = new[] { new GpuInfo(card, 0x10DE, (long)gb << 30, 0, "") } };
+                return GraphicsTuner.Plan(GameType.SkyrimSE, GraphicsTuner.Recommend(GameType.SkyrimSE, pc), Docs, pc).Single(c => c.Key == key).After;
+            }
+            Assert.Equal("25000.0000", Value("NVIDIA GeForce RTX 3050 Laptop GPU", 4, 1920, "fBlockLevel0Distance"));
+            Assert.Equal("35000.0000", Value("NVIDIA GeForce RTX 5060", 8, 1920, "fBlockLevel0Distance"));
+            Assert.Equal("12.0000", Value("NVIDIA GeForce RTX 3050 Laptop GPU", 4, 1920, "fLODFadeOutMultActors"));
+            Assert.Equal("1024", Value("NVIDIA GeForce GTX 1050", 2, 1920, "iShadowMapResolution"));
+        }
+        [Theory]
         [InlineData(GameType.Fallout4, 4, GraphicsPreset.Balanced)]
         [InlineData(GameType.Fallout4, 6, GraphicsPreset.Balanced)]
         [InlineData(GameType.Fallout4, 8, GraphicsPreset.Quality)]

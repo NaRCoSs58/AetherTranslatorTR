@@ -45,7 +45,9 @@ namespace BethesdaTrTranslator.App
             Unloaded += (_, _) => _timer.Stop();
         }
 
-        private static bool Winter => SeasonField.Resolve(SeasonField.Theme, DateTime.Now) is SeasonTheme.Winter or SeasonTheme.NewYear;
+        private static bool NewYear => SeasonField.Resolve(SeasonField.Theme, DateTime.Now) == SeasonTheme.NewYear;
+        // Otomatikte yılbaşından sonra görünmez; Ayarlar'dan Yılbaşı ya da Kış seçilince geri gelir.
+        private static bool Winter => SeasonField.Theme == SeasonTheme.Auto ? DateTime.Now.Month == 12 || NewYear : NewYear || SeasonField.Theme == SeasonTheme.Winter;
         private double Ground => ActualHeight - _floor;
         private double MinX => _left + HalfWidth + 6;
         private double MaxX => Math.Max(MinX + 1, ActualWidth - HalfWidth - 6);
@@ -65,8 +67,10 @@ namespace BethesdaTrTranslator.App
         {
             _time += dt;
             _moodTime += dt;
-            _hat = _game();
-            if (_x < 0) _x = MinX + (MaxX - MinX) * 0.82;
+            var game = _game();
+            if (_x < 0) { _x = MinX + (MaxX - MinX) * 0.82; _hat = game; Say(game == AppVisualMode.Bethesda ? SnowmanTalk.Greeting(NewYear, _said) : SnowmanTalk.Game(game, _said), 8); }
+            else if (game != _hat) { _hat = game; if (game != AppVisualMode.Bethesda && State is not (Mood.Burst or Mood.Gather)) Say(SnowmanTalk.Game(game, _said), 6); }
+            else if (_time > _nextTalk && State is Mood.Walk or Mood.Rest) Say(SnowmanTalk.For(_hat, NewYear, _said), 6);
             switch (State)
             {
                 case Mood.Walk:
@@ -90,7 +94,7 @@ namespace BethesdaTrTranslator.App
                     break;
                 default:
                     if (_moodTime <= _until) break;
-                    if (State == Mood.Gather) { Go(Mood.Wave, 3.2); break; }
+                    if (State == Mood.Gather) { Go(Mood.Wave, 3.2); Say(SnowmanTalk.Return(NewYear, _said), 5); break; }
                     _target = MinX + Rng.NextDouble() * (MaxX - MinX);
                     Go(Mood.Walk, 0);
                     break;
@@ -100,12 +104,23 @@ namespace BethesdaTrTranslator.App
 
         private void Go(Mood mood, double seconds) => (State, _moodTime, _until) = (mood, 0, seconds);
 
-        /// <summary>İlk tıklama kaçırır, kaçarken tıklamak yakalar.</summary>
+        private string _said = string.Empty;
+        private double _sayFrom, _sayUntil, _nextTalk, _teased = -1;
+        private FormattedText? _words;
+        private void Say(string text, double seconds)
+        {
+            (_said, _sayFrom, _sayUntil, _nextTalk) = (text, _time, _time + seconds, _time + seconds + 40 + Rng.NextDouble() * 25);
+            _words = new FormattedText(text, System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 13, Ink, VisualTreeHelper.GetDpi(this).PixelsPerDip) { MaxTextWidth = 236, LineHeight = 18 };
+        }
+
+        /// <summary>İlk tıklama kaçırır; kaçarken ya da hemen ardından gelen ikinci tıklama dağıtır.</summary>
         internal void Poke(double from)
         {
             if (State is Mood.Burst or Mood.Gather) return;
-            if (State != Mood.Flee)
+            if (State != Mood.Flee && _time > _teased)
             {
+                _teased = _time + 14;
+                Say(SnowmanTalk.Chase(_said), 2.6);
                 _facing = from <= _x ? 1 : -1;
                 if (_facing > 0 && MaxX - _x < 80) _facing = -1; else if (_facing < 0 && _x - MinX < 80) _facing = 1;
                 Go(Mood.Flee, 3.2);
@@ -116,7 +131,11 @@ namespace BethesdaTrTranslator.App
                 double angle = Rng.NextDouble() * Math.PI * 2, speed = 70 + Rng.NextDouble() * 210;
                 _shards[i] = new Shard { X = (Rng.NextDouble() - 0.5) * 24, Y = -8 - Rng.NextDouble() * 66, Vx = Math.Cos(angle) * speed, Vy = Math.Sin(angle) * speed - 130, Size = 2 + Rng.NextDouble() * 5, Spin = Rng.NextDouble() * 360, Ice = i % 3 == 0 };
             }
-            Go(Mood.Burst, 1.25);
+            _teased = -1;
+            _sayUntil = _time;
+            _party = NewYear;
+            if (_party) LaunchFireworks();
+            Go(Mood.Burst, _party ? 2.7 : 1.25);
         }
 
         // Yalnız gövdesi tıklanır; altındaki düğmeler çalışmaya devam eder.
@@ -138,7 +157,82 @@ namespace BethesdaTrTranslator.App
             else DrawBody(dc);
             dc.Pop();
             dc.Pop();
+            if (State == Mood.Burst && _party) DrawFireworks(dc);
+            if (_words != null && _time < _sayUntil) DrawBubble(dc, _words);
         }
+
+        /// <summary>Konuşma balonu başın üstünde durur, pencerenin kenarından taşmaz, tıklamayı engellemez.</summary>
+        private void DrawBubble(DrawingContext dc, FormattedText words)
+        {
+            double show = Math.Clamp(Math.Min((_time - _sayFrom) / 0.25, (_sayUntil - _time) / 0.35), 0, 1);
+            double w = words.Width + 28, h = words.Height + 20, tip = Ground - 112 * Zoom;
+            double left = Math.Clamp(_x - w * 0.4, _left + 8, Math.Max(_left + 8, ActualWidth - w - 8)), tail = Math.Clamp(_x, left + 20, left + w - 20);
+            var tailShape = new StreamGeometry();
+            using (var c = tailShape.Open()) { c.BeginFigure(new Point(tail - 8, tip - 13), true, true); c.LineTo(new Point(tail + 8, tip - 13), true, true); c.LineTo(new Point(_x, tip), true, true); }
+            tailShape.Freeze();
+            var bubble = Geometry.Combine(new RectangleGeometry(new Rect(left, tip - 12 - h, w, h), 11, 11), tailShape, GeometryCombineMode.Union, null);
+            dc.PushOpacity(show);
+            dc.PushTransform(new TranslateTransform(0, (1 - show) * 8));
+            dc.PushTransform(new TranslateTransform(2, 4));
+            dc.DrawGeometry(BubbleShadow, null, bubble);
+            dc.Pop();
+            dc.DrawGeometry(BubbleFill, BubbleEdge, bubble);
+            dc.DrawText(words, new Point(left + 14, tip - 12 - h + 10));
+            dc.Pop();
+            dc.Pop();
+        }
+
+        private struct Rocket { public double X, Y, Delay, Reach, Turn; public int Colour; }
+        private readonly Rocket[] _rockets = new Rocket[6];
+        private bool _party;
+        private void LaunchFireworks()
+        {
+            for (int i = 0; i < _rockets.Length; i++)
+            {
+                double x = Math.Clamp((Rng.NextDouble() - 0.5) * 460, MinX - _x + 60, MaxX - _x - 60);
+                _rockets[i] = new Rocket { X = x, Y = -190 - Rng.NextDouble() * Math.Max(60, Math.Min(260, Ground - 330)), Delay = i * 0.17, Reach = 62 + Rng.NextDouble() * 44, Turn = Rng.NextDouble() * 6.3, Colour = (i + Rng.Next(2)) % Sparks.Length };
+            }
+        }
+
+        /// <summary>Yalnız yılbaşında: yükselen fişekler, çift halkalı ve ışıltılı patlamalar.</summary>
+        private void DrawFireworks(DrawingContext dc)
+        {
+            dc.PushTransform(new TranslateTransform(_x, Ground));
+            foreach (var r in _rockets)
+            {
+                double t = _moodTime - r.Delay;
+                if (t < 0) continue;
+                if (t < 0.4)
+                {
+                    double k = 1 - Math.Pow(1 - t / 0.4, 2), y = -40 + (r.Y + 40) * k, x = r.X * k;
+                    for (int i = 0; i < 6; i++) { dc.PushOpacity(1 - i / 6.0); dc.DrawEllipse(Sparks[r.Colour], null, new Point(x - r.X * i * 0.012, y + i * 7), 2.4 - i * 0.3, 2.4 - i * 0.3); dc.Pop(); }
+                    continue;
+                }
+                double age = (t - 0.4) / 1.25;
+                if (age >= 1) continue;
+                double grow = 1 - Math.Exp(-4.2 * age), drop = 46 * age * age, fade = age < 0.55 ? 1 : (1 - age) / 0.45;
+                if (age < 0.18) { dc.PushOpacity(1 - age / 0.18); dc.DrawEllipse(Glows[r.Colour], null, new Point(r.X, r.Y), 70, 70); dc.Pop(); }
+                for (int i = 0; i < 30; i++)
+                {
+                    bool inner = i >= 20;
+                    double angle = r.Turn + (inner ? (i - 20) * Math.PI / 5 : i * Math.PI / 10), reach = r.Reach * (inner ? 0.52 : 0.92 + 0.08 * Math.Sin(i * 5.1)) * grow;
+                    double sin = Math.Sin(angle), cos = Math.Cos(angle), x = r.X + cos * reach, y = r.Y + sin * reach + drop;
+                    dc.PushOpacity(fade * (age > 0.4 ? 0.55 + 0.45 * Math.Sin(_time * 34 + i * 2.3) : 1));
+                    int colour = inner ? (r.Colour + 1) % Sparks.Length : r.Colour;
+                    dc.DrawLine(Trails[colour], new Point(x, y), new Point(x - cos * 11 * (1 - age), y - sin * 11 * (1 - age) - 5 * age));
+                    dc.DrawEllipse(Glows[colour], null, new Point(x, y), 7, 7);
+                    dc.DrawEllipse(Brushes.White, null, new Point(x, y), 1.3, 1.3);
+                    dc.Pop();
+                }
+            }
+            dc.Pop();
+        }
+
+        private static readonly Color[] Party = { Color.FromRgb(0xFF, 0x5A, 0x5F), Color.FromRgb(0xFF, 0xD1, 0x5C), Color.FromRgb(0x58, 0xE0, 0x8E), Color.FromRgb(0x5C, 0xBE, 0xFF), Color.FromRgb(0xC9, 0x85, 0xFF) };
+        private static readonly Brush[] Sparks = Array.ConvertAll(Party, c => Solid(c.R, c.G, c.B)), Glows = Array.ConvertAll(Party, c => Fade(Color.FromArgb(0xD0, c.R, c.G, c.B), Color.FromArgb(0, c.R, c.G, c.B)));
+        private static readonly Pen[] Trails = Array.ConvertAll(Party, c => Line(Solid(c.R, c.G, c.B, 0xD0), 1.7));
+        private static readonly Brush Ink = Solid(0x1B, 0x2A, 0x3C), BubbleFill = Frozen(new LinearGradientBrush(Colors.White, Color.FromRgb(0xDF, 0xEC, 0xF9), 90)), BubbleShadow = Solid(0, 0, 0, 0x48);
+        private static readonly Pen BubbleEdge = Line(Solid(0x8F, 0xB4, 0xDB), 1.2);
 
         private void DrawBody(DrawingContext dc)
         {

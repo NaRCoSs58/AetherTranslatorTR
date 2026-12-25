@@ -406,6 +406,17 @@ namespace BethesdaTrTranslator.App
                         narration: narration);
 
 
+                    // Yarım kalmış satırlar tamamlanır, oyunu çökertecek eksik modlar adıyla yazılır.
+                    try
+                    {
+                        var done = await Task.Run(() => LeftoverFixer.CompleteIfChanged(profile, game.InstallPath, isCurrent ? extra : null, _appDataRoot, _autoModCts.Token), _autoModCts.Token);
+                        if (done is { Lines: > 0 }) AppendLog($"{profile.DisplayName}: yarım kalmış {done.Lines} satır tamamlandı ({done.Files} dosya, yedekli).");
+                        if (done != null && BethesdaTrTranslator.Core.Performance.ConflictScanner.Supports(profile.GameType))
+                            foreach (var p in (await Task.Run(() => BethesdaTrTranslator.Core.Performance.ConflictScanner.Scan(profile.GameType, game.InstallPath), _autoModCts.Token)).Where(p => p.Title.EndsWith("yok ya da kapalı")))
+                                if (_pluginNotes.Add($"{profile.GameType}|{p.Title}")) AppendLog($"{profile.DisplayName}: eksik mod var. {p.Title}. Gereken modu kur ya da bu eklentiyi kapat.");
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { AppendLog($"{profile.DisplayName}: yarım satırlar tamamlanamadı: {ex.Message}"); }
+
                     if (report.Translated > 0 || report.GameUpdated)
                     {
                         string msg = report.Translated > 0

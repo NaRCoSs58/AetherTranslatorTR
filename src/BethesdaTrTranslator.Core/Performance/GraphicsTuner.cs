@@ -144,20 +144,22 @@ namespace BethesdaTrTranslator.Core.Performance
         public static readonly IReadOnlyList<(string Memory, string Cards, int Gb)> CardList = new[]
         {
             ("3 GB ve altı", "GTX 750 / 960 / 1050, MX serisi, GTX 1060 3 GB", 2),
-            ("4 - 6 GB", "RTX 3050 Laptop / 2060, GTX 1050 Ti / 1650 / 1660, RX 570 / 580 / 6500 XT", 4),
-            ("8 GB", "RTX 2070 / 3060 Ti / 4060, GTX 1070 / 1080, RX 5700 / 6600 / 7600", 8),
-            ("10 GB ve üstü", "RTX 3060 12 GB / 3080 / 4070 ve üstü, RX 6700 XT / 7800 XT ve üstü", 12),
+            ("4 - 6 GB", "RTX 3050 Laptop / 2060, GTX 1050 Ti / 1650 / 1660, RX 570 / 580 / 6500 XT, Arc A380", 4),
+            ("8 GB", "RTX 2070 / 3060 Ti / 4060 / 5050 / 5060, GTX 1070 / 1080, RX 5700 / 6600 / 7600 / 9060 XT", 8),
+            ("10 GB ve üstü", "RTX 3060 12 GB / 3080 / 4070 / 5070 ve üstü, RX 6700 XT / 7800 XT / 9070 ve üstü, Arc B580", 12),
         };
 
         /// <summary>Uygulanırsa değişecek satırlar; hiçbir şey yazılmaz.</summary>
-        public static List<IniChange> Plan(GameType game, GraphicsPreset preset, string? documents = null)
+        /// <param name="hardware">Verilirse önerilen ayarda her satır, yorduğu parçanın (ekran kartı, ekran belleği, işlemci) kaldırdığı basamakta yazılır.</param>
+        public static List<IniChange> Plan(GameType game, GraphicsPreset preset, string? documents = null, HardwareInfo? hardware = null)
         {
+            var budget = hardware != null && Recommend(game, hardware) == preset ? GraphicsBudget.For(hardware, GameNeeds.For(game)?.Light == true) : null;
             var changes = new List<IniChange>();
             if (For(game) is not { } g || FileFor(game, documents) is not { } file || !File.Exists(file)) return changes;
             var ini = IniText.Load(file);
             foreach (var r in g.Rules)
             {
-                string after = preset switch { GraphicsPreset.Smooth => r.Smooth, GraphicsPreset.Balanced => r.Balanced, _ => r.Quality };
+                string after = (budget?.Limit(CostOf(r.Key)) ?? (int)preset) switch { 0 => r.Smooth, 1 => r.Balanced, _ => r.Quality };
                 string? before = ini.Get(r.Section, r.Key);
                 if (before == null || Same(before, after)) continue; // oyunun yazmadığı anahtar eklenmez
                 changes.Add(new IniChange(file, r.Section, r.Key, before, after));
@@ -179,14 +181,27 @@ namespace BethesdaTrTranslator.Core.Performance
             Write(game, Options(game, documents).Where(o => chosen.TryGetValue(o.Key, out var v) && !Same(o.Now, v) && (v == o.Low || v == o.Medium || v == o.High))
                 .Select(o => new IniChange(FileFor(game, documents)!, o.Section, o.Key, o.Now, chosen[o.Key])).ToList(), appDataRoot);
 
-        public static int Apply(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null) => Write(game, Plan(game, preset, documents), appDataRoot);
+        public static int Apply(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null, HardwareInfo? hardware = null) => Write(game, Plan(game, preset, documents, hardware), appDataRoot);
+
+        /// <summary>Satırın yorduğu parça. Gölge mesafesi hem kartı hem işlemciyi, uzak arazi en çok belleği yorar.</summary>
+        internal static GraphicsCost CostOf(string key) => key switch
+        {
+            "iShadowMapResolution" or "bUse64bitsHDRRenderTarget" or "iMultiSample" or "iWaterReflectWidth" or "iWaterReflectHeight" => GraphicsCost.Gpu | GraphicsCost.Memory,
+            "iTexMipMapSkip" or "fBlockLevel0Distance" or "fBlockLevel1Distance" or "fBlockLevel2Distance" or "fBlockMaximumDistance" or "uLargeRefLODGridSize" => GraphicsCost.Memory,
+            "fTreeLoadDistance" or "iMaxDesired" => GraphicsCost.Memory | GraphicsCost.Cpu,
+            "fShadowDistance" or "fDirShadowDistance" or "fInteriorShadowDistance" or "iNumFocusShadow" or "iMaxFocusShadows" or "iActorShadowCountInt" or "iActorShadowCountExt" => GraphicsCost.Gpu | GraphicsCost.Cpu,
+            "fLODFadeOutMultItems" or "fLODFadeOutMultActors" => GraphicsCost.Cpu,
+            "fLODFadeOutMultObjects" => GraphicsCost.Cpu | GraphicsCost.Memory,
+            "bUseWaterReflectionsMisc" or "bUseWaterReflectionsTrees" => GraphicsCost.Gpu | GraphicsCost.Cpu,
+            _ => GraphicsCost.Gpu
+        };
 
         /// <summary>
         /// Başka bir program (NVIDIA App gibi) oyunun ayarını topluca değiştirmişse seçilen ayarı geri yazar. Birkaç satırlık fark kullanıcının
         /// kendi değişikliği sayılır, dokunulmaz.
         /// </summary>
-        public static int Keep(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null) =>
-            Plan(game, preset, documents) is { Count: >= 5 } changes ? Write(game, changes, appDataRoot) : 0;
+        public static int Keep(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null, HardwareInfo? hardware = null) =>
+            Plan(game, preset, documents, hardware) is { Count: >= 5 } changes ? Write(game, changes, appDataRoot) : 0;
 
         /// <summary>Önce dosyanın yedeği alınır, sonra yalnız değişen satırlar yazılır.</summary>
         private static int Write(GameType game, List<IniChange> changes, string appDataRoot)

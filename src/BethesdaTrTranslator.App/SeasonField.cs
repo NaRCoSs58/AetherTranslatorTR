@@ -36,7 +36,7 @@ namespace BethesdaTrTranslator.App
         }
 
         internal static SeasonTheme Resolve(SeasonTheme theme, DateTime day) => theme != SeasonTheme.Auto ? theme
-            : day is { Month: 12, Day: >= 15 } or { Month: 1, Day: <= 7 } ? SeasonTheme.NewYear
+            : day is { Month: 12, Day: >= 15 } or { Month: 1, Day: 1 } ? SeasonTheme.NewYear
             : day.Month switch { 12 or 1 or 2 => SeasonTheme.Winter, <= 5 => SeasonTheme.Spring, <= 8 => SeasonTheme.Summer, _ => SeasonTheme.Autumn };
 
         private void Build()

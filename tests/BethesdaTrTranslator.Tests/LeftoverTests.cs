@@ -65,6 +65,22 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void BackgroundCompletionReadsOnlyWhenSomethingChanged()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "aether_tamam_" + Guid.NewGuid().ToString("N")), install = Path.Combine(root, "oyun");
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(install, "Data", "Interface"));
+                var game = GameCatalog.GetByType(GameType.Fallout4);
+                Assert.NotNull(LeftoverFixer.CompleteIfChanged(game, install, null, root));
+                Assert.Null(LeftoverFixer.CompleteIfChanged(game, install, null, root));
+                File.WriteAllText(Path.Combine(install, "Data", "Interface", "Translate_en.txt"), "$TAMAM\tTamam\r\n", Encoding.Unicode);
+                Assert.NotNull(LeftoverFixer.CompleteIfChanged(game, install, null, root));
+            }
+            finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        }
+
+        [Fact]
         public void GameWithoutATurkishPatchIsLeftAlone()
         {
             var report = new RemainingEnglishReport();
