@@ -256,6 +256,7 @@
                     <WrapPanel VerticalAlignment="Center">
                         <Button x:Name="ScanButton" Content="Mod çakışmalarını tara" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="0,0,8,4"/>
                         <Button x:Name="EnglishButton" Content="İngilizce kalanları bul" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="0,0,8,4" ToolTip="Oyunun ve modların bütün metinlerini okur, Türkçe olmayanları listeler. Hiçbir dosyayı değiştirmez."/>
+                        <Button x:Name="EnglishFixButton" Content="Bulunanları düzelt" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="0,0,8,4" Visibility="Collapsed" ToolTip="Doğrusu bilinen satırları kurulu Türkçe yamaya ve modlara yazar. Önce yedek alır; oyun kapalı olmalıdır."/>
                         <Button x:Name="EnglishOpenButton" Content="Tam listeyi aç" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,4" Visibility="Collapsed"/>
                         <Button x:Name="LootButton" Content="LOOT ile sırala" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,4"/>
                         <Button x:Name="FilesButton" Content="Oyun dosyalarını denetle" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,4"/>

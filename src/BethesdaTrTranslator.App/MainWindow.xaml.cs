@@ -256,6 +256,9 @@ namespace BethesdaTrTranslator.App
             SettingsMinimizeToTrayCheck.IsChecked = _userSettings.MinimizeToTray;
             SettingsAutoModsCheck.IsChecked = _userSettings.AutoTranslateMods;
             SettingsAutoPluginsCheck.IsChecked = _userSettings.AutoEnablePlugins;
+            SettingsSeasonCombo.SelectedIndex = Math.Clamp(_userSettings.SeasonTheme, 0, SettingsSeasonCombo.Items.Count - 1);
+            SeasonField.Theme = (SeasonTheme)SettingsSeasonCombo.SelectedIndex;
+            SettingsSeasonCombo.SelectionChanged += (_, _) => SeasonField.Theme = (SeasonTheme)Math.Max(0, SettingsSeasonCombo.SelectedIndex);
             RefreshVoiceStatus();
             RefreshStoryStatus();
             ThemeFontCombo.SelectedIndex = _userSettings.UiFontFamily == "Theme" ? 0 : Math.Max(1, ThemeFontCombo.Items.Cast<ComboBoxItem>().ToList().FindIndex(i => string.Equals(i.Content?.ToString(), _userSettings.UiFontFamily, StringComparison.OrdinalIgnoreCase)));
@@ -818,7 +821,7 @@ namespace BethesdaTrTranslator.App
             WorkspaceFxCanvas.Children.Clear();
             if (mode == AppVisualMode.Bethesda) return;
 
-            var (ambA, ambB, halo, particleA, particleB, rising, hasScanBeam, beamColor) = mode switch
+            var (ambA, ambB, halo, _, _, _, hasScanBeam, beamColor) = mode switch
             {
                 AppVisualMode.Skyrim => (Color.FromArgb(0x32, 0x7D, 0xD3, 0xFC), Color.FromArgb(0x20, 0xE7, 0xC8, 0x73), Color.FromArgb(0x88, 0x93, 0xC5, 0xFD), Color.FromArgb(0x90, 0xDC, 0xEF, 0xF8), Color.FromArgb(0x88, 0xF4, 0xC4, 0x66), false, false, Colors.Transparent),
                 AppVisualMode.OblivionClassic => (Color.FromArgb(0x30, 0xD8, 0xBC, 0x78), Color.FromArgb(0x20, 0x8A, 0x7A, 0x5C), Color.FromArgb(0x80, 0xD8, 0xBC, 0x78), Color.FromArgb(0x85, 0xE8, 0xD2, 0x9C), Color.FromArgb(0x75, 0xB8, 0x9A, 0x5C), true, false, Colors.Transparent),
@@ -839,36 +842,6 @@ namespace BethesdaTrTranslator.App
             WorkspaceFxCanvas.Visibility = mode == AppVisualMode.FalloutNV ? Visibility.Visible : Visibility.Collapsed;
             LiveBackdropHost.Opacity = mode == AppVisualMode.Fallout76 ? 0.4 : 0.68;
             if (mode == AppVisualMode.FalloutNV) AddVegasLights(rng);
-            for (int i = 0; i < 24; i++)
-            {
-                bool useB = i % 3 == 0;
-                double size = 2.0 + rng.NextDouble() * 3.2;
-                double left = 40 + rng.NextDouble() * 1080;
-                double startY = rising ? (760 + rng.NextDouble() * 90) : (-40 - rng.NextDouble() * 90);
-                double endY = rising ? (-50 - rng.NextDouble() * 80) : (790 + rng.NextDouble() * 80);
-                double driftX = (rng.NextDouble() - 0.5) * 90;
-                double sec = 7.5 + rng.NextDouble() * 8.5;
-                double delaySec = rng.NextDouble() * 7.0;
-
-                var mote = new System.Windows.Shapes.Ellipse
-                {
-                    Width = size,
-                    Height = size,
-                    Fill = new SolidColorBrush(useB ? particleB : particleA),
-                    Opacity = 0.16 + rng.NextDouble() * 0.34,
-                    IsHitTestVisible = false
-                };
-                Canvas.SetLeft(mote, left);
-                Canvas.SetTop(mote, startY);
-                var tr = new TranslateTransform(0, 0);
-                mote.RenderTransform = tr;
-                WorkspaceFxCanvas.Children.Add(mote);
-
-                tr.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, endY - startY, TimeSpan.FromSeconds(sec)) { BeginTime = TimeSpan.FromSeconds(delaySec), RepeatBehavior = RepeatBehavior.Forever });
-                tr.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, driftX, TimeSpan.FromSeconds(sec * 0.5)) { BeginTime = TimeSpan.FromSeconds(delaySec), AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-            }
-
-
             if (hasScanBeam)
             {
                 var beam = new System.Windows.Shapes.Rectangle
@@ -1046,8 +1019,11 @@ namespace BethesdaTrTranslator.App
             PanelSettingsOverlay.Visibility = Visibility.Visible;
         }
 
-        private void BtnCloseSettings_Click(object sender, RoutedEventArgs e) =>
+        private void BtnCloseSettings_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsSeasonCombo.SelectedIndex = Math.Clamp(_userSettings.SeasonTheme, 0, SettingsSeasonCombo.Items.Count - 1); // kaydedilmeyen seçim geri döner
             PanelSettingsOverlay.Visibility = Visibility.Collapsed;
+        }
 
         private bool _settingsSaveRunning;
 
@@ -1080,6 +1056,7 @@ namespace BethesdaTrTranslator.App
             bool useLocal = SettingsMusicUseLocalFiles.IsChecked == true, shuffle = _musicShuffleEnabled;
             bool tray = SettingsMinimizeToTrayCheck.IsChecked == true, autoMods = SettingsAutoModsCheck.IsChecked == true,
                 autoPlugins = SettingsAutoPluginsCheck.IsChecked == true;
+            int season = SettingsSeasonCombo.SelectedIndex;
             _settingsSaveRunning = true;
             try
             {
@@ -1087,7 +1064,7 @@ namespace BethesdaTrTranslator.App
                     google, azure, azureRegion, qualityIdx, fallback,
                     accent, background, text, font, fontScale, appLang, targetLang,
                     musicFolderPath: musicRoot, musicUseLocalFiles: useLocal,
-                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods, autoEnablePlugins: autoPlugins));
+                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods, autoEnablePlugins: autoPlugins, seasonTheme: season));
             }
             catch (Exception ex)
             {
@@ -3141,6 +3118,13 @@ namespace BethesdaTrTranslator.App
             SetStage(AppVisualMode.Fallout4);
             await Task.Delay(1500);
             await CaptureAsync("01b_portal_fallout4.png");
+            foreach (var season in new[] { SeasonTheme.NewYear, SeasonTheme.Winter, SeasonTheme.Spring, SeasonTheme.Summer, SeasonTheme.Autumn })
+            {
+                SeasonField.Theme = season;
+                await Task.Delay(1500);
+                await CaptureAsync($"01b_mevsim_{season}.png");
+            }
+            SeasonField.Theme = SeasonTheme.Auto;
             WindowState = WindowState.Normal;
             PanelPerformanceOverlay.Visibility = Visibility.Visible;
             BtnOpenPerformance_Click(this, new RoutedEventArgs());

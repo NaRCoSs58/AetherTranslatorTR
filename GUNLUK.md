@@ -5,12 +5,11 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 ## Sırada
 
 **Yapılacaklar**
-- [ ] **%100 Türkçe:** taramanın bulduğu İngilizce ve yarım kalmış satırların düzeltilmesi; önce Skyrim.
+- [ ] Fallout 3 Türkçe yamasının kurulup denenmesi.
 - [ ] Görev metinlerini İngilizce / Türkçe yan yana gösterme; yeni eklenen modu fark etme.
 - [ ] **Türkçe yamayı oyunda test etme:** oyun artık programdan açılıyor; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
 - [ ] FPS ölçümünün ve önce / sonra ekranının gerçek oyunlarda denenmesi.
 - [ ] Fallout 76'da metin onarımının oyun içinde denenmesi.
-- [ ] Fallout 3'ün baştan sona denenmesi.
 
 **Düşünülenler**
 - [ ] Çeviri metinlerini dışarıdaki bir yapay zekâ programına doğrudan bağlama.
@@ -34,7 +33,11 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - **Game Optimizer her oyunu kendi sistem gereksinimine göre ayarlıyor.** Fallout 4 ve Skyrim Special Edition: 4 - 6 GB ekran belleğinde Dengeli, 8 GB ve üstünde Kaliteli. Fallout 3, New Vegas, Oblivion (2 GB) ve eski Skyrim (4 GB): Kaliteli.
 - Seçilen oyunun en düşük ve önerilen sistemi ekranda yazıyor; ekran kartı listesi de oyuna göre değişiyor.
 - **Oyunu programdan başlatma:** seçilen oyun doğru yerden açılır: Mod Organizer 2, Vortex, script yükleyicisi (SKSE, F4SE, NVSE, FOSE, OBSE), Quick Configuration (yalnız Fallout 76) ya da modsuz oyunda normal. Script modu olan oyun asla eklentisiz açılmaz. FPS ölçümü de aynı düğmeyle başlar.
-- **İngilizce kalanları bulma (yeni):** Game Optimizer > Denetim ve yedek. Oyunun ve modların bütün metinlerini birkaç saniyede okur, Türkçe olmayan satırları mod mod listeler, tam listeyi dosyaya yazar. Hiçbir oyun dosyasını değiştirmez. Skyrim, Fallout 4, Fallout 3, New Vegas ve Oblivion için.
+- **İngilizce kalanları bulma (yeni):** Game Optimizer > Denetim ve yedek. Oyunun ve modların bütün metinlerini birkaç saniyede okur, Türkçe olmayan satırları mod mod listeler, tam listeyi dosyaya yazar. Skyrim, Fallout 4, Fallout 3, New Vegas ve Oblivion için.
+- **Eksik çeviriler tamamlandı:** Skyrim, Fallout 4, New Vegas ve Oblivion'da taramanın bulduğu İngilizce ve yarım kalmış satırlar düzeltildi. Kalanlar özel adlar, terminal kodları ve bilerek yabancı dilde olan sözlerdir. Tarama artık ana oyun, DLC, Creation Club ve modları ayrı yüzdelerle gösterir; "Bulunanları düzelt" düğmesi önce yedek alır.
+- **Dağlardaki bulanık düzlükler (Skyrim):** en olası nedeni olan uzak görünüm ayarı artık her seçimde doğru değere çekiliyor. Dengeli ayar, Steam'deki en düşük ve önerilen sistemin ortasına getirildi; NVIDIA ve AMD kartlar için aynı biçimde çalışır.
+- **Ayarlar korunuyor:** başka bir program oyunun grafik ayarını topluca değiştirirse seçilen ayar geri yazılır.
+- **Mevsim teması (yeni):** baloncuklar kalktı. Yılbaşı, kış, ilkbahar, yaz ve sonbahar; Ayarlar'dan seçilir, otomatik bırakılır ya da kapatılır.
 - Oyunun üstündeki FPS göstergesi küçüldü ve sağ üst köşeye alındı.
 
 ## 24.12.2026

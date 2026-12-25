@@ -113,11 +113,19 @@ namespace BethesdaTrTranslator.App
         private int ApplyPreset(Option o, GraphicsPreset preset, HardwareInfo hardware)
         {
             int n = GraphicsTuner.Apply(o.Profile.GameType, preset, _root);
+            _settings.Applied[o.Profile.GameType.ToString()] = preset;
+            _settings.Save(_root);
             if (TexturePack.Plan(o.Profile.GameType, o.Path, hardware) is { } on && TexturePack.Set(o.Profile.GameType, o.Path, on)) n++;
             return n;
         }
 
-        private int UndoPreset(Option o) => GraphicsTuner.Restore(o.Profile.GameType, _root) + (TexturePack.Set(o.Profile.GameType, o.Path, on: true) ? 1 : 0);
+        private int UndoPreset(Option o)
+        {
+            if (_settings.Applied.TryRemove(o.Profile.GameType.ToString(), out _)) _settings.Save(_root);
+            return RestoreFiles(o);
+        }
+
+        private int RestoreFiles(Option o) => GraphicsTuner.Restore(o.Profile.GameType, _root) + (TexturePack.Set(o.Profile.GameType, o.Path, on: true) ? 1 : 0);
 
         private bool HasUndo(Option o) => GraphicsTuner.HasBackup(o.Profile.GameType, _root) || TexturePack.IsOff(o.Profile.GameType, o.Path);
 

@@ -30,6 +30,7 @@ namespace BethesdaTrTranslator.App
         public bool MinimizeToTray { get; init; }
         public bool AutoTranslateMods { get; init; }
         public bool AutoEnablePlugins { get; init; } = true;
+        public int SeasonTheme { get; init; } = 1;
     }
 
     internal sealed class UserSettingsStore
@@ -58,6 +59,7 @@ namespace BethesdaTrTranslator.App
             public bool MinimizeToTray { get; set; }
             public bool AutoTranslateMods { get; set; }
             public bool AutoEnablePlugins { get; set; } = true;
+            public int SeasonTheme { get; set; } = 1;
         }
 
         private readonly string _path;
@@ -134,7 +136,7 @@ namespace BethesdaTrTranslator.App
                     MusicShuffleEnabled = stored.MusicShuffleEnabled,
                     MinimizeToTray = stored.MinimizeToTray,
                     AutoTranslateMods = stored.AutoTranslateMods,
-                    AutoEnablePlugins = stored.AutoEnablePlugins
+                    AutoEnablePlugins = stored.AutoEnablePlugins, SeasonTheme = stored.SeasonTheme
                 };
             }
             catch
@@ -152,7 +154,8 @@ namespace BethesdaTrTranslator.App
             bool? musicEnabled = null, double? musicVolume = null,
             string? musicFolderPath = null, bool? musicUseLocalFiles = null,
             bool? musicShuffleEnabled = null, bool? minimizeToTray = null, bool? autoTranslateMods = null,
-            bool? autoEnablePlugins = null)
+            bool? autoEnablePlugins = null,
+            int? seasonTheme = null)
         {
             var previous = Load();
             var stored = new StoredSettings
@@ -178,7 +181,8 @@ namespace BethesdaTrTranslator.App
                 MusicShuffleEnabled = musicShuffleEnabled ?? previous.MusicShuffleEnabled,
                 MinimizeToTray = minimizeToTray ?? previous.MinimizeToTray,
                 AutoTranslateMods = autoTranslateMods ?? previous.AutoTranslateMods,
-                AutoEnablePlugins = autoEnablePlugins ?? previous.AutoEnablePlugins
+                AutoEnablePlugins = autoEnablePlugins ?? previous.AutoEnablePlugins,
+                SeasonTheme = seasonTheme ?? previous.SeasonTheme
             };
 
             string? directory = Path.GetDirectoryName(_path);
@@ -210,7 +214,7 @@ namespace BethesdaTrTranslator.App
                 MusicShuffleEnabled = stored.MusicShuffleEnabled,
                 MinimizeToTray = stored.MinimizeToTray,
                 AutoTranslateMods = stored.AutoTranslateMods,
-                AutoEnablePlugins = stored.AutoEnablePlugins
+                AutoEnablePlugins = stored.AutoEnablePlugins, SeasonTheme = stored.SeasonTheme
             };
         }
 

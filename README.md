@@ -49,8 +49,10 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 | ![Game Optimizer](docs/screenshots/06_game_optimizer.png) | ![Tarama](docs/screenshots/07_tarama.png) |
 | **Canlı izleme** | **Elle ayar ve ekran kartı listesi** |
 | ![Canlı izleme](docs/screenshots/08_canli_izleme.png) | ![Ekran kartı listesi](docs/screenshots/09_ekran_karti_listesi.png) |
-| **Önce / sonra (örnek veri)** | |
-| ![Önce / sonra](docs/screenshots/10_once_sonra.png) | |
+| **Önce / sonra (örnek veri)** | **İngilizce kalanları bulma** |
+| ![Önce / sonra](docs/screenshots/10_once_sonra.png) | ![İngilizce kalanlar](docs/screenshots/11_ingilizce_kalanlar.png) |
+| **Yılbaşı teması** | |
+| ![Yılbaşı teması](docs/screenshots/12_mevsim.png) | |
 
 ## Özellikler
 
@@ -72,11 +74,11 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 
 **Görünüm ve oyun**
 - Oyunun kendi yazı tipine Türkçe harf ekler; menü yazılarını kutulara sığacak biçimde seçer.
-- Her oyuna özel tema, canlı arka plan ve müzik.
+- Her oyuna özel tema, canlı arka plan ve müzik; açılıp kapanabilen mevsim temaları (yılbaşı, kış, ilkbahar, yaz, sonbahar).
 - Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
 - İlerleme yüzdesi, kalan süre ve Windows bildirimi.
 - Game Optimizer: tek tuşla donanımı ve oyunları tarar; her oyunun kendi sistem gereksinimine ve ekran kartına göre Performans, Dengeli ya da Kaliteli ayarı yapar, istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek; önce / sonra karşılaştırması ve ölçüme göre en iyi ayar.
-- İngilizce kalanları bulma: oyunun ve modların bütün metinlerini okur, Türkçe olmayan satırları mod mod listeler.
+- İngilizce kalanları bulma: oyunun ve modların bütün metinlerini okur, Türkçe olmayan satırları ana oyun, DLC, Creation Club ve mod olarak ayrı yüzdelerle listeler; doğrusu bilinenleri yedek alıp düzeltir.
 - Oyunu doğru yerden başlatma: Mod Organizer 2, Vortex, script yükleyicisi ya da normal; script modu olan oyun eklentisiz açılmaz.
 - Mod çakışması taraması ve güvenli noktalar: eklenti listesi, oyun ayarları ve son kayıtlar oyun kapandıkça yedeklenir.
 - Fallout 76'da eskiyen metin dosyasının eksik satırlarını (LOOKUP FAILED) oyunun kendi metniyle tamamlar; oyun çevrilmez, modlara ve ayarlara dokunulmaz.

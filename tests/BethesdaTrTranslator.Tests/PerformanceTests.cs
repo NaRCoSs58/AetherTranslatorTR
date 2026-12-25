@@ -24,12 +24,25 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void PresetIsWrittenBackOnlyWhenAnotherProgramChangedMostOfIt()
+        {
+            string Text(string shadow, string objects) => $"[General]\r\nuLargeRefLODGridSize=11\r\n[Display]\r\niShadowMapResolution={shadow}\r\nfShadowDistance=10000.0000\r\niVolumetricLightingQuality=2\r\n[LOD]\r\nfLODFadeOutMultObjects={objects}\r\n";
+            string file = Put(GraphicsTuner.FileFor(GameType.SkyrimSE, Docs)!, Text("4096", "30.0000"));
+            Assert.Equal(5, GraphicsTuner.Keep(GameType.SkyrimSE, GraphicsPreset.Balanced, App, Docs));
+            string now = File.ReadAllText(file);
+            Assert.Contains("uLargeRefLODGridSize=5", now);
+            Assert.Contains("iShadowMapResolution=2048", now);
+            File.WriteAllText(file, now.Replace("=2048", "=4096")); // kullanıcının tek satırlık değişikliği
+            Assert.Equal(0, GraphicsTuner.Keep(GameType.SkyrimSE, GraphicsPreset.Balanced, App, Docs));
+        }
+
+        [Fact]
         public void GraphicsSettingsChangeOnlyKnownLinesAndComeBack()
         {
-            string before = "[Display]\r\niMaxAnisotropy=16\r\nsNot=\xFE\xFD\xF0 ; yorum\r\n\r\n[Launcher]\r\niMaxAnisotropy=16\r\n";
+            string before = "[Display]\r\niMaxAnisotropy=8\r\nsNot=\xFE\xFD\xF0 ; yorum\r\n\r\n[Launcher]\r\niMaxAnisotropy=16\r\n";
             string file = Put(GraphicsTuner.FileFor(GameType.SkyrimSE, Docs)!, before);
             Assert.Equal(1, GraphicsTuner.Apply(GameType.SkyrimSE, GraphicsPreset.Smooth, App, Docs));
-            Assert.Equal(before.Replace("[Display]\r\niMaxAnisotropy=16", "[Display]\r\niMaxAnisotropy=4"), Encoding.Latin1.GetString(File.ReadAllBytes(file)));
+            Assert.Equal(before.Replace("[Display]\r\niMaxAnisotropy=8", "[Display]\r\niMaxAnisotropy=4"), Encoding.Latin1.GetString(File.ReadAllBytes(file)));
             Assert.Equal(1, GraphicsTuner.Apply(GameType.SkyrimSE, GraphicsPreset.Balanced, App, Docs)); // ilk yedek korunur
             Assert.Equal(1, GraphicsTuner.Restore(GameType.SkyrimSE, App, Docs));
             Assert.Equal(before, Encoding.Latin1.GetString(File.ReadAllBytes(file)));

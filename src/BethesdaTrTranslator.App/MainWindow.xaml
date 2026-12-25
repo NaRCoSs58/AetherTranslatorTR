@@ -1471,6 +1471,10 @@
                             <ComboBox x:Name="ThemeFontCombo" SelectedIndex="0" Margin="0,0,0,6" SelectionChanged="ThemeFontCombo_SelectionChanged">
                                 <ComboBoxItem Content="Oyun temasına göre"/><ComboBoxItem Content="Segoe UI"/>
                             </ComboBox>
+                            <TextBlock Text="Mevsim teması (ana ekran ve oyun ekranı)" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="SettingsSeasonCombo" SelectedIndex="1" Margin="0,0,0,8" AutomationProperties.Name="Mevsim teması">
+                                <ComboBoxItem Content="Kapalı"/><ComboBoxItem Content="Mevsime göre (otomatik)"/><ComboBoxItem Content="Yılbaşı"/><ComboBoxItem Content="Kış"/><ComboBoxItem Content="İlkbahar"/><ComboBoxItem Content="Yaz"/><ComboBoxItem Content="Sonbahar"/>
+                            </ComboBox>
                             <TextBlock Text="Yazı boyutu" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,2"/>
                             <Slider x:Name="ThemeFontScaleSlider" Minimum="0.85" Maximum="1.25" Value="1" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="ThemeFontScaleSlider_ValueChanged" Margin="0,0,0,5"/>
                             <WrapPanel Margin="0,0,0,8">

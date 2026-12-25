@@ -325,7 +325,7 @@ namespace BethesdaTrTranslator.Core.Automation
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { return false; }
         }
 
-        private static IEnumerable<string> FilesOf(DiscoveredPlugin p)
+        internal static IEnumerable<string> FilesOf(DiscoveredPlugin p)
         {
             yield return p.FilePath;
             foreach (string s in p.LooseStringsFiles) yield return s;

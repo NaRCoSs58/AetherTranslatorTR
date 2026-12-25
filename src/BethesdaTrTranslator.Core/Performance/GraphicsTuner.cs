@@ -30,16 +30,18 @@ namespace BethesdaTrTranslator.Core.Performance
             new("Display", "bSAOEnable", "0", "1", "1"),
             new("Display", "bScreenSpaceReflectionEnabled", "0", "1", "1"),
             new("Display", "bUse64bitsHDRRenderTarget", "0", "0", "1"),
-            new("Display", "iMaxAnisotropy", "4", "8", "16"),
-            new("Grass", "fGrassStartFadeDistance", "1500.0000", "2500.0000", "7000.0000"),
+            new("Display", "iMaxAnisotropy", "4", "16", "16"),
+            new("Grass", "fGrassStartFadeDistance", "1500.0000", "3500.0000", "7000.0000"),
             new("Imagespace", "bDoDepthOfField", "0", "0", "1"),
-            new("LOD", "fLODFadeOutMultObjects", "5.0000", "7.0000", "12.0000"),
-            new("LOD", "fLODFadeOutMultItems", "3.0000", "5.0000", "10.0000"),
-            new("LOD", "fLODFadeOutMultActors", "5.0000", "7.0000", "12.0000"),
-            new("TerrainManager", "fBlockLevel0Distance", "15000.0000", "20000.0000", "35000.0000"),
-            new("TerrainManager", "fBlockLevel1Distance", "25000.0000", "32000.0000", "70000.0000"),
-            new("TerrainManager", "fBlockMaximumDistance", "100000.0000", "100000.0000", "250000.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "5.0000", "10.0000", "12.0000"),
+            new("LOD", "fLODFadeOutMultItems", "3.0000", "8.0000", "10.0000"),
+            new("LOD", "fLODFadeOutMultActors", "5.0000", "10.0000", "12.0000"),
+            new("TerrainManager", "fBlockLevel0Distance", "15000.0000", "25000.0000", "35000.0000"),
+            new("TerrainManager", "fBlockLevel1Distance", "25000.0000", "40000.0000", "70000.0000"),
+            new("TerrainManager", "fBlockMaximumDistance", "100000.0000", "150000.0000", "250000.0000"),
             new("TerrainManager", "fTreeLoadDistance", "25000.0000", "75000.0000", "75000.0000"),
+            // 5'ten büyük değerde, modların değiştirdiği büyük kayaların uzak ve bulanık kopyası yakındaki asıl kayanın üstünde kalır.
+            new("General", "uLargeRefLODGridSize", "5", "5", "5"),
             new("Display", "iNumFocusShadow", "1", "2", "4"),
             new("Particles", "iMaxDesired", "500", "750", "750"),
         };
@@ -48,7 +50,7 @@ namespace BethesdaTrTranslator.Core.Performance
         {
             new("Display", "iShadowMapResolution", "1024", "2048", "4096"),
             new("Display", "fShadowDistance", "2500.0000", "4000.0000", "8000.0000"),
-            new("Display", "iMaxAnisotropy", "4", "8", "16"),
+            new("Display", "iMaxAnisotropy", "4", "16", "16"),
             new("Display", "iMultiSample", "0", "4", "8"),
             new("Grass", "fGrassStartFadeDistance", "3000.0000", "7000.0000", "7000.0000"),
             new("LOD", "fLODFadeOutMultObjects", "5.0000", "10.0000", "15.0000"),
@@ -66,19 +68,19 @@ namespace BethesdaTrTranslator.Core.Performance
             new("Display", "iVolumetricLightingQuality", "0", "0", "1"),
             new("Display", "bVolumetricLightingEnable", "0", "1", "1"),
             new("Display", "bSAOEnable", "0", "1", "1"),
-            new("Display", "iMaxAnisotropy", "4", "8", "16"),
+            new("Display", "iMaxAnisotropy", "4", "16", "16"),
             new("LightingShader", "bScreenSpaceSubsurfaceScattering", "0", "0", "1"),
             new("LightingShader", "bScreenSpaceReflections", "0", "1", "1"),
             new("Imagespace", "bMBEnable", "0", "0", "1"),
             new("Imagespace", "bDoDepthOfField", "0", "0", "1"),
-            new("Grass", "fGrassStartFadeDistance", "1500.0000", "2500.0000", "7000.0000"),
-            new("LOD", "fLODFadeOutMultObjects", "5.0000", "7.0000", "12.0000"),
-            new("LOD", "fLODFadeOutMultItems", "3.0000", "5.0000", "10.0000"),
-            new("LOD", "fLODFadeOutMultActors", "5.0000", "7.0000", "12.0000"),
-            new("TerrainManager", "fBlockLevel0Distance", "15000.0000", "20000.0000", "30000.0000"),
-            new("TerrainManager", "fBlockLevel1Distance", "25000.0000", "32000.0000", "60000.0000"),
+            new("Grass", "fGrassStartFadeDistance", "1500.0000", "3500.0000", "7000.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "5.0000", "10.0000", "12.0000"),
+            new("LOD", "fLODFadeOutMultItems", "3.0000", "8.0000", "10.0000"),
+            new("LOD", "fLODFadeOutMultActors", "5.0000", "10.0000", "12.0000"),
+            new("TerrainManager", "fBlockLevel0Distance", "15000.0000", "25000.0000", "30000.0000"),
+            new("TerrainManager", "fBlockLevel1Distance", "25000.0000", "40000.0000", "60000.0000"),
             new("TerrainManager", "fBlockLevel2Distance", "75000.0000", "80000.0000", "110000.0000"),
-            new("TerrainManager", "fBlockMaximumDistance", "100000.0000", "100000.0000", "180000.0000"),
+            new("TerrainManager", "fBlockMaximumDistance", "100000.0000", "150000.0000", "180000.0000"),
             new("TerrainManager", "fTreeLoadDistance", "25000.0000", "75000.0000", "75000.0000"),
             new("Display", "iMaxFocusShadows", "1", "2", "4"),
             new("Display", "iMaxDecalsPerFrame", "10", "30", "100"),
@@ -89,7 +91,7 @@ namespace BethesdaTrTranslator.Core.Performance
         private static readonly Rule[] Gamebryo =
         {
             new("Display", "iMultiSample", "0", "2", "4"),
-            new("Display", "iMaxAnisotropy", "4", "8", "16"),
+            new("Display", "iMaxAnisotropy", "4", "16", "16"),
             new("Display", "iShadowMapResolution", "512", "1024", "2048"),
             new("Display", "iActorShadowCountInt", "2", "4", "6"),
             new("Display", "iActorShadowCountExt", "1", "2", "4"),
@@ -178,6 +180,13 @@ namespace BethesdaTrTranslator.Core.Performance
                 .Select(o => new IniChange(FileFor(game, documents)!, o.Section, o.Key, o.Now, chosen[o.Key])).ToList(), appDataRoot);
 
         public static int Apply(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null) => Write(game, Plan(game, preset, documents), appDataRoot);
+
+        /// <summary>
+        /// Başka bir program (NVIDIA App gibi) oyunun ayarını topluca değiştirmişse seçilen ayarı geri yazar. Birkaç satırlık fark kullanıcının
+        /// kendi değişikliği sayılır, dokunulmaz.
+        /// </summary>
+        public static int Keep(GameType game, GraphicsPreset preset, string appDataRoot, string? documents = null) =>
+            Plan(game, preset, documents) is { Count: >= 5 } changes ? Write(game, changes, appDataRoot) : 0;
 
         /// <summary>Önce dosyanın yedeği alınır, sonra yalnız değişen satırlar yazılır.</summary>
         private static int Write(GameType game, List<IniChange> changes, string appDataRoot)

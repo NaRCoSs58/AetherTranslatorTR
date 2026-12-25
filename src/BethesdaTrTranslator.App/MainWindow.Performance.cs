@@ -108,6 +108,19 @@ namespace BethesdaTrTranslator.App
             return null;
         }
 
+        private DateTime _presetsChecked;
+
+        private async Task KeepPresetsAsync(IEnumerable<GameProfile> games)
+        {
+            try
+            {
+                var list = games.ToList();
+                var changed = await Task.Run(() => _performance.KeepApplied(list, _appDataRoot));
+                foreach (string name in changed) AppendLog($"{name}: grafik ayarını başka bir program değiştirmiş (çoğunlukla NVIDIA App); seçtiğin ayar geri yazıldı.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // dosya o an kullanımda; sonraki turda denenir
+        }
+
         private async Task WatchGameAsync()
         {
             if (_watching || _isClosing) return;
@@ -126,6 +139,11 @@ namespace BethesdaTrTranslator.App
                     if (online.Item1 != null && OnlineTextTable.HasBackup(_appDataRoot))
                         try { await Task.Run(() => OnlineTextTable.Repair(online.Item2, _appDataRoot)); }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { } // Steam dosyayı yazıyor olabilir; sonraki açılışta denenir
+                }
+                if (now == null && before == null && !App.IsPreview && DateTime.UtcNow - _presetsChecked > TimeSpan.FromSeconds(30))
+                {
+                    _presetsChecked = DateTime.UtcNow;
+                    await KeepPresetsAsync(games.Select(g => g.Item1));
                 }
                 if (now?.Item2 == before?.Id)
                 {
@@ -243,6 +261,7 @@ namespace BethesdaTrTranslator.App
                 if (await Task.Run(() => FindGame(new[] { (profile, install) })) != null) { PerfPanel.ShowPlayNote("Oyun zaten açık."); return; }
                 string working = Path.Combine(_appDataRoot, "ModBackups", "_cevrim_surerken");
                 if (Directory.Exists(working) && Directory.EnumerateDirectories(working).Any()) { PerfPanel.ShowPlayNote("Modların çevirisi sürüyor. Dosyalar yarım kalmasın diye oyun, çeviri bitince başlatılabilir."); return; }
+                await KeepPresetsAsync(new[] { profile });
                 bool measured = _frameCts != null;
                 if (!measured)
                 {

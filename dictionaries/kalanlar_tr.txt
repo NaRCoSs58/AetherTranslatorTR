@@ -1,0 +1,601 @@
+# Türkçe denetiminin bulduğu yarım kalmış yerler. Sütunlar: oyun ve tür, bulunan, doğrusu (sekmeyle ayrılır).
+# Oyun: S = Skyrim, F = Fallout, O = Oblivion, * = hepsi.
+# Tür: "=" satırın tamamı bu ise; "~" metnin içinde geçen parça (sözcük sınırında, büyük-küçük harf aynı); "!" bilerek özgün kalan ad, denetimde sayılmaz.
+S~	Siyah Marsh	Kara Bataklık
+S~	Black Marsh	Kara Bataklık
+S~	High Rock'ta	Yüce Kaya'da
+S~	High Rock'taki	Yüce Kaya'daki
+S~	Yüksek Rock'taki	Yüce Kaya'daki
+S~	Yüksek Rock'ta	Yüce Kaya'da
+S~	Yüksek Rock'ın	Yüce Kaya'nın
+S~	Yüksek Rock'a	Yüce Kaya'ya
+S~	Yüksek Rock'tan	Yüce Kaya'dan
+S~	High Rock'ın	Yüce Kaya'nın
+S~	High Rock'a	Yüce Kaya'ya
+S~	Yüksek Rock'ı	Yüce Kaya'yı
+S~	High Rock'ı	Yüce Kaya'yı
+S~	High Rock'tan	Yüce Kaya'dan
+S~	Yüksek Rock	Yüce Kaya
+S~	High Rock	Yüce Kaya
+S~	Summerset Isle	Summerset Adası
+S~	Broken Fang Mağarası	Kırık Diş Mağarası
+S~	Broken Helm Hollow'daki	Kırık Miğfer Oyuğu'ndaki
+S~	Broken Helm Hollow'a	Kırık Miğfer Oyuğu'na
+S~	Broken Helm Hollow'da	Kırık Miğfer Oyuğu'nda
+S~	Broken Helm Hollow	Kırık Miğfer Oyuğu
+S~	Battleaxe'ı	Savaş Baltası'nı
+S~	Battleaxe'i	Savaş Baltası'nı
+S~	Battleaxe	Savaş Baltası
+S~	Bound Warhammer	Bağlı Savaş Çekici
+S~	Ork Lethargy Warhammer'ı	Ork Uyuşukluk Savaş Çekici
+S~	Bound Churl	Bağlı Churl
+S~	Bağlı Mace çağırır	Bağlı Topuz çağırır
+S~	KAZANIMLARI - MACE	KAZANIMLARI - TOPUZ
+S~	Asa maker?ı	asayı
+S~	Alchemy Laboratory	Simya Laboratuvarı
+S~	Enchanting Laboratory'yi	Efsun Laboratuvarı'nı
+S~	Enchanting Laboratory	Efsun Laboratuvarı
+S~	Armory tam size göre	Cephanelik tam size göre
+S~	Blight'ı	Afet'i
+S~	Blight"ı	Afet"i
+S~	Blight	Afet
+S~	Lycanthropy	Kurt Adamlık
+S~	lycanthropy hastalığında da	kurt adamlık hastalığında da
+S~	lycanthropy	kurt adamlık
+S~	Elder Scroll hikayesi	Kadim Parşömen hikâyesi
+S~	TAKİPÇİ EXTRA STORAGE	TAKİPÇİ EK DEPOSU
+S~	Extra Storage	Ek Depo
+S=	Shriekwind Overlook231	Feryatbora Yamacı
+S=	E3 Kasvetli Şelale Barrow	E3 Yelkıran Höyüğü
+S=	Kuzey Kız Faction	Kuzeyli Kız Topluluğu
+S=	Akçay Muhafızı Tarafsız Faction	Akçay Muhafızları Tarafsız Topluluğu
+S=	Dark SoulsDead Thrall	Karanlık Ruhlar Ölü Köle
+S=	Fırtına Çağrısı Effect Self AlduinDeath	Fırtına Çağrısı Etkisi
+S~	Stalhrim Fur	Büyülübuz Kürk
+S~	Dönüşün Şarkıları, Vol	Dönüşün Şarkıları, Cilt
+S~	Dönüşün Şarkıları, vol	Dönüşün Şarkıları, Cilt
+S~	Wow. Buna	Vay. Buna
+S=	Wyrm	Ejder
+S=	Solitude ahırları	Issızkent Ahırları
+S~	Castle Issızkent'da	Issızkent Kalesi'nde
+S~	Castle Issızkent'te	Issızkent Kalesi'nde
+S=	Silme - Test Cell Değil	Silme - Deneme Hücresi Değil
+S~	Kuzgun Kaya Stronghold'a	Kuzgun Kaya Kalesi'ne
+S~	Kuzgun Kaya Stronghold	Kuzgun Kaya Kalesi
+S~	Great Welkynd Stone'un	Büyük Welkynd Taşı'nın
+S~	House of Quills'de	Tüy Kalemler Evi'nde
+S~	Dark Kin'in	Karanlık Soy'un
+S~	Spell Breaker	Efsunkıran
+S~	West Weald Inn'deki	Batı Weald Hanı'ndaki
+S~	Crescent Moons Inn'deki	Hilal Aylar Hanı'ndaki
+S~	Breaking Branch'ten	Kırılan Dal'dan
+S~	Swing and Scoop'a	Salıncak ve Kepçe'ye
+S~	Plot and Plaster'da	Arsa ve Sıva'da
+S~	Plot and Plaster	Arsa ve Sıva
+S~	Plot ve Sıva	Arsa ve Sıva
+S~	Lucky Old Lady'ye	Şanslı Yaşlı Kadın'a
+S~	Ejderha Break	Ejderha Kırılması
+S~	First Seed'in	İlk Tohum'un
+S~	Mages Guild'in	Büyücüler Loncası'nın
+S~	Mages Guild'deki	Büyücüler Loncası'ndaki
+S~	Mages Guild	Büyücüler Loncası
+S~	Fighters Guild	Savaşçılar Loncası
+S~	Thalmor Justiciars	Thalmor Yargıçları
+S~	Genç Redguard kadını	Genç Kızıl Muhafız kadını
+S~	skeevers olduğunu	skeever olduğunu
+S~	Archmage Studies	Başbüyücü Çalışmaları
+S~	Well Fed bonusunu	İyi Doymuş bonusunu
+S~	Home Mythal'ınızın	Ev Efsanenizin
+S~	Dead Man's İç'te	Ölü Adamın İçkisi'nde
+S~	Wispmothers	Bilge Anneler
+S~	Warriors bazen	Savaşçılar bazen
+S~	RITUAL BOETHIAH ZIRH	RİTÜEL BOETHIAH ZIRHI
+S~	CRIMSON Archer ZIRH	KIZIL OKÇU ZIRHI
+S~	Vampir DISTRIBUTION	Vampir Dağıtımı
+S=	SERANA CURE GÖREV ZAMANLAYICISI	SERANA TEDAVİ GÖREVİ ZAMANLAYICISI
+S~	YIKIM Spell ve Nida Magnitude'a	Yıkım Büyüsü ve Nida Büyüklüğü'ne
+S=	Büyü Draining Asası	Büyü Emme Asası
+S=	Büyü Kitabı: Daedrik Cure	Büyü Kitabı: Daedrik Şifa
+S=	Shadow Step'in Asası	Gölge Adımı Asası
+S=	Slay Living'in Parşömeni	Yaşayanı Öldür Parşömeni
+S=	Enchant Arrow - Type Ice (Yayınlamayın)	Ok Efsunu - Buz Türü (Yayınlamayın)
+S~	Energy Roil	Enerji Çalkantısı
+S~	Perfect Love - Büyüyü	Kusursuz Aşk - Büyüyü
+S~	Thu'um of War'dan	Savaşın Thu'umu'ndan
+S~	Thu'um of War	Savaşın Thu'umu
+S=	Scarring Burns Hedef Aktör	Yara Bırakan Yanıklar Hedefi
+S~	Orakçı Comes	Orakçı Geliyor
+S~	Zihin Spiders	Zihin Örümcekleri
+S=	Mühürlü Doom Yeteneği	Mühürlü Kıyamet Yeteneği
+S=	Kalkanla Yüklenme Cloak Effect	Kalkanla Yüklenme Pelerin Etkisi
+S~	Call KAR Leopard	Kar Leoparı Çağır
+S~	Call At'u	At Çağır'ı
+S~	Sovereign Band takılıyken	Hükümran Yüzük takılıyken
+S~	RUH Wolves	Ruh Kurdu
+S=	Blizzards Ejderha Kemiği Topuzu	Kar Fırtınası Ejderha Kemiği Topuzu
+S=	Cast Point'e Dönüş	Büyü Noktasına Dönüş
+S~	açmak için Cast (Ses Tuşu)	açmak için kullan (Nida Tuşu)
+S~	Shoal's Dinlen Farm	Shoal'ın Dinlenme Çiftliği
+S~	Worthy Meade Hanı	Değerli Bal Şarabı Hanı
+S~	Dark Liege Dhaunayne	Karanlık Efendi Dhaunayne
+S~	Brother Verulus'in	Kardeş Verulus'un
+S~	Imperial Üniversitesi	İmparatorluk Üniversitesi
+S~	East Empire Trading Company'ye	Doğu Krallığı Ticaret Şirketi'ne
+S~	Empire veya	İmparatorluk veya
+S~	Gems Şehri	Mücevherler Şehri
+S~	Chief Yamarz	Şef Yamarz
+S~	Arctic Char	Kutup Alası
+S~	Soul Gem Reptacle	Ruh Cevheri Haznesi
+S~	Sigh. Herkes	Of. Herkes
+S~	Ice Metal Şiş'i	Buz Dikeni'ni
+S~	UNRELENTING GÜÇ	AMANSIZ GÜÇ
+S~	dövüşeceğime Coin karar	dövüşeceğime para karar
+S~	Coin başka	Bu septim başka
+S~	Bite Mark hasarı	Isırık İzi hasarı
+S~	bir Outlander maceracısı	yabancı bir maceracı
+S~	Ejderkonak'ta de check-in yapmalısınız	Ejderkonak'a da uğramalısınız
+S~	War Rahip'i	Savaş Rahibi'ni
+S~	Flow: Büyüler	Akış: Büyüler
+S~	Lunar Demirci Ocağı	Ay Demirci Ocağı
+S~	geldik, Nords, lakin	geldik, Nordlar, lakin
+S~	en güçlü Nords	en güçlü Nord
+S~	Telvanni "Necromancy"	Telvanni "Ölü Büyücülüğü"
+S~	Hillgrund's Steading	Hillgrund'un Çiftliği
+S~	Stones of Fate'i	Kader Taşları'nı
+S~	"Elder Way" yolunun	"Kadim Yol"un
+S~	Ever Now'a	Ebedi Şimdi'ye
+S~	Mask of Clavicus Vile	Clavicus Vile'ın Maskesi
+S~	Daedra Lords ile	Daedra Lordları ile
+S~	Man O'War	Savaş Adamı
+S~	MAN O'WAR	SAVAŞ ADAMI
+S~	Conjure Golden Saint	Altın Aziz Çağır
+S~	Conjure Sihir Mentoru	Sihir Akıl Hocası Çağır
+S~	Goroflox The Unholy'i	Kutsuz Goroflox'u
+S~	Darfang the Yalım'i	Yalım Darfang'ı
+S~	Talsgar the Wanderer	Gezgin Talsgar
+S~	Talsgar the Elder	Yaşlı Talsgar
+S~	Blaze - Sıçrayan Ateş	Alev - Sıçrayan Ateş
+S~	Saint Rilms	Aziz Rilms
+S~	the Shivering Isles	Titrek Adalar
+S~	Shadow Perilous	Tehlikeli Gölge
+S~	Advanced Workshop	Gelişmiş Atölye
+S~	Silver Sword	Gumus Kilic
+S~	Magical Kishisar Kolejiu	Magical College of Winterhold modunu
+S=	Marriage:	Evlilik:
+S=	Dating:	Flört:
+S=	Love/Hate:	Sevgi/Nefret:
+S=	Effective Love/Hate:	Geçerli Sevgi/Nefret:
+S=	Consummated:	Birliktelik:
+S=	Devoted:	Bağlı:
+S=	Devotion eligibility:	Bağlılığa uygunluk:
+S=	Devotion eligibility: Disabled	Bağlılığa uygunluk: Kapalı
+S=	Devotion trial active	Bağlılık sınaması sürüyor
+S=	Relationship rank:	İlişki düzeyi:
+S=	Gift cooldown: Ready	Hediye bekleme süresi: Hazır
+S=	from their Home Base.	(ev üssünden)
+S=	will delete this Home Base entirely.  Continue?	üssü tamamen silinecek. Devam edilsin mi?
+S=	will delete this Home Base entirely. Continue?	üssü tamamen silinecek. Devam edilsin mi?
+S=	Are you sure you wish to remove	Bunu çıkarmak istediğine emin misin:
+S=	SKSE64 is outdated. SkyUI will not work correctly!	SKSE64 eski. SkyUI doğru çalışmaz!
+S=	Beauty Mark 01	Güzellik Beni 01
+S=	Beauty Mark 02	Güzellik Beni 02
+S=	Beauty Mark 03	Güzellik Beni 03
+S=	Dragon Tattoo 01	Ejderha Dövmesi 01
+S=	BODY SCALES	VÜCUT ÖLÇEKLERİ
+S=	Auto-Import/Export	Otomatik İçe/Dışa Aktar
+S=	VALUE/WEIGHT	DEĞER/AĞIRLIK
+S=	Pause	Duraklat
+S=	LIVE	CANLI
+S=	DA01- NECROMANCERS SALDIRI OYUNCUSU	DA01- ÖLÜ BÜYÜCÜLER OYUNCUYA SALDIRIR
+S=	DODGE ROLL PROC	KAÇINMA TAKLASI ETKİSİ
+S=	Doomfire - Daedra Zihin	Kıyamet Ateşi - Daedra Zihin
+S=	SERANA'NIN THE WORLD EATER'S EEYRIE'YE YORUMU	SERANA'NIN CİHANYİYEN'İN YUVASI YORUMU
+S!	SORUN MIKNATISI
+S~	You can take those prices and eat them. We've found our own source of skooma now - the real stuff, not that watered-down thirdhand trash you've been selling. And don't even think of ratting us out - one word to the guards, and I'll make sure they know what that 'seer' of yours is <i>really</i> up to.	O fiyatlarını al, başına çal. Artık kendi skooma kaynağımızı bulduk; senin sattığın o sulandırılmış, üçüncü elden süprüntü değil, gerçek mal. Bizi ele vermeyi de aklından geçirme. Muhafızlara tek kelime edersen, o senin 'kâhin'in <i>aslında</i> ne işler çevirdiğini öğrenmelerini sağlarım.
+S~	Home Decorating Guide	Ev Dekorasyon Rehberi
+S~	Welcome to your new home!	Yeni evinize hoş geldiniz!
+S~	This decorating guide provides a list of packages that you can purchase from the Steward of the hold. Each package contains furnishings and decor for a specific part of your house, and these will be delivered and placed for you upon purchase.	Bu dekorasyon rehberi, bölgenin Vekilharcından satın alabileceğiniz paketleri sıralar. Her pakette evinizin belirli bir bölümü için mobilya ve süs eşyası bulunur; satın aldığınızda bunlar evinize getirilir ve yerleştirilir.
+S~	All you need to do is provide the gold, and the Steward will take care of the rest. The next time that you visit your home after making your purchases, you will see your new decorations and furnishings in place.	Tek yapmanız gereken altını vermek; gerisini Vekilharç halleder. Satın aldıktan sonra evinize ilk uğradığınızda yeni eşyalarınızı yerli yerinde bulursunuz.
+S~	Entrance Hall	Giriş Salonu
+S~	When you purchase this package, floor mats and decorative planters will be added to the hallway just beyond the front door.	Bu paketi aldığınızda, ön kapının hemen ardındaki koridora paspaslar ve süs saksıları eklenir.
+S~	Living Room	Oturma Odası
+S~	This package fills out the home's large, central room with a large dining table, several smaller tables, shelves, a display case and other decor.	Bu paket evin ortadaki geniş odasını büyük bir yemek masası, birkaç küçük masa, raflar, bir vitrin ve başka süs eşyalarıyla doldurur.
+S~	Sleeping Quarters	Yatak Odaları
+S~	In addition to improved furnishings and decor for your master bedroom, this package also adds a small dining area between the guest and master bedroom, near the rear of the house.	Bu paket ana yatak odasının mobilya ve süslerini yeniler; ayrıca evin arka tarafında, misafir odası ile ana yatak odası arasına küçük bir yemek köşesi ekler.
+S~	This package will furnish one of the small rooms that adjoin the living room with the implements of an alchemist's laboratory. This includes an alchemy table, several shelves and added decor.	Bu paket oturma odasına bitişik küçük odalardan birini simyacı gereçleriyle döşer: bir simya masası, birkaç raf ve süs eşyası.
+S~	Children's Bedroom	Çocuk Odası
+S~	This package supplies your home with everything needed for up to two children, including beds, a wardrobe, dresser, and other furnishings. Note that this package will <i>replace</i> your	Bu paket evinize iki çocuğa kadar gereken her şeyi getirir: yataklar, gardırop, şifonyer ve başka mobilyalar. Bu paketin şu odanın <i>yerini</i> alacağını unutmayın:
+S~	This package adds furniture and decor for a small enchanting laboratory adjoining the living room. This includes an enchanting table, shelves and decor.	Bu paket oturma odasına bitişik küçük bir efsun laboratuvarının mobilya ve süslerini ekler: bir efsun masası, raflar ve süs eşyası.
+S~	, and vice-versa.	(tersi de geçerlidir).
+S!	Karthwasten
+S!	Chimarvamidium
+S!	FALMER
+S!	HSR
+S!	AGO
+S!	SKY UI
+S!	Node1,Node2,Node3
+S!	Ba ba ba, bum ba
+S!	La la la, la la la
+S!	Derleyen:  Giraud
+S!	Waughin Jarth
+S!	CWFunctions
+S!	AttackDelta
+S!	Current Attack Delta
+S!	OnInit()
+S!	RESULT:
+S!	is greater than
+S!	is less than or equal to
+S!	Players level of
+S!	Puzzle Solution
+S!	Figure Eight with
+S!	Hey Maiwyn
+S!	Hey Sigurd
+S!	Torvar
+S!	DAGGERFALL: A MODERN HISTORY
+S!	Tel Aruhn
+S!	Bal Fell
+S!	Fang Lair
+S!	New Sheoth
+S!	New Teed
+S!	Karndar Watch
+S!	All-Baba
+S!	Lake Coronati
+S!	Know Wan
+S!	Song
+S!	Talara
+S!	Herd
+S!	Nature of Ayleidic Poesy
+S!	Tyston Bane
+S!	From-Deepest-Fathoms
+S!	Serana Dialogue Add-On
+S!	Immersive College
+S!	Mirabelle Lives
+S!	Add-On
+S!	Anvil
+S!	Windhelm Mektupları
+S!	Winterhold
+S!	used to conditionalize
+S!	Fire miktarı
+S!	kan man
+S!	Chance'in
+S!	Lie Rockin
+S!	Old Hrol
+S!	Zu'u lost
+S!	dört bir Twice
+S!	Magical College of Winterhold
+F~	Way Geri Home	Way Back Home
+F~	Sığınak'tan Bakış, Part	Sığınak'tan Bakış, Bölüm
+F~	Part ST İstasyonundaki	Park St İstasyonu'ndaki
+F~	Part ST İstasyonunda	Park St İstasyonu'nda
+F~	Part ST	Park St
+F=	Merhaba Güç Rail Ironsights	Hi-Power Raylı Demir Nişangâh
+F~	Hi Güç Rail Ironsight'lar	Hi-Power Raylı Demir Nişangâh
+F~	Hi Güç Standard	Hi-Power Standart
+F~	Merhaba Güç Standard	Hi-Power Standart
+F~	Omuz Unstable	Omuz Dengesiz
+F~	Quake Şimşek Bolt	Sarsıntı Yıldırımı
+F~	Arka İlkel Heavy Plaka	Arka İlkel Ağır Plaka
+F~	Protectron Legs	Protectron Bacak
+F~	Korkutucu Sırt Plate	Korkutucu Sırt Plakası
+F~	Güç Zırhı Frame	Güç Zırhı İskeleti
+F=	Öldürülen Synth	Öldürülen Sentetik
+F~	Demir Sight	Demir Nişangâh
+F=	Scopes Çerçevesi	Dürbün Çerçevesi
+F~	Enstitü Plasma	Enstitü Plazma
+F=	Spawn Military T-60 Güç Zırhı	Askeri T-60 Güç Zırhı Oluştur
+F~	Fortune Finder'ı	Define Avcısı'nı
+F~	Kanböceği Kan Lekesi 2: AV Effect	Kanböceği Kan Lekesi 2: AV Etkisi
+F~	Radyasyon Effect	Radyasyon Etkisi
+F~	Elmas Dogs	Elmas Köpekler
+F=	Konum İşareti - Castle	Konum İşareti - Kale
+F=	Konum İşareti - Spectacle Island	Konum İşareti - Spectacle Adası
+F~	"The Castle "ı	"Kale"yi
+F=	Rude Ridge	Kaba Sırt
+F=	Lynn Ağaçlığı Chest Anahtarı	Lynn Ağaçlığı Sandık Anahtarı
+F=	Captain Wes' Safe Anahtarı	Kaptan Wes'in Kasa Anahtarı
+F=	Poseidon Reservoir Safe Anahtarı	Poseidon Rezervuarı Kasa Anahtarı
+F=	Mass. Pike Tunnel Şifresi	Mass. Pike Tüneli Şifresi
+F=	Arcjet Project Manager's Şifresi	Arcjet Proje Müdürünün Şifresi
+F=	İmzalı Baseball Eldiveni Bul	İmzalı Beyzbol Eldiveni Bul
+F~	Lorenzo Artifact Tabancası	Lorenzo Yadigâr Tabancası
+F~	- Personal Kaydı	- Kişisel Kaydı
+F~	Galactic Zone'daki	Galaktik Bölge'deki
+F~	Ammunition Türü	Mühimmat Türü
+F=	Belly	Karın
+F=	Aye.	Baş üstüne.
+F~	Merhaba Detective.	Merhaba Dedektif.
+F~	Wow, saçların	Vay, saçların
+F~	Sigh. Sana	Of. Sana
+F~	Sigh... Sana	Of... Sana
+F~	Terms of Service'ı	Hizmet Şartları'nı
+F~	Terms of Service'in	Hizmet Şartları'nın
+F~	Terms of Service	Hizmet Şartları
+F~	Action Point yenileme	Eylem Puanı yenileme
+F~	Delta Point Görülecek Yerler	Delta Point Nişangâhı
+F~	yüklü 75 Round Davul Şarjör	yüklü 75'lik Davul Şarjör
+F~	dolu 10 Round şarjör	dolu 10'luk şarjör
+F~	Robot Workbench	Robot Tezgâhı
+F~	Ekipmanlar -> Crafting	Ekipmanlar -> Üretim
+F~	Gun Combat	Silahlı Çatışma
+F~	Sleeping aynı	Uyumak aynı
+F~	ANALYSIS: Analiz	ANALİZ: Analiz
+F~	CRIME: Düşmanların	SUÇ: Düşmanların
+F~	fusion Core barındırdığını	füzyon çekirdeği barındırdığını
+F~	Vault Dweller değil	Sığınak Sakini değil
+F~	Combat Tüfeği	Savaş Tüfeği
+F~	Laser Tüfeği	Lazer Tüfeği
+F~	Brotherhood kayıtlarına	Kardeşlik kayıtlarına
+F~	Süper Mutants	Süper Mutantlar
+F~	değil, wasteland gezginini	değil, çorak toprak gezginini
+F~	etmez wasteland gezginini	etmez çorak toprak gezginini
+F~	email adesi	e-posta adresi
+F~	email adresini	e-posta adresini
+F~	bu email ile	bu e-posta ile
+F=	Email Adresi	E-posta Adresi
+F=	PURCHASE CREDITS	KREDİ SATIN AL
+F=	Download All	Tümünü İndir
+F=	DOWNLOADING	İNDİRİLİYOR
+F=	DIRT	TOPRAK
+F=	HAIR	SAÇ
+F=	READ	OKU
+F=	LIST	LİSTE
+F=	IN/OUT	YAKIN/UZAK
+F=	Performance Mode	Performans Modu
+F=	Downloads still in progress. Are you sure you want to exit?	İndirmeler sürüyor. Çıkmak istediğinden emin misin?
+F=	There was a problem downloading a Creation.	Creation indirilirken bir sorun oluştu.
+F~	Registration:	Sicil:
+F~	Status: Active	Durum: Aktif
+F~	Status: Deceased	Durum: Ölü
+F~	Knight-Sergeant Dawes	Şövalye-Çavuş Dawes
+F~	Knight Brach	Şövalye Brach
+F~	Knight Keane	Şövalye Keane
+F~	Knight Rhys	Şövalye Rhys
+F~	Knight Worwick	Şövalye Worwick
+F=	Red herring	Konu saptırma
+F=	Thermostat	Termostat
+F=	Rant	Atıp Tutma
+F=	RE: Dr. Rogers' rant	CVP: Dr. Rogers'ın atıp tutması
+F=	Memos	Notlar
+F=	Memo: Weston Media Event	Not: Weston Basın Etkinliği
+F~	Outgoing Mail PEM787A	Giden Posta PEM787A
+F=	Slocum's Joe Weekly Update	Slocum's Joe Haftalık Bülteni
+F=	Lil's Gone!	Lil Gitti!
+F=	Mahogany	Maun
+F~	PROJECT-CHARIOT/AUTOPSY	PROJE-CHARIOT/OTOPSİ
+F=	Automatron Unlocked loaded successfully.	Automatron kilit açma modu yüklendi.
+F~	22 OCT 77	22 EKİM 77
+F~	Fufilled	Karşılandı
+F~	Fulfilled	Karşılandı
+F~	- Pending	- Bekliyor
+F~	Mutfruit Crates	Mutfruit Kasası
+F~	Angus Steaks	Angus Bifteği
+F~	Bloodpacks	Kan Torbası
+F~	Fusion Cores (3)	Füzyon Çekirdeği (3)
+F~	Commie tabancasını	Komi tabancasını
+F~	Silah Mod Menu	Silah Mod Menüsü
+F=	Atriyum Terminal	Atriyum Terminali
+F=	Paladin Toaster	Paladin Ekmek Kızartıcı
+F!	SPECIAL
+F!	SPECiAL
+F!	FALMER
+F!	Commonwealth
+F!	Creations
+F!	Node1,Node2,Node3
+F!	Buffout
+F!	Mentats
+F!	Lonesome Road
+F!	Old World Blues
+F!	Rivet City
+F!	Love Me As Though
+F!	Searchlight
+F!	Dazzle
+F!	mi amica
+F!	mi amice
+F!	Rufus Rubins
+F!	Long Ailesi
+F!	Able
+F!	Du vil dø
+F!	Gå bort
+F!	Gå vekk
+F!	READ_THIS
+F!	spotlight_override
+F!	rootSecurity
+F!	HAS +
+F!	HARBOR GRAND HOTEL
+F!	New York
+F!	NEW YORK
+F!	New England
+F!	New California
+F!	New Game Plus
+F!	Big MT
+F!	Big D
+F!	Big Maude
+F!	Big Maybelle
+F!	Big Ben
+F!	Galaxy News
+F!	Little Lamplight
+F!	Safari Adventure
+F!	Star Control
+F!	Star Core
+F!	Jun Long
+F!	Long ailesi
+F!	Madison Young
+F!	Bayan Young
+F!	North End
+F!	Five Stars
+F!	Gun-Fu
+F!	Gun Fu
+F!	Gun runner
+F!	Golden Retriever
+F!	Cheat Bunker
+F!	Görev Control
+F!	Power Noodles
+F!	Choice Chops
+F!	Fiddler's Green
+F!	Justin Green
+F!	Guy
+F!	Rad Away
+F!	Vic Dogs
+F!	M249 SAW
+F!	Mum Şişesi
+F!	Mil-Dot
+F!	Eat-o-Tronic
+F!	Boston After Dark
+F!	$LOAD
+F!	leo ornare
+F!	Taiwan Straight
+F!	Project Chariot
+F!	Will
+F!	Sledge
+O~	On Wild Elves	Vahşi Elfler Üzerine
+O~	by Kier-jo Chorvak	Yazan: Kier-jo Chorvak
+O~	Karstaag's Breath	Karstaag'ın Nefesi
+O~	Freezing Bolt	Dondurucu Ok
+O~	Lightning Surge	Yıldırım Dalgası
+O~	>Rage<	>Öfke<
+O~	Biography of Queen Barenziah	Kraliçe Barenziah'ın Yaşamöyküsü
+O~	The Warrior's Charge	Savaşçının Görevi
+O~	>The Mirror<	>Ayna<
+O~	The Anuad Paraphrased	Anuad'ın Açıklaması
+O~	The Gray Fox.	Gri Tilki.
+O~	Nenalata'n ın That Odasına	Nenalata'nın Taht Odası'na
+O~	teş key iki ogre	tek şey iki ogredir
+O~	Guild Liderinin	Lonca Liderinin
+O=	Will O Wisp Dirençleri	Bataklık Işığı Dirençleri
+O=	Gatekeeper Hit	Kapı Bekçisi Vuruşu
+O=	Mark Testi Şok Kalkanı	İşaret Denemesi Şok Kalkanı
+O~	Undead'i Azarlama	Hortlak Defetme
+O~	Turn Undead'i 30 için 15. seviyeye kadar Hedefteki saniyeler	Hedefteki 15. seviyeye kadar hortlakları 30 saniye boyunca kaçırır
+O~	Magicka'yı Absorb, 5 saniye boyunca 10 puan Touch'ta	Magicka Emme, dokunuşta 5 saniye boyunca 10 puan
+O~	Absorb Magicka, Touch'ta 20 puan	Magicka Emme, dokunuşta 20 puan
+O~	Fortify Sinsilik'te saniye, Self'te 30 saniye boyunca 5 puan	Sinsiliği Güçlendirme, kendinde 30 saniye boyunca 5 puan
+O~	Fortify Sinsilik, Self'e 30	Sinsiliği Güçlendirme, kendinde 30
+O~	Fortify Blunt, Self'e 30	Ezici Silahı Güçlendirme, kendinde 30
+O~	Fortify Blade, Self'te 30	Kılıcı Güçlendirme, kendinde 30
+O~	30 için 10 puan Self	30 saniye boyunca kendinde 10 puan
+O~	10 puan Self'te	kendinde 10 puan
+O~	10 puan Self	kendinde 10 puan
+O~	%15 Self	kendinde %15
+O~	Büyü Emilimi, Self	Büyü Emilimi, Kendi
+O~	Touch'ta	dokunuşta
+O!	Hjalti
+O!	default with no tags
+O!	English Alphabet
+O!	Carlovac Townway
+O!	Yazan: Reven
+O!	Else
+O!	Emma May
+O!	Pal La
+O!	Ten Penny
+O!	Proper
+O!	Light Bringer
+O!	Betrayal
+O!	Matera Chapel
+O!	Faith Horr
+O!	The Dividing Line
+O!	Fo'c's'le
+O!	White Stallion Lodge
+O!	Sow and Vulture
+O!	thoroughly confused
+O!	will-o'-the-wisp
+O!	Slough Point
+O!	Milchar, Nexus
+O!	kunvenauw
+O!	Sendockle the Klen
+O!	The Klen
+O!	The Adabal-a
+O!	The Lord Symmachus
+O!	kütü trolüm
+O!	NQD
+O!	Absorb Özelliğinin
+O!	dai-katana
+O!	Bal Fell
+O!	Fang Lair
+O!	Grim
+S!	West Weald
+S!	Slough Point
+S!	Rynandor'un Anvil
+S!	her Get için
+F~	All Star Çekirdekleri	Tüm Yıldız Çekirdekleri
+F~	FIRMWARE UPDATED TO v0.9a	YAZILIM GÜNCELLENDİ: v0.9a
+F~	Time out while attempting to contact server.	Sunucuya bağlanırken süre doldu.
+F~	SYSTEM ERROR	SİSTEM HATASI
+F~	VIOLATION VTP	İHLAL VTP
+F~	Trip 7	7. Sefer
+F~	Trip 8	8. Sefer
+F!	Anything Goes
+F!	Tumblers Today
+F!	H&H Tools
+F!	Lady Victory
+F!	Lone Wander
+F!	Precipice of War
+F!	Always Crit
+F!	Dry Rock Gulch
+F~	Emergency Protocol: Limited Control	Acil Durum Protokolü: Sınırlı Denetim
+F~	EyeBot active deployment in progress	Gözbot etkin görevde
+F~	File Not Found	Dosya Bulunamadı
+F~	Medical File MR-192KS	Tıbbi Dosya MR-192KS
+F~	Entered By: P. Reading	Giriş yapan: P. Reading
+F~	RESULT: Bu	SONUÇ: Bu
+F~	STATUS: MEŞGUL	DURUM: MEŞGUL
+F~	email adresi	e-posta adresi
+F~	Teddy Helm Üst Zırhı	Teddy Miğferi Üst Zırhı
+F~	birkaç feet altında	bir iki metre altında
+F~	Glowing Deniz'in	Işıldayan Deniz'in
+F~	Yağmacı Leather gibi	Yağmacı Derisi gibi
+F~	Enstitü Killer Weave	Enstitü Katil Dokuması
+F~	Out Yerleşimi	Yerleşimi
+F~	Workbench Bot	Tezgâh Robotu
+F~	Reactor Alt Sistem	Reaktör Alt Sistem
+F~	Reactor şu anda	Reaktör şu anda
+F~	Home Tabak	Yuva Plaka
+F~	NPC The Kayık Sürücüsü	NPC Kayık Sürücüsü
+F~	Push Actor Away	Karakteri İt
+F~	for Homecoming Kral	Mezunlar Günü Kralı Olsun
+F~	Top o' The sabah	Top o' The Morning
+F!	Lucky Tatum
+F!	Nuka-Kola Victory
+F!	Button Gwinnett
+F!	Bloody Mary Sue
+F!	God Norman
+F!	Fat Man Launcher
+F!	Way Back Home
+F!	One More Tomorrow
+F!	Whole Lotta Shakin
+F!	Easy Living
+F!	Into Each Life
+F!	Crazy He Calls Me
+F!	Nicole Else
+F!	Dead Redcoat
+F!	Detective Agency
+F!	Drinking Buddy
+F!	muckety-muck
+F!	adı Maybe
+F!	ki Maybe ile
+F!	Song Teyze
+F!	Upper Stands
+F!	High Road
+F!	Alpha Team
+F!	Jackson Chameleon
+F!	Contraptions Workshop
+F!	Delta Point
+F!	Meadow Point
+F!	Land's End
+F!	Fallon's Basement
+F!	Poseidon Energy
+F!	Acadia National Park
+F!	Skrap Rat
+F!	SAFE testi
+F!	Çavuş Raise
+F!	PROJE-CHARIOT
+F!	-CHARIOT
+F!	Top o' The Morning
+O~	El ele Fortify, Self'de 30	Göğüs Göğüse Dövüşü Güçlendirme, kendinde 30
+O~	El Ele Fortify, Self'e 30	Göğüs Göğüse Dövüşü Güçlendirme, kendinde 30
+O~	Fortify Mysticism, Self'te 30	Mistisizmi Güçlendirme, kendinde 30
+O!	Pal La
+O!	FACTION
+O!	This is default
+O!	Ph'
+F=	By selecting "CREATE ACCOUNT", I confirm that I have read and acknowledged the ZeniMax Media Privacy Policy and I agree to the Hizmet Şartları and Code of Conduct. Creating an account will link your Bethesda.net account for automatic logging in. Please note that linking your account to your Bethesda.net account will apply to all ZeniMax titles that support Bethesda.net accounts.	"HESAP OLUŞTUR" seçeneğini seçerek ZeniMax Media Gizlilik Politikasını okuyup anladığımı, Hizmet Şartlarını ve Davranış Kurallarını kabul ettiğimi onaylıyorum. Hesap oluşturduğunda Bethesda.net hesabın otomatik giriş için bağlanır. Hesabını Bethesda.net hesabına bağlaman, Bethesda.net hesaplarını destekleyen bütün ZeniMax oyunlarında geçerli olur.
+F=	By selecting "CREATE ACCOUNT", I confirm that I have read and acknowledged the ZeniMax Media Privacy Policy and I agree to the Terms of Service and Code of Conduct. Creating an account will link your Bethesda.net account for automatic logging in. Please note that linking your account to your Bethesda.net account will apply to all ZeniMax titles that support Bethesda.net accounts.	"HESAP OLUŞTUR" seçeneğini seçerek ZeniMax Media Gizlilik Politikasını okuyup anladığımı, Hizmet Şartlarını ve Davranış Kurallarını kabul ettiğimi onaylıyorum. Hesap oluşturduğunda Bethesda.net hesabın otomatik giriş için bağlanır. Hesabını Bethesda.net hesabına bağlaman, Bethesda.net hesaplarını destekleyen bütün ZeniMax oyunlarında geçerli olur.

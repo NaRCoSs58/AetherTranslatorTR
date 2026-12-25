@@ -14,11 +14,11 @@ namespace BethesdaTrTranslator.Core.Performance
         {
             GameType.OblivionClassic => Old with { Minimum = "128 MB ekran belleği, 512 MB RAM" },
             GameType.Fallout3 => Old with { Minimum = "256 MB ekran belleği, 2 GB RAM", Recommended = "512 MB ekran belleği, 2 GB RAM" },
-            GameType.FalloutNV => Old with { Minimum = "GeForce 6 serisi, 2 GB RAM" },
+            GameType.FalloutNV => Old with { Minimum = "GeForce 6 serisi / ATI 1300 XT, 2 GB RAM" },
             GameType.SkyrimLE => new("512 MB ekran belleği, 2 GB RAM", "1 GB ekran belleği, 4 GB RAM", 1, 4, true),
-            GameType.SkyrimSE => new("1 - 2 GB ekran belleği, 8 GB RAM", "3 - 4 GB ekran belleği, 8 GB RAM", 4, 8, false),
-            GameType.Fallout4 => new("2 GB ekran belleği, 8 GB RAM", "3 - 4 GB ekran belleği, 8 GB RAM", 4, 8, false),
-            GameType.Fallout76 => new("2 - 3 GB ekran belleği, 8 GB RAM", "4 GB ekran belleği, 8 GB RAM", 4, 8, false),
+            GameType.SkyrimSE => new("NVIDIA GTX 470 1 GB / AMD HD 7870 2 GB, 8 GB RAM", "NVIDIA GTX 780 3 GB / AMD R9 290 4 GB, 8 GB RAM", 4, 8, false),
+            GameType.Fallout4 => new("NVIDIA GTX 550 Ti 2 GB / AMD HD 7870 2 GB, 8 GB RAM", "NVIDIA GTX 780 3 GB / AMD R9 290X 4 GB, 8 GB RAM", 4, 8, false),
+            GameType.Fallout76 => new("NVIDIA GTX 780 3 GB / AMD R9 285 2 GB, 8 GB RAM", "NVIDIA GTX 970 4 GB / AMD R9 290X 4 GB, 8 GB RAM", 4, 8, false),
             GameType.OblivionRemastered => new("GTX 1070 Ti / RX 5700 (8 GB), 16 GB RAM", "RTX 2080 / RX 6800 XT, 32 GB RAM", 8, 10, false),
             _ => null
         };

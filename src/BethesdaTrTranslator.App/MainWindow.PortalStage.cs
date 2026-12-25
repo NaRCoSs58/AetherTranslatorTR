@@ -13,13 +13,12 @@ namespace BethesdaTrTranslator.App
 {
     /// <summary>
     /// Ana ekranın sahnesi: fare bir oyunun üstüne gelince bütün pencerenin arka planı o oyunun görsellerine döner; seçim yokken
-    /// oyunlar sırayla ve soluk geçer. Üstünde oyuna göre kar, kor, kül ya da toz süzülür.
+    /// oyunlar sırayla ve soluk geçer. Üstünde seçilen mevsim teması vardır.
     /// </summary>
     public partial class MainWindow
     {
         private readonly Image[] _stage = new Image[2];
         private readonly DispatcherTimer _stageTimer = new();
-        private ParticleField? _particles;
         private AppVisualMode _stageMode = AppVisualMode.Bethesda;
         private int _stageFront, _stageIndex, _stageRun;
 
@@ -48,8 +47,8 @@ namespace BethesdaTrTranslator.App
                 RenderOptions.SetBitmapScalingMode(_stage[i], BitmapScalingMode.LowQuality);
                 host.Children.Insert(i, _stage[i]);
             }
-            _particles = new ParticleField(() => IsActive && PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null);
-            host.Children.Add(_particles);
+            host.Children.Add(new SeasonField(() => IsActive && PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null));
+            if (WorkspaceFxCanvas.Parent is Panel workspace) workspace.Children.Insert(workspace.Children.IndexOf(WorkspaceFxCanvas) + 1, new SeasonField(() => IsActive && !PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null) { Opacity = 0.6 });
             // Kartlar yarı saydamdır; arkadaki sahne aralarından ve içlerinden görünür.
             foreach (var card in PortalCards)
                 if (card.Background is { } solid) { var glass = solid.Clone(); glass.Opacity = 0.42; card.Background = glass; }
@@ -71,7 +70,6 @@ namespace BethesdaTrTranslator.App
             _stageTimer.Stop();
             _stageTimer.Interval = TimeSpan.FromSeconds(tour ? 7 : 4.5);
             _stageTimer.Start();
-            if (!tour) _particles?.Change(mode);
             DimPortalCards(mode);
             _ = tour ? LeaveStageAsync(_stageRun) : NextStageAsync();
         }
@@ -99,7 +97,6 @@ namespace BethesdaTrTranslator.App
             }
             if (picture == null || run != _stageRun) return;
             _stageIndex++;
-            if (tour) _particles?.Change(game);
             _stageFront = 1 - _stageFront;
             Image incoming = _stage[_stageFront], outgoing = _stage[1 - _stageFront];
             Panel.SetZIndex(incoming, 0);
@@ -146,71 +143,6 @@ namespace BethesdaTrTranslator.App
                 scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.96, 1, time) { EasingFunction = ease });
                 scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.96, 1, time) { EasingFunction = ease });
             };
-        }
-    }
-
-    /// <summary>Hafif parçacık katmanı. Pencere arkadayken ya da oyun açıkken çalışmaz.</summary>
-    internal sealed class ParticleField : FrameworkElement
-    {
-        private struct Particle { public double X, Y, Speed, Drift, Size, Phase; public int Shade; }
-
-        private static readonly Random Rng = new();
-        private readonly Particle[] _items = new Particle[46];
-        private readonly Func<bool> _allowed;
-        private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(33) };
-        private readonly Brush[] _brushes = new Brush[3];
-        private bool _rising;
-        private double _time;
-
-        public ParticleField(Func<bool> allowed)
-        {
-            _allowed = allowed;
-            IsHitTestVisible = false;
-            for (int i = 0; i < _items.Length; i++)
-                _items[i] = new Particle { X = Rng.NextDouble(), Y = Rng.NextDouble(), Speed = 0.012 + Rng.NextDouble() * 0.03, Drift = 0.004 + Rng.NextDouble() * 0.012, Size = 0.8 + Rng.NextDouble() * 1.9, Phase = Rng.NextDouble() * 6.3, Shade = i % 3 };
-            Change(AppVisualMode.Skyrim);
-            _timer.Tick += (_, _) => { if (_allowed()) { Step(0.033); InvalidateVisual(); } };
-            Loaded += (_, _) => _timer.Start();
-            Unloaded += (_, _) => _timer.Stop();
-        }
-
-        public void Change(AppVisualMode mode)
-        {
-            var (colour, rising) = mode switch
-            {
-                AppVisualMode.Skyrim => (Color.FromRgb(0xE8, 0xF4, 0xFF), false),
-                AppVisualMode.OblivionClassic => (Color.FromRgb(0xF2, 0xD3, 0x8A), true),
-                AppVisualMode.OblivionRemastered => (Color.FromRgb(0xFF, 0x7A, 0x3C), true),
-                AppVisualMode.Fallout4 => (Color.FromRgb(0x9E, 0xE3, 0xFF), true),
-                AppVisualMode.Fallout3 => (Color.FromRgb(0xB9, 0xC9, 0xAE), false),
-                AppVisualMode.FalloutNV => (Color.FromRgb(0xFF, 0xB0, 0x66), true),
-                _ => (Color.FromRgb(0x7C, 0xF0, 0xC0), true)
-            };
-            _rising = rising;
-            for (int i = 0; i < 3; i++)
-            {
-                var b = new SolidColorBrush(Color.FromArgb((byte)(60 + i * 55), colour.R, colour.G, colour.B));
-                b.Freeze();
-                _brushes[i] = b;
-            }
-        }
-
-        private void Step(double dt)
-        {
-            _time += dt;
-            for (int i = 0; i < _items.Length; i++)
-            {
-                ref var p = ref _items[i];
-                p.Y += (_rising ? -1 : 1) * p.Speed * dt * 1.6;
-                p.X += Math.Sin(_time * 0.7 + p.Phase) * p.Drift * dt;
-                if (p.Y > 1.02) { p.Y = -0.02; p.X = Rng.NextDouble(); }
-                else if (p.Y < -0.02) { p.Y = 1.02; p.X = Rng.NextDouble(); }
-            }
-        }
-
-        protected override void OnRender(DrawingContext dc)
-        {
-            foreach (var p in _items) dc.DrawEllipse(_brushes[p.Shade], null, new Point(p.X * ActualWidth, p.Y * ActualHeight), p.Size, p.Size);
         }
     }
 }

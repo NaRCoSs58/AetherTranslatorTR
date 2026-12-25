@@ -6,7 +6,8 @@ using BethesdaTrTranslator.Core.Models;
 
 namespace BethesdaTrTranslator.Core.Translation
 {
-    public sealed record RemainingLine(string Source, string Category, string Record, string EditorId, string Text, string? Known, string? MixedWord = null);
+    /// <param name="Entry">Satırın dosyadaki yeri; düzeltme bunu kullanır.</param>
+    public sealed record RemainingLine(string Source, string Category, string Record, string EditorId, string Text, string? Known, string? MixedWord = null, string Kind = "", TranslatableEntry? Entry = null);
 
     public sealed class RemainingGroup
     {
@@ -22,15 +23,31 @@ namespace BethesdaTrTranslator.Core.Translation
     {
         public RemainingGroup All { get; } = new();
         public Dictionary<string, RemainingGroup> ByCategory { get; } = new();
+        /// <summary>Ana oyun, DLC, Creation Club, Modlar.</summary>
+        public Dictionary<string, RemainingGroup> ByKind { get; } = new();
+        /// <summary>Türün içindeki metin çeşitleri: "Modlar" → "Kitaplar" → sayılar.</summary>
+        public Dictionary<string, Dictionary<string, RemainingGroup>> ByKindCategory { get; } = new();
+        /// <summary>Bilerek sayılmayanlar: neden → satır sayısı.</summary>
+        public Dictionary<string, int> Skipped { get; } = new();
         public Dictionary<string, RemainingGroup> BySource { get; } = new(StringComparer.OrdinalIgnoreCase);
         public List<RemainingLine> Lines { get; } = new();
+        /// <summary>Doğrusu bilinen yarım satırlar; LeftoverFixer bunları dosyalara yazar.</summary>
+        public List<(TranslatableEntry Entry, string Now, string Fixed)> Fixable { get; } = new();
+        internal List<DiscoveredPlugin> Plugins { get; } = new();
 
         /// <summary>Bütün satırlar, mod mod; oyuncunun not defterinde okuyabileceği düz yazı.</summary>
         public string ToText(string game)
         {
             var text = new System.Text.StringBuilder();
             text.AppendLine($"{game} - Türkçe denetimi ({DateTime.Now:dd.MM.yyyy HH:mm})").AppendLine($"Okunan metin: {All.Total:N0}   İngilizce kalan: {All.English:N0}   İçinde İngilizce sözcük olabilecek: {All.Mixed:N0}   Türkçe: %{All.TurkishPercent}").AppendLine();
-            foreach (var c in ByCategory.OrderBy(c => c.Value.TurkishPercent)) text.AppendLine($"  {c.Key}: %{c.Value.TurkishPercent} ({c.Value.English:N0} / {c.Value.Total:N0})");
+            foreach (string kind in RemainingEnglishScanner.Kinds.Where(ByKind.ContainsKey))
+            {
+                var g = ByKind[kind];
+                text.AppendLine($"{kind}: %{g.TurkishPercent} Türkçe ({g.Total:N0} metin, {g.English:N0} İngilizce, {g.Mixed:N0} yarım olabilir)");
+                foreach (var c in ByKindCategory[kind].OrderBy(c => c.Value.TurkishPercent).ThenByDescending(c => c.Value.Total)) text.AppendLine($"    {c.Key}: %{c.Value.TurkishPercent} ({c.Value.English:N0} / {c.Value.Total:N0})");
+            }
+            text.AppendLine().AppendLine("Bilerek çevrilmeyenler (yüzdeye katılmaz):");
+            foreach (var x in Skipped.OrderByDescending(x => x.Value)) text.AppendLine($"    {x.Key}: {x.Value:N0}");
             foreach (bool mixed in new[] { false, true })
             {
                 text.AppendLine().AppendLine(mixed ? "=== İÇİNDE İNGİLİZCE SÖZCÜK OLABİLECEK SATIRLAR (bir kısmı özel addır) ===" : "=== İNGİLİZCE KALAN SATIRLAR ===");
@@ -62,11 +79,14 @@ namespace BethesdaTrTranslator.Core.Translation
 
         // Türkçede de bulunan yazılışlar İngilizce kanıtı sayılmaz.
         private static readonly HashSet<string> Ambiguous = new(StringComparer.OrdinalIgnoreCase)
-        { "not", "her", "on", "at", "an", "in", "as", "do", "he", "it", "by", "me", "of", "us", "major", "minor", "sir", "petty", "magicka", "bobby", "die", "ring", "perk", "elven", "daedric", "grand" };
+        { "not", "her", "on", "at", "an", "in", "as", "do", "he", "it", "by", "me", "of", "us", "major", "minor", "sir", "petty", "magicka", "bobby", "die", "ring", "perk", "elven", "terminal", "daedric", "grand" };
 
         // Türkçe cümlede doğal duran yazılışlar ("can sıkıntısı", "bu site") yarım kalmış çeviri sayılmaz.
         private static readonly HashSet<string> TurkishHomographs = new(StringComparer.OrdinalIgnoreCase)
-        { "can", "his", "has", "say", "site", "role", "profile", "once", "per", "fun", "lot", "men", "win", "rid", "bad", "milord", "milady", "sir", "case", "bar", "son", "ton", "pay", "far", "var", "tip", "test", "plan", "park", "bone", "mana", "final", "video" };
+        { "can", "his", "has", "say", "site", "role", "profile", "once", "per", "fun", "lot", "men", "win", "had", "bit", "mum", "set", "hit", "grip", "stand", "mama", "papa", "off", "sense", "nice", "and", "art", "but", "fit", "katana", "bat", "holding", "cover", "jam", "hard", "led", "ale", "listen", "sure", "one", "cut", "rid", "bad", "milord", "milady", "sir", "case", "bar", "son", "ton", "pay", "far", "var", "tip", "test", "plan", "park", "bone", "mana", "final", "video" };
+
+        // "PROJECT-X/AUTOPSY-18b" dosya yolu değil, terminalde okunan belge kodudur.
+        private static readonly Regex DocumentCode = new(@"^([A-Z]+-[A-Z]+/[A-Z]+-\w+|IN/OUT)$", RegexOptions.Compiled);
 
         private static readonly Regex WordRx = new(@"(?<![\p{L}'’])[A-Za-z]{2,}(?![\p{L}'’])", RegexOptions.Compiled);
 
@@ -102,19 +122,33 @@ namespace BethesdaTrTranslator.Core.Translation
             var turkishWords = new HashSet<string>();
             var english = memory?.EnglishOnlyWords(out turkishWords) ?? new HashSet<string>();
             var report = new RemainingEnglishReport();
+            report.Plugins.AddRange(plugins);
+            var rules = LeftoverRules.For(profile.GameType);
+            var fixes = new string?[rows.Count];
             var marks = new (bool Count, bool English, string? Known, string? Mixed)[rows.Count];
+            var skipped = new string?[rows.Count];
             Parallel.For(0, rows.Count, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) }, i =>
             {
                 var (e, text) = rows[i];
                 var probe = ReferenceEquals(text, e.OriginalText) ? e : new TranslatableEntry { RecordType = e.RecordType, SubrecordType = e.SubrecordType, EditorId = e.EditorId, InterfaceKey = e.InterfaceKey, SourceKind = e.SourceKind, OriginalText = text };
                 // Eski motorun menüleri exe'den okunur; ekranda görünen Türkçeleri ayrı eklentide durur, burada sayılmaz.
-                if (e.PluginFileName == GamebryoUiText.PluginName || e.StringsFilePathInOutput == GamebryoUiText.OblivionStringsXml || IsSceneName(e)) return;
-                if (IsInternalName(text, EditorIdOf(e))) return;
-                if (ContentAnalyzer.Classify(probe, true, family) != ContentDisposition.Translate) return;
+                if (e.PluginFileName == GamebryoUiText.PluginName || e.StringsFilePathInOutput == GamebryoUiText.OblivionStringsXml || IsSceneName(e)) { skipped[i] = e.RecordType == "CREDITS" ? "Emeği geçenler (kişi adları)" : "Oyuncunun görmediği iç adlar"; return; }
+                string better = rules.Fix(text);
+                if (better != text && (TagProtector.IsEngineSafe(text, better) || DocumentCode.IsMatch(text.Trim()))) fixes[i] = better;
+                if (IsInternalName(text, EditorIdOf(e)) || IsHiddenRecord(e, text)) { skipped[i] = "Oyuncunun görmediği iç adlar"; return; }
+                if (ContentAnalyzer.Classify(probe, true, family) != ContentDisposition.Translate) { skipped[i] = "Kod, etiket ve özgün kalan metinler (Ejderha dili gibi)"; return; }
                 // Gevşek kopya özgünden farklıysa zaten çevrilmiştir; hafızadaki eşleşme yalnız özgün metin içindir.
                 string? turkish = !ReferenceEquals(text, e.OriginalText) && !string.Equals(text, e.OriginalText, StringComparison.Ordinal) ? null : known.TryGetValue(text, out var k) ? k : glossary.TryExactMatch(text, out var g) ? g : null;
                 bool left = IsEnglish(text, turkish, e.IsCharacterNameCandidate, english, turkishWords);
-                marks[i] = (true, left, turkish, left || e.IsCharacterNameCandidate ? null : MixedWord(text, english));
+                string? mixed = left || e.IsCharacterNameCandidate ? null : MixedWord(text, english);
+                // Oyun yapımcısının bilerek bozduğu ekranlar ("W¤lcom¤") ve elle onaylanmış özgün adlar eksik sayılmaz.
+                string rest = left || mixed != null ? rules.WithoutKept(text) : text;
+                if ((left || mixed != null) && (text.IndexOfAny(new[] { '¤', '§' }) >= 0 || rest != text && MixedWord(rest, english) == null &&
+                    !WordRx.Matches(TagProtector.TokenPattern.Replace(rest, " ")).Any(m => TranslationAuditor.CommonEnglishWords.Contains(m.Value) && !Ambiguous.Contains(m.Value) && !TurkishHomographs.Contains(m.Value))))
+                { left = false; mixed = null; skipped[i] = "Bilerek özgün kalan özel adlar"; }
+                // Oyunun kendi menüsünde İngilizce kalmış satırın Türkçesi hafızada hazırsa o yazılır.
+                if (left && fixes[i] == null && turkish != null && e.StringsFilePathInOutput.Contains("Translate_en", StringComparison.OrdinalIgnoreCase) && HasTurkishLetter(turkish) && text.Contains(' ') && TagProtector.IsEngineSafe(text.Trim(), turkish.Trim())) fixes[i] = text.Replace(text.Trim(), turkish.Trim());
+                marks[i] = (true, left, turkish, mixed);
             });
             // "Kabul Et", "Mor Khazgur Mahzeni": Türkçe harfi olmayan ama başka bir satırın Türkçesi olan metinler ayıklanır.
             if (memory != null)
@@ -122,14 +156,17 @@ namespace BethesdaTrTranslator.Core.Translation
                 var translated = memory.FindTranslated(Enumerable.Range(0, rows.Count).Where(i => marks[i].English).Select(i => rows[i].Text).Distinct().ToList());
                 for (int i = 0; i < rows.Count; i++) if (marks[i].English && translated.Contains(rows[i].Text)) marks[i].English = false;
             }
+            for (int i = 0; i < rows.Count; i++) if (fixes[i] != null) report.Fixable.Add((rows[i].Entry, rows[i].Text, fixes[i]!));
+            foreach (var g in skipped.Where(s => s != null).GroupBy(s => s!)) report.Skipped[g.Key] = g.Count();
             for (int i = 0; i < rows.Count; i++)
             {
                 if (!marks[i].Count) continue;
                 var (e, text) = rows[i];
-                string category = CategoryOf(e), source = SourceOf(e, owners);
-                foreach (var group in new[] { report.All, Get(report.ByCategory, category), Get(report.BySource, source) }) { group.Total++; if (marks[i].English) group.English++; else if (marks[i].Mixed != null) group.Mixed++; }
+                string category = CategoryOf(e), source = SourceOf(e, owners), kind = KindOf(e, owners);
+                if (!report.ByKindCategory.TryGetValue(kind, out var kindCategories)) report.ByKindCategory[kind] = kindCategories = new();
+                foreach (var group in new[] { report.All, Get(report.ByKind, kind), Get(kindCategories, category), Get(report.ByCategory, category), Get(report.BySource, source) }) { group.Total++; if (marks[i].English) group.English++; else if (marks[i].Mixed != null) group.Mixed++; }
                 if (marks[i].English || marks[i].Mixed != null)
-                    report.Lines.Add(new RemainingLine(source, category, e.RecordType + (e.SubrecordType.Length > 0 && !e.RecordType.Contains(':') ? ":" + e.SubrecordType : ""), EditorIdOf(e), text, marks[i].Known, marks[i].English ? null : marks[i].Mixed));
+                    report.Lines.Add(new RemainingLine(source, category, e.RecordType + (e.SubrecordType.Length > 0 && !e.RecordType.Contains(':') ? ":" + e.SubrecordType : ""), EditorIdOf(e), text, marks[i].Known, marks[i].English ? null : marks[i].Mixed, kind, e));
             }
             return report;
         }
@@ -140,6 +177,10 @@ namespace BethesdaTrTranslator.Core.Translation
 
         /// <summary>Sahne ve konuşma yöneten görevlerin adı günlükte görünmez.</summary>
         private static bool IsSceneName(TranslatableEntry e) => (e.RecordType.StartsWith("QUST") && (e.RecordType.Contains("FULL") || e.SubrecordType == "FULL") && Regex.IsMatch(EditorIdOf(e), "Dialogue|Scene|Post$")) || e.RecordType == "CREDITS";
+
+        /// <summary>Köşeli ayraçlı görev adları, sabit nesne yolları ve kod adı taşıyan satırlar yalnız oyunun düzenleyicisinde görünür.</summary>
+        internal static bool IsHiddenRecord(TranslatableEntry e, string text) => e.RecordType.StartsWith("SCOL") || Regex.IsMatch(text, @"\p{L}+\d*_\p{L}+_\p{L}+") && !text.Contains('\n') && text.Length < 160 ||
+            e.RecordType.StartsWith("QUST:FULL") && (Regex.IsMatch(text.Trim(), @"^\[.*\]$") || Regex.IsMatch(EditorIdOf(e), @"^(?:DLC\d+)?RE[A-Z]"));
 
         /// <summary>"DB06GabriellaTopic1", "WaterDamage" ve deneme kayıtları: oyunun içinde kullanılan, oyuncunun görmediği adlar.</summary>
         internal static bool IsInternalName(string text, string editorId) =>
@@ -161,7 +202,7 @@ namespace BethesdaTrTranslator.Core.Translation
         internal static string? MixedWord(string text, IReadOnlySet<string> english)
         {
             // Süslü ilk harfi resim olan kitaplarda "R" + "aven" gibi bölünmüş sözcükler atlanır.
-            string plain = TagProtector.TokenPattern.Replace(Regex.Replace(text, @"<img[^>]*>\s*\w*|\[[^\]]*\]|\b\w+_\w+\b", " "), " ");
+            string plain = TagProtector.TokenPattern.Replace(Regex.Replace(text, @"<img[^>]*>\s*\w*|\[[^\]]*\]|\{[^}]*\}|https?://\S+|""[^""\r\n]{1,60}""|\b\p{Lu}\w*(?:-\w+)+|\b\w+_\w+\b", " "), " ");
             if (ContentAnalyzer.CollectMixedDovahzulWords(plain).Count > 2) return null;
             return WordRx.Matches(plain).Select(m => m.Value).FirstOrDefault(w => english.Contains(w) && !Ambiguous.Contains(w) && !TurkishHomographs.Contains(w));
         }
@@ -191,10 +232,16 @@ namespace BethesdaTrTranslator.Core.Translation
             };
         }
 
+        public static readonly string[] Kinds = { "Ana oyun", "DLC", "Creation Club", "Modlar" };
+
+        internal static string KindOf(TranslatableEntry e, IReadOnlyDictionary<string, DiscoveredPlugin> owners) => owners.TryGetValue(e.PluginFileName, out var p)
+            ? Kinds[(int)p.Category]
+            : SourceOf(e, owners) == BaseGame ? Kinds[0] : Kinds[3];
+
         private static string SourceOf(TranslatableEntry e, IReadOnlyDictionary<string, DiscoveredPlugin> owners)
         {
             if (owners.TryGetValue(e.PluginFileName, out var p))
-                return p.Category == PluginCategory.Mod ? p.ModDisplayName.Length > 0 ? p.ModDisplayName : p.BaseName : p.Category == PluginCategory.CreationClub ? "Creation Club" : BaseGame;
+                return p.Category == PluginCategory.Mod ? p.ModDisplayName.Length > 0 ? p.ModDisplayName : p.BaseName : p.Category == PluginCategory.CreationClub ? "Creation Club" : p.Category == PluginCategory.OfficialDlc ? p.BaseName : BaseGame;
             string file = e.StringsFilePathInOutput;
             if (file.Length == 0) return e.PluginFileName;
             string name = Path.GetFileNameWithoutExtension(file);
