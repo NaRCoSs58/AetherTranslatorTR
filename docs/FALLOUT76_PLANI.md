@@ -28,3 +28,12 @@ Hazırlık 25.12.2026'da yapıldı; oyun dosyalarına dokunulmadı. Deneme 26.12
 5. Topluluk yaması depoya ya da indirme dosyasına konmaz.
 6. Oyun açılır: ana menü, Pip-Boy, bir görev ve bir konuşma denetlenir. Sorun çıkarsa yedek geri yüklenir.
 7. Oyun her güncellendiğinde yeni satırlar İngilizce eklenir (`OnlineTextTable`), "LOOKUP FAILED" çıkmaz.
+
+## Kurallar (25.12.2026 akşamı eklendi)
+
+- **Hedef:** oyunu bozmadan yüzde yüze yakın Türkçe. "LOOKUP FAILED", oyunun aradığı metin satırı dil dosyasında yoksa çıkar; bu yüzden kurulumdan önce ve her oyun güncellemesinde bütün satır kimlikleri resmî dosyayla karşılaştırılır, eksik satırla dosya yazılmaz.
+- **Modların yazıları:** kurulu modların değiştirdiği satırlar korunur. Yalnız metin dosyası yazılır; oyun belleğine, sunucu denetimine ve hile türü modlara dokunulmaz, onlara dayanan yol kullanılmaz.
+- **Yaratık adları:** özel ad ve çevrilince anlamı bozulan ad özgün kalır (Deathclaw, Mothman, Wendigo gibi). Yalnız anlamı açık olan genel bölüm çevrilir ("Glowing", "Diseased" gibi sıfatlar). Kararsız kalınan ad çevrilmez.
+- **Yöntem:** Fallout 4'te kullanılan çeviri, terim ve harf denetimi aynen uygulanır; kaynak olarak kullanıcının verdiği yamalar esas alınır.
+- **Uzaktaki konuşmaların altyazısı:** Skyrim'de `fMaxSubtitleDistance` ile yapıldı. Fallout 76'da aynı ayarın işleyip işlemediği araştırılacak; ayar dosyasına yazmak gerekirse önce kullanıcıya sorulur.
+- **Creation Club:** Fallout 76, Fallout 3, New Vegas, klasik Oblivion ve Oblivion Remastered'da yoktur; raporlarda gösterilmez.

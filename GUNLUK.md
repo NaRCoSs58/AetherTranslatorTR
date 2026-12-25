@@ -14,8 +14,8 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - [ ] Fallout 76'da metin onarımının oyun içinde denenmesi.
 
 - [ ] Kış dışında oyuna ve mevsime göre değişen özgün bir karakter ve oyunun havasında konuşma kutusu; daha sonra kıyafet, zırh ve silah seçimi, olabilirse kayıttaki donanımın yansıtılması.
-- [ ] **Fallout 76 Türkçe denemesi (26.12):** hazırlık bitti, adımlar [docs/FALLOUT76_PLANI.md](docs/FALLOUT76_PLANI.md) içinde.
-- [ ] Ücretsiz SignPath imza başvurusu: hazırlık [docs/IMZALAMA.md](docs/IMZALAMA.md) içinde.
+- [ ] Temiz bir Windows 11 bilgisayarında açılış denemesi (geliştirme Windows 10'da yapılıyor).
+- [ ] **Fallout 76 Türkçe denemesi (26.12, ilk iş):** hazırlık bitti, adımlar [docs/FALLOUT76_PLANI.md](docs/FALLOUT76_PLANI.md) içinde.
 - [ ] Yaz, ilkbahar ve sonbahar temaları: güneş efekti kalkacak, her mevsimin kendi görünümü olacak.
 - [ ] Mod kurarken eksik gereksinimleri tamamlama; Nexus bilgisi ile programın önerisi ayrı, disk boyutu ve çakışma uyarısıyla.
 - [ ] En son: dosyaların imzalanması, kurulumlu ve kurulumsuz (taşınabilir) sürüm.
@@ -24,6 +24,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - [ ] Çeviri metinlerini dışarıdaki bir yapay zekâ programına doğrudan bağlama.
 - [ ] Türkçe seslendirme.
 - [ ] Starfield desteği.
+- [ ] Linux: Wine / Proton altında deneme. Bilinen Wine sorunu: bu tür (WPF) pencerelerde siyah menü ve geç çizim.
 
 ## Bilerek eklenmeyenler
 
@@ -33,6 +34,9 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 | Bellek boşaltma | Boşaltılan veri yeniden yüklenirken oyun takılabilir |
 | Ekran kartı hız aşırtma | Donanımı zorlar, bilgisayarı kilitleyebilir |
 | Sürücüyü kendiliğinden kurma | Yanlış sürücü riski; yalnız üreticinin sayfası açılır |
+| Windows XP, Vista ve 32 bit Windows | Programın altyapısı (.NET 6) ve 64 bit derleme bu sistemlerde çalışmaz |
+| Windows 7 / 8.1 sözü | Altyapı izin verse de denenmedi; Steam bu sistemlerde artık açılmıyor |
+| SignPath imza başvurusu | Vazgeçildi; dosya projenin kendi sertifikasıyla imzalanır |
 | Fallout 76 çevirisi (şimdilik) | Çevrim içi oyun; deneme planı hazır, dosyaları henüz değiştirilmedi |
 | Kardan adamın ölüm sayını söylemesi | Oyunlar oyuncunun kaç kez öldüğünü kayda yazmıyor |
 | Fallout 76 ve Oblivion Remastered kaydını okuma | Fallout 76 kaydı sunucuda; Remastered kurulu olmadığı için biçimi denenemedi |

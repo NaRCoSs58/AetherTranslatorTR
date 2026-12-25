@@ -2,7 +2,7 @@
 
 Program bugün **kendi sertifikamızla** imzalıdır (`CN=NaRCoSs58 (AetherTranslator TR)`). Bu imza dosyanın sonradan değişip değişmediğini gösterir. Windows bu sertifikaya güvenmez: ilk açılışta "bilinmeyen yayıncı" uyarısı yine çıkabilir. Sertifikayı güvenilenler listesine eklemeyin; gerekli değildir.
 
-Güvenilen bir sertifika alınınca aynı betik (`tools/imza/imzala.ps1`) onunla imzalar. Yalnız ücretsiz yol kullanılacak: SignPath Foundation.
+Güvenilen bir sertifika alınınca aynı betik (`tools/imza/imzala.ps1`) onunla imzalar. Şu an için karar: kendi imzamızla devam. SignPath başvurusu yapılmayacak; aşağıdaki bilgiler ileride gerekirse diye duruyor.
 
 Programda çekirdek sürücüsü (`.sys`) yoktur. Microsoft'un sürücü imzası (attestation / WHQL) bu yüzden gerekmez; gereken, normal program imzasıdır.
 

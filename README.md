@@ -96,7 +96,7 @@ Kış temasında üst şeritte gezer. Son kaydını yalnız okuyarak seninle kon
 2. Uygulamayı aç, oyununu seç ve **Oyunu Çevir**'e bas. Modlar için **Modları Çevir**'i kullan.
 3. Kendi DeepL anahtarın varsa Ayarlar'a girebilirsin; zorunlu değildir.
 
-Gereksinimler: Windows 10/11 (64 bit) ve internet bağlantısı. .NET kurman gerekmez. EXE projenin kendi sertifikasıyla imzalıdır; Windows bu sertifikayı tanımadığı için SmartScreen "bilinmeyen yayıncı" uyarısı gösterebilir. İndirdiğin dosyayı [SHA-256 özetiyle](docs/IMZALAMA.md#indirilen-dosyayı-doğrulama) doğrulayabilirsin.
+Gereksinimler: Windows 10 (1607 ve sonrası) ya da Windows 11, 64 bit; internet bağlantısı. .NET kurman gerekmez. EXE projenin kendi sertifikasıyla imzalıdır; Windows bu sertifikayı tanımadığı için SmartScreen "bilinmeyen yayıncı" uyarısı gösterebilir. İndirdiğin dosyayı [SHA-256 özetiyle](docs/IMZALAMA.md#indirilen-dosyayı-doğrulama) doğrulayabilirsin.
 
 ## Yedek ve geri alma
 
