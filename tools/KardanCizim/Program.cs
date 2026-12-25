@@ -15,7 +15,7 @@ var styles = new (string Hat, uint Main, uint Trim, uint A, uint B)[]
 {
     ("silindir", 0x2B3350, 0xB3262E, 0xC4303A, 0xF1E6D2), ("noel", 0xC4212B, 0xC4212B, 0x2C8A57, 0xF1E6D2), ("boynuz", 0x8D9AA8, 0xA87A35, 0x4F6E93, 0xC9D6E2),
     ("atom", 0x2A9C98, 0xE9DFC4, 0x2A8E93, 0xF0C65A), ("kumarbaz", 0x8A5A30, 0xA3222A, 0xB02A30, 0x26222A), ("pilot", 0x7A4A28, 0x2B2622, 0x77803F, 0xD8C9A0),
-    ("buyucu", 0x59379C, 0xD9A53C, 0x6A46AE, 0xE4BE5C), ("cadi", 0x2A2433, 0xE57A1F, 0xE0761E, 0x2C2636), ("madenci", 0xE8AE2C, 0xE8AE2C, 0xD99A2A, 0x3D4652)
+    ("buyucu", 0x59379C, 0xD9A53C, 0x6A46AE, 0xE4BE5C), ("kizil", 0x9E2A1C, 0x4A2A1A, 0xA8351F, 0xD98A3A), ("cadi", 0x2A2433, 0xE57A1F, 0xE0761E, 0x2C2636), ("madenci", 0xE8AE2C, 0xE8AE2C, 0xD99A2A, 0x3D4652)
 };
 Shape none = _ => (1e9f, Mat.Snow);
 Shape Join(params Shape[] s) => p => { var r = s[0](p); for (int i = 1; i < s.Length; i++) { var t = s[i](p); if (t.D < r.D) r = t; } return r; };
@@ -91,7 +91,7 @@ Vector3 Shade(Vector3 p, Shape part, Shape around, (string Hat, uint Main, uint 
         n = Vector3.Normalize(n + (V(Noise(p * 1.6f), Noise(p * 1.6f + V(7, 1, 3)), Noise(p * 1.6f + V(2, 9, 5))) - new Vector3(0.5f)) * 0.22f);
         foreach (int side in new[] { -1, 1 }) { float c = MathF.Exp(-(p - V(side * 10, 58.6f, 11)).LengthSquared() * 0.09f); colour = Vector3.Lerp(colour, V(0.98f, 0.55f, 0.55f), c * 0.75f); }
     }
-    if (m is Mat.KnitA or Mat.KnitB or Mat.Main && s.Hat is "silindir" or "noel" or "buyucu" or "cadi") colour *= 0.86f + 0.28f * Noise(p * 3);
+    if (m is Mat.KnitA or Mat.KnitB or Mat.Main && s.Hat is "silindir" or "noel" or "buyucu" or "kizil" or "cadi") colour *= 0.86f + 0.28f * Noise(p * 3);
     if (s.Hat is "kumarbaz" or "pilot" && m == Mat.Main) colour *= 0.72f + 0.5f * Fbm(p * 0.7f);
 
     // Yumuşak gölge ve köşe karartması; karın içine giren ışık gölgeyi maviye çevirir.

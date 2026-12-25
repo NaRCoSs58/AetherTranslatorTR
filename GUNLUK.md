@@ -39,6 +39,10 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 25.12.2026
 
+- **Pencere ve kardan adam:** pencere son boyutunda açılır, ilk açılışta ekranı kaplar. Kardan adam artık üst şeritteki boşlukta gezer, yazıların ve düğmelerin üstüne gelmez. Klasik Oblivion'da sade kızıl, Remastered'da işlemeli başlık takar.
+- **Teşekkür ve bitiş sözleri:** çeviri sürerken destek için GitHub'ı gösterir, bitince haber verir; üç çeviride bir yıldız ister, tıklanınca bir daha sormaz.
+- **Açılış öncesi denetim:** Address Library ya da SKSE / F4SE oyunun sürümüne uymuyorsa oyun açılmadan önce uyarır.
+- **Sol oyun kartları:** resimler asıl figürü gösterecek biçimde ortalandı.
 - **Kardan adam oyunu tanıyor:** her oyunun kendi şakaları var; klasik Oblivion ile Remastered ayrı. Skyrim, Fallout 4, New Vegas, Fallout 3 ve klasik Oblivion'da son kaydı yalnız okuyup seviyene, yerine, alt ettiklerine, topladıklarına göre konuşur. Kayıt değiştirilmez, hiçbir yere gönderilmez.
 - **Ayarlar menüsü yenilendi:** Genel, Görünüm, Çeviri, Modlar ve ses, Müzik, API anahtarları ve Yapay zekâ bölümleri. Her satırda ad ve açıklama solda, eşit genişlikteki denetim sağda.
 - **Program kendi sertifikamızla imzalı:** dosyanın değişmediğini gösterir. Windows'un "bilinmeyen yayıncı" uyarısı yine çıkabilir. İndirme sayfasında SHA-256 özeti de var.

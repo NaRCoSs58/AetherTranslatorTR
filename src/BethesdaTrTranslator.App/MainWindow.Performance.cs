@@ -250,6 +250,7 @@ namespace BethesdaTrTranslator.App
 
         // ---- Oyunu başlatma ----
         private bool _playing;
+        private string? _launchWarned; // uyarı bir kez gösterilir; aynı düğmeye yeniden basmak "yine de aç" demektir
 
         private async Task PlayAsync(GameProfile profile, string install, LaunchChoice choice)
         {
@@ -261,6 +262,13 @@ namespace BethesdaTrTranslator.App
                 if (await Task.Run(() => FindGame(new[] { (profile, install) })) != null) { PerfPanel.ShowPlayNote("Oyun zaten açık."); return; }
                 string working = Path.Combine(_appDataRoot, "ModBackups", "_cevrim_surerken");
                 if (Directory.Exists(working) && Directory.EnumerateDirectories(working).Any()) { PerfPanel.ShowPlayNote("Modların çevirisi sürüyor. Dosyalar yarım kalmasın diye oyun, çeviri bitince başlatılabilir."); return; }
+                if (choice.Kind != LaunchKind.ModOrganizer && await Task.Run(() => LaunchCheck.Warning(profile.GameType, install)) is { } warning && _launchWarned != warning)
+                {
+                    _launchWarned = warning;
+                    AppendLog(warning);
+                    PerfPanel.ShowPlayNote(warning + " Yine de açmak için düğmeye bir kez daha bas.");
+                    return;
+                }
                 await KeepPresetsAsync(new[] { profile });
                 bool measured = _frameCts != null;
                 if (!measured)

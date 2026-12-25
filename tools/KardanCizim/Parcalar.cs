@@ -159,6 +159,7 @@ static class Parts
             float cone = Smooth(RoundCone(p, V(0, 0, 0), V(1, 13, 0), 12, 6.6f), Smooth(RoundCone(p, V(1, 13, 0), V(5, 23, 0), 6.6f, 3.2f), RoundCone(p, V(5, 23, 0), V(11.5f, 25.5f, 1), 3.2f, 0.7f), 2), 2.5f);
             var h = (MathF.Min(brim, MathF.Max(cone - Noise(p * 0.35f) * 0.8f, -p.Y) * 0.85f), Mat.Main);
             h = Min(h, (Cylinder(p - V(0, 2.8f, 0), 13.1f, 1.9f, 0.5f), Mat.Trim));
+            if (name == "kizil") return h; // klasik Oblivion: sade kızıl başlık, süssüz
             if (name == "cadi") { var b = p - V(0, 2.9f, 13); return Min(h, (MathF.Max(Box(b, V(3.6f, 3, 0.9f), 0.5f), -Box(b, V(2, 1.5f, 3), 0.2f)), Mat.Gold)); }
             foreach (var (at, size) in new[] { (V(-4.6f, 9, 8.6f), 2.3f), (V(4.2f, 14, 6.6f), 1.8f), (V(5.4f, 8.2f, 8.7f), 1.3f) })
             {

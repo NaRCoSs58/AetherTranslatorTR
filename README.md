@@ -54,6 +54,12 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 | **Yılbaşı teması** | **Ayarlar** |
 | ![Yılbaşı teması](docs/screenshots/12_mevsim.png) | ![Ayarlar](docs/screenshots/13_ayarlar.png) |
 
+### Kardan adam
+
+Kış temasında üst şeritte gezer. Son kaydını yalnız okuyarak seninle konuşur; hiçbir yazının üstüne gelmez.
+
+![Kardan adam](docs/screenshots/14_kardan_adam.png)
+
 ## Özellikler
 
 **Çeviri**
@@ -74,12 +80,13 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 
 **Görünüm ve oyun**
 - Oyunun kendi yazı tipine Türkçe harf ekler; menü yazılarını kutulara sığacak biçimde seçer.
-- Her oyuna özel tema, canlı arka plan ve müzik; açılıp kapanabilen mevsim temaları (yılbaşı, kış, ilkbahar, yaz, sonbahar) ve kışın başlığı oyuna göre değişen kardan adam.
+- Her oyuna özel tema, canlı arka plan ve müzik; açılıp kapanabilen mevsim temaları (yılbaşı, kış, ilkbahar, yaz, sonbahar) ve kışın başlığı ile şakaları oyuna göre değişen, son kaydını yalnız okuyup konuşan kardan adam.
+- Yedi bölümlü Ayarlar ekranı; pencere kapandığı boyutta yeniden açılır.
 - Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
 - İlerleme yüzdesi, kalan süre ve Windows bildirimi.
 - Game Optimizer: tek tuşla donanımı ve oyunları tarar; her oyunun kendi sistem gereksinimine ve ekran kartına göre Performans, Dengeli ya da Kaliteli ayarı yapar, istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek; önce / sonra karşılaştırması ve ölçüme göre en iyi ayar.
 - İngilizce kalanları bulma: oyunun ve modların bütün metinlerini okur, Türkçe olmayan satırları ana oyun, DLC, Creation Club ve mod olarak ayrı yüzdelerle listeler; doğrusu bilinenleri yedek alıp düzeltir.
-- Oyunu doğru yerden başlatma: Mod Organizer 2, Vortex, script yükleyicisi ya da normal; script modu olan oyun eklentisiz açılmaz.
+- Oyunu doğru yerden başlatma: Mod Organizer 2, Vortex, script yükleyicisi ya da normal; script modu olan oyun eklentisiz açılmaz. Address Library ya da script yükleyicisi oyunun sürümüne uymuyorsa oyun açılmadan önce uyarır.
 - Mod çakışması taraması ve güvenli noktalar: eklenti listesi, oyun ayarları ve son kayıtlar oyun kapandıkça yedeklenir.
 - Fallout 76'da eskiyen metin dosyasının eksik satırlarını (LOOKUP FAILED) oyunun kendi metniyle tamamlar; oyun çevrilmez, modlara ve ayarlara dokunulmaz.
 
@@ -89,7 +96,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 2. Uygulamayı aç, oyununu seç ve **Oyunu Çevir**'e bas. Modlar için **Modları Çevir**'i kullan.
 3. Kendi DeepL anahtarın varsa Ayarlar'a girebilirsin; zorunlu değildir.
 
-Gereksinimler: Windows 10/11 (64 bit) ve internet bağlantısı. .NET kurman gerekmez. EXE dijital olarak imzalı olmadığı için Windows SmartScreen uyarı gösterebilir.
+Gereksinimler: Windows 10/11 (64 bit) ve internet bağlantısı. .NET kurman gerekmez. EXE projenin kendi sertifikasıyla imzalıdır; Windows bu sertifikayı tanımadığı için SmartScreen "bilinmeyen yayıncı" uyarısı gösterebilir. İndirdiğin dosyayı [SHA-256 özetiyle](docs/IMZALAMA.md#indirilen-dosyayı-doğrulama) doğrulayabilirsin.
 
 ## Yedek ve geri alma
 
@@ -102,7 +109,7 @@ Gereksinimler: Windows 10/11 (64 bit) ve internet bağlantısı. .NET kurman ger
 - Çevrilecek metinler, seçtiğin çeviri servisine (DeepL, Microsoft Bing, Google) gönderilir.
 - Oyun ve mod görselleri Steam ve Nexus Mods'tan indirilip bilgisayarında saklanır.
 - API anahtarların Windows'un kendi korumasıyla (DPAPI) şifrelenir ve yalnızca ait olduğu servise iletilir.
-- Uygulama kullanım verisi toplamaz.
+- Uygulama kullanım verisi toplamaz. Oyun kayıtların yalnız bilgisayarında okunur, değiştirilmez ve gönderilmez.
 
 ## Bilinen sınırlar
 

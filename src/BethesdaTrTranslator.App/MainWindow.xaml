@@ -599,7 +599,7 @@
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
                                             <Rectangle Width="28" Height="1" Fill="#B89B5E" Opacity="0.7" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                            <TextBlock Text="Bethesda Türkçe Çeviri Stüdyosu • Oyununu ve sürümünü seç" Foreground="#AAB6C4" FontSize="10.5"/>
+                                            <TextBlock x:Name="PortalTagline" Text="Bethesda Türkçe Çeviri Stüdyosu • Oyununu ve sürümünü seç" Foreground="#AAB6C4" FontSize="10.5"/>
                                         </StackPanel>
                                     </StackPanel>
                                     <WrapPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">

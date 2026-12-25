@@ -84,6 +84,12 @@ namespace BethesdaTrTranslator.App
             _ => "oblivion_classic_cover.jpg"
         };
 
+        // Geniş resimde asıl figürün durduğu yer; küçük kart yalnız orayı gösterir.
+        private static double SwitcherFocus(GameFamily family) => family switch
+        {
+            GameFamily.Skyrim => 0.727, GameFamily.Fallout4 => 0.53, GameFamily.Fallout76 => 0.60, GameFamily.Fallout3 => 0.80, _ => 0.5
+        };
+
         /// <summary>Sol alttaki resimli oyun kartları: sayfada 4 oyun, en çok oynanan başta.</summary>
         private void BuildGameSwitcher()
         {
@@ -147,7 +153,7 @@ namespace BethesdaTrTranslator.App
             bmp.BeginInit();
             bmp.UriSource = new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file);
             bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.DecodePixelWidth = 480;
+            bmp.DecodePixelWidth = 900;
             bmp.EndInit();
             bmp.Freeze();
             return SwitcherArtCache[file] = bmp;
@@ -171,9 +177,14 @@ namespace BethesdaTrTranslator.App
                     Margin = new Thickness(3, 0, 3, 6)
                 };
                 // Resim kartın tamamını kaplar (fırça olarak): her kart aynı hücre boyunda, resim oranı farkı boşluk bırakmaz.
+                double part = Math.Min(1, 1.15 * heroSrc.PixelHeight / heroSrc.PixelWidth);
                 var grid = new Grid
                 {
-                    Background = new ImageBrush(heroSrc) { Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Center, AlignmentY = AlignmentY.Center }
+                    Background = new ImageBrush(heroSrc)
+                    {
+                        Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Center, AlignmentY = AlignmentY.Center,
+                        Viewbox = new Rect(Math.Clamp(SwitcherFocus(family) - part / 2, 0, 1 - part), 0, part, 1)
+                    }
                 };
                 grid.Children.Add(new Border { Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90) });
                 grid.Children.Add(label);

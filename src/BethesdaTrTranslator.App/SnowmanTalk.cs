@@ -188,9 +188,31 @@ namespace BethesdaTrTranslator.App
             var lines = About(game, facts, DateTime.Now);
             return lines.Count == 0 ? null : Pick(lines.ToArray(), last);
         }
+        // ---- Çeviri sırasında, bitince ve arada bir --------------------------------------
+        internal const string Repository = "https://github.com/NaRCoSs58/AetherTranslatorTR";
+        /// <summary>Çeviri sürüyor.</summary>
+        internal static bool Working { get; set; }
+        private static readonly string[] Thanks =
+        {
+            "AetherTranslator'ı tercih ettiğin için teşekkürler! Çeviri sürüyor, sen keyfine bak.",
+            "Bir sorun görürsen GitHub'daki Issues sayfasından yaz. Hepsini okuyoruz.",
+            "Satır satır çeviriyorum. Dallarım yoruldu ama moralim yerinde!",
+            "Çeviri sürerken oyunu açmasan iyi olur. Ben de o sırada kar taneleriyle sohbet ederim.",
+            "Aklına takılan bir çeviri olursa not al, GitHub'dan bildir; birlikte düzeltelim."
+        };
+        private static readonly string[] Finished =
+        {
+            "Türkçe yaman hazır! Hadi oyuna gir, bir dene. Beğenmediğin yer olursa GitHub'dan yaz.",
+            "Bitti! Artık anlamadım bahanesi yok, görevler seni bekliyor. İyi oyunlar!",
+            "Çeviri tamam. Oyunu aç, biriyle konuş, bir kitap oku. Tuhaf bir cümle görürsen bana haber uçur.",
+            "Yama hazır, ben de hazırım. Sen oyna, ben burada kapıyı beklerim. Soğuğa alışığım!"
+        };
+        internal const string Star = "Beni ya da programı sevdiysen GitHub'da bir yıldız verir misin? Bu balona tıklaman yeter. Kar tanesi de olur.";
+        internal static string Done(string last) => Pick(Finished, last);
+
         private static string Pick(string[] lines, string last) => lines.Where(l => l != last).OrderBy(_ => Rng.Next()).FirstOrDefault() ?? lines[0];
         public static string Greeting(bool newYear, string last) => Pick(newYear && Rng.Next(3) == 0 ? NewYear : Hello, last);
-        public static string For(AppVisualMode game, bool newYear, string last) => (Rng.Next(2) == 0 ? FromSave(game, last) : null) ?? Pick(newYear && Rng.Next(5) == 0 ? NewYear : Rng.Next(4) == 0 ? Idle : Of(game), last);
+        public static string For(AppVisualMode game, bool newYear, string last) => Working && Rng.Next(3) > 0 ? Pick(Thanks, last) : (Rng.Next(2) == 0 ? FromSave(game, last) : null) ?? Pick(newYear && Rng.Next(5) == 0 ? NewYear : Rng.Next(4) == 0 ? Idle : Of(game), last);
         public static string Game(AppVisualMode game, string last) { Known(game); return Pick(Of(game), last); }
         public static string Chase(string last) => Pick(Run, last);
         public static string Return(bool newYear, string last) => Pick(newYear && Rng.Next(2) == 0 ? NewYear : Back, last);

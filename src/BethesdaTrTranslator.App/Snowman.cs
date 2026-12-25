@@ -17,11 +17,15 @@ namespace BethesdaTrTranslator.App
         internal enum Mood { Walk, Rest, Flee, Burst, Gather, Wave }
         private struct Shard { public double X, Y, Vx, Vy, Size, Spin; public bool Ice; }
 
-        private const double Zoom = 0.92, Height0 = 98 * Zoom, HalfWidth = 26;
+        private const double HalfWidth = 26;
+        private double Zoom => Math.Clamp((ActualHeight - _floor) / 107, 0.4, 0.92);
+        private double Height0 => 98 * Zoom;
         private static readonly Random Rng = new();
         private readonly Func<bool> _allowed;
         private readonly Func<AppVisualMode> _game;
-        private readonly double _floor, _left;
+        private readonly double _floor;
+        private readonly Func<(double Left, double Right)> _room;
+        private (double Left, double Right) _span;
         private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(33) };
         private readonly Shard[] _shards = new Shard[54];
         private double _x = -1, _target, _time, _moodTime, _until = 3;
@@ -34,10 +38,10 @@ namespace BethesdaTrTranslator.App
         internal Mood State { get; private set; } = Mood.Wave;
 
         /// <param name="floor">Ayakların alt kenardan yüksekliği.</param>
-        /// <param name="left">Gezebileceği alanın sol sınırı.</param>
-        public Snowman(Func<bool> allowed, Func<AppVisualMode> game, double floor, double left)
+        /// <param name="room">Yazı ve düğme olmayan boş aralık; yalnız burada gezer, sığmıyorsa görünmez.</param>
+        public Snowman(Func<bool> allowed, Func<AppVisualMode> game, double floor, Func<(double Left, double Right)> room)
         {
-            (_allowed, _game, _floor, _left) = (allowed, game, floor, left);
+            (_allowed, _game, _floor, _room) = (allowed, game, floor, room);
             Cursor = Cursors.Hand;
             RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
             _timer.Tick += (_, _) => Tick();
@@ -49,13 +53,17 @@ namespace BethesdaTrTranslator.App
         // Otomatikte yılbaşından sonra görünmez; Ayarlar'dan Yılbaşı ya da Kış seçilince geri gelir.
         private static bool Winter => SeasonField.Theme == SeasonTheme.Auto ? DateTime.Now.Month == 12 || NewYear : NewYear || SeasonField.Theme == SeasonTheme.Winter;
         private double Ground => ActualHeight - _floor;
-        private double MinX => _left + HalfWidth + 6;
-        private double MaxX => Math.Max(MinX + 1, ActualWidth - HalfWidth - 6);
+        private double MinX => _span.Left + HalfWidth + 6;
+        private double MaxX => Math.Max(MinX + 1, _span.Right - HalfWidth - 6);
+        private bool Fits => _span.Right - _span.Left > 2 * HalfWidth + 20;
+        private bool Talking => _words != null && _time < _sayUntil;
 
         private void Tick()
         {
             if (!Winter) { if (_drawn) InvalidateVisual(); return; }
             if (!_allowed() || ActualWidth < 200) return;
+            _span = _room();
+            if (!Fits) { if (_drawn) InvalidateVisual(); return; }
             // Bilgisayar yoğunken kareler seyrekleşse de hareketin hızı aynı kalır.
             double now = _clock.Elapsed.TotalSeconds, dt = Math.Clamp(now - _last, 0.01, 0.12);
             _last = now;
@@ -70,9 +78,11 @@ namespace BethesdaTrTranslator.App
             var game = _game();
             if (_x < 0) { _x = MinX + (MaxX - MinX) * 0.82; _hat = game; Say(game == AppVisualMode.Bethesda ? SnowmanTalk.Greeting(NewYear, _said) : SnowmanTalk.Game(game, _said), 8); }
             else if (game != _hat) { _hat = game; if (game != AppVisualMode.Bethesda && State is not (Mood.Burst or Mood.Gather)) Say(SnowmanTalk.Game(game, _said), 6); }
+            else if (_next is { } n && !Talking && State is not (Mood.Burst or Mood.Gather or Mood.Flee)) { _next = null; Say(n.Text, n.Seconds, n.Link); }
             else if (_time > _nextTalk && State is Mood.Walk or Mood.Rest) Say(SnowmanTalk.For(_hat, NewYear, _said), 8);
             switch (State)
             {
+                case Mood.Walk when Talking: break; // konuşurken durur, balon yanında kalır
                 case Mood.Walk:
                     _facing = _target > _x ? 1 : -1;
                     _x += _facing * 30 * dt;
@@ -107,10 +117,18 @@ namespace BethesdaTrTranslator.App
         private string _said = string.Empty;
         private double _sayFrom, _sayUntil, _nextTalk, _teased = -1;
         private FormattedText? _words;
-        internal void Say(string text, double seconds)
+        private Action? _link;
+        private (string Text, double Seconds, Action? Link)? _next;
+        /// <summary>Şimdiki söz bitince söylenir.</summary>
+        internal void Next(string text, double seconds, Action? link) => _next = (text, seconds, link);
+        private Rect _bubble;
+        /// <param name="link">Doluysa balona tıklanınca çalışır.</param>
+        internal void Say(string text, double seconds, Action? link = null)
         {
+            _link = link;
+            double wide = Math.Max(_x - HalfWidth - _span.Left, _span.Right - _x - HalfWidth) - 40; // yandaki boşluk
             (_said, _sayFrom, _sayUntil, _nextTalk) = (text, _time, _time + seconds, _time + seconds + 40 + Rng.NextDouble() * 25);
-            _words = new FormattedText(text, System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 13, Ink, VisualTreeHelper.GetDpi(this).PixelsPerDip) { MaxTextWidth = 236, LineHeight = 18 };
+            _words = new FormattedText(text, System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 12, Ink, VisualTreeHelper.GetDpi(this).PixelsPerDip) { MaxTextWidth = Math.Clamp(wide, 90, 330), LineHeight = 15.5, MaxLineCount = 4, Trimming = TextTrimming.WordEllipsis };
         }
 
         /// <summary>İlk tıklama kaçırır; kaçarken ya da hemen ardından gelen ikinci tıklama dağıtır.</summary>
@@ -140,15 +158,21 @@ namespace BethesdaTrTranslator.App
 
         // Yalnız gövdesi tıklanır; altındaki düğmeler çalışmaya devam eder.
         protected override HitTestResult? HitTestCore(PointHitTestParameters p) =>
-            Winter && _allowed() && State is not (Mood.Burst or Mood.Gather) && Math.Abs(p.HitPoint.X - _x) < HalfWidth - 2 && p.HitPoint.Y < Ground && p.HitPoint.Y > Ground - Height0 + 8 ? new PointHitTestResult(this, p.HitPoint) : null;
+            _drawn && _link != null && Talking && _bubble.Contains(p.HitPoint) ? new PointHitTestResult(this, p.HitPoint) :
+            Winter && Fits && _allowed() && State is not (Mood.Burst or Mood.Gather) && Math.Abs(p.HitPoint.X - _x) < HalfWidth - 2 && p.HitPoint.Y < Ground && p.HitPoint.Y > Ground - Height0 + 8 ? new PointHitTestResult(this, p.HitPoint) : null;
 
-        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e) { Poke(e.GetPosition(this).X); e.Handled = true; }
+        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            if (_link is { } open && Talking && _bubble.Contains(e.GetPosition(this))) { _sayUntil = _time; open(); return; }
+            Poke(e.GetPosition(this).X);
+        }
 
         internal Point Center => new(_x, Ground - 38);
 
         protected override void OnRender(DrawingContext dc)
         {
-            _drawn = Winter && _x >= 0;
+            _drawn = Winter && _x >= 0 && Fits;
             if (!_drawn) return;
             dc.PushTransform(new TranslateTransform(_x, Ground));
             dc.PushTransform(new ScaleTransform(Zoom, Zoom));
@@ -161,27 +185,30 @@ namespace BethesdaTrTranslator.App
             if (_words != null && _time < _sayUntil) DrawBubble(dc, _words);
         }
 
-        /// <summary>Konuşma balonu başın üstünde durur, pencerenin kenarından taşmaz, tıklamayı engellemez.</summary>
+        /// <summary>Konuşma balonu kardan adamın yanında, boş aralığın içinde durur; hiçbir yazının üstüne gelmez.</summary>
         private void DrawBubble(DrawingContext dc, FormattedText words)
         {
             double show = Math.Clamp(Math.Min((_time - _sayFrom) / 0.25, (_sayUntil - _time) / 0.35), 0, 1);
-            double w = words.Width + 28, h = words.Height + 20, tip = Ground - 112 * Zoom;
-            double left = Math.Clamp(_x - w * 0.4, _left + 8, Math.Max(_left + 8, ActualWidth - w - 8)), tail = Math.Clamp(_x, left + 20, left + w - 20);
-            var tailShape = new StreamGeometry();
-            using (var c = tailShape.Open()) { c.BeginFigure(new Point(tail - 8, tip - 13), true, true); c.LineTo(new Point(tail + 8, tip - 13), true, true); c.LineTo(new Point(_x, tip), true, true); }
-            tailShape.Freeze();
-            var bubble = Geometry.Combine(new RectangleGeometry(new Rect(left, tip - 12 - h, w, h), 11, 11), tailShape, GeometryCombineMode.Union, null);
+            double w = words.Width + 24, h = words.Height + 12, gap = HalfWidth + 12;
+            bool onLeft = _x - _span.Left >= _span.Right - _x;
+            double left = onLeft ? _x - gap - w : _x + gap;
+            if (left < _span.Left || left + w > _span.Right) return; // kaçarken yer kalmayabilir
+            double top = Math.Clamp(Ground - 58 * Zoom - h / 2, 0, Math.Max(0, ActualHeight - h)), mouth = Ground - 54 * Zoom, edge = onLeft ? left + w : left, way = onLeft ? 1 : -1;
+            _bubble = new Rect(left, top, w, h);
+            var tail = new StreamGeometry();
+            using (var c = tail.Open()) { c.BeginFigure(new Point(edge - way, mouth - 6), true, true); c.LineTo(new Point(edge - way, mouth + 6), true, true); c.LineTo(new Point(edge + way * 9, mouth), true, true); }
+            tail.Freeze();
+            var bubble = Geometry.Combine(new RectangleGeometry(_bubble, 9, 9), tail, GeometryCombineMode.Union, null);
             dc.PushOpacity(show);
-            dc.PushTransform(new TranslateTransform(0, (1 - show) * 8));
-            dc.PushTransform(new TranslateTransform(2, 4));
+            dc.PushTransform(new TranslateTransform((1 - show) * 8 * way, 0));
+            dc.PushTransform(new TranslateTransform(1, 2));
             dc.DrawGeometry(BubbleShadow, null, bubble);
             dc.Pop();
             dc.DrawGeometry(BubbleFill, BubbleEdge, bubble);
-            dc.DrawText(words, new Point(left + 14, tip - 12 - h + 10));
+            dc.DrawText(words, new Point(left + 12, top + 6));
             dc.Pop();
             dc.Pop();
         }
-
         private struct Rocket { public double X, Y, Delay, Reach, Turn; public int Colour; }
         private readonly Rocket[] _rockets = new Rocket[6];
         private bool _party;
@@ -236,7 +263,7 @@ namespace BethesdaTrTranslator.App
 
         private void DrawBody(DrawingContext dc)
         {
-            bool flee = State == Mood.Flee, moving = flee || State == Mood.Walk;
+            bool flee = State == Mood.Flee, moving = flee || State == Mood.Walk && !Talking;
             double hop = moving ? Math.Abs(Math.Sin(_time * (flee ? 13 : 5))) * (flee ? 11 : 3.5) : 0;
             double lean = flee ? _facing * 10 : moving ? Math.Sin(_time * 5) * 3 : State == Mood.Wave ? Math.Sin(_time * 4) * 2 : 0;
             // Nefes: gövde duruyorken belli belirsiz esner.
@@ -351,7 +378,8 @@ namespace BethesdaTrTranslator.App
             AppVisualMode.Fallout4 => "atom",
             AppVisualMode.FalloutNV => "kumarbaz",
             AppVisualMode.Fallout3 => "pilot",
-            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "buyucu",
+            AppVisualMode.OblivionClassic => "kizil",
+            AppVisualMode.OblivionRemastered => "buyucu",
             AppVisualMode.Fallout76 when day.Month == 10 => "cadi",
             AppVisualMode.Fallout76 when day.Month == 12 || day.Month == 1 && day.Day <= 7 => "noel",
             AppVisualMode.Fallout76 => "madenci",

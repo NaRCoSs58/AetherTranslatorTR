@@ -269,6 +269,7 @@ namespace BethesdaTrTranslator.App
             T("pre-theme");
             ApplyVisualTheme(AppVisualMode.Bethesda, animate: false);
             StartPortalStage();
+            KeepWindowPlacement();
             AttachPortalCardInteractions(); // kart ve düğme renkleri ilk çizimden önce hazır olsun (soluk → renkli sıçraması olmasın)
             T("theme-done");
 
@@ -4753,6 +4754,7 @@ namespace BethesdaTrTranslator.App
                 }
                 // Hangi oyunun sayfası açık olursa olsun, biten her işlem kendi bildirimini ve müziğini alır.
                 NotificationService.QueueCompletionSound(profile.GameType, _musicService.Volume);
+                if (runApproved && !notInstalled) CelebrateTranslation();
                 ShowSystemNotice(job.Card.GameName + " — " + (modInPlace != null && runApproved ? "modlar Türkçe" : notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved, profile.GameType);
             }
             catch (OperationCanceledException)
@@ -4812,6 +4814,7 @@ namespace BethesdaTrTranslator.App
         private void UpdateTranslationControlAvailability()
         {
             if (!IsLoaded || Dispatcher.HasShutdownStarted) return;
+            SnowmanTalk.Working = _translationJobs.Count > 0;
             bool currentRunning = _isRunning;
             BtnStartTop.IsEnabled = !currentRunning;
             BtnStartMods.IsEnabled = !currentRunning;
