@@ -1,0 +1,30 @@
+# Fallout 76 Türkçe hazırlığı
+
+Hazırlık 25.12.2026'da yapıldı; oyun dosyalarına dokunulmadı. Deneme 26.12.2026 öğleden sonra.
+
+## Oyunun kuralı
+
+- Bethesda desteği: Fallout 76 modları, eklentileri ve üçüncü taraf programları **desteklemez**; kullanılırsa oyun düzgün çalışmayabilir. Hile, istismar ve hack hizmet koşullarının ihlalidir. ([Bethesda Destek 44429](https://help.bethesda.net/app/answers/detail/a_id/44429/))
+- Salt metin değiştiren yamaya özel, yazılı bir izin yoktur. Oyuncular arayüz ve metin modlarının genelde sorun çıkarmadığını yazıyor, ama bu bir güvence değildir. 2018 sonunda üçüncü taraf araç nedeniyle hesap kapatmalar oldu. ([Game Informer](https://gameinformer.com/2018/12/26/bethesda-allegedly-asking-banned-fallout-76-mod-users-to-write-personal-essays))
+- Sonuç: risk düşük görünüyor, **sıfır değil**. Kurulumdan önce kullanıcıya sorulur.
+
+## Ölçülen durum (oyun yapısı 27263464)
+
+| Tablo | Oyundaki satır | Topluluk yamasında karşılığı farklı olan |
+|---|---|---|
+| strings | 166.663 | 138.175 |
+| dlstrings | 21.200 | 21.036 |
+| ilstrings | 70.485 | 69.996 |
+
+- Yama, oyunun şu anki bütün satır kimliklerini içeriyor. Geri kalan satırlar resmî metinle aynı; ad mı, çevrilmemiş mi oldukları ayrıca denetlenecek.
+- Oyunun `Data\strings` klasöründe zaten iki tablo var; 933 satırı resmî metinden farklı (kurulu modların kendi yazıları). Bunlar korunmalı.
+
+## Yapılacaklar
+
+1. Oyun kapalıyken `Data\strings` yedeklenir.
+2. Türkçe satırlar yalnız resmî metinle aynı duran satırlara yazılır; modların değiştirdiği 933 satır olduğu gibi kalır.
+3. **Dokunulmayacaklar:** resmî `SeventySix - Localization.ba2`, öteki `.ba2` dosyaları, `Fallout76Custom.ini`, `Fallout76Prefs.ini`, kurulu modlar.
+4. Oyunun kendi yazı tipinde `ı İ ş Ş ğ Ğ` var mı bakılır; yoksa kutucuk çıkmaması için ayrıca çözülür, harfler bozularak geçilmez.
+5. Topluluk yaması depoya ya da indirme dosyasına konmaz.
+6. Oyun açılır: ana menü, Pip-Boy, bir görev ve bir konuşma denetlenir. Sorun çıkarsa yedek geri yüklenir.
+7. Oyun her güncellendiğinde yeni satırlar İngilizce eklenir (`OnlineTextTable`), "LOOKUP FAILED" çıkmaz.

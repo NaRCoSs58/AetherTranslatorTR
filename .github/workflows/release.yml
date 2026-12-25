@@ -30,6 +30,13 @@ jobs:
           --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false -o publish\AetherTranslatorTR
 
+      - name: İmzala (sertifika yoksa atlanır)
+        shell: pwsh
+        env:
+          AETHER_SIGN_PFX_BASE64: ${{ secrets.AETHER_SIGN_PFX_BASE64 }}
+          AETHER_SIGN_PFX_PASSWORD: ${{ secrets.AETHER_SIGN_PFX_PASSWORD }}
+        run: .\tools\imza\imzala.ps1 -File publish\AetherTranslatorTR\AetherTranslatorTR.exe
+
       - name: Paketle
         shell: pwsh
         run: |

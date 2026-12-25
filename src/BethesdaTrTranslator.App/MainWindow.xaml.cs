@@ -3115,6 +3115,16 @@ namespace BethesdaTrTranslator.App
             UpdateLayout();
             await CaptureAsync("01_portal.png");
 
+            PanelSettingsOverlay.Visibility = Visibility.Visible;
+            for (int i = 0; i < SettingsSections.Items.Count; i++)
+            {
+                SettingsSections.SelectedIndex = i;
+                await Task.Delay(i == 0 ? 700 : 150);
+                await CaptureAsync($"07_ayarlar_{i}.png");
+            }
+            SettingsSections.SelectedIndex = 0;
+            PanelSettingsOverlay.Visibility = Visibility.Collapsed;
+
             SetStage(AppVisualMode.Fallout4);
             await Task.Delay(1500);
             await CaptureAsync("01b_portal_fallout4.png");

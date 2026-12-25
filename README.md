@@ -52,7 +52,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 | **Önce / sonra (örnek veri)** | **İngilizce kalanları bulma** |
 | ![Önce / sonra](docs/screenshots/10_once_sonra.png) | ![İngilizce kalanlar](docs/screenshots/11_ingilizce_kalanlar.png) |
 | **Yılbaşı teması** | |
-| ![Yılbaşı teması](docs/screenshots/12_mevsim.png) | |
+| ![Yılbaşı teması](docs/screenshots/12_mevsim.png) | ![Ayarlar](docs/screenshots/13_ayarlar.png) |
 
 ## Özellikler
 

@@ -12,6 +12,8 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - [ ] Fallout 76'da metin onarımının oyun içinde denenmesi.
 
 - [ ] Oyuna ve mevsime göre değişen özgün bir maskot; daha sonra kıyafet, zırh ve silah seçimi, olabilirse kayıttaki donanımın yansıtılması.
+- [ ] **Fallout 76 Türkçe denemesi (26.12):** hazırlık bitti, adımlar [docs/FALLOUT76_PLANI.md](docs/FALLOUT76_PLANI.md) içinde.
+- [ ] İmza sertifikası seçilmesi: seçenekler [docs/IMZALAMA.md](docs/IMZALAMA.md) içinde.
 - [ ] En son: dosyaların imzalanması, kurulumlu ve kurulumsuz (taşınabilir) sürüm.
 
 **Düşünülenler**
@@ -27,12 +29,14 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 | Bellek boşaltma | Boşaltılan veri yeniden yüklenirken oyun takılabilir |
 | Ekran kartı hız aşırtma | Donanımı zorlar, bilgisayarı kilitleyebilir |
 | Sürücüyü kendiliğinden kurma | Yanlış sürücü riski; yalnız üreticinin sayfası açılır |
-| Fallout 76 çevirisi | Çevrim içi oyun; dosyaları ve ayarları değiştirilmez |
+| Fallout 76 çevirisi (şimdilik) | Çevrim içi oyun; deneme planı hazır, dosyaları henüz değiştirilmedi |
 | Oyuncuların sesini taklit etme | Yapay sesler hazır ve serbest seslerdir |
 | Çevrim dışı Mozilla çeviri modeli | Denendi, çeviri kalitesi yetersiz kaldı |
 
 ## 25.12.2026
 
+- **Ayarlar menüsü yenilendi:** Genel, Görünüm, Çeviri, Modlar ve ses, Müzik, API anahtarları ve Yapay zekâ bölümleri. Her satırda ad ve açıklama solda, eşit genişlikteki denetim sağda.
+- **İmzalama adımı hazır:** sertifika tanımlanınca yayın dosyası imzalanır; henüz sertifika yok, program imzasızdır.
 - **Game Optimizer her oyunu kendi sistem gereksinimine göre ayarlıyor.** Fallout 4 ve Skyrim Special Edition: 4 - 6 GB ekran belleğinde Dengeli, 8 GB ve üstünde Kaliteli. Fallout 3, New Vegas, Oblivion (2 GB) ve eski Skyrim (4 GB): Kaliteli.
 - Seçilen oyunun en düşük ve önerilen sistemi ekranda yazıyor; ekran kartı listesi de oyuna göre değişiyor.
 - **Oyunu programdan başlatma:** seçilen oyun doğru yerden açılır: Mod Organizer 2, Vortex, script yükleyicisi (SKSE, F4SE, NVSE, FOSE, OBSE), Quick Configuration (yalnız Fallout 76) ya da modsuz oyunda normal. Script modu olan oyun asla eklentisiz açılmaz. FPS ölçümü de aynı düğmeyle başlar.

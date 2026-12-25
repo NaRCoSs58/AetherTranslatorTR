@@ -224,6 +224,137 @@
             </Setter>
         </Style>
         <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource WrappedCheckBoxStyle}"/>
+        <!-- Ayarlar: soldaki bölüm düğmeleri, eşit genişlikte denetimli satırlar -->
+        <Style x:Key="SettingsTabs" TargetType="TabControl">
+            <Setter Property="TabStripPlacement" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,1,0" Padding="12,14">
+                                <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1"/>
+                            </Border>
+                            <ContentPresenter Grid.Column="1" ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SettingsTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource GameMenuFont}"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Bd" Height="40" Margin="0,0,0,4" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                CornerRadius="{DynamicResource ButtonCorner}">
+                            <Grid>
+                                <Border x:Name="Blade" Width="3" HorizontalAlignment="Left" Margin="0,8" Background="{DynamicResource AccentGold}" Opacity="0"/>
+                                <ContentPresenter ContentSource="Header" Margin="16,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BtnHoverFill}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentGoldHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgCardHover}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderSubtle}"/>
+                                <Setter TargetName="Blade" Property="Opacity" Value="1"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentGold}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SettingsPage" TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <!-- Kaydırma çubuğu içeriğin üstünde durur; çıkınca satırlar kaymaz -->
+                    <ControlTemplate TargetType="ScrollViewer">
+                        <Grid>
+                            <ScrollContentPresenter Margin="20,14,20,6"/>
+                            <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Width="8" MinWidth="8" Margin="0,14,6,6" Minimum="0"
+                                       Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                       Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}">
+                                <ScrollBar.Template>
+                                    <ControlTemplate TargetType="ScrollBar">
+                                        <Border Background="{DynamicResource BgInput}">
+                                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                                <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+                                                <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                                                <Track.Thumb>
+                                                    <Thumb MinHeight="30"><Thumb.Template><ControlTemplate TargetType="Thumb">
+                                                        <Border Background="{DynamicResource TextSecondary}" Opacity="0.65" CornerRadius="{DynamicResource ButtonCorner}"/>
+                                                    </ControlTemplate></Thumb.Template></Thumb>
+                                                </Track.Thumb>
+                                            </Track>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ScrollBar.Template>
+                            </ScrollBar>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SettingsPageTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentGold}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource GameHeadingFont}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <!-- Header = ad, Tag = açıklama, Content = sağdaki denetim -->
+        <Style x:Key="SettingsRow" TargetType="HeaderedContentControl">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="HeaderedContentControl">
+                        <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                CornerRadius="{DynamicResource ButtonCorner}" Padding="16,11" MinHeight="60">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="280"/></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                                    <TextBlock Text="{TemplateBinding Header}" Foreground="{DynamicResource TextPrimary}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="Desc" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{DynamicResource TextSecondary}"
+                                               FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="Desc" Property="Visibility" Value="Collapsed"/></Trigger>
+                            <Trigger Property="Tag" Value=""><Setter TargetName="Desc" Property="Visibility" Value="Collapsed"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Content.Visibility, RelativeSource={RelativeSource Self}}" Value="Collapsed">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SettingsSwitch" TargetType="CheckBox" BasedOn="{StaticResource WrappedCheckBoxStyle}">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,-9,0"/>
+        </Style>
     </Window.Resources>
 
     <!-- OUTER CHROME BORDER (HANDLES MAXIMIZED PADDING AUTOMATICALLY) -->
@@ -1452,155 +1583,211 @@
                 </Grid>
 
                 <Grid x:Name="PanelSettingsOverlay" Background="#CC040508" Visibility="Collapsed">
-                    <Border MaxWidth="900" MaxHeight="650" Margin="24" Background="#EC10131C" CornerRadius="0" Padding="20"
-                            BorderBrush="#64748B" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border MaxWidth="940" MaxHeight="640" Margin="20" Background="#F210131C" CornerRadius="{DynamicResource CardCorner}"
+                            BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="BETHESDA AYARLARI" Foreground="{DynamicResource AccentGold}" FontSize="17" FontWeight="Bold"
-                                       FontFamily="{DynamicResource GameHeadingFont}" Margin="0,0,0,12"/>
-                            <ScrollViewer Grid.Row="1" MaxHeight="520" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <Grid Margin="0,0,6,8">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                            <TextBlock Text="Görünüm ve erişilebilirlik" Foreground="{DynamicResource AccentGold}" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
-                            <TextBlock Text="Uygulama dili" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,0,0,3"/>
-                            <ComboBox x:Name="ApplicationLanguageCombo" SelectedIndex="0" Margin="0,0,0,6"><ComboBoxItem Content="Türkçe (tr-TR)"/></ComboBox>
-                            <TextBlock Text="Çeviri hedef dili" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,0,0,3"/>
-                            <ComboBox x:Name="TargetLanguageCombo" SelectedIndex="0" Margin="0,0,0,8"><ComboBoxItem Content="Türkçe (tr-TR)"/></ComboBox>
-                            <TextBlock Text="Uygulama yazı tipi (lisanslı Windows sistem fontları)" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,4"/>
-                            <ComboBox x:Name="ThemeFontCombo" SelectedIndex="0" Margin="0,0,0,6" SelectionChanged="ThemeFontCombo_SelectionChanged">
-                                <ComboBoxItem Content="Oyun temasına göre"/><ComboBoxItem Content="Segoe UI"/>
-                            </ComboBox>
-                            <TextBlock Text="Mevsim teması (ana ekran ve oyun ekranı)" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,4"/>
-                            <ComboBox x:Name="SettingsSeasonCombo" SelectedIndex="1" Margin="0,0,0,8" AutomationProperties.Name="Mevsim teması">
-                                <ComboBoxItem Content="Kapalı"/><ComboBoxItem Content="Mevsime göre (otomatik)"/><ComboBoxItem Content="Yılbaşı"/><ComboBoxItem Content="Kış"/><ComboBoxItem Content="İlkbahar"/><ComboBoxItem Content="Yaz"/><ComboBoxItem Content="Sonbahar"/>
-                            </ComboBox>
-                            <TextBlock Text="Yazı boyutu" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,2"/>
-                            <Slider x:Name="ThemeFontScaleSlider" Minimum="0.85" Maximum="1.25" Value="1" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="ThemeFontScaleSlider_ValueChanged" Margin="0,0,0,5"/>
-                            <WrapPanel Margin="0,0,0,8">
-                                <Button x:Name="ThemeAccentButton" Content="Vurgu rengi" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,6,4" Click="BtnPickAccentColor_Click"/>
-                                <Button x:Name="ThemeBackgroundButton" Content="Arka plan" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,6,4" Click="BtnPickBackgroundColor_Click"/>
-                                <Button x:Name="ThemeTextButton" Content="Metin rengi" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,6,4" Click="BtnPickTextColor_Click"/>
-                                <Button Content="Varsayılan görünüm" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,0,4" Click="BtnResetAppearance_Click"/>
-                            </WrapPanel>
-                            <TextBlock Text="Uygulamayı kapatınca tüm arka plan süreçleri sonlanır." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                            <Button Content="Sözlük &amp; Yedek..." Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="0,0,0,4" HorizontalAlignment="Left" Click="BtnOpenGlossaryFromSettings_Click"/>
-                            <Button Content="Mod klasörü ekle..." Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="0,0,0,8" HorizontalAlignment="Left" Click="BtnAddModFolder_Click"/>
-                            <TextBlock Text="Mod desteği" Foreground="{DynamicResource AccentGold}" FontSize="13" FontWeight="Bold" Margin="0,4,0,6"/>
-                            <CheckBox x:Name="ChkIncludeModsSettings" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,4"
-                                      Checked="IncludeModsSettings_Changed" Unchecked="IncludeModsSettings_Changed"
-                                      Content="Modları da Türkçe yap (MO2 / Vortex)"/>
-                            <TextBlock Text="Oyun ekranındaki kutuyla aynı ayardır. Modlara dokunulmaz; çeviri ayrı bir mod olarak üretilir." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                            <Separator Margin="0,2,0,10"/>
-                            <TextBlock Text="Çeviri motoru" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
-                            <ComboBox x:Name="SettingsEngineCombo" SelectedIndex="0" Margin="0,0,0,12" SelectionChanged="SettingsEngineCombo_SelectionChanged">
-                                <ComboBoxItem Content="Otomatik Mod (tüm çeviri motorları)"/>
-                                <ComboBoxItem Content="DeepL API + hibrit (anahtarla kota kullanır)"/>
-                                <ComboBoxItem Content="Bing"/>
-                                <ComboBoxItem Content="Google"/>
-                                <ComboBoxItem Content="Yedek motorlar"/>
-                                <ComboBoxItem Content="DeepL API — anahtar gerekli; kota kullanır"/>
-                                <ComboBoxItem Content="Google Cloud Translation API (ücretli)"/>
-                                <ComboBoxItem Content="Azure Translator API (ücretli)"/>
-                            </ComboBox>
-                            <TextBlock Text="Kalite profili" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
-                            <ComboBox x:Name="SettingsQualityCombo" SelectedIndex="1" Margin="0,0,0,8" SelectionChanged="SettingsQualityCombo_SelectionChanged">
-                                <ComboBoxItem Content="Hızlı"/>
-                                <ComboBoxItem Content="Dengeli (varsayılan)"/>
-                                <ComboBoxItem Content="Profesyonel"/>
-                                <ComboBoxItem Content="Ultra Kalite"/>
-                                <ComboBoxItem Content="Akıllı Otomatik"/>
-                            </ComboBox>
-                            <CheckBox x:Name="SettingsFallbackCheck" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10" Checked="EngineFallback_Changed" Unchecked="EngineFallback_Changed">
-                                <TextBlock Text="Tek motor hata verirse alternatif ücretsiz motorları kullan" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <CheckBox x:Name="SettingsMinimizeToTrayCheck" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
-                                <TextBlock Text="Kapatınca / küçültünce görev çubuğu tepsisine gizle (sağ tık: Göster / Çıkış)" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <CheckBox x:Name="SettingsAutoModsCheck" IsChecked="False" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
-                                <TextBlock Text="Modları otomatik Türkçeleştir (yeni ve güncellenen modlar açılışta ve arka planda çevrilir; oyun güncellenince yeniden kontrol edilir)" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <CheckBox x:Name="SettingsAutoPluginsCheck" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,10">
-                                <TextBlock Text="Kapalı eklentileri (ESM / ESP / ESL) otomatik etkinleştir (Vortex'te devre dışı kalan eklenti yeniden açılır; gerektirdiği dosya eksik olan açılmaz)" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <Button x:Name="SettingsVoiceButton" Content="Yapay sesi kur (100 MB)" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,5" Click="SettingsVoiceButton_Click"/>
-                            <TextBlock x:Name="SettingsVoiceStatus" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
-                            <Button x:Name="SettingsStoryButton" Content="Skyrim: ek hikâyeyi kur" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,5" Click="SettingsStoryButton_Click"/>
-                            <TextBlock x:Name="SettingsStoryStatus" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
-                            <TextBlock Text="Etkin oyun için anlatım profili" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
-                            <ComboBox x:Name="SettingsCharacterProfileCombo" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="SettingsCharacterProfileCombo_SelectionChanged">
-                                <ComboBoxItem Content="Oyunun aslına sadık (önerilen)"/><ComboBoxItem Content="Tarihsel / destansı"/><ComboBoxItem Content="Resmî / askerî"/><ComboBoxItem Content="Gerçekçi / gündelik"/>
-                            </ComboBox>
-                            <TextBlock Text="Konuşma, kitap, not ve görev metinlerinin dilini belirler; eşya, büyü, menü ve yer adlarına dokunmaz. Bütün çeviri motorlarında çalışır. Değiştirdikten sonra Oyunu Çevir veya Modları Çevir'i bir kez çalıştırın." Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <Border Grid.Row="0" Padding="28,16" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1">
+                                <TextBlock Text="AYARLAR" Foreground="{DynamicResource AccentGold}" FontSize="18" FontWeight="Bold" FontFamily="{DynamicResource GameHeadingFont}"/>
+                            </Border>
+                            <!-- Bu iki yazıyı kod doldurur; satırların açıklaması buradan okur -->
+                            <TextBlock x:Name="SettingsVoiceStatus" Visibility="Collapsed"/>
+                            <TextBlock x:Name="SettingsStoryStatus" Visibility="Collapsed"/>
+                            <TabControl x:Name="SettingsSections" Grid.Row="1" Style="{StaticResource SettingsTabs}">
+                                <TabItem Header="Genel" Style="{StaticResource SettingsTab}">
+                                <ScrollViewer Style="{StaticResource SettingsPage}"><StackPanel>
+                            <TextBlock Text="Genel" Style="{StaticResource SettingsPageTitle}"/>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Uygulama dili" Tag="Program menülerinin dili.">
+                                <ComboBox x:Name="ApplicationLanguageCombo" SelectedIndex="0" Height="32" AutomationProperties.Name="Uygulama dili">
+                                    <ComboBoxItem Content="Türkçe (tr-TR)"/>
+                                </ComboBox>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Çeviri hedef dili" Tag="Oyun ve mod metinleri bu dile çevrilir.">
+                                <ComboBox x:Name="TargetLanguageCombo" SelectedIndex="0" Height="32" AutomationProperties.Name="Çeviri hedef dili">
+                                    <ComboBoxItem Content="Türkçe (tr-TR)"/>
+                                </ComboBox>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Görev çubuğu tepsisine gizle" Tag="Kapatınca veya küçültünce tepside çalışmayı sürdürür (sağ tık: Göster / Çıkış). Kapalıyken uygulamadan çıkınca bütün arka plan işleri de sonlanır.">
+                                <CheckBox x:Name="SettingsMinimizeToTrayCheck" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Görev çubuğu tepsisine gizle"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Sözlük ve yedekler" Tag="Özel sözlüğü düzenle, eski yedekleri geri yükle.">
+                                <Button Content="Sözlük &amp; Yedek…" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="BtnOpenGlossaryFromSettings_Click"/>
+                            </HeaderedContentControl>
+                                </StackPanel></ScrollViewer>
+                                </TabItem>
+                                <TabItem Header="Görünüm" Style="{StaticResource SettingsTab}">
+                                <ScrollViewer Style="{StaticResource SettingsPage}"><StackPanel>
+                            <TextBlock Text="Görünüm" Style="{StaticResource SettingsPageTitle}"/>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Mevsim teması" Tag="Ana ekranda ve oyun ekranında görünür.">
+                                <ComboBox x:Name="SettingsSeasonCombo" SelectedIndex="1" Height="32" AutomationProperties.Name="Mevsim teması">
+                                    <ComboBoxItem Content="Kapalı"/>
+                                    <ComboBoxItem Content="Mevsime göre (otomatik)"/>
+                                    <ComboBoxItem Content="Yılbaşı"/>
+                                    <ComboBoxItem Content="Kış"/>
+                                    <ComboBoxItem Content="İlkbahar"/>
+                                    <ComboBoxItem Content="Yaz"/>
+                                    <ComboBoxItem Content="Sonbahar"/>
+                                </ComboBox>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Yazı tipi" Tag="Uygulamanın kendi yazı tipi; oyunları etkilemez.">
+                                <ComboBox x:Name="ThemeFontCombo" SelectedIndex="0" Height="32" AutomationProperties.Name="Yazı tipi" SelectionChanged="ThemeFontCombo_SelectionChanged">
+                                    <ComboBoxItem Content="Oyun temasına göre"/>
+                                    <ComboBoxItem Content="Segoe UI"/>
+                                </ComboBox>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Yazı boyutu" Tag="Sola kaydırınca küçülür, sağa kaydırınca büyür.">
+                                <Slider x:Name="ThemeFontScaleSlider" Minimum="0.85" Maximum="1.25" Value="1" TickFrequency="0.05" IsSnapToTickEnabled="True" AutomationProperties.Name="Yazı boyutu" ValueChanged="ThemeFontScaleSlider_ValueChanged"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Renkler" Tag="Seçtiğin renk düğmenin üstünde görünür.">
+                                <UniformGrid Columns="3" Margin="-3,0">
+                                    <Button x:Name="ThemeAccentButton" Content="Vurgu" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="3,0" Click="BtnPickAccentColor_Click"/>
+                                    <Button x:Name="ThemeBackgroundButton" Content="Arka plan" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="3,0" Click="BtnPickBackgroundColor_Click"/>
+                                    <Button x:Name="ThemeTextButton" Content="Metin" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="3,0" Click="BtnPickTextColor_Click"/>
+                                </UniformGrid>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Varsayılan görünüm" Tag="Yazı tipini, boyutu ve renkleri ilk hâline döndürür.">
+                                <Button Content="Varsayılana dön" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="BtnResetAppearance_Click"/>
+                            </HeaderedContentControl>
+                                </StackPanel></ScrollViewer>
+                                </TabItem>
+                                <TabItem Header="Çeviri" Style="{StaticResource SettingsTab}">
+                                <ScrollViewer Style="{StaticResource SettingsPage}"><StackPanel>
+                            <TextBlock Text="Çeviri" Style="{StaticResource SettingsPageTitle}"/>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Çeviri motoru" Tag="Otomatik Mod bütün motorları birlikte kullanır.">
+                                <ComboBox x:Name="SettingsEngineCombo" SelectedIndex="0" Height="32" AutomationProperties.Name="Çeviri motoru" SelectionChanged="SettingsEngineCombo_SelectionChanged">
+                                    <ComboBoxItem Content="Otomatik Mod (tüm çeviri motorları)"/>
+                                    <ComboBoxItem Content="DeepL API + hibrit (anahtarla kota kullanır)"/>
+                                    <ComboBoxItem Content="Bing"/>
+                                    <ComboBoxItem Content="Google"/>
+                                    <ComboBoxItem Content="Yedek motorlar"/>
+                                    <ComboBoxItem Content="DeepL API — anahtar gerekli; kota kullanır"/>
+                                    <ComboBoxItem Content="Google Cloud Translation API (ücretli)"/>
+                                    <ComboBoxItem Content="Azure Translator API (ücretli)"/>
+                                </ComboBox>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Kalite profili" Tag="Yüksek kalite daha uzun sürer.">
+                                <ComboBox x:Name="SettingsQualityCombo" SelectedIndex="1" Height="32" AutomationProperties.Name="Kalite profili" SelectionChanged="SettingsQualityCombo_SelectionChanged">
+                                    <ComboBoxItem Content="Hızlı"/>
+                                    <ComboBoxItem Content="Dengeli (varsayılan)"/>
+                                    <ComboBoxItem Content="Profesyonel"/>
+                                    <ComboBoxItem Content="Ultra Kalite"/>
+                                    <ComboBoxItem Content="Akıllı Otomatik"/>
+                                </ComboBox>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Yedek motorlara geç" Tag="Tek motor hata verirse öteki ücretsiz motorları kullanır.">
+                                <CheckBox x:Name="SettingsFallbackCheck" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Yedek motorlara geç" Checked="EngineFallback_Changed" Unchecked="EngineFallback_Changed"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Anlatım profili (etkin oyun)" Tag="Konuşma, kitap, not ve görev metinlerinin dilini belirler; eşya, büyü, menü ve yer adlarına dokunmaz. Değiştirdikten sonra Oyunu Çevir veya Modları Çevir'i bir kez çalıştır.">
+                                <ComboBox x:Name="SettingsCharacterProfileCombo" SelectedIndex="0" Height="32" AutomationProperties.Name="Anlatım profili (etkin oyun)" SelectionChanged="SettingsCharacterProfileCombo_SelectionChanged">
+                                    <ComboBoxItem Content="Oyunun aslına sadık (önerilen)"/>
+                                    <ComboBoxItem Content="Tarihsel / destansı"/>
+                                    <ComboBoxItem Content="Resmî / askerî"/>
+                                    <ComboBoxItem Content="Gerçekçi / gündelik"/>
+                                </ComboBox>
+                            </HeaderedContentControl>
+                                </StackPanel></ScrollViewer>
+                                </TabItem>
+                                <TabItem Header="Modlar ve ses" Style="{StaticResource SettingsTab}">
+                                <ScrollViewer Style="{StaticResource SettingsPage}"><StackPanel>
+                            <TextBlock Text="Modlar ve ses" Style="{StaticResource SettingsPageTitle}"/>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Modları da Türkçe yap" Tag="MO2 ve Vortex modları. Oyun ekranındaki kutuyla aynı ayardır; modlara dokunulmaz, çeviri ayrı bir mod olarak üretilir.">
+                                <CheckBox x:Name="ChkIncludeModsSettings" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Modları da Türkçe yap" Checked="IncludeModsSettings_Changed" Unchecked="IncludeModsSettings_Changed"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Modları otomatik Türkçeleştir" Tag="Yeni ve güncellenen modlar açılışta ve arka planda çevrilir; oyun güncellenince yeniden denetlenir.">
+                                <CheckBox x:Name="SettingsAutoModsCheck" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Modları otomatik Türkçeleştir"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Kapalı eklentileri otomatik etkinleştir" Tag="ESM, ESP ve ESL dosyaları. Senin kapattığın eklenti kapalı kalır; gerektirdiği dosya eksik olan açılmaz.">
+                                <CheckBox x:Name="SettingsAutoPluginsCheck" IsChecked="True" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Kapalı eklentileri otomatik etkinleştir"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Mod klasörü" Tag="Başka bir yerdeki mod klasörünü listeye ekler.">
+                                <Button Content="Mod klasörü ekle…" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="BtnAddModFolder_Click"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Yapay ses" Tag="{Binding Text, ElementName=SettingsVoiceStatus}">
+                                <Button x:Name="SettingsVoiceButton" Content="Yapay sesi kur (100 MB)" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="SettingsVoiceButton_Click"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Skyrim ek hikâyesi" Tag="{Binding Text, ElementName=SettingsStoryStatus}">
+                                <Button x:Name="SettingsStoryButton" Content="Skyrim: ek hikâyeyi kur" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="SettingsStoryButton_Click"/>
+                            </HeaderedContentControl>
+                                </StackPanel></ScrollViewer>
+                                </TabItem>
+                                <TabItem Header="Müzik" Style="{StaticResource SettingsTab}">
+                                <ScrollViewer Style="{StaticResource SettingsPage}"><StackPanel>
+                            <TextBlock Text="Müzik" Style="{StaticResource SettingsPageTitle}"/>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Müzik klasörü" Tag="Oyun adına göre alt klasör kullanılır.">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="84"/></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="SettingsMusicFolderPath" Height="32" Padding="8,5" VerticalContentAlignment="Center" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" AutomationProperties.Name="Müzik klasörü"/>
+                                    <Button Grid.Column="1" Content="Klasör…" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="6,0,0,0" Click="BtnBrowseMusicFolder_Click"/>
+                                </Grid>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Kendi MP3 listemi kullan" Tag="Seçili oyunda yerel MP3 listesi çalar.">
+                                <CheckBox x:Name="SettingsMusicUseLocalFiles" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Kendi MP3 listemi kullan" Checked="MusicSource_Changed" Unchecked="MusicSource_Changed"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Rastgele çal" Tag="Seçili oyunun müzik listesinde geçerlidir.">
+                                <CheckBox x:Name="SettingsMusicShuffleEnabled" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Rastgele çal" Checked="SettingsMusicShuffle_Changed" Unchecked="SettingsMusicShuffle_Changed"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Çalma listesi" Tag="Seçtiğin parça hemen çalar.">
+                                <ComboBox x:Name="SettingsMusicTrackPicker" Height="32" AutomationProperties.Name="Çalma listesi" SelectionChanged="MusicTrackPicker_SelectionChanged"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Müzik dosyaları" Tag="Listeye yeni parça ekle veya klasörü aç.">
+                                <UniformGrid Columns="2" Margin="-3,0">
+                                    <Button Content="MP3 ekle…" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="3,0" Click="BtnMusicImport_Click"/>
+                                    <Button Content="Klasörü aç" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="3,0" Click="BtnOpenMusicFolder_Click"/>
+                                </UniformGrid>
+                            </HeaderedContentControl>
+                                </StackPanel></ScrollViewer>
+                                </TabItem>
+                                <TabItem Header="API anahtarları" Style="{StaticResource SettingsTab}">
+                                <ScrollViewer Style="{StaticResource SettingsPage}"><StackPanel>
+                            <TextBlock Text="API anahtarları (isteğe bağlı)" Style="{StaticResource SettingsPageTitle}"/>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="DeepL" Tag="Free (:fx ile biter) veya Pro anahtarı. Girilirse Otomatik Mod ve DeepL seçenekleri kullanır; girilmezse atlanır.">
+                                <StackPanel>
+                                    <PasswordBox x:Name="SettingsDeepLApiKey" Height="32" Padding="8,5" VerticalContentAlignment="Center" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" AutomationProperties.Name="DeepL anahtarı"/>
+                                    <Button Content="DeepL bağlantısını sına" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="0,6,0,0" Click="BtnTestDeepL_Click"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="0,0,0,0">
-                            <TextBlock Text="API sağlayıcıları" Foreground="{DynamicResource AccentGold}" FontSize="13" FontWeight="Bold" Margin="0,0,0,8"/>
-                            <TextBlock Text="DeepL Free (:fx) veya Pro API anahtarı" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
-                            <PasswordBox x:Name="SettingsDeepLApiKey" Height="32" Padding="8,5" Background="{DynamicResource BgInput}"
-                                         Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}"
-                                         ToolTip="Free anahtarı genellikle :fx ile biter; Pro anahtarını da buraya girebilirsiniz."/>
-                            <TextBlock Text="Anahtar girildiyse Otomatik Mod ve DeepL seçenekleri onu kullanır; girilmediyse atlanır. Anahtar DPAPI ile korunur." Foreground="{DynamicResource TextSecondary}"
-                                       FontSize="10.5" TextWrapping="Wrap" Margin="0,5,0,10"/>
-                            <TextBlock Text="Google Cloud Translation API anahtarı" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
-                            <PasswordBox x:Name="SettingsGoogleCloudApiKey" Height="32" Padding="8,5" Background="{DynamicResource BgInput}"
-                                         Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}"/>
-                            <TextBlock Text="Google Cloud projesinde Translation API ve faturalandırma etkin olmalı. Anahtar DPAPI ile korunur." Foreground="{DynamicResource TextSecondary}"
-                                       FontSize="10.5" TextWrapping="Wrap" Margin="0,5,0,10"/>
-                            <TextBlock Text="Azure Translator anahtarı ve bölgesi" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,5"/>
-                            <PasswordBox x:Name="SettingsAzureApiKey" Height="32" Padding="8,5" Background="{DynamicResource BgInput}"
-                                         Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}"/>
-                            <TextBox x:Name="SettingsAzureRegion" Height="30" Padding="8,5" Margin="0,6,0,0"
-                                     Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
-                                     BorderBrush="{DynamicResource BorderSubtle}" ToolTip="Örnek: westeurope; global kaynaklarda boş bırakılabilir."/>
-                            <TextBlock Text="Azure Translator kaynak anahtarı DPAPI ile korunur. Test isteği sağlayıcı kotasını kullanabilir." Foreground="{DynamicResource TextSecondary}"
-                                       FontSize="10.5" TextWrapping="Wrap" Margin="0,5,0,10"/>
-                            <TextBlock x:Name="SettingsDeepLStatus" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                            <Separator Margin="0,2,0,10"/>
-                            <TextBlock Text="MP3 / oyun müzikleri" Foreground="{DynamicResource AccentGold}" FontSize="13" FontWeight="Bold" Margin="0,0,0,7"/>
-                            <TextBlock Text="Yerel müzik kitaplığı klasörü (oyun adına göre alt klasör kullanılır)" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                            <Grid Margin="0,0,0,6">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBox x:Name="SettingsMusicFolderPath" Height="30" Padding="7,5" VerticalContentAlignment="Center"
-                                         Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}"/>
-                                <Button Grid.Column="1" Content="Klasör…" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="6,0,0,0" Click="BtnBrowseMusicFolder_Click"/>
-                            </Grid>
-                            <CheckBox x:Name="SettingsMusicUseLocalFiles" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,7"
-                                      Checked="MusicSource_Changed" Unchecked="MusicSource_Changed">
-                                <TextBlock Text="Seçili oyunda yerel MP3 listesini kullan" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <CheckBox x:Name="SettingsMusicShuffleEnabled" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,7"
-                                      Checked="SettingsMusicShuffle_Changed" Unchecked="SettingsMusicShuffle_Changed">
-                                <TextBlock Text="Rastgele çalma (seçili oyunun müzik listesinde)" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <TextBlock Text="Seçili oyun çalma listesi" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,0,0,4"/>
-                            <ComboBox x:Name="SettingsMusicTrackPicker" Height="29" Margin="0,0,0,6" FontSize="11"
-                                      SelectionChanged="MusicTrackPicker_SelectionChanged" ToolTip="Seçili parçayı oynatır"/>
-                            <WrapPanel Margin="0,0,0,9">
-                                <Button Content="MP3 ekle…" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,6,0" Click="BtnMusicImport_Click"/>
-                                <Button Content="Klasörü aç" Style="{StaticResource SecondaryButton}" Padding="10,5" Click="BtnOpenMusicFolder_Click"/>
-                            </WrapPanel>
-
-                            <Separator Margin="0,8,0,10"/>
-                            <TextBlock Text="Yapay Zeka Köprüsü (Claude / ChatGPT / Antigravity)" Foreground="{DynamicResource AccentGold}" FontWeight="Bold" FontSize="12.5" Margin="0,0,0,4"/>
-                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,6"
-                                       Text="Seçili oyunun çevrilecek metinlerini dosyaya çıkar, herhangi bir yapay zekaya çevirt, sonucu geri al. Oyun dosyaları yine yalnızca normal çeviri sırasında (etiket doğrulaması ve yedekle) yazılır; köprü yalnızca önbelleği doldurur."/>
-                            <WrapPanel Margin="0,0,0,4">
-                                <Button Content="Yapay Zeka için Dışa Aktar" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,0" Click="BtnAiBridgeExport_Click"/>
-                                <Button Content="Yapay Zekadan İçe Aktar" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,0" Click="BtnAiBridgeImport_Click"/>
-                                <Button Content="Yapay Zeka ile Doğrula" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="BtnAiBridgeReview_Click"
-                                        ToolTip="Motorun yaptığı çevirileri yapay zekaya kontrol ettirir; düzeltmeler 'İçe Aktar' ile geri alınır."/>
-                            </WrapPanel>
-                            <TextBlock x:Name="AiBridgeStatus" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,2,0,0"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Google Cloud Translation" Tag="Google Cloud projesinde Translation API ve faturalandırma etkin olmalı. Sınama kotayı kullanabilir.">
+                                <StackPanel>
+                                    <PasswordBox x:Name="SettingsGoogleCloudApiKey" Height="32" Padding="8,5" VerticalContentAlignment="Center" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" AutomationProperties.Name="Google Cloud anahtarı"/>
+                                    <Button Content="Google Cloud bağlantısını sına" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="0,6,0,0" Click="BtnTestGoogleCloud_Click"/>
                                 </StackPanel>
-                            </Grid>
-                            </ScrollViewer>
-                            <WrapPanel Grid.Row="2" HorizontalAlignment="Right" Margin="0,12,0,0">
-                                <Button Content="Bağlantıyı Test Et" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,8,0" Click="BtnTestDeepL_Click"/>
-                                <Button Content="Google Cloud Test" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,8,0" Click="BtnTestGoogleCloud_Click"/>
-                                <Button Content="Azure Test" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,8,0" Click="BtnTestAzure_Click"/>
-                                <Button Content="Kaydet" Style="{StaticResource PrimaryGoldButton}" Padding="14,7" Margin="0,0,8,0" Click="BtnSaveSettings_Click"/>
-                                <Button x:Name="BtnCloseSettings" Content="Kapat" Style="{StaticResource SecondaryButton}" Padding="12,7" Click="BtnCloseSettings_Click"/>
-                            </WrapPanel>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Azure Translator" Tag="Üstteki kutuya anahtarı, alttakine bölgeyi yaz (örnek: westeurope; global kaynakta boş kalır). Sınama kotayı kullanabilir.">
+                                <StackPanel>
+                                    <PasswordBox x:Name="SettingsAzureApiKey" Height="32" Padding="8,5" VerticalContentAlignment="Center" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" AutomationProperties.Name="Azure anahtarı"/>
+                                    <TextBox x:Name="SettingsAzureRegion" Height="32" Padding="8,5" VerticalContentAlignment="Center" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" Margin="0,6,0,0" AutomationProperties.Name="Azure bölgesi"/>
+                                    <Button Content="Azure bağlantısını sına" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Margin="0,6,0,0" Click="BtnTestAzure_Click"/>
+                                </StackPanel>
+                            </HeaderedContentControl>
+                            <TextBlock Text="Anahtarlar bu bilgisayarda, yalnızca bu Windows hesabının açabileceği biçimde şifreli saklanır (DPAPI)." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="2,2,0,8"/>
+                                </StackPanel></ScrollViewer>
+                                </TabItem>
+                                <TabItem Header="Yapay zekâ" Style="{StaticResource SettingsTab}">
+                                <ScrollViewer Style="{StaticResource SettingsPage}"><StackPanel>
+                            <TextBlock Text="Yapay zekâ köprüsü (Claude / ChatGPT / Antigravity)" Style="{StaticResource SettingsPageTitle}"/>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="1. Metinleri dışa aktar" Tag="Seçili oyunun çevrilecek metinlerini dosyaya yazar; dosyayı istediğin yapay zekâya çevirtirsin.">
+                                <Button Content="Dışa aktar" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="BtnAiBridgeExport_Click"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="2. Çeviriyi içe aktar" Tag="Yapay zekânın çevirdiği dosyayı denetleyip çeviri belleğine ekler.">
+                                <Button Content="İçe aktar" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="BtnAiBridgeImport_Click"/>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="3. Çevirileri doğrulat" Tag="Motorun yaptığı çevirileri yapay zekâya kontrol ettirir; düzeltmeler içe aktarılarak geri alınır.">
+                                <Button Content="Doğrulama dosyası çıkar" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="BtnAiBridgeReview_Click"/>
+                            </HeaderedContentControl>
+                            <TextBlock Text="Köprü oyun dosyalarına dokunmaz; oyuna yazma işlemi yine normal çeviri sırasında, yedek alınarak yapılır." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="2,2,0,8"/>
+                            <TextBlock x:Name="AiBridgeStatus" TextWrapping="Wrap" Foreground="{DynamicResource AccentGold}" FontSize="12" Margin="2,0,0,8"/>
+                                </StackPanel></ScrollViewer>
+                                </TabItem>
+                            </TabControl>
+                            <Border Grid.Row="2" Padding="28,12,20,12" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0">
+                                <DockPanel>
+                                    <UniformGrid DockPanel.Dock="Right" Columns="2" Width="280">
+                                        <Button Content="Kaydet" Style="{StaticResource PrimaryGoldButton}" Height="36" Padding="12,6" Margin="0,0,4,0" Click="BtnSaveSettings_Click"/>
+                                        <Button x:Name="BtnCloseSettings" Content="Kapat" Style="{StaticResource SecondaryButton}" Height="36" Padding="12,6" Margin="4,0,0,0" Click="BtnCloseSettings_Click"/>
+                                    </UniformGrid>
+                                    <TextBlock x:Name="SettingsDeepLStatus" Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                                </DockPanel>
+                            </Border>
                         </Grid>
                     </Border>
                 </Grid>
