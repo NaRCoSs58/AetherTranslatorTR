@@ -294,3 +294,5 @@ AÇIK KALANLAR:
 - **Üst şerit (25.12):** kardan adam `AddSnowman` ile başlık yazısı ve düğmeler arasındaki boşluğa konur; aralık her karede ölçülür, sığmazsa görünmez. İçerik alanını daraltmaz.
 - **Address Library (25.12, `LaunchCheck`):** eklenti dll'inde `Plugins/version` yazısı varsa oyunun tam sürümüne ait .bin dosyası gerekir. ArrowArc.dll (SnipeX modu), dosya kurulu olduğu hâlde bir kez "failed to open address library file" verdi; nedeni kesinleşmedi. Mod kapatılınca oyun açıldı.
 - **Önizleme:** oyun açıkken görüntüler 45 yerine 100 saniyeye çıkabilir; bütün ekranlar için `06_fallout76_modern.png` beklenir.
+- **Denetlenen dil dosyaları (25.12, `CheckedLanguageFiles`):** OStim, `ONav_ENGLISH.txt` ve `OScenes_ENGLISH.txt` dosyalarının özetini `OStim\integrity\translations` ile karşılaştırır (küçük harfli dosya adı + içerik, içeriğin uzunluğu kadar baytın MD5'i). `*_ENGLISH.txt` dosyalarını ada göre okur ve ilk karşılığı kullanır; Türkçe bu yüzden `AetherTR_` önekli dosyadadır. Denetim dosyasına dokunulmaz.
+- **Skyrim ana menüsü:** "YENİLİKLER" başlığı oyunun metnidir (Türkçe); altındaki haber yazıları Bethesda sunucusundan gelir, dosyalarda yoktur.

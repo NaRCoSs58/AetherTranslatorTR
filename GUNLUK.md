@@ -5,6 +5,8 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 ## Sırada
 
 **Yapılacaklar**
+- [ ] Skyrim'de eski kayıt yüklenirken yaşanan çökmenin nedeni: Crash Logger kurulunca kaydı okunacak.
+- [ ] OStim konum adlarındaki kaba makine çevirilerinin düzeltilmesi.
 - [ ] Fallout 3 Türkçe yamasının kurulup denenmesi.
 - [ ] Görev metinlerini İngilizce / Türkçe yan yana gösterme; yeni eklenen modu fark etme.
 - [ ] **Türkçe yamayı oyunda test etme:** oyun artık programdan açılıyor; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
@@ -39,6 +41,8 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 25.12.2026
 
+- **Oyun içi gösterge:** köşede küçük, yarı saydam bir kutu; bütün yazılar aynı boyda ve kısa. Tam, yalnız FPS, FPS + sıcaklık ya da kapalı seçilir; dört köşeden biri belirlenir (Game Optimizer, Canlı izleme).
+- **Kendi dil dosyasını denetleyen modlar (OStim):** modun İngilizce dosyası aslında kalır, Türkçesi yanına ayrı dosya olarak konur; modun açılıştaki "dosyalar değiştirilmiş" uyarısının nedeni kalktı.
 - **Pencere ve kardan adam:** pencere son boyutunda açılır, ilk açılışta ekranı kaplar. Kardan adam artık üst şeritteki boşlukta gezer, yazıların ve düğmelerin üstüne gelmez. Klasik Oblivion'da sade kızıl, Remastered'da işlemeli başlık takar.
 - **Teşekkür ve bitiş sözleri:** çeviri sürerken destek için GitHub'ı gösterir, bitince haber verir; üç çeviride bir yıldız ister, tıklanınca bir daha sormaz.
 - **Açılış öncesi denetim:** Address Library ya da SKSE / F4SE oyunun sürümüne uymuyorsa oyun açılmadan önce uyarır.

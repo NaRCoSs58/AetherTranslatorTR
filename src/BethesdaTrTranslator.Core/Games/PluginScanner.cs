@@ -766,6 +766,7 @@ namespace BethesdaTrTranslator.Core.Games
             }
             if (!virtualPath.StartsWith(@"Interface\Translations\", StringComparison.OrdinalIgnoreCase)) return false;
             string name = Path.GetFileName(virtualPath);
+            if (Deployment.CheckedLanguageFiles.IsOurs(name)) return false; // kendi Türkçe dosyamız yeniden kaynak olmaz
             return name.EndsWith("_ENGLISH.txt", StringComparison.OrdinalIgnoreCase) ||
                    name.EndsWith("_en.txt", StringComparison.OrdinalIgnoreCase);
         }

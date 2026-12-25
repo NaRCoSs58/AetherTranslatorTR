@@ -159,9 +159,21 @@
                                             <ComboBox x:Name="LaunchCombo" Height="30" DisplayMemberPath="Label" VerticalAlignment="Center" AutomationProperties.Name="Başlatma yolu"/>
                                         </DockPanel>
                                         <TextBlock x:Name="FpsDetail" Style="{StaticResource PerfText}" Text="Ölçüm kapalı. Windows, kare ölçümü için bir kez yönetici izni sorar; oyuna dokunulmaz."/>
+                                        <Button x:Name="FpsButton" Content="Yalnız ölçümü başlat" Style="{StaticResource SecondaryButton}" Padding="12,5" Margin="0,8,0,0" HorizontalAlignment="Left"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                            <Button x:Name="FpsButton" Content="Yalnız ölçümü başlat" Style="{StaticResource SecondaryButton}" Padding="12,5"/>
-                                            <CheckBox x:Name="OverlayCheck" Content="Oyunun üstünde göster" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                                            <TextBlock Text="Oyun içi gösterge" Style="{StaticResource PerfText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <ComboBox x:Name="OverlayCombo" Height="30" Width="130" VerticalAlignment="Center" AutomationProperties.Name="Oyun içi gösterge">
+                                                <ComboBoxItem Content="Tam"/>
+                                                <ComboBoxItem Content="Yalnız FPS"/>
+                                                <ComboBoxItem Content="FPS + sıcaklık"/>
+                                                <ComboBoxItem Content="Kapalı"/>
+                                            </ComboBox>
+                                            <ComboBox x:Name="CornerCombo" Height="30" Width="96" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Göstergenin köşesi">
+                                                <ComboBoxItem Content="Sağ üst"/>
+                                                <ComboBoxItem Content="Sol üst"/>
+                                                <ComboBoxItem Content="Sağ alt"/>
+                                                <ComboBoxItem Content="Sol alt"/>
+                                            </ComboBox>
                                         </StackPanel>
                                     </StackPanel>
                                 </Grid>

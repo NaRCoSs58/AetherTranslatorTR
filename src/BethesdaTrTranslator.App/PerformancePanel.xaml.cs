@@ -21,6 +21,8 @@ namespace BethesdaTrTranslator.App
     {
         public bool Boost { get; set; } = true;
         public bool Overlay { get; set; } = true;
+        public OverlayView OverlayView { get; set; }
+        public OverlayCorner OverlayCorner { get; set; }
         /// <summary>Oyun başına elle seçilen başlatma yolu; boşsa en uygunu kullanılır.</summary>
         public Dictionary<string, LaunchKind> Launch { get; set; } = new();
         /// <summary>Programın son uyguladığı ayar; başka bir program topluca değiştirirse geri yazılır.</summary>
@@ -91,7 +93,7 @@ namespace BethesdaTrTranslator.App
                 WindowsStatus.Text = n > 0 ? $"{n} Windows ayarı eski hâline döndü." : "Geri alınacak ayar yok.";
             });
             BoostCheck.Click += (_, _) => { _settings.Boost = BoostCheck.IsChecked == true; _settings.Save(_root); SettingsChanged?.Invoke(); };
-            OverlayCheck.Click += (_, _) => { _settings.Overlay = OverlayCheck.IsChecked == true; _settings.Save(_root); SettingsChanged?.Invoke(); };
+            foreach (var c in new[] { OverlayCombo, CornerCombo }) c.SelectionChanged += (_, _) => ChooseOverlay();
             SafeCombo.SelectionChanged += (_, _) =>
             {
                 Problems.ItemsSource = null;
@@ -159,11 +161,28 @@ namespace BethesdaTrTranslator.App
             Graph.SizeChanged += (_, _) => DrawGraph();
         }
 
+        private bool _overlayLoading;
+
+        private void ChooseOverlay()
+        {
+            if (_overlayLoading || _root.Length == 0 || OverlayCombo.SelectedIndex < 0 || CornerCombo.SelectedIndex < 0) return;
+            _settings.Overlay = OverlayCombo.SelectedIndex < 3;
+            if (_settings.Overlay) _settings.OverlayView = (OverlayView)OverlayCombo.SelectedIndex;
+            _settings.OverlayCorner = (OverlayCorner)CornerCombo.SelectedIndex;
+            CornerCombo.IsEnabled = _settings.Overlay;
+            _settings.Save(_root);
+            SettingsChanged?.Invoke();
+        }
+
         internal void Setup(string root, PerformanceSettings settings, HardwareInfo? hardware, IReadOnlyList<(GameProfile, string)> games, GameType? current)
         {
             _root = root; _settings = settings; _games = games;
             BoostCheck.IsChecked = settings.Boost;
-            OverlayCheck.IsChecked = settings.Overlay;
+            _overlayLoading = true;
+            OverlayCombo.SelectedIndex = settings.Overlay ? (int)settings.OverlayView : 3;
+            CornerCombo.SelectedIndex = (int)settings.OverlayCorner;
+            CornerCombo.IsEnabled = settings.Overlay;
+            _overlayLoading = false;
             if (hardware != null && _hardware == null)
             {
                 _hardware = hardware;

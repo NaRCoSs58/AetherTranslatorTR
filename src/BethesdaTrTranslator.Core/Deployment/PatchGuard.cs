@@ -98,6 +98,14 @@ namespace BethesdaTrTranslator.Core.Deployment
                 var running = games.Where(g => isRunning(g.Profile)).Select(g => g.Profile.GameType).ToHashSet();
                 bool anyRunning = running.Count > 0;
                 var state = LoadState(appDataRoot);
+                if (deep && write && !Paused() && !ModOriginalSession.AnyActive(Path.Combine(appDataRoot, "ModBackups")))
+                    foreach (var (profile, install) in games.Where(g => !running.Contains(g.Profile.GameType)))
+                        try
+                        {
+                            int n = CheckedLanguageFiles.Repair(Path.Combine(install, "Data"), Path.Combine(appDataRoot, "ModBackups"), profile.GameType);
+                            if (n > 0) report.Messages.Add($"{profile.DisplayName}: modun kendi denetlediği {n} dil dosyası aslına döndü; Türkçesi yanındaki ayrı dosyada.");
+                        }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { report.Messages.Add(ex.Message); }
                 string key = ManifestKey(games, appDataRoot);
                 if (deep || _lastTracks.Key != key) { _lastTracks = (key, Collect(games, appDataRoot)); Settled.Clear(); }
                 var tracks = _lastTracks.Tracks;
@@ -107,6 +115,7 @@ namespace BethesdaTrTranslator.Core.Deployment
 
                 foreach (var (track, game) in tracks)
                 {
+                    if (CheckedLanguageFiles.IsChecked(track.Path)) continue;
                     if (Paused()) { complete = false; break; }
                     if (translating && !track.Base || (game is { } g ? running.Contains(g.GameType) : anyRunning)) { complete = false; continue; }
                     try { Check(track, game, () => Paused() || (game is { } p ? isRunning(p) : games.Any(x => isRunning(x.Profile)))); }

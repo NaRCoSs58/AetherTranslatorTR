@@ -50,7 +50,12 @@ namespace BethesdaTrTranslator.App
                 var uri = slides[(game == null ? index / StageTour.Length : index) % slides.Count];
                 return await Task.Run(() => DecodeCardSlide(uri, 1280));
             };
-            PerfPanel.SettingsChanged += () => { if (!_performance.Overlay) CloseFpsOverlay(); };
+            PerfPanel.SettingsChanged += async () =>
+            {
+                if (!_performance.Overlay) CloseFpsOverlay();
+                else if (_fpsOverlay != null) _fpsOverlay.Configure(_performance.OverlayView, _performance.OverlayCorner);
+                else if (_runningGame != null && _frameCts != null) await OpenFpsOverlayAsync();
+            };
             _loadTimer.Tick += async (_, _) => await ReadLoadAsync();
             _gameWatchTimer.Tick += async (_, _) => await WatchGameAsync();
             if (!App.IsPreview) _gameWatchTimer.Start();
@@ -311,6 +316,7 @@ namespace BethesdaTrTranslator.App
             if (!_performance.Overlay || _fpsOverlay != null || _isClosing) return;
             await EnsureMonitorAsync();
             _fpsOverlay = new FpsOverlay();
+            _fpsOverlay.Configure(_performance.OverlayView, _performance.OverlayCorner);
             _fpsOverlay.Show();
             _loadTimer.Start();
         }
@@ -322,17 +328,32 @@ namespace BethesdaTrTranslator.App
         }
     }
 
+    internal enum OverlayView { Full, Fps, FpsTemperature }
+    internal enum OverlayCorner { TopRight, TopLeft, BottomRight, BottomLeft }
+
     /// <summary>Oyunun üstünde, fareyi ve klavyeyi hiç almayan küçük gösterge. Tam ekran (özel) kipte Windows üstüne çizdirmez.</summary>
     internal sealed class FpsOverlay : Window
     {
-        private readonly TextBlock _text = new() { FontSize = 11, Foreground = Brushes.White, TextAlignment = TextAlignment.Right };
+        private readonly TextBlock _names = Column(0xA8, TextAlignment.Left), _values = Column(0xFF, TextAlignment.Right);
+        private OverlayView _view;
+        private OverlayCorner _corner;
+
+        private static TextBlock Column(byte alpha, TextAlignment align) => new()
+            { FontSize = 11, LineHeight = 14, Foreground = new SolidColorBrush(Color.FromArgb(alpha, 255, 255, 255)), TextAlignment = align };
 
         public FpsOverlay()
         {
             WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false;
-            ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; Top = 6; IsHitTestVisible = false;
-            Content = new Border { Background = new SolidColorBrush(Color.FromArgb(0x80, 5, 8, 12)), Padding = new Thickness(6, 2, 6, 3), Child = _text };
-            SizeChanged += (_, _) => Left = SystemParameters.PrimaryScreenWidth - ActualWidth - 6; // sağ üst köşe; sol üst oyunun kendi iletilerine kalır
+            ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; IsHitTestVisible = false;
+            _values.Margin = new Thickness(8, 0, 0, 0);
+            _values.MinWidth = 22; // sayı 99 → 100 olunca kutu oynamasın
+            Content = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(0x8C, 8, 11, 16)), BorderBrush = new SolidColorBrush(Color.FromArgb(0x30, 255, 255, 255)),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 3, 7, 4),
+                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _names, _values } }
+            };
+            SizeChanged += (_, _) => Place();
             SourceInitialized += (_, _) =>
             {
                 IntPtr h = new WindowInteropHelper(this).Handle;
@@ -340,12 +361,28 @@ namespace BethesdaTrTranslator.App
             };
         }
 
+        public void Configure(OverlayView view, OverlayCorner corner) { _view = view; _corner = corner; Place(); }
+
+        private void Place()
+        {
+            const double gap = 8;
+            Left = _corner is OverlayCorner.TopLeft or OverlayCorner.BottomLeft ? gap : SystemParameters.PrimaryScreenWidth - ActualWidth - gap;
+            Top = _corner is OverlayCorner.TopLeft or OverlayCorner.TopRight ? gap : SystemParameters.PrimaryScreenHeight - ActualHeight - gap;
+        }
+
         public void Show(LoadSample s, FrameStats? f)
         {
-            string gpu = s.Gpu is { } g ? $"Kart %{g:0}" + (s.GpuTemperature is { } t ? $" {t:0}°" : "") + "  " : "";
-            _text.Inlines.Clear();
-            _text.Inlines.Add(new System.Windows.Documents.Run(f != null ? $"{f.Fps:0} FPS" : "FPS bekleniyor") { FontWeight = FontWeights.Bold, FontSize = 12 });
-            _text.Inlines.Add((f != null ? $"  en düşük {f.Low1:0}" : "") + $"\n{gpu}İşlemci %{s.Cpu:0}  RAM %{100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal):0}");
+            var rows = new List<(string Name, string Value)> { ("FPS", f != null ? $"{f.Fps:0}" : "–") };
+            if (_view == OverlayView.Full && f != null) rows.Add(("En az", $"{f.Low1:0}"));
+            if (_view == OverlayView.Full && s.Gpu is { } g) rows.Add(("Kart", $"%{g:0}"));
+            if (_view != OverlayView.Fps && s.GpuTemperature is { } t) rows.Add(("Isı", $"{t:0}°"));
+            if (_view == OverlayView.Full)
+            {
+                rows.Add(("CPU", $"%{s.Cpu:0}"));
+                rows.Add(("RAM", $"%{100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal):0}"));
+            }
+            _names.Text = string.Join("\n", rows.Select(r => r.Name));
+            _values.Text = string.Join("\n", rows.Select(r => r.Value));
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr h, int index);

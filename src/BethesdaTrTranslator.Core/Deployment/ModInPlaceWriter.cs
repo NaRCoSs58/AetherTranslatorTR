@@ -62,7 +62,13 @@ namespace BethesdaTrTranslator.Core.Deployment
             var targets = new List<ModInPlaceTarget>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string curOwner = string.Empty;
-            void Add(ModInPlaceTarget t) { if (seen.Add(Path.GetFullPath(t.TargetPath))) { t.OwnerPlugin = curOwner; targets.Add(t); } }
+            void Add(ModInPlaceTarget t)
+            {
+                string live = t.LinkedCopies.FirstOrDefault() ?? t.TargetPath;
+                if (CheckedLanguageFiles.IsChecked(live)) // modun denetlediği dosya değişmez, Türkçesi yanına konur
+                    t = new ModInPlaceTarget { OutputFile = t.OutputFile, TargetPath = CheckedLanguageFiles.TurkishPath(live), AllowCreate = true };
+                if (seen.Add(Path.GetFullPath(t.TargetPath))) { t.OwnerPlugin = curOwner; targets.Add(t); }
+            }
 
             // Oyun değiştirilirken başka oyunun mod listesi gelebilir; o dosyalar bu oyunun Data klasörüne yazılmaz.
             plugins = plugins.Where(p => !BelongsToAnotherGame(p.FilePath, gameDataPath)).ToList();
