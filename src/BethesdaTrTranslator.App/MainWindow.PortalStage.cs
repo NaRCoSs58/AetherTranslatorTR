@@ -52,7 +52,7 @@ namespace BethesdaTrTranslator.App
             host.Children.Add(new SeasonField(() => IsActive && PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null));
             if (WorkspaceFxCanvas.Parent is Panel workspace) workspace.Children.Insert(workspace.Children.IndexOf(WorkspaceFxCanvas) + 1, new SeasonField(() => IsActive && !PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null) { Opacity = 0.6 });
             // Kardan adam kartların üstünde gezer; oyun ekranında müzik çubuğunun üstündeki günlük alanında kalır, düğmeleri örtmez.
-            bool Awake() => (IsActive || App.IsPreview) && WindowState != WindowState.Minimized && _runningGame == null;
+            bool Awake() => App.IsPreview || IsActive && WindowState != WindowState.Minimized && _runningGame == null;
             PanelPortal.Children.Add(_portalSnowman = new Snowman(() => Awake() && PanelPortal.IsVisible, () => _snowmanGame, 8, 0));
             Panel.SetZIndex(_portalSnowman, 50);
             if (PanelPortal.RowDefinitions.Count > 1) Grid.SetRowSpan(_portalSnowman, PanelPortal.RowDefinitions.Count);

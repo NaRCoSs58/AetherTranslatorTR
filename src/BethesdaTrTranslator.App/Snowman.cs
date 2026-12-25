@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace BethesdaTrTranslator.App
@@ -15,7 +17,7 @@ namespace BethesdaTrTranslator.App
         internal enum Mood { Walk, Rest, Flee, Burst, Gather, Wave }
         private struct Shard { public double X, Y, Vx, Vy, Size, Spin; public bool Ice; }
 
-        private const double Height0 = 78, HalfWidth = 24;
+        private const double Zoom = 0.92, Height0 = 98 * Zoom, HalfWidth = 26;
         private static readonly Random Rng = new();
         private readonly Func<bool> _allowed;
         private readonly Func<AppVisualMode> _game;
@@ -25,6 +27,8 @@ namespace BethesdaTrTranslator.App
         private double _x = -1, _target, _time, _moodTime, _until = 3;
         private int _facing = 1;
         private bool _drawn;
+        private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+        private double _last;
         private AppVisualMode _hat;
 
         internal Mood State { get; private set; } = Mood.Wave;
@@ -35,6 +39,7 @@ namespace BethesdaTrTranslator.App
         {
             (_allowed, _game, _floor, _left) = (allowed, game, floor, left);
             Cursor = Cursors.Hand;
+            RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
             _timer.Tick += (_, _) => Tick();
             Loaded += (_, _) => _timer.Start();
             Unloaded += (_, _) => _timer.Stop();
@@ -49,7 +54,10 @@ namespace BethesdaTrTranslator.App
         {
             if (!Winter) { if (_drawn) InvalidateVisual(); return; }
             if (!_allowed() || ActualWidth < 200) return;
-            Step(0.033);
+            // Bilgisayar yoğunken kareler seyrekleşse de hareketin hızı aynı kalır.
+            double now = _clock.Elapsed.TotalSeconds, dt = Math.Clamp(now - _last, 0.01, 0.12);
+            _last = now;
+            Step(dt);
             InvalidateVisual();
         }
 
@@ -106,7 +114,7 @@ namespace BethesdaTrTranslator.App
             for (int i = 0; i < _shards.Length; i++)
             {
                 double angle = Rng.NextDouble() * Math.PI * 2, speed = 70 + Rng.NextDouble() * 210;
-                _shards[i] = new Shard { X = (Rng.NextDouble() - 0.5) * 24, Y = -8 - Rng.NextDouble() * 48, Vx = Math.Cos(angle) * speed, Vy = Math.Sin(angle) * speed - 130, Size = 2 + Rng.NextDouble() * 5, Spin = Rng.NextDouble() * 360, Ice = i % 3 == 0 };
+                _shards[i] = new Shard { X = (Rng.NextDouble() - 0.5) * 24, Y = -8 - Rng.NextDouble() * 66, Vx = Math.Cos(angle) * speed, Vy = Math.Sin(angle) * speed - 130, Size = 2 + Rng.NextDouble() * 5, Spin = Rng.NextDouble() * 360, Ice = i % 3 == 0 };
             }
             Go(Mood.Burst, 1.25);
         }
@@ -117,54 +125,62 @@ namespace BethesdaTrTranslator.App
 
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e) { Poke(e.GetPosition(this).X); e.Handled = true; }
 
-        internal Point Center => new(_x, Ground - 30);
+        internal Point Center => new(_x, Ground - 38);
 
         protected override void OnRender(DrawingContext dc)
         {
             _drawn = Winter && _x >= 0;
             if (!_drawn) return;
             dc.PushTransform(new TranslateTransform(_x, Ground));
+            dc.PushTransform(new ScaleTransform(Zoom, Zoom));
             if (State == Mood.Burst) DrawBurst(dc);
             else if (State == Mood.Gather) DrawGather(dc);
             else DrawBody(dc);
+            dc.Pop();
             dc.Pop();
         }
 
         private void DrawBody(DrawingContext dc)
         {
             bool flee = State == Mood.Flee, moving = flee || State == Mood.Walk;
-            double hop = moving ? Math.Abs(Math.Sin(_time * (flee ? 13 : 5))) * (flee ? 9 : 3) : 0;
-            double lean = flee ? _facing * 11 : moving ? Math.Sin(_time * 5) * 3 : State == Mood.Wave ? Math.Sin(_time * 4) * 2 : 0;
-            dc.DrawEllipse(Shadow, null, new Point(0, -1), 19 - hop * 0.6, 3.6);
+            double hop = moving ? Math.Abs(Math.Sin(_time * (flee ? 13 : 5))) * (flee ? 11 : 3.5) : 0;
+            double lean = flee ? _facing * 10 : moving ? Math.Sin(_time * 5) * 3 : State == Mood.Wave ? Math.Sin(_time * 4) * 2 : 0;
+            // Nefes: gövde duruyorken belli belirsiz esner.
+            double breath = moving ? 0 : Math.Sin(_time * 2.2) * 0.008;
+            string style = HatOf(_hat, DateTime.Now);
+            dc.DrawEllipse(Shadow, null, new Point(0, -1), 24 - hop * 0.8, 4.6);
             dc.PushTransform(new TranslateTransform(0, -hop));
             dc.PushTransform(new RotateTransform(lean));
+            dc.PushTransform(new ScaleTransform(1 - breath, 1 + breath));
 
-            double wave = State == Mood.Wave ? -48 + Math.Sin(_time * 11) * 20 : flee ? -28 + Math.Sin(_time * 22) * 24 : 14;
-            Arm(dc, -1, flee ? -28 - Math.Sin(_time * 22) * 24 : 14);
-            dc.DrawEllipse(Snow, Edge, new Point(0, -13), 17, 13.5);
-            dc.DrawEllipse(Snow, Edge, new Point(0, -31), 12.5, 10.5);
-            Arm(dc, 1, wave);
-            foreach (double y in new[] { -34.0, -28 }) dc.DrawEllipse(Coal, null, new Point(0, y), 1.5, 1.5);
-            dc.DrawEllipse(Snow, Edge, new Point(0, -48), 10.5, 9.8);
-
-            var scarf = ScarfOf(_hat);
-            dc.DrawRoundedRectangle(scarf, null, new Rect(-10, -41.5, 20, 4.6), 2.3, 2.3);
-            dc.PushTransform(new RotateTransform(flee ? _facing * 40 : Math.Sin(_time * 2) * 5, 6, -39));
-            dc.DrawRoundedRectangle(scarf, null, new Rect(4, -39, 4.8, 12), 1.6, 1.6);
+            double wave = State == Mood.Wave ? -52 + Math.Sin(_time * 10) * 18 : flee ? -34 + Math.Sin(_time * 22) * 22 : 24 + Math.Sin(_time * 2.2) * 2;
+            Arm(dc, style, -1, flee ? -34 - Math.Sin(_time * 22) * 22 : 24 - Math.Sin(_time * 2.2) * 2);
+            Part(dc, "govde", -23, 52, 46, 54);
+            Arm(dc, style, 1, wave);
+            dc.PushTransform(new RotateTransform(State == Mood.Wave ? Math.Sin(_time * 3) * 4 : 0, 0, -48));
+            Part(dc, "bas_" + style, -29, 107, 58, 63);
+            DrawFace(dc, flee);
+            dc.Pop();
+            Part(dc, "atki_" + style, -20, 56, 40, 18);
+            dc.PushTransform(new TranslateTransform(8, -44.5));
+            dc.PushTransform(new RotateTransform(flee ? _facing * 48 + Math.Sin(_time * 18) * 8 : Math.Sin(_time * 1.7) * 4 - lean));
+            Part(dc, "uc_" + style, -7, 2, 16, 30);
+            dc.Pop();
             dc.Pop();
 
-            DrawFace(dc, flee);
-            DrawHat(dc, _hat);
+            dc.Pop();
             dc.Pop();
             dc.Pop();
         }
 
-        private static void Arm(DrawingContext dc, int side, double angle)
+        private static void Arm(DrawingContext dc, string style, int side, double angle)
         {
-            dc.PushTransform(new RotateTransform(side * angle, side * 11, -33));
-            dc.DrawLine(Twig, new Point(side * 11, -33), new Point(side * 25, -34));
-            dc.DrawLine(Twig, new Point(side * 21, -33.8), new Point(side * 25, -38));
-            dc.DrawLine(Twig, new Point(side * 21, -33.8), new Point(side * 25, -30));
+            dc.PushTransform(new TranslateTransform(side * 12.5, -37));
+            dc.PushTransform(new ScaleTransform(side, 1));
+            dc.PushTransform(new RotateTransform(angle));
+            Part(dc, "kol_" + style, -5, 10, 34, 17);
+            dc.Pop();
+            dc.Pop();
             dc.Pop();
         }
 
@@ -172,22 +188,21 @@ namespace BethesdaTrTranslator.App
         private void DrawFace(DrawingContext dc, bool flee)
         {
             var mouse = IsLoaded ? Mouse.GetPosition(this) : new Point(_x, Ground);
-            Vector look = mouse - new Point(_x, Ground - 49);
-            if (look.Length > 1) look.Normalize();
+            Vector look = mouse - new Point(_x, Ground - 66 * Zoom);
+            if (look.Length > 1) look *= Math.Min(1, look.Length / 90) / look.Length;
             bool blink = !flee && _time % 4.2 < 0.13;
             foreach (int side in new[] { -1, 1 })
             {
-                var eye = new Point(side * 3.9 + look.X * 1.3, -50 + look.Y * 1.1);
-                if (blink) { dc.DrawLine(Mouth, new Point(eye.X - 1.6, eye.Y), new Point(eye.X + 1.6, eye.Y)); continue; }
-                dc.DrawEllipse(Coal, null, eye, flee ? 2.3 : 1.8, flee ? 2.6 : 2.1);
-                dc.DrawEllipse(Brushes.White, null, new Point(eye.X + 0.6, eye.Y - 0.8), 0.6, 0.6);
+                var eye = new Point(side * 6 + look.X * 1.5, -66.5 + look.Y * 1.3);
+                if (blink) { dc.DrawLine(Lid, new Point(eye.X - 2.4, eye.Y), new Point(eye.X + 2.4, eye.Y)); continue; }
+                double r = flee ? 3.4 : 2.8;
+                dc.DrawEllipse(Socket, null, new Point(eye.X, eye.Y + 0.5), r + 1.2, r + 1.5);
+                dc.DrawEllipse(Coal, null, eye, r, r * 1.16);
+                dc.DrawEllipse(Brushes.White, null, new Point(eye.X - 0.9, eye.Y - 1.2), 0.95, 0.95);
+                dc.DrawEllipse(Glint, null, new Point(eye.X + 0.9, eye.Y + 1.3), 0.6, 0.6);
             }
-            foreach (int side in new[] { -1, 1 }) dc.DrawEllipse(Cheek, null, new Point(side * 6.6, -45.6), 1.9, 1.2);
-            if (flee) dc.DrawEllipse(Coal, null, new Point(0, -42.8), 1.6, 1.9);
-            else dc.DrawGeometry(null, Mouth, Smile);
-            dc.PushTransform(new TranslateTransform(look.X, 0));
-            dc.DrawGeometry(Carrot, null, Nose);
-            dc.Pop();
+            if (flee) { dc.DrawEllipse(Coal, null, new Point(0, -54.6), 2.2, 2.6); return; }
+            for (int i = -2; i <= 2; i++) dc.DrawEllipse(Coal, null, new Point(i * 2.7, -53.6 - i * i * 0.75), 1.15, 1.05);
         }
 
         /// <summary>Buz mavisi halka, kar ve buz parçaları; başlık havaya fırlar.</summary>
@@ -197,14 +212,14 @@ namespace BethesdaTrTranslator.App
             if (k < 1)
             {
                 dc.PushOpacity(1 - k);
-                dc.DrawEllipse(Flash, null, new Point(0, -30), 20 + k * 55, 20 + k * 55);
-                dc.DrawEllipse(null, Ring, new Point(0, -26), 14 + k * 70, 8 + k * 34);
+                dc.DrawEllipse(Flash, null, new Point(0, -40), 26 + k * 70, 26 + k * 70);
+                dc.DrawEllipse(null, Ring, new Point(0, -34), 18 + k * 90, 10 + k * 42);
                 dc.Pop();
             }
             DrawShards(dc, 0, fade);
-            dc.PushTransform(new TranslateTransform(0, Math.Min(0, -150 * t + 190 * t * t) + Math.Min(52, 60 * t)));
-            dc.PushTransform(new RotateTransform(t * 420 * _facing, 0, -60));
-            DrawHat(dc, _hat);
+            dc.PushTransform(new TranslateTransform(0, Math.Min(-6, -76 - 190 * t + 210 * t * t)));
+            dc.PushTransform(new RotateTransform(Math.Min(360, t * 380) * _facing, 0, -8));
+            Part(dc, "sapka_" + HatOf(_hat, DateTime.Now), -29, 30, 58, 46);
             dc.Pop();
             dc.Pop();
         }
@@ -225,12 +240,11 @@ namespace BethesdaTrTranslator.App
             dc.PushOpacity(opacity);
             foreach (var s in _shards)
             {
-                double x = s.X * (1 - home), y = s.Y * (1 - home) - 24 * home;
-                if (!s.Ice) { dc.DrawEllipse(Snow, null, new Point(x, y), s.Size, s.Size); continue; }
-                dc.PushTransform(new TranslateTransform(x, y));
-                dc.PushTransform(new RotateTransform(s.Spin + _moodTime * 300));
-                dc.PushTransform(new ScaleTransform(s.Size / 5, s.Size / 5));
-                dc.DrawGeometry(Ice, null, Splinter);
+                double size = s.Size * (s.Ice ? 0.13 : 0.16);
+                dc.PushTransform(new TranslateTransform(s.X * (1 - home), s.Y * (1 - home) - 30 * home));
+                dc.PushTransform(new RotateTransform(s.Spin + (s.Y < 0 ? _moodTime * 300 : 0)));
+                dc.PushTransform(new ScaleTransform(size, size));
+                if (s.Ice) Part(dc, "buz", -7, 11, 14, 22); else Part(dc, "kar", -10, 10, 20, 20);
                 dc.Pop(); dc.Pop(); dc.Pop();
             }
             dc.Pop();
@@ -245,92 +259,35 @@ namespace BethesdaTrTranslator.App
             AppVisualMode.Fallout3 => "pilot",
             AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "buyucu",
             AppVisualMode.Fallout76 when day.Month == 10 => "cadi",
-            AppVisualMode.Fallout76 when day.Month != 12 && !(day.Month == 1 && day.Day <= 7) => "madenci",
-            _ => "noel"
+            AppVisualMode.Fallout76 when day.Month == 12 || day.Month == 1 && day.Day <= 7 => "noel",
+            AppVisualMode.Fallout76 => "madenci",
+            _ => "silindir"
         };
 
-        private static Brush ScarfOf(AppVisualMode game) => game switch
+        // Parçalar tools\KardanCizim ile çizilir; ilk gerektiğinde bir kez açılır.
+        private static readonly Dictionary<string, ImageSource> Sprites = new();
+        private static void Part(DrawingContext dc, string name, double left, double top, double width, double height)
         {
-            AppVisualMode.Skyrim => Steel, AppVisualMode.Fallout4 => Teal, AppVisualMode.FalloutNV => Red, AppVisualMode.Fallout3 => Olive,
-            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => Violet, AppVisualMode.Fallout76 => Gold, _ => Green
-        };
-
-        private static void DrawHat(DrawingContext dc, AppVisualMode game)
-        {
-            switch (HatOf(game, DateTime.Now))
+            if (!Sprites.TryGetValue(name, out var image))
             {
-                case "boynuz":
-                    dc.DrawGeometry(Horn, HornEdge, HornLeft);
-                    dc.DrawGeometry(Horn, HornEdge, HornRight);
-                    dc.DrawGeometry(Steel, Dark, Dome);
-                    dc.DrawRoundedRectangle(Gold, null, new Rect(-11, -56.5, 22, 3.4), 1.4, 1.4);
-                    dc.DrawRectangle(Gold, null, new Rect(-1.3, -67, 2.6, 11));
-                    break;
-                case "atom":
-                    dc.DrawLine(Thin, new Point(0, -67), new Point(0, -73));
-                    dc.DrawEllipse(Red, null, new Point(0, -74), 2.2, 2.2);
-                    dc.DrawGeometry(Teal, Dark, Dome);
-                    dc.DrawRoundedRectangle(Cream, null, new Rect(-11.5, -56.5, 23, 3.2), 1.6, 1.6);
-                    for (int i = 0; i < 3; i++) { dc.PushTransform(new RotateTransform(i * 60, 0, -61.5)); dc.DrawEllipse(null, Orbit, new Point(0, -61.5), 5.4, 1.9); dc.Pop(); }
-                    dc.DrawEllipse(Gold, null, new Point(0, -61.5), 1.3, 1.3);
-                    break;
-                case "kumarbaz":
-                    dc.DrawEllipse(Leather, Dark, new Point(0, -56), 18, 3.6);
-                    dc.DrawGeometry(Leather, Dark, Crown);
-                    dc.DrawRectangle(Red, null, new Rect(-9.4, -60, 18.8, 2.8));
-                    dc.PushTransform(new RotateTransform(16, 7, -63));
-                    dc.DrawRoundedRectangle(Cream, null, new Rect(4, -69, 6.4, 9), 0.9, 0.9);
-                    dc.DrawGeometry(Red, null, Diamond);
-                    dc.Pop();
-                    break;
-                case "pilot":
-                    dc.DrawGeometry(Leather, Dark, Dome);
-                    dc.DrawRoundedRectangle(Leather, Dark, new Rect(-12, -57, 4.6, 10), 2, 2);
-                    dc.DrawRoundedRectangle(Leather, Dark, new Rect(7.4, -57, 4.6, 10), 2, 2);
-                    dc.DrawRectangle(Coal, null, new Rect(-10.5, -61, 21, 2.2));
-                    foreach (int side in new[] { -1, 1 }) dc.DrawEllipse(Glass, Brass, new Point(side * 4.7, -60), 3.7, 3.2);
-                    break;
-                case "buyucu":
-                case "cadi":
-                {
-                    bool witch = HatOf(game, DateTime.Now) == "cadi";
-                    dc.DrawEllipse(witch ? Coal : Violet, Dark, new Point(0, -56), 16, 3.2);
-                    dc.DrawGeometry(witch ? Coal : Violet, Dark, Cone);
-                    dc.DrawRectangle(witch ? Carrot : Gold, null, new Rect(-8.6, -60, 17.2, 2.8));
-                    foreach (var p in new[] { new Point(-2.5, -65), new Point(2.6, -69.5) }) dc.DrawEllipse(Gold, null, p, 1.1, 1.1);
-                    break;
-                }
-                case "madenci":
-                    dc.DrawGeometry(Gold, Dark, Dome);
-                    dc.DrawEllipse(Gold, Dark, new Point(0, -55.5), 14, 2.4);
-                    dc.DrawEllipse(Lamp, null, new Point(0, -61.5), 8, 8);
-                    dc.DrawEllipse(Cream, Brass, new Point(0, -61.5), 3, 3);
-                    break;
-                default:
-                    dc.DrawGeometry(Red, null, Cap);
-                    dc.DrawRoundedRectangle(Brushes.White, null, new Rect(-11.5, -58, 23, 5), 2.5, 2.5);
-                    dc.DrawEllipse(Brushes.White, null, new Point(12.5, -61.5), 3.2, 3.2);
-                    break;
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.UriSource = new Uri($"pack://application:,,,/Assets/Snowman/{name}.png");
+                bitmap.EndInit();
+                Sprites[name] = image = Frozen(bitmap);
             }
+            dc.DrawImage(image, new Rect(left, -top, width, height));
         }
 
         private static T Frozen<T>(T f) where T : Freezable { f.Freeze(); return f; }
         private static Brush Solid(byte r, byte g, byte b, byte a = 255) => Frozen(new SolidColorBrush(Color.FromArgb(a, r, g, b)));
         private static Pen Line(Brush b, double width) => Frozen(new Pen(b, width) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round });
-        private static Geometry Shape(string path) => Frozen(Geometry.Parse(path).Clone());
-        private static Brush Ball(Color inner, Color outer) => Frozen(new RadialGradientBrush(inner, outer) { GradientOrigin = new Point(0.35, 0.28), Center = new Point(0.45, 0.4), RadiusX = 0.68, RadiusY = 0.72 });
+        private static Brush Fade(Color inner, Color outer) => Frozen(new RadialGradientBrush(inner, outer));
 
-        private static readonly Brush Snow = Ball(Colors.White, Color.FromRgb(0xBC, 0xD2, 0xE8)), Steel = Ball(Color.FromRgb(0xB9, 0xC4, 0xCF), Color.FromRgb(0x4E, 0x5B, 0x69)),
-            Teal = Ball(Color.FromRgb(0x5F, 0xC7, 0xC0), Color.FromRgb(0x1D, 0x6C, 0x74)), Violet = Ball(Color.FromRgb(0x8E, 0x6B, 0xC9), Color.FromRgb(0x3E, 0x27, 0x6E)),
-            Leather = Ball(Color.FromRgb(0xA8, 0x74, 0x45), Color.FromRgb(0x55, 0x33, 0x1C)), Glass = Ball(Color.FromRgb(0xDD, 0xF6, 0xFF), Color.FromRgb(0x4A, 0x8F, 0xA8)),
-            Red = Solid(0xCF, 0x32, 0x36), Green = Solid(0x2E, 0x8B, 0x57), Olive = Solid(0x7C, 0x84, 0x4A), Gold = Solid(0xE0, 0xAE, 0x45), Cream = Solid(0xF7, 0xEE, 0xD8), Horn = Solid(0xE9, 0xDD, 0xC2),
-            Coal = Solid(0x1D, 0x24, 0x2E), Carrot = Solid(0xF0, 0x86, 0x2D), Cheek = Solid(0xF2, 0x9C, 0xA8, 0x90), Ice = Solid(0x9F, 0xDC, 0xFF, 0xE0), Shadow = Solid(0, 0, 0, 0x50),
-            Flash = Frozen(new RadialGradientBrush(Color.FromArgb(0xE0, 0xD8, 0xF2, 0xFF), Color.FromArgb(0, 0x7F, 0xC8, 0xFF))), Lamp = Frozen(new RadialGradientBrush(Color.FromArgb(0xC0, 0xFF, 0xF2, 0xB0), Color.FromArgb(0, 0xFF, 0xE0, 0x80)));
-        private static readonly Pen Edge = Line(Solid(0x7F, 0x9C, 0xBA, 0xA0), 0.7), Twig = Line(Solid(0x6B, 0x45, 0x28), 2), Mouth = Line(Coal, 1.1), Dark = Line(Solid(0x18, 0x1C, 0x24, 0xA0), 0.8),
-            HornEdge = Line(Solid(0x8D, 0x79, 0x58), 0.8), Thin = Line(Cream, 1.2), Orbit = Line(Cream, 0.9), Brass = Line(Gold, 1.2), Ring = Line(Solid(0xB8, 0xE8, 0xFF), 3);
-        private static readonly Geometry Smile = Shape("M-3.4,-43.6 Q0,-40.6 3.4,-43.6"), Nose = Shape("M-1.6,-48 L6.5,-46.2 L-1.2,-45 Z"), Dome = Shape("M-10.6,-54.5 C-10.6,-71 10.6,-71 10.6,-54.5 Z"),
-            HornLeft = Shape("M-9,-57 C-18,-57 -21,-65 -18,-73 C-16,-66 -13,-63.5 -8,-63 Z"), HornRight = Shape("M9,-57 C18,-57 21,-65 18,-73 C16,-66 13,-63.5 8,-63 Z"),
-            Crown = Shape("M-9.6,-56.5 L-8,-68 Q-4,-71 0,-67.5 Q4,-71 8,-68 L9.6,-56.5 Z"), Diamond = Shape("M7.2,-67.4 L9.2,-64.5 L7.2,-61.6 L5.2,-64.5 Z"),
-            Cone = Shape("M-9,-56.5 L-1,-76 Q3,-77 5,-74 L3.5,-72 L9,-56.5 Z"), Cap = Shape("M-10.5,-55.5 C-9,-71 3,-74 9,-67 Q13,-65 12.6,-61.5 Q9.5,-63.5 8.5,-62 L10.5,-55.5 Z"), Splinter = Shape("M0,-7 L2.4,0 L0,7 L-2.4,0 Z");
+        private static readonly Brush Coal = Frozen(new RadialGradientBrush(Color.FromRgb(0x3A, 0x42, 0x52), Color.FromRgb(0x0C, 0x0F, 0x15)) { GradientOrigin = new Point(0.35, 0.3) }),
+            Socket = Fade(Color.FromArgb(0x70, 0x5E, 0x7F, 0xA8), Color.FromArgb(0, 0x5E, 0x7F, 0xA8)), Glint = Solid(0x9C, 0xC4, 0xF0, 0xB0), Shadow = Fade(Color.FromArgb(0x90, 0, 0, 0), Color.FromArgb(0, 0, 0, 0)),
+            Flash = Fade(Color.FromArgb(0xE0, 0xD8, 0xF2, 0xFF), Color.FromArgb(0, 0x7F, 0xC8, 0xFF));
+        private static readonly Pen Lid = Line(Solid(0x1D, 0x24, 0x2E), 1.4), Ring = Line(Solid(0xB8, 0xE8, 0xFF), 3);
     }
 }

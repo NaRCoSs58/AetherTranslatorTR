@@ -15,6 +15,7 @@
     <Resource Include="Assets\*.png" />
     <Resource Include="Assets\*.jpg" />
     <Resource Include="Assets\Slides\*.jpg" />
+    <Resource Include="Assets\Snowman\*.png" />
     <Resource Include="Assets\Fonts\*.ttf" />
   </ItemGroup>
 

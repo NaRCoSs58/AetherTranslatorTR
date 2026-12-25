@@ -97,20 +97,31 @@ namespace BethesdaTrTranslator.App
         }
 
         /// <summary>Alt kenarda birikmiş kar.</summary>
-        private static void DrawDrift(DrawingContext dc, double w, double h)
+        private void DrawDrift(DrawingContext dc, double w, double h)
+        {
+            if (_driftSize != new Size(w, h)) (_driftSize, _driftBack, _driftFront) = (new Size(w, h), Hill(w, h, 19, 0.0055, 2.1), Hill(w, h, 11, 0.008, 0));
+            dc.DrawGeometry(DriftFar, null, _driftBack);
+            dc.DrawGeometry(DriftBrush, Crest, _driftFront);
+        }
+
+        private Size _driftSize;
+        private Geometry? _driftBack, _driftFront;
+        private static Geometry Hill(double w, double h, double rise, double step, double shift)
         {
             var g = new StreamGeometry();
             using (var c = g.Open())
             {
-                c.BeginFigure(new Point(0, h), true, true);
-                for (double x = 0; x <= w + 24; x += 24) c.LineTo(new Point(x, h - 11 - Math.Sin(x * 0.008) * 6 - Math.Sin(x * 0.021 + 1.3) * 3), true, true);
-                c.LineTo(new Point(w, h), true, true);
+                c.BeginFigure(new Point(-4, h + 4), true, true);
+                for (double x = -4; x <= w + 24; x += 12) c.LineTo(new Point(x, h - rise - Math.Sin(x * step + shift) * 6 - Math.Sin(x * 0.021 + 1.3 + shift) * 3), true, true);
+                c.LineTo(new Point(w + 24, h + 4), true, true);
             }
-            g.Freeze();
-            dc.DrawGeometry(DriftBrush, null, g);
+            return Frozen(g);
         }
 
         private static readonly Brush DriftBrush = Frozen(new LinearGradientBrush(Color.FromArgb(0xD8, 0xF4, 0xF9, 0xFF), Color.FromArgb(0x90, 0xB9, 0xD2, 0xEA), 90));
+        private static readonly Brush DriftFar = Frozen(new LinearGradientBrush(Color.FromArgb(0xB0, 0x9D, 0xB9, 0xDA), Color.FromArgb(0x90, 0x6F, 0x8F, 0xB8), 90));
+        private static readonly Pen Crest = FrozenPen(Color.FromArgb(0xF0, 0xFF, 0xFF, 0xFF), 1.4);
+        private static readonly Brush Socket = Frozen(new SolidColorBrush(Color.FromRgb(0x2A, 0x3A, 0x33))), Shine = Frozen(new SolidColorBrush(Color.FromArgb(0xD0, 255, 255, 255)));
         private static readonly Pen Wire = FrozenPen(Color.FromArgb(0xC0, 0x1E, 0x2C, 0x26), 1.6);
         private static readonly Color[] Bulbs = { Color.FromRgb(0xFF, 0x4B, 0x4B), Color.FromRgb(0xFF, 0xD0, 0x5A), Color.FromRgb(0x4F, 0xD8, 0x7A), Color.FromRgb(0x5A, 0xB4, 0xFF) };
         private static readonly Brush[] BulbBrushes = Array.ConvertAll(Bulbs, c => Frozen(new SolidColorBrush(c)));
@@ -133,8 +144,10 @@ namespace BethesdaTrTranslator.App
                     double lit = 0.45 + 0.55 * (0.5 + 0.5 * Math.Sin(_time * 1.8 + n % 4 * 1.57));
                     dc.PushOpacity(lit);
                     dc.DrawEllipse(GlowBrushes[n % 4], null, new Point(x, y), 15, 15);
-                    dc.DrawEllipse(BulbBrushes[n % 4], null, new Point(x, y), 3.2, 4.6);
+                    dc.DrawEllipse(BulbBrushes[n % 4], null, new Point(x, y), 3.4, 5);
                     dc.Pop();
+                    dc.DrawRectangle(Socket, null, new Rect(x - 1.7, y - 7, 3.4, 3.2));
+                    dc.DrawEllipse(Shine, null, new Point(x - 1.1, y - 1.6), 0.8, 1.4);
                 }
             }
         }
