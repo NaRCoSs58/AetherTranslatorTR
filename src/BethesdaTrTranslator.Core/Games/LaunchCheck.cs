@@ -41,6 +41,33 @@ namespace BethesdaTrTranslator.Core.Games
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
         }
 
+        /// <summary>
+        /// Son kayıtta kullanılan ama şimdi kapalı ya da silinmiş eklentiler. Skyrim böyle bir kaydı açarken kapalı eklentileri kendisi açıp
+        /// oyunu kapatmadan yeniden yükler (plugins.txt dosyasını da değiştirir); çok modlu oyun bu sırada kapanabiliyor.
+        /// </summary>
+        public static string? SaveWarning(GameType game, string install, string? documents = null, string? localAppData = null)
+        {
+            string folder = game switch { GameType.SkyrimSE => "Skyrim Special Edition", GameType.Fallout4 => "Fallout4", _ => "" };
+            if (folder.Length == 0 || SaveFacts.Latest(folder, documents) is not { Plugins.Count: > 0 } save) return null;
+            try
+            {
+                string list = Path.Combine(localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), folder, "plugins.txt"), data = Path.Combine(install, "Data");
+                if (!File.Exists(list)) return null;
+                var on = File.ReadAllLines(list).Where(l => l.StartsWith('*')).Select(l => l[1..].Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var known = File.ReadAllLines(list).Select(l => l.TrimStart('*').Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                foreach (string ccc in Directory.GetFiles(install, "*.ccc")) foreach (string l in File.ReadAllLines(ccc)) on.Add(l.Trim());
+                // Resmî eklentiler listede yazmaz; Data içindeyse yüklenir.
+                var closed = save.Plugins.Where(p => !on.Contains(p) && known.Contains(p) && File.Exists(Path.Combine(data, p))).ToList();
+                var gone = save.Plugins.Where(p => !File.Exists(Path.Combine(data, p))).ToList();
+                if (closed.Count + gone.Count == 0) return null;
+                string Names(List<string> l) => string.Join(", ", l.Take(4).Select(Path.GetFileNameWithoutExtension)) + (l.Count > 4 ? "…" : "");
+                return $"Son kaydın ({save.Player}, seviye {save.Level}) şu an kullanılmayan modlara bağlı."
+                    + (closed.Count > 0 ? $" Kapalı: {Names(closed)}." : "") + (gone.Count > 0 ? $" Silinmiş: {Names(gone)}." : "")
+                    + " Bu kayıt yüklenirken oyun kapanabilir. " + (closed.Count > 0 ? "Kapalı olanları açman ya da" : "Modu geri kurman ya da") + " bu modlardan önceki bir kaydı seçmen önerilir.";
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        }
+
         private static bool UsesLibrary(string dll)
         {
             using var stream = new FileStream(dll, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);

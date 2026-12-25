@@ -5,7 +5,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 ## Sırada
 
 **Yapılacaklar**
-- [ ] Skyrim'de eski kayıt yüklenirken yaşanan çökmenin nedeni: Crash Logger kurulunca kaydı okunacak.
+- [ ] Skyrim'de eski kayıt yüklenince oyunun donması / kapanması: takılan mod, donma anında alınan dökümle aranıyor.
 - [ ] OStim konum adlarındaki kaba makine çevirilerinin düzeltilmesi.
 - [ ] Fallout 3 Türkçe yamasının kurulup denenmesi.
 - [ ] Görev metinlerini İngilizce / Türkçe yan yana gösterme; yeni eklenen modu fark etme.
@@ -45,6 +45,8 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 25.12.2026
 
+- **Kayıt denetimi:** son kayıtta kullanılan bir mod kapatılmış ya da silinmişse oyun başlatılmadan önce adıyla uyarılır.
+- **Mod taraması genişledi:** oyunun sürümüne uymayan SKSE / F4SE eklentisi, birlikte açık iki kadın vücudu modu ve eksik vücut fiziği modu adıyla gösterilir.
 - **Oyun içi gösterge:** köşede küçük, yarı saydam bir kutu; bütün yazılar aynı boyda ve kısa. Tam, yalnız FPS, FPS + sıcaklık ya da kapalı seçilir; dört köşeden biri belirlenir (Game Optimizer, Canlı izleme).
 - **Kendi dil dosyasını denetleyen modlar (OStim):** modun İngilizce dosyası aslında kalır, Türkçesi yanına ayrı dosya olarak konur; modun açılıştaki "dosyalar değiştirilmiş" uyarısının nedeni kalktı.
 - **Pencere ve kardan adam:** pencere son boyutunda açılır, ilk açılışta ekranı kaplar. Kardan adam artık üst şeritteki boşlukta gezer, yazıların ve düğmelerin üstüne gelmez. Klasik Oblivion'da sade kızıl, Remastered'da işlemeli başlık takar.

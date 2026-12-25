@@ -267,7 +267,7 @@ namespace BethesdaTrTranslator.App
                 if (await Task.Run(() => FindGame(new[] { (profile, install) })) != null) { PerfPanel.ShowPlayNote("Oyun zaten açık."); return; }
                 string working = Path.Combine(_appDataRoot, "ModBackups", "_cevrim_surerken");
                 if (Directory.Exists(working) && Directory.EnumerateDirectories(working).Any()) { PerfPanel.ShowPlayNote("Modların çevirisi sürüyor. Dosyalar yarım kalmasın diye oyun, çeviri bitince başlatılabilir."); return; }
-                if (choice.Kind != LaunchKind.ModOrganizer && await Task.Run(() => LaunchCheck.Warning(profile.GameType, install)) is { } warning && _launchWarned != warning)
+                if (choice.Kind != LaunchKind.ModOrganizer && await Task.Run(() => LaunchCheck.Warning(profile.GameType, install) ?? LaunchCheck.SaveWarning(profile.GameType, install)) is { } warning && _launchWarned != warning)
                 {
                     _launchWarned = warning;
                     AppendLog(warning);

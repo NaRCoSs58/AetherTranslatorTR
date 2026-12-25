@@ -32,6 +32,29 @@ namespace BethesdaTrTranslator.Tests
             File.WriteAllBytes(Path.Combine(Data, name), Record("TES4", 0, head).Concat(records.SelectMany(r => r)).ToArray());
         }
 
+        [Fact]
+        public void RefusedLoaderPluginIsNamedOnceAndOnlyWhileInstalled()
+        {
+            string plugins = Path.Combine(Data, "SKSE", "Plugins"); Directory.CreateDirectory(plugins);
+            File.WriteAllText(Path.Combine(plugins, "Eski.dll"), "");
+            const string bad = "plugin Eski.dll (00000001 Eski 01000001) must be recompiled for new address library 0 (handle 0)";
+            var lines = new[] { bad, bad, bad.Replace("Eski.dll", "Silinen.dll"), "plugin Iyi.dll (00000001 Iyi 01000000) loaded correctly (handle 1)" };
+            Assert.Contains("Eski.dll", Assert.Single(ModDoctor.ReadLoader(lines, plugins)).Title);
+        }
+
+        [Fact]
+        public void TwoBodiesAndMissingPhysicsAreReported()
+        {
+            Links("3BBB.esp", "BHUNP3BBB.esp");
+            foreach (string p in new[] { "3BBB.esp", "BHUNP3BBB.esp" }) Plugin(p, Array.Empty<string>());
+            string local = Path.Combine(_root, "yerel"), plugins = Path.Combine(Data, "SKSE", "Plugins");
+            Assert.Equal(2, ModDoctor.BodyMods(GameType.SkyrimSE, _root, local).Count);
+            Directory.CreateDirectory(plugins); File.WriteAllText(Path.Combine(plugins, "hdtsmp64.dll"), "");
+            Assert.Single(ModDoctor.BodyMods(GameType.SkyrimSE, _root, local));
+            Links("3BBB.esp");
+            Assert.Empty(ModDoctor.BodyMods(GameType.SkyrimSE, _root, local));
+        }
+
         private List<ModProblem> Links(params string[] active)
         {
             Directory.CreateDirectory(Path.Combine(_root, "yerel", "Skyrim Special Edition"));

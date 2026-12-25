@@ -12,6 +12,9 @@ namespace BethesdaTrTranslator.Core.Games
         private const int Limit = 8 << 20; // istatistikler dosyanın başındadır, büyük kaydın tamamı okunmaz
         public const string WorldDeaths = "World Deaths";
 
+        /// <summary>Kaydın bağlı olduğu eklentiler (yalnız Skyrim SE ve Fallout 4; okunamazsa boş).</summary>
+        public IReadOnlyList<string> Plugins { get; init; } = Array.Empty<string>();
+
         public int this[string stat] => Stats.TryGetValue(stat, out int v) ? v : 0;
 
         /// <param name="folder">"My Games" altındaki klasör: Skyrim Special Edition, Fallout4, Oblivion, FalloutNV, Fallout3.</param>
@@ -52,7 +55,8 @@ namespace BethesdaTrTranslator.Core.Games
             int level = Int(b, p); p += 4;
             string place = Text(b, ref p);
             var stats = new Dictionary<string, int>();
-            var facts = new SaveFacts(name, level, place, null, savedAt, stats);
+            var plugins = new List<string>();
+            var facts = new SaveFacts(name, level, place, null, savedAt, stats) { Plugins = plugins };
             try
             {
                 int end = checked(at + 4 + size);
@@ -62,9 +66,11 @@ namespace BethesdaTrTranslator.Core.Games
                 if (kind == 2) { b = Unpack(b, body + 8, Math.Min(Int(b, body), 4 << 20)); p = 0; }
                 else if (kind != 0) return facts;
                 else { p = body; start = 0; }
-                p++; // kayıt biçimi
+                int format = b[p++];
                 if (!skyrim) Text(b, ref p); // oyun sürümü
-                p = checked(p + 4 + Int(b, p)); // eklenti listesi
+                int list = p + 4;
+                p = checked(list + Int(b, p)); // eklenti listesi
+                ReadPlugins(b, list, p, light: format >= (skyrim ? 78 : 68), plugins);
                 int misc = checked(Int(b, p + 8) - start);
                 if (Int(b, misc) != 0) return facts; // 0 = genel istatistikler
                 int count = Int(b, misc + 8); p = misc + 12;
@@ -77,6 +83,18 @@ namespace BethesdaTrTranslator.Core.Games
             }
             catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or OverflowException) { stats.Clear(); }
             return facts;
+        }
+
+        private static void ReadPlugins(byte[] b, int p, int end, bool light, List<string> plugins)
+        {
+            var read = new List<string>();
+            for (int n = b[p++]; n > 0 && p < end; n--) read.Add(Text(b, ref p));
+            if (light && p + 2 <= end)
+            {
+                int n = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(p)); p += 2;
+                for (; n > 0 && p < end; n--) read.Add(Text(b, ref p));
+            }
+            if (p == end) plugins.AddRange(read); // uzunluk tutmuyorsa biçim bilinmiyordur
         }
 
         private static SaveFacts Oblivion(byte[] b, DateTime savedAt)

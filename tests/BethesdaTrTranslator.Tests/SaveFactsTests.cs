@@ -10,11 +10,19 @@ namespace BethesdaTrTranslator.Tests
 
         private static void Text(BinaryWriter w, string s) { var b = Encoding.UTF8.GetBytes(s); w.Write((ushort)b.Length); w.Write(b); }
 
+        private static byte[] PluginList()
+        {
+            using var m = new MemoryStream(); using var w = new BinaryWriter(m);
+            w.Write((byte)3); Text(w, "Skyrim.esm"); Text(w, "Acik.esp"); Text(w, "Kapali.esp");
+            w.Write((ushort)1); Text(w, "Silinmis.esl");
+            return m.ToArray();
+        }
+
         private static byte[] Body(string? gameVersion, int fileStart)
         {
             using var m = new MemoryStream(); using var w = new BinaryWriter(m);
             w.Write((byte)78); if (gameVersion != null) Text(w, gameVersion);
-            w.Write(3); w.Write(new byte[3]);
+            byte[] list = PluginList(); w.Write(list.Length); w.Write(list);
             int misc = (int)m.Position + 100;
             w.Write(0); w.Write(0); w.Write(misc + fileStart); w.Write(new byte[88]);
             w.Write(0); w.Write(40); w.Write(2);
@@ -51,6 +59,32 @@ namespace BethesdaTrTranslator.Tests
             Assert.Equal(115, s["People Killed"]);
             Assert.Equal(181, s["Books Read"]);
             Assert.Equal(0, s["Yok"]);
+            Assert.Equal(new[] { "Skyrim.esm", "Acik.esp", "Kapali.esp", "Silinmis.esl" }, s.Plugins);
+        }
+
+        [Fact]
+        public void SaveThatNeedsClosedOrDeletedPluginsIsReported()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "kayit_" + Guid.NewGuid().ToString("N")), data = Path.Combine(root, "Data"), list = Path.Combine(root, "Skyrim Special Edition", "plugins.txt");
+            string saves = Path.Combine(root, "My Games", "Skyrim Special Edition", "Saves");
+            string? Check() => LaunchCheck.SaveWarning(Core.Models.GameType.SkyrimSE, root, root, root);
+            try
+            {
+                foreach (string d in new[] { data, saves, Path.GetDirectoryName(list)! }) Directory.CreateDirectory(d);
+                File.WriteAllBytes(Path.Combine(saves, "Autosave1.ess"), Modern(true));
+                foreach (string p in new[] { "Skyrim.esm", "Acik.esp", "Kapali.esp" }) File.WriteAllText(Path.Combine(data, p), "");
+                File.WriteAllText(list, "*Acik.esp\r\nKapali.esp\r\n");
+                string note = Check()!;
+                Assert.Contains("Kapalı: Kapali.", note);
+                Assert.Contains("Silinmiş: Silinmis.", note);
+                Assert.DoesNotContain("Skyrim,", note);
+                Assert.DoesNotContain("Acik", note);
+                File.WriteAllText(list, "*Acik.esp\r\n*Kapali.esp\r\n");
+                File.WriteAllText(Path.Combine(root, "Skyrim.ccc"), "Silinmis.esl\r\n");
+                File.WriteAllText(Path.Combine(data, "Silinmis.esl"), "");
+                Assert.Null(Check());
+            }
+            finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         }
 
         [Theory, InlineData(true), InlineData(false)]

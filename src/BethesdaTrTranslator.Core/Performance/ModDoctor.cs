@@ -18,8 +18,12 @@ namespace BethesdaTrTranslator.Core.Performance
             var list = BrokenLinks(game, installPath, localAppData, ct);
             string? folder = game switch { GameType.SkyrimSE => @"Skyrim Special Edition\SKSE", GameType.Fallout4 => @"Fallout4\F4SE", _ => null };
             if (folder == null) return list;
+            if (LaunchCheck.SaveWarning(game, installPath, documents, localAppData) is { } save) list.Add(new(ProblemLevel.Critical, "Son kayıt kapalı ya da silinmiş modlara bağlı", save));
+            list.AddRange(BodyMods(game, installPath, localAppData));
             string logs = Path.Combine(documents ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", folder);
             if (!Directory.Exists(logs)) return list;
+            string loader = Path.Combine(logs, game == GameType.SkyrimSE ? "skse64.log" : "f4se.log");
+            if (File.Exists(loader)) list.AddRange(ReadLoader(ReadOpen(loader), Path.Combine(installPath, "Data", game == GameType.SkyrimSE ? "SKSE" : "F4SE", "Plugins")));
             if (Newest(logs, "crash-*.log") is { } crash) list.Add(ReadCrash(File.ReadAllText(crash.FullName), crash.LastWriteTime));
             string lag = Path.Combine(logs, "ScriptLagRecorder");
             if (Directory.Exists(lag) && Newest(lag, "*.txt") is { } report && ReadLag(File.ReadAllText(report.FullName)) is { Length: > 0 } answer)
@@ -28,6 +32,44 @@ namespace BethesdaTrTranslator.Core.Performance
         }
 
         private static FileInfo? Newest(string folder, string pattern) => new DirectoryInfo(folder).EnumerateFiles(pattern).OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault();
+
+        // ---- Script yükleyicisinin açamadığı eklentiler ----
+
+        // Oyun açıkken de okunur: yükleyici günlüğü yazmak için açık tutar.
+        private static string[] ReadOpen(string file)
+        {
+            try
+            {
+                using var reader = new StreamReader(new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                return reader.ReadToEnd().Split('\n');
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return Array.Empty<string>(); }
+        }
+
+        private static readonly Regex Refused = new(@"^plugin (?<dll>.+?\.dll) \(.*?\) (?<why>must be recompiled|disabled|reported as incompatible|couldn't load|.*fatal error)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        /// <summary>SKSE / F4SE son açılışta hangi .dll dosyasını oyunun sürümüne uymadığı için almadı?</summary>
+        internal static List<ModProblem> ReadLoader(IEnumerable<string> lines, string plugins) =>
+            lines.Select(l => Refused.Match(l)).Where(m => m.Success).Select(m => m.Groups["dll"].Value).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(d => File.Exists(Path.Combine(plugins, d)))
+                .Select(d => new ModProblem(ProblemLevel.Warning, $"{d}: oyunun sürümüne uymuyor",
+                    "Script yükleyicisi bu dosyayı açamadı; açılıştaki eklenti hatasının nedeni budur. Modun güncel sürümünü kur; yoksa modu kapat.")).ToList();
+
+        // ---- Vücut modları ----
+
+        internal static List<ModProblem> BodyMods(GameType game, string installPath, string? localAppData = null)
+        {
+            var list = new List<ModProblem>();
+            if (game != GameType.SkyrimSE) return list;
+            var on = ConflictScanner.ActivePlugins(game, installPath, localAppData).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            bool cbbe = on.Contains("3BBB.esp"), unp = on.Contains("BHUNP3BBB.esp");
+            if (cbbe && unp) list.Add(new(ProblemLevel.Warning, "İki kadın vücudu modu birlikte açık: CBBE 3BA ve BHUNP",
+                "İkisi aynı vücut dosyalarını değiştirir. Birini seç, ötekini mod yöneticisinde kapat; zırhların hangisi için yapıldığına bak."));
+            string plugins = Path.Combine(installPath, "Data", "SKSE", "Plugins");
+            if ((cbbe || unp) && !(Directory.Exists(plugins) && Directory.EnumerateFiles(plugins, "*.dll").Any(f => Regex.IsMatch(Path.GetFileName(f), "^(cbp|hdtsmp)", RegexOptions.IgnoreCase))))
+                list.Add(new(ProblemLevel.Warning, "Vücut fiziği için gereken mod eksik", "3BA / BHUNP hareketi CBPC ya da FSMP (Faster HDT-SMP) ile çalışır; ikisi de kurulu değil. Nexus'tan oyunun sürümüne uygun olanını kur."));
+            return list;
+        }
 
         // ---- Var olmayan kayıtlar ----
 
