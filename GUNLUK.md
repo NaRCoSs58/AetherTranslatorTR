@@ -11,9 +11,11 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - [ ] FPS ölçümünün ve önce / sonra ekranının gerçek oyunlarda denenmesi.
 - [ ] Fallout 76'da metin onarımının oyun içinde denenmesi.
 
-- [ ] Oyuna ve mevsime göre değişen özgün bir maskot; daha sonra kıyafet, zırh ve silah seçimi, olabilirse kayıttaki donanımın yansıtılması.
+- [ ] Kış dışında oyuna ve mevsime göre değişen özgün bir karakter ve oyunun havasında konuşma kutusu; daha sonra kıyafet, zırh ve silah seçimi, olabilirse kayıttaki donanımın yansıtılması.
 - [ ] **Fallout 76 Türkçe denemesi (26.12):** hazırlık bitti, adımlar [docs/FALLOUT76_PLANI.md](docs/FALLOUT76_PLANI.md) içinde.
-- [ ] İmza sertifikası seçilmesi: seçenekler [docs/IMZALAMA.md](docs/IMZALAMA.md) içinde.
+- [ ] Ücretsiz SignPath imza başvurusu: hazırlık [docs/IMZALAMA.md](docs/IMZALAMA.md) içinde.
+- [ ] Yaz, ilkbahar ve sonbahar temaları: güneş efekti kalkacak, her mevsimin kendi görünümü olacak.
+- [ ] Mod kurarken eksik gereksinimleri tamamlama; Nexus bilgisi ile programın önerisi ayrı, disk boyutu ve çakışma uyarısıyla.
 - [ ] En son: dosyaların imzalanması, kurulumlu ve kurulumsuz (taşınabilir) sürüm.
 
 **Düşünülenler**
@@ -39,7 +41,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 - **Kardan adam oyunu tanıyor:** her oyunun kendi şakaları var; klasik Oblivion ile Remastered ayrı. Skyrim, Fallout 4, New Vegas, Fallout 3 ve klasik Oblivion'da son kaydı yalnız okuyup seviyene, yerine, alt ettiklerine, topladıklarına göre konuşur. Kayıt değiştirilmez, hiçbir yere gönderilmez.
 - **Ayarlar menüsü yenilendi:** Genel, Görünüm, Çeviri, Modlar ve ses, Müzik, API anahtarları ve Yapay zekâ bölümleri. Her satırda ad ve açıklama solda, eşit genişlikteki denetim sağda.
-- **İmzalama adımı hazır:** sertifika tanımlanınca yayın dosyası imzalanır; henüz sertifika yok, program imzasızdır.
+- **Program kendi sertifikamızla imzalı:** dosyanın değişmediğini gösterir. Windows'un "bilinmeyen yayıncı" uyarısı yine çıkabilir. İndirme sayfasında SHA-256 özeti de var.
 - **Game Optimizer her oyunu kendi sistem gereksinimine göre ayarlıyor.** Fallout 4 ve Skyrim Special Edition: 4 - 6 GB ekran belleğinde Dengeli, 8 GB ve üstünde Kaliteli. Fallout 3, New Vegas, Oblivion (2 GB) ve eski Skyrim (4 GB): Kaliteli.
 - Seçilen oyunun en düşük ve önerilen sistemi ekranda yazıyor; ekran kartı listesi de oyuna göre değişiyor.
 - **Oyunu programdan başlatma:** seçilen oyun doğru yerden açılır: Mod Organizer 2, Vortex, script yükleyicisi (SKSE, F4SE, NVSE, FOSE, OBSE), Quick Configuration (yalnız Fallout 76) ya da modsuz oyunda normal. Script modu olan oyun asla eklentisiz açılmaz. FPS ölçümü de aynı düğmeyle başlar.

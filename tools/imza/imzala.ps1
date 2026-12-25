@@ -5,9 +5,10 @@
       AETHER_SIGN_THUMBPRINT           Windows sertifika deposundaki sertifikanın parmak izi (USB anahtar, kart ya da Certum SimplySign)
       AETHER_SIGN_PFX_BASE64 + AETHER_SIGN_PFX_PASSWORD   Base64 yazılmış .pfx (GitHub gizli değişkenleri)
 
-    Kendinden imzalı sertifika kabul edilmez: Windows ona güvenmez, kullanıcıya gerçek imza gibi gösterilmez.
+    -OwnSignature: programın kendi (kendinden imzalı) sertifikası. Dosyanın sonradan değişmediğini gösterir, ama Windows
+    ona güvenmez ve "bilinmeyen yayıncı" uyarısını kaldırmaz. Bu anahtar verilmeden kendinden imzalı sertifika kabul edilmez.
 #>
-param([Parameter(Mandatory)][string]$File, [string]$TimestampServer = 'http://timestamp.digicert.com')
+param([Parameter(Mandatory)][string]$File, [string]$TimestampServer = 'http://timestamp.digicert.com', [switch]$OwnSignature)
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path -LiteralPath $File)) { throw "Dosya bulunamadı: $File" }
 
@@ -23,11 +24,12 @@ elseif ($env:AETHER_SIGN_PFX_BASE64) {
 }
 else { Write-Host 'Sertifika tanımlı değil: dosya imzasız bırakıldı.'; exit 0 }
 
-if ($cert.Subject -eq $cert.Issuer) { throw 'Kendinden imzalı sertifika kullanılmaz.' }
+$self = $cert.Subject -eq $cert.Issuer
+if ($self -and -not $OwnSignature) { throw 'Kendinden imzalı sertifika kullanılmaz.' }
 if ($cert.NotAfter -lt (Get-Date)) { throw 'Sertifikanın süresi dolmuş.' }
 
-$null = Set-AuthenticodeSignature -LiteralPath $File -Certificate $cert -HashAlgorithm SHA256 -IncludeChain NotRoot -TimestampServer $TimestampServer
+$null = Set-AuthenticodeSignature -LiteralPath $File -Certificate $cert -HashAlgorithm SHA256 -IncludeChain $(if ($self) { 'Signer' } else { 'NotRoot' }) -TimestampServer $TimestampServer
 $result = Get-AuthenticodeSignature -LiteralPath $File
-if ($result.Status -ne 'Valid') { throw "İmza doğrulanmadı: $($result.Status) - $($result.StatusMessage)" }
+if ($result.Status -ne 'Valid' -and -not ($self -and $result.Status -eq 'UnknownError' -and $result.SignerCertificate.Thumbprint -eq $cert.Thumbprint)) { throw "İmza doğrulanmadı: $($result.Status) - $($result.StatusMessage)" }
 if (-not $result.TimeStamperCertificate) { throw 'Zaman damgası eklenemedi; sertifika bitince imza geçersiz olurdu.' }
 Write-Host "İmzalandı: $($cert.GetNameInfo('SimpleName', $false))"
