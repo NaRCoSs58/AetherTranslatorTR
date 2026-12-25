@@ -114,7 +114,7 @@ namespace BethesdaTrTranslator.Core.Automation
         }
 
         private static string FileOf(TranslatableEntry e, string data, IReadOnlyDictionary<string, DiscoveredPlugin> plugins) =>
-            e.SourceKind == TextSourceKind.EmbeddedSubrecord ? plugins.TryGetValue(e.PluginFileName, out var p) ? p.FilePath : string.Empty : Path.Combine(data, e.StringsFilePathInOutput);
+            e.SourceKind == TextSourceKind.EmbeddedSubrecord ? plugins.TryGetValue(e.PluginFileName, out var p) ? p.FilePath : string.Empty : CheckedLanguageFiles.IsChecked(Path.Combine(data, e.StringsFilePathInOutput)) ? CheckedLanguageFiles.TurkishPath(Path.Combine(data, e.StringsFilePathInOutput)) : Path.Combine(data, e.StringsFilePathInOutput);
 
         private static (byte[] Bytes, int Lines) Build(string path, byte[] old, List<(TranslatableEntry Entry, string Now, string Fixed)> fixes, System.Text.Encoding encoding, GameType game)
         {

@@ -33,6 +33,13 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void LeftoverScanReadsTheTurkishFileInsteadOfTheCheckedOne()
+        {
+            File.WriteAllBytes(Path.Combine(Tr, "AetherTR_ONav_ENGLISH.txt"), new byte[] { 0xFF, 0xFE }.Concat(Turkish).ToArray());
+            Assert.Equal("Geri", Core.Translation.RemainingEnglishScanner.LooseInterface(Data)[@"Interface\Translations\ONav_ENGLISH.txt|$a"]);
+        }
+
+        [Fact]
         public void TurkishFileIsReadBeforeTheEnglishOne() => // mod ilk bulduğu karşılığı kullanır, klasör ada göre okunur
             Assert.True(string.Compare(Path.GetFileName(CheckedLanguageFiles.TurkishPath("ONav_ENGLISH.txt")), "ONav_ENGLISH.txt", StringComparison.OrdinalIgnoreCase) < 0);
 

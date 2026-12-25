@@ -255,13 +255,18 @@ namespace BethesdaTrTranslator.Core.Translation
         }
 
         /// <summary>Data\Interface içindeki, oyunun gerçekten okuduğu menü metinleri: "dosya|anahtar" → metin.</summary>
-        private static Dictionary<string, string> LooseInterface(string data)
+        internal static Dictionary<string, string> LooseInterface(string data)
         {
             var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             string dir = Path.Combine(data, "Interface");
             if (!Directory.Exists(dir)) return found;
             foreach (string file in Directory.EnumerateFiles(dir, "Translate_en*.txt"))
                 try { foreach (var line in InterfaceTextCodec.Read(File.ReadAllBytes(file)).Lines) if (line.Key != null && line.Value != null) found[Path.Combine("Interface", Path.GetFileName(file)) + "|" + line.Key] = line.Value; }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { }
+            // Modun kendisinin denetlediği dosya İngilizce kalır; oyunda yanındaki Türkçe dosyamız okunur.
+            string mods = Path.Combine(dir, "Translations");
+            foreach (string ours in Directory.Exists(mods) ? Directory.EnumerateFiles(mods, Deployment.CheckedLanguageFiles.Prefix + "*.txt") : Array.Empty<string>())
+                try { foreach (var line in InterfaceTextCodec.Read(File.ReadAllBytes(ours)).Lines) if (line.Key != null && line.Value != null) found[Path.Combine("Interface", "Translations", Path.GetFileName(ours)[Deployment.CheckedLanguageFiles.Prefix.Length..]) + "|" + line.Key] = line.Value; }
                 catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { }
             string credits = Path.Combine(dir, CreditsTextCodec.FileName);
             try { if (File.Exists(credits)) foreach (var (index, text) in CreditsTextCodec.ReadHeadings(File.ReadAllBytes(credits))) found[Path.Combine("Interface", CreditsTextCodec.FileName) + "|" + index.ToString("X8")] = text; }
