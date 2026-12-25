@@ -3191,6 +3191,10 @@ namespace BethesdaTrTranslator.App
             PerfPanel.ShowTab(2);
             await Task.Delay(3500);
             await CaptureAsync("01e_denetim.png");
+            PerfPanel.SelectGame(GameType.SkyrimSE);
+            await PerfPanel.FindEnglishAsync();
+            await Task.Delay(500);
+            await CaptureAsync("01f_ingilizce.png");
             PanelPerformanceOverlay.Visibility = Visibility.Collapsed;
             PanelPortal.Visibility = Visibility.Collapsed;
             PanelWorkspace.Visibility = Visibility.Visible;

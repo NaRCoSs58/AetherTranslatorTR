@@ -76,6 +76,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 - Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
 - İlerleme yüzdesi, kalan süre ve Windows bildirimi.
 - Game Optimizer: tek tuşla donanımı ve oyunları tarar; her oyunun kendi sistem gereksinimine ve ekran kartına göre Performans, Dengeli ya da Kaliteli ayarı yapar, istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek; önce / sonra karşılaştırması ve ölçüme göre en iyi ayar.
+- İngilizce kalanları bulma: oyunun ve modların bütün metinlerini okur, Türkçe olmayan satırları mod mod listeler.
 - Oyunu doğru yerden başlatma: Mod Organizer 2, Vortex, script yükleyicisi ya da normal; script modu olan oyun eklentisiz açılmaz.
 - Mod çakışması taraması ve güvenli noktalar: eklenti listesi, oyun ayarları ve son kayıtlar oyun kapandıkça yedeklenir.
 - Fallout 76'da eskiyen metin dosyasının eksik satırlarını (LOOKUP FAILED) oyunun kendi metniyle tamamlar; oyun çevrilmez, modlara ve ayarlara dokunulmaz.

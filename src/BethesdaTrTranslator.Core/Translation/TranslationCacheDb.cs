@@ -187,6 +187,48 @@ namespace BethesdaTrTranslator.Core.Translation
             return dict;
         }
 
+        /// <summary>
+        /// Hafızadaki özgün metinlerde sık geçen ama Türkçelerinde neredeyse hiç kalmayan sözcükler. Oyunun kendi sözlüğüdür:
+        /// "Whiterun" iki tarafta da geçtiği için ad sayılır, "sword" yalnız özgününde geçtiği için İngilizcedir.
+        /// </summary>
+        public HashSet<string> EnglishOnlyWords() => EnglishOnlyWords(out _);
+
+        /// <param name="turkishWords">Çevirilerde en az yarısı kadar geçen sözcükler: Türkçe ya da özel ad; İngilizce kanıtı sayılmaz.</param>
+        public HashSet<string> EnglishOnlyWords(out HashSet<string> turkishWords)
+        {
+            var counts = new Dictionary<string, (int Source, int Target)>(StringComparer.OrdinalIgnoreCase);
+            var word = new System.Text.RegularExpressions.Regex(@"(?<![\p{L}'\u2019])[A-Za-z]{3,}(?![\p{L}'\u2019])", System.Text.RegularExpressions.RegexOptions.Compiled);
+            lock (_gate)
+            {
+                using var cmd = _connection.CreateCommand();
+                cmd.CommandText = "SELECT source_text, translated_text FROM translations WHERE source_text <> translated_text AND length(source_text) < 400";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    foreach (System.Text.RegularExpressions.Match m in word.Matches(reader.GetString(0))) counts[m.Value] = counts.TryGetValue(m.Value, out var c) ? (c.Source + 1, c.Target) : (1, 0);
+                    foreach (System.Text.RegularExpressions.Match m in word.Matches(reader.GetString(1))) counts[m.Value] = counts.TryGetValue(m.Value, out var c) ? (c.Source, c.Target + 1) : (0, 1);
+                }
+            }
+            turkishWords = counts.Where(c => c.Value.Target * 2 >= c.Value.Source).Select(c => c.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return counts.Where(c => c.Value.Source >= 12 && c.Value.Target * 50 < c.Value.Source).Select(c => c.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        /// <summary>Verilenlerden, hafızada başka bir metnin Türkçesi olarak geçenler: bunlar İngilizce değildir.</summary>
+        public HashSet<string> FindTranslated(IReadOnlyCollection<string> texts)
+        {
+            var wanted = new HashSet<string>(texts, StringComparer.Ordinal);
+            var found = new HashSet<string>(StringComparer.Ordinal);
+            if (wanted.Count == 0) return found;
+            lock (_gate)
+            {
+                using var cmd = _connection.CreateCommand();
+                cmd.CommandText = "SELECT translated_text FROM translations WHERE length(translated_text) <= $max AND source_text <> translated_text";
+                cmd.Parameters.AddWithValue("$max", wanted.Max(t => t.Length));
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read()) if (reader.GetString(0) is var t && wanted.Contains(t)) found.Add(t);
+            }
+            return found;
+        }
+
         /// <summary>Topluluk yamasından aktarılmış satırlar: oyunun kendi Türkçesi (yalnız bu bilgisayardaki hafızada bulunur).</summary>
         public Dictionary<string, string> LoadReference(IEnumerable<string> sources) =>
             LoadForSources(sources, "target_lang = $lang AND engine = 'community-tm'", "tr");

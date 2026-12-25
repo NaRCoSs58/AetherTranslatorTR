@@ -82,6 +82,8 @@ namespace BethesdaTrTranslator.App
                 Problems.ItemsSource = null;
                 RefreshPoints();
                 bool online = (SafeCombo.SelectedItem as Option)?.Profile.GameType == GameType.Fallout76;
+                EnglishButton.Visibility = (SafeCombo.SelectedItem as Option)?.Profile.GameType is GameType.Fallout76 or GameType.OblivionRemastered or null ? Visibility.Collapsed : Visibility.Visible;
+                EnglishOpenButton.Visibility = EnglishButton.IsVisible && File.Exists(EnglishFile) ? Visibility.Visible : Visibility.Collapsed;
                 TextButton.Visibility = online ? Visibility.Visible : Visibility.Collapsed;
                 ScanButton.Content = online ? "Oyun metinlerini denetle" : "Mod çakışmalarını tara";
                 LootButton.Visibility = PointButton.Visibility = online ? Visibility.Collapsed : Visibility.Visible;
@@ -119,6 +121,8 @@ namespace BethesdaTrTranslator.App
                     : found.Count > 0 ? "Oyunu bozacak bir sorun yok. Aşağıdakiler aynı şeyi değiştiren modlar; listede altta yüklenen mod geçerlidir."
                     : "Sorun bulunmadı.");
             });
+            EnglishButton.Click += async (_, _) => await FindEnglishAsync();
+            EnglishOpenButton.Click += (_, _) => { if (File.Exists(EnglishFile)) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(EnglishFile) { UseShellExecute = true })?.Dispose(); };
             FilesButton.Click += async (_, _) => await RunAsync("Oyun dosyaları denetleniyor…", o =>
             {
                 var report = GameHealthService.Analyze(o.Profile, o.Path, deep: false);
@@ -387,6 +391,33 @@ namespace BethesdaTrTranslator.App
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { SafeStatus.Text = "Tamamlanamadı: " + ex.Message; }
             finally { _busy = false; }
+        }
+
+        private string EnglishFile => Path.Combine(_root, "Raporlar", $"{(SafeCombo.SelectedItem as Option)?.Profile.GameType}_ingilizce_kalanlar.txt");
+
+        internal async Task FindEnglishAsync()
+        {
+            string file = EnglishFile;
+            await RunAsync("Oyunun ve modların bütün metinleri okunuyor…", o =>
+            {
+                var type = o.Profile.GameType;
+                var glossary = new Core.Translation.TurkishGlossary();
+                glossary.LoadEmbeddedForFamily(GameCatalog.GetFamily(type));
+                string games = Path.Combine(_root, "Games", type.ToString());
+                string? db = Directory.Exists(games) ? Directory.GetFiles(games, "translation_cache.db", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault() : null;
+                using var memory = db == null ? null : new Core.Translation.TranslationCacheDb(db);
+                var report = Core.Translation.RemainingEnglishScanner.Scan(o.Profile, o.Path, ExtraModFolders?.Invoke(o.Path), glossary, memory);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.WriteAllText(file, report.ToText(o.Label), new System.Text.UTF8Encoding(true));
+                string Samples(IEnumerable<Core.Translation.RemainingLine> lines) => string.Join("\n", lines.Select(Core.Translation.RemainingEnglishReport.Short).Distinct().Take(6));
+                var list = new List<ModProblem> { new(ProblemLevel.Information, $"{report.BySource.Count} kaynak, {report.All.Total:N0} metin okundu",
+                    string.Join("   ", report.ByCategory.OrderBy(c => c.Value.TurkishPercent).Select(c => $"{c.Key} %{c.Value.TurkishPercent}"))) };
+                list.AddRange(report.Lines.Where(l => l.MixedWord == null).GroupBy(l => l.Source).OrderByDescending(g => g.Count())
+                    .Select(g => new ModProblem(ProblemLevel.Warning, $"{g.Key}: {g.Count()} satır İngilizce (%{report.BySource[g.Key].TurkishPercent} Türkçe)", Samples(g))));
+                if (report.All.Mixed > 0) list.Add(new ModProblem(ProblemLevel.Information, $"{report.All.Mixed} Türkçe satırın içinde İngilizce sözcük olabilir", "Bir kısmı özel addır.\n" + Samples(report.Lines.Where(l => l.MixedWord != null && l.Text.Length < 140))));
+                return (list, report.All.English == 0 ? "İngilizce kalan satır bulunmadı." : $"%{report.All.TurkishPercent} Türkçe. {report.All.English:N0} satır İngilizce kalmış; hiçbir dosya değiştirilmedi.");
+            });
+            if (File.Exists(file)) EnglishOpenButton.Visibility = Visibility.Visible;
         }
 
         private void ShowTextUndo() => TextUndoButton.Visibility = TextButton.Visibility == Visibility.Visible && OnlineTextTable.HasBackup(_root) ? Visibility.Visible : Visibility.Collapsed;

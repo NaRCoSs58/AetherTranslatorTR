@@ -12,7 +12,7 @@ namespace BethesdaTrTranslator.Core.Translation
     /// </summary>
     public static class TranslationAuditor
     {
-        private static readonly HashSet<string> CommonEnglishWords = new(StringComparer.OrdinalIgnoreCase)
+        internal static readonly HashSet<string> CommonEnglishWords = new(StringComparer.OrdinalIgnoreCase)
         {
             "the", "and", "or", "with", "from", "this", "that", "have", "has", "had",
             "your", "you", "for", "are", "is", "was", "were", "will", "would", "could",

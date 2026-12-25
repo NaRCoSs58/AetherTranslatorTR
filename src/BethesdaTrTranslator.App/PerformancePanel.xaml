@@ -255,6 +255,8 @@
                     <ComboBox x:Name="SafeCombo" Height="32" Width="250" DisplayMemberPath="Label" DockPanel.Dock="Left" Margin="0,0,10,0"/>
                     <WrapPanel VerticalAlignment="Center">
                         <Button x:Name="ScanButton" Content="Mod çakışmalarını tara" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="0,0,8,4"/>
+                        <Button x:Name="EnglishButton" Content="İngilizce kalanları bul" Style="{StaticResource PrimaryGoldButton}" Padding="12,6" Margin="0,0,8,4" ToolTip="Oyunun ve modların bütün metinlerini okur, Türkçe olmayanları listeler. Hiçbir dosyayı değiştirmez."/>
+                        <Button x:Name="EnglishOpenButton" Content="Tam listeyi aç" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,4" Visibility="Collapsed"/>
                         <Button x:Name="LootButton" Content="LOOT ile sırala" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,4"/>
                         <Button x:Name="FilesButton" Content="Oyun dosyalarını denetle" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,4"/>
                         <Button x:Name="PointButton" Content="Güvenli nokta oluştur" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,4"/>
