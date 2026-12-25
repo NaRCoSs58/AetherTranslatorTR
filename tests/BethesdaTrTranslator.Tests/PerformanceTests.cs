@@ -85,12 +85,33 @@ namespace BethesdaTrTranslator.Tests
         [InlineData("NVIDIA GeForce GTX 1050", 0x10DE, 2.0, 0)]
         [InlineData("NVIDIA GeForce GTX 1650", 0x10DE, 4.0, 1)]
         [InlineData("AMD Radeon RX 6500 XT", 0x1002, 4.0, 1)]
-        [InlineData("NVIDIA GeForce RTX 2060", 0x10DE, 6.0, 2)]
+        [InlineData("NVIDIA GeForce RTX 2060", 0x10DE, 6.0, 1)]
         [InlineData("NVIDIA GeForce GTX 1080", 0x10DE, 8.0, 2)]
         [InlineData("AMD Radeon RX 6600", 0x1002, 8.0, 2)]
         [InlineData("NVIDIA GeForce RTX 3060", 0x10DE, 12.0, 3)]
         public void GraphicsCardsAreGraded(string name, uint vendor, double gb, int tier) =>
             Assert.Equal(tier, HardwareInfo.GpuTier(new GpuInfo(name, vendor, (long)(gb * (1L << 30)), 0, "")));
+
+        [Theory]
+        [InlineData(GameType.Fallout4, 4, GraphicsPreset.Balanced)]
+        [InlineData(GameType.Fallout4, 6, GraphicsPreset.Balanced)]
+        [InlineData(GameType.Fallout4, 8, GraphicsPreset.Quality)]
+        [InlineData(GameType.SkyrimSE, 2, GraphicsPreset.Smooth)]
+        [InlineData(GameType.SkyrimSE, 4, GraphicsPreset.Balanced)]
+        [InlineData(GameType.SkyrimSE, 8, GraphicsPreset.Quality)]
+        [InlineData(GameType.SkyrimLE, 2, GraphicsPreset.Balanced)]
+        [InlineData(GameType.SkyrimLE, 4, GraphicsPreset.Quality)]
+        [InlineData(GameType.Fallout3, 4, GraphicsPreset.Quality)]
+        [InlineData(GameType.FalloutNV, 4, GraphicsPreset.Quality)]
+        [InlineData(GameType.OblivionClassic, 2, GraphicsPreset.Quality)]
+        [InlineData(GameType.Fallout3, 0, GraphicsPreset.Balanced)]
+        public void EachGameFollowsItsOwnRequirements(GameType game, int gb, GraphicsPreset expected)
+        {
+            HardwareInfo Pc(int cores, int width, int height) => new() { Cores = cores, Memory = 16L << 30, ScreenWidth = width, ScreenHeight = height, Gpus = new[] { new GpuInfo("Kart", 0x10DE, ((long)gb << 30) - (gb == 0 ? 0 : 60L << 20), 0, "") } };
+            Assert.Equal(expected, GraphicsTuner.Recommend(game, Pc(12, 1920, 1080)));
+            Assert.True(GraphicsTuner.Recommend(game, Pc(12, 3840, 2160)) <= expected);
+            Assert.Equal(GraphicsPreset.Smooth, GraphicsTuner.Recommend(game, new HardwareInfo { Cores = 1, Memory = 1L << 30, Gpus = Pc(1, 1, 1).Gpus }));
+        }
 
         [Fact]
         public void FramesPassThroughNativeQueueAndAreCounted()
@@ -115,7 +136,7 @@ namespace BethesdaTrTranslator.Tests
         public void BestSettingFollowsMeasuredPlay()
         {
             var pc = new HardwareInfo { Cores = 8, Memory = 16L << 30, Gpus = new[] { new GpuInfo("Kart", 0x10DE, 4L << 30, 0, "") } };
-            GraphicsPreset Best(params PlaySession[] s) => BestSettings.For(pc, s).Preset;
+            GraphicsPreset Best(params PlaySession[] s) => BestSettings.For(GameType.Fallout4, pc, s).Preset;
             Assert.Equal(GraphicsPreset.Balanced, Best());
             Assert.Equal(GraphicsPreset.Balanced, Best(Session("Balanced", null, null)));
             Assert.Equal(GraphicsPreset.Smooth, Best(Session("Balanced", 38, 20)));

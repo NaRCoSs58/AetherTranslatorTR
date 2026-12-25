@@ -259,6 +259,7 @@ namespace BethesdaTrTranslator.App
         private void SelectRecommended()
         {
             if (_loading || _hardware == null || GameCombo.SelectedItem is not Option o) return;
+            ShowCards(_hardware);
             var preset = Best(o).Preset;
             (preset switch { GraphicsPreset.Smooth => PresetSmooth, GraphicsPreset.Quality => PresetQuality, _ => PresetBalanced }).IsChecked = true;
             GameStatus.Text = string.Empty;

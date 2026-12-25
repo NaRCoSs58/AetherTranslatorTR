@@ -27,6 +27,11 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 | Oyuncuların sesini taklit etme | Yapay sesler hazır ve serbest seslerdir |
 | Çevrim dışı Mozilla çeviri modeli | Denendi, çeviri kalitesi yetersiz kaldı |
 
+## 25.12.2026
+
+- **Game Optimizer her oyunu kendi sistem gereksinimine göre ayarlıyor.** Fallout 4 ve Skyrim Special Edition: 4 - 6 GB ekran belleğinde Dengeli, 8 GB ve üstünde Kaliteli. Fallout 3, New Vegas, Oblivion (2 GB) ve eski Skyrim (4 GB): Kaliteli.
+- Seçilen oyunun en düşük ve önerilen sistemi ekranda yazıyor; ekran kartı listesi de oyuna göre değişiyor.
+
 ## 24.12.2026
 
 **Game Optimizer (yeni)**

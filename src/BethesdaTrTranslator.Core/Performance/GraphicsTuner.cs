@@ -132,17 +132,19 @@ namespace BethesdaTrTranslator.Core.Performance
         public static string? FileFor(GameType game, string? documents = null) => For(game) is { } g
             ? Path.Combine(documents ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", g.Folder, g.File) : null;
 
-        /// <summary>Donanıma uygun ayar; bütün oyunlarda aynıdır. Listedeki basamağı zayıf işlemci ya da az RAM bir alta indirebilir.</summary>
-        public static GraphicsPreset Recommend(HardwareInfo hardware) => ForLevel(hardware.Tier);
-        public static GraphicsPreset ForLevel(int level) => level >= 2 ? GraphicsPreset.Quality : level == 1 ? GraphicsPreset.Balanced : GraphicsPreset.Smooth;
+        /// <summary>Donanımın bu oyundaki karşılığı; her oyunun gereksinimi ayrıdır (GameNeeds).</summary>
+        public static GraphicsPreset Recommend(GameType game, HardwareInfo hardware) => GameNeeds.For(game)?.Fit(hardware) ?? GraphicsPreset.Balanced;
+
+        /// <summary>Listedeki bir kartın güçlü bir bilgisayarda bu oyunda alacağı ayar.</summary>
+        public static GraphicsPreset ForCard(GameType game, int row) => Recommend(game, new HardwareInfo { Cores = 8, Memory = 16L << 30, Gpus = new[] { new GpuInfo("Kart", 0, (long)CardList[row].Gb << 30, 0, "") } });
 
         /// <summary>Kullanıcıya gösterilen liste: ekran belleği, örnek kartlar ve ayar. Sıra, HardwareInfo.GpuLevel basamağıdır.</summary>
-        public static readonly IReadOnlyList<(string Memory, string Cards)> CardList = new[]
+        public static readonly IReadOnlyList<(string Memory, string Cards, int Gb)> CardList = new[]
         {
-            ("3 GB ve altı", "GTX 750 / 960 / 1050, MX serisi, işlemciye bağlı Intel ve AMD"),
-            ("4 - 5 GB", "RTX 3050 Laptop, GTX 1050 Ti / 1650, RX 570 / 580 / 6500 XT"),
-            ("6 - 8 GB", "RTX 2060 / 3060 Ti / 4060, GTX 1070 / 1080, RX 5700 / 6600 / 7600"),
-            ("10 GB ve üstü", "RTX 3060 12 GB / 3080 / 4070 ve üstü, RX 6700 XT / 7800 XT ve üstü"),
+            ("3 GB ve altı", "GTX 750 / 960 / 1050, MX serisi, GTX 1060 3 GB", 2),
+            ("4 - 6 GB", "RTX 3050 Laptop / 2060, GTX 1050 Ti / 1650 / 1660, RX 570 / 580 / 6500 XT", 4),
+            ("8 GB", "RTX 2070 / 3060 Ti / 4060, GTX 1070 / 1080, RX 5700 / 6600 / 7600", 8),
+            ("10 GB ve üstü", "RTX 3060 12 GB / 3080 / 4070 ve üstü, RX 6700 XT / 7800 XT ve üstü", 12),
         };
 
         /// <summary>Uygulanırsa değişecek satırlar; hiçbir şey yazılmaz.</summary>

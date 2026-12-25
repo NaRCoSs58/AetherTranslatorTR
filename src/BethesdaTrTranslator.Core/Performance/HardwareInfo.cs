@@ -17,7 +17,7 @@ namespace BethesdaTrTranslator.Core.Performance
 
     public sealed record MemoryModule(long Size, int SpeedMhz);
 
-    /// <summary>0 = giriş, 1 = orta, 2 = iyi, 3 = üst. Eski oyunların yükü daha düşük olduğu için her oyun kendi eşiğini uygular.</summary>
+    /// <summary>0 = giriş, 1 = orta, 2 = iyi, 3 = üst. Yeni oyunlar bu basamağı, eski oyunlar GameNeeds içindeki kendi eşiğini kullanır.</summary>
     public sealed class HardwareInfo
     {
         public string Processor { get; init; } = string.Empty;
@@ -36,7 +36,8 @@ namespace BethesdaTrTranslator.Core.Performance
         public GpuInfo? MainGpu => Gpus.OrderBy(g => g.IsIntegrated).ThenByDescending(g => g.VideoMemory).FirstOrDefault();
         public bool HasTwoGpus => Gpus.Any(g => g.IsIntegrated) && Gpus.Any(g => !g.IsIntegrated);
 
-        public int GpuLevel => GpuTier(MainGpu) is > 0 and var gpu && ScreenWidth * (long)ScreenHeight > 3000L * 1600 ? gpu - 1 : GpuTier(MainGpu); // 4K ekran kartı bir basamak yorar
+        public bool Is4K => ScreenWidth * (long)ScreenHeight > 3000L * 1600;
+        public int GpuLevel => GpuTier(MainGpu) is > 0 and var gpu && Is4K ? gpu - 1 : GpuTier(MainGpu); // 4K ekran kartı bir basamak yorar
         public int CpuLevel => Cores >= 6 ? 3 : Cores >= 4 ? 2 : 1;
         public int MemoryLevel => Memory >= 15L << 30 ? 3 : Memory >= 7L << 30 ? 1 : 0;
         public int Tier => Math.Min(GpuLevel, Math.Min(CpuLevel, MemoryLevel));
@@ -48,7 +49,7 @@ namespace BethesdaTrTranslator.Core.Performance
         {
             if (g == null || g.IsIntegrated) return 0;
             double gb = g.VideoMemory / (double)(1L << 30);
-            int tier = gb >= 9.5 ? 3 : gb >= 5.5 ? 2 : gb >= 3.5 ? 1 : 0;
+            int tier = gb >= 9.5 ? 3 : gb >= 7.5 ? 2 : gb >= 3.5 ? 1 : 0;
             var m = Regex.Match(g.Name, @"(RTX|GTX|RX)\s*(\d{3,4})", RegexOptions.IgnoreCase);
             if (!m.Success) return tier;
             int n = int.Parse(m.Groups[2].Value);

@@ -216,7 +216,8 @@
                     <StackPanel Grid.Column="2">
                         <Border Style="{StaticResource PerfCard}" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="Ekran kartına göre ayar" Style="{StaticResource PerfHead}"/>
+                                <TextBlock x:Name="CardTitle" Text="Ekran kartına göre ayar" Style="{StaticResource PerfHead}"/>
+                                <TextBlock x:Name="CardNeeds" Style="{StaticResource PerfText}" Margin="0,0,0,8"/>
                                 <StackPanel x:Name="CardRows"/>
                                 <TextBlock Style="{StaticResource PerfText}" FontSize="11.5" Text="Zayıf işlemci, az RAM ya da 4K ekran bir alt ayarı getirebilir."/>
                             </StackPanel>

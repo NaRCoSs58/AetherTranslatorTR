@@ -79,18 +79,19 @@ namespace BethesdaTrTranslator.Core.Performance
     /// <summary>En iyi ayar: önce donanım, sonra oyunun bu bilgisayarda gerçekten nasıl çalıştığı.</summary>
     public static class BestSettings
     {
-        public static (GraphicsPreset Preset, string Reason) For(HardwareInfo hardware, IReadOnlyList<PlaySession> sessions)
+        public static (GraphicsPreset Preset, string Reason) For(GameType game, HardwareInfo hardware, IReadOnlyList<PlaySession> sessions)
         {
-            var start = GraphicsTuner.Recommend(hardware);
+            var start = GraphicsTuner.Recommend(game, hardware);
             // Yalnız hazır üç ayardan biriyle ölçülmüş son oturum yol gösterir.
             var last = sessions.LastOrDefault(s => s.Measured && s.Card == (hardware.MainGpu?.Name ?? "") && Enum.TryParse<GraphicsPreset>(s.Label, out _));
-            if (last == null) return (start, "Ekran kartına, işlemcine ve belleğine göre seçildi.");
+            string why = (GameNeeds.For(game)?.Text + " Bilgisayarına göre seçildi.").Trim();
+            if (last == null) return (start, why);
             var used = Enum.Parse<GraphicsPreset>(last.Label);
             string numbers = $"Son ölçüm: {last.Fps:0} FPS, en düşük {last.Low1:0}";
             bool slow = last.Fps < 45 || last.Low1 < 28 || last.StuttersPerMinute >= 6;
             if (slow && used > GraphicsPreset.Smooth) return (used - 1 < start ? used - 1 : start, numbers + ". Takıldığı için bir alt ayar seçildi.");
             if (slow) return (used, numbers + ". En hafif ayar seçili; kalan yük işlemciden ya da modlardan geliyor olabilir.");
-            if (used > start) return (start, "Ekran kartına, işlemcine ve belleğine göre seçildi."); // kendiliğinden yukarı çıkılmaz
+            if (used > start) return (start, why); // kendiliğinden yukarı çıkılmaz
             return (used, numbers + ". Akıcı çalıştığı için bu ayar korundu.");
         }
 

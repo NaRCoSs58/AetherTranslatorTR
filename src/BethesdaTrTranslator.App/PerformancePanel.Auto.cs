@@ -73,23 +73,32 @@ namespace BethesdaTrTranslator.App
         private GraphicsPreset AutoPreset => AutoSmooth.IsChecked == true ? GraphicsPreset.Smooth : AutoQuality.IsChecked == true ? GraphicsPreset.Quality : GraphicsPreset.Balanced;
 
         // Kullanıcı elle seçmedikçe her oyun kendi ölçümüne göre en iyi ayarı alır.
-        private (GraphicsPreset Preset, string Reason) Best(Option o) => BestSettings.For(_hardware!, SessionLog.Load(o.Profile.GameType, _root));
+        private (GraphicsPreset Preset, string Reason) Best(Option o) => BestSettings.For(o.Profile.GameType, _hardware!, SessionLog.Load(o.Profile.GameType, _root));
         private GraphicsPreset PresetFor(Option o) => _presetChosen ? AutoPreset : Best(o).Preset;
 
         // Bilgisayara uygun olan kendiliğinden seçilir; kullanıcı değiştirirse onun seçimi kalır.
         private void ShowPresets(HardwareInfo hardware)
         {
-            var best = _selected == null ? GraphicsTuner.Recommend(hardware) : Best(_selected).Preset;
+            // Bütün oyunlar seçiliyken tek bir öneri yoktur; her oyun kendi ayarını alır.
+            GraphicsPreset? best = _selected == null ? null : Best(_selected).Preset;
             var buttons = new[] { (AutoSmooth, GraphicsPreset.Smooth), (AutoBalanced, GraphicsPreset.Balanced), (AutoQuality, GraphicsPreset.Quality) };
             foreach (var (button, preset) in buttons) button.Content = PresetName(preset) + (preset == best ? " (önerilen)" : "");
-            if (!_presetChosen) buttons.First(b => b.Item2 == best).Item1.IsChecked = true;
+            if (!_presetChosen) foreach (var (button, preset) in buttons) button.IsChecked = preset == best;
+            ShowCards(hardware);
+        }
 
+        private void ShowCards(HardwareInfo hardware)
+        {
+            if (GameCombo.SelectedItem is not Option o) return;
+            var game = o.Profile.GameType;
+            CardTitle.Text = $"{o.Label}: ekran kartına göre ayar";
+            CardNeeds.Text = GameNeeds.For(game)?.Text ?? "";
             CardRows.Children.Clear();
             for (int i = 0; i < GraphicsTuner.CardList.Count; i++)
             {
-                var (memory, cards) = GraphicsTuner.CardList[i];
+                var (memory, cards, _) = GraphicsTuner.CardList[i];
                 bool mine = i == HardwareInfo.LevelOf(hardware.MainGpu);
-                var name = Text(PresetName(GraphicsTuner.ForLevel(i)), 12.5, mine ? "AccentGold" : "TextPrimary", bold: true);
+                var name = Text(PresetName(GraphicsTuner.ForCard(game, i)), 12.5, mine ? "AccentGold" : "TextPrimary", bold: true);
                 name.Width = 84;
                 name.VerticalAlignment = VerticalAlignment.Center;
                 DockPanel.SetDock(name, Dock.Right);
@@ -157,7 +166,7 @@ namespace BethesdaTrTranslator.App
             AutoSmall.Text = "tek tuşla tara ve ayarla";
             _dial.To(0);
             AutoHeadline.Text = _selected == null ? "Bütün oyunların için hazır" : $"{_selected.Label} için hazır";
-            AutoStatus.Text = _selected == null ? "Donanımın taranır, her oyuna uygun ayar kendiliğinden yapılır. Eski ayarların saklanır." : Describe(_selected);
+            AutoStatus.Text = _selected == null ? "Donanımın taranır, her oyun kendi sistem gereksinimine göre ayarlanır. Eski ayarların saklanır." : Describe(_selected);
             AutoUndoButton.IsEnabled = CanUndo();
             AutoManualButton.IsEnabled = _selected == null || GraphicsTuner.Supports(_selected.Profile.GameType);
         }
@@ -283,8 +292,8 @@ namespace BethesdaTrTranslator.App
         private string Describe(Option o)
         {
             var game = o.Profile.GameType;
-            if (game == GameType.Fallout76) return "Fallout 76'nın dosyalarına ve ayarlarına dokunulmaz; Windows ayarları yapılır, oyun açıkken destek verilir.";
-            if (!GraphicsTuner.Supports(game)) return "Bu oyunun grafik ayarı kendi menüsündedir; Windows ayarları yapılır, oyun açıkken destek verilir.";
+            if (game == GameType.Fallout76) return "Fallout 76'nın dosyalarına ve ayarlarına dokunulmaz; Windows ayarları yapılır, oyun açıkken destek verilir. " + GameNeeds.For(game)?.Text;
+            if (!GraphicsTuner.Supports(game)) return "Bu oyunun grafik ayarı kendi menüsündedir; Windows ayarları yapılır, oyun açıkken destek verilir. " + GameNeeds.For(game)?.Text;
             if (GraphicsTuner.FileFor(game) is not { } f || !File.Exists(f)) return "Oyunun ayar dosyası henüz yok; oyunu bir kez açıp kapat.";
             if (_hardware == null) return string.Empty;
             var (best, reason) = Best(o);
