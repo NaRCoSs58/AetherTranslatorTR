@@ -73,9 +73,11 @@ namespace BethesdaTrTranslator.Tests
         public void IsReady_NeedsFreshHeartbeat()
         {
             Assert.False(VortexBridge.IsReady(_dir));
-            void Beat(TimeSpan age) => File.WriteAllText(Path.Combine(_dir, "hazir.json"), $"{{\"zaman\":{DateTimeOffset.UtcNow.Subtract(age).ToUnixTimeMilliseconds()}}}");
+            void Beat(TimeSpan age, string version = "1.1.0") => File.WriteAllText(Path.Combine(_dir, "hazir.json"), $"{{\"surum\":\"{version}\",\"zaman\":{DateTimeOffset.UtcNow.Subtract(age).ToUnixTimeMilliseconds()}}}");
             Beat(TimeSpan.FromSeconds(5));
             Assert.True(VortexBridge.IsReady(_dir));
+            Beat(TimeSpan.FromSeconds(5), "1.0.0");
+            Assert.False(VortexBridge.IsReady(_dir));
             Beat(TimeSpan.FromMinutes(10));
             Assert.False(VortexBridge.IsReady(_dir));
         }

@@ -76,6 +76,8 @@ namespace BethesdaTrTranslator.Core.Games
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root ?? Root, "hazir.json")));
                 long age = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - doc.RootElement.GetProperty("zaman").GetInt64();
+                using var info = JsonDocument.Parse(Resource("info.json"));
+                if (doc.RootElement.GetProperty("surum").GetString() != info.RootElement.GetProperty("version").GetString()) return false; // eski eklenti bellekte
                 return Math.Abs(age) < 90_000; // simge durumundaki Vortex'in zamanlayıcısı dakikada bire düşebilir
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { return false; }
