@@ -101,6 +101,8 @@ namespace BethesdaTrTranslator.Core.Performance
             }
             // Biçimli iletilerde "%%" yüzde işareti demektir; tek "%" ile "%30 daha" motorun dolduracağı alan sanılabilir.
             if (english.Contains("%%", StringComparison.Ordinal) && !turkish.Contains("%%", StringComparison.Ordinal)) turkish = Regex.Replace(turkish, @"%(?=\d+(?![\d.]*[fdsi]\b))", "%%");
+            if (english.Contains("C.A.M.P", StringComparison.Ordinal)) turkish = turkish.Replace("C.A.M.P", "K.A.M.P", StringComparison.Ordinal); // bütün oyunda tek yazılış
+            if (english.Contains("Fallout 1st", StringComparison.OrdinalIgnoreCase)) turkish = Regex.Replace(turkish, @"(?i)(fallout) 1\.(?!\d)", m => m.Groups[1].Value + (m.Groups[1].Value.All(char.IsUpper) ? " 1ST" : " 1st"));
             if (english.Contains("<mag>%", StringComparison.Ordinal) && !turkish.Contains('%')) turkish = turkish.Replace("<mag>", "%<mag>", StringComparison.Ordinal);
             return turkish;
         }

@@ -371,7 +371,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 var turkish = new Dictionary<int, string>();
                 foreach (var line in lines.Lines)
                     if (line.Key != null && table != null && table.TryGetValue(MenuId(line.Key), out var row) && row.English == line.Value && row.Turkish.Length > 0) turkish[line.Index] = row.Turkish;
-                files.Add((@"interface\" + Menu, InterfaceTextCodec.Write(lines, turkish)));
+                files.Add((@"interface\" + Menu, InterfaceTextCodec.Write(lines, turkish, safe: Same)));
             }
             return files;
         }

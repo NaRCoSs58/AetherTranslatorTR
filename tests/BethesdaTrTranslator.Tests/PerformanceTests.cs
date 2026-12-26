@@ -419,6 +419,8 @@ namespace BethesdaTrTranslator.Tests
         [Theory]
         [InlineData("You become hungry 30%% slower.", "%30 daha yavaş acıkırsınız.", "%%30 daha yavaş acıkırsınız.")]
         [InlineData("-<mag>% Damage from Robots", "-<mag> Robotlardan Alınan Hasar", "-%<mag> Robotlardan Alınan Hasar")]
+        [InlineData("Fallout 1st", "Fallout 1.", "Fallout 1st")]
+        [InlineData("Move C.A.M.P.", "C.A.M.P.'ı Taşı", "K.A.M.P.'ı Taşı")]
         [InlineData("+15% Damage", "+%15 Hasar", "+%15 Hasar")]
         public void OnlineTurkishKeepsPercentSigns(string en, string tr, string expected) => Assert.Equal(expected, ItemTerms.Fix(en, tr));
 
