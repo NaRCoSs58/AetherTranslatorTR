@@ -141,10 +141,12 @@ namespace BethesdaTrTranslator.App
                     // Yalnız kullanıcı onarımı bir kez istemişse: oyun güncellemesiyle gelen yeni satırlar tabloya eklenir.
                     _textChecked = true;
                     var online = games.FirstOrDefault(g => g.Item1.GameType == GameType.Fallout76);
-                    if (online.Item1 != null && OnlineTextTable.HasBackup(_appDataRoot))
+                    if (online.Item1 != null && OnlineTextTable.HasBackup(_appDataRoot) && !OnlineTurkish.IsInstalled(_appDataRoot))
                         try { await Task.Run(() => OnlineTextTable.Repair(online.Item2, _appDataRoot)); }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { } // Steam dosyayı yazıyor olabilir; sonraki açılışta denenir
                 }
+                if (games.FirstOrDefault(g => g.Item1.GameType == GameType.Fallout76) is { Item1: not null } f76)
+                    _ = KeepOnlineTurkishAsync(f76.Item2, now?.Item1.GameType == GameType.Fallout76);
                 if (now == null && before == null && !App.IsPreview && DateTime.UtcNow - _presetsChecked > TimeSpan.FromSeconds(30))
                 {
                     _presetsChecked = DateTime.UtcNow;

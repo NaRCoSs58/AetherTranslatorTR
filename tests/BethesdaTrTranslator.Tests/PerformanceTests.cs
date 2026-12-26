@@ -264,5 +264,89 @@ namespace BethesdaTrTranslator.Tests
             if (loose) Assert.Equal(old, File.ReadAllBytes(table)); else Assert.False(File.Exists(table));
             Assert.False(OnlineTextTable.HasBackup(App));
         }
+
+        [Fact]
+        public void OnlineTurkishFollowsTheGameAndComesOffCleanly()
+        {
+            const string name = "seventysix_en.strings";
+            string data = Path.Combine(_root, "common", "Fallout76", "Data"), install = Path.GetDirectoryName(data)!, table = Path.Combine(data, "strings", name), official = Path.Combine(data, "SeventySix - Localization.ba2");
+            string patch = Path.Combine(_root, "SeventySix - Localization yama.ba2"), steam = Path.Combine(_root, "appmanifest_1151340.acf");
+            Directory.CreateDirectory(Path.Combine(data, "strings"));
+            void Game(params (uint, string)[] rows) => File.WriteAllBytes(official, Archive("strings\\" + name, Table(rows)));
+            string Now() => string.Join("|", StringsFileCodec.Read(File.ReadAllBytes(table), StringsFileKind.Strings, new UTF8Encoding(false)).Select(e => $"{e.Id}:{e.Text}"));
+            Game((1, "Open the door"), (2, "Heal %.0f points"), (3, "Combat Knife"), (4, "Old line here"), (6, "Water bottle"));
+            byte[] before = Table((1, "Open the door"), (2, "Heal %.0f points"), (3, "[Mod] Knife"), (4, "Old line here"), (6, "Water bottle"));
+            File.WriteAllBytes(table, before);
+            File.WriteAllBytes(patch, Archive("strings\\" + name, Table((1, "Kapıyı aç"), (2, "%0.0f puan iyileş"), (3, "Savaş Bıçağı"), (4, "Eski satır"), (6, "Water bottle"))));
+            var running = BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning;
+            try
+            {
+                BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = _ => true;
+                OnlineTurkish.Learn(install, App, patch);
+                Assert.Throws<IOException>(() => OnlineTurkish.Install(install, App)); // oyun açıkken yazılmaz
+                Assert.Equal(before, File.ReadAllBytes(table));
+                BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = _ => false;
+
+                byte[] archive = File.ReadAllBytes(official);
+                var report = OnlineTurkish.Install(install, App);
+                Assert.Equal("1:Kapıyı aç|2:%0.0f puan iyileş|3:[Mod] Knife|4:Eski satır|6:Water bottle", Now()); // modun satırı durur
+                Assert.Equal(new[] { "Water bottle" }, report.Waiting);
+                Assert.Equal(archive, File.ReadAllBytes(official));
+                Assert.Equal(OnlineTurkish.KeepResult.Current, OnlineTurkish.Keep(install, App).Result);
+
+                // Oyun güncellendi: 2 değişti, 4 kalktı, 5 geldi. Steam bitirmeden dokunulmaz.
+                Game((1, "Open the door"), (2, "Heal %.0f points twice"), (3, "Combat Knife"), (5, "New line here"), (6, "Water bottle"));
+                File.WriteAllText(steam, "\"AppState\"\n{\n\t\"StateFlags\"\t\t\"1026\"\n}");
+                Assert.Equal(OnlineTurkish.KeepResult.Busy, OnlineTurkish.Keep(install, App).Result);
+                File.WriteAllText(steam, "\"AppState\"\n{\n\t\"StateFlags\"\t\t\"4\"\n}");
+                Assert.Equal(OnlineTurkish.KeepResult.Renewed, OnlineTurkish.Keep(install, App).Result);
+                Assert.Equal("1:Kapıyı aç|2:Heal %.0f points twice|3:[Mod] Knife|5:New line here|6:Water bottle", Now());
+
+                // Mod yöneticisi İngilizce dosyayı geri koyarsa Türkçesi yeniden yazılır; kaldırınca ilk dosya döner.
+                File.WriteAllBytes(table, before);
+                Assert.Equal(OnlineTurkish.KeepResult.Renewed, OnlineTurkish.Keep(install, App).Result);
+                Assert.StartsWith("1:Kapıyı aç|", Now());
+                Assert.Equal(1, OnlineTurkish.Remove(install, App));
+                Assert.Equal(before, File.ReadAllBytes(table));
+                Assert.Equal(OnlineTurkish.KeepResult.NotInstalled, OnlineTurkish.Keep(install, App).Result);
+            }
+            finally { BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = running; }
+        }
+
+        [Theory]
+        [InlineData("Kill the Mothman", "Güveadam'ı Öldür", "Mothman'i Öldür")]
+        [InlineData("Vault Door", "Sığnak Kapısı", "Sığınak Kapısı")]
+        [InlineData("Explosives weigh 45% less.", "Patlayıcılar %30 daha hafiftir.", null)]
+        [InlineData("Find it (<Variable=Dossiers>/5)", "Bul (<Değişken=Dosyalar>/5)", "Bul (<Variable=Dossiers>/5)")]
+        [InlineData("You have %.0f <1.Name>.", "0f <1.Name> değerine sahipsiniz.", "%.0f <1.Name> değerine sahipsiniz.")]
+        [InlineData("<p align='right'>End</p>", "<p align='doğru' >Son</p>", "<p align='right'>Son</p>")]
+        [InlineData("Hold [Jump] to place it", "Yerleştirmek için [Atla] basılı tut", "Yerleştirmek için [Jump] basılı tut")]
+        [InlineData("Increase %s?", "Artışlar?", null)]
+        public void OnlineTurkishRepairsOrRefusesBrokenLines(string english, string turkish, string? expected) =>
+            Assert.Equal(expected, OnlineTurkish.Clean(english, turkish));
+
+        [Fact]
+        public void OnlineTurkishLeavesNamesAlone()
+        {
+            var common = OnlineTurkish.CommonWords(Enumerable.Repeat("a combat knife and a dean, to rob", 5));
+            Assert.True(OnlineTurkish.IsName("Mary", common));
+            Assert.True(OnlineTurkish.IsName("Rob", common));
+            Assert.True(OnlineTurkish.IsName("Dean, Kenneth", common));
+            Assert.False(OnlineTurkish.IsName("Combat Knife", common));
+            Assert.Equal("Savaş Bıçağı", OnlineTurkish.Capitals("Combat Knife", "savaş bıçağı"));
+            Assert.All(OnlineTurkish.HandWritten, h => Assert.NotNull(OnlineTurkish.Clean(h.Key, h.Value)));
+        }
+
+        [Fact]
+        public void WrittenArchiveIsReadBack()
+        {
+            byte[] big = Encoding.ASCII.GetBytes(new string('a', 5000)), small = { 1, 2, 3 };
+            string file = Path.Combine(_root, "paket.ba2");
+            Directory.CreateDirectory(_root);
+            File.WriteAllBytes(file, Ba2Writer.Write(new[] { (@"interface\translate_en.txt", big), (@"programs\x.swf", small) }));
+            using var archive = ArchiveFactory.Open(file);
+            Assert.Equal(big, archive.ReadFile(@"interface\translate_en.txt"));
+            Assert.Equal(small, archive.ReadFile(@"programs\x.swf"));
+        }
     }
 }

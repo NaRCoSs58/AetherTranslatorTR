@@ -4334,11 +4334,11 @@ namespace BethesdaTrTranslator.App
                 return;
             }
 
-            if (!profile.IsFullTranslationSupported || profile.GameType == GameType.Fallout76)
+            if (profile.GameType == GameType.Fallout76) { await InstallOnlineTurkishAsync(game.InstallPath); return; }
+            if (!profile.IsFullTranslationSupported)
             {
                 string reason = profile.GameType switch
                 {
-                    GameType.Fallout76 => "Bethesda'nın çevrim içi güvenlik kısıtları nedeniyle Fallout 76'da yama işlemi kapalıdır.",
                     GameType.OblivionRemastered => "Bethesda Remastered için resmî mod desteği bildirmiyor; yama dışa aktarma ve kurulum engellendi.",
                     GameType.OblivionClassic => "Oblivion'a özgü kayıt/strings doğrulaması henüz tamamlanmadı; güvenlik nedeniyle yama başlatılmadı.",
                     _ => profile.SupportStatus
@@ -4942,7 +4942,7 @@ namespace BethesdaTrTranslator.App
 
             if (_currentGame.Profile.GameType == GameType.Fallout76)
             {
-                System.Windows.MessageBox.Show("Bethesda Fallout 76 için üçüncü taraf mod/patch desteği vermiyor. Dosya değişikliği ve yama kaldırma engellendi.", "Fallout 76 Güvenlik Kısıtı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                _ = RemoveOnlineTurkishAsync(_currentGame.InstallPath);
                 return;
             }
 

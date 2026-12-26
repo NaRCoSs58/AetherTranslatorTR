@@ -37,3 +37,13 @@ Hazırlık 25.12.2026'da yapıldı; oyun dosyalarına dokunulmadı. Deneme 26.12
 - **Yöntem:** Fallout 4'te kullanılan çeviri, terim ve harf denetimi aynen uygulanır; kaynak olarak kullanıcının verdiği yamalar esas alınır.
 - **Uzaktaki konuşmaların altyazısı:** Skyrim'de `fMaxSubtitleDistance` ile yapıldı. Fallout 76'da aynı ayarın işleyip işlemediği araştırılacak; ayar dosyasına yazmak gerekirse önce kullanıcıya sorulur.
 - **Creation Club:** Fallout 76, Fallout 3, New Vegas, klasik Oblivion ve Oblivion Remastered'da yoktur; raporlarda gösterilmez.
+
+## Kurulan sistem (26.12.2026)
+
+- **Kod:** `Core/Performance/OnlineTurkish.cs` (metinler ve bekçi), `Core/Formats/Ba2Writer.cs` (arayüz paketi), `App/MainWindow.OnlineTurkish.cs` (kurma, kaldırma, arka plan). Elle yazılan satırlar: `dictionaries/fallout76_tr.txt`.
+- **Yazılan yer:** yalnız `Data\strings`. Tablo her seferinde oyunun güncel resmî tablosundan kurulur; satır kimlikleri birebir aynıdır. Resmî arşivler, `.ini` dosyaları ve modlar değişmez.
+- **933 farklı satır mod yazısı değilmiş:** `HalfOffLegendaries` modunun `seventysix_en.strings` dosyası eski oyun sürümünden kalma. İçinde artık olmayan 6.051 satır var ve eski perk adlarıyla eski değerleri gösteriyor. Böyle eski dosyada (200'den çok fazla ya da eksik satır) resmî metin geçerlidir; güncel dosyada modun satırı korunur.
+- **Güncelleme:** resmî arşivlerin boyu ve tarihi izlenir. Steam bitirince (`StateFlags` 4) ve oyun kapalıyken tablolar yenilenir. İngilizcesi değişen satırın eski Türkçesi kullanılmaz; yeni satır önce İngilizce gelir, arka planda çevrilir, kalkan satır çıkar. Quick Configuration İngilizce dosyayı geri koyarsa Türkçesi yeniden yazılır.
+- **Onarılan yama kusurları:** çevrilmiş biçim etiketleri (`align='doğru'`), çevrilmiş oyun alanları (`<Değişken=…>`, `0f`), çevrilmiş tuş adları (`[Atla]`), "Sığnak" yazımı, Güveadam → Mothman, Kavurucu Canavar → Scorchbeast. Yüzde değeri İngilizcesiyle tutmayan (eski perk değeri gösteren) satır reddedilir.
+- **Yazı tipi:** ana yazı tipi Roboto Condensed (Fallout 4 ile aynı) bütün Türkçe harfleri taşıyor. Terminal, el yazısı, daktilo gibi yan yazı tipleri eksik. Oyun `Interface` klasörünü açık dosyadan okumadığı için (`sResourceDataDirsFinal=STRINGS\, TERRAIN\`) harfler ve menü yazıları `AetherTR_Arayuz.ba2` paketindedir; Quick Configuration'a mod olarak eklenir, sonra kendiliğinden yenilenir.
+- **Oyunda henüz denenmedi.** `ba2` paketinin yüklenmesi, menü yazıları ve terminal harfleri ilk açılışta denetlenecek.

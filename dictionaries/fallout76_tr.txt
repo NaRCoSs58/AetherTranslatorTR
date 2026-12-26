@@ -1,0 +1,36 @@
+# Fallout 76: topluluk yamasında bozuk ya da eski kalan satırların elle yazılmış Türkçesi. İngilizce<sekme>Türkçe; satır sonu \r\n.
+Sneak attacks with melee weapons do an additional 90% sneak attack damage.	Yakın dövüş silahlarıyla yapılan gizli saldırılar %90 ek gizli saldırı hasarı verir.
+Energy weapon ammo weighs 45% less.	Enerji silahı cephanesi %45 daha hafiftir.
+Explosives weigh 45% less.	Patlayıcılar %45 daha hafiftir.
+Explosives weigh 90% less.	Patlayıcılar %90 daha hafiftir.
+Workshop turrets do +50% damage and you can disarm better traps.	Atölye taretleri +%50 hasar verir ve daha iyi tuzakları etkisiz hâle getirebilirsiniz.
+Workshop turrets do +75% damage and you can disarm advanced traps.	Atölye taretleri +%75 hasar verir ve gelişmiş tuzakları etkisiz hâle getirebilirsiniz.
+Workshop turrets do +100% damage and you can disarm expert traps.	Atölye taretleri +%100 hasar verir ve uzman işi tuzakları etkisiz hâle getirebilirsiniz.
+Heavy guns reload 40% faster.	Ağır silahlar %40 daha hızlı doldurulur.
+Heavy guns reload 60% faster.	Ağır silahlar %60 daha hızlı doldurulur.
+Your explosives do +40% damage.	Patlayıcılarınız +%40 hasar verir.
+Your explosives do +60% damage.	Patlayıcılarınız +%60 hasar verir.
+Food and drink weights are reduced by 45%.	Yiyecek ve içecek ağırlıkları %45 azalır.
+Food and drink weights are reduced by 90%.	Yiyecek ve içecek ağırlıkları %90 azalır.
+The weight of all junk items is reduced by 50%.	Bütün hurda eşyaların ağırlığı %50 azalır.
+You take 4% less damage from Ballistic attacks. (No Power Armor)	Balistik saldırılardan %4 daha az hasar alırsınız. (Güç Zırhı olmadan)
+Your ranged weapons ignore 20% armor.	Menzilli silahlarınız zırhın %20'sini yok sayar.
+Your melee weapon attacks have +25% limb damage.	Yakın dövüş silahı saldırılarınız uzuvlara +%25 hasar verir.
+Your melee weapon attacks have +50% limb damage.	Yakın dövüş silahı saldırılarınız uzuvlara +%50 hasar verir.
+Your melee weapon attacks have +75% limb damage.	Yakın dövüş silahı saldırılarınız uzuvlara +%75 hasar verir.
+40% chance to deal 25 Energy DMG to melee attackers	Yakın dövüş saldırganlarına %40 ihtimalle 25 Enerji Hasarı
+40% chance to deal 32 Energy DMG to melee attackers	Yakın dövüş saldırganlarına %40 ihtimalle 32 Enerji Hasarı
+You have installed %.0f Harvester Parts. 	%.0f Hasat Makinesi Parçası taktınız. 
+Increase %s?	%s artırılsın mı?
+Add one point to %s?	%s için bir puan eklensin mi?
+Permanently lowers Targets Damage Resistance by <MAG.TOTAL> over <DUR>	Hedefin Hasar Direncini <DUR> içinde kalıcı olarak <MAG.TOTAL> düşürür
+<mag>x the benefits from Veggies	Sebzelerden <mag> kat fayda
+<mag>x the benefits from Meat	Etten <mag> kat fayda
+Mark targets for <DUR>	Hedefleri <DUR> boyunca işaretler
+<+MAG> <ITEM1.ABBR> Fast Traveling costs 50% fewer Caps	<+MAG> <ITEM1.ABBR> Hızlı Seyahat %50 daha az Kapak tutar
+Melee Attacks cause <+MAG> Bleed Damage over <DUR>	Yakın dövüş saldırıları <DUR> içinde <+MAG> Kanama Hasarı verir
+Sell 1x  :   +<Token=10mm_Gain> Points for -<Token=10mm_Count> Rounds	1x Sat  :   -<Token=10mm_Count> Mermi karşılığı +<Token=10mm_Gain> Puan
+Retrieve ARIC-4's shutdown code	ARIC-4'ün kapatma kodunu al
+Find Legendary Items in Vault 96	Sığınak 96'da Efsanevi eşyalar bul
+Backwoodsman 7	Oduncu 7
+Terminal Access Code Generated\r\n\r\n<Token=GeneratedKeyDigit1><Token=GeneratedKeyDigit2><Token=GeneratedKeyDigit3><Token=GeneratedKeyDigit4><Token=GeneratedKeyDigit5><Token=GeneratedKeyDigit6><Token=GeneratedKeyDigit7><Token=GeneratedKeyDigit8><Token=GeneratedKeyDigit9><Token=GeneratedKeyDigit10>\r\n\r\nGenerating a new code will invalidate this code.	Terminal Erişim Kodu Oluşturuldu\r\n\r\n<Token=GeneratedKeyDigit1><Token=GeneratedKeyDigit2><Token=GeneratedKeyDigit3><Token=GeneratedKeyDigit4><Token=GeneratedKeyDigit5><Token=GeneratedKeyDigit6><Token=GeneratedKeyDigit7><Token=GeneratedKeyDigit8><Token=GeneratedKeyDigit9><Token=GeneratedKeyDigit10>\r\n\r\nYeni bir kod oluşturmak bu kodu geçersiz kılar.

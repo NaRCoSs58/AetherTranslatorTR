@@ -135,6 +135,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                     if (Paused() || isRunning(profile)) { complete = false; continue; }
                     try
                     {
+                        // OnlineTurkish kuruluysa dosyaları o yeniler; eski kopyayı geri koymak güncel satırları silerdi.
+                        if (profile.GameType == GameType.Fallout76 && Performance.OnlineTurkish.IsInstalled(appDataRoot)) continue;
                         if (profile.GameType == GameType.Fallout76) CheckOnline(install, () => Paused() || isRunning(profile));
                         else if (write) KeepSettings(profile, install, tracks, appDataRoot, localAppData, report);
                     }
