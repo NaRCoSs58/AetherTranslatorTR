@@ -461,7 +461,9 @@ namespace BethesdaTrTranslator.Tests
         [InlineData("You become hungry 30%% slower.", "%30 daha yavaş acıkırsınız.", "%%30 daha yavaş acıkırsınız.")]
         [InlineData("-<mag>% Damage from Robots", "-<mag> Robotlardan Alınan Hasar", "-%<mag> Robotlardan Alınan Hasar")]
         [InlineData("Fallout 1st", "Fallout 1.", "Fallout 1st")]
-        [InlineData("Move C.A.M.P.", "C.A.M.P.'ı Taşı", "K.A.M.P.'ı Taşı")]
+        [InlineData("Move C.A.M.P.", "K.A.M.P.'ı Taşı", "C.A.M.P.'ı Taşı")]
+        [InlineData("Happy Holidays! Emote", "Mutlu Tatiller! ifade", "Mutlu Tatiller! İfadesi")]
+        [InlineData("Happy Holidays Frame", "Mutlu Tatiller Çerçeve", "Mutlu Tatiller Çerçevesi")]
         [InlineData("+15% Damage", "+%15 Hasar", "+%15 Hasar")]
         public void OnlineTurkishKeepsPercentSigns(string en, string tr, string expected) => Assert.Equal(expected, ItemTerms.Fix(en, tr));
 
@@ -477,7 +479,7 @@ namespace BethesdaTrTranslator.Tests
             Assert.Equal("ANA MENÜYE DÖN", OnlineTurkish.MenuHand("QUIT TO MAIN MENU"));
             Assert.Equal("Ana Menüye Dön", OnlineTurkish.MenuHand("Quit to Main Menu"));
             Assert.Null(OnlineTurkish.Clean("{time}s left", "{zaman}s kaldı"));
-            Assert.Equal("Eşyayı K.A.M.P.'ınıza koyun [{1}]", MenuTerms.Unify("Öğeyi C.A.M.P.'inize koyun [ {1} ]"));
+            Assert.Equal("Eşyayı C.A.M.P.'ınıza koyun [{1}]", MenuTerms.Unify("Öğeyi C.A.M.P.'inize koyun [ {1} ]"));
         }
 
         [Fact]

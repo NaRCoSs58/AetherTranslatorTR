@@ -27,14 +27,14 @@ namespace BethesdaTrTranslator.Core.Performance
         private static readonly Regex Word = new(@"\p{L}+(?:['’]\p{Ll}+)?", RegexOptions.Compiled);
         private static readonly Regex Trip = new(@"[Kk]eşif [Gg]ezi\p{L}+|KEŞİF GEZİ\p{L}+", RegexOptions.Compiled);
 
-        private static readonly Regex Camp = new(@"(?<=K\.A\.M\.P\.')\p{Ll}+", RegexOptions.Compiled);
+        private static readonly Regex Camp = new(@"(?<=C\.A\.M\.P\.')\p{Ll}+", RegexOptions.Compiled);
         private static readonly Regex Gap = new(@"(?<=[%¢\[(]) (?=\{\d+\})|(?<=\{\d+\}) (?=[\])])", RegexOptions.Compiled);
 
-        /// <summary>Terimleri birleştirir, "K.A.M.P.'iniz" ekini "kamp" okunuşuna uydurur, {1} çevresine giren boşluğu siler.</summary>
+        /// <summary>Terimleri birleştirir, "C.A.M.P.'iniz" ekini "kamp" okunuşuna uydurur, {1} çevresine giren boşluğu siler.</summary>
         public static string Unify(string text) => Camp.Replace(Same(Gap.Replace(text, "")), m => m.Value.Replace('i', 'ı').Replace('e', 'a').Replace('ü', 'u'));
 
         private static string Same(string text) => Word.Replace(Trip.Replace(text, Swap), Swap)
-            .Replace("C.A.M.P.s", "K.A.M.P.").Replace("C.A.M.P.", "K.A.M.P.").Replace("S.C.O.R.E.", "S.K.O.R."); // oyunun geri kalan metinleri de böyle yazar
+            .Replace("C.A.M.P.s", "C.A.M.P.").Replace("K.A.M.P.", "C.A.M.P.").Replace("S.C.O.R.E.", "S.K.O.R."); // oyunun geri kalan metinleri de böyle yazar
 
         private static string Swap(Match m)
         {

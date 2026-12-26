@@ -101,12 +101,17 @@ namespace BethesdaTrTranslator.Core.Performance
             }
             // Biçimli iletilerde "%%" yüzde işareti demektir; tek "%" ile "%30 daha" motorun dolduracağı alan sanılabilir.
             if (english.Contains("%%", StringComparison.Ordinal) && !turkish.Contains("%%", StringComparison.Ordinal)) turkish = Regex.Replace(turkish, @"%(?=\d+(?![\d.]*[fdsi]\b))", "%%");
-            if (english.Contains("C.A.M.P", StringComparison.Ordinal)) turkish = turkish.Replace("C.A.M.P", "K.A.M.P", StringComparison.Ordinal); // bütün oyunda tek yazılış
+            foreach (var (en, tr) in Endings) // mağaza ürünü: "Mutlu Tatiller! ifade" → "Mutlu Tatiller! İfadesi"
+                if (english.EndsWith(" " + en, StringComparison.Ordinal))
+                    foreach (string end in new[] { " " + en, " " + tr[..^2], " " + char.ToLower(tr[0], Tr) + tr[1..^2] })
+                        if (turkish.EndsWith(end, StringComparison.Ordinal)) { turkish = turkish[..^end.Length] + " " + tr; break; }
+            turkish = turkish.Replace("K.A.M.P", "C.A.M.P", StringComparison.Ordinal); // kullanıcının kararı: özgün yazılış kalır
             if (english.Contains("Fallout 1st", StringComparison.OrdinalIgnoreCase)) turkish = Regex.Replace(turkish, @"(?i)(fallout) 1\.(?!\d)", m => m.Groups[1].Value + (m.Groups[1].Value.All(char.IsUpper) ? " 1ST" : " 1st"));
             if (english.Contains("<mag>%", StringComparison.Ordinal) && !turkish.Contains('%')) turkish = turkish.Replace("<mag>", "%<mag>", StringComparison.Ordinal);
             return turkish;
         }
 
+        private static readonly (string, string)[] Endings = { ("Emote", "İfadesi"), ("Frame", "Çerçevesi") };
         private static readonly System.Globalization.CultureInfo Tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
     }
 }
