@@ -34,3 +34,94 @@ Retrieve ARIC-4's shutdown code	ARIC-4'ün kapatma kodunu al
 Find Legendary Items in Vault 96	Sığınak 96'da Efsanevi eşyalar bul
 Backwoodsman 7	Oduncu 7
 Terminal Access Code Generated\r\n\r\n<Token=GeneratedKeyDigit1><Token=GeneratedKeyDigit2><Token=GeneratedKeyDigit3><Token=GeneratedKeyDigit4><Token=GeneratedKeyDigit5><Token=GeneratedKeyDigit6><Token=GeneratedKeyDigit7><Token=GeneratedKeyDigit8><Token=GeneratedKeyDigit9><Token=GeneratedKeyDigit10>\r\n\r\nGenerating a new code will invalidate this code.	Terminal Erişim Kodu Oluşturuldu\r\n\r\n<Token=GeneratedKeyDigit1><Token=GeneratedKeyDigit2><Token=GeneratedKeyDigit3><Token=GeneratedKeyDigit4><Token=GeneratedKeyDigit5><Token=GeneratedKeyDigit6><Token=GeneratedKeyDigit7><Token=GeneratedKeyDigit8><Token=GeneratedKeyDigit9><Token=GeneratedKeyDigit10>\r\n\r\nYeni bir kod oluşturmak bu kodu geçersiz kılar.
+ tells their Deathclaw to <b>sit</b>.	 Deathclaw'una <b>otur</b> diyor.
+'s Deathclaw accepts <b>scritches</b>.	 adlı oyuncunun Deathclaw'u <b>kaşınmayı</b> kabul ediyor.
+'s Deathclaw says <b>"roar!"</b> on command.	 adlı oyuncunun Deathclaw'u komutla <b>"kükre!"</b> diyor.
+[Ballistic Absorbing] Mythic Deathclaw	[Balistik Emici] Efsanevi Deathclaw
+[Energy Absorbing] Mythic Deathclaw	[Enerji Emici] Efsanevi Deathclaw
+[Explosive Absorbing] Mythic Deathclaw	[Patlama Emici] Efsanevi Deathclaw
+[Fire Absorbing] Mythic Deathclaw	[Ateş Emici] Efsanevi Deathclaw
+[Melee Absorbing] Mythic Deathclaw	[Yakın Dövüş Emici] Efsanevi Deathclaw
++{1} Rank to Perk {2}	{2} Avantajına +{1} Rütbe
+Adept Deathclaw Backpack Flair	Usta Deathclaw Sırt Çantası Süsü
+Adept Deathclaw Face Icon	Usta Deathclaw Yüzü Simgesi
+Adept Deathclaw Face Player Icon	Usta Deathclaw Yüzü Oyuncu Simgesi
+Adept Deathclaw Flame Armor	Usta Deathclaw Alevli Zırhı
+Adept Deathclaw Handler Helmet	Usta Deathclaw Bakıcısı Kaskı
+Adept Deathclaw Handler Outfit	Usta Deathclaw Bakıcısı Kıyafeti
+Adept Deathclaw Handler Outfit & Helmet	Usta Deathclaw Bakıcısı Kıyafeti ve Kaskı
+Adept Deathclaw Print Icon	Usta Deathclaw Pençe İzi Simgesi
+Adept Deathclaw Print Player Icon	Usta Deathclaw Pençe İzi Oyuncu Simgesi
+Adept Deathclaw Rusty Armor	Usta Deathclaw Paslı Zırhı
+Canned Aged Mirelurk Queen Steak	Konserve Dinlendirilmiş Mirelurk Kraliçesi Bifteği
+Canned Mirelurk Queen Steak	Konserve Mirelurk Kraliçesi Bifteği
+Canned Smoked Mirelurk Fillets	Konserve Tütsülenmiş Mirelurk Filetosu
+Craft and equip a gray backpack fitted with a Deathclaw embroidery.	Deathclaw işlemeli gri bir sırt çantası üretip kuşanın.
+Craft and equip a rugged Deathclaw themed outfit for the most dedicated Deathclaw owners.	En sadık Deathclaw sahiplerine özel, dayanıklı bir Deathclaw kıyafeti üretip kuşanın.
+Craft and equip the Deathclaw medallion for your backpack.	Sırt çantanız için Deathclaw madalyonu üretip takın.
+Craft and equip your Deathclaw with a flame painted armor set.	Deathclaw'unuza alev boyalı bir zırh takımı üretip kuşandırın.
+Craft and equip your Deathclaw with a metallic silver rusty armor set.	Deathclaw'unuza metalik gümüş renkli paslı bir zırh takımı üretip kuşandırın.
+Deathclaw Buff - Fun-Festation 1	Deathclaw Güçlendirmesi - Eğlence İstilası 1
+Deathclaw Buff - Fun-Festation 2	Deathclaw Güçlendirmesi - Eğlence İstilası 2
+Deathclaw Buff - Fun-Festation 3	Deathclaw Güçlendirmesi - Eğlence İstilası 3
+Deathclaw Buff - Meat Lover 1	Deathclaw Güçlendirmesi - Et Sever 1
+Deathclaw Buff - Meat Lover 2	Deathclaw Güçlendirmesi - Et Sever 2
+Deathclaw Buff - Meat Lover 3	Deathclaw Güçlendirmesi - Et Sever 3
+Deathclaw Buff - Pet Carrier 1	Deathclaw Güçlendirmesi - Yük Taşıyıcı 1
+Deathclaw Buff - Pet Carrier 2	Deathclaw Güçlendirmesi - Yük Taşıyıcı 2
+Deathclaw Buff - Pet Carrier 3	Deathclaw Güçlendirmesi - Yük Taşıyıcı 3
+Deathclaw Gauntlet Extra Claw Mod	Deathclaw Eldiveni Ek Pençe Modu
+Deathclaw Hand in a Jar	Kavanozda Deathclaw Eli
+Deathclaw Perk - Pet Prowess 1	Deathclaw Avantajı - Evcil Hayvan Hüneri 1
+Deathclaw Perk - Pet Prowess 2	Deathclaw Avantajı - Evcil Hayvan Hüneri 2
+Deathclaw Perk - Pet Prowess 3	Deathclaw Avantajı - Evcil Hayvan Hüneri 3
+Deathclaw Perk - Pet Prowess 4	Deathclaw Avantajı - Evcil Hayvan Hüneri 4
+Deathclaw Skull Weapon Rack	Deathclaw Kafatası Silah Rafı
+Don't Pet the Deathclaw Sign	Deathclaw'u Sevmeyin Tabelası
+Dragonclaw Gauntlet (Deathclaw Gauntlet)	Ejder Pençesi Eldiveni (Deathclaw Eldiveni)
+Empire on the Nile	Nil'deki İmparatorluk
+Entry 02 - Sukkers	Kayıt 02 - Enayiler
+Forwarded to Stolz Inc.	Stolz Inc.'e iletildi
+Ha ha ha ha ha ha!	Ha ha ha ha ha ha ha!
+Har dee har har.	Hah hah ha, çok komik.
+Having your Deathclaw Pet increases your carrying capacity by 10 additional weight!	Evcil Deathclaw'unuz yanınızdayken taşıma kapasiteniz 10 artar!
+Having your Deathclaw Pet increases your carrying capacity by 20 additional weight!	Evcil Deathclaw'unuz yanınızdayken taşıma kapasiteniz 20 artar!
+Having your Deathclaw Pet increases your carrying capacity by 30 additional weight!	Evcil Deathclaw'unuz yanınızdayken taşıma kapasiteniz 30 artar!
+King of Spades Rug	Maça Papazı Halısı
+Mark of the Mothman	Mothman'in İşareti
+Mounted Armored Deathclaw Head	Duvara Asılı Zırhlı Deathclaw Başı
+Mounted Armoured Deathclaw Skull	Duvara Asılı Zırhlı Deathclaw Kafatası
+Mounted Deathclaw Matriarch Head	Duvara Asılı Ana Deathclaw Başı
+Persuaded the Fanatic Skeptic	Kuşkucu Fanatiği ikna etti
+Pet Prowess (Rank 1) makes your Deathclaw Pet deal 2x more damage and now has 25% more HP.	Evcil Hayvan Hüneri (Rütbe 1), evcil Deathclaw'unuzun 2 kat fazla hasar vermesini ve %25 fazla cana sahip olmasını sağlar.
+Pet Prowess (Rank 2) makes your Deathclaw Pet deal 3.5x more damage and now has 50% more HP.	Evcil Hayvan Hüneri (Rütbe 2), evcil Deathclaw'unuzun 3.5 kat fazla hasar vermesini ve %50 fazla cana sahip olmasını sağlar.
+Pet Prowess (Rank 3) makes your Deathclaw Pet deal 5.5x more damage and now has 75% more HP.	Evcil Hayvan Hüneri (Rütbe 3), evcil Deathclaw'unuzun 5.5 kat fazla hasar vermesini ve %75 fazla cana sahip olmasını sağlar.
+Pet Prowess (Rank 4) makes your Deathclaw Pet deal 8x more damage and now has 100% more HP.	Evcil Hayvan Hüneri (Rütbe 4), evcil Deathclaw'unuzun 8 kat fazla hasar vermesini ve %100 fazla cana sahip olmasını sağlar.
+Plan: Crusader Pistol Stinging Magazine	Plan: Haçlı Tabancası Yakıcı Şarjörü
+Plan: Deathclaw Gargoyle Statue	Plan: Deathclaw Gargoyl Heykeli
+Plan: Gauss Shotgun Stinging Magazine	Plan: Gauss Av Tüfeği Yakıcı Şarjörü
+Plan: Love Tap Paint	Plan: Sevgi Dokunuşu Boyası
+Plan: Mounted Armored Deathclaw Head	Plan: Duvara Asılı Zırhlı Deathclaw Başı
+Plan: Mounted Deathclaw Matriarch Head	Plan: Duvara Asılı Ana Deathclaw Başı
+Plan: Plastiform Vaultboy Elf	Plan: Plastik Vault Boy Elfi
+Plan: ProSnap Deluxe 105mm Lens	Plan: ProSnap Deluxe 105mm Mercek
+Plan: Tee Rex Standee	Plan: Tee Rex Maketi
+Plan: Vault Boy Jack O'Lantern	Plan: Vault Boy Balkabağı Feneri
+Plan: Vault-Tec Jack O'Lantern	Plan: Vault-Tec Balkabağı Feneri
+Plan: Vault-Tec Vulcan Torso	Plan: Vault-Tec Vulcan Gövdesi
+Rust Kingdom Deathclaw Handler Armor	Pas Krallığı Deathclaw Bakıcısı Zırhı
+Scan 09: Touya Shirakawa	Tarama 09: Touya Shirakawa
+Scan 11: Sergio Amore	Tarama 11: Sergio Amore
+Scan 12: Spudge Dudley	Tarama 12: Spudge Dudley
+Scan 14: Josiah Harrison	Tarama 14: Josiah Harrison
+Scorched on a Pike	Kazıkta Kavrulmuş
+SD-5: Symphyotrichum Cordifolium (Aster)	SD-5: Symphyotrichum Cordifolium (Yıldızpatı)
+Specimen in a Jar	Kavanozda Numune
+Tailgate Bed - Red	Kamyonet Kasası Yatak - Kırmızı
+Tailgate Bed - Teal	Kamyonet Kasası Yatak - Camgöbeği
+The End of Terry	Terry'nin Sonu
+The Tomb of Amun-Ra	Amun-Ra'nın Mezarı
+The Vengeful Mothman Emote	İntikamcı Mothman İfadesi
+Unlocks the Adept Deathclaw Face Player Icon.	Usta Deathclaw Yüzü Oyuncu Simgesini açar.
+Unlocks the Adept Deathclaw Print Player Icon.	Usta Deathclaw Pençe İzi Oyuncu Simgesini açar.
+Vault Boy Jack O'Lantern	Vault Boy Balkabağı Feneri

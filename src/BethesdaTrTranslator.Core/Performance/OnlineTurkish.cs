@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -369,7 +370,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 var lines = InterfaceTextCodec.Read(menu);
                 var turkish = new Dictionary<int, string>();
                 foreach (var line in lines.Lines)
-                    if (line.Key != null && table != null && table.TryGetValue(Ba2Writer.Hash(line.Key), out var row) && row.English == line.Value && row.Turkish.Length > 0) turkish[line.Index] = row.Turkish;
+                    if (line.Key != null && table != null && table.TryGetValue(MenuId(line.Key), out var row) && row.English == line.Value && row.Turkish.Length > 0) turkish[line.Index] = row.Turkish;
                 files.Add((@"interface\" + Menu, InterfaceTextCodec.Write(lines, turkish)));
             }
             return files;
@@ -391,6 +392,9 @@ namespace BethesdaTrTranslator.Core.Performance
                     if (File.Exists(Path.Combine(folder, path))) Replace(Path.Combine(folder, path), bytes);
         }
 
+        // Menü anahtarlarında büyük küçük harf ayrıdır: "$All" ile "$ALL" iki ayrı satırdır.
+        private static uint MenuId(string key) => key.Aggregate(2166136261u, (h, c) => unchecked((h ^ c) * 16777619u));
+
         private static byte[]? ReadMenu(string install)
         {
             string path = Path.Combine(install, "Data", "SeventySix - Interface.ba2");
@@ -406,7 +410,7 @@ namespace BethesdaTrTranslator.Core.Performance
             {
                 var rows = tables[Menu] = new();
                 foreach (var line in InterfaceTextCodec.Read(menu).Lines)
-                    if (line.Key != null && !string.IsNullOrWhiteSpace(line.Value)) rows[Ba2Writer.Hash(line.Key)] = line.Value;
+                    if (line.Key != null && !string.IsNullOrWhiteSpace(line.Value)) rows[MenuId(line.Key)] = line.Value;
             }
             return tables;
         }
@@ -429,15 +433,22 @@ namespace BethesdaTrTranslator.Core.Performance
             foreach (var part in waiting.Chunk(200))
             {
                 ct.ThrowIfCancellationRequested();
-                // Etiketsiz kısa satırlar toplu, etiketli ya da uzun olanlar etiketleri dışarıda bırakılarak çevrilir.
-                var plain = part.Where(t => !Regex.IsMatch(t, @"[<>%{}\[\]\n]") && t.Length < 400 && KeptName(t) == null).ToList();
-                if (plain.Count > 0)
+                // Kısa satır bütün hâlinde çevrilir; etiketler, {1} alanları ve yaratık adları yerlerini tutan işaretle gider, geri konur.
+                // Uzun ya da işareti kaybolan satır, etiketleri dışarıda bırakılarak parça parça çevrilir.
+                var whole = part.Where(t => !t.Contains('\n') && t.Length < 400).ToList();
+                var masks = whole.Select(t => TagProtector.Mask(t, Kept)).ToList();
+                if (whole.Count > 0)
                 {
-                    var answer = await translator.TranslateBatchAsync(plain, ct);
-                    if (answer.Count == plain.Count) for (int i = 0; i < plain.Count; i++) done[plain[i]] = answer[i];
+                    var answer = await translator.TranslateBatchAsync(masks.Select(m => m.MaskedText).ToList(), ct);
+                    if (answer.Count == whole.Count)
+                        for (int i = 0; i < whole.Count; i++)
+                        {
+                            string back = TagProtector.Restore(answer[i], masks[i].Tokens).Trim();
+                            if (TagProtector.ValidateTagParity(whole[i], back) && Kept.Preserved(whole[i], back)) done[whole[i]] = back;
+                        }
                 }
-                foreach (string text in part.Except(plain))
-                    if (await SegmentedTranslator.TranslateAsync(text, translator, null, ct) is { } t) done[text] = t;
+                foreach (string text in part.Where(t => !done.ContainsKey(t)))
+                    if (await SegmentedTranslator.TranslateAsync(text, translator, Kept, ct) is { } t) done[text] = t;
             }
             // Çoğu aynen döndüyse çeviri hizmeti yanıt vermiyordur; "denendi" diye işaretlenmez.
             if (done.Count(d => d.Value != d.Key) * 2 < done.Count - names) return 0;
@@ -454,7 +465,7 @@ namespace BethesdaTrTranslator.Core.Performance
                         {
                             if (!done.TryGetValue(english, out var text) || table.TryGetValue(id, out var old) && old.English == english) continue;
                             string? safe = text == english ? null : Clean(english, Capitals(english, glossary == null ? text : glossary.ApplyPostTranslationConsistency(english, text, GameFamily.Fallout76)));
-                            if (safe != null && KeptName(english) is { } keep && !safe.Contains(keep, StringComparison.OrdinalIgnoreCase)) safe = null;
+                            if (safe != null && !Kept.Preserved(english, safe)) safe = null;
                             if (safe != null && safe != english) count++;
                             table[id] = new Row { English = english, Turkish = safe ?? string.Empty };
                         }
@@ -526,8 +537,7 @@ namespace BethesdaTrTranslator.Core.Performance
         }
 
         // Yaratık adları özgün kalır; çeviri motoru bozarsa satır İngilizce bırakılır.
-        private static readonly Regex Creatures = new(@"\b(Deathclaw|Mothman|Wendigo|Sheepsquatch|Grafton Monster|Snallygaster|Mirelurk|Yao Guai|Scorchbeast|Jersey Devil|Blue Devil|Ogua|Brahmin|Flatwoods|Fog Crawler|Gulper|Radstag|Radtoad|Megasloth|Liberator|Protectron|Assaultron|Sentry Bot|Mr\. Handy|Mister Gutsy)", RegexOptions.Compiled);
-        internal static string? KeptName(string english) => Creatures.Match(english) is { Success: true } m ? m.Value : null;
+        private static readonly ProtectedNameSet Kept = new(new[] { "Deathclaw", "Mothman", "Wendigo", "Sheepsquatch", "Grafton Monster", "Snallygaster", "Mirelurk", "Yao Guai", "Scorchbeast", "Jersey Devil", "Blue Devil", "Ogua", "Brahmin", "Flatwoods", "Fog Crawler", "Gulper", "Radstag", "Radtoad", "Megasloth", "Liberator", "Protectron", "Assaultron", "Sentry Bot", "Mr. Handy", "Mister Gutsy", "Brahmins", "Deathclaws", "Mirelurks", "Liberators", "Protectrons", "Assaultrons", "Radstags", "Radtoads", "Gulpers", "Scorchbeasts", "Megasloths", "Wendigos", "Sentry Bots", "C.A.M.P.", "C.A.M.P.s", "S.C.O.R.E.", "V.A.T.S.", "S.P.E.C.I.A.L." });
 
         // ---- Satır denetimi ----------------------------------------------------------------------------------------
 
@@ -638,6 +648,7 @@ namespace BethesdaTrTranslator.Core.Performance
         {
             var a = Fields(english).Select(f => f.ToLowerInvariant()).ToList();
             var b = Fields(turkish).Select(f => f.ToLowerInvariant()).ToList();
+            if (!Placeholder.Matches(english).Select(m => m.Value).OrderBy(f => f, StringComparer.Ordinal).SequenceEqual(Placeholder.Matches(turkish).Select(m => m.Value).OrderBy(f => f, StringComparer.Ordinal))) return false;
             // Sırayla doldurulan % alanlarının sırası da aynı olmalı; adıyla doldurulanların yeri değişebilir.
             if (!a.Where(f => f[0] == '%').SequenceEqual(b.Where(f => f[0] == '%'))) return false;
             if (!a.Where(f => f[0] == '<').OrderBy(f => f, StringComparer.Ordinal).SequenceEqual(b.Where(f => f[0] == '<').OrderBy(f => f, StringComparer.Ordinal))) return false;
@@ -664,8 +675,13 @@ namespace BethesdaTrTranslator.Core.Performance
                 if (!memory.TryGetValue(name, out var table)) memory[name] = table = new();
                 foreach (var (id, english) in rows)
                 {
-                    if (Hand.Value.TryGetValue(english, out var hand)) { table[id] = new Row { English = english, Turkish = hand }; continue; }
-                    if (table.TryGetValue(id, out var row) && row.English == english || !IsVisible(english)) continue;
+                    if ((name == Menu ? MenuHand(english) : null) is { } hand || Hand.Value.TryGetValue(english, out hand)) { table[id] = new Row { English = english, Turkish = name == Menu ? MenuTerms.Unify(hand) : hand }; continue; }
+                    if (table.TryGetValue(id, out var row) && row.English == english)
+                    {
+                        if (name == Menu && MenuTerms.Unify(row.Turkish) is var same && same != row.Turkish) table[id] = new Row { English = english, Turkish = same };
+                        continue;
+                    }
+                    if (!IsVisible(english)) continue;
                     string? text = byText.TryGetValue(english, out var votes) ? votes.MaxBy(v => v.Value).Key : known?.Invoke(english);
                     if (text != null && text != english && Clean(english, text) is { } safe) table[id] = new Row { English = english, Turkish = safe };
                 }
@@ -673,20 +689,39 @@ namespace BethesdaTrTranslator.Core.Performance
         }
 
         /// <summary>Yamada bozuk ya da eski kalmış satırların elle yazılmış Türkçesi: "İngilizce⇥Türkçe", satır sonu \r\n.</summary>
-        private static readonly Lazy<Dictionary<string, string>> Hand = new(() =>
+        private static readonly Lazy<Dictionary<string, string>> Hand = new(() => ReadHand("fallout76_tr.txt", '\t', StringComparer.Ordinal));
+
+        /// <summary>Menü yazılarının elle yazılmış Türkçesi: "İngilizce=Türkçe". Büyük küçük harf ayrımı yok.</summary>
+        internal static readonly Lazy<Dictionary<string, string>> MenuLines = new(() => ReadHand("fallout76_menu_tr.txt", '=', StringComparer.OrdinalIgnoreCase));
+        private static readonly Regex Placeholder = new(@"\{[^{}]*\}", RegexOptions.Compiled);
+        private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
+
+        /// <summary>Elle yazılmış karşılık; harf düzeni oyundaki satıra uyar: büyükse büyük, küçükse Baş Harfleri Büyük.</summary>
+        internal static string? MenuHand(string english)
         {
-            var map = new Dictionary<string, string>(StringComparer.Ordinal);
-            using var s = typeof(OnlineTurkish).Assembly.GetManifestResourceStream("BethesdaTrTranslator.Core.Resources.fallout76_tr.txt");
+            if (!MenuLines.Value.TryGetValue(english, out var text)) return null;
+            static bool Upper(string s) { s = Placeholder.Replace(s, ""); return s.Any(char.IsLetter) && !s.Any(char.IsLower); }
+            bool up = Upper(english);
+            if (up == Upper(text)) return text;
+            string cased = up ? text.ToUpper(Tr) : Tr.TextInfo.ToTitleCase(text.ToLower(Tr));
+            var kept = new Queue<string>(Placeholder.Matches(text).Select(m => m.Value));
+            return Placeholder.Replace(cased, _ => kept.Dequeue());
+        }
+
+        private static Dictionary<string, string> ReadHand(string file, char split, StringComparer comparer)
+        {
+            var map = new Dictionary<string, string>(comparer);
+            using var s = typeof(OnlineTurkish).Assembly.GetManifestResourceStream("BethesdaTrTranslator.Core.Resources." + file);
             if (s == null) return map;
             using var r = new StreamReader(s, Utf8);
             while (r.ReadLine() is { } line)
             {
-                int tab = line.IndexOf('\t');
+                int tab = line.IndexOf('\t') is > 0 and var at ? at : line.IndexOf(split);
                 if (tab <= 0 || line[0] == '#') continue;
                 map[Unescape(line[..tab])] = Unescape(line[(tab + 1)..]);
             }
             return map;
-        });
+        }
         private static string Unescape(string s) => s.Replace("\\r", "\r").Replace("\\n", "\n");
         internal static IReadOnlyDictionary<string, string> HandWritten => Hand.Value;
 

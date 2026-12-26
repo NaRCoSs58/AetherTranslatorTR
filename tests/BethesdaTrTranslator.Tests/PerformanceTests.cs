@@ -401,6 +401,18 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void OnlineTurkishMenuLinesAreConsistent()
+        {
+            Assert.True(OnlineTurkish.MenuLines.Value.Count > 900);
+            static string Fields(string s) => string.Join("|", System.Text.RegularExpressions.Regex.Matches(s, @"\{[^{}]*\}").Select(m => m.Value).OrderBy(v => v));
+            Assert.All(OnlineTurkish.MenuLines.Value, h => { Assert.False(string.IsNullOrWhiteSpace(h.Value)); Assert.Equal(Fields(h.Key), Fields(h.Value)); });
+            Assert.Equal("ANA MENÜYE DÖN", OnlineTurkish.MenuHand("QUIT TO MAIN MENU"));
+            Assert.Equal("Ana Menüye Dön", OnlineTurkish.MenuHand("Quit to Main Menu"));
+            Assert.Null(OnlineTurkish.Clean("{time}s left", "{zaman}s kaldı"));
+            Assert.Equal("Eşyayı K.A.M.P.'ınıza koyun [{1}]", MenuTerms.Unify("Öğeyi C.A.M.P.'inize koyun [ {1} ]"));
+        }
+
+        [Fact]
         public void WrittenArchiveIsReadBack()
         {
             byte[] big = Encoding.ASCII.GetBytes(new string('a', 5000)), small = { 1, 2, 3 };
