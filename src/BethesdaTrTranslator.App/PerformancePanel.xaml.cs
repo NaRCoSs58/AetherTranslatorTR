@@ -208,11 +208,12 @@ namespace BethesdaTrTranslator.App
                 Specs.Children.Clear();
                 Spec("İşlemci", $"{hardware.Processor} ({hardware.Cores} çekirdek, {hardware.Threads} iş parçacığı)");
                 foreach (var g in hardware.Gpus) Spec(g.IsIntegrated ? "Dahili ekran kartı" : "Ekran kartı", $"{g.Name}{(g.IsIntegrated ? "" : $", {Gb(g.VideoMemory)} GB, {GpuCatalog.Identify(g)!.PowerName.ToLowerInvariant()} sınıf")}{(g.DriverVersion.Length > 0 ? $", sürücü {g.DriverVersion}" : "")}");
-                Spec("Bellek", string.Join(" + ", hardware.Modules.Select(m => $"{m.Size >> 30} GB")) + (hardware.Modules.Count > 0 && hardware.Modules[0].SpeedMhz > 0 ? $", {hardware.Modules.Min(m => m.SpeedMhz)} MHz" : $"{Gb(hardware.Memory)} GB"));
+                Spec("Bellek", string.Join(" + ", hardware.Modules.Select(m => $"{m.Size >> 30} GB")) + (hardware.Modules.Count > 0 && hardware.Modules[0].SpeedMhz > 0 ? $", {(hardware.Modules[0].Kind.Length > 0 ? hardware.Modules[0].Kind + " " : "")}{hardware.Modules.Min(m => m.SpeedMhz)} MHz" : $"{Gb(hardware.Memory)} GB"));
                 Spec("Ekran", $"{hardware.ScreenWidth} × {hardware.ScreenHeight}, {hardware.RefreshRate} Hz");
                 Spec("Bilgisayar", (hardware.IsLaptop ? "Dizüstü" + (hardware.GpuWatts > 0 ? $", ekran kartı gücü en çok {hardware.GpuWatts:0} W" : "") : "Masaüstü") + (hardware.FastCores > 0 && hardware.FastCores < hardware.Cores ? $", {hardware.FastCores} hızlı çekirdek" : ""));
                 if (hardware.Disks.Count > 0) Spec("Diskler", string.Join(", ", hardware.Disks.Select(d => $"{d.Letter} {(d.Spinning ? "HDD (yavaş)" : "SSD")}")));
                 Spec("Sistem", hardware.Windows);
+                _ = ShowDiskSpeedAsync(root, hardware.OnBattery);
             }
             var options = games.Select(g => new Option(ShortName(g.Item1.GameType), g.Item1, g.Item2)).ToList();
             if (GameCombo.Items.Count != options.Count)
@@ -236,6 +237,15 @@ namespace BethesdaTrTranslator.App
         };
 
         private static string Gb(long bytes) => Math.Round(bytes / (double)(1L << 30)).ToString("0");
+
+        private async System.Threading.Tasks.Task ShowDiskSpeedAsync(string root, bool onBattery)
+        {
+            if (App.IsPreview) return;
+            var speed = await System.Threading.Tasks.Task.Run(() => DiskSpeed.Remembered(root, onBattery));
+            string drive = System.IO.Path.GetPathRoot(root)?.TrimEnd('\\') ?? "";
+            if (speed != null) Spec("Disk hızı", $"{drive} yazma {speed.Write:N0} MB/sn, okuma {speed.Read:N0} MB/sn");
+            else if (onBattery) Spec("Disk hızı", "Bilgisayar fişe takılınca ölçülür");
+        }
 
         private void Spec(string name, string value)
         {

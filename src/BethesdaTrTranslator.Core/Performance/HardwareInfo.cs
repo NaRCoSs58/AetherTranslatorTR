@@ -15,7 +15,11 @@ namespace BethesdaTrTranslator.Core.Performance
         public bool IsIntegrated => VideoMemory < 1L << 30 || VendorId == 0x8086 && !Name.Contains("Arc", StringComparison.OrdinalIgnoreCase);
     }
 
-    public sealed record MemoryModule(long Size, int SpeedMhz);
+    public sealed record MemoryModule(long Size, int SpeedMhz, string Kind = "")
+    {
+        /// <summary>SMBIOS bellek türü kodu; bilinmiyorsa boş.</summary>
+        internal static string KindOf(int code) => code switch { 24 => "DDR3", 26 => "DDR4", 27 or 28 or 29 or 30 => "LPDDR" + (code - 26 is 1 ? "" : (code - 26).ToString()), 34 => "DDR5", 35 => "LPDDR5", _ => "" };
+    }
 
     /// <summary>0 = giriş, 1 = orta, 2 = iyi, 3 = üst. Yeni oyunlar bu basamağı, eski oyunlar GameNeeds içindeki kendi eşiğini kullanır.</summary>
     public sealed record HardwareInfo
@@ -157,7 +161,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 long bytes = raw == 0x7FFF && b.Length >= 0x20 ? (long)(BitConverter.ToUInt32(b, 0x1C) & 0x7FFFFFFF) << 20
                     : (raw & 0x8000) != 0 ? (long)(raw & 0x7FFF) << 10 : raw == 0xFFFF ? 0 : (long)raw << 20;
                 int speed = b.Length >= 0x22 ? BitConverter.ToUInt16(b, 0x20) : BitConverter.ToUInt16(b, 0x15);
-                if (bytes > 0) list.Add(new MemoryModule(bytes, speed));
+                if (bytes > 0) list.Add(new MemoryModule(bytes, speed, MemoryModule.KindOf(b[0x12])));
             }
             return list;
         }
