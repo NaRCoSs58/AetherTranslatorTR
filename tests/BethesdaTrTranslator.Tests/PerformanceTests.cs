@@ -327,6 +327,31 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void OnlineCoversStayListedAndCanBeTurnedOff()
+        {
+            string install = Path.Combine(_root, "Fallout76"), list = Path.Combine(install, "Mods", "managed.xml"), store = Path.Combine(App, "Performans", "Fallout76", "turkce", "kapak", "textures", "a.dds"), placed = Path.Combine(install, "Mods", OnlineCovers.Title, "textures", "a.dds");
+            Directory.CreateDirectory(Path.GetDirectoryName(list)!); Directory.CreateDirectory(Path.GetDirectoryName(store)!);
+            File.WriteAllText(list, "<ManagedMods><Mod guid=\"1\"><Title>Baska</Title></Mod></ManagedMods>"); File.WriteAllBytes(store, new byte[] { 1, 2 });
+            var running = BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning;
+            try
+            {
+                BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = _ => true;
+                string before = File.ReadAllText(list);
+                OnlineCovers.Keep(install, App);
+                Assert.True(File.Exists(placed));
+                Assert.Equal(before, File.ReadAllText(list)); // program açıkken listesine dokunulmaz
+                BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = _ => false;
+                Assert.True(OnlineCovers.Keep(install, App));
+                Assert.False(OnlineCovers.Keep(install, App));
+                var mods = System.Xml.Linq.XDocument.Load(list).Root!.Elements("Mod").ToList();
+                Assert.Equal(new[] { "Baska", OnlineCovers.Title }, mods.Select(m => m.Element("Title")!.Value));
+                OnlineCovers.Disable(install, App);
+                Assert.Contains("isEnabled=\"false\"", File.ReadAllText(list));
+            }
+            finally { BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = running; }
+        }
+
+        [Fact]
         public void OnlineArchiveIsReplacedFollowsUpdatesAndComesBack()
         {
             const string name = "seventysix_en.strings";

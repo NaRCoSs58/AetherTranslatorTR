@@ -61,7 +61,7 @@ namespace BethesdaTrTranslator.App
             if (!OnlineTurkish.IsInstalled(_appDataRoot)) { MessageBox.Show("Bu programla kurulmuş bir Fallout 76 Türkçe yaması yok.", "Fallout 76", MessageBoxButton.OK, MessageBoxImage.Information); return; }
             if (MessageBox.Show("Fallout 76 metinleri Türkçe yamadan önceki hâline dönsün mü?", "Fallout 76 Türkçe Yamayı Kaldır", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             _onlineBusy = true;
-            try { int n = await Task.Run(() => OnlineTurkish.Remove(install, _appDataRoot)); AppendLog($"Fallout 76: {n} metin dosyası yamadan önceki hâline döndü."); }
+            try { int n = await Task.Run(() => { OnlineCovers.Disable(install, _appDataRoot); return OnlineTurkish.Remove(install, _appDataRoot); }); AppendLog($"Fallout 76: {n} metin dosyası yamadan önceki hâline döndü."); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(ex.Message, "Fallout 76", MessageBoxButton.OK, MessageBoxImage.Warning); }
             finally { _onlineBusy = false; }
         }
@@ -86,6 +86,7 @@ namespace BethesdaTrTranslator.App
                         _onlineFresh = false;
                     }
                     if (result == OnlineTurkish.KeepResult.Busy) return;
+                    if (await Task.Run(() => OnlineCovers.Keep(install, _appDataRoot))) AppendLog("Fallout 76: Türkçe dergi kapakları Quick Configuration listesinde hazır; Deploy deyince oyuna girer.");
                 }
                 if (_translationJobs.Count > 0 || DateTime.UtcNow - _onlineTranslated < TimeSpan.FromMinutes(30)) return;
                 _onlineTranslated = DateTime.UtcNow;
