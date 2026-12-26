@@ -43,7 +43,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
-- **Vortex modlarını programdan yönetme:** mod kartlarında artık Etkinleştir, Devre dışı bırak ve Kaldır düğmeleri var. İşi Vortex'in kendisi yapar, böylece Vortex listesi ile oyun aynı kalır. Vortex'e küçük bir bağlantı eklentisi konur; Vortex bir kez yeniden açılınca çalışır. Oyun açıkken hiçbir şey değiştirilmez.
+- **Modları programdan yönetme (Vortex ve Mod Organizer 2):** mod kartlarında durumu gösteren renkli bir düğme var: yeşil Etkin, siyah Devre Dışı, kırmızı Kaldırıldı. Yanındaki okla durum değiştirilir. Kaldırılan mod kartı durur, Etkin seçilince geri gelir; Sil düğmesi modu tamamen siler. Vortex'te işi Vortex'in kendisi yapar (küçük bir bağlantı eklentisiyle), MO2'de profil listesi değişir; yönetici ile oyun aynı kalır. Oyun açıkken hiçbir şey değiştirilmez.
 - **Uyarılar ve sorular programın kendi görünümünde:** Windows kutuları kalktı; soru, uyarı ve bildirimler seçili oyunun renkleriyle açılıyor.
 - **Çevrilenler ana menüde kalıyor:** süren işler alttaki şeritte görünüyor, bitenler de program kapanana kadar orada duruyor.
 - **Oyun kutucukları:** Fallout 76 ve Fallout 3 için yüksek çözünürlüklü, sade çark simgeleri çizildi. Oblivion'un altında "Classic" yazıyor. Kapakların yanındaki ince çerçeveler kalktı.

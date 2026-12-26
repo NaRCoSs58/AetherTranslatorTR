@@ -10,10 +10,10 @@ using System.Threading.Tasks;
 
 namespace BethesdaTrTranslator.Core.Games
 {
-    public enum VortexAction { Ping, Enable, Disable, Remove }
+    public enum VortexAction { Ping, Enable, Disable, Remove, Delete }
 
-    /// <summary>Vortex'in yanıtı. Deployed: değişiklik oyun klasörüne de işlendi.</summary>
-    public sealed record VortexReply(bool Ok, bool Deployed, string Error, string Warning);
+    /// <summary>Vortex'in yanıtı. Deployed: değişiklik oyun klasörüne de işlendi. Archive: kaldırılan modun yeniden kurulabileceği arşiv.</summary>
+    public sealed record VortexReply(bool Ok, bool Deployed, string Error, string Warning, string Archive = "");
 
     /// <summary>
     /// Modları Vortex'in kendisine açtırır, kapattırır ve kaldırtır. Vortex'e konan küçük eklenti (tools\vortex) istek
@@ -81,7 +81,7 @@ namespace BethesdaTrTranslator.Core.Games
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { return false; }
         }
 
-        public static async Task<VortexReply> SendAsync(VortexAction action, string gameDomain, string modFolder, TimeSpan timeout, string? root = null, CancellationToken cancel = default)
+        public static async Task<VortexReply> SendAsync(VortexAction action, string gameDomain, string modFolder, TimeSpan timeout, string? root = null, string archive = "", CancellationToken cancel = default)
         {
             root ??= Root;
             string id = Guid.NewGuid().ToString("N");
@@ -91,9 +91,10 @@ namespace BethesdaTrTranslator.Core.Games
             string request = Path.Combine(inbox, id + ".json"), reply = Path.Combine(outbox, id + ".json");
             string text = JsonSerializer.Serialize(new
             {
-                islem = action switch { VortexAction.Enable => "ac", VortexAction.Disable => "kapat", VortexAction.Remove => "kaldir", _ => "yokla" },
+                islem = action switch { VortexAction.Enable => "ac", VortexAction.Disable => "kapat", VortexAction.Remove => "kaldir", VortexAction.Delete => "sil", _ => "yokla" },
                 oyun = gameDomain,
                 mod = modFolder,
+                arsiv = archive,
                 zaman = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
             });
             await File.WriteAllTextAsync(request + ".tmp", text, new UTF8Encoding(false), cancel);
@@ -110,7 +111,7 @@ namespace BethesdaTrTranslator.Core.Games
                         string Text(string n) => r.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : string.Empty;
                         bool Flag(string n) => r.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.True;
                         File.Delete(reply);
-                        return new VortexReply(Flag("tamam"), Flag("dagitildi"), Text("hata"), Text("uyari"));
+                        return new VortexReply(Flag("tamam"), Flag("dagitildi"), Text("hata"), Text("uyari"), Text("arsiv"));
                     }
                     await Task.Delay(200, cancel);
                 }

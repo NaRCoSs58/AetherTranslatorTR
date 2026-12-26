@@ -18,7 +18,7 @@ namespace BethesdaTrTranslator.App;
 /// </summary>
 public sealed class ModLibraryWindow : Window
 {
-    private sealed record Card(ManagedMod Mod, ModMetadata Meta, long Size, ModTranslationDecision Decision, string Title, string Original, string Summary, BitmapImage? Picture);
+    private sealed record Card(ManagedMod Mod, ModMetadata Meta, long Size, ModTranslationDecision Decision, string Title, string Original, string Summary, BitmapImage? Picture, RemovedMod? Gone = null);
 
     // Oyun başına son hazır kartlar: pencere bunlarla anında açılır, tarama arkada tazelenir.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<Card>> Ready = new();
@@ -98,10 +98,15 @@ public sealed class ModLibraryWindow : Window
                  && !Path.GetFileName(m.PluginPath).StartsWith("DLCUltraHighResolution", StringComparison.OrdinalIgnoreCase))
         .AsParallel().WithDegreeOfParallelism(Math.Max(2, Environment.ProcessorCount - 1))
         .Select(m => { var (mod, meta, size, decision) = ComputeItem(m, gameType); return Complete(gameName, new Card(mod, meta, size, decision, "", "", "", null)); })
-        .OrderByDescending(c => c.Mod.HasUpdate)
+        .ToList() is var installed ? installed.Concat(RemovedModStore.For(gameName)
+            .Where(r => !installed.Any(c => c.Mod.Directory.Equals(r.Directory, StringComparison.OrdinalIgnoreCase)))
+            .Select(r => Complete(gameName, new Card(new ManagedMod { Manager = r.Manager, Name = r.Name, Directory = r.Directory, ModListPath = r.ModListPath, Enabled = false },
+                new ModMetadata { Name = r.Title, NexusId = r.NexusId }, 0, new ModTranslationDecision { Verdict = "KALDIRILDI", Reason = "Mod kaldırılmış." }, "", "", "", null, r))))
+        .OrderBy(c => c.Gone != null)
+        .ThenByDescending(c => c.Mod.HasUpdate)
         .ThenByDescending(c => c.Decision.ShouldTranslate)
         .ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase)
-        .ToList();
+        .ToList() : new();
 
     /// <summary>Diskte hazır olan ad, özet ve resmi karta koyar (ağ kullanmaz).</summary>
     private static Card Complete(string gameName, Card c)
@@ -188,7 +193,7 @@ public sealed class ModLibraryWindow : Window
         }
     }
 
-    private static string Look(Card c) => string.Join("|", c.Mod.SelectionKey, c.Title, c.Original, c.Summary, c.Mod.Enabled, c.Mod.HasUpdate, c.Mod.LatestVersion, c.Mod.Version, c.Size, c.Decision.Verdict, c.Decision.TextLines, c.Decision.LanguageLabel);
+    private static string Look(Card c) => string.Join("|", c.Gone != null, c.Mod.SelectionKey, c.Title, c.Original, c.Summary, c.Mod.Enabled, c.Mod.HasUpdate, c.Mod.LatestVersion, c.Mod.Version, c.Size, c.Decision.Verdict, c.Decision.TextLines, c.Decision.LanguageLabel);
 
     // Yalnız değişen kart yeniden çizilir: resimler titremez, kaydırma yeri kaybolmaz.
     private async Task ShowAsync(List<Card> cards, int gen)
@@ -197,7 +202,7 @@ public sealed class ModLibraryWindow : Window
         int todo = cards.Count(c => c.Decision.ShouldTranslate && c.Mod.Enabled && !c.Meta.PluginFiles.Any(p => _translatedNames.Contains(Path.GetFileName(p))));
         _summary.Text = cards.Count == 0
             ? "Mod bulunamadı. Taşınabilir kurulum için \"Mod klasörü ekle\" kullanın."
-            : $"{cards.Count} mod • {on} etkin" + (todo > 0 ? $" • {todo} çevrilecek" : string.Empty) + (upd > 0 ? $" • {upd} güncelleme" : string.Empty);
+            : $"{cards.Count(c => c.Gone == null)} mod • {on} etkin" + (todo > 0 ? $" • {todo} çevrilecek" : string.Empty) + (upd > 0 ? $" • {upd} güncelleme" : string.Empty);
         var before = _shown;
         _shown = cards;
         while (_cards.Children.Count > cards.Count) _cards.Children.RemoveAt(_cards.Children.Count - 1);
@@ -227,7 +232,7 @@ public sealed class ModLibraryWindow : Window
             {
                 var list = find();
                 bool open = System.Diagnostics.Process.GetProcessesByName("ModOrganizer").Length > 0;
-                return list.Where(m => open || m.State != MissingModState.Disabled || m.DisabledMod is not { ModListPath.Length: > 0 } off || !ModManagerLocator.SetMo2ModEnabled(off, true)).ToList();
+                return list.Where(m => open || m.State != MissingModState.Disabled || m.DisabledMod is not { ModListPath.Length: > 0 } off || RemovedModStore.IsOffByUser(off) || !Mo2ModState.SetEnabled(off, true, _gameType ?? BethesdaTrTranslator.Core.Models.GameType.SkyrimSE)).ToList();
             });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
@@ -297,10 +302,10 @@ public sealed class ModLibraryWindow : Window
 
     private UIElement BuildCard(Card item)
     {
-        var (mod, meta, size, decision, title, original, desc, picture) = item;
+        var (mod, meta, size, decision, title, original, desc, picture, gone) = item;
         var card = new Border
         {
-            Margin = new Thickness(6), Opacity = mod.Enabled ? 1.0 : 0.6,
+            Margin = new Thickness(6),
             Background = Brush("#1C1E26"), CornerRadius = new CornerRadius(0),
             BorderBrush = Brush(mod.HasUpdate ? "#F59E0B" : "#2C2F3A"), BorderThickness = new Thickness(1)
         };
@@ -319,7 +324,7 @@ public sealed class ModLibraryWindow : Window
             TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 42, ToolTip = meta.Name
         });
         if (original.Length > 0) text.Children.Add(Line(original, "#7C8798"));
-        string manager = mod.Manager switch
+        string manager = gone != null ? (mod.Manager == "MO2" ? "Mod Organizer 2" : mod.Manager) + " (kaldırıldı)" : mod.Manager switch
         {
             "Vortex" => mod.Enabled ? "Vortex (oyunda etkin)" : "Vortex (oyuna dağıtılmamış / kapalı)",
             "MO2" => mod.Enabled ? "Mod Organizer 2 (etkin)" : "Mod Organizer 2 (kapalı)",
@@ -330,7 +335,7 @@ public sealed class ModLibraryWindow : Window
         string version = meta.Version.Length > 0 ? meta.Version : mod.Version;
         string nexus = meta.NexusId > 0 ? $" • Nexus #{meta.NexusId}" : string.Empty;
         text.Children.Add(Line($"Kaynak: {meta.SourceLabel}{nexus}", "#8FB4FF"));
-        text.Children.Add(Line($"Kurulum: {manager} • {FormatSize(size)}", "#8FB4FF"));
+        text.Children.Add(Line($"Kurulum: {manager}" + (gone == null ? $" • {FormatSize(size)}" : string.Empty), "#8FB4FF"));
         string cat = meta.CategoryLabel.Length > 0 ? meta.CategoryLabel + (meta.CategoryIsGuess ? " (tahmin)" : string.Empty)
                    : meta.Category.Length > 0 && meta.Category != "0" ? meta.Category : "bilinmiyor";
         text.Children.Add(Line($"Kategori: {cat}" + (meta.Author.Length > 0 ? $" • Yazar: {meta.Author}" : string.Empty) +
@@ -367,7 +372,7 @@ public sealed class ModLibraryWindow : Window
             : decision.ShouldTranslate
             ? Badge("ÇEVRİLECEK", "#166534", "#DCFCE7")
             : Badge(decision.Verdict, "#3B4252", "#E2E8F0"));
-        if (!mod.Enabled) badges.Children.Add(Badge("KAPALI", "#7F1D1D", "#FEE2E2"));
+        if (!mod.Enabled && gone == null) badges.Children.Add(Badge("KAPALI", "#7F1D1D", "#FEE2E2"));
         text.Children.Add(badges);
         if (meta.NexusId == 0 && meta.SourceUrl.Length > 0)
         {
@@ -376,29 +381,10 @@ public sealed class ModLibraryWindow : Window
             site.HorizontalAlignment = HorizontalAlignment.Left;
             text.Children.Add(site);
         }
-        if (mod.ModListPath.Length > 0)
-        {
-            var toggle = MakeButton(mod.Enabled ? "Devre dışı bırak" : "Etkinleştir", (_, _) =>
-            {
-                ModManagerLocator.SetMo2ModEnabled(mod, !mod.Enabled);
-                _ = RefreshAsync();
-            });
-            toggle.Margin = new Thickness(0, 6, 0, 0);
-            toggle.HorizontalAlignment = HorizontalAlignment.Left;
-            text.Children.Add(toggle);
-        }
-        if (mod.Manager == "Vortex" && _gameType is { } vortexGame && VortexBridge.VortexExe() != null)
-        {
-            var row = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
-            var onOff = MakeButton(mod.Enabled ? "Devre dışı bırak" : "Etkinleştir", (_, _) => _ = VortexAsync(mod.Enabled ? VortexAction.Disable : VortexAction.Enable, mod, title, vortexGame));
-            onOff.Margin = new Thickness(0, 0, 8, 0);
-            var remove = MakeButton("Kaldır", (_, _) => _ = VortexAsync(VortexAction.Remove, mod, title, vortexGame));
-            remove.Margin = new Thickness(0);
-            onOff.ToolTip = remove.ToolTip = "Değişikliği Vortex yapar; Vortex listesi ve oyun aynı kalır.";
-            row.Children.Add(onOff);
-            row.Children.Add(remove);
-            text.Children.Add(row);
-        }
+        // Kapalı modun kartı soluk, durum düğmesi canlı renkte kalır.
+        if (!mod.Enabled) { img.Opacity = 0.6; foreach (UIElement e in text.Children) e.Opacity = 0.6; }
+        if (_gameType is { } stateGame && (mod.ModListPath.Length > 0 || (mod.Manager == "Vortex" && VortexBridge.VortexExe() != null)))
+            text.Children.Add(BuildStateRow(item, stateGame));
         if (meta.NexusId > 0)
         {
             var page = MakeButton("Nexus sayfası", (_, _) =>
@@ -496,49 +482,152 @@ public sealed class ModLibraryWindow : Window
         Child = new TextBlock { Text = text, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush(fg) }
     };
 
-    private bool _vortexBusy;
+    private enum ModState { On, Off, Gone }
+    private bool _stateBusy;
 
-    /// <summary>Modu Vortex'e açtırır, kapattırır ya da kaldırtır. Vortex kapalıysa açar; oyun açıkken hiçbir şey yapmaz.</summary>
-    private async Task VortexAsync(VortexAction action, ManagedMod mod, string title, BethesdaTrTranslator.Core.Models.GameType gameType)
+    // Windows'un varsayılan düğmesi üstüne gelince açık maviye döner ve beyaz yazı okunmaz; bu kalıpta renk durumu gösterir.
+    private static readonly ControlTemplate FlatButton = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
+        "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border x:Name='b' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' Padding='{TemplateBinding Padding}'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='BorderBrush' Value='White'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
+
+    /// <summary>Vortex'teki gibi: durum düğmesi (yeşil Etkin, siyah Devre Dışı, kırmızı Kaldırıldı), yanında üç seçenekli ok ve Sil düğmesi.</summary>
+    private UIElement BuildStateRow(Card item, BethesdaTrTranslator.Core.Models.GameType game)
     {
-        const string head = "Vortex";
-        void Say(string message, MessageBoxImage icon = MessageBoxImage.Information) => MessageBox.Show(this, message, head, MessageBoxButton.OK, icon);
-        if (_vortexBusy) { Say("Önceki istek sürüyor. Bitince yeniden dene."); return; }
-        var profile = BethesdaTrTranslator.Core.Games.GameCatalog.GetByType(gameType);
-        if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(profile)) { Say("Oyun açık. Oyunu kapatıp yeniden dene.", MessageBoxImage.Warning); return; }
-        if (action == VortexAction.Remove && MessageBox.Show(this,
-                $"\"{title}\" Vortex'ten kaldırılsın mı?\n\nModun kurulu dosyaları silinir. İndirilen arşiv Vortex'in indirilenler listesinde kalır.",
-                head, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var state = item.Gone != null ? ModState.Gone : item.Mod.Enabled ? ModState.On : ModState.Off;
+        static (string Text, string Color) Face(ModState s) => s switch { ModState.On => ("Etkin", "#15803D"), ModState.Off => ("Devre Dışı", "#0B0C10"), _ => ("Kaldırıldı", "#B91C1C") };
+        var (label, color) = Face(state);
+        Button Part(object content, double width) => new()
+        {
+            Content = content, MinWidth = width, Height = 30, Background = Brush(color), Foreground = Brushes.White, BorderBrush = Brush("#4B5263"),
+            Template = FlatButton, BorderThickness = new Thickness(1), FontWeight = FontWeights.Bold, FontSize = 13, Padding = new Thickness(10, 0, 10, 0), Cursor = System.Windows.Input.Cursors.Hand
+        };
+        var main = Part(label, 104);
+        main.ToolTip = state == ModState.On ? "Tıklayınca devre dışı kalır" : "Tıklayınca etkinleşir";
+        main.Click += (_, _) => _ = SetStateAsync(item, state == ModState.On ? ModState.Off : ModState.On, false, game);
+        var arrow = Part(new System.Windows.Shapes.Path { Data = Geometry.Parse("M0,0 L8,0 L4,5 Z"), Fill = Brushes.White, VerticalAlignment = VerticalAlignment.Center }, 28);
+        arrow.Padding = new Thickness(0); arrow.Margin = new Thickness(-1, 0, 8, 0);
+        arrow.ToolTip = "Durumu değiştir";
+        System.Windows.Automation.AutomationProperties.SetName(arrow, "Durumu değiştir");
 
-        _vortexBusy = true;
+        var list = new StackPanel();
+        var popup = new System.Windows.Controls.Primitives.Popup { PlacementTarget = main, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, StaysOpen = false, Child = new Border { Background = Brush("#14161D"), BorderBrush = Brush("#4B5263"), BorderThickness = new Thickness(1), Child = list } };
+        foreach (ModState s in Enum.GetValues(typeof(ModState)))
+        {
+            var (name, shade) = Face(s);
+            var choice = new Button { Template = FlatButton, Content = name, Width = 132, Height = 30, Background = Brush(shade), Foreground = Brushes.White, BorderThickness = new Thickness(0), FontSize = 13, FontWeight = s == state ? FontWeights.Bold : FontWeights.Normal, Cursor = System.Windows.Input.Cursors.Hand };
+            choice.Click += (_, _) => { popup.IsOpen = false; if (s != state) _ = SetStateAsync(item, s, false, game); };
+            list.Children.Add(choice);
+        }
+        arrow.Click += (_, _) => popup.IsOpen = true;
+
+        var delete = MakeButton("Sil", (_, _) => _ = SetStateAsync(item, ModState.Gone, true, game));
+        delete.Margin = new Thickness(0); delete.Height = 30;
+        delete.ToolTip = item.Mod.Manager == "MO2" ? "Modu Geri Dönüşüm Kutusu'na gönderir" : "Modu ve indirilen arşivini Vortex'ten siler";
+        var row = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        row.Children.Add(main); row.Children.Add(arrow); row.Children.Add(delete); row.Children.Add(popup);
+        return row;
+    }
+
+    /// <summary>Önizleme: üç durumun kartı ve açılan seçenek listesi (gerçek modlara dokunmaz).</summary>
+    internal static FrameworkElement SampleStates()
+    {
+        var game = BethesdaTrTranslator.Core.Models.GameType.SkyrimSE;
+        var window = new ModLibraryWindow("Skyrim Special Edition", () => new(), () => { }, game);
+        var row = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Background = window.Background };
+        foreach (var (title, on, gone) in new[] { ("Açık Mod", true, false), ("Kapalı Mod", false, false), ("Kaldırılmış Mod", false, true) })
+            row.Children.Add(window.BuildCard(new Card(new ManagedMod { Manager = "MO2", Name = title, Directory = title, ModListPath = "modlist.txt", Enabled = on }, new ModMetadata { Name = title }, 1 << 20,
+                new ModTranslationDecision { Verdict = gone ? "KALDIRILDI" : "ÇEVRİLMEZ", Reason = "Örnek kart." }, title, "", "İĞÜŞÖÇ ığüşöç örnek açıklama.", null, gone ? new RemovedMod() : null)));
+        var panel = (WrapPanel)window.BuildStateRow(new Card(new ManagedMod { Manager = "MO2" }, new ModMetadata(), 0, new ModTranslationDecision(), "", "", "", null), game);
+        var popup = panel.Children.OfType<System.Windows.Controls.Primitives.Popup>().First();
+        var list = (FrameworkElement)popup.Child;
+        popup.Child = null;
+        list.HorizontalAlignment = HorizontalAlignment.Left; list.VerticalAlignment = VerticalAlignment.Top; list.Margin = new Thickness(20);
+        row.Children.Add(list);
+        return row;
+    }
+
+    /// <summary>Durumu modun kendi yöneticisinde değiştirir; oyun açıkken hiçbir şey yapmaz.</summary>
+    private async Task SetStateAsync(Card item, ModState wanted, bool delete, BethesdaTrTranslator.Core.Models.GameType game)
+    {
+        var (mod, title) = (item.Mod, item.Title);
+        bool vortex = mod.Manager == "Vortex";
+        string head = vortex ? "Vortex" : "Mod Organizer 2";
+        void Say(string message, MessageBoxImage icon = MessageBoxImage.Information) => MessageBox.Show(this, message, head, MessageBoxButton.OK, icon);
+        bool Ask(string message) => MessageBox.Show(this, message, head, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        if (_stateBusy) { Say("Önceki istek sürüyor. Bitince yeniden dene."); return; }
+        if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(GameCatalog.GetByType(game))) { Say("Oyun açık. Oyunu kapatıp yeniden dene.", MessageBoxImage.Warning); return; }
+        if (!vortex && Mo2ModState.IsRunning()) { Say("Mod Organizer 2 açık. Kapatıp yeniden dene; açıkken kendi listesini üstüne yazar.", MessageBoxImage.Warning); return; }
+        if (delete && !Ask(vortex
+                ? $"\"{title}\" tamamen silinsin mi?\n\nMod ve indirilen arşivi Vortex'ten silinir. Geri almak için yeniden indirmen gerekir."
+                : $"\"{title}\" silinsin mi?\n\nModun klasörü Geri Dönüşüm Kutusu'na gönderilir.")) return;
+        if (vortex && !delete && wanted == ModState.Gone && !Ask($"\"{title}\" kaldırılsın mı?\n\nModun kurulu dosyaları silinir. İndirilen arşiv Vortex'te kalırsa \"Etkin\" seçerek yeniden kurabilirsin.")) return;
+
+        _stateBusy = true;
         try
         {
-            bool changed = await Task.Run(() => VortexBridge.Install());
-            bool running = VortexBridge.IsVortexRunning();
-            if (running && (changed || !VortexBridge.IsReady()))
-            {
-                Say("Vortex bağlantısı kuruldu. Vortex'i bir kez kapatıp aç, sonra yeniden dene.");
-                return;
-            }
-            Notice(running ? $"Vortex çalışıyor: {title}" : "Vortex açılıyor. Bu ilk seferde bir dakika sürebilir.");
-            if (!running) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(VortexBridge.VortexExe()!) { UseShellExecute = true })?.Dispose();
-            var reply = await VortexBridge.SendAsync(action, GameDetector.GetVortexGameDomain(gameType), mod.Name, TimeSpan.FromMinutes(4));
-            if (!reply.Ok) { Say("Vortex isteği yapamadı: " + reply.Error, MessageBoxImage.Warning); return; }
-            string done = action switch { VortexAction.Enable => "etkinleştirildi", VortexAction.Disable => "devre dışı bırakıldı", _ => "kaldırıldı" };
-            Say($"\"{title}\" Vortex'te {done}." + (reply.Deployed ? string.Empty : $"\n\nOyuna da işlenmesi için Vortex'te {_gameName} oyununu açıp \"Modları Dağıt\" düğmesine bas." + (reply.Warning.Length > 0 ? "\n" + reply.Warning : string.Empty)));
+            if (vortex) await VortexStateAsync(item, wanted, delete, game, Say);
+            else if (!await Task.Run(() => Mo2State(item, wanted, delete, game))) Say("Mod Organizer 2 listesinde değişiklik yapılamadı.", MessageBoxImage.Warning);
         }
+        catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or System.Text.Json.JsonException or InvalidOperationException)
         {
-            Say("Vortex'e ulaşılamadı: " + ex.Message, MessageBoxImage.Warning);
+            Say("Değişiklik yapılamadı: " + ex.Message, MessageBoxImage.Warning);
         }
         finally
         {
-            _vortexBusy = false;
+            _stateBusy = false;
             Notice(string.Empty);
             _ = RefreshAsync();
         }
     }
 
+    private bool Mo2State(Card item, ModState wanted, bool delete, BethesdaTrTranslator.Core.Models.GameType game)
+    {
+        var mod = item.Mod;
+        if (delete)
+        {
+            var gone = item.Gone ?? Mo2ModState.Remove(mod, game);
+            Remember(item, gone); // silme yarıda kalırsa kart "Kaldırıldı" olarak durur, mod kaybolmaz
+            if (Directory.Exists(gone.Kept))
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(gone.Kept, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            RemovedModStore.Forget(gone);
+            return true;
+        }
+        if (wanted == ModState.Gone) { Remember(item, Mo2ModState.Remove(mod, game)); return true; }
+        if (item.Gone is { } back)
+        {
+            if (!Mo2ModState.Restore(back, wanted == ModState.On, game)) return false;
+            RemovedModStore.Forget(back);
+        }
+        else if (!Mo2ModState.SetEnabled(mod, wanted == ModState.On, game)) return false;
+        RemovedModStore.SetOffByUser(mod, wanted == ModState.Off);
+        return true;
+    }
+
+    private void Remember(Card item, RemovedMod gone) =>
+        RemovedModStore.Add(gone with { Game = _gameName, Manager = item.Mod.Manager, Name = item.Mod.Name, Title = item.Meta.Name, NexusId = item.Meta.NexusId, Directory = item.Mod.Directory });
+
+    private async Task VortexStateAsync(Card item, ModState wanted, bool delete, BethesdaTrTranslator.Core.Models.GameType game, Action<string, MessageBoxImage> say)
+    {
+        bool changed = await Task.Run(() => VortexBridge.Install());
+        bool running = VortexBridge.IsVortexRunning();
+        if (running && (changed || !VortexBridge.IsReady()))
+        {
+            say("Vortex bağlantısı kuruldu. Vortex'i bir kez kapatıp aç, sonra yeniden dene.", MessageBoxImage.Information);
+            return;
+        }
+        Notice(running ? $"Vortex çalışıyor: {item.Title}" : "Vortex açılıyor. Bu ilk seferde bir dakika sürebilir.");
+        if (!running) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(VortexBridge.VortexExe()!) { UseShellExecute = true })?.Dispose();
+        var action = delete ? VortexAction.Delete : wanted switch { ModState.On => VortexAction.Enable, ModState.Off => VortexAction.Disable, _ => VortexAction.Remove };
+        // Kaldırılmış mod önce arşivinden kurulur; "Devre Dışı" istendiyse ardından kapatılır.
+        string archive = item.Gone?.Kept ?? string.Empty, domain = GameDetector.GetVortexGameDomain(game);
+        if (item.Gone != null && action == VortexAction.Disable) { say("Mod kaldırılmış. Önce \"Etkin\" seçip yeniden kur.", MessageBoxImage.Information); return; }
+        var reply = await VortexBridge.SendAsync(action, domain, item.Mod.Name, TimeSpan.FromMinutes(item.Gone != null ? 15 : 4), archive: archive);
+        if (!reply.Ok) { say("Vortex isteği yapamadı: " + reply.Error, MessageBoxImage.Warning); return; }
+        if (action == VortexAction.Remove && reply.Archive.Length > 0) Remember(item, new RemovedMod { Kept = reply.Archive });
+        else if (item.Gone != null) RemovedModStore.Forget(item.Gone);
+        if (!reply.Deployed)
+            say($"\"{item.Title}\" Vortex'te değişti.\n\nOyuna da işlenmesi için Vortex'te {_gameName} oyununu açıp modları dağıt." + (reply.Warning.Length > 0 ? "\n" + reply.Warning : string.Empty), MessageBoxImage.Information);
+    }
     private void Notice(string text)
     {
         _notice.Text = text;

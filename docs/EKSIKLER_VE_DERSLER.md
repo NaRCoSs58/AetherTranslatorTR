@@ -320,6 +320,7 @@ AÇIK KALANLAR:
 ## Vortex modları (26.12.2026)
 
 - Vortex'in kurduğu modu oyun klasöründen silmek yetmez: Vortex listesi eski kalır ve sonraki dağıtımda dosya geri gelir. Açma, kapama ve kaldırma Vortex eklentisiyle (`tools\vortex`) yapılır.
+- MO2 açıkken `modlist.txt` değiştirilmez: MO2 kapanırken kendi listesini üstüne yazar. Kapatılan modun eklentisi `plugins.txt`ten çıkar, aynı eklentiyi başka açık mod veriyorsa kalır.
 - Vortex yalnız o an açık olan oyuna dağıtım yapar; başka oyunun modunda kullanıcıya dağıtması söylenir.
 
 ## Fallout 76 modları (26.12.2026)
