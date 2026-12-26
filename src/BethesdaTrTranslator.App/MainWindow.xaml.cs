@@ -44,6 +44,7 @@ namespace BethesdaTrTranslator.App
             private double _percentage;
 
             public string GameName { get; init; } = string.Empty;
+            public bool Done { get; set; }
             public string Phase { get => _phase; set { if (_phase == value) return; _phase = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Phase))); } }
             public string Detail { get => _detail; set { if (_detail == value) return; _detail = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Detail))); } }
             public double Percentage { get => _percentage; set { if (Math.Abs(_percentage - value) < 0.05) return; _percentage = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Percentage))); } }
@@ -256,7 +257,7 @@ namespace BethesdaTrTranslator.App
             SettingsMinimizeToTrayCheck.IsChecked = _userSettings.MinimizeToTray;
             SettingsAutoModsCheck.IsChecked = _userSettings.AutoTranslateMods;
             SettingsAutoPluginsCheck.IsChecked = _userSettings.AutoEnablePlugins;
-            SettingsSeasonCombo.SelectedIndex = Math.Clamp(_userSettings.SeasonTheme, 0, SettingsSeasonCombo.Items.Count - 1);
+            SettingsSeasonCombo.SelectedIndex = SeasonChoice(_userSettings.SeasonTheme);
             SeasonField.Theme = (SeasonTheme)SettingsSeasonCombo.SelectedIndex;
             SettingsSeasonCombo.SelectionChanged += (_, _) => SeasonField.Theme = (SeasonTheme)Math.Max(0, SettingsSeasonCombo.SelectedIndex);
             RefreshVoiceStatus();
@@ -453,6 +454,14 @@ namespace BethesdaTrTranslator.App
                     int cut = shortText.IndexOfAny(new[] { '\r', '\n' });
                     if (cut > 0) shortText = shortText.Substring(0, cut);
                     if (shortText.Length > 70) shortText = shortText.Substring(0, 67) + "...";
+                    // Programın kendi temalı bildirimi; oyun açıkken üstüne pencere açılmasın diye Windows bildirimi kullanılır.
+                    if (_runningGame == null && !_isClosing)
+                    {
+                        System.Windows.Media.Imaging.BitmapImage? picture = null;
+                        if (icon != null) { picture = new(); picture.BeginInit(); picture.UriSource = new Uri(icon); picture.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; picture.EndInit(); }
+                        MessageBox.Notify(NoticeSafe(title, 60), NoticeSafe(text, 250), error, picture, () => { if (!IsVisible) RestoreFromTray(); else { if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this); Activate(); } });
+                        return;
+                    }
                     if (NotificationService.ShowToast(NoticeSafe(title, 60), shortText, icon)) return;
                     EnsureTrayIcon();
                     _trayIcon!.Visible = true;
@@ -531,6 +540,7 @@ namespace BethesdaTrTranslator.App
 
         private void DisposeTrayIcon()
         {
+            MessageBox.CloseNotice();
             if (_trayIcon == null) return;
             _trayIcon.Visible = false;
             _trayIcon.Dispose();
@@ -1043,7 +1053,7 @@ namespace BethesdaTrTranslator.App
 
         private void BtnCloseSettings_Click(object sender, RoutedEventArgs e)
         {
-            SettingsSeasonCombo.SelectedIndex = Math.Clamp(_userSettings.SeasonTheme, 0, SettingsSeasonCombo.Items.Count - 1); // kaydedilmeyen seçim geri döner
+            SettingsSeasonCombo.SelectedIndex = SeasonChoice(_userSettings.SeasonTheme); // kaydedilmeyen seçim geri döner
             PanelSettingsOverlay.Visibility = Visibility.Collapsed;
         }
 
@@ -1063,7 +1073,7 @@ namespace BethesdaTrTranslator.App
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"Müzik klasörü yolu geçersiz:\n{ex.Message}", "MP3 Ayarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"Müzik klasörü yolu geçersiz:\n{ex.Message}", "MP3 Ayarı", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             // UI değerleri burada okunur; şifreleme + JSON yazımı arka planda yapılır (UI donmaz).
@@ -3151,6 +3161,26 @@ namespace BethesdaTrTranslator.App
             outgoing.BeginAnimation(OpacityProperty, new DoubleAnimation(outgoing.Opacity, 0.0, fadeDur) { EasingFunction = ease });
         }
 
+        // Önizlemede pencereyi gerçekten açar ve düğmeye basar; dönen yanıtlar dosyaya yazılır.
+        private string PressNotices()
+        {
+            string Press(string? label)
+            {
+                var press = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+                string place = "açılmadı";
+                press.Tick += (_, _) =>
+                {
+                    if (OwnedWindows.OfType<Window>().FirstOrDefault(w => w.Title == "Deneme") is not { } open) return;
+                    press.Stop();
+                    place = $"{open.Left - Left:0},{open.Top - Top:0} {open.ActualWidth:0}x{open.ActualHeight:0}";
+                    if (label == null) open.Close(); else MessageBox.Click(open, label);
+                };
+                press.Start();
+                return $"{label ?? "kapat"}: {MessageBox.Show("Metin", "Deneme", MessageBoxButton.YesNo, MessageBoxImage.Question)} ({place})";
+            }
+            return string.Join("\n", Press("Evet"), Press("Hayır"), Press(null));
+        }
+
         public async Task RenderUiPreviewSnapshotsAsync(string outputDir)
         {
             Directory.CreateDirectory(outputDir);
@@ -3171,6 +3201,35 @@ namespace BethesdaTrTranslator.App
             await Task.Delay(300);
             Opacity = 1;
             UpdateLayout();
+            async Task CaptureNoticesAsync()
+            {
+            if (((Content as Decorator)?.Child ?? Content) is Panel page)
+                foreach (var (mode, file, image, buttons) in new[] { (AppVisualMode.Skyrim, "07a_uyari_skyrim.png", MessageBoxImage.Question, MessageBoxButton.YesNo), (AppVisualMode.Fallout4, "07b_uyari_fallout4.png", MessageBoxImage.Error, MessageBoxButton.OK), (AppVisualMode.Fallout76, "07c_uyari_fallout76.png", MessageBoxImage.Warning, MessageBoxButton.YesNo) })
+                {
+                    ApplyVisualTheme(mode, animate: false);
+                    var notice = MessageBox.Build("Fallout 76 çevrim içi bir oyundur. Yalnız metin değiştirmenin riski düşüktür ama sıfır değildir; Bethesda üçüncü taraf dosyaları desteklemez.\n\nİĞÜŞÖÇ ığüşöç. Devam edilsin mi?", "Fallout 76 Türkçe Yama", buttons, image, MessageBoxResult.No, _ => { });
+                    var shade = new Grid { Background = new SolidColorBrush(Color.FromArgb(0xA8, 0, 0, 0)), Children = { notice } };
+                    Grid.SetRowSpan(shade, 20); Grid.SetColumnSpan(shade, 20); Panel.SetZIndex(shade, 9999);
+                    page.Children.Add(shade);
+                    UpdateLayout();
+                    await CaptureAsync(file);
+                    page.Children.Remove(shade);
+                }
+            if (((Content as Decorator)?.Child ?? Content) is Panel stage)
+            {
+                var news = MessageBox.BuildNotice("Fallout 76 — çeviri bitti", "Türkçe yama hazır. İĞÜŞÖÇ ığüşöç", false, new System.Windows.Media.Imaging.BitmapImage(new Uri(GetMusicIconUri(_activeVisualMode))));
+                news.HorizontalAlignment = HorizontalAlignment.Right; news.VerticalAlignment = VerticalAlignment.Bottom;
+                Grid.SetRowSpan(news, 20); Grid.SetColumnSpan(news, 20); Panel.SetZIndex(news, 9999);
+                stage.Children.Add(news);
+                UpdateLayout();
+                await CaptureAsync("07d_bildirim.png");
+                stage.Children.Remove(news);
+            }
+            }
+            // Klasör adı "uyari" ile bitiyorsa yalnız uyarı pencereleri çizilir.
+            if (outputDir.EndsWith("uyari", StringComparison.OrdinalIgnoreCase)) { (Width, Height) = (1536, 824); PanelPortal.Visibility = Visibility.Collapsed; UpdateLayout(); await CaptureNoticesAsync(); await File.WriteAllTextAsync(Path.Combine(outputDir, "yanitlar.txt"), PressNotices()); return; }
+            // "suslu" ile bitiyorsa yalnız ana menü, oyun kutuları ve özel gün süsleri çizilir.
+            if (outputDir.EndsWith("suslu", StringComparison.OrdinalIgnoreCase)) { await CaptureDecorAsync(CaptureAsync); return; }
             await CaptureAsync("01_portal.png");
             var (oldWidth, oldHeight) = (Width, Height);
             (Width, Height) = (1536, 824); // 1920x1080 ekranda %125 ölçekle tam pencere
@@ -3192,7 +3251,7 @@ namespace BethesdaTrTranslator.App
             SetStage(AppVisualMode.Fallout4);
             await Task.Delay(1500);
             await CaptureAsync("01b_portal_fallout4.png");
-            foreach (var season in new[] { SeasonTheme.NewYear, SeasonTheme.Winter, SeasonTheme.Spring, SeasonTheme.Summer, SeasonTheme.Autumn })
+            foreach (var season in new[] { SeasonTheme.NewYear, SeasonTheme.Halloween })
             {
                 SeasonField.Theme = season;
                 await Task.Delay(1500);
@@ -3339,6 +3398,38 @@ namespace BethesdaTrTranslator.App
             ApplyTranslationFeatureVisibility(GameFamily.Fallout76);
             UpdateLayout();
             await CaptureAsync("06_fallout76_modern.png");
+            await CaptureNoticesAsync();
+        }
+
+        /// <summary>Eski sürümde seçilmiş mevsimler otomatiğe döner; listede yalnız Kapalı, Otomatik ve Yılbaşı vardır.</summary>
+        private static int SeasonChoice(int stored) => stored is >= 0 and <= 2 ? stored : 1;
+
+        private async Task CaptureDecorAsync(Func<string, Task> capture)
+        {
+            (Width, Height) = (1536, 824);
+            ShowJobCard(new TranslationJobCard { GameName = "Skyrim", Phase = "Çevriliyor", Detail = "12.480 / 60.112 satır", Percentage = 21 });
+            var done = new TranslationJobCard { GameName = "Fallout 76", Phase = "Türkçe yama kurulu", Detail = "Yazıların %99,2'si Türkçe", Percentage = 99 };
+            ShowJobCard(done);
+            FinishJobCard(done, keep: true);
+            foreach (var theme in new[] { SeasonTheme.NewYear, SeasonTheme.Halloween, SeasonTheme.Off })
+            {
+                SeasonField.Theme = theme;
+                PanelPortal.Visibility = Visibility.Visible; PanelWorkspace.Visibility = Visibility.Collapsed;
+                await Task.Delay(900);
+                await capture($"ana_{theme}.png");
+                PanelPortal.Visibility = Visibility.Collapsed; PanelWorkspace.Visibility = Visibility.Visible;
+                foreach (var (mode, family) in new[] { (AppVisualMode.Skyrim, GameFamily.Skyrim), (AppVisualMode.Fallout76, GameFamily.Fallout76) })
+                {
+                    ApplyVisualTheme(mode, animate: false);
+                    ApplyTranslationFeatureVisibility(family);
+                    BuildGameSwitcher();
+                    if (family == GameFamily.Fallout76) { _switcherPage = 1; RenderGameSwitcher(); }
+                    UpdateLayout();
+                    await Task.Delay(500);
+                    await capture($"oyun_{theme}_{mode}.png");
+                }
+            }
+            SeasonField.Theme = SeasonTheme.Auto;
         }
 
         private static string BackdropCustomDir => Path.Combine(
@@ -3722,24 +3813,24 @@ namespace BethesdaTrTranslator.App
                 bool online = _currentGame?.Profile?.GameType == GameType.Fallout76;
                 if (online && BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(_currentGame!.Profile))
                 {
-                    System.Windows.MessageBox.Show("Fallout 76 açık. Oyunu kapatınca modlar geri yüklenebilir.", "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Fallout 76 açık. Oyunu kapatınca modlar geri yüklenebilir.", "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
                 var last = ModInPlaceWriter.LatestBackup(online ? OnlineModBackupRoot : ModBackupRoot);
                 if (last == null)
                 {
-                    System.Windows.MessageBox.Show("Geri yüklenecek mod yedeği yok.", "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Geri yüklenecek mod yedeği yok.", "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
-                if (System.Windows.MessageBox.Show("Son mod yedeği (" + System.IO.Path.GetFileName(last) + ") geri yüklenecek; modların orijinal dosyaları geri konur. Devam?",
+                if (MessageBox.Show("Son mod yedeği (" + System.IO.Path.GetFileName(last) + ") geri yüklenecek; modların orijinal dosyaları geri konur. Devam?",
                         "Modları Kurtar", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
                 var r = ModInPlaceWriter.Restore(last);
                 string extra = r.Messages.Count > 0 ? "\n\nDokunulmayanlar:\n" + string.Join("\n", r.Messages.Take(15)) : string.Empty;
-                System.Windows.MessageBox.Show(r.Replaced + " mod dosyası orijinal haline döndürüldü." + extra, "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(r.Replaced + " mod dosyası orijinal haline döndürüldü." + extra, "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
             {
-                System.Windows.MessageBox.Show("Geri yükleme başarısız: " + ex.Message, "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Geri yükleme başarısız: " + ex.Message, "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         private static bool IsModPlugin(DiscoveredPlugin p) =>
@@ -4013,7 +4104,7 @@ namespace BethesdaTrTranslator.App
                 ApplyDetectedGame(result);
                 if (!result.Found)
                 {
-                    System.Windows.MessageBox.Show(result.StatusMessage, "Oyun Bulunamadı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(result.StatusMessage, "Oyun Bulunamadı", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
         }
@@ -4268,10 +4359,10 @@ namespace BethesdaTrTranslator.App
             var profile = _currentGame.Profile;
             if (GameHealthService.GetCapabilities(profile.GameType).HasServerOwnedSaves)
             {
-                System.Windows.MessageBox.Show("Fallout 76 karakter kayıtları sunucu tarafındadır; yerel Save yedeği oluşturulmadı.", "Save Güvenliği", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Fallout 76 karakter kayıtları sunucu tarafındadır; yerel Save yedeği oluşturulmadı.", "Save Güvenliği", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            if (System.Windows.MessageBox.Show("Bulunan Save ve eşlikçi dosyaları seçili oyunun yalıtılmış uygulama alanına kopyalanacak. Orijinal kayıtlar değiştirilmeyecek. Devam edilsin mi?", "Save Yedeği", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show("Bulunan Save ve eşlikçi dosyaları seçili oyunun yalıtılmış uygulama alanına kopyalanacak. Orijinal kayıtlar değiştirilmeyecek. Devam edilsin mi?", "Save Yedeği", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             try
             {
                 var backup = await Task.Run(() => SaveSafetyService.CreateBackup(profile.GameType, _currentGame.InstallPath, _appDataRoot));
@@ -4286,7 +4377,7 @@ namespace BethesdaTrTranslator.App
             if (_currentGame?.Found != true || _currentGame.Profile == null || SaveBackupsCombo.SelectedItem is not SaveBackupManifest backup) return;
             using var dialog = new System.Windows.Forms.FolderBrowserDialog { Description = "Doğrulanmış Save kopyasının çıkarılacağı ayrı kurtarma klasörünü seçin.", UseDescriptionForTitle = true };
             if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK || string.IsNullOrWhiteSpace(dialog.SelectedPath)) return;
-            if (System.Windows.MessageBox.Show($"{backup.Files.Count} dosya {dialog.SelectedPath} altındaki yeni klasöre kopyalanacak. Oyun Save klasörüne yazılmayacak. Devam edilsin mi?", "Ayrı Save Kurtarma Kopyası", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show($"{backup.Files.Count} dosya {dialog.SelectedPath} altındaki yeni klasöre kopyalanacak. Oyun Save klasörüne yazılmayacak. Devam edilsin mi?", "Ayrı Save Kurtarma Kopyası", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             try
             {
                 string output = SaveSafetyService.RestoreToSeparateFolder(_currentGame.Profile.GameType, _currentGame.InstallPath, _appDataRoot, backup.BackupId, dialog.SelectedPath);
@@ -4301,7 +4392,7 @@ namespace BethesdaTrTranslator.App
             var profile = _currentGame.Profile;
             string plan = GameHealthService.GetCapabilities(profile.GameType).RepairMethod;
             string details = HealthFindingsGrid.Items.Count == 0 ? "Önce hızlı/derin analiz çalıştırın." : string.Join("\n", HealthFindingsGrid.Items.Cast<object>().Take(8));
-            System.Windows.MessageBox.Show($"Önerilen resmi onarım yolu:\n{plan}\n\nSon görülen bulgular:\n{details}\n\nBu uygulama doğrulama/indirmeyi başlatmadı. Platform doğrulaması modları, Creation içeriklerini veya yerel ayarları etkileyebilir; uygulamadan önce kapsamını kontrol edin.", "Onarım Planı — Kullanıcı Onayı Gerekli", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show($"Önerilen resmi onarım yolu:\n{plan}\n\nSon görülen bulgular:\n{details}\n\nBu uygulama doğrulama/indirmeyi başlatmadı. Platform doğrulaması modları, Creation içeriklerini veya yerel ayarları etkileyebilir; uygulamadan önce kapsamını kontrol edin.", "Onarım Planı — Kullanıcı Onayı Gerekli", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnRestoreBackup_Click(object sender, RoutedEventArgs e)
@@ -4309,14 +4400,14 @@ namespace BethesdaTrTranslator.App
             int idx = BackupsList.SelectedIndex;
             if (idx < 0 || idx >= _backups.Count)
             {
-                System.Windows.MessageBox.Show("Lütfen geri yüklemek istediğiniz yedeği listeden seçin.", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Lütfen geri yüklemek istediğiniz yedeği listeden seçin.", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             var selected = _backups[idx];
             if (string.Equals(selected.GameType, GameType.Fallout76.ToString(), StringComparison.OrdinalIgnoreCase))
             {
-                System.Windows.MessageBox.Show("Fallout 76'da resmi olmayan dosya geri yükleme desteklenmiyor ve engellendi.", "Fallout 76 Güvenlik Kısıtı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Fallout 76'da resmi olmayan dosya geri yükleme desteklenmiyor ve engellendi.", "Fallout 76 Güvenlik Kısıtı", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (_currentGame?.Found != true || !string.Equals(
@@ -4324,10 +4415,10 @@ namespace BethesdaTrTranslator.App
                 Path.GetFullPath(_currentGame.InstallPath).TrimEnd(Path.DirectorySeparatorChar),
                 StringComparison.OrdinalIgnoreCase))
             {
-                System.Windows.MessageBox.Show("Yedek bu oyun kurulumuyla eşleşmiyor; hiçbir dosya değiştirilmedi.", "Güvenlik Kontrolü", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Yedek bu oyun kurulumuyla eşleşmiyor; hiçbir dosya değiştirilmedi.", "Güvenlik Kontrolü", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            var confirm = System.Windows.MessageBox.Show(
+            var confirm = MessageBox.Show(
                 $"{selected.BackupId} tarihli yedek oyunun Data klasörüne geri yüklenecek. Devam edilsin mi?",
                 "Yedeği Geri Yükle",
                 MessageBoxButton.YesNo,
@@ -4339,12 +4430,12 @@ namespace BethesdaTrTranslator.App
                 {
                     int restored = BackupManager.RestoreBackup(selected);
                     AppendLog($"Yedek geri yüklendi ({selected.BackupId}): {restored} doğrulanmış dosya geri alındı.");
-                    System.Windows.MessageBox.Show($"{restored} doğrulanmış dosya geri alındı.", "Tamamlandı", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show($"{restored} doğrulanmış dosya geri alındı.", "Tamamlandı", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
                     AppendLog($"Güvenli geri yükleme durduruldu: {ex.Message}");
-                    System.Windows.MessageBox.Show(ex.Message, "Güvenli Geri Yükleme Durduruldu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(ex.Message, "Güvenli Geri Yükleme Durduruldu", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
         }
@@ -4389,7 +4480,7 @@ namespace BethesdaTrTranslator.App
         {
             if (_currentGame?.Found != true || _currentGame.Profile == null)
             {
-                System.Windows.MessageBox.Show("Önce oyunu tespit edin veya 'Klasör Seç' ile oyun klasörünü seçin.", "Oyun Seçilmedi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Önce oyunu tespit edin veya 'Klasör Seç' ile oyun klasörünü seçin.", "Oyun Seçilmedi", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -4405,12 +4496,12 @@ namespace BethesdaTrTranslator.App
                     Path.GetFullPath(active.Game.InstallPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
                     installPathKey, StringComparison.OrdinalIgnoreCase)))
             {
-                System.Windows.MessageBox.Show("Aynı oyun kurulumunda başka bir çeviri hâlihazırda çalışıyor.", "Kurulum Zaten İşleniyor", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Aynı oyun kurulumunda başka bir çeviri hâlihazırda çalışıyor.", "Kurulum Zaten İşleniyor", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             if (_translationJobs.Count >= MaxConcurrentGameTranslations)
             {
-                System.Windows.MessageBox.Show("Aynı anda en fazla 3 farklı oyun çevirilebilir. Bir işlem tamamlanınca yeni oyun başlatın.", "Üç Oyun Sınırı", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Aynı anda en fazla 3 farklı oyun çevirilebilir. Bir işlem tamamlanınca yeni oyun başlatın.", "Üç Oyun Sınırı", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -4423,7 +4514,7 @@ namespace BethesdaTrTranslator.App
                     GameType.OblivionClassic => "Oblivion'a özgü kayıt/strings doğrulaması henüz tamamlanmadı; güvenlik nedeniyle yama başlatılmadı.",
                     _ => profile.SupportStatus
                 };
-                System.Windows.MessageBox.Show(reason + " Bu oyun için salt okunur tanılama kullanılabilir.", "Çeviri Güvenlik Kapısı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(reason + " Bu oyun için salt okunur tanılama kullanılabilir.", "Çeviri Güvenlik Kapısı", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -4439,7 +4530,7 @@ namespace BethesdaTrTranslator.App
             }
             if (_plugins.Count > 0 && !string.Equals(_pluginsGamePath, game.InstallPath, StringComparison.OrdinalIgnoreCase))
             {
-                System.Windows.MessageBox.Show("Oyun az önce değiştirildi; dosyalar bu oyun için yeniden taranıyor. Birkaç saniye sonra tekrar başlatın.", "Dosyalar Taranıyor", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Oyun az önce değiştirildi; dosyalar bu oyun için yeniden taranıyor. Birkaç saniye sonra tekrar başlatın.", "Dosyalar Taranıyor", MessageBoxButton.OK, MessageBoxImage.Information);
                 _ = RescanCurrentGamePluginsAsync();
                 return;
             }
@@ -4452,14 +4543,14 @@ namespace BethesdaTrTranslator.App
             if (selectedPlugins.Count == 0)
             {
                 if (modsOnly) _voicesDue = true;
-                System.Windows.MessageBox.Show(modsOnly ? "Çevrilecek seçili mod eklentisi yok. Mod Kütüphanesi'nden mod klasörü ekleyin." : "Çevrilecek en az bir oyun eklentisi seçin.", "Seçim Yok", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(modsOnly ? "Çevrilecek seçili mod eklentisi yok. Mod Kütüphanesi'nden mod klasörü ekleyin." : "Çevrilecek en az bir oyun eklentisi seçin.", "Seçim Yok", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
 
             if (false && !modsOnly)
             {
-                var directInstallConfirmation = System.Windows.MessageBox.Show(
+                var directInstallConfirmation = MessageBox.Show(
                     "Bu seçenek, çeviri tamamlandıktan sonra doğrulanmış yedek alıp seçilen oyun Data dosyalarına yazabilir. Bu işlem mevcut oyun kurulumunu değiştirir. Devam edilsin mi?",
                     "Doğrudan Oyun Kurulumu Onayı",
                     MessageBoxButton.YesNo,
@@ -4485,8 +4576,7 @@ namespace BethesdaTrTranslator.App
                 Card = new TranslationJobCard { GameName = ShortGameName(family) + (modsOnly ? " — Mod Çevirisi" : "") }
             };
             _translationJobs.Add(identity, job);
-            _translationJobCards.Add(job.Card);
-            UpdatePortalTranslationStrip();
+            ShowJobCard(job.Card);
             UpdateTranslationControlAvailability();
 
             // Snapshot all screen settings before the first await. The user may switch profiles while this job runs.
@@ -4528,7 +4618,7 @@ namespace BethesdaTrTranslator.App
                 if (criticalFindings.Count > 0)
                 {
                     string criticalSummary = string.Join("\n", criticalFindings.Select(f => "• " + f.Message));
-                    System.Windows.MessageBox.Show($"Yama öncesi sağlık kontrolü kritik sorun buldu; çeviri/kurulum başlatılmadı.\n\n{criticalSummary}\n\nRapor: {preflightPath}", "Yama Güvenlik Kapısı", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show($"Yama öncesi sağlık kontrolü kritik sorun buldu; çeviri/kurulum başlatılmadı.\n\n{criticalSummary}\n\nRapor: {preflightPath}", "Yama Güvenlik Kapısı", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -4538,7 +4628,7 @@ namespace BethesdaTrTranslator.App
                 job.Cancellation.Token.ThrowIfCancellationRequested();
                 if (!_isInternetAvailable)
                 {
-                    System.Windows.MessageBox.Show("İnternet bağlantısı bulunamadı! Bu program internetsiz çeviri yapmaz. Lütfen internet bağlantınızı kontrol edin.", "İnternet Gerekli", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show("İnternet bağlantısı bulunamadı! Bu program internetsiz çeviri yapmaz. Lütfen internet bağlantınızı kontrol edin.", "İnternet Gerekli", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -4857,7 +4947,7 @@ namespace BethesdaTrTranslator.App
                     AppendTranslationJobLog(job, $"HATA: {ex.Message}");
                     ShowSystemNotice(job.Card.GameName + " — çeviri durdu", ex.Message, true, profile.GameType);
                     if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase) && PanelWorkspace.Visibility == Visibility.Visible)
-                        System.Windows.MessageBox.Show(ex.Message, "İşlem Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show(ex.Message, "İşlem Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
             finally
@@ -4866,10 +4956,9 @@ namespace BethesdaTrTranslator.App
                 bool chainMods = !modsOnly && !job.Failed && ChkAlsoTranslateMods.IsChecked == true
                                  && !job.Cancellation.IsCancellationRequested;
                 _translationJobs.Remove(identity);
-                _translationJobCards.Remove(job.Card);
+                FinishJobCard(job.Card, keep: !job.Failed && !job.Cancellation.IsCancellationRequested && job.Card.Percentage >= 100);
                 job.Cancellation.Dispose();
                 job.Completion.TrySetResult();
-                UpdatePortalTranslationStrip();
                 UpdateTranslationControlAvailability();
                 if (chainMods && ReferenceEquals(_currentGame, game))
                 {
@@ -4892,9 +4981,28 @@ namespace BethesdaTrTranslator.App
         private void UpdatePortalTranslationStrip()
         {
             if (PortalActiveTranslationsPanel == null) return;
-            bool active = _translationJobs.Count > 0;
-            PortalActiveTranslationsPanel.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
-            PortalActiveTranslationsCount.Text = $"{_translationJobs.Count}/{MaxConcurrentGameTranslations} oyun";
+            int running = _translationJobCards.Count(c => !c.Done);
+            PortalActiveTranslationsPanel.Visibility = _translationJobCards.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            PortalActiveTranslationsTitle.Text = running > 0 ? "ÇEVİRİLER SÜRÜYOR" : "ÇEVRİLENLER";
+            PortalActiveTranslationsCount.Text = running > 0 ? $"{running}/{MaxConcurrentGameTranslations} oyun" : string.Empty;
+        }
+
+        /// <summary>Ana menünün altındaki şeride kart koyar; aynı oyunun eski kartı ve yer yoksa en eski biten kart kalkar.</summary>
+        private void ShowJobCard(TranslationJobCard card)
+        {
+            card.Done = false;
+            foreach (var old in _translationJobCards.Where(c => c.Done && c != card && c.GameName == card.GameName).ToList()) _translationJobCards.Remove(old);
+            while (_translationJobCards.Count >= MaxConcurrentGameTranslations && _translationJobCards.FirstOrDefault(c => c.Done && c != card) is { } finished) _translationJobCards.Remove(finished);
+            if (!_translationJobCards.Contains(card)) _translationJobCards.Add(card);
+            UpdatePortalTranslationStrip();
+        }
+
+        /// <summary>Biten iş ana menüde kalır; duran ya da iptal edilen kalkar.</summary>
+        private void FinishJobCard(TranslationJobCard card, bool keep)
+        {
+            card.Done = true;
+            if (!keep) _translationJobCards.Remove(card);
+            UpdatePortalTranslationStrip();
         }
 
         private void UpdateTranslationControlAvailability()
@@ -4942,7 +5050,7 @@ namespace BethesdaTrTranslator.App
         private void BtnRetryMissing_Click(object sender, RoutedEventArgs e)
         {
             if (_isRunning || _lastUnresolvedLineCount <= 0) return;
-            var answer = System.Windows.MessageBox.Show(
+            var answer = MessageBox.Show(
                 $"Son çalışmada {_lastUnresolvedLineCount:N0} eksik/şüpheli satır kaldı. Tekrar tarama önbelleği kullanır; doğrulanmış çevirileri yeniden motora göndermez. Devam edilsin mi?",
                 "Eksik Satırları Tekrar Dene", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer == MessageBoxResult.Yes)
@@ -5016,17 +5124,17 @@ namespace BethesdaTrTranslator.App
         {
             if (_currentGame == null || !_currentGame.Found || _currentGame.Profile == null)
             {
-                System.Windows.MessageBox.Show("Önce oyunu tespit edin veya oyun klasörünü seçin.", "Oyun Seçilmedi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Önce oyunu tespit edin veya oyun klasörünü seçin.", "Oyun Seçilmedi", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (_currentGame.Profile.GameType == GameType.Fallout76)
             {
-                System.Windows.MessageBox.Show("Bethesda Fallout 76 için üçüncü taraf mod/patch desteği vermiyor. Dosya değişikliği ve yama kaldırma engellendi.", "Fallout 76 Güvenlik Kısıtı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Bethesda Fallout 76 için üçüncü taraf mod/patch desteği vermiyor. Dosya değişikliği ve yama kaldırma engellendi.", "Fallout 76 Güvenlik Kısıtı", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            var confirm = System.Windows.MessageBox.Show(
+            var confirm = MessageBox.Show(
                 $"{_currentGame.Profile.DisplayName} için manifestte kayıtlı Türkçe yama dosyaları geri alınsın mı? INI ve mod yöneticisi dosyaları korunur.",
                 "Türkçe Yamayı Kaldır",
                 MessageBoxButton.YesNo,
@@ -5038,7 +5146,7 @@ namespace BethesdaTrTranslator.App
             if (!string.IsNullOrWhiteSpace(report.Error))
             {
                 AppendLog($"Güvenli kaldırma durduruldu: {report.Error}");
-                System.Windows.MessageBox.Show(report.Error, "Güvenli Kaldırma Durduruldu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(report.Error, "Güvenli Kaldırma Durduruldu", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             RefreshBackupsList();
@@ -5046,7 +5154,7 @@ namespace BethesdaTrTranslator.App
                 ? "Manifest dışı olası Türkçe override bulunmadı; İngilizce oyun durumu bu taramayla doğrulanmış sayılmaz."
                 : "İngilizce durum doğrulanamadı. Korunmuş/şüpheli yollar: " + string.Join(", ", report.UnresolvedLocalizationPaths);
             AppendLog($"Manifestteki yama geri alındı: {report.Actions} işlem. {status}");
-            System.Windows.MessageBox.Show(
+            MessageBox.Show(
                 $"Manifestteki yama geri alındı ({report.Actions} işlem).\n{status}",
                 "İngilizce Durum Doğrulanmadı",
                 MessageBoxButton.OK,

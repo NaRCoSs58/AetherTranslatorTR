@@ -76,6 +76,17 @@ namespace BethesdaTrTranslator.App
             }
             host.Children.Add(new SeasonField(() => IsActive && PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null));
             if (WorkspaceFxCanvas.Parent is Panel workspace) workspace.Children.Insert(workspace.Children.IndexOf(WorkspaceFxCanvas) + 1, new SeasonField(() => IsActive && !PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null) { Opacity = 0.6 });
+            GameFrame.Moving = () => IsActive && WindowState != WindowState.Minimized && _runningGame == null;
+            foreach (var card in PortalCards)
+            {
+                if (card.Child is not Grid body) continue;
+                card.BorderThickness = new Thickness(0);
+                var frame = new GameFrame(2.5);
+                Grid.SetRowSpan(frame, 9);
+                body.Children.Add(frame);
+                card.MouseEnter += (_, _) => frame.Thickness = 4;
+                card.MouseLeave += (_, _) => frame.Thickness = 2.5;
+            }
             // Kardan adam yalnız üst şeritte, başlık ile düğmeler arasındaki boş aralıkta gezer; hiçbir yazıyı ya da düğmeyi örtmez, yer kaplamaz.
             bool Awake() => App.IsPreview || IsActive && WindowState != WindowState.Minimized && _runningGame == null;
             Snowman AddSnowman(Grid header, double floor, Thickness spill, Func<bool> visible, Func<AppVisualMode> game, FrameworkElement buttons, params FrameworkElement[] texts)

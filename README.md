@@ -80,7 +80,7 @@ Kış temasında üst şeritte gezer. Seni tanımaya çalışır: tahminde bulun
 
 **Görünüm ve oyun**
 - Oyunun kendi yazı tipine Türkçe harf ekler; menü yazılarını kutulara sığacak biçimde seçer.
-- Her oyuna özel tema, canlı arka plan ve müzik; açılıp kapanabilen mevsim temaları (yılbaşı, kış, ilkbahar, yaz, sonbahar) ve kışın başlığı ile şakaları oyuna göre değişen, son kaydını yalnız okuyup konuşan kardan adam.
+- Her oyuna özel tema, canlı arka plan ve müzik; gökkuşağı çerçeveli oyun kutuları, yılbaşı ve Cadılar Bayramı süsleri ve kışın başlığı ile şakaları oyuna göre değişen, son kaydını yalnız okuyup konuşan kardan adam.
 - Yedi bölümlü Ayarlar ekranı; pencere kapandığı boyutta yeniden açılır.
 - Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
 - İlerleme yüzdesi, kalan süre ve Windows bildirimi.

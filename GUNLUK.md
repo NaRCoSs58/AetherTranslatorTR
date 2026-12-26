@@ -15,7 +15,6 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - [ ] Kış dışında oyuna ve mevsime göre değişen özgün bir karakter ve oyunun havasında konuşma kutusu; daha sonra kıyafet, zırh ve silah seçimi, olabilirse kayıttaki donanımın yansıtılması.
 - [ ] Temiz bir Windows 11 bilgisayarında açılış denemesi (geliştirme Windows 10'da yapılıyor).
 - [ ] **Fallout 76 Türkçe denemesi (26.12, ilk iş):** hazırlık bitti, adımlar [docs/FALLOUT76_PLANI.md](docs/FALLOUT76_PLANI.md) içinde.
-- [ ] Yaz, ilkbahar ve sonbahar temaları: güneş efekti kalkacak, her mevsimin kendi görünümü olacak.
 - [ ] Mod kurarken eksik gereksinimleri tamamlama; Nexus bilgisi ile programın önerisi ayrı, disk boyutu ve çakışma uyarısıyla.
 - [ ] En son: dosyaların imzalanması, kurulumlu ve kurulumsuz (taşınabilir) sürüm.
 
@@ -44,6 +43,12 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Uyarılar ve sorular programın kendi görünümünde:** Windows kutuları kalktı; soru, uyarı ve bildirimler seçili oyunun renkleriyle açılıyor.
+- **Çevrilenler ana menüde kalıyor:** süren işler alttaki şeritte görünüyor, bitenler de program kapanana kadar orada duruyor.
+- **Oyun kutucukları:** Fallout 76 ve Fallout 3 için yüksek çözünürlüklü, sade çark simgeleri çizildi. Oblivion'un altında "Classic" yazıyor. Kapakların yanındaki ince çerçeveler kalktı.
+- **Gökkuşağı çerçeve:** oyun kutularının çerçevesinde renkler yana doğru akıyor; pencere arkadayken ve oyun açıkken durur.
+- **Özel gün süsleri:** yılbaşında kutulara kar, ışık ve çoban püskülü, ana ekrana yılbaşı topları; Cadılar Bayramı'nda (24 - 31 Ekim) örümcek ağı, bal kabağı ve yarasa. Diğer mevsim temaları kaldırıldı.
+- **Game Optimizer düğmesi** müzik çubuğundan üst köşeye taşındı. Küçük yazılar büyütüldü; büyük harfli başlıklarda İ ve Ü noktaları artık kaybolmuyor.
 - **Oyundaki "parça parça" takılmanın bir nedeni bulundu:** ekranı doğrudan harici karta bağlı dizüstülerde, boşta uyuyan dahili ekran birimi her uyandığında görüntü 80-100 ms donuyordu. Program artık oyun boyunca onu uyanık tutuyor. Fallout 4 ana menüsünde 19 saniyede 5 olan donma 25 saniyede 0 oldu; uzun oyun oturumunda henüz ölçülmedi.
 - **Akıcılık testi:** Game Optimizer'da yeni düğme. Ekranda gerçekten görünen kareleri sayar, izin istemez; oyun sürerken arka planda da kısa örnekler alır ve oyun kapanınca sonucu yazar. Fallout 76'da çalışmaz.
 - Ekran kartı boşken görülen takılma yüzünden grafik ayarı artık düşürülmüyor.
