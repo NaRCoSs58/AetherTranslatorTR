@@ -106,6 +106,14 @@ namespace BethesdaTrTranslator.Core.Deployment
                             if (n > 0) report.Messages.Add($"{profile.DisplayName}: modun kendi denetlediği {n} dil dosyası aslına döndü; Türkçesi yanındaki ayrı dosyada.");
                         }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { report.Messages.Add(ex.Message); }
+                if (write && !Paused() && !ModOriginalSession.AnyActive(Path.Combine(appDataRoot, "ModBackups")))
+                    foreach (var (profile, install) in games.Where(g => !running.Contains(g.Profile.GameType)))
+                        try
+                        {
+                            int n = LanguageLayer.Apply(Path.Combine(install, "Data"), Path.Combine(appDataRoot, "ModBackups"), profile.GameType, localAppData);
+                            if (n > 0) report.Messages.Add($"{profile.DisplayName}: ayrı Türkçe dil katmanı yenilendi ({n} dosya); modların İngilizce dosyalarına dokunulmadı.");
+                        }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { report.Messages.Add(ex.Message); }
                 string key = ManifestKey(games, appDataRoot);
                 if (deep || _lastTracks.Key != key) { _lastTracks = (key, Collect(games, appDataRoot)); Settled.Clear(); }
                 var tracks = _lastTracks.Tracks;

@@ -1,0 +1,1160 @@
+# Kendi dil dosyasını denetleyen ya da ayrı katmanla çevrilen modların elle yazılmış Türkçesi.
+# [dosya adı] bölümü; satır: İngilizce metin ya da $ANAHTAR, sekme, Türkçe. "({{}})", "(anal)", "(left)", "(right)" ve "[MF]" gibi sonekler kendiliğinden eklenir.
+# Hedef kişi iki noktadan sonra yazılır ("elini tut: {{}}"); adlara ek getirmek yanlış ek çıkarır.
+[ONav_ENGLISH.txt]
+return	geri dön
+go to male idle	erkek bekleme duruşuna geç
+go to female idle	kadın bekleme duruşuna geç
+go to gay idle	erkek erkeğe bekleme duruşuna geç
+go to straight idle	kadın erkek bekleme duruşuna geç
+go to lesbian idle	kadın kadına bekleme duruşuna geç
+bathing menu	yıkanma menüsü
+undressing menu	soyunma menüsü
+get on all fours	dört ayak üstüne geç
+approach	yaklaş
+approach {{}}	yaklaş: {{}}
+bend your arm	kolunu bük
+bend {{}}s arm	kolunu bük: {{}}
+raise your arm	kolunu kaldır
+raise {{}}s arm	kolunu kaldır: {{}}
+stretch your arm	kolunu uzat
+stretch {{}}s arm	kolunu uzat: {{}}
+bend your arms	kollarını bük
+bend {{}}s arms	kollarını bük: {{}}
+raise your arms	kollarını kaldır
+raise {{}}s arms	kollarını kaldır: {{}}
+stretch your arms	kollarını uzat
+stretch {{}}s arms	kollarını uzat: {{}}
+back off	geri çekil
+bend over	öne eğil
+bend {{}} over	öne eğ: {{}}
+bend over for some spankings	şaplak için öne eğil
+bend {{}} over for some spankings	şaplak için öne eğ: {{}}
+get down	yere in
+get up	kalk
+lower your hand	elini indir
+raise your hand	elini kaldır
+lower your hands	ellerini indir
+raise your hands	ellerini kaldır
+kneel	diz çök
+kneel before {{}}	önünde diz çök: {{}}
+kneel down	diz çök
+kneel up	dizlerinin üstünde doğrul
+lean back	geriye yaslan
+lean forward	öne eğil
+bend your leg	bacağını bük
+bend {{}}s leg	bacağını bük: {{}}
+raise your leg	bacağını kaldır
+raise {{}}s leg	bacağını kaldır: {{}}
+stretch your leg	bacağını uzat
+stretch {{}}s leg	bacağını uzat: {{}}
+bend your legs	bacaklarını bük
+bend {{}}s legs	bacaklarını bük: {{}}
+raise your legs	bacaklarını kaldır
+raise {{}}s legs	bacaklarını kaldır: {{}}
+spread your legs	bacaklarını aç
+spread {{}}s le	bacaklarını aç: {{}}
+spread {{}}s legs	bacaklarını aç: {{}}
+stretch your legs	bacaklarını uzat
+stretch {{}}s legs	bacaklarını uzat: {{}}
+lie back	sırt üstü uzan
+lie down	uzan
+lie on your front	yüzüstü uzan
+lie on {{}}	üzerine uzan: {{}}
+lie on your back	sırt üstü uzan
+lie on your side	yan uzan
+lift {{}} off the ground	yerden kaldır: {{}}
+lift {{}} up	kucağına al: {{}}
+stop lifting {{}} up	yere indir: {{}}
+lock your legs	bacaklarını kenetle
+lock your legs around {{}}	bacaklarını beline dola: {{}}
+unlock your legs	bacaklarını çöz
+mount {{}}	üstüne çık: {{}}
+unmount {{}}	üstünden in: {{}}
+pull {{}} towards you	kendine çek: {{}}
+stop pulling {{}} towards you	kendine çekmeyi bırak: {{}}
+push {{}} down	aşağı it: {{}}
+stop pushing {{}} down	aşağı itmeyi bırak: {{}}
+pull {{}} down	aşağı çek: {{}}
+stop pulling {{}} down	aşağı çekmeyi bırak: {{}}
+get behind {{}}	arkasına geç: {{}}
+get in front {{}}	önüne geç: {{}}
+separate	ayrıl
+sit back	arkana yaslan
+sit beside {{}}	yanına otur: {{}}
+sit down	otur
+sit on {{}}	kucağına otur: {{}}
+sit on the bed	yatağa otur
+sit on the edge of the bed	yatağın kenarına otur
+sit on the table	masaya otur
+sit up	doğrul
+sit up ({{}})gs	doğrul ({{}})
+squat	çömel
+squat before {{}}	önünde çömel: {{}}
+stand on your hands	ellerinin üstünde dur
+stand up	ayağa kalk
+step on {{}}	üstüne bas: {{}}
+switch positions	yer değiştir
+switch positions and stand	yer değiştirip ayağa kalk
+turn around	arkanı dön
+turn {{}} around	arkasını döndür: {{}}
+bite {{}}	ısır: {{}}
+bite {{}}s finger	parmağını ısır: {{}}
+bite {{}}s nipple	göğüs ucunu ısır: {{}}
+stop biting {{}}	ısırmayı bırak: {{}}
+choke {{}}	boğazını sık: {{}}
+stop choking {{}}	boğazını bırak: {{}}
+cuddle with {{}}	sokul: {{}}
+stop cuddling with {{}}	sokulmayı bırak: {{}}
+embrace {{}}	kucakla: {{}}
+stop embracing {{}}	kucaklamayı bırak: {{}}
+feed	kan iç
+stop feeding	kan içmeyi bırak
+feed {{}}	kanını içir: {{}}
+stop feeding {{}}	kanını içirmeyi bırak: {{}}
+feed on {{}}	kanını iç: {{}}
+stop feeding on {{}}	kanını içmeyi bırak: {{}}
+grind your butt against {{}}s crotch	kalçanı kasığına sürt: {{}}
+stop grinding your butt against {{}}s crotch	kalçanı sürtmeyi bırak: {{}}
+grope {{}}s breasts	göğüslerini okşa: {{}}
+stop groping {{}}s breast	göğüslerini okşamayı bırak: {{}}
+grope {{}}s butt	kalçasını okşa: {{}}
+stop groping {{}}s butt	kalçasını okşamayı bırak: {{}}
+hold {{}}	tut: {{}}
+let go of {{}}	bırak: {{}}
+hold {{}}s arm	kolunu tut: {{}}
+let go of {{}}s arm	kolunu bırak: {{}}
+hold {{}}s arms	kollarını tut: {{}}
+let go of {{}}s arms	kollarını bırak: {{}}
+hold {{}}s body	gövdesini tut: {{}}
+let go of {{}}s body	gövdesini bırak: {{}}
+hold {{}}s chin	çenesini tut: {{}}
+let go of {{}}s chin	çenesini bırak: {{}}
+hold hands	el ele tutuş
+stop holding hands	ellerini bırak
+hold {{}}s hand	elini tut: {{}}
+let go of {{}}s hand	elini bırak: {{}}
+hold {{}}s hands	ellerini tut: {{}}
+let go of {{}}s hands	ellerini bırak: {{}}
+hold {{}}s head	başını tut: {{}}
+let go of {{}}s head	başını bırak: {{}}
+hold {{}}s hip	belini tut: {{}}
+let go of {{}}s hip	belini bırak: {{}}
+put both hands on {{}}s hip	iki elini beline koy: {{}}
+let go of {{}}s hips	belini bırak: {{}}
+hold your leg	bacağını tut
+hold {{}}s leg	bacağını tut: {{}}
+let go of your leg	bacağını bırak
+let go of {{}}s leg	bacağını bırak: {{}}
+hold your legs	bacaklarını tut
+hold {{}}s legs	bacaklarını tut: {{}}
+let go of your legs	bacaklarını bırak
+let go of {{}}s legs	bacaklarını bırak: {{}}
+hold {{}}s neck	boynunu tut: {{}}
+let go of {{}}s neck	boynunu bırak: {{}}
+hold {{}}s thigh	uyluğunu tut: {{}}
+let go of {{}}s thigh	uyluğunu bırak: {{}}
+hold {{}}s thighs	uyluklarını tut: {{}}
+let go of {{}}s thighs	uyluklarını bırak: {{}}
+hold {{}}s wrists	bileklerini tut: {{}}
+let go of {{}}s wrists	bileklerini bırak: {{}}
+hug {{}}	sarıl: {{}}
+stop hugging {{}}	sarılmayı bırak: {{}}
+invite {{}}	davet et: {{}}
+invite {{}} for a hug	sarılmaya davet et: {{}}
+invite {{}} for a kiss	öpüşmeye davet et: {{}}
+invite {{}} for a spanking	şaplağa davet et: {{}}
+invite {{}} to touch you	sana dokunmaya davet et: {{}}
+stop inviting {{}}	daveti geri çek: {{}}
+kiss	öpüş
+kiss {{}}	öp: {{}}
+kiss {{}}s belly	karnını öp: {{}}
+kiss {{}}s chest	göğsünü öp: {{}}
+kiss {{}}s forehead	alnını öp: {{}}
+kiss {{}}s foot	ayağını öp: {{}}
+kiss {{}}s hand	elini öp: {{}}
+kiss {{}}s neck	boynunu öp: {{}}
+stop kissing	öpüşmeyi bırak
+stop kissing {{}}	öpmeyi bırak: {{}}
+look back	arkana bak
+look back at {{}}	dönüp bak: {{}}
+stop looking back	arkana bakmayı bırak
+stop looking back at {{}}	dönüp bakmayı bırak: {{}}
+look {{}} in the eyes	gözlerinin içine bak: {{}}
+stop looking {{}} in the eyes	gözlerine bakmayı bırak: {{}}
+pat {{}}s head	başını okşa: {{}}
+stop patting {{}}s head	başını okşamayı bırak: {{}}
+pull {{}}s hair	saçını çek: {{}}
+stop pulling {{}}s hair	saçını çekmeyi bırak: {{}}
+smother {{}}	nefesini kes: {{}}
+stop smothering {{}}	nefes almasına izin ver: {{}}
+spank {{}}	şaplak at: {{}}
+tease {{}}	kışkırt: {{}}
+stop teasing {{}}	kışkırtmayı bırak: {{}}
+touch	dokun
+stop touching	dokunmayı bırak
+touch {{}}	dokun: {{}}
+stop touching {{}}	dokunmayı bırak: {{}}
+touch yourself	kendine dokun
+stop touching yourself	kendine dokunmayı bırak
+dance	dans et
+dance for {{}}	onun için dans et: {{}}
+stop dancing	dansı bırak
+stop dancing for {{}}	onun için dansı bırak: {{}}
+show off	gösteriş yap
+show off your assets	güzelliğini sergile
+show off your bottom	kalçanı sergile
+show off your hips	belini kıvır
+show off your moves	hünerini göster
+stop showing off	gösterişi bırak
+twerk	kalça dansı yap
+twerk for {{}}	onun için kalça dansı yap: {{}}
+stop twerking	kalça dansını bırak
+stop twerking for {{}}	onun için kalça dansını bırak: {{}}
+take off your clothes	giysilerini çıkar
+take off {{}}s clothes	giysilerini çıkar: {{}}
+undress {{}}s	soy: {{}}
+undress {{}}	soy: {{}}
+take off your boots	çizmelerini çıkar
+take off {{}}s boots	çizmelerini çıkar: {{}}
+take off your bottoms	alt giysini çıkar
+take off {{}}s bottoms	alt giysisini çıkar: {{}}
+take off your helmet	miğferini çıkar
+take off {{}}s helmet	miğferini çıkar: {{}}
+take off your gloves	eldivenlerini çıkar
+take off {{}}s gloves	eldivenlerini çıkar: {{}}
+take off your top	üst giysini çıkar
+take off {{}}s top	üst giysisini çıkar: {{}}
+bathe	yıkan
+wash yourself	yıkan
+wash {{}}	yıka: {{}}
+wash your body	vücudunu yıka
+wash {{}}s body	vücudunu yıka: {{}}
+wash your face	yüzünü yıka
+wash {{}}s face	yüzünü yıka: {{}}
+wash your feet	ayaklarını yıka
+wash {{}}s feet	ayaklarını yıka: {{}}
+wash your hands	ellerini yıka
+wash {{}}s hands	ellerini yıka: {{}}
+suck {{}}s dick	ağzınla tatmin et: {{}}
+stop sucking {{}}s dick	ağzınla tatmini bırak: {{}}
+jerk {{}} off with your breast	göğüslerinle tatmin et: {{}}
+stop jerking {{}} off with your breast	göğüslerinle tatmini bırak: {{}}
+jerk {{}} off with your butt	kalçanla tatmin et: {{}}
+stop jerking {{}} off with your butt	kalçanla tatmini bırak: {{}}
+fuck {{}}s butt crack	kalçasının arasına sürtün: {{}}
+stop fucking {{}}s butt crack	kalçasına sürtünmeyi bırak: {{}}
+climax	doruğa ulaş
+ride {{}} like a cowgirl	üstüne binerek seviş: {{}}
+stop riding {{}}	üstünden in: {{}}
+ride {{}} like a cowgirl in reverse	sırtın dönük üstüne binerek seviş: {{}}
+eat {{}} out	dilinle tatmin et: {{}}
+stop eating {{}} out	dilinle tatmini bırak: {{}}
+take {{}} doggy style	dört ayak üstünde seviş: {{}}
+stop taking {{}} doggy style	dört ayak üstünde sevişmeyi bırak: {{}}
+fuck {{}}s face	ağzına gir: {{}}
+stop fucking {{}}s face	ağzından çık: {{}}
+sit on {{}}s face	yüzüne otur: {{}}
+stop sitting on {{}}s face	yüzünden kalk: {{}}
+finger {{}}	parmaklarınla tatmin et: {{}}
+finger {{}}s rektum	parmaklarınla tatmin et (anal): {{}}
+stop fingering {{}}	parmaklarınla tatmini bırak: {{}}
+jerk {{}} off with your feet	ayaklarınla tatmin et: {{}}
+stop jerking {{}} off with your feet	ayaklarınla tatmini bırak: {{}}
+grind {{}}s foot	ayağına sürtün: {{}}
+stop grinding {{}}s foot	ayağına sürtünmeyi bırak: {{}}
+grind {{}}s penis	penisine sürtün: {{}}
+stop grinding {{}}s penis	penisine sürtünmeyi bırak: {{}}
+grind {{}}s thigh	uyluğuna sürtün: {{}}
+stop grinding {{}}s thigh	uyluğuna sürtünmeyi bırak: {{}}
+jerk {{}} off	elinle tatmin et: {{}}
+stop jerking {{}} off	elinle tatmini bırak: {{}}
+lick {{}}s penis	penisini yala: {{}}
+stop licking {{}}s penis	penisini yalamayı bırak: {{}}
+stop licking	yalamayı bırak
+masturbate	kendini tatmin et
+masturbate to {{}}s breast	göğüslerine karşı kendini tatmin et: {{}}
+masturbate to {{}}s butt	kalçasına karşı kendini tatmin et: {{}}
+masturbate to {{}}s face	yüzüne karşı kendini tatmin et: {{}}
+stop masturbating	kendini tatmini bırak
+take {{}} missionary style	yüz yüze yatarak seviş: {{}}
+stop taking {{}} missionary style	yüz yüze sevişmeyi bırak: {{}}
+take {{}} nelson style	kollarını kilitleyip seviş: {{}}
+stop taking {{}} nelson style	kol kilidini bırak: {{}}
+pleasure {{}}	tatmin et: {{}}
+stop pleasuring {{}}	tatmini bırak: {{}}
+pleasue {{}} with your foot	ayağınla tatmin et: {{}}
+pleasue {{}} with your feet	ayaklarınla tatmin et: {{}}
+pleasure {{}} with your hand	elinle tatmin et: {{}}
+pleasure {{}} with your hands	ellerinle tatmin et: {{}}
+pleasure {{}} with your hand and grope her breast	elinle tatmin edip göğsünü okşa: {{}}
+take {{}} prone	yüzüstü yatırıp seviş: {{}}
+stop taking {{}} prone	yüzüstü sevişmeyi bırak: {{}}
+service {{}}	hizmet et: {{}}
+service {{}} anally	hizmet et (anal): {{}}
+service {{}} doggystyle	dört ayak üstünde hizmet et: {{}}
+stop servicing {{}}	hizmeti bırak: {{}}
+penetrate {{}}	içine gir: {{}}
+penetrate {{}} with your tail	kuyruğunla içine gir: {{}}
+stop penetrating {{}}	içinden çık: {{}}
+take {{}} from behind	arkadan seviş: {{}}
+stop taking {{}} from behind	arkadan sevişmeyi bırak: {{}}
+lift and take {{}}	kucağına alıp seviş: {{}}
+stop lifting and taking {{}}	kucağından indir: {{}}
+take {{}} sideways	yan yatarak seviş: {{}}
+stop taking {{}} sideways	yan yatarak sevişmeyi bırak: {{}}
+start sixtynining	69 pozisyonuna geç
+stop sixtynining	69 pozisyonunu bırak
+start sixtynining with {{}}	69 pozisyonuna geç: {{}}
+spitroast {{}}	iki taraftan seviş: {{}}
+stop spitroasting {{}}	iki taraftan sevişmeyi bırak: {{}}
+stop sucking	emmeyi bırak
+suck on {{}}s breast	göğsünü em: {{}}
+stop sucking on {{}}s breast	göğsünü emmeyi bırak: {{}}
+suck on {{}}s finger	parmağını em: {{}}
+stop sucking on {{}}s finger	parmağını emmeyi bırak: {{}}
+suck on {{}}s toe	ayak parmağını em: {{}}
+stop sucking on {{}}s toe	ayak parmağını emmeyi bırak: {{}}
+jerk {{}} off with your tail	kuyruğunla tatmin et: {{}}
+stop jerking {{}} off with your tail	kuyruğunla tatmini bırak: {{}}
+fuck {{}}s thighs	uyluklarının arasına sürtün: {{}}
+stop fucking {{}}s thighs	uyluklarına sürtünmeyi bırak: {{}}
+jerk {{}} off with your thighs	uyluklarınla tatmin et: {{}}
+stop jerking {{}} off with your thighs	uyluklarınla tatmini bırak: {{}}
+fuck {{}}s tits	göğüslerinin arasına sürtün: {{}}
+stop fucking {{}}s tits	göğüslerine sürtünmeyi bırak: {{}}
+start tribbing	karşılıklı sürtünmeye başla
+stop tribbing	karşılıklı sürtünmeyi bırak
+go to MMM idle	MMM bekleme duruşuna geç
+go to MMF idle	MMF bekleme duruşuna geç
+go to MFF idle	MFF bekleme duruşuna geç
+go to FFF idle	FFF bekleme duruşuna geç
+go to MMMM idle	MMMM bekleme duruşuna geç
+go to MMMF idle	MMMF bekleme duruşuna geç
+go to MMFF idle	MMFF bekleme duruşuna geç
+go to MFFF idle	MFFF bekleme duruşuna geç
+go to FFFF idle	FFFF bekleme duruşuna geç
+go to MMMMM idle	MMMMM bekleme duruşuna geç
+go to MMMMF idle	MMMMF bekleme duruşuna geç
+go to MMMFF idle	MMMFF bekleme duruşuna geç
+go to MMFFF idle	MMFFF bekleme duruşuna geç
+go to MFFFF idle	MFFFF bekleme duruşuna geç
+go to FFFFF idle	FFFFF bekleme duruşuna geç
+[OScenes_ENGLISH.txt]
+Sitting	Oturma
+Sitting to Standing	Oturmadan Ayağa Kalkma
+Standing	Ayakta
+Standing to Sitting	Ayaktan Oturmaya Geçiş
+Bathing Hub Standing	Yıkanma Menüsü, Ayakta
+Standing Washing Upper Body	Ayakta Üst Vücudu Yıkama
+Kneeling Lying	Diz Çöken ve Uzanan
+Kneeling Lying Front	Diz Çöken ve Yüzüstü Uzanan
+Kneeling Lying to Lying Kneeling	Diz Çöken ve Uzanan, Yer Değişimi
+Lying Kneeling	Uzanan ve Diz Çöken
+Standing Close	Ayakta, Yakın
+Both Lying	İkisi de Uzanıyor
+Lying On Top	Üstünde Uzanma
+Lying	Uzanma
+Both Sitting	İkisi de Oturuyor
+Sitting Male Engaged	Oturma, Erkek Yakınlaşıyor
+Sitting Female Engaged	Oturma, Kadın Yakınlaşıyor
+Standing Apart Female Behind	Ayakta Ayrı, Kadın Arkada
+Standing Apart	Ayakta Ayrı
+Standing Apart to Holding	Ayrı Duruştan Sarılmaya
+Standing Apart to Sitting	Ayrı Duruştan Oturmaya
+Standing Apart to Standing Squatting	Ayrı Duruştan Ayakta ve Çömelmeye
+Standing Holding from Behind	Ayakta Arkadan Sarılma
+Standing Holding from Behind to Holding	Arkadan Sarılmadan Önden Sarılmaya
+Standing Holding	Ayakta Sarılma
+Standing Holding to Apart	Sarılmadan Ayrı Duruşa
+Standing Holding to Holding from Behind	Önden Sarılmadan Arkadan Sarılmaya
+Standing Kneeling Female Behind	Ayakta ve Diz Çöken, Kadın Arkada
+Standing Kneeling	Ayakta ve Diz Çöken
+Standing Squatting	Ayakta ve Çömelen
+Standing Squatting to Standing Apart	Ayakta ve Çömelmeden Ayrı Duruşa
+Missionary Idle	Yüz Yüze Yatış, Bekleme
+Missionary to Siedways Idle	Yüz Yüzeden Yan Yatışa, Bekleme
+Sideways Idle	Yan Yatış, Bekleme
+Cowgirl Idle	Kadın Üstte, Bekleme
+Cowgirl To Reverse Idle	Kadın Üstte, Sırtını Dönme
+Reverse Cowgirl Idle	Kadın Üstte Sırtı Dönük, Bekleme
+Reverse To Cowgirl Idle	Kadın Üstte, Yüzünü Dönme
+Reverse Cowgirl Idle Grab It	Kadın Üstte Sırtı Dönük, Tutma
+Reverse Cowgirl Idle Insert It	Kadın Üstte Sırtı Dönük, Giriş
+Doggy Idle	Dört Ayak Üstünde, Bekleme
+Standing Apart to Hand Holding	Ayrı Duruştan El Ele Tutuşmaya
+Standing Cuddle From Behind	Ayakta Arkadan Sokulma
+Standing Cuddle Holding Head	Ayakta Sokulma, Baş Tutarak
+Standing Grinding Dry	Ayakta Sürtünme
+Standing Groping Breasts From Behind	Ayakta Arkadan Göğüs Okşama
+Standing Groping Breasts	Ayakta Göğüs Okşama
+Standing Hand Holding Both	Ayakta İki Eli Tutma
+Standing Hand Holding Kiss	Ayakta El Ele Öpüşme
+Standing Hand Holding	Ayakta El Ele
+Standing Hand Holding to Apart	El Eleden Ayrı Duruşa
+Standing Head Patting	Ayakta Baş Okşama
+Standing Holding Chin Hug	Ayakta Çene Tutarak Sarılma
+Standing Holding Chin Kiss	Ayakta Çene Tutarak Öpüşme
+Standing Holding Chin	Ayakta Çene Tutma
+Standing Holding Chin to Holding Chin Hug	Çene Tutmadan Sarılmaya
+Standing Hug From Behind	Ayakta Arkadan Sarılma
+Standing Hug	Ayakta Sarılma
+Standing Kiss Embrace	Ayakta Kucaklaşıp Öpüşme
+Standing Kiss Groping Butt	Ayakta Öpüşme, Kalça Okşama
+Standing Kiss Holding Hip	Ayakta Öpüşme, Bel Tutarak
+Standing Kiss	Ayakta Öpüşme
+Standing Spank Idle	Ayakta Şaplak, Bekleme
+Standing Spank	Ayakta Şaplak
+Standing Apart Handjob	Ayakta Elle Tatmin
+Standing Cunnilingus	Ayakta Oral Seks (kadına)
+Standing Fingering From Behind	Ayakta Arkadan Parmakla Tatmin
+Standing Hanjob (right) Kiss	Ayakta Elle Tatmin (sağ), Öpüşme
+Standing Kiss Fingering	Ayakta Öpüşme, Parmakla Tatmin
+Standing Nipple Sucking	Ayakta Göğüs Emme
+Kneeling Tailjob	Diz Çökerek Kuyrukla Tatmin
+Kneeling Blowjob	Diz Çökerek Oral Seks
+Kneeling Blowjob Holding Head	Diz Çökerek Oral Seks, Baş Tutarak
+Kneeling Blowjob Holding Legs	Diz Çökerek Oral Seks, Bacak Tutarak
+Kneeling Boobjob	Diz Çökerek Göğüsle Tatmin
+Kneeling Titfuck	Diz Çökerek Göğüs Arası Sürtünme
+Kneeling Face Fuck	Diz Çökerek Derin Oral Seks
+Kneeling Handjob	Diz Çökerek Elle Tatmin
+Jerking On Kneeling Partner	Diz Çöken Eşe Boşalma
+Kneeling Licking Penis	Diz Çökerek Penis Yalama
+Jerking On Sitting Masturbating Partner	Oturup Kendini Tatmin Eden Eşe Boşalma
+Squatting Blowjob	Çömelerek Oral Seks
+Squatting Blowjob Holding Head	Çömelerek Oral Seks, Baş Tutarak
+Squatting Blowjob While Masturbating	Çömelerek Oral Seks, Kendini Tatmin
+Squatting Face Fuck	Çömelerek Derin Oral Seks
+Squatting Handjob	Çömelerek Elle Tatmin
+Jerking On Squatting Partner	Çömelen Eşe Boşalma
+Standing Fuck From Behind	Ayakta Arkadan Sevişme
+Standing Fuck From Behind Bend Over	Ayakta Arkadan Sevişme, Eğilerek
+Standing Fuck From Behind Holding Arms	Ayakta Arkadan Sevişme, Kol Tutarak
+Standing Fuck From Behind Holding Wrists	Ayakta Arkadan Sevişme, Bilek Tutarak
+Standing Fuck From Behind While Masturbating	Ayakta Arkadan Sevişme, Kendini Tatmin
+Standing Fuck From Behind Hands Free	Ayakta Arkadan Sevişme, Eller Serbest
+Standing Buttjob	Ayakta Kalçayla Tatmin
+Kneeling Behind Cunnilingus	Arkada Diz Çökerek Oral Seks (kadına)
+Kneeling Behind Cunnilingus Holding Head	Arkada Diz Çökerek Oral Seks (kadına), Baş Tutarak
+Squatting Behind Groping Butt	Arkada Çömelerek Kalça Okşama
+Kneeling Behind Jerk	Arkada Diz Çökerek Boşalma
+Standing Jerking On Partner's Butt	Ayakta Eşin Kalçasına Boşalma
+Lying Cunnilingus	Uzanarak Oral Seks (kadına)
+Lying Cunnilingus Holding Head	Uzanarak Oral Seks (kadına), Baş Tutarak
+Lying Cunnilingus Leg Lock	Uzanarak Oral Seks (kadına), Bacak Kilidi
+Lying Sideways	Yan Yatarak Sevişme
+Lying Sideways Holding Arm	Yan Yatarak Sevişme, Kol Tutarak
+Lying Sideways Holding Leg	Yan Yatarak Sevişme, Bacak Tutarak
+Lying Sideways Jerk To Body	Yan Yatarak Vücuda Boşalma
+Missionary	Yüz Yüze Yatış
+Missionary Hand Holding	Yüz Yüze Yatış, El Ele
+Missionary Jerk To Pussy	Yüz Yüze Yatış, Dışa Boşalma
+Missionary Kiss	Yüz Yüze Yatış, Öpüşme
+Missionary Kiss Legs Locked	Yüz Yüze Yatış, Öpüşme, Bacaklar Kenetli
+Missionary Legs Stretched	Yüz Yüze Yatış, Bacaklar Uzanmış
+Missionary Legs Together	Yüz Yüze Yatış, Bacaklar Bitişik
+Missionary Legs Up	Yüz Yüze Yatış, Bacaklar Yukarıda
+Missionary Kissing Foot	Yüz Yüze Yatış, Ayak Öpme
+Cowgirl	Kadın Üstte
+Cowgirl Holding Body	Kadın Üstte, Gövde Tutarak
+Cowgirl Holding Hip	Kadın Üstte, Bel Tutarak
+Cowgirl Holding Breast	Kadın Üstte, Göğüs Tutarak
+Reverse Cowgirl	Kadın Üstte, Sırtı Dönük
+Reverse Cowgirl Buttjob	Kadın Üstte Sırtı Dönük, Kalçayla Tatmin
+Reverse Cowgirl Arching Back	Kadın Üstte Sırtı Dönük, Geriye Yaslanarak
+Male Kneeling Blowjob Female All Fours	Oral Seks, Erkek Diz Çökmüş, Kadın Dört Ayak
+Male Kneeling Female All Fours Jerk To Face	Yüze Boşalma, Erkek Diz Çökmüş, Kadın Dört Ayak
+Male Sitting Blowjob Female Kneeling	Oral Seks, Erkek Oturuyor, Kadın Diz Çökmüş
+Male Sitting Handjob	Elle Tatmin, Erkek Oturuyor
+Male Sitting Female Kneeling Jerk To Face	Yüze Boşalma, Erkek Oturuyor, Kadın Diz Çökmüş
+Male Sitting Blowjob Female Prone	Oral Seks, Erkek Oturuyor, Kadın Yüzüstü
+Face Sitting	Yüze Oturma
+Face Riding	Yüzde Sürtünme
+Doggy Style	Dört Ayak Üstünde
+Doggy Style Holding Arms	Dört Ayak Üstünde, Kol Tutarak
+Doggy Style Holding Arms Pulling Up	Dört Ayak Üstünde, Kollardan Çekerek
+Doggy Style Pulling Hair	Dört Ayak Üstünde, Saç Çekerek
+Doggy Style Low	Dört Ayak Üstünde, Alçak
+Doggy Style Low Looking Back	Dört Ayak Üstünde, Alçak, Arkaya Bakarak
+Doggy Style Low Holding Arm	Dört Ayak Üstünde, Alçak, Kol Tutarak
+Doggy Style Squatting	Dört Ayak Üstünde, Çömelerek
+Doggy Style Pressing Down	Dört Ayak Üstünde, Bastırarak
+Doggy Style No Hands	Dört Ayak Üstünde, Eller Serbest
+Doggy Style Sitting Jerk To Butt	Dört Ayak Üstünde, Kalçaya Boşalma
+Prone	Yüzüstü
+Prone Legs Spread	Yüzüstü, Bacaklar Açık
+Prone Holding	Yüzüstü, Sarılarak
+Prone Holding Legs Spread	Yüzüstü, Sarılarak, Bacaklar Açık
+Prone Male Sitting Up	Yüzüstü, Erkek Doğrulmuş
+Prone Male Sitting Up Fucking Ass Crack	Yüzüstü, Erkek Doğrulmuş, Kalça Arası Sürtünme
+Prone Jerk To Butt	Yüzüstü, Kalçaya Boşalma
+Undress Boots	Çizmeleri Çıkarma
+Undress Bottom	Alt Giysiyi Çıkarma
+Undress Gloves	Eldivenleri Çıkarma
+Undress Head	Miğferi Çıkarma
+Undressing Hub	Soyunma Menüsü
+Undress Top	Üst Giysiyi Çıkarma
+Standing Apart to Vampire Bite Female	Ayrı Duruştan Vampir Isırığına (ısıran kadın)
+Standing Drained Male	Ayakta, Kanı Emilmiş Erkek
+Standing Vampire Bite Female	Ayakta Vampir Isırığı (ısıran kadın)
+Standing Vampire Bite Female to Drained Male	Vampir Isırığından Kanı Emilmiş Erkeğe
+Standing Apart to Vampire Bite Male	Ayrı Duruştan Vampir Isırığına (ısıran erkek)
+Standing Drained Female	Ayakta, Kanı Emilmiş Kadın
+Standing Vampire Bite Male	Ayakta Vampir Isırığı (ısıran erkek)
+Standing Vampire Bite Male to Drained Female	Vampir Isırığından Kanı Emilmiş Kadına
+Sitting Kneeling	Oturan ve Diz Çöken
+Sitting Standing	Oturan ve Ayakta Duran
+Standing Sitting	Ayakta Duran ve Oturan
+Sitting On Lap	Kucakta Oturma
+Sitting Standing Facing Away	Oturan ve Sırtı Dönük Duran
+Cooking	Yemek Pişirme
+Behind	Arkasında
+Behind Approach	Arkadan Yaklaşma
+Bend Over	Öne Eğilme
+Standing Leaning	Ayakta Duran ve Yaslanan
+Leaning	Yaslanma
+Sitting On Bed	Yatakta Oturma
+Sitting On Bed Kneeling	Yatakta Oturan ve Diz Çöken
+Sitting On Lap On Bed	Yatakta Kucakta Oturma
+Sitting On Bed Standing Facing Away	Yatakta Oturan ve Sırtı Dönük Duran
+Sitting On Bed Standing	Yatakta Oturan ve Ayakta Duran
+Standing All Fours On Bed	Ayakta Duran ve Yatakta Dört Ayak
+Standing Sitting On Bed	Ayakta Duran ve Yatakta Oturan
+Sitting On Bed Kissing	Yatakta Oturarak Öpüşme
+Sitting On Bed Cowgirl	Yatakta Oturarak, Kadın Üstte
+Kneeling Blowjob On Bed	Yatakta Diz Çökerek Oral Seks
+[OStat_ENGLISH.txt]
+anilingus given	anilingus, yapılan
+anilingus received	anilingus, alınan
+unique anilingus given	anilingus, yapılan (farklı kişi)
+unique anilingus received	anilingus, alınan (farklı kişi)
+climaxes had from anilingus	anilingus ile ulaşılan doruk
+unique climaxes had from anilingus	anilingus ile ulaşılan doruk (farklı kişi)
+climaxes given with anilingus	anilingus ile yaşatılan doruk
+unique climaxes given with anilingus	anilingus ile yaşatılan doruk (farklı kişi)
+cunnilingus given	kadına oral seks, yapılan
+cunnilingus received	kadına oral seks, alınan
+unique cunnilingus given	kadına oral seks, yapılan (farklı kişi)
+unique cunnilingus received	kadına oral seks, alınan (farklı kişi)
+climaxes had from cunnilingus	kadına oral seks ile ulaşılan doruk
+unique climaxes had from cunnilingus	kadına oral seks ile ulaşılan doruk (farklı kişi)
+climaxes given with cunnilingus	kadına oral seks ile yaşatılan doruk
+unique climaxes given with cunnilingus	kadına oral seks ile yaşatılan doruk (farklı kişi)
+blowjobs given	erkeğe oral seks, yapılan
+blowjobs received	erkeğe oral seks, alınan
+unique blowjobs given	erkeğe oral seks, yapılan (farklı kişi)
+unique blowjobs received	erkeğe oral seks, alınan (farklı kişi)
+climaxes had from blowjobs	erkeğe oral seks ile ulaşılan doruk
+unique climaxes had from blowjobs	erkeğe oral seks ile ulaşılan doruk (farklı kişi)
+climaxes given with blowjobs	erkeğe oral seks ile yaşatılan doruk
+unique climaxes given with blowjobs	erkeğe oral seks ile yaşatılan doruk (farklı kişi)
+climaxes had from receiving anal sex	alınan anal seks ile ulaşılan doruk
+unique climaxes had from receiving anal sex	alınan anal seks ile ulaşılan doruk (farklı kişi)
+climaxes had from receiving vaginal sex	alınan vajinal seks ile ulaşılan doruk
+unique climaxes had from receiving vaginal sex	alınan vajinal seks ile ulaşılan doruk (farklı kişi)
+boobjobs given	göğüsle tatmin, yapılan
+boobjobs received	göğüsle tatmin, alınan
+unique boobjobs given	göğüsle tatmin, yapılan (farklı kişi)
+unique boobjobs received	göğüsle tatmin, alınan (farklı kişi)
+climaxes had from boobjobs	göğüsle tatmin ile ulaşılan doruk
+unique climaxes had from boobjobs	göğüsle tatmin ile ulaşılan doruk (farklı kişi)
+climaxes given with boobjobs	göğüsle tatmin ile yaşatılan doruk
+unique climaxes given with boobjobs	göğüsle tatmin ile yaşatılan doruk (farklı kişi)
+footjobs given	ayakla tatmin, yapılan
+footjobs received	ayakla tatmin, alınan
+unique footjobs given	ayakla tatmin, yapılan (farklı kişi)
+unique footjobs received	ayakla tatmin, alınan (farklı kişi)
+climaxes had from footjobs	ayakla tatmin ile ulaşılan doruk
+unique climaxes had from footjobs	ayakla tatmin ile ulaşılan doruk (farklı kişi)
+climaxes given with footjobs	ayakla tatmin ile yaşatılan doruk
+unique climaxes given with footjobs	ayakla tatmin ile yaşatılan doruk (farklı kişi)
+handjobs given	elle tatmin, yapılan
+handjobs received	elle tatmin, alınan
+unique handjobs given	elle tatmin, yapılan (farklı kişi)
+unique handjobs received	elle tatmin, alınan (farklı kişi)
+climaxes had from handjobs	elle tatmin ile ulaşılan doruk
+unique climaxes had from handjobs	elle tatmin ile ulaşılan doruk (farklı kişi)
+climaxes given with handjobs	elle tatmin ile yaşatılan doruk
+unique climaxes given with handjobs	elle tatmin ile yaşatılan doruk (farklı kişi)
+anal sex given	anal seks, yapılan
+anal sex received	anal seks, alınan
+unique anal sex given	anal seks, yapılan (farklı kişi)
+unique anal sex received	anal seks, alınan (farklı kişi)
+climaxes given with anal sex	anal seks ile yaşatılan doruk
+unique climaxes given with anal sex	anal seks ile yaşatılan doruk (farklı kişi)
+vaginal sex given	vajinal seks, yapılan
+vaginal sex received	vajinal seks, alınan
+unique vaginal sex given	vajinal seks, yapılan (farklı kişi)
+unique vaginal sex received	vajinal seks, alınan (farklı kişi)
+climaxes given with vaginal sex	vajinal seks ile yaşatılan doruk
+unique climaxes given with vaginal sex	vajinal seks ile yaşatılan doruk (farklı kişi)
+anal creampies given	anal içe boşalma, yapılan
+anal creampies received	anal içe boşalma, alınan
+unique anal creampies given	anal içe boşalma, yapılan (farklı kişi)
+unique anal creampies received	anal içe boşalma, alınan (farklı kişi)
+creampies given	içe boşalma, yapılan
+creampies received	içe boşalma, alınan
+unique creampies given	içe boşalma, yapılan (farklı kişi)
+unique creampies received	içe boşalma, alınan (farklı kişi)
+cumshots given	dışa boşalma, yapılan
+cumshots received	dışa boşalma, alınan
+unique cumshots given	dışa boşalma, yapılan (farklı kişi)
+unique cumshots received	dışa boşalma, alınan (farklı kişi)
+intercourse had	yaşanan birleşme
+climaxes had during intercourse	birleşmede ulaşılan doruk
+climaxes given during intercourse	birleşmede yaşatılan doruk
+unique intercourse partners	farklı birleşme eşi
+unique partners made climax during intercourse	birleşmede doruğa ulaştırılan farklı eş
+unique partners had climax with during intercourse	birleşmede doruğa ulaştıran farklı eş
+sex had	yaşanan sevişme
+climaxes given	yaşatılan doruk
+climaxes had	ulaşılan doruk
+unique sex partners	farklı sevişme eşi
+unique partners made climax	doruğa ulaştırılan farklı eş
+unique partners had climax with	doruğa ulaştıran farklı eş
+blood drunken (vampirism)	içilen kan (vampirlik)
+blood given (vampirism)	verilen kan (vampirlik)
+unique blood given (vampirism)	kan verilen farklı kişi (vampirlik)
+unique blood drunken (vampirism)	kanı içilen farklı kişi (vampirlik)
+[OStim_ENGLISH.txt]
+$ostim_light_ass	Kalça ışığı
+$ostim_light_ass_dim	Kalça ışığı, loş
+$ostim_light_crotch	Kasık ışığı
+$ostim_light_crotch_dim	Kasık ışığı, loş
+$ostim_light_face	Yüz ışığı
+$ostim_light_face_dim	Yüz ışığı, loş
+$ostim_tail	hareketli kuyruk
+$ostim_done	Tamam
+$ostim_undress_about	Bu nedir?
+$ostim_undress_text{}	<font color='#939292'>{} Soyunması
+$ostim_slot_30	S. 30 <font color='#317335'> Baş
+$ostim_slot_31	S. 31 <font color='#317335'> Baş/saç
+$ostim_slot_33	S. 33 <font color='#317335'> Eldiven/kolçak
+$ostim_slot_38	S. 38 <font color='#317335'> Baldırlar
+$ostim_slot_42	S. 42 <font color='#317335'> Taç
+$ostim_slots_empty	Oyuncuda bu yuvaya uyan zırh yok.
+$ostim_slot_contains{}{}	Oyuncunun bu yuvaya uyan bir zırhı var\nAdı: {}\nTam yuva maskesi: {}
+$ostim_by{}	yapan: {}
+$ostim_and{}	ve {}
+$ostim_message_add_actor	Karakter eklensin mi?
+$ostim_message_select_position	Hangi rolde olmak istiyorsun?
+$ostim_message_swap_actors_first	Yeri değişecek ilk karakteri seç
+$ostim_message_swap_actors_second	Yeri değişecek ikinci karakteri seç
+$ostim_message_remove_actor	Sahneden çıkarılacak karakteri seç
+$ostim_tooltip_undressing_about	OStim'in hangi zırh yuvalarını çıkaracağını seç. Bilgi: https://www.creationkit.com/index.php?title=Biped_Object\nAyarlar hem oyuncu hem NPC'ler için geçerlidir. O yuvada zırh var mı görmek için adın üzerine gel. Yeşil adlar Bethesda'nın, camgöbeği adlar mod topluluğunun belirlediği yuvalardır. Birçok mod doğru yuvayı kullanmaz.
+$ostim_tooltip_reset_position	Sahne bitince karakterleri sahnenin başladığı yere geri koyar.
+$ostim_tooltip_custom_timescale	Sahne sürerken zamanın akış hızını değiştirir, bitince eski hâline getirir.\nSahnelerin bütün günü almasını istemiyorsan işe yarar.\n0 = kapalı.
+$ostim_use_intro_scenes	Giriş sahnelerini kullan
+$ostim_tooltip_use_intro_scenes	Belirli bir sahne istenmediğinde hazır giriş sahneleri kullanılır. Kapalıysa herhangi bir bekleme duruşu seçilebilir.
+$ostim_add_actors_at_start	Başlangıçta karakter ekle
+$ostim_tooltip_add_actors_at_start	Sahne başlarken başka karakter eklemek isteyip istemediğini sorar. Yalnız başlangıç animasyonu belirlenmemiş sahnelerde çalışır.
+$ostim_tooltip_male_light_mode	Erkek karakterlerin ışığını ayarlar.
+$ostim_tooltip_female_light_mode	Kadın karakterlerin ışığını ayarlar.
+$ostim_dark_light	Işıkları yalnız karanlıkta kullan
+$ostim_tooltip_dark_light	Karakter ışıkları yalnız sahne karanlık bir yerdeyse açılır.
+$ostim_tooltip_update	Eski betikleri temizlemeyi dener.\nKesin sonuç vermeyebilir; güncellemeden sonra tuhaflık görürsen temiz kurulum yap.
+$ostim_message_update_close_menus	Şimdi bütün menüleri kapat.
+$ostim_bootstrap_mcm	MCM'yi yenile
+$ostim_message_bootstrap_mcm	Yeni sayfaları görmek için MCM'yi kapatıp yeniden aç.
+$ostim_auto_export	Ayarları otomatik dışa aktar
+$ostim_auto_import	Ayarları otomatik içe aktar
+$ostim_tooltip_auto_import	Her kayıt yüklediğinde ayarları otomatik içe aktarır.\nNot: Bu kapalı olsa bile yeni oyuna başlarken ayarlar otomatik içe aktarılır!
+$ostim_header_ostim_keys	OStim Tuşları
+$ostim_main_key	Sahne başlat
+$ostim_tooltip_main_key	İki kişilik sahne için bir karaktere bakarken bas. Tek kişilik sahne için kimseye bakmadan basılı tut.
+$ostim_npc_start_key	NPC sahnesi başlat
+$ostim_tooltip_npc_start_key	Bir karaktere bakarken basınca, oyuncunun katılmadığı bir NPC sahnesi başlatır.
+$ostim_speed_up_key	Hızı artır
+$ostim_tooltip_speed_up_key	OStim sahnesinde hızı artırır.\nVarsayılan tuş (sayısal tuş takımı +) birçok modla çakışır, değiştirmen gerekebilir.
+$ostim_tooltip_speed_down_key	OStim sahnesinde hızı azaltır.\nVarsayılan tuş (sayısal tuş takımı -) birçok modla çakışır, değiştirmen gerekebilir.
+$ostim_pullout_key	Geri çekil
+$ostim_tooltip_pullout_key	Yalnız elle denetimde çalışır.\nCinsel bir animasyonda basınca karakterin hemen durup geri çekilir.\nHizalama menüsünde artırma/azaltma adımını değiştirir.
+$ostim_control_toggle_key	Denetim kipini değiştir
+$ostim_tooltip_control_toggle_key	Sahnedeyken: o sahne boyunca elle ve tam otomatik denetim arasında geçer. \n Sahne dışındayken: elle ve tam otomatik denetim arasında kalıcı olarak geçer.
+$ostim_tfc_key	Serbest kamerayı aç/kapat
+$ostim_tooltip_tfc_key	Oyuncunun katıldığı sahnelerde serbest kamerayı açar/kapatır. \n Improved Camera kullanıyorsan Kırpmasız Birinci Şahıs ayarı açık olmalıdır.
+$ostim_tooltip_key_alignment_menu	Hizalama menüsünü açar. Değişiklikler menü kapatılınca kaydedilir; menü açıkken oyunu Alt+F4 ile kapatırsan kaybolur.
+$ostim_key_hide_ui	Arayüzü gizle
+$ostim_tooltip_key_hide_ui	Tuşa yeniden basılana kadar arayüzü gizler.
+$ostim_osaKeys_up	Yukarı
+$ostim_osaKeys_down	Aşağı
+$ostim_osaKeys_left	Sol
+$ostim_osaKeys_right	Sağ
+$ostim_tooltip_osa_tog	Şimdilik yalnız hizalama menüsünde kullanılır.\nHizalama menüsünde karakterler arasında geçer.
+$ostim_osaKeys_end	Bitir
+$ostim_tooltip_osa_end	OStim sahnesini bitiren tuş.
+$ostim_osaKeys_reset	Gezinme tuşlarını varsayılana döndür
+$ostim_message_reset_osa_keys	Gezinme tuşları varsayılana döndü.
+$ostim_use_rumble	Oyun kolu titreşimi
+$ostim_tooltip_rumble	Oyun kolu kullanılıyorsa hareketlerle birlikte titrer.
+$ostim_auto_speed_control	Hızı karakterler belirlesin
+$ostim_tooltip_auto_speed_control	Oyuncunun sahnelerinde, karakterlerin heyecanı arttıkça hız kendiliğinden artar.\nNPC sahnelerinde bu her zaman açıktır.
+$ostim_auto_speed_control_interval_min	En kısa aralık
+$ostim_tooltip_auto_speed_control_interval_min	Karakterlerin hızı artırmayı denemesinden önce geçen en kısa süre.
+$ostim_auto_speed_control_interval_max	En uzun aralık
+$ostim_tooltip_auto_speed_control_interval_max	Karakterlerin hızı artırmayı denemesinden önce geçen en uzun süre.
+$ostim_auto_speed_control_excitement_min	En düşük heyecan
+$ostim_tooltip_auto_speed_control_excitement_min	Bütün karakterlerin heyecanı bunun altındaysa hız artırılmaz.
+$ostim_auto_speed_control_excitement_max	En yüksek heyecan
+$ostim_tooltip_auto_speed_control_excitement_max	Bir karakterin heyecanı bunun üstündeyse hız her zaman artırılır.
+$ostim_tooltip_npc_scene_duration	Başka bir koşulla daha önce bitmezse NPC sahnesinin en uzun süresi.
+$ostim_end_npc_scene_on_orgasm	NPC sahnesi orgazmla bitsin
+$ostim_tooltip_end_npc_scene_on_orgasm	Öteki orgazm ayarları ne olursa olsun, karakterlerden biri orgazm olunca NPC sahnesi biter.
+$ostim_navigation_distance_max	En uzun geçiş mesafesi
+$ostim_tooltip_navigation_distance_max	Hedef sahne en çok bu kadar geçiş uzaktaysa oraya adım adım gidilir, uzaktaysa doğrudan atlanır.
+$ostim_header_auto_mode_toggle	Otomatik Kip Seçimi
+$ostim_use_auto_mode_always	Her zaman otomatik kip
+$ostim_tooltip_use_auto_mode_always	Açıksa sahneler sen bir şey yapmadan kendiliğinden ilerler.\nNot: Elle denetimi az kullandıysan ya da hiç kullanmadıysan önce ona gerçekten bir şans vermen ÖNEMLE önerilir.
+$ostim_use_auto_mode_solo	Tek kişilik sahnelerde otomatik kip
+$ostim_tooltip_use_auto_mode_solo	Tek kişilik sahneler her zaman otomatik kipte başlar.
+$ostim_use_auto_mode_dominant	Oyuncu baskınsa otomatik kip
+$ostim_tooltip_use_auto_mode_dominant	Oyuncunun baskın olduğu sahneler her zaman otomatik kipte başlar.
+$ostim_use_auto_mode_submissive	Oyuncu itaatkârsa otomatik kip
+$ostim_tooltip_use_auto_mode_submissive	Oyuncunun itaatkâr olduğu sahneler her zaman otomatik kipte başlar.
+$ostim_use_auto_mode_vanilla	Rolsüz sahnelerde otomatik kip
+$ostim_tooltip_use_auto_mode_vanilla	Baskın/itaatkâr rolü olmayan sahneler her zaman otomatik kipte başlar.
+$ostim_header_auto_mode_settings	Otomatik Kip Ayarları
+$ostim_auto_mode_limit_to_navigation_distance	Geçiş mesafesiyle sınırla
+$ostim_tooltip_auto_mode_limit_to_navigation_distance	Yalnız geçiş mesafesindeki animasyonlar seçilir. Otomatik kip yeni animasyona atlamak yerine her zaman geçişle gider.
+$ostim_use_auto_mode_fades	Animasyonlar arasında karartma
+$ostim_tooltip_use_auto_mode_fades	Animasyon değişirken ekran kararır. Yalnız yeni animasyon geçiş mesafesinden uzaktaysa olur.
+$ostim_auto_mode_anim_duration_min	En kısa animasyon süresi
+$ostim_tooltip_auto_mode_anim_duration_min	Otomatik kipin yeni animasyona geçmesinden önceki en kısa süre.
+$ostim_auto_mode_anim_duration_max	En uzun animasyon süresi
+$ostim_tooltip_auto_mode_anim_duration_max	Otomatik kipin yeni animasyona geçmesinden önceki en uzun süre.
+$ostim_auto_mode_foreplay_chance	Ön sevişme olasılığı
+$ostim_tooltip_auto_mode_foreplay_chance	Otomatik kipin ön sevişmeyle başlama olasılığı.
+$ostim_auto_mode_foreplay_threshold_min	Ön sevişme eşiği, en az
+$ostim_tooltip_auto_mode_foreplay_treshold_min	Otomatik kipin ön sevişmeyi bitirmesi için bir karakterin ulaşması gereken en düşük heyecan.
+$ostim_auto_mode_foreplay_threshold_max	Ön sevişme eşiği, en çok
+$ostim_tooltip_auto_mode_foreplay_treshold_max	Otomatik kipin ön sevişmeyi bitirmesi için bir karakterin ulaşması gereken en yüksek heyecan.
+$ostim_auto_mode_pullout_chance	Geri çekilme olasılığı
+$ostim_tooltip_auto_mode_pullout_chance	Otomatik kipin geri çekilme animasyonuyla bitme olasılığı.
+$ostim_auto_mode_pullout_threshold_min	Geri çekilme eşiği, en az
+$ostim_tooltip_auto_mode_pullout_treshold_min	Otomatik kipin geri çekilmeye geçmesi için bir karakterin ulaşması gereken en düşük heyecan.
+$ostim_auto_mode_pullout_threshold_max	Geri çekilme eşiği, en çok
+$ostim_tooltip_auto_mode_pullout_treshold_max	Otomatik kipin geri çekilmeye geçmesi için bir karakterin ulaşması gereken en yüksek heyecan.
+$ostim_header_freecam	Serbest Kamera
+$ostim_freecam	Başlangıçta serbest kameraya geç
+$ostim_tooltip_auto_fc	Sahne başlayınca serbest kameraya kendiliğinden geçer.
+$ostim_freecam_fov	Serbest kamera görüş açısı
+$ostim_tooltip_fov	Serbest kameranın görüş açısını ayarlar.\nImproved Camera ile uyumlu değildir.
+$ostim_tooltip_fc_speed	Serbest kameranın hızını ayarlar.
+$ostim_clippingless	Kırpmasız birinci şahıs
+$ostim_tooltip_clippingless	Improved Camera içindir; bazı kurulumlarda birinci şahısa geçince görüntünün kırpılmasını önleyebilir.
+$ostim_screenshake	Ek ekran sarsıntısı
+$ostim_tooltip_screen_shake	Hareketlerde ek ekran sarsıntısı kullanır. \n Improved Camera'nın birinci şahsıyla uyumlu değildir.
+$ostim_force_first	Sahneden sonra birinci şahısa dön
+$ostim_tooltip_force_first	Sahne bitince birinci şahıs görünümüne döner.
+$ostim_page_excitement	Heyecan
+$ostim_tooltip_excitement_mult_male	Erkek karakterlerin saniyede aldığı zevk bu sayıyla çarpılır.\nBöylece sevişmenin ne kadar süreceğini belirlersin.\n3.0 = 3 kat kısa, 0.1 = 10 kat uzun.
+$ostim_tooltip_excitement_mult_female	Kadın karakterlerin saniyede aldığı zevk bu sayıyla çarpılır.\nBöylece sevişmenin ne kadar süreceğini belirlersin.\n3.0 = 3 kat kısa, 0.1 = 10 kat uzun.
+$ostim_excitement_decay_rate	Heyecan azalma hızı
+$ostim_tooltip_excitement_decay_rate	Sahnede heyecan verici bir şey olmuyorsa karakterin saniyede yitirdiği heyecan. Heyecan çarpanlarından etkilenmez.
+$ostim_excitement_decay_grace_period	Heyecan azalmadan önceki bekleme
+$ostim_tooltip_excitement_decay_grace_period	Karakter heyecan verici eylemi bıraktıktan sonra heyecanın azalmaya başlamasına kadar geçen süre.
+$ostim_tooltip_post_orgasm_excitement	Kadın karakterler orgazmdan sonra 0 yerine bu heyecanla başlar.\nBirden çok orgazmda birikir (ikinciden sonra iki katı gibi).
+$ostim_post_orgasm_excitement_max	Orgazm sonrası heyecan, en çok
+$ostim_tooltip_post_orgasm_excitement_max	Kadın karakterlerde orgazm sonrası heyecanın birikebileceği en yüksek değer.
+$ostim_header_excitement_bars	Heyecan Çubukları
+$ostim_player_bar	Oyuncu çubuğu
+$ostim_tooltip_player_bar	Oyuncunun heyecan çubuğunu ekranda gösterir.
+$ostim_npc_bar	NPC çubuğu
+$ostim_tooltip_npc_bar	NPC'lerin heyecan çubuklarını ekranda gösterir.
+$ostim_auto_hide_bar	Çubukları kendiliğinden gizle
+$ostim_tooltip_auto_hide_bar	Arayüzü kullanmadığın sürece çubuklar gizlenir.
+$ostim_match_color_gender	Çubuk rengi cinsiyete göre
+$ostim_tooltip_gendered_colors	Çubukların rengi karakterin cinsiyetine göre değişir.
+$ostim_header_orgasms	Orgazmlar
+$ostim_orgasm_end_player	Oyuncu orgazm olunca sahneyi bitir
+$ostim_tooltip_orgasm_end_player	Oyuncu orgazm olunca OStim sahnesi kendiliğinden biter.
+$ostim_orgasm_end_male	Erkek orgazm olunca sahneyi bitir
+$ostim_tooltip_orgasm_end_male	Bir erkek karakter orgazm olunca OStim sahnesi kendiliğinden biter.
+$ostim_orgasm_end_female	Kadın orgazm olunca sahneyi bitir
+$ostim_tooltip_orgasm_end_female	Bir kadın karakter orgazm olunca OStim sahnesi kendiliğinden biter.
+$ostim_orgasm_end_all	Herkes orgazm olunca sahneyi bitir
+$ostim_tooltip_orgasm_end_all	Bütün karakterler orgazm olunca OStim sahnesi kendiliğinden biter.
+$ostim_tooltip_slowmo_orgasms	Oyuncu orgazm olunca birkaç saniyelik ağır çekim ekler.
+$ostim_blur_orgasm	Orgazmda ekran bulanıklığı
+$ostim_tooltip_blur_orgasms	Oyuncu orgazm olunca ekranı bulanıklaştırır.
+$ostim_tooltip_auto_climax_anims	Sahnenin doruk animasyonu varsa orgazmda kendiliğinden oynatılır.
+$ostim_intended_sex_only	Yalnız cinsiyete uygun
+$ostim_tooltip_intended_sex_only	Karakterler yalnız kendi cinsiyetlerine göre hazırlanmış sahneleri kullanır.\nEski OSA sahnelerinde desteği sınırlıdır.
+$ostim_always_dom_straight	Oyuncu hep baskın: kadın erkek
+$ostim_tooltip_always_dom_straight	Kadın erkek sahnelerinde oyuncu hep baskın rolü alır.\nİkisi de kapalıysa roller olağan dağıtılır, ikisi de açıksa oyuncu baskın olur.\nBazı modlar bu ayarı geçici olarak değiştirebilir.
+$ostim_always_sub_straight	Oyuncu hep itaatkâr: kadın erkek
+$ostim_tooltip_always_sub_straight	Kadın erkek sahnelerinde oyuncu hep itaatkâr rolü alır.\nİkisi de kapalıysa roller olağan dağıtılır, ikisi de açıksa oyuncu baskın olur.\nBazı modlar bu ayarı geçici olarak değiştirebilir.
+$ostim_always_dom_gay	Oyuncu hep baskın: eşcinsel
+$ostim_tooltip_always_dom_gay	Eşcinsel sahnelerde oyuncu hep baskın rolü alır.\nİkisi de kapalıysa roller olağan dağıtılır, ikisi de açıksa oyuncu baskın olur.\nBazı modlar bu ayarı geçici olarak değiştirebilir.
+$ostim_always_sub_gay	Oyuncu hep itaatkâr: eşcinsel
+$ostim_tooltip_always_sub_gay	Eşcinsel sahnelerde oyuncu hep itaatkâr rolü alır.\nİkisi de kapalıysa roller olağan dağıtılır, ikisi de açıksa oyuncu baskın olur.\nBazı modlar bu ayarı geçici olarak değiştirebilir.
+$ostim_select_role_straight	Rolü sor: kadın erkek
+$ostim_tooltip_select_role_straight	Kadın erkek sahnesi başlarken oyuncunun rolünü sorar.
+$ostim_select_role_gay	Rolü sor: eşcinsel
+$ostim_tooltip_select_role_gay	Eşcinsel sahne başlarken oyuncunun rolünü sorar.
+$ostim_select_role_threesome	Rolü sor: üçlü
+$ostim_tooltip_select_role_threesome	Üç ya da daha çok kişilik sahne başlarken oyuncunun rolünü sorar.
+$ostim_header_strap_ons	Takma Penisler
+$ostim_strap_on_calyps	Calyps takma penis
+$ostim_strap_on_calyps_simple	Calyps takma penis, sade
+$ostim_unequip_strap_on_if_not_needed	Gerekmeyince takma penisi çıkar
+$ostim_tooltip_unequip_strap_on_if_not_needed	Kadın karakterler birleşme eylemini bırakınca takma penis kendiliğinden çıkar.
+$ostim_default_strap_on	Varsayılan takma penis
+$ostim_tooltip_default_strap_on	Ayrıca belirtilmedikçe bütün karakterlerin kullandığı takma penis.
+$ostim_player_strap_on	Oyuncunun takma penisi
+$ostim_tooltip_player_strap_on	Oyuncunun kullanacağı takma penis.
+$ostim_use_sos_sex	SoS cinsiyetini kullan
+$ostim_tooltip_use_sos_sex	Cinsiyet SoS grubuna göre belirlenir. Kapalıysa OStim futanari karakterlerin penisi olduğunu tanımaz.
+$ostim_use_tng_sex	TNG cinsiyetini kullan
+$ostim_tooltip_use_tng_sex	Cinsiyet TNG listelerine göre belirlenir. Kapalıysa OStim futanari karakterlerin penisi olduğunu tanımaz.
+$ostim_futa_use_male_role	Futanari erkek rolünü alabilsin
+$ostim_tooltip_futa_use_male_role	Futanari karakterler kadın animasyonlarının yanında erkek animasyonlarını da kullanabilir.
+$ostim_futa_use_male_excitement	Futanari erkek heyecanını kullansın
+$ostim_tooltip_futa_use_male_excitement	Futanari karakterlerin heyecanı kadın çarpanı yerine erkek çarpanıyla hesaplanır.
+$ostim_futa_use_male_orgasm	Futanari erkek orgazm ayarını kullansın
+$ostim_tooltip_futa_use_male_orgasm	Futanari karakterlerin orgazmında kadın ayarları yerine erkek ayarları kullanılır.
+$ostim_futa_use_male_light	Futanari erkek ışığını kullansın
+$ostim_tooltip_futa_use_male_light	Futanari karakterlerin ışığında kadın ayarları yerine erkek ayarları kullanılır.
+$ostim_use_furniture	Mobilya kullan
+$ostim_tooltip_enable_furniture	OStim sahneleri yakındaki mobilyalarda başlar.
+$ostim_select_furniture	Mobilyayı sor
+$ostim_tooltip_select_furniture	Hangi mobilyayı kullanmak istediğini sorar. Yalnız mobilyası belirlenmemiş sahneleri etkiler.
+$ostim_reset_clutter	Çevredeki eşyayı topla
+$ostim_tooltip_reset_clutter	Mobilyalı sahne başlarken/biterken çevredeki küçük eşyaları yerine koyar.
+$ostim_reset_clutter_radius	Eşya toplama yarıçapı
+$ostim_tooltip_reset_clutter_radius	Yüksek değerler sahne başında/sonunda oyunu kısa süre dondurabilir.
+$ostim_bed_realignment	Yatakta ileri/geri kaydırma
+$ostim_tooltip_bed_realignment	Karakterleri yatakta bu kadar ileri/geri kaydırır. (eksi değerler yatağın başına doğru)
+$ostim_bed_offset	Yatak yüksekliği
+$ostim_tooltip_bed_offset	Karakterleri yatakta bu kadar yukarı/aşağı kaydırır.
+$ostim_undress_start	Başlangıçta tamamen soyun
+$ostim_tooltip_always_undress	Sahne başlayınca karakterler her zaman tamamen soyunur.\nBu modu kullanan başka modlar, burası kapalı olsa da soyunmayı zorlayabilir.
+$ostim_remove_weapons_start	Başlangıçta silahları çıkar
+$ostim_tooltip_remove_weapons_start	Soyunma ayarları ne olursa olsun, sahne başında silahlar çıkarılır.
+$ostim_undress_need	Sahne ortasında tamamen soyun
+$ostim_tooltip_undress_if_need	Karakterler cinsel bir animasyon başlayınca tamamen soyunur.
+$ostim_partial_undressing	Kısmi soyunma
+$ostim_tooltip_partial_undressing	Yalnız animasyonun gerektirdiği zırh parçaları çıkarılır.
+$ostim_remove_weapons_slot	Şu yuvayla silahı çıkar
+$ostim_tooltip_remove_weapons_slot	Kısmi soyunma açıksa silahlar bu yuva soyunurken çıkarılır.
+$ostim_animate_redress	Giyinme animasyonu
+$ostim_tooltip_animate_redress	Sahne bitince yeniden giyinmesi gereken NPC'ler giyinme animasyonu oynatır.
+$ostim_undress_wigs	Perukları da çıkar
+$ostim_tooltip_undress_wigs	Karakterlerin peruğu da çıkarılır. Peruk, 31 numaralı yuvayı kullanan ve bir bölümü karakterin saç renginde olan her başlıktır; altında az saç görünen miğferler de sayılır.
+$ostim_expression_duration_min	En kısa ifade süresi
+$ostim_tooltip_expression_duration_min	Bir ifadenin karakterin yüzünde kalacağı en kısa süre.
+$ostim_expression_duration_max	En uzun ifade süresi
+$ostim_tooltip_expression_duration_max	Bir ifadenin karakterin yüzünde kalacağı en uzun süre.
+$ostim_default_tongue_male	Erkeklerin varsayılan dili
+$ostim_tooltip_default_tongue_male	Ayrıca belirtilmedikçe bütün erkek karakterlerin kullandığı dil modeli.
+$ostim_default_tongue_female	Kadınların varsayılan dili
+$ostim_tooltip_default_tongue_female	Ayrıca belirtilmedikçe bütün kadın karakterlerin kullandığı dil modeli.
+$ostim_player_tongue	Oyuncunun dili
+$ostim_tooltip_player_tongue	Oyuncunun kullanacağı dil modeli.
+$ostim_header_moans	İnlemeler
+$ostim_moan_interval_min	En kısa inleme aralığı
+$ostim_tooltip_moan_interval_min	Bir karakterin iki inlemesi arasındaki en kısa süre.
+$ostim_moan_interval_max	En uzun inleme aralığı
+$ostim_tooltip_moan_interval_max	Bir karakterin iki inlemesi arasındaki en uzun süre.
+$ostim_moan_volume	İnleme ses düzeyi
+$ostim_tooltip_player_voice	Oyuncunun sesini değiştirir. Oyuncu yalnız inler, konuşmaz.\nNot: OStim ek ses paketi içermez; bunlar ayrıca kurulmalıdır.
+$ostim_male_dialogue_countdown_min	Erkek konuşma sayacı, en az
+$ostim_tooltip_male_dialogue_countdown_min	Bir erkek karakterin yeniden konuşmadan önce en az kaç kez inleyeceği.\n(not: OStim konuşma içermez, bunun için ek paket gerekir!)
+$ostim_male_dialogue_countdown_max	Erkek konuşma sayacı, en çok
+$ostim_tooltip_male_dialogue_countdown_max	Bir erkek karakterin yeniden konuşmadan önce en çok kaç kez inleyeceği.\n(not: OStim konuşma içermez, bunun için ek paket gerekir!)
+$ostim_female_dialogue_countdown_min	Kadın konuşma sayacı, en az
+$ostim_tooltip_female_dialogue_countdown_min	Bir kadın karakterin yeniden konuşmadan önce en az kaç kez inleyeceği.\n(not: OStim konuşma içermez, bunun için ek paket gerekir!)
+$ostim_female_dialogue_countdown_max	Kadın konuşma sayacı, en çok
+$ostim_tooltip_female_dialogue_countdown_max	Bir kadın karakterin yeniden konuşmadan önce en çok kaç kez inleyeceği.\n(not: OStim konuşma içermez, bunun için ek paket gerekir!)
+$ostim_player_dialogue	Oyuncu konuşsun
+$ostim_tooltip_player_dialogue	Açıksa oyuncu sahnelerde konuşur.\n(not: OStim konuşma içermez, bunun için ek paket gerekir!)
+$ostim_prevent_same_voice_cross_talk	Aynı seslerin üst üste konuşmasını önle
+$ostim_tooltip_prevent_same_voice_cross_talk	Aynı ses tipindeki iki karakter aynı anda konuşmaz. Küçük ses paketlerinde aynı cümleyi birlikte söylemelerini önler.
+$ostim_tooltip_sound_volume	Konuşma dışındaki seslerin düzeyini değiştirir. (örneğin şaplak sesi)
+$ostim_tooltip_scaling	Karakterlerin boy eşitlemesini kapatır. Uyarı: Hizalama bozulur!
+$ostim_schlong_bending	Penis bükülmesini kapat
+$ostim_tooltip_schlong_bending	Penisin animasyona göre bükülmesini kapatır. Uyarı: Hizalama bozulur!
+$ostim_tooltip_alignment_group_by_sex	Hizalama karakterin cinsiyetine göre ayrılır; erkek ve kadınların ayarı ayrı olur.
+$ostim_alignment_group_by_height	Boya göre gruplandır
+$ostim_tooltip_alignment_group_by_height	Hizalama karakterin boyuna göre ayrılır; farklı boyların ayarı ayrı olur.
+$ostim_alignment_group_by_heels	Topuğa göre gruplandır
+$ostim_tooltip_alignment_group_by_heels	Hizalama topuk yüksekliğine göre ayrılır; farklı topukların ayarı ayrı olur.
+$ostim_page_actors	Karakterler
+$ostim_select_actor	Karakter seç
+$ostim_tooltip_select_actor	Ayarı değişecek karakteri seç. Listede oyuncunun 10 metre çevresindeki herkes bulunur.
+$ostim_actor_voice	Karakterin sesi
+$ostim_tooltip_actor_voice	Karakterin OStim sahnelerinde kullanacağı ses seti.
+$ostim_header_equip_objects	Takılan Nesneler
+$ostim_equip_object_type	Nesne türü
+$ostim_tooltip_equip_object_type	Hangi türdeki nesneyi değiştireceğini seç.
+$ostim_actor_equip_object	Karakterin nesnesi
+$ostim_tooltip_actor_equip_object	Karakterin bu tür için kullandığı nesne.
+$ostim_tooltip_select_event	Değiştirmek istediğin olayı seç.
+$ostim_tooltip_select_action	Değiştirmek istediğin eylemi seç.
+$ostim_actor_stimulation	Yapanın uyarılması
+$ostim_tooltip_actor_stimulation	Eylemi yapanın bundan aldığı uyarılma.
+$ostim_actor_max_stimulation	Yapanın en yüksek uyarılması
+$ostim_tooltip_actor_max_stimulation	Eylemi yapanın bununla ulaşabileceği en yüksek uyarılma.
+$ostim_target_stimulation	Hedefin uyarılması
+$ostim_tooltip_target_stimulation	Hedefin bundan aldığı uyarılma.
+$ostim_target_max_stimulation	Hedefin en yüksek uyarılması
+$ostim_tooltip_target_max_stimulation	Hedefin bununla ulaşabileceği en yüksek uyarılma.
+$ostim_performer_stimulation	Uygulayanın uyarılması
+$ostim_tooltip_performer_stimulation	Uygulayanın bundan aldığı uyarılma.
+$ostim_performer_max_stimulation	Uygulayanın en yüksek uyarılması
+$ostim_tooltip_performer_max_stimulation	Uygulayanın bununla ulaşabileceği en yüksek uyarılma.
+$ostim_tooltip_select_toy	Ayarlanacak oyuncağı seç.
+$ostim_select_slot	Yuva
+$ostim_tooltip_select_slot	Ayarlanacak yuvayı seç.
+$ostim_toy_slot_enable	Etkin
+$ostim_tooltip_toy_slot_enable	Seçilen oyuncak için bu yuvayı açar; kapalıysa oyuncak bu yuvada kullanılmaz.\nOyuncak "tümü" ise yuva bütün oyuncaklar için, yuva "tümü" ise oyuncak tamamen kapanır. İkisi de "tümü" ise bütün oyuncaklar kapanır.
+$ostim_header_toys_synchronization	Eşzamanlama
+$ostim_synchronization_type_female	Kadın
+$ostim_synchronization_type_individual	Ayrı ayrı
+$ostim_toy_slot_synchronization_type	Eşzamanlama türü
+$ostim_tooltip_toy_slot_synchronization_type	Oyuncağın sahnedeki hangi karakterle eşzamanlı çalışacağını belirler. "Tümü" için ayrı ayrı seçilirse her oyuncak/yuva için ayarlanabilir.
+$ostim_scaling_type_stimulation_rate	Uyarılma hızı
+$ostim_scaling_type_stimulation_value	Uyarılma değeri
+$ostim_scaling_type_individual	Ayrı ayrı
+$ostim_tooltip_toy_slot_scaling_type	Oyuncağın gücünün nasıl hesaplanacağını belirler. "Tümü" için ayrı ayrı seçilirse her oyuncak/yuva için ayarlanabilir.
+$ostim_toy_slot_min_scale	En düşük ölçek
+$ostim_tooltip_toy_slot_min_scale	Seçilen ölçek bunun altındaysa en düşük güç kullanılır; üstüne çıktıkça güç en yükseğe doğru artar.
+$ostim_toy_slot_max_scale	En yüksek ölçek
+$ostim_tooltip_toy_slot_max_scale	Seçilen ölçek bunun üstündeyse en yüksek güç kullanılır; altına indikçe güç en düşüğe doğru azalır.
+$ostim_toy_slot_min_magnitude	En düşük güç
+$ostim_tooltip_toy_slot_min_magnitude	Oyuncağın en düşük gücü.
+$ostim_toy_slot_max_magnitude	En yüksek güç
+$ostim_tooltip_toy_slot_max_magnitude	Oyuncağın en yüksek gücü.
+$ostim_toy_slot_do_peaks	Ani yükselişler
+$ostim_tooltip_toy_slot_do_peaks	Bu yuvada gücün ani yükselişlerini açar.
+$ostim_toy_slot_min_peak	En düşük yükseliş
+$ostim_tooltip_toy_slot_min_peak	Ani yükselişlerin en düşük gücü.
+$ostim_toy_slot_max_peak	En yüksek yükseliş
+$ostim_tooltip_toy_slot_max_peak	Ani yükselişlerin en yüksek gücü.
+$ostim_toy_slot_do_climax	Dorukta çalış
+$ostim_tooltip_toy_slot_do_climax	Karakter doruğa ulaşınca bu oyuncak çalışır.
+$ostim_toy_slot_climax_magnitude	Doruk gücü
+$ostim_tooltip_toy_slot_climax_magnitude	Doruk sırasında oyuncağın gücü.
+$ostim_page_addons	Ek paketler
+$ostim_tooltip_unrestricted_navigation	Açıksa bütün gereksinim denetimleri atlanır; her animasyon her karakterle oynatılabilir.\nNot: Otomatik kipte beklenmedik sonuçlar verebilir.
+$ostim_tooltip_no_facial_expressions	Sahnelerde bütün yüz ifadelerini kapatır. Uyarı: Ağızla yapılan sahnelerde görüntü iç içe geçer! Yalnız ekran görüntüsü almak için düşünülmüştür.
+$ostim_fix_dark_face	Koyu yüzleri düzelt
+$ostim_tooltip_fix_dark_face	Bazı kurulumlarda koyu yüz hatasını düzeltir, bazılarında ise yüz ile vücut rengini uyumsuz yapar.
+[OStimAnchorAlign]
+Running scenes	Süren sahneler
+Auto	Otomatik
+Stays in place	Yerinde kalsın
+Takes the whole correction	Bütün düzeltmeyi üstlensin
+Reach the partner	Eşe uzansın
+As animated	Animasyondaki gibi
+Bend to fit	Uyacak kadar bükülsün
+Auto (from the bones)	Otomatik (kemiklerden)
+Standing	Ayakta
+Kneeling	Diz çökmüş
+Lying / sitting	Uzanmış / oturan
+Lifted (off the floor)	Kaldırılmış (yerden kesik)
+No correction in this scene	Bu sahnede düzeltme yok
+creature	yaratık
+lying	uzanmış
+kneeling	diz çökmüş
+standing	ayakta
+lifted	kaldırılmış
+ (set by hand)	 (elle ayarlandı)
+height	boy
+offset (side / up)	kaydırma (yan / yukarı)
+(creatures are never moved)	(yaratıklar hiç kaydırılmaz)
+Body	Gövde
+Pose	Duruş
+Hands	Eller
+(arm IK is off on the page "1. Basic")	(kol IK'sı "1. Temel" sayfasında kapalı)
+Legs	Bacaklar
+(leg IK is off)	(bacak IK'sı kapalı)
+Neck	Boyun
+(neck IK is off)	(boyun IK'sı kapalı)
+Rules in use:	Kullanılan kurallar:
+Remember for this animation (all stages)	Bu animasyon için hatırla (bütün aşamalar)
+Remember for this scene id	Bu sahne kimliği için hatırla
+Remember only for these heights	Yalnız bu boylar için hatırla
+Disabled	Kapalı
+Paused	Duraklatıldı
+Active	Açık
+Resume	Sürdür
+Pause	Duraklat
+Changes apply immediately and are saved to OStimAnchorAlign.ini.	Değişiklikler hemen uygulanır ve OStimAnchorAlign.ini dosyasına kaydedilir.
+1. Basic	1. Temel
+2. Running scenes	2. Süren sahneler
+3. Advanced	3. Gelişmiş
+4. Exceptions & tests	4. Özel durumlar ve deneme
+General	Genel
+Enable	Etkin
+Auto (game language)	Otomatik (oyunun dili)
+English	İngilizce
+Pause hotkey	Duraklatma tuşu
+Press a key... (Esc: cancel)	Bir tuşa bas... (Esc: vazgeç)
+Clear	Temizle
+Click, then press the key. Hold Shift/Ctrl/Alt while pressing it to add a modifier.	Tıkla, sonra tuşa bas. Birleşik tuş için Shift/Ctrl/Alt basılıyken bas.
+Body alignment	Gövde hizalama
+Mode	Kip
+Realtime (every frame)	Anlık (her karede)
+Per stage (steady)	Aşama başına (sabit)
+Who moves	Kim kaysın
+Split between all	Herkese paylaştır
+Shorter actors	Kısa karakterler
+Taller actors	Uzun karakterler
+NPCs only	Yalnız NPC'ler
+Strength	Güç
+Max offset	En çok kaydırma
+Features	Özellikler
+Fine-tuning for each feature is on the page "3. Advanced".	Her özelliğin ince ayarı "3. Gelişmiş" sayfasındadır.
+Bend knees of tall standing actors	Ayaktaki uzun karakterler dizini büksün
+Make touching hands reach	Dokunan eller yetişsin
+Turn the head so mouths meet	Dudaklar buluşsun diye başı çevir
+Also other mouth actions (oral, nipples ...)	Ağızla yapılan öteki eylemlerde de (oral, göğüs ...)
+Include high-heel lift	Topuk yüksekliğini hesaba kat
+Keep heels on the floor	Topuklar yere bassın
+Align creature scenes	Yaratık sahnelerini hizala
+Align furniture scenes	Mobilya sahnelerini hizala
+Align SexLab scenes	SexLab sahnelerini hizala
+Common adjustments	Sık kullanılan ayarlar
+Max lowering	En çok alçalma
+Kiss / oral: max tiptoe	Öpüşme / oral: en çok parmak ucu
+Breast: hand up/down	Göğüs: el yukarı/aşağı
+Breast: hand forward/back	Göğüs: el ileri/geri
+Moves hands on breasts away from (+) or toward (-) the chest.	Göğüsteki elleri gövdeden uzaklaştırır (+) ya da yaklaştırır (-).
+(off on page 1)	(1. sayfada kapalı)
+Fine-tuning. The defaults suit most setups; open a heading only when something looks off.	İnce ayar. Varsayılanlar çoğu kuruluma uyar; yalnız bir şey yanlış görünüyorsa bir başlığı aç.
+Horizontal scale	Yatay ölçek
+Vertical scale	Dikey ölçek
+Smoothing (s)	Yumuşatma (sn)
+Settle time (s)	Oturma süresi (sn)
+Sample time (s)	Örnekleme süresi (sn)
+Standing: foot height	Ayakta: ayak yüksekliği
+Lying: pelvis/chest height	Uzanmış: leğen/göğüs yüksekliği
+Leg IK	Bacak IK
+Keep feet on the floor	Ayaklar yerde kalsın
+Raise hips of kneeling actors	Diz çökenlerin kalçasını yükselt
+Kneeling actor's share	Diz çökenin payı
+Max raise	En çok yükselme
+Kiss: shorter actor's share	Öpüşme: kısa olanın payı
+Spread the feet: share	Ayakları açma: pay
+Spread the feet: max stance angle	Ayakları açma: en geniş açı
+Spread the feet: knees alone up to	Ayakları açma: yalnız dizlerin sınırı
+Max rise toward a partner who can't move	Kıpırdayamayan eşe doğru en çok yükselme
+Arm IK	Kol IK
+Off for one actor in one scene: "Hands" on the page "2. Running scenes".	Tek sahnede tek karakter için kapatma: "2. Süren sahneler" sayfasında "Eller".
+Touch distance	Dokunma uzaklığı
+Max hand shift	Elin en çok kayması
+Hands follow manual alignment	Eller elle yapılan hizalamayı izlesin
+Hands on own knees follow them	Kendi dizindeki eller dizi izlesin
+Max wrist bend (deg)	Bileğin en çok bükülmesi (derece)
+Elbow swivel (deg)	Dirsek dönüşü (derece)
+Upper-body lean	Üst gövde eğilmesi
+Max lean (deg)	En çok eğilme (derece)
+Hand follows forearm	El, ön kolu izlesin
+Wrist twist kept	Korunan bilek dönüşü
+Let go distance (x touch distance)	Bırakma uzaklığı (x dokunma uzaklığı)
+Hand smoothing (s)	El yumuşatma (sn)
+Neck IK	Boyun IK
+Max neck/head turn (deg)	Boyun/başın en çok dönmesi (derece)
+Neck smoothing (s)	Boyun yumuşatma (sn)
+Upright: head above pelvis	Dik: baş leğenin üstünde
+Face down below	Yüzüstü sayılma sınırı
+Resting head height	Dinlenen baş yüksekliği
+Creatures	Yaratıklar
+Animation reference (1.0)	Animasyon ölçüsü (1.0)
+Measured skeleton scale	Ölçülen iskelet ölçeği
+Creature height	Yaratık boyu
+Furniture	Mobilya
+Measure the surface	Yüzeyi ölç
+Off	Kapalı
+Furniture scenes	Mobilya sahneleri
+Every scene (experimental)	Bütün sahneler (deneysel)
+Max lift	En çok kaldırma
+Lift partners along	Eşleri de birlikte kaldır
+Resting: pelvis/chest above the surface	Dinlenme: leğen/göğüs yüzeyin üstünde
+Body clearance	Gövde boşluğu
+Knee clearance	Diz boşluğu
+Hand tags bend arms (handjob, fingering)	El etiketleri kolu büksün (elle, parmakla tatmin)
+Contact distance	Temas uzaklığı
+Follow PPA's hole choice	PPA'nın seçtiği girişi izle
+Penis anchor at the base	Penisi kökünden ölç
+Creature	Yaratık
+Spawn next to me	Yanımda oluştur
+Start scene	Sahneyi başlat
+Start on furniture	Mobilyada başlat
+OStim scene preset (kisses, carrying, oral)	Hazır OStim sahnesi (öpüşme, taşıma, oral)
+OStim scene id	OStim sahne kimliği
+Start this OStim scene	Bu OStim sahnesini başlat
+Warp to it (Papyrus)	Sahneye atla (Papyrus)
+Warp and end at once	Atla ve hemen bitir
+Pick a preset or type an OStim scene id first.	Önce hazır bir sahne seç ya da OStim sahne kimliği yaz.
+Start SexLab scene	SexLab sahnesi başlat
+Remove spawned	Oluşturulanları kaldır
+Load SexLab animations	SexLab animasyonlarını yükle
+Filter (name or tag)	Süzgeç (ad ya da etiket)
+(random: SexLab picks)	(rastgele: SexLab seçer)
+Animation	Animasyon
+... (narrow the filter)	... (süzgeci daralt)
+animations loaded	animasyon yüklendi
+Special cases	Özel durumlar
+Respect heights set by the scene	Sahnenin belirlediği boylara uy
+Align carried actors in stages without contact	Temassız aşamalarda taşınanı hizala
+Skip arms whose meshes can't follow	Modeli uymayan kolları atla
+Test scene	Deneme sahnesi
+Other	Diğer
+Verbose log	Ayrıntılı günlük
+Reset to defaults	Varsayılana dön
+Reload INI	INI dosyasını yeniden yükle
+Wolf	Kurt
+Dog	Köpek
+Horse	At
+Sabre cat	Kılıç dişli kedi
+Bear	Ayı
+Werewolf	Kurt adam
+Skeever	Skeever
+Troll	Trol
+Draugr	Draugr
+Falmer	Falmer
+Riekling	Riekling
+No scene is running. Open this menu during a scene to choose who moves and whose hands reach.	Süren sahne yok. Kimin kayacağını ve kimin ellerinin uzanacağını seçmek için bu menüyü sahne sırasında aç.
+Overrides the automatic choice for one scene. "Stays in place": this actor is never moved (hands and neck still reach). "Takes the whole correction": this actor moves for everyone, also up and down, even if that lifts its feet off the floor or pushes them into it; the others stay. "Hands": "As animated" turns the arm IK off for this actor in this scene (for scenes where a bent arm goes into a body); the hands ease back right away. "Legs" / "Neck": "As animated" turns the leg IK / neck IK off for this actor in this scene; without leg IK the actor is handled as with leg IK off on the page "1. Basic": a standing actor is no longer lowered by bending the knees and stays at floor height (a height gap is then left to the neck), and without neck IK the head eases back to the animation (in a kiss the partner bends alone). "Pose": sets how this actor's pose is read instead of measuring it from the bone heights (which can tip either way with the actor's height in the same scene); it decides how the actor may move: standing only goes down (knees bend), kneeling can raise the hips, lying / sitting is not moved up or down, lifted takes the height difference. Changes apply at once (body and pose: in per-stage mode after the stage is measured again).	Tek bir sahne için otomatik seçimin yerine geçer. "Yerinde kalsın": bu karakter hiç kaydırılmaz (elleri ve boynu yine uzanır). "Bütün düzeltmeyi üstlensin": herkesin yerine bu karakter kayar; ayakları yerden kesilse ya da yere gömülse bile yukarı ve aşağı da gider, ötekiler yerinde kalır. "Eller": "Animasyondaki gibi" seçilirse bu sahnede bu karakterin kol IK'sı kapanır (bükülen kol gövdeye giriyorsa kullan); eller hemen eski yerine döner. "Bacaklar" / "Boyun": "Animasyondaki gibi" bu sahnede bu karakterin bacak ya da boyun IK'sını kapatır; bacak IK'sı kapalıysa ayaktaki karakter dizini bükerek alçalmaz, yer düzeyinde kalır (boy farkı boyna bırakılır), boyun IK'sı kapalıysa baş animasyondaki yerine döner (öpüşmede yalnız eşi eğilir). "Duruş": duruşu kemik yüksekliğinden ölçmek yerine sen belirlersin (aynı sahnede boya göre ölçüm iki yana da düşebilir); karakterin nasıl kayabileceğini belirler: ayaktaki yalnız alçalır (dizler bükülür), diz çöken kalçasını yükseltebilir, uzanan / oturan yukarı aşağı kaymaz, kaldırılan boy farkını üstlenir. Değişiklikler hemen uygulanır (gövde ve duruş: aşama başına kipinde, aşama yeniden ölçülünce).
+Saved in SKSE/Plugins/OStimAnchorAlign/overrides.json (with MO2: in overwrite) and used again whenever this animation plays. Positions are counted as in the list above, whoever plays them. Untick to forget it.	SKSE/Plugins/OStimAnchorAlign/overrides.json dosyasına kaydedilir (MO2'de overwrite klasörüne) ve bu animasyon her oynadığında kullanılır. Sıralar, kim oynarsa oynasın yukarıdaki listeye göredir. Unutturmak için işareti kaldır.
+Like OStim's alignment: saved for this animation and these heights only (skeleton scale x 100 per position, in the order of the list above). When this animation plays with these heights, this entry is used; with other heights, the entry for the whole animation (if any) is used. Untick to forget it.	OStim'in hizalaması gibi: yalnız bu animasyon ve bu boylar için kaydedilir (her sıra için iskelet ölçeği x 100, yukarıdaki sırayla). Animasyon bu boylarla oynarsa bu kayıt, başka boylarla oynarsa (varsa) bütün animasyonun kaydı kullanılır. Unutturmak için işareti kaldır.
+scene(s) running: to choose who moves or whose hands reach, open the page "2. Running scenes".	sahne sürüyor: kimin kayacağını ya da kimin ellerinin uzanacağını seçmek için "2. Süren sahneler" sayfasını aç.
+Japanese text needs "EnableJapanese = true" in SKSEMenuFramework.ini (Chinese, Korean, Cyrillic etc. likewise). Other languages: put a translation file in SKSE/Plugins/OStimAnchorAlign/lang (copy _template.json; "Reload INI" on the page "4. Exceptions & tests" reloads it).	Japonca yazı için SKSEMenuFramework.ini dosyasında "EnableJapanese = true" gerekir (Çince, Korece, Kiril vb. için de benzeri). Öteki diller: SKSE/Plugins/OStimAnchorAlign/lang klasörüne çeviri dosyası koy (_template.json dosyasını kopyala; "4. Özel durumlar ve deneme" sayfasındaki "INI dosyasını yeniden yükle" onu da yeniler).
+Mainly decides the sideways part. Up and down follow the poses: lying actors and creatures are never moved, standing actors only go down (bending the knees), and when one actor is on the floor and the other isn't, the one off the floor takes it all. To choose the actor yourself, use the page "2. Running scenes" during the scene.	Daha çok yana kaymayı belirler. Yukarı ve aşağı kayma duruşa bağlıdır: uzananlar ve yaratıklar hiç kaymaz, ayaktakiler yalnız alçalır (dizlerini bükerek), biri yerde öteki değilse yerde olmayan hepsini üstlenir. Karakteri kendin seçmek için sahne sırasında "2. Süren sahneler" sayfasını kullan.
+Touching hands (groping, holding, handjob ...) bend the arm so the palm reaches the partner. To turn it off for one actor in one scene, use "Hands" on the page "2. Running scenes".	Dokunan eller (okşama, tutma, elle tatmin ...) avuç eşe yetişsin diye kolu büker. Tek sahnede tek karakter için kapatmak istersen "2. Süren sahneler" sayfasındaki "Eller" seçeneğini kullan.
+When the body correction can't line up the mouths (for example a kiss during sex, where the hips come first), the neck and head turn so the mouth reaches. The player's head is never turned in VR.	Gövde düzeltmesi dudakları buluşturamıyorsa (örneğin kalçaların öncelikli olduğu sevişmede öpüşme) boyun ve baş döner. VR'de oyuncunun başı hiç döndürülmez.
+Heels lift the whole body, which the animation doesn't expect. With this on, the lift counts as part of the height difference (hips, faces and hands). No effect when OStim removes heels.	Topuklar bütün gövdeyi yükseltir, animasyon bunu beklemez. Açıksa bu yükselme boy farkına katılır (kalça, yüz ve eller). OStim topukluları çıkarıyorsa etkisi yoktur.
+Many standing scenes make OStim remove the heel lift, so the shoes sink into the floor. This gives the lift back while the actor stands.	Ayaktaki birçok sahnede OStim topuk yükselmesini kaldırır ve ayakkabılar yere gömülür. Bu ayar, karakter ayaktayken yükselmeyi geri verir.
+The creature is never moved or bent; only the human actors adapt to it (body, legs, hands). Off = creature scenes are left alone.	Yaratık hiç kaydırılmaz ve bükülmez; yalnız insan karakterler ona uyar (gövde, bacak, el). Kapalıysa yaratık sahnelerine dokunulmaz.
+OStim scenes on beds, chairs, benches, tables and walls. Per furniture type settings are in anchors.json ("furniture").	Yatak, sandalye, bank, masa ve duvardaki OStim sahneleri. Mobilya türüne göre ayarlar anchors.json dosyasındadır ("furniture").
+SexLab only tags whole animations (Vaginal, Oral, Kissing...), without saying who does what in which stage. The rules are guessed from the tags and the position genders; of each guess only the pairing whose body parts the animation really brings together is used.	SexLab yalnız bütün animasyonu etiketler (Vaginal, Oral, Kissing...), hangi aşamada kimin ne yaptığını söylemez. Kurallar etiketlerden ve cinsiyetlerden tahmin edilir; yalnız animasyonun gerçekten bir araya getirdiği bölgelerin eşleşmesi kullanılır.
+When two standing actors kiss, the shorter one rises on tiptoe up to this far (heels up, balls of the feet on the floor) instead of the taller one bending all the way down. Oral: a standing actor rises the same way to a taller partner who sits or kneels and can't come down. 0 = off.	Ayaktaki iki karakter öpüşürken uzun olan iyice eğilmek yerine kısa olan en çok bu kadar parmak ucunda yükselir (topuk havada, ayak ucu yerde). Oral: ayaktaki karakter, oturan ya da diz çöken ve alçalamayan daha uzun eşine aynı biçimde yükselir. 0 = kapalı.
+Moves hands on breasts up (+) or down (-). Useful when the body has bigger breasts than the animation was made for.	Göğüsteki elleri yukarı (+) ya da aşağı (-) kaydırır. Göğüsler animasyonun hazırlandığından büyükse işe yarar.
+To set the pose of one actor in one scene by hand: "Pose" on the page "2. Running scenes".	Tek sahnede tek karakterin duruşunu elle belirlemek için: "2. Süren sahneler" sayfasında "Duruş".
+When a standing actor was placed lower than its partner (OStim's alignment menu, SexLab's position adjust) and its feet would sink into the floor, the knees bend so the feet stay on the floor. Up to Max lowering. Slopes and uneven ground are left as they are.	Ayaktaki karakter eşinden aşağı konmuşsa (OStim'in hizalama menüsü, SexLab'ın konum ayarı) ve ayakları yere gömülecekse, dizler bükülür ve ayaklar yerde kalır. Sınırı "En çok alçalma" belirler. Eğimli ve engebeli zemine dokunulmaz.
+A standing actor that is lowered also spreads its feet outward instead of only bending the knees, the way people stand wider to get down to a shorter partner. Share of the lowering done by the wider stance (0.4 = 40%). 0 = off.	Alçaltılan ayaktaki karakter yalnız dizini bükmez, ayaklarını da yana açar; insanın kısa birine alçalırken bacaklarını açması gibi. Alçalmanın ne kadarının böyle yapılacağı (0.4 = %40). 0 = kapalı.
+Small lowerings are done by the knees alone up to this far (x height); the feet spread only for the part beyond it. A foot never moves onto a partner's foot or calf.	Küçük alçalmalar bu sınıra kadar yalnız dizlerle yapılır (x boy); ayaklar yalnız fazlası için açılır. Ayak hiçbir zaman eşin ayağının ya da baldırının üstüne gelmez.
+A standing or squatting actor whose partner can't move up or down (lying on the floor, a creature) straightens the knees to go up this far, feet kept flat on the floor (e.g. cowgirl squats over a lying partner). Also limited by how far the knees can straighten. 0 = off.	Eşi yukarı aşağı kayamayan (yerde uzanan, yaratık) ayaktaki ya da çömelen karakter, yükselmek için dizlerini bu sınıra kadar açar; ayakları yere düz basar (örneğin uzanan eşin üstünde çömelme). Dizlerin açılabildiği kadarla da sınırlıdır. 0 = kapalı.
+When you move an actor with OStim's alignment menu (or SexLab's position adjust), touching hands follow the partner instead of letting go, up to Max hand shift.	Bir karakteri OStim'in hizalama menüsüyle (ya da SexLab'ın konum ayarıyla) kaydırınca dokunan eller bırakmak yerine eşi izler; sınırı "Elin en çok kayması" belirler.
+When the knees are bent or straightened to correct the height (also for high heels), a hand resting on the actor's own knee or leg moves along instead of going through it.	Boyu düzeltmek için (topuklular için de) dizler bükülür ya da açılırsa, karakterin kendi dizinde ya da bacağında duran eli içinden geçmek yerine birlikte kayar.
+0 = the hand turns around the forearm with it. 1 = the hand keeps the animation's twist (before 0.10.2).	0 = el, ön kolla birlikte onun çevresinde döner. 1 = el animasyondaki dönüşünü korur (0.10.2 öncesi).
+Actors on the floor are turned when they sit up (head this far above the pelvis) or lie face down over the partner with the head off the floor. Lying on the back, side or front with the head on the floor, the head is left alone.	Yerdeki karakterlerin başı, doğrulduklarında (baş leğenin bu kadar üstünde) ya da eşinin üstünde yüzüstü olup başları yerden kesikken çevrilir. Sırt üstü, yan ya da yüzüstü yatıp başı yerde olana dokunulmaz.
+Reference: the creature counts as the size the animation was made for (safe default). Measured: a scaled creature is corrected for too.	Animasyon ölçüsü: yaratık, animasyonun hazırlandığı boyda sayılır (güvenli varsayılan). Ölçülen: boyutu değiştirilmiş yaratık da düzeltilir.
+Finds the seat, bed or table top under the body with the game's collision. Actors sitting or lying on it are not pushed down into it, and bodies that sank into it are lifted out.	Oyunun çarpışma bilgisiyle gövdenin altındaki koltuk, yatak ya da masa yüzeyini bulur. Üstünde oturan ya da uzanan karakterler içine itilmez, gömülmüş olanlar kaldırılır.
+When a body is lifted out of the bed, the partners touching it (lying on top, kneeling behind) go up by the same amount, so the bodies don't go into each other. Actors standing on the floor beside the bed follow through the usual rules.	Bir gövde yatağın içinden kaldırılınca ona dokunan eşler (üstünde uzanan, arkasında diz çöken) de aynı kadar yükselir, gövdeler iç içe girmez. Yatağın yanında yerde duranlar olağan kurallara uyar.
+A pelvis or chest bone closer than this to the surface under it counts as sunk in, and the actor is lifted. Larger = lifted sooner.	Leğen ya da göğüs kemiği alttaki yüzeye bundan yakınsa gömülmüş sayılır ve karakter kaldırılır. Büyük değer = daha erken kaldırma.
+Arm IK for hand tags. The hand only moves when it is already near the part in the animation.	El etiketleri için kol IK'sı. El, animasyonda zaten o bölgeye yakınsa kayar.
+A guessed rule is used only when its two body parts are this close at the animation's reference height. Smaller = fewer, safer rules.	Tahmin edilen kural, iki bölge animasyonun kendi boyunda bu kadar yakınsa kullanılır. Küçük değer = daha az ama daha güvenli kural.
+PPA (Penetration Physics) picks the hole itself. Guessed penis rules then use only that hole (the one set in PPA's menu or tags, else the one PPA reports contact with). Without this, our guess and PPA's choice can push each other back and forth: the penis between both holes, both holes' sounds at once.	PPA (Penetration Physics) girişi kendisi seçer. Tahmin edilen penis kuralları yalnız o girişi kullanır (PPA menüsünde ya da etiketlerinde seçilen, yoksa PPA'nın temas bildirdiği). Bu kapalıysa bizim tahminimiz ve PPA'nın seçimi birbirini çekiştirebilir: penis iki girişin arasında kalır, iki ses birden çıkar.
+PPA bends the shaft toward the hole it picked, so its bones no longer show where the animation put the penis. The base bone (GenitalsBase) still does.	PPA gövdeyi seçtiği girişe doğru büker; bu yüzden kemikleri artık animasyondaki yeri göstermez. Kök kemik (GenitalsBase) göstermeyi sürdürür.
+Starts OStim directly at this scene id (the scene file name without .json), with the same partner as "Start scene". The male is put in the male slot.	OStim'i doğrudan bu sahne kimliğiyle başlatır (.json uzantısı olmadan sahne dosyasının adı); eş, "Sahneyi başlat" ile aynıdır. Erkek, erkek yerine konur.
+Warp: changes the running player scene to this id through Papyrus OThread.WarpTo, the way other mods do. Warp and end at once: also calls OThread.Stop right after (stress test for scene changes and scene end overlapping). Wait ~15 s after "Start this OStim scene": until then the test keeps warping back to the start scene.	Atla: oyuncunun süren sahnesini, öteki modların yaptığı gibi Papyrus OThread.WarpTo ile bu kimliğe geçirir. Atla ve hemen bitir: hemen ardından OThread.Stop da çağırır (sahne değişimi ile bitişin çakışması için zorlama denemesi). "Bu OStim sahnesini başlat" dedikten sonra yaklaşık 15 sn bekle; o zamana kadar deneme, başlangıç sahnesine geri atlar.
+Close the menu after pressing a button; it runs when the game resumes. Partner: the actor selected in the console, else the actor under the crosshair, else the creature spawned last, else the nearest creature, else the nearest NPC. Furniture: the one under the crosshair, else the nearest within ~10 m (select the partner in the console first, then look at the furniture).	Düğmeye bastıktan sonra menüyü kapat; oyun sürünce çalışır. Eş: konsolda seçili karakter, yoksa nişangâhın altındaki, yoksa son oluşturulan yaratık, yoksa en yakın yaratık, yoksa en yakın NPC. Mobilya: nişangâhın altındaki, yoksa yaklaşık 10 m içindeki en yakın olan (önce konsolda eşi seç, sonra mobilyaya bak).
+Press 'Load' once (if the list stays empty, close and reopen the menu). Only enabled 2-actor animations are listed; [C] = creature. The partner must fit the animation, or SexLab refuses or picks another.	Bir kez "Yükle" düğmesine bas (liste boş kalırsa menüyü kapatıp aç). Yalnız açık olan iki kişilik animasyonlar listelenir; [C] = yaratık. Eş animasyona uymalıdır, yoksa SexLab reddeder ya da başkasını seçer.
+Switches for particular animations or bodies. Change them only when such a case looks wrong.	Belirli animasyonlar ya da vücutlar için ayarlar. Yalnız öyle bir durum yanlış görünüyorsa değiştir.
+Some OStim scenes are made for a height difference (e.g. OARE Size Difference) and say so in the scene file ("scale"). With this on, that difference is kept and only the rest is corrected.	Bazı OStim sahneleri boy farkı için hazırlanmıştır (örneğin OARE Size Difference) ve bunu sahne dosyasında belirtir ("scale"). Açıksa o fark korunur, yalnız geri kalanı düzeltilir.
+Some carrying stages declare no contact at all (e.g. OARE Princess Carry Embrace), so a taller carried actor floats above a shorter carrier's arms. With this on, the carried actor is aligned to the carrier's arms.	Bazı taşıma aşamaları hiç temas bildirmez (örneğin OARE Princess Carry Embrace); uzun olan taşınan, kısa olanın kollarının üstünde havada kalır. Açıksa taşınan, taşıyanın kollarına hizalanır.
+Some meshes (the vanilla male body, vanilla hands, many vanilla outfits) skin the forearm and fingers in a way that can't follow arm IK: the arm stretches and tears. Arm IK is then skipped for that arm.	Bazı modeller (oyunun kendi erkek vücudu, elleri ve birçok kıyafeti) ön kolu ve parmakları kol IK'sına uymayacak biçimde bağlar: kol uzar ve yırtılır. O kol için kol IK'sı atlanır.

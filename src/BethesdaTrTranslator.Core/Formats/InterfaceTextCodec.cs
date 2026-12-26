@@ -59,7 +59,7 @@ namespace BethesdaTrTranslator.Core.Formats
                 if (line.Key != null && translatedByLine.TryGetValue(line.Index, out string? translated) && translated != null)
                 {
                     string safeTranslated = SanitizeValue(translated);
-                    lines.Add(TagProtector.ValidateTagParity(line.Value ?? string.Empty, safeTranslated)
+                    lines.Add(TagProtector.ValidateTagParity(line.Value ?? string.Empty, safeTranslated) && SameSlots(line.Value ?? string.Empty, safeTranslated)
                         ? line.RawLine + safeTranslated
                         : line.RawLine + (line.Value ?? string.Empty));
                 }
@@ -75,6 +75,10 @@ namespace BethesdaTrTranslator.Core.Formats
             Buffer.BlockCopy(body, 0, result, 2, body.Length);
             return result;
         }
+
+        /// <summary>Modun oyunda doldurduğu {} alanlarının sayısı aynı mı? Eksik alan yazıyı yarım bırakır, fazlası modu çökertebilir.</summary>
+        private static bool SameSlots(string english, string turkish) =>
+            english.Count(c => c == '{') == turkish.Count(c => c == '{') && english.Count(c => c == '}') == turkish.Count(c => c == '}');
 
         private static string SanitizeValue(string value) =>
             value.Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');

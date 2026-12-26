@@ -27,7 +27,7 @@ namespace BethesdaTrTranslator.Tests
         public void OnlyFilesTheModChecksAreSpared()
         {
             Assert.True(CheckedLanguageFiles.IsChecked(Path.Combine(Tr, "ONav_ENGLISH.txt")));
-            Assert.False(CheckedLanguageFiles.IsChecked(Path.Combine(Tr, "OStim_ENGLISH.txt")));
+            Assert.False(CheckedLanguageFiles.IsChecked(Path.Combine(Tr, "SkyUI_SE_ENGLISH.txt")));
             File.Delete(Path.Combine(Data, "OStim", "integrity", "translations"));
             Assert.False(CheckedLanguageFiles.IsChecked(Path.Combine(Tr, "ONav_ENGLISH.txt")));
         }
