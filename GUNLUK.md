@@ -6,7 +6,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 **Yapılacaklar**
 - [ ] Skyrim'de eski kayıt yüklenince oyunun donması / kapanması: takılan mod, donma anında alınan dökümle aranıyor.
-- [ ] OStim konum adlarındaki kaba makine çevirilerinin düzeltilmesi.
+- [ ] OStim: yeni Türkçe katmanın oyunda denenmesi (MCM, sahne menüsü, istatistikler, Anchor Align ayarları) ve kalan İngilizcelerin listelenmesi.
 - [ ] Fallout 3 Türkçe yamasının kurulup denenmesi.
 - [ ] Görev metinlerini İngilizce / Türkçe yan yana gösterme; yeni eklenen modu fark etme.
 - [ ] **Türkçe yamayı oyunda test etme:** oyun artık programdan açılıyor; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
@@ -42,6 +42,13 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 | Fallout 76 ve Oblivion Remastered kaydını okuma | Fallout 76 kaydı sunucuda; Remastered kurulu olmadığı için biçimi denenemedi |
 | Oyuncuların sesini taklit etme | Yapay sesler hazır ve serbest seslerdir |
 | Çevrim dışı Mozilla çeviri modeli | Denendi, çeviri kalitesi yetersiz kaldı |
+
+## 26.12.2026
+
+- **OStim Türkçesi ayrı katmanda:** modun dört İngilizce dil dosyası aslında kalır. Sahne, yer, gezinme, istatistik ve ayar menüsü yazıları elle yeniden yazıldı ("Kuyruk İşi", "Yalan Söylemek" gibi kaba çeviriler gitti). Oyunda denenmedi.
+- **OStim ek paketleri:** Anchor Align menüsünün 216 yazısı ayrı Türkçe dosyada; Survivor Series konuşmalarında 275 yanlış satır için düzeltme.
+- **Mod taraması Türkçeyi kabul yolunu da buluyor:** modun kendi dil dosyası, modla gelen Türkçe metin, ayrı dosya ya da olağan yedekli çeviri. Güvenli yol yoksa o dosya İngilizce kalır ve nedeni yazılır.
+- **{} alanları:** modun oyunda doldurduğu alanı eksik ya da fazla olan menü satırı artık yazılmaz.
 
 ## 25.12.2026
 
