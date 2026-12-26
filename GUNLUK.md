@@ -44,6 +44,10 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Oyun kutucukları:** sol alttaki kareler için yeni kare resimler hazırlandı; figür ortada ve bütün, boş bant yok. Her çerçeve kendi oyununun renginde, fareyle üstüne gelince parlar.
+- **Oblivion Remastered yeni görünümde:** siyah ve kızıl renkler, düz yazı tipi, başlığın altında alevli süs. Eski Oblivion parşömen ve altın renklerinde kaldı. Rakamların farklı boyda çıkması (2025) düzeldi.
+- **New Vegas'a** iskambil işaretleri, **Fallout 76'ya** dönen Vault 76 çarkı ve güncel oyun sürümü eklendi.
+- **Mod resimleri:** Nexus numarası bilinmeyen modlar adıyla aranıyor; yalnız adı tutan modun resmi alınır.
 - **Fallout 76 ekranı:** Mod Organizer 2 yerine Quick Configuration geldi; mod listesi oradan okunuyor. "Modları Çevir" ve Mod Kütüphanesi eklendi: yazısı olan yardımcı modlar yedek alınarak çevrilir, hile modları ve yazısı olmayanlar atlanır, nedeni kütüphanede yazar. LOOT düğmesi bu oyunda gizli.
 - **Pencere düğmeleri:** küçült, büyüt ve kapat simgeleri yazı tipi harfi yerine ekranın piksellerine oturan ince çizgilerle çiziliyor.
 - **Kardan adam cin gibi tahmin ediyor:** adını, seviyeni ve oyunda yaptıklarını sorarak bilir; Evet ya da Hayır diye cevap verirsin, en çok üç tahminden sonra susar. Dağılma ve havai fişek kaldırıldı; tıklayınca yalnız kaçar, yakalanınca güler.

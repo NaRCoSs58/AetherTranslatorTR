@@ -1738,7 +1738,7 @@ namespace BethesdaTrTranslator.App
                 case AppVisualMode.Fallout76:
                     HeaderAppTitle.Text = "FALLOUT 76";
                     ThemeModePillText.Text = "APPALACHIA • S.P.E.C.I.A.L.";
-                    HeaderTagline.Text = "Çevrimiçi oyun • Vortex / Quick Configuration";
+                    HeaderTagline.Text = "Çevrimiçi oyun • Vortex / Quick Configuration" + (_currentGame is { Found: true, GameVersion.Length: > 0 } g76 && g76.Profile?.GameType == GameType.Fallout76 ? $" • Güncel sürüm {g76.GameVersion}" : "");
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
                     titleLeft = Color.FromRgb(14, 15, 13);
