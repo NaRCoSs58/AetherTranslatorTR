@@ -14,31 +14,20 @@ namespace BethesdaTrTranslator.App
             if (!chase && State != Mood.Fight) return;
             double k = _moodTime / Math.Max(0.1, _until), show = Math.Clamp(Math.Min(_moodTime / 0.3, (1 - k) / 0.12), 0, 1);
             double lunge = Math.Sin(_time * 7) * 4, x = chase ? -_facing * (74 + lunge) : _facing * (76 + Math.Max(0, lunge)), way = chase ? _facing : -_facing;
-            double hit = 0;
-            if (_hero.Foe == Foe.Dragon) // geniş kanatlı: uzakta durur, kılıç değince geri savrulur
-            {
-                hit = !chase && _hero.Head == "tac" ? Dragonborn.Hit(_moodTime) : 0;
-                x = chase ? -_facing * (92 + lunge) : _facing * (84 + hit * 9);
-            }
+            double hit = chase ? 0 : _hero.Head == "tac" ? Dragonborn.Hit(_moodTime) : MoreLooks.Find(_hero.Name) is { } l ? Figure.Hit(l, _moodTime) : 0;
+            x = chase ? -_facing * (92 + lunge) : _facing * (84 + hit * 7); // vuruş değince geri savrulur
             dc.PushOpacity(show);
-            if (_hero.Foe == Foe.Daedra) // geçidin ateşi arkada yanar
-            {
-                double gx = x - way * 14;
-                dc.DrawEllipse(Gate, null, new Point(gx, -44), 34 + Math.Sin(_time * 9) * 2, 52);
-                dc.DrawEllipse(null, Line(Solid(0xFF, 0x7A, 0x1E), 3.4), new Point(gx, -44), 20 + Math.Sin(_time * 11), 40);
-            }
-            else if (_hero.Foe != Foe.Dragon) dc.DrawEllipse(Shadow, null, new Point(x, -1), 26, 4.4);
             dc.PushTransform(new TranslateTransform(x, 0));
             dc.PushTransform(new ScaleTransform(way, 1));
             switch (_hero.Foe)
             {
                 case Foe.Dragon: Studio.At(dc, new Point(0, 0), 0, () => DragonArt.Draw(dc, _time, chase, hit), 0.9, 0.9); break;
-                case Foe.Daedra: Daedra(dc); break;
-                case Foe.Scorpion: Scorpion(dc); break;
-                case Foe.Claw: Claw(dc); break;
-                case Foe.Synth: SynthFoe(dc); break;
-                case Foe.Mutant: Mutant(dc); break;
-                case Foe.Moth: Moth(dc); break;
+                case Foe.Daedra: Studio.At(dc, new Point(-16, 0), 0, () => Beasts.Gate(dc, _time)); Figure.Draw(dc, MoreLooks.Find("dremora")!, Act.Fight, _time, _time); break;
+                case Foe.Scorpion: Beasts.Scorpion(dc, _time, chase, hit); break;
+                case Foe.Claw: Beasts.Claw(dc, _time, chase, hit); break;
+                case Foe.Synth: Figure.Draw(dc, MoreLooks.Find("sentetik düşman")!, Act.Fight, _time, _time); break;
+                case Foe.Mutant: Figure.Draw(dc, MoreLooks.Find("mutant")!, Act.Fight, _time, _time); break;
+                case Foe.Moth: Beasts.Moth(dc, _time, chase, hit); break;
             }
             dc.Pop();
             dc.Pop();

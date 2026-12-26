@@ -85,10 +85,12 @@ namespace BethesdaTrTranslator.App
         private void DrawHero(DrawingContext dc)
         {
             var h = _hero;
-            if (h.Head == "tac")
+            var look = MoreLooks.Find(h.Name);
+            if (h.Head == "tac" || look != null)
             {
+                var act = State switch { Mood.Flee => Act.Flee, Mood.Fight => Act.Fight, Mood.Wave => Act.Wave, Mood.Walk when !Talking => Act.Walk, _ => Act.Idle };
                 dc.PushTransform(new ScaleTransform(_facing, 1));
-                Dragonborn.Draw(dc, State switch { Mood.Flee => Act.Flee, Mood.Fight => Act.Fight, Mood.Wave => Act.Wave, Mood.Walk when !Talking => Act.Walk, _ => Act.Idle }, _time, _moodTime);
+                if (look == null) Dragonborn.Draw(dc, act, _time, _moodTime); else Figure.Draw(dc, look, act, _time, _moodTime);
                 dc.Pop();
                 return;
             }

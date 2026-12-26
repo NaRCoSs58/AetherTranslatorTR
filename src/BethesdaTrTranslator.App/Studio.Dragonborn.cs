@@ -216,7 +216,7 @@ namespace BethesdaTrTranslator.App
         });
 
         /// <summary>Kabza elde, namlu +x yönünde.</summary>
-        private static void Sword(DrawingContext dc, double t)
+        internal static void Sword(DrawingContext dc, double t)
         {
             Fill(dc, Blade, "M4,-2.3 L33,-1.7 L39,0.2 L33,2 L4,2.3 Z", 0.85, 0.7);
             Tint(dc, 0xFFFFFF, "M5,-1.9 L33,-1.4 L38,0.1 L5,-0.3 Z", 1, 170);
@@ -229,7 +229,7 @@ namespace BethesdaTrTranslator.App
         }
 
         /// <summary>Kılıcın havada bıraktığı iz.</summary>
-        private static void Trail(DrawingContext dc, Point o, double from, double to, double cut, double back)
+        internal static void Trail(DrawingContext dc, Point o, double from, double to, double cut, double back)
         {
             double end = Lerp(from, to, cut), start = Lerp(from, to, Math.Max(0, cut - 0.7) / 0.7 * 0.6);
             var outer = new Point[9];
