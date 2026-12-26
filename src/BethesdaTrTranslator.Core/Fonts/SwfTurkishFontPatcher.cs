@@ -472,7 +472,8 @@ namespace BethesdaTrTranslator.Core.Fonts
                     advances,
                     bounds,
                     coordScale,
-                    fontName.StartsWith("skyrimbooks_", StringComparison.Ordinal) ? 1.7 : 1.0,
+                    // Fallout 4 terminalinin fontunda da çengel nokta kadar kalıyor, "Hoş" ekranda "Hos" okunuyordu.
+                    fontName.StartsWith("skyrimbooks_", StringComparison.Ordinal) ? 1.7 : fontName.StartsWith("share-tech", StringComparison.Ordinal) ? 2.4 : 1.0,
                     out byte[] newShape,
                     out short newAdvance,
                     out SwfRect newBound))
@@ -827,12 +828,15 @@ namespace BethesdaTrTranslator.Core.Fonts
                         var low = baseContours.SelectMany(c => c.Segments).Where(g => g.Ay >= band).Select(g => g.Ax).ToList();
                         int foot = low.Count > 0 ? (int)low.Average() : (baseRect.XMin + baseRect.XMax) / 2;
                         double size = (baseRect.YMax - baseRect.YMin) * (targetCode == 0x015E ? 0.26 : 0.38);
-                        // Kalemle çekilmiş gibi incelen çengel.
-                        drawn = SwfContour.FromPolygon(new (double X, double Y)[]
+                        // Kalemle çekilmiş gibi incelen çengel; terminal fontunda "ç"ninki gibi kalın ve köşeli.
+                        drawn = SwfContour.FromPolygon((cedillaScale > 2 ? new (double X, double Y)[]
+                        {
+                            (-0.2, 0), (0.42, 0), (0.42, 0.55), (0.17, 0.85), (-0.5, 0.85), (-0.5, 0.5), (-0.03, 0.5), (-0.03, 0.3), (-0.2, 0.3)
+                        } : new (double X, double Y)[]
                         {
                             (-0.08, -0.12), (0.24, -0.12), (0.17, 0.2), (0.42, 0.33), (0.45, 0.55), (0.24, 0.8), (-0.12, 0.96), (-0.5, 1.0),
                             (-0.52, 0.92), (-0.18, 0.84), (0.06, 0.7), (0.14, 0.52), (0.06, 0.42), (-0.14, 0.36)
-                        }.Select(q => ((int)(foot + q.X * size), (int)(baseRect.YMax + q.Y * size))).ToArray());
+                        }).Select(q => ((int)(foot + q.X * size), (int)(baseRect.YMax + q.Y * size))).ToArray());
                     }
                     resultContours.Add(drawn);
                 }

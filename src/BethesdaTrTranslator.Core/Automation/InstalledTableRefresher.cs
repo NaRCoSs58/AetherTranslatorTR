@@ -149,7 +149,7 @@ namespace BethesdaTrTranslator.Core.Automation
 
             var changed = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
             foreach (var t in tables.Where(t => t.Touched[0])) changed[t.Rel] = StringsFileCodec.Write(t.Entries, t.Kind, enc);
-            if (profile.GameType == GameType.SkyrimSE && RefreshedFont(profile, data, manifest) is { } font) { changed[profile.FontSwfRelativePath] = font; report.FontUpdated = true; }
+            if (profile.GameType is GameType.SkyrimSE or GameType.Fallout4 && RefreshedFont(profile, data, installPath) is { } font) { changed[profile.FontSwfRelativePath] = font; report.FontUpdated = true; }
             report.Files = changed.Count;
             report.Lines = report.Changes.Count;
             if (!write) return report;
@@ -162,7 +162,11 @@ namespace BethesdaTrTranslator.Core.Automation
                     string target = Path.Combine(data, rel), copy = Path.Combine(backup, rel);
                     Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
                     if (!File.Exists(copy)) File.Copy(target, copy);
+                    string old = BackupManager.ComputeSha256(File.ReadAllBytes(target));
                     File.WriteAllBytes(target, bytes);
+                    // Dosya eski bir kurulumun kaydındaysa o kayıt da güncellenir; yoksa sonraki düzeltme dosyayı yabancı sanır.
+                    foreach (var other in BackupManager.ListBackups(installPath).Where(m => m.BackupId != manifest.BackupId && m.Files.Any(f => f.RelativeDataPath.Equals(rel, StringComparison.OrdinalIgnoreCase) && old.Equals(f.InstalledSha256, StringComparison.OrdinalIgnoreCase))))
+                        BackupManager.RecordInstalledFileHashes(other, new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase) { [rel] = bytes });
                 }
                 BackupManager.RecordInstalledFileHashes(manifest, changed);
             }
@@ -251,13 +255,15 @@ namespace BethesdaTrTranslator.Core.Automation
             return found;
         }
 
-        private static byte[]? RefreshedFont(GameProfile profile, string data, BackupManifest manifest)
+        private static byte[]? RefreshedFont(GameProfile profile, string data, string installPath)
         {
             string path = Path.Combine(data, profile.FontSwfRelativePath), arch = Path.Combine(data, profile.FontArchiveName);
-            var record = manifest.Files.FirstOrDefault(f => string.Equals(f.RelativeDataPath, profile.FontSwfRelativePath, StringComparison.OrdinalIgnoreCase));
-            if (record == null || !File.Exists(path) || !File.Exists(arch)) return null;
+            // Font eski bir kurulumda yazılmış olabilir; kaydı hangi kurulumdaysa oradan aranır.
+            var records = BackupManager.ListBackups(installPath).SelectMany(m => m.Files).Where(f => string.Equals(f.RelativeDataPath, profile.FontSwfRelativePath, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (records.Count == 0 || !File.Exists(path) || !File.Exists(arch)) return null;
             byte[] now = File.ReadAllBytes(path);
-            if (!string.Equals(BackupManager.ComputeSha256(now), record.InstalledSha256, StringComparison.OrdinalIgnoreCase)) return null;
+            string sha = BackupManager.ComputeSha256(now);
+            if (!records.Any(r => string.Equals(sha, r.InstalledSha256, StringComparison.OrdinalIgnoreCase))) return null;
             using var reader = ArchiveFactory.Open(arch);
             if (!reader.Contains(profile.FontSwfRelativePath)) return null;
             var (patched, rep) = SwfTurkishFontPatcher.PatchTurkishGlyphs(reader.ReadFile(profile.FontSwfRelativePath), regenerate: true);
