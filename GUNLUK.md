@@ -45,6 +45,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Oyunun küçük kahramanları:** ilkbahar, yaz ve sonbaharda kardan adamın yerine 13 kahraman gezer; oyununa göre giyinir, düşmanından kaçar ve onunla dövüşür. Çizimler bu program için yapıldı. Kışın kardan adam kalır.
 - **Fallout 76 Türkçesi:** kullanıcının indirdiği yamadan yalnız `Data\strings` içine kurulur; oyun güncellemesini kendisi izler, bozuk etiketleri ve eski değerleri onarır, yeni satırları sessizce çevirir. Oyunda henüz denenmedi.
 - **OStim Türkçesi ayrı katmanda:** modun dört İngilizce dil dosyası aslında kalır. Sahne, yer, gezinme, istatistik ve ayar menüsü yazıları elle yeniden yazıldı ("Kuyruk İşi", "Yalan Söylemek" gibi kaba çeviriler gitti). Oyunda denenmedi.
 - **OStim ek paketleri:** Anchor Align menüsünün 216 yazısı ayrı Türkçe dosyada; Survivor Series konuşmalarında 275 yanlış satır için düzeltme.

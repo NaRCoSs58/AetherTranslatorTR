@@ -26,14 +26,44 @@ namespace BethesdaTrTranslator.Core.Performance
 
         public sealed class Report
         {
-            public int Lines { get; set; }
-            public int Turkish { get; set; }
-            public int KeptFromMods { get; set; }
+            /// <summary>Data\strings tablolarının satırları; aşağıdaki parçaların toplamı tam olarak budur.</summary>
+            public Parts Texts { get; } = new();
+            /// <summary>Menü dosyasının satırları (arayüz paketine girer).</summary>
+            public Parts Menu { get; } = new();
+            public int Lines => Texts.Total;
+            public int Turkish => Texts.Translated;
+            public int KeptFromMods => Texts.Mod;
             public int Unsafe { get; set; }
             /// <summary>Çevrilmeyi bekleyen farklı İngilizce metinler (geliştirici adları sayılmaz).</summary>
             public HashSet<string> Waiting { get; } = new(StringComparer.Ordinal);
             public List<string> OldTables { get; } = new();
             public List<string> Notes { get; } = new();
+        }
+
+        /// <summary>Her satır yalnız bir parçada sayılır.</summary>
+        public sealed class Parts
+        {
+            public int Translated { get; set; }
+            public int Waiting { get; set; }      // çevrilecek, henüz çevrilmedi
+            public int Refused { get; set; }      // çevirisi güvenli çıkmadı, İngilizce duruyor
+            public int Names { get; set; }        // kişi, yer, marka adı ya da kısaltma: özgün kalır
+            public int Internal { get; set; }     // geliştiricinin iç adı: oyunda görünmez
+            public int NoText { get; set; }       // boş, sayı ya da işaret
+            public int Mod { get; set; }          // kurulu modun kendi yazısı
+            public int Total => Translated + Waiting + Refused + Names + Internal + NoText + Mod;
+            /// <summary>Çevrilmesi gereken satırların yüzde kaçı Türkçe.</summary>
+            public double Percent => Translated + Waiting + Refused == 0 ? 100 : 100.0 * Translated / (Translated + Waiting + Refused);
+            public override string ToString() => $"çevrildi {Translated:N0}, bekliyor {Waiting:N0}, güvenli çevrilemedi {Refused:N0}, özgün kalan ad {Names:N0}, iç ad {Internal:N0}, yazısız {NoText:N0}, mod yazısı {Mod:N0}";
+
+            internal void Add(string english, Row? row)
+            {
+                if (row is { Turkish.Length: > 0 }) Translated++;
+                else if (!Regex.IsMatch(english, @"\p{L}{2}")) NoText++;
+                else if (!IsVisible(english)) Internal++;
+                else if (row == null) Waiting++;
+                else if (english.Length > 60 || Word.Matches(english).Count(w => !SmallWords.Contains(w.Value)) > 3) Refused++;
+                else Names++;
+            }
         }
 
         public enum KeepResult { NotInstalled, Current, Busy, Renewed }
@@ -133,7 +163,11 @@ namespace BethesdaTrTranslator.Core.Performance
                 if (name == Menu)
                 {
                     foreach (var (id, english) in rows)
-                        if (IsVisible(english) && !(table != null && table.TryGetValue(id, out var row) && row.English == english)) report.Waiting.Add(english);
+                    {
+                        var row = table != null && table.TryGetValue(id, out var r) && r.English == english ? r : null;
+                        report.Menu.Add(english, row);
+                        if (row == null && IsVisible(english)) report.Waiting.Add(english);
+                    }
                     continue; // menü yazıları Data\strings'e değil, ayrı arayüz paketine girer
                 }
                 var mods = ModRows(install, app, state, name, rows, table, report);
@@ -141,16 +175,16 @@ namespace BethesdaTrTranslator.Core.Performance
                 foreach (var (id, english) in rows)
                 {
                     string text = english;
-                    if (mods.TryGetValue(id, out var mod)) { text = mod; report.KeptFromMods++; }
-                    else if (table != null && table.TryGetValue(id, out var row) && row.English == english)
+                    if (mods.TryGetValue(id, out var mod)) { text = mod; report.Texts.Mod++; }
+                    else
                     {
-                        if (row.Turkish.Length > 0) { text = row.Turkish; report.Turkish++; }
+                        var row = table != null && table.TryGetValue(id, out var r) && r.English == english ? r : null;
+                        report.Texts.Add(english, row);
+                        if (row is { Turkish.Length: > 0 }) text = row.Turkish;
+                        else if (row == null && IsVisible(english)) report.Waiting.Add(english);
                     }
-                    else if (IsVisible(english)) report.Waiting.Add(english);
-                    else report.Turkish++; // çevrilecek yazı yok: sayı, boşluk ya da oyunda görünmeyen geliştirici adı
                     result.Add(new StringsEntry { Id = id, Text = text });
                 }
-                report.Lines += rows.Count;
                 var kind = StringsFileCodec.DetectKind(name);
                 byte[] bytes = StringsFileCodec.Write(result, kind, Utf8);
                 var back = StringsFileCodec.Read(bytes, kind, Utf8);

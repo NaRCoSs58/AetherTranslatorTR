@@ -3096,10 +3096,11 @@ namespace BethesdaTrTranslator.App
         public async Task RenderUiPreviewSnapshotsAsync(string outputDir)
         {
             Directory.CreateDirectory(outputDir);
-            async Task CaptureAsync(string name)
+            async Task CaptureAsync(string name, Action? pose = null)
             {
                 await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
                 await Task.Delay(180);
+                if (pose != null) { pose(); await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render); }
                 int w = Math.Max(1180, (int)ActualWidth);
                 int h = Math.Max(780, (int)ActualHeight);
                 var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
@@ -3148,6 +3149,16 @@ namespace BethesdaTrTranslator.App
                 await CaptureAsync($"01g_kardan_{hat}.png");
             }
             var man = _portalSnowman!;
+            SeasonField.Theme = SeasonTheme.Spring;
+            foreach (var hero in Snowman.Heroes)
+            {
+                _snowmanGame = hero.Game;
+                await Task.Delay(120);
+                foreach (var mood in new[] { Snowman.Mood.Wave, Snowman.Mood.Flee, Snowman.Mood.Fight }) await CaptureAsync($"01k_{Array.IndexOf(Snowman.Heroes, hero):00}_{mood}.png", () => man.Pose(hero.Name, mood));
+            }
+            SeasonField.Theme = SeasonTheme.NewYear;
+            _snowmanGame = AppVisualMode.Fallout76;
+            await Task.Delay(200);
             var said = new List<string>();
             foreach (var g in new[] { AppVisualMode.Skyrim, AppVisualMode.Fallout4, AppVisualMode.FalloutNV, AppVisualMode.Fallout3, AppVisualMode.OblivionClassic, AppVisualMode.OblivionRemastered, AppVisualMode.Fallout76 })
             {

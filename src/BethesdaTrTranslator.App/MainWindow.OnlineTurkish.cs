@@ -43,7 +43,7 @@ namespace BethesdaTrTranslator.App
                     return OnlineTurkish.Install(install, _appDataRoot);
                 });
                 _onlineTranslated = default;
-                AppendLog($"Fallout 76: Türkçe yama kuruldu ({report.Turkish:N0}/{report.Lines:N0} satır). Kalan {report.Waiting.Count:N0} yazı arka planda çevrilecek; oyun güncellenince yama kendiliğinden yenilenir.");
+                AppendLog($"Fallout 76: Türkçe yama kuruldu; çevrilecek yazıların %{report.Texts.Percent:0.0}'i Türkçe. {report.Lines:N0} satır: {report.Texts}. Kalan {report.Waiting.Count:N0} yazı arka planda çevrilecek; oyun güncellenince yama kendiliğinden yenilenir.");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
             {
@@ -79,7 +79,7 @@ namespace BethesdaTrTranslator.App
                     var (result, report) = await Task.Run(() => OnlineTurkish.Keep(install, _appDataRoot, force: _onlineFresh));
                     if (result == OnlineTurkish.KeepResult.Renewed)
                     {
-                        AppendLog($"Fallout 76: Türkçe metinler oyunun güncel sürümüne göre yenilendi ({report!.Turkish:N0}/{report.Lines:N0} satır).");
+                        AppendLog($"Fallout 76: Türkçe metinler oyunun güncel sürümüne göre yenilendi (%{report!.Texts.Percent:0.0}; {report.Texts}).");
                         if (!_onlineFresh) _onlineTranslated = default; // oyun güncellendi: yeni satırlar beklemeden çevrilir
                         _onlineFresh = false;
                     }

@@ -10,11 +10,11 @@ namespace BethesdaTrTranslator.App
 {
     /// <summary>
     /// Kışın alt kenarda gezen kardan adam. Tıklanınca kaçar, kaçarken yakalanırsa dağılır, yeniden toplanıp el sallar.
-    /// Başlığı oyuna göre değişir; bütün çizim bu dosyadadır, hiçbir oyunun karakteri ya da simgesi kullanılmaz.
+    /// Başlığı oyuna göre değişir. İlkbahar, yaz ve sonbaharda yerini oyunun küçük kahramanı alır (Snowman.Heroes.cs).
     /// </summary>
-    internal sealed class Snowman : FrameworkElement
+    internal sealed partial class Snowman : FrameworkElement
     {
-        internal enum Mood { Walk, Rest, Flee, Burst, Gather, Wave }
+        internal enum Mood { Walk, Rest, Flee, Burst, Gather, Wave, Fight }
         private struct Shard { public double X, Y, Vx, Vy, Size, Spin; public bool Ice; }
 
         private const double HalfWidth = 32;
@@ -52,6 +52,8 @@ namespace BethesdaTrTranslator.App
         private static bool NewYear => SeasonField.Resolve(SeasonField.Theme, DateTime.Now) == SeasonTheme.NewYear;
         // Otomatikte yılbaşından sonra görünmez; Ayarlar'dan Yılbaşı ya da Kış seçilince geri gelir.
         private static bool Winter => SeasonField.Theme == SeasonTheme.Auto ? DateTime.Now.Month == 12 || NewYear : NewYear || SeasonField.Theme == SeasonTheme.Winter;
+        private static bool Warm => SeasonField.Resolve(SeasonField.Theme, DateTime.Now) is SeasonTheme.Spring or SeasonTheme.Summer or SeasonTheme.Autumn;
+        private static bool Present => Winter || Warm;
         private double Ground => ActualHeight - _floor;
         private double MinX => _span.Left + HalfWidth + 6;
         private double MaxX => Math.Max(MinX + 1, _span.Right - HalfWidth - 6);
@@ -60,7 +62,7 @@ namespace BethesdaTrTranslator.App
 
         private void Tick()
         {
-            if (!Winter) { if (_drawn) InvalidateVisual(); return; }
+            if (!Present) { if (_drawn) InvalidateVisual(); return; }
             if (!_allowed() || ActualWidth < 200) return;
             _span = _room();
             if (!Fits) { if (_drawn) InvalidateVisual(); return; }
@@ -76,8 +78,9 @@ namespace BethesdaTrTranslator.App
             _time += dt;
             _moodTime += dt;
             var game = _game();
-            if (_x < 0) { _x = MinX + (MaxX - MinX) * 0.82; _hat = game; Say(game == AppVisualMode.Bethesda ? SnowmanTalk.Greeting(NewYear, _said) : SnowmanTalk.Game(game, _said), 8); }
-            else if (game != _hat) { _hat = game; if (game != AppVisualMode.Bethesda && State is not (Mood.Burst or Mood.Gather)) Say(SnowmanTalk.Game(game, _said), 6); }
+            if (SnowmanTalk.Hero != Warm) { SnowmanTalk.Hero = Warm; _sayUntil = _time; _nextTalk = _time + 2; PickHero(); }
+            if (_x < 0) { _x = MinX + (MaxX - MinX) * 0.82; _hat = game; PickHero(); Say(game == AppVisualMode.Bethesda ? SnowmanTalk.Greeting(NewYear, _said) : SnowmanTalk.Game(game, _said), 8); }
+            else if (game != _hat) { _hat = game; PickHero(); if (game != AppVisualMode.Bethesda && State is not (Mood.Burst or Mood.Gather)) Say(SnowmanTalk.Game(game, _said), 6); }
             else if (_next is { } n && !Talking && State is not (Mood.Burst or Mood.Gather or Mood.Flee)) { _next = null; Say(n.Text, n.Seconds, n.Link); }
             else if (_time > _nextTalk && State is Mood.Walk or Mood.Rest) Say(SnowmanTalk.For(_hat, NewYear, _said), 8);
             switch (State)
@@ -86,7 +89,8 @@ namespace BethesdaTrTranslator.App
                 case Mood.Walk:
                     _facing = _target > _x ? 1 : -1;
                     _x += _facing * 30 * dt;
-                    if (Math.Abs(_target - _x) < 2) Go(Rng.Next(3) == 0 ? Mood.Wave : Mood.Rest, 1.6 + Rng.NextDouble() * 3);
+                    if (Math.Abs(_target - _x) < 2 && Warm && Rng.Next(3) == 0) { _facing = MaxX - _x > _x - MinX ? 1 : -1; Go(Mood.Fight, 3.6); }
+                    else if (Math.Abs(_target - _x) < 2) Go(Rng.Next(3) == 0 ? Mood.Wave : Mood.Rest, 1.6 + Rng.NextDouble() * 3);
                     break;
                 case Mood.Flee:
                     _x += _facing * 330 * dt;
@@ -104,7 +108,7 @@ namespace BethesdaTrTranslator.App
                     break;
                 default:
                     if (_moodTime <= _until) break;
-                    if (State == Mood.Gather) { Go(Mood.Wave, 3.2); Say(SnowmanTalk.Return(NewYear, _said), 5); break; }
+                    if (State == Mood.Gather) { PickHero(); Go(Mood.Wave, 3.2); Say(SnowmanTalk.Return(NewYear, _said), 5); break; }
                     _target = MinX + Rng.NextDouble() * (MaxX - MinX);
                     Go(Mood.Walk, 0);
                     break;
@@ -159,7 +163,7 @@ namespace BethesdaTrTranslator.App
         // Yalnız gövdesi tıklanır; altındaki düğmeler çalışmaya devam eder.
         protected override HitTestResult? HitTestCore(PointHitTestParameters p) =>
             _drawn && _link != null && Talking && _bubble.Contains(p.HitPoint) ? new PointHitTestResult(this, p.HitPoint) :
-            Winter && Fits && _allowed() && State is not (Mood.Burst or Mood.Gather) && Math.Abs(p.HitPoint.X - _x) < HalfWidth - 2 && p.HitPoint.Y < Ground && p.HitPoint.Y > Ground - Height0 + 8 ? new PointHitTestResult(this, p.HitPoint) : null;
+            Present && Fits && _allowed() && State is not (Mood.Burst or Mood.Gather) && Math.Abs(p.HitPoint.X - _x) < HalfWidth - 2 && p.HitPoint.Y < Ground && p.HitPoint.Y > Ground - Height0 + 8 ? new PointHitTestResult(this, p.HitPoint) : null;
 
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
@@ -172,8 +176,16 @@ namespace BethesdaTrTranslator.App
 
         protected override void OnRender(DrawingContext dc)
         {
-            _drawn = Winter && _x >= 0 && Fits;
+            _drawn = Present && _x >= 0 && Fits;
             if (!_drawn) return;
+            // Yaratık boş aralığın dışına, yazıların üstüne taşmaz.
+            dc.PushClip(new RectangleGeometry(new Rect(_span.Left, 0, Math.Max(0, _span.Right - _span.Left), ActualHeight)));
+            dc.PushTransform(new TranslateTransform(_x, Ground));
+            dc.PushTransform(new ScaleTransform(Zoom, Zoom));
+            if (Warm) DrawFoe(dc);
+            dc.Pop();
+            dc.Pop();
+            dc.Pop();
             dc.PushTransform(new TranslateTransform(_x, Ground));
             dc.PushTransform(new ScaleTransform(Zoom, Zoom));
             if (State == Mood.Burst) DrawBurst(dc);
@@ -263,6 +275,7 @@ namespace BethesdaTrTranslator.App
 
         private void DrawBody(DrawingContext dc)
         {
+            if (Warm) { DrawHero(dc); return; }
             bool flee = State == Mood.Flee, moving = flee || State == Mood.Walk && !Talking;
             double hop = moving ? Math.Abs(Math.Sin(_time * (flee ? 13 : 5))) * (flee ? 11 : 3.5) : 0;
             double lean = flee ? _facing * 10 : moving ? Math.Sin(_time * 5) * 3 : State == Mood.Wave ? Math.Sin(_time * 4) * 2 : 0;
@@ -333,11 +346,12 @@ namespace BethesdaTrTranslator.App
             if (k < 1)
             {
                 dc.PushOpacity(1 - k);
-                dc.DrawEllipse(Flash, null, new Point(0, -40), 26 + k * 70, 26 + k * 70);
+                dc.DrawEllipse(Warm ? Puff : Flash, null, new Point(0, -40), 26 + k * 70, 26 + k * 70);
                 dc.DrawEllipse(null, Ring, new Point(0, -34), 18 + k * 90, 10 + k * 42);
                 dc.Pop();
             }
             DrawShards(dc, 0, fade);
+            if (Warm) return;
             dc.PushTransform(new TranslateTransform(0, Math.Min(-6, -76 - 190 * t + 210 * t * t)));
             dc.PushTransform(new RotateTransform(Math.Min(360, t * 380) * _facing, 0, -8));
             Part(dc, "sapka_" + HatOf(_hat, DateTime.Now), -29, 30, 58, 46);
@@ -365,7 +379,7 @@ namespace BethesdaTrTranslator.App
                 dc.PushTransform(new TranslateTransform(s.X * (1 - home), s.Y * (1 - home) - 30 * home));
                 dc.PushTransform(new RotateTransform(s.Spin + (s.Y < 0 ? _moodTime * 300 : 0)));
                 dc.PushTransform(new ScaleTransform(size, size));
-                if (s.Ice) Part(dc, "buz", -7, 11, 14, 22); else Part(dc, "kar", -10, 10, 20, 20);
+                if (Warm) dc.DrawEllipse(s.Ice ? C(_hero.Trim) : Puff, null, new Point(0, 0), 9, 9); else if (s.Ice) Part(dc, "buz", -7, 11, 14, 22); else Part(dc, "kar", -10, 10, 20, 20);
                 dc.Pop(); dc.Pop(); dc.Pop();
             }
             dc.Pop();
