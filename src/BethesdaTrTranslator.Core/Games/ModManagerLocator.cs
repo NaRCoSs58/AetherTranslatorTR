@@ -393,6 +393,7 @@ namespace BethesdaTrTranslator.Core.Games
         public static List<ManagedMod> DiscoverDataMods(GameProfile profile, string installPath)
         {
             var result = new List<ManagedMod>();
+            if (profile.GameType == GameType.Fallout76) return result; // Data içindeki eklentiler (NW.esm) Bethesda'nındır
             string dataDir = Path.Combine(installPath, "Data");
             if (!System.IO.Directory.Exists(dataDir)) return result;
             var deployment = ReadVortexDeployment(installPath);

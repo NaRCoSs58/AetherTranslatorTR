@@ -38,6 +38,9 @@ namespace BethesdaTrTranslator.Tests
             Assert.Equal("Acik", Assert.Single(OnlineMods.Discover(_root, false, _root)).Name);
             Assert.Equal(2, OnlineMods.Discover(_root, true, _root).Count);
             Assert.DoesNotContain(ModManagerLocator.Discover(GameCatalog.Fallout76, _root), m => m.Manager == "MO2");
+            Directory.CreateDirectory(Path.Combine(_root, "Data"));
+            File.WriteAllBytes(Path.Combine(_root, "Data", "NW.esm"), new byte[4]); // oyunun kendi dosyası mod sayılmaz
+            Assert.Empty(ModManagerLocator.DiscoverDataMods(GameCatalog.Fallout76, _root));
         }
 
         [Theory]
