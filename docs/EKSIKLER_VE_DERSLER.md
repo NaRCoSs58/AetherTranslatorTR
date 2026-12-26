@@ -317,6 +317,11 @@ AÇIK KALANLAR:
 - Düzeltme oyun içinde, uzun oturumda henüz ölçülmedi.
 - Kullanıcı bilgisayardayken oyuna fare ya da tuş gönderen deneme yapılmaz; fare kendi kendine kayıyor sanılır.
 
+## Vortex modları (26.12.2026)
+
+- Vortex'in kurduğu modu oyun klasöründen silmek yetmez: Vortex listesi eski kalır ve sonraki dağıtımda dosya geri gelir. Açma, kapama ve kaldırma Vortex eklentisiyle (`tools\vortex`) yapılır.
+- Vortex yalnız o an açık olan oyuna dağıtım yapar; başka oyunun modunda kullanıcıya dağıtması söylenir.
+
 ## Fallout 76 modları (26.12.2026)
 
 - Fallout 76 Mod Organizer kullanmaz; mod listesi Quick Configuration'ın `Mods\managed.xml` dosyasındadır (`Pending isEnabled`).

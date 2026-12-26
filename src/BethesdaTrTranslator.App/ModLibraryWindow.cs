@@ -387,6 +387,18 @@ public sealed class ModLibraryWindow : Window
             toggle.HorizontalAlignment = HorizontalAlignment.Left;
             text.Children.Add(toggle);
         }
+        if (mod.Manager == "Vortex" && _gameType is { } vortexGame && VortexBridge.VortexExe() != null)
+        {
+            var row = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+            var onOff = MakeButton(mod.Enabled ? "Devre dışı bırak" : "Etkinleştir", (_, _) => _ = VortexAsync(mod.Enabled ? VortexAction.Disable : VortexAction.Enable, mod, title, vortexGame));
+            onOff.Margin = new Thickness(0, 0, 8, 0);
+            var remove = MakeButton("Kaldır", (_, _) => _ = VortexAsync(VortexAction.Remove, mod, title, vortexGame));
+            remove.Margin = new Thickness(0);
+            onOff.ToolTip = remove.ToolTip = "Değişikliği Vortex yapar; Vortex listesi ve oyun aynı kalır.";
+            row.Children.Add(onOff);
+            row.Children.Add(remove);
+            text.Children.Add(row);
+        }
         if (meta.NexusId > 0)
         {
             var page = MakeButton("Nexus sayfası", (_, _) =>
@@ -483,6 +495,55 @@ public sealed class ModLibraryWindow : Window
         Background = Brush(bg), CornerRadius = new CornerRadius(0), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(0, 0, 6, 0),
         Child = new TextBlock { Text = text, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush(fg) }
     };
+
+    private bool _vortexBusy;
+
+    /// <summary>Modu Vortex'e açtırır, kapattırır ya da kaldırtır. Vortex kapalıysa açar; oyun açıkken hiçbir şey yapmaz.</summary>
+    private async Task VortexAsync(VortexAction action, ManagedMod mod, string title, BethesdaTrTranslator.Core.Models.GameType gameType)
+    {
+        const string head = "Vortex";
+        void Say(string message, MessageBoxImage icon = MessageBoxImage.Information) => MessageBox.Show(this, message, head, MessageBoxButton.OK, icon);
+        if (_vortexBusy) { Say("Önceki istek sürüyor. Bitince yeniden dene."); return; }
+        var profile = BethesdaTrTranslator.Core.Games.GameCatalog.GetByType(gameType);
+        if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(profile)) { Say("Oyun açık. Oyunu kapatıp yeniden dene.", MessageBoxImage.Warning); return; }
+        if (action == VortexAction.Remove && MessageBox.Show(this,
+                $"\"{title}\" Vortex'ten kaldırılsın mı?\n\nModun kurulu dosyaları silinir. İndirilen arşiv Vortex'in indirilenler listesinde kalır.",
+                head, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+
+        _vortexBusy = true;
+        try
+        {
+            bool changed = await Task.Run(() => VortexBridge.Install());
+            bool running = VortexBridge.IsVortexRunning();
+            if (running && (changed || !VortexBridge.IsReady()))
+            {
+                Say("Vortex bağlantısı kuruldu. Vortex'i bir kez kapatıp aç, sonra yeniden dene.");
+                return;
+            }
+            Notice(running ? $"Vortex çalışıyor: {title}" : "Vortex açılıyor. Bu ilk seferde bir dakika sürebilir.");
+            if (!running) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(VortexBridge.VortexExe()!) { UseShellExecute = true })?.Dispose();
+            var reply = await VortexBridge.SendAsync(action, GameDetector.GetVortexGameDomain(gameType), mod.Name, TimeSpan.FromMinutes(4));
+            if (!reply.Ok) { Say("Vortex isteği yapamadı: " + reply.Error, MessageBoxImage.Warning); return; }
+            string done = action switch { VortexAction.Enable => "etkinleştirildi", VortexAction.Disable => "devre dışı bırakıldı", _ => "kaldırıldı" };
+            Say($"\"{title}\" Vortex'te {done}." + (reply.Deployed ? string.Empty : $"\n\nOyuna da işlenmesi için Vortex'te {_gameName} oyununu açıp \"Modları Dağıt\" düğmesine bas." + (reply.Warning.Length > 0 ? "\n" + reply.Warning : string.Empty)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or System.Text.Json.JsonException or InvalidOperationException)
+        {
+            Say("Vortex'e ulaşılamadı: " + ex.Message, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _vortexBusy = false;
+            Notice(string.Empty);
+            _ = RefreshAsync();
+        }
+    }
+
+    private void Notice(string text)
+    {
+        _notice.Text = text;
+        _notice.Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private static Button MakeButton(string text, RoutedEventHandler click)
     {
