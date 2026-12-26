@@ -42,7 +42,9 @@ namespace BethesdaTrTranslator.App
                     if (patch != null) OnlineTurkish.Learn(install, _appDataRoot, patch);
                     return OnlineTurkish.Install(install, _appDataRoot);
                 });
-                _onlineTranslated = default;
+                string pack = await Task.Run(() => OnlineTurkish.BuildPack(install, _appDataRoot));
+                AppendLog($"Fallout 76: menü yazıları ve Türkçe harfler için paket hazır: {pack}. Quick Configuration'da bir kez mod olarak eklenip Deploy denir; sonra kendiliğinden yenilenir.");
+                System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{pack}\"")?.Dispose();                _onlineTranslated = default;
                 AppendLog($"Fallout 76: Türkçe yama kuruldu; çevrilecek yazıların %{report.Texts.Percent:0.0}'i Türkçe. {report.Lines:N0} satır: {report.Texts}. Kalan {report.Waiting.Count:N0} yazı arka planda çevrilecek; oyun güncellenince yama kendiliğinden yenilenir.");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
