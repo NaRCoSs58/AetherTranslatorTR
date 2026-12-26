@@ -3229,7 +3229,7 @@ namespace BethesdaTrTranslator.App
             // Klasör adı "uyari" ile bitiyorsa yalnız uyarı pencereleri çizilir.
             if (outputDir.EndsWith("uyari", StringComparison.OrdinalIgnoreCase)) { (Width, Height) = (1536, 824); PanelPortal.Visibility = Visibility.Collapsed; UpdateLayout(); await CaptureNoticesAsync(); await File.WriteAllTextAsync(Path.Combine(outputDir, "yanitlar.txt"), PressNotices()); return; }
             // "suslu" ile bitiyorsa yalnız ana menü, oyun kutuları ve özel gün süsleri çizilir.
-            if (outputDir.EndsWith("suslu", StringComparison.OrdinalIgnoreCase)) { await CaptureDecorAsync(CaptureAsync); return; }
+            if (outputDir.EndsWith("suslu", StringComparison.OrdinalIgnoreCase)) { await CaptureDecorAsync(f => CaptureAsync(f)); return; }
             await CaptureAsync("01_portal.png");
             var (oldWidth, oldHeight) = (Width, Height);
             (Width, Height) = (1536, 824); // 1920x1080 ekranda %125 ölçekle tam pencere
