@@ -44,6 +44,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Kendi kendine kapanan anahtarlar düzeldi:** oyun değiştirilirken önceki oyunun anahtarları yeni oyunun kaydına yazılıyordu. Artık her oyun kendi ayarını korur.
 - **Oyun kutucukları:** sol alttaki kareler için yeni kare resimler hazırlandı; figür ortada ve bütün, boş bant yok. Her çerçeve kendi oyununun renginde, fareyle üstüne gelince parlar.
 - **Oblivion Remastered yeni görünümde:** siyah ve kızıl renkler, düz yazı tipi, başlığın altında alevli süs. Eski Oblivion parşömen ve altın renklerinde kaldı. Rakamların farklı boyda çıkması (2025) düzeldi.
 - **New Vegas'a** iskambil işaretleri, **Fallout 76'ya** dönen Vault 76 çarkı ve güncel oyun sürümü eklendi.

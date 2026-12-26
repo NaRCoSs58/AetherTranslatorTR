@@ -1211,6 +1211,8 @@ namespace BethesdaTrTranslator.App
         {
             var activeProfile = _currentGame?.Profile;
             if (_loadingWorkspacePreferences || _currentGame?.Found != true || activeProfile == null || string.IsNullOrWhiteSpace(_currentGame.InstallPath)) return;
+            // Oyun değişirken ekranda bir an önceki oyunun anahtarları durur; yeni oyunun kaydı onlarla ezilmesin.
+            if (_preferencesOf != (activeProfile.GameType, _currentGame.InstallPath)) return;
             // Değerler şimdi (UI thread) alınır; disk yazımı debounce ile arka planda yapılır.
             var snapshot = new WorkspaceTranslationPreferences
             {
@@ -1249,6 +1251,7 @@ namespace BethesdaTrTranslator.App
             _prefsSaveTimer.Start();
         }
 
+        private (GameType, string)? _preferencesOf; // ekrandaki anahtarların ait olduğu oyun
         private readonly object _pendingPrefsLock = new();
         private (GameType Game, string Install, WorkspaceTranslationPreferences Prefs)? _pendingPrefs;
         private DispatcherTimer? _prefsSaveTimer;
@@ -1574,6 +1577,7 @@ namespace BethesdaTrTranslator.App
                 ChkSkipDragon.IsChecked = family == GameFamily.Skyrim && preferences.SkipSkyrimDragonLanguage;
             }
             finally { _loadingWorkspacePreferences = false; }
+            _preferencesOf = (result.Profile.GameType, result.InstallPath);
             if (!File.Exists(path)) SaveWorkspaceTranslationPreferences();
         }
 
@@ -1592,6 +1596,7 @@ namespace BethesdaTrTranslator.App
             const string portalIdentity = "portal";
             if (string.Equals(_activeWorkspaceIdentity, portalIdentity, StringComparison.OrdinalIgnoreCase)) return;
             _activeWorkspaceIdentity = portalIdentity;
+            _preferencesOf = null;
             _activeGameScopeRoot = null;
             _activeGameLogPath = null;
             _customGlossaryPath = null;
