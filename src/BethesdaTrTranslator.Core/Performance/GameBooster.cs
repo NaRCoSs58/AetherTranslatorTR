@@ -103,7 +103,7 @@ namespace BethesdaTrTranslator.Core.Performance
         public bool WindowsApplied => File.Exists(_windows);
 
         /// <summary>Windows'un kullanıcıya ait oyun ayarları: Oyun Modu açık, arka plan kaydı kapalı, oyunlar güçlü kartta.</summary>
-        public List<string> ApplyWindows(IEnumerable<string> gameExecutables, bool twoGpus)
+        public List<string> ApplyWindows(IEnumerable<string> gameExecutables, bool twoGpus, bool integratedDrivesScreen = true)
         {
             var done = new List<string>();
             var wanted = new List<(string Key, string Name, object Value, string Text)>
@@ -113,8 +113,10 @@ namespace BethesdaTrTranslator.Core.Performance
             };
             if (twoGpus)
                 wanted.AddRange(gameExecutables.Select(e => (@"Software\Microsoft\DirectX\UserGpuPreferences", e, (object)"GpuPreference=2;", $"{Path.GetFileName(e)} güçlü ekran kartına alındı")));
-            // Programın kendi canlı arka planı oyunun kartını yormasın: işlemcideki ekran birimiyle çizilir.
-            if (twoGpus && Environment.ProcessPath is { } self && Path.GetFileName(self).StartsWith("AetherTranslatorTR", StringComparison.OrdinalIgnoreCase))
+            // Programın kendi canlı arka planı oyunun kartını yormasın: işlemcideki ekran birimiyle çizilir. Ekran harici karta bağlıysa
+            // bu ters teper: her kare iki kart arasında kopyalanır ve uyuyan dahili birim uyanırken görüntü donar.
+            if (!integratedDrivesScreen) FreeSelf(done);
+            if (twoGpus && integratedDrivesScreen && Environment.ProcessPath is { } self && Path.GetFileName(self).StartsWith("AetherTranslatorTR", StringComparison.OrdinalIgnoreCase))
                 wanted.Add((@"Software\Microsoft\DirectX\UserGpuPreferences", self, "GpuPreference=1;", "program dahili ekran birimine alındı"));
             var old = Load<List<RegistryValue>>(_windows) ?? new();
             foreach (var w in wanted)
@@ -128,6 +130,16 @@ namespace BethesdaTrTranslator.Core.Performance
                 done.Add(w.Text);
             }
             return done;
+        }
+
+        /// <summary>Eski sürümün programı dahili birime alan satırını kaldırır; programın sonraki açılışında geçerlidir.</summary>
+        public static void FreeSelf(List<string>? done = null)
+        {
+            if (Environment.ProcessPath is not { } self || !Path.GetFileName(self).StartsWith("AetherTranslatorTR", StringComparison.OrdinalIgnoreCase)) return;
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\DirectX\UserGpuPreferences", writable: true);
+            if (key?.GetValue(self) as string != "GpuPreference=1;") return;
+            key.DeleteValue(self, false);
+            done?.Add("program ekranın bağlı olduğu karta alındı");
         }
 
         public int RestoreWindows()

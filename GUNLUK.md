@@ -44,6 +44,9 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Oyundaki "parça parça" takılmanın bir nedeni bulundu:** ekranı doğrudan harici karta bağlı dizüstülerde, boşta uyuyan dahili ekran birimi her uyandığında görüntü 80-100 ms donuyordu. Program artık oyun boyunca onu uyanık tutuyor. Fallout 4 ana menüsünde 19 saniyede 5 olan donma 25 saniyede 0 oldu; uzun oyun oturumunda henüz ölçülmedi.
+- **Akıcılık testi:** Game Optimizer'da yeni düğme. Ekranda gerçekten görünen kareleri sayar, izin istemez; oyun sürerken arka planda da kısa örnekler alır ve oyun kapanınca sonucu yazar. Fallout 76'da çalışmaz.
+- Ekran kartı boşken görülen takılma yüzünden grafik ayarı artık düşürülmüyor.
 - **Kendi kendine kapanan anahtarlar düzeldi:** oyun değiştirilirken önceki oyunun anahtarları yeni oyunun kaydına yazılıyordu. Artık her oyun kendi ayarını korur.
 - **Oyun kutucukları:** sol alttaki kareler için yeni kare resimler hazırlandı; figür ortada ve bütün, boş bant yok. Her çerçeve kendi oyununun renginde, fareyle üstüne gelince parlar.
 - **Oblivion Remastered yeni görünümde:** siyah ve kızıl renkler, düz yazı tipi, başlığın altında alevli süs. Eski Oblivion parşömen ve altın renklerinde kaldı. Rakamların farklı boyda çıkması (2025) düzeldi.

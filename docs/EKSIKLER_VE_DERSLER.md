@@ -307,6 +307,16 @@ AÇIK KALANLAR:
 - Kart adı yetmez: "RTX 3050" dizüstünde ve masaüstünde ayrı güçtedir. Masaüstü de kesintisiz güç kaynağıyla pil bildirebilir; önce kasa türüne bakılır.
 - Oyun içi sonuç henüz yeniden ölçülmedi.
 
+### Takılmanın kaynağı ölçüldü (26.12.2026, akşam)
+
+- Oyunun gönderdiği kare ile ekranda görülen kare aynı şey değildir. Oyun 60 kare üretirken ekranda 37 kare görüldü; aradaki fark 75-100 ms süren donmalardı. Bunu yalnız masaüstü kopyalama ölçümü (`ScreenPacing`) gösterir, FPS sayacı göstermez.
+- Neden: ekran doğrudan NVIDIA karta bağlı. Boştaki Intel birimi uyuyor; onu uyandıran her arka plan programı Windows'un görüntüyü birleştirmesini 80-100 ms durduruyor. Ana menüde aynı açılışta: normal 5 donma / 19 sn, birim uyanık tutulunca 0 / 25 sn, bırakınca yine 4 / 19 sn.
+- Suçlu çıkmayanlar, tek tek denendi: SCSKiller, oyun kolu taraması, NVIDIA güç kipi, grafik ayarı. Oyunun işlemci işi donma sırasında kesilmiyor.
+- Böyle bir dizüstünde programın kendisini Intel birimine almak ters teper; o satır artık yalnız ekran Intel'e bağlıysa yazılır.
+- 60 FPS, 144 Hz ekranda 2 ve 3 yenilemelik karelerle dağılır (hafif titreme). `iPresentInterval=1` düzgün ama 48 FPS verir. 60 Hz ekran + dikey eşitleme + sürücünün 60 sınırı birlikte 33 FPS'e düşürür; sınırsız 60 Hz denenmedi.
+- Düzeltme oyun içinde, uzun oturumda henüz ölçülmedi.
+- Kullanıcı bilgisayardayken oyuna fare ya da tuş gönderen deneme yapılmaz; fare kendi kendine kayıyor sanılır.
+
 ## Fallout 76 modları (26.12.2026)
 
 - Fallout 76 Mod Organizer kullanmaz; mod listesi Quick Configuration'ın `Mods\managed.xml` dosyasındadır (`Pending isEnabled`).

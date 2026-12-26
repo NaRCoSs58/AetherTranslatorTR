@@ -9,6 +9,7 @@
 //! yazılıdır; testler bu sözleşmeleri sınar.
 
 mod baslik;
+mod ekran;
 mod ffi;
 mod kare;
 mod olcum;

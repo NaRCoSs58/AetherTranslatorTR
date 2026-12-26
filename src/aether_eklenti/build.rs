@@ -17,14 +17,15 @@ fn vcvars() -> PathBuf {
 
 fn main() {
     println!("cargo:rerun-if-changed=cpp/olcum.cpp");
+    println!("cargo:rerun-if-changed=cpp/ekran.cpp");
     println!("cargo:rerun-if-changed=build.rs");
     let cikis = PathBuf::from(std::env::var("OUT_DIR").unwrap());
-    let kaynak = Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join(r"cpp\olcum.cpp");
+    let kaynak = Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("cpp");
     let betik = cikis.join("derle.bat");
     std::fs::write(
         &betik,
         format!(
-            "@chcp 65001 >nul\r\n@call \"{}\" >nul || exit /b 1\r\n@cl /nologo /utf-8 /c /O2 /MT /GR- /std:c++17 /permissive- /W4 /WX /Foolcum.obj \"{}\" || exit /b 1\r\n@lib /nologo /OUT:olcum.lib olcum.obj || exit /b 1\r\n",
+            "@chcp 65001 >nul\r\n@call \"{0}\" >nul || exit /b 1\r\n@cl /nologo /utf-8 /c /O2 /MT /GR- /std:c++17 /permissive- /W4 /WX \"{1}\\olcum.cpp\" \"{1}\\ekran.cpp\" || exit /b 1\r\n@lib /nologo /OUT:olcum.lib olcum.obj ekran.obj || exit /b 1\r\n",
             vcvars().display(),
             kaynak.display()
         ),
@@ -34,5 +35,7 @@ fn main() {
     assert!(sonuc.status.success(), "C++ derlenemedi:\n{}{}", String::from_utf8_lossy(&sonuc.stdout), String::from_utf8_lossy(&sonuc.stderr));
     println!("cargo:rustc-link-search=native={}", cikis.display());
     println!("cargo:rustc-link-lib=static=olcum");
-    println!("cargo:rustc-link-lib=advapi32");
+    for ad in ["advapi32", "user32", "d3d11", "dxgi"] {
+        println!("cargo:rustc-link-lib={ad}");
+    }
 }

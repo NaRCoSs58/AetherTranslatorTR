@@ -84,7 +84,7 @@ namespace BethesdaTrTranslator.App
         private PerformanceSettings _settings = new();
         private bool _loading, _busy;
 
-        public event Action? CloseRequested, FpsRequested, SettingsChanged;
+        public event Action? CloseRequested, FpsRequested, SmoothRequested, SettingsChanged;
         internal PerformanceSettings Settings => _settings;
 
         public PerformancePanel()
@@ -93,6 +93,7 @@ namespace BethesdaTrTranslator.App
             foreach (var g in new[] { _cpu, _gpu, _ram, _vram }) Gauges.Children.Add(g);
             CloseButton.Click += (_, _) => CloseRequested?.Invoke();
             FpsButton.Click += (_, _) => FpsRequested?.Invoke();
+            SmoothButton.Click += (_, _) => SmoothRequested?.Invoke();
             foreach (var b in new[] { PlayButton, ComparePlayButton, AutoPlayButton }) b.Click += (_, _) => Play();
             GameCombo.SelectionChanged += async (_, _) => await ShowLaunchAsync();
             LaunchCombo.SelectionChanged += (_, _) => ChooseLaunch();
@@ -286,6 +287,15 @@ namespace BethesdaTrTranslator.App
             ShowAdvice(LoadAdvisor.Explain(s, _hardware, frames, gameName));
         }
 
+        internal void ShowSmooth(string text, bool running = false)
+        {
+            SmoothText.Text = text;
+            SmoothText.Visibility = Visibility.Visible;
+            SmoothButton.IsEnabled = !running;
+        }
+
+        internal void ShowSmoothReady() => SmoothButton.IsEnabled = true;
+
         internal void ShowFpsState(string text, bool running)
         {
             FpsDetail.Text = text;
@@ -429,7 +439,7 @@ namespace BethesdaTrTranslator.App
         {
             if (_hardware == null) return;
             var exes = _games.SelectMany(g => g.Profile.ExecutableNames.Select(e => Path.Combine(g.Path, e))).Where(File.Exists).ToList();
-            var done = new GameBooster(_root).ApplyWindows(exes, _hardware.HasTwoGpus);
+            var done = new GameBooster(_root).ApplyWindows(exes, _hardware.HasTwoGpus, _hardware.IntegratedDrivesScreen);
             WindowsStatus.Text = done.Count == 0 ? "Hepsi zaten uygun durumda." : string.Join(", ", done.Take(3)) + (done.Count > 3 ? $" ve {done.Count - 3} oyun ayarı daha" : "") + ". Oyunlarda sonraki açılışta geçerli olur.";
         }
 

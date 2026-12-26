@@ -159,7 +159,11 @@
                                             <ComboBox x:Name="LaunchCombo" Height="30" DisplayMemberPath="Label" VerticalAlignment="Center" AutomationProperties.Name="Başlatma yolu"/>
                                         </DockPanel>
                                         <TextBlock x:Name="FpsDetail" Style="{StaticResource PerfText}" Text="Ölçüm kapalı. Windows, kare ölçümü için bir kez yönetici izni sorar; oyuna dokunulmaz."/>
-                                        <Button x:Name="FpsButton" Content="Yalnız ölçümü başlat" Style="{StaticResource SecondaryButton}" Padding="12,5" Margin="0,8,0,0" HorizontalAlignment="Left"/>
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <Button x:Name="FpsButton" Content="Yalnız ölçümü başlat" Style="{StaticResource SecondaryButton}" Padding="12,5" Margin="0,0,8,0"/>
+                                            <Button x:Name="SmoothButton" Content="Akıcılık testi" Style="{StaticResource SecondaryButton}" Padding="12,5" ToolTip="Oyun açıkken ekranda gerçekten görünen kareleri 20 saniye sayar; izin istemez."/>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="SmoothText" Style="{StaticResource PerfText}" Margin="0,8,0,0" Visibility="Collapsed"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                             <TextBlock Text="Oyun içi gösterge" Style="{StaticResource PerfText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                             <ComboBox x:Name="OverlayCombo" Height="30" Width="130" VerticalAlignment="Center" AutomationProperties.Name="Oyun içi gösterge">

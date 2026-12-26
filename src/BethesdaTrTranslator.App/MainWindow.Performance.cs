@@ -38,8 +38,14 @@ namespace BethesdaTrTranslator.App
         {
             _performance = PerformanceSettings.Load(_appDataRoot);
             _booster = new GameBooster(_appDataRoot);
+            if (!App.IsPreview) _ = Task.Run(() =>
+            {
+                var hardware = HardwareInfo.Detect();
+                if (hardware.HasTwoGpus && hardware.ScreenCard.Length > 0 && !hardware.IntegratedDrivesScreen) GameBooster.FreeSelf();
+            });
             PerfPanel.CloseRequested += () => PanelPerformanceOverlay.Visibility = Visibility.Collapsed;
             PerfPanel.FpsRequested += () => { if (_frameCts != null) _frameCts.Cancel(); else _ = MeasureFramesAsync(null); };
+            PerfPanel.SmoothRequested += async () => await TestSmoothAsync();
             PerfPanel.PlayRequested += async (profile, install, choice) => await PlayAsync(profile, install, choice);
             PerfPanel.ExtraModFolders = install => string.Equals(install, _currentGame?.InstallPath, StringComparison.OrdinalIgnoreCase) ? _extraModFolders.ToList() : new List<string>();
             PerfPanel.Backdrop = async (game, index) =>
@@ -161,14 +167,19 @@ namespace BethesdaTrTranslator.App
                         AppendLog(_boostBattery ? "Fiş çekildi: güç planı pile göre ayarlandı. Oyunun grafiği, oyunu kapatıp açınca hafifler." : "Fiş takıldı: güç planı eski hâline döndü. Oyunun grafiği, oyunu kapatıp açınca yükselir.");
                     }
                     if (now is { } playing && _recorder is { } recorder && _loadMonitor is { } monitor)
+                    {
                         recorder.Add(await Task.Run(() => monitor.Read(playing.Item2)), _frames.TryGetValue(playing.Item2, out var frames) ? frames : null);
+                        // Çevrim içi oyunun görüntüsü okunmaz.
+                        if (playing.Item1.GameType != GameType.Fallout76 && !_smoothBusy && DateTime.UtcNow >= _smoothDue) _ = SampleSmoothAsync(playing.Item2, recorder);
+                    }
                     return;
                 }
                 _runningGame = now;
                 if (before is { } closed)
                 {
-                    await Task.Run(() => _booster!.Stop());
+                    await Task.Run(() => { _booster!.Stop(); ScreenPacing.Rest(); });
                     CloseFpsOverlay();
+                    if (_recorder?.Screen is { } seen) { string told = ScreenPacing.Explain(seen, null); AppendLog($"{closed.Profile.DisplayName}: {told}"); PerfPanel.ShowSmooth(told); }
                     if (_steppedAside && WindowState == WindowState.Minimized) WindowState = _beforeGame;
                     _steppedAside = false;
                     var type = closed.Profile.GameType;
@@ -191,8 +202,10 @@ namespace BethesdaTrTranslator.App
                     string install = games.First(g => g.Item1 == opened.Item1).Item2;
                     var settings = await Task.Run(() => BestSettings.Current(opened.Item1.GameType, install, null, _hardware?.Now()));
                     _recorder = new SessionRecorder(settings, _hardware?.MainGpu, DateTime.Now, _hardware?.Now().CardKey);
+                    _smoothDue = DateTime.UtcNow.AddSeconds(90); // açılış ve yükleme ekranları ölçülmez
                     if (_performance.Boost)
                     {
+                        if (await Task.Run(ScreenPacing.KeepAwake)) AppendLog("Dahili ekran birimi oyun boyunca uyanık tutuluyor; uyanırken görüntüyü donduruyordu.");
                         var done = await Task.Run(() => _booster!.Start(opened.Item1.GameType, opened.Item2, _hardware?.IsLaptop == true));
                         _boostBattery = _hardware?.Now().OnBattery == true;
                         if (done.Count > 0) AppendLog($"{opened.Item1.DisplayName} açıldı; geçici destek: {string.Join(", ", done)}. Oyun kapanınca eski hâline döner.");
@@ -210,8 +223,44 @@ namespace BethesdaTrTranslator.App
             finally { _watching = false; }
         }
 
+        // ---- Akıcılık testi: ekranda gerçekten görünen kareler ----
+        private bool _smoothBusy;
+        private DateTime _smoothDue;
+
+        private async Task SampleSmoothAsync(int id, SessionRecorder recorder)
+        {
+            _smoothBusy = true;
+            try { if (await Task.Run(() => ScreenPacing.Measure(id, 15)) is { } s) recorder.Add(s); }
+            finally { _smoothDue = DateTime.UtcNow.AddMinutes(3); _smoothBusy = false; }
+        }
+
+        private async Task TestSmoothAsync()
+        {
+            if (_runningGame is not { } game) { PerfPanel.ShowSmooth("Önce oyunu aç, sonra bu düğmeye bas."); return; }
+            if (game.Profile.GameType == GameType.Fallout76) { PerfPanel.ShowSmooth("Fallout 76 çevrim içi olduğu için görüntüsü okunmaz."); return; }
+            if (_smoothBusy) { PerfPanel.ShowSmooth("Şu an arka planda ölçülüyor; birazdan yeniden dene."); return; }
+            _smoothBusy = true;
+            try
+            {
+                PerfPanel.ShowSmooth("Oyuna dön ve dolaş. Oyun öne gelince 20 saniye ölçülür.", running: true);
+                bool front = false;
+                for (int i = 0; i < 90 && !front && _runningGame?.Id == game.Id; i++) { await Task.Delay(1000); GetWindowThreadProcessId(GetForegroundWindow(), out uint owner); front = owner == game.Id; }
+                await Task.Delay(1500);
+                var s = front ? await Task.Run(() => ScreenPacing.Measure(game.Id, 20)) : null;
+                double? gpu = _loadMonitor is { } monitor ? (await Task.Run(() => monitor.Read(game.Id))).Gpu : null;
+                string text = s is { } r ? ScreenPacing.Explain(r, gpu) : front ? "Görüntü okunamadı. Programı kapatıp açtıktan sonra yeniden dene." : "Oyun öne gelmedi; ölçüm yapılmadı.";
+                PerfPanel.ShowSmooth(text);
+                AppendLog($"{game.Profile.DisplayName} akıcılık testi: {text}");
+            }
+            finally { _smoothBusy = false; PerfPanel.ShowSmoothReady(); }
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+
         private void StopPerformance()
         {
+            ScreenPacing.Rest();
             _loadTimer.Stop();
             _gameWatchTimer.Stop();
             try { if (_runningGame is { } g && _recorder?.Finish(DateTime.Now) is { } session) SessionLog.Add(g.Profile.GameType, _appDataRoot, session); }

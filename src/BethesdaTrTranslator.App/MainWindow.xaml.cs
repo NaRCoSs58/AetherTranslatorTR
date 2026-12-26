@@ -1542,7 +1542,8 @@ namespace BethesdaTrTranslator.App
                 {
                     EngineSelectionIndex = _userSettings.EngineSelectionIndex,
                     QualityProfileSelectionIndex = _userSettings.QualityProfileSelectionIndex,
-                    AllowAutomaticFallback = _userSettings.AllowAutomaticFallback
+                    AllowAutomaticFallback = _userSettings.AllowAutomaticFallback,
+                    LiteraryBookTranslation = true
                 };
             _loadingWorkspacePreferences = true;
             try
