@@ -362,6 +362,7 @@ namespace BethesdaTrTranslator.Core.Performance
             }
             var put = tables.ToDictionary(t => @"strings\" + t.Key, t => t.Value, StringComparer.OrdinalIgnoreCase);
             foreach (var (path, bytes) in PackFiles(install, memory).Where(f => f.Path.StartsWith(@"interface\", StringComparison.OrdinalIgnoreCase))) put[path] = bytes;
+            foreach (var (path, bytes) in Screens(install, app)) put[path] = bytes;
             string key = Sha(Utf8.GetBytes(Signature(kept) + string.Join("|", put.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + Sha(p.Value)))));
             if (ours && key == state.ArchiveKey) { state.ArchiveSeen = Signature(live); return; }
 
@@ -387,6 +388,22 @@ namespace BethesdaTrTranslator.Core.Performance
                 state.ArchiveSeen = Signature(live);
             }
             finally { if (File.Exists(temp)) File.Delete(temp); }
+        }
+
+        /// <summary>
+        /// Mağaza ve haber ekranı: ürün adını sunucu İngilizce gönderir, tablo okunmaz; ekranın kendisi listeden Türkçesini yazar. Ekran dosyası,
+        /// yapıldığı resmî dosya (yanındaki .sha) oyunda hâlâ aynıysa konur; oyun güncellenip ekran değiştiyse oyununki kalır.
+        /// </summary>
+        private static IEnumerable<(string Path, byte[] Bytes)> Screens(string install, string app)
+        {
+            string folder = Path.Combine(Root(app), "ekran"), source = Path.Combine(install, "Data", "SeventySix - Interface.ba2");
+            if (!Directory.Exists(folder) || !File.Exists(source)) yield break;
+            using var archive = ArchiveFactory.Open(source);
+            foreach (string file in Directory.GetFiles(folder, "*.swf"))
+            {
+                string path = @"interface\" + Path.GetFileName(file).ToLowerInvariant(), of = Path.ChangeExtension(file, ".sha");
+                if (File.Exists(of) && archive.Contains(path) && Sha(archive.ReadFile(path)).Equals(File.ReadAllText(of).Trim(), StringComparison.OrdinalIgnoreCase)) yield return (path, File.ReadAllBytes(file));
+            }
         }
 
         private static void CopyOver(string from, string to)
