@@ -378,11 +378,11 @@ namespace BethesdaTrTranslator.Core.Translation
                         return state;
                     }
 
-                    // 0. Fallout 4 menü anahtarları: topluluk yaması referansı (kalite denetiminden geçerse kullanılır).
-                    if (family == GameFamily.Fallout4 && entry.SourceKind == TextSourceKind.InterfaceText &&
+                    // 0. Fallout 4 ve Skyrim mod menüsü anahtarları: topluluk yaması referansı (kalite denetiminden geçerse kullanılır).
+                    if (entry.SourceKind == TextSourceKind.InterfaceText &&
                         !string.IsNullOrEmpty(entry.InterfaceKey) &&
-                        (CommunityUiReference.TryGet(entry.InterfaceKey, out string? commTr) ||
-                         CommunityUiReference.TryGet("$" + entry.InterfaceKey.TrimStart('$'), out commTr)))
+                        (CommunityUiReference.TryGet(family, entry.InterfaceKey, out string? commTr) ||
+                         CommunityUiReference.TryGet(family, "$" + entry.InterfaceKey.TrimStart('$'), out commTr)))
                     {
                         var cv = TranslationQualityGuard.Evaluate(entry.OriginalText, commTr, _glossary, family, out string commClean, entry.RecordType, entry.SubrecordType);
                         if ((cv == QualityVerdict.Clean || cv == QualityVerdict.FixedInPlace) && _names.Preserved(entry.OriginalText, commClean))

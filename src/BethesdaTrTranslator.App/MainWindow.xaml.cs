@@ -3028,7 +3028,6 @@ namespace BethesdaTrTranslator.App
         private void ShowOnlineGameArt()
         {
             if (_artworkService.OnlineEventImage is { } art && _artworkService.LoadImage(art) is { } picture) PortalFallout76Art.ImageSource = picture;
-            if (_artworkService.OnlineCoverImage is { } cover && _artworkService.LoadImage(cover, 300) is { } front) PortalFallout76Cover.ImageSource = front;
         }
 
         private void AdvanceBackdropSlide()
@@ -3115,6 +3114,12 @@ namespace BethesdaTrTranslator.App
             Opacity = 1;
             UpdateLayout();
             await CaptureAsync("01_portal.png");
+            var (oldWidth, oldHeight) = (Width, Height);
+            (Width, Height) = (1536, 824); // 1920x1080 ekranda %125 ölçekle tam pencere
+            await Task.Delay(700);
+            await CaptureAsync("01_portal_genis.png");
+            (Width, Height) = (oldWidth, oldHeight);
+            await Task.Delay(300);
 
             PanelSettingsOverlay.Visibility = Visibility.Visible;
             for (int i = 0; i < SettingsSections.Items.Count; i++)

@@ -45,10 +45,14 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Fallout 76 Türkçesi:** kullanıcının indirdiği yamadan yalnız `Data\strings` içine kurulur; oyun güncellemesini kendisi izler, bozuk etiketleri ve eski değerleri onarır, yeni satırları sessizce çevirir. Oyunda henüz denenmedi.
 - **OStim Türkçesi ayrı katmanda:** modun dört İngilizce dil dosyası aslında kalır. Sahne, yer, gezinme, istatistik ve ayar menüsü yazıları elle yeniden yazıldı ("Kuyruk İşi", "Yalan Söylemek" gibi kaba çeviriler gitti). Oyunda denenmedi.
 - **OStim ek paketleri:** Anchor Align menüsünün 216 yazısı ayrı Türkçe dosyada; Survivor Series konuşmalarında 275 yanlış satır için düzeltme.
 - **Mod taraması Türkçeyi kabul yolunu da buluyor:** modun kendi dil dosyası, modla gelen Türkçe metin, ayrı dosya ya da olağan yedekli çeviri. Güvenli yol yoksa o dosya İngilizce kalır ve nedeni yazılır.
 - **{} alanları:** modun oyunda doldurduğu alanı eksik ya da fazla olan menü satırı artık yazılmaz.
+- Oyun seçme ekranındaki kapaklar genişletildi: Skyrim ambleminin kanatları, Fallout 4'te Vault Boy'un iki kolu, Fallout 3'te silah ve zırh, New Vegas'ta kolcunun iki eli ve Fallout 76'daki figürler artık tam görünüyor. Sol menüdeki küçük oyun kartları da figüre göre ortalandı.
+- **OStim çevirisi iyileşti:** ayar menüsü hazır bir Türkçe yamadan, eksik satırlar ve sahne menüleri bizim düzeltmemizden; yaklaşık 690 satır daha doğal. Yamanın metinleri depoya ve indirme dosyasına konmadı, yalnız bilgisayarda kaynak olarak kullanılır.
+- **Kardan adam büyüdü:** seçim ekranında ve oyun seçildikten sonra aynı boydadır; üst şeridin çevresindeki boşluğu da kullanır; yazıların ve düğmelerin üstüne yine gelmez.
 
 ## 25.12.2026
 
