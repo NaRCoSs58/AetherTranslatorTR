@@ -122,10 +122,10 @@ namespace BethesdaTrTranslator.App
 
         private void ApplyModsSectionVisibility(GameType type)
         {
-            var vis = type == GameType.Fallout76 ? Visibility.Collapsed : Visibility.Visible;
-            ChkIncludeMods.Visibility = vis;
-            BtnStartMods.Visibility = vis;
-            if (ModLibraryRow != null) ModLibraryRow.Visibility = vis;
+            ChkIncludeMods.Visibility = BtnStartMods.Visibility = Visibility.Visible;
+            if (ModLibraryRow != null) ModLibraryRow.Visibility = Visibility.Visible;
+            // Fallout 76 modları yalnız düğmeye basılınca çevrilir; LOOT bu oyunu desteklemez.
+            ChkAlsoTranslateMods.Visibility = BtnLoot.Visibility = type == GameType.Fallout76 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         // Sessiz mod konuşmaları oyunun ve kurulu modların kayıtlarıyla tamamlanır; eklenen dosya sayısını döndürür.

@@ -306,3 +306,10 @@ AÇIK KALANLAR:
 - AMD ve Intel kartlarda sürücü sınırı yazılmıyor; program 60 Hz seçmeyi önerir.
 - Kart adı yetmez: "RTX 3050" dizüstünde ve masaüstünde ayrı güçtedir. Masaüstü de kesintisiz güç kaynağıyla pil bildirebilir; önce kasa türüne bakılır.
 - Oyun içi sonuç henüz yeniden ölçülmedi.
+
+## Fallout 76 modları (26.12.2026)
+
+- Fallout 76 Mod Organizer kullanmaz; mod listesi Quick Configuration'ın `Mods\managed.xml` dosyasındadır (`Pending isEnabled`).
+- `seventysix_en` metin tablosu değiştiren mod, mod çevirisine değil oyun çevirisine aittir.
+- Yalnız `.swf` içeren mod yazısını oyunun tablosundan alır; `.swf` içine gömülü yazı çevrilmiyor.
+- Pencere simgesi yazı tipi harfiyle yapılırsa %125 ölçekte bozulur; piksele oturan çizgi kullanılır.

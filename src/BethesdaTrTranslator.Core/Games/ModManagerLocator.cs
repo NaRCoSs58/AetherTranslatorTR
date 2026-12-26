@@ -76,7 +76,9 @@ namespace BethesdaTrTranslator.Core.Games
                 .Where(f => !string.IsNullOrWhiteSpace(f) && System.IO.Directory.Exists(f))
                 .ToList();
 
-            try { Add(DiscoverMo2(profile, installPath, extras, includeDisabled)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            // Fallout 76 Mod Organizer kullanmaz; modları Quick Configuration ve Vortex kurar.
+            if (profile.GameType == GameType.Fallout76) Add(OnlineMods.Discover(installPath, includeDisabled));
+            else try { Add(DiscoverMo2(profile, installPath, extras, includeDisabled)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             try { Add(DiscoverVortex(profile, installPath, extras, includeDisabled)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
             return mods;
         }

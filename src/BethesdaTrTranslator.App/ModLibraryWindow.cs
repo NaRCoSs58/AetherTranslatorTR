@@ -263,7 +263,7 @@ public sealed class ModLibraryWindow : Window
         if (stamp.Length > 0 && _itemCache.TryGetValue(key, out var hit)) return (m, hit.Meta, hit.Size, hit.Decision);
         var meta = m.PluginPath.Length > 0 ? ModMetadata.ReadLoosePlugin(m.PluginPath) : ModMetadata.Read(m.Directory);
         long size = m.PluginPath.Length > 0 ? new FileInfo(m.PluginPath).Length : DirSize(m.Directory);
-        var decision = ModTranslationAdvisor.Decide(meta, null, gameType);
+        var decision = gameType == BethesdaTrTranslator.Core.Models.GameType.Fallout76 ? OnlineMods.Decide(m.Name, m.Directory) : ModTranslationAdvisor.Decide(meta, null, gameType);
         if (stamp.Length > 0) _itemCache[key] = (meta, size, decision);
         return (m, meta, size, decision);
     }
@@ -322,6 +322,7 @@ public sealed class ModLibraryWindow : Window
         {
             "Vortex" => mod.Enabled ? "Vortex (oyunda etkin)" : "Vortex (oyuna dağıtılmamış / kapalı)",
             "MO2" => mod.Enabled ? "Mod Organizer 2 (etkin)" : "Mod Organizer 2 (kapalı)",
+            OnlineMods.Manager => mod.Enabled ? "Quick Configuration (etkin)" : "Quick Configuration (kapalı)",
             "Data" => "Data klasörü (yöneticisiz)",
             _ => mod.Manager
         };

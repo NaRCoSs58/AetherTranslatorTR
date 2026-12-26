@@ -293,7 +293,7 @@ namespace BethesdaTrTranslator.App
             StateChanged += (_, _) =>
             {
                 if (BtnWinMax != null)
-                    BtnWinMax.Content = WindowState == WindowState.Maximized ? "❐" : "□";
+                    WinMaxGlyph.Kind = WindowState == WindowState.Maximized ? CaptionGlyphKind.Restore : CaptionGlyphKind.Maximize;
             };
             SourceInitialized += (_, _) => { T("srcinit"); WindowMaximizeFix.Attach(this); T("srcinit-done"); };
             ContentRendered += (_, _) => T("content-rendered");
@@ -1111,6 +1111,7 @@ namespace BethesdaTrTranslator.App
                 AddToManagerPanel.Visibility = InstallModeCombo.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
             InstallModeDescriptionText.Text = InstallModeCombo.SelectedIndex switch
             {
+                1 when _onlineGame => "Bağımsız mod klasörü + ZIP hazırlanır; Quick Configuration ya da Vortex ile kurulur. Oyun dosyalarına dokunulmaz.",
                 1 => "Bağımsız mod klasörü + ZIP hazırlanır; MO2 profili varsa içine de kurulur. Oyun dosyalarına dokunulmaz.",
                 0 => "Çeviri sonunda oyun Data dosyalarına yedekli kurulum yapılır.",
                 _ => "Çıktı biçimini seçin."
@@ -1168,6 +1169,7 @@ namespace BethesdaTrTranslator.App
 
         private void ApplyTranslationFeatureVisibility(GameFamily family)
         {
+            ApplyManagerNames(family == GameFamily.Fallout76);
             ChkSkipDragon.Visibility = family == GameFamily.Skyrim ? Visibility.Visible : Visibility.Collapsed;
             ChkLiteraryBooks.Visibility = TranslationContextProfile.IsLiteraryBookSupported(family)
                 ? Visibility.Visible : Visibility.Collapsed;
@@ -1603,6 +1605,7 @@ namespace BethesdaTrTranslator.App
 
         private void UpdateModManagerStatus(GameProfile profile)
         {
+            if (profile.GameType == GameType.Fallout76) { UpdateOnlineManagerStatus(profile); return; }
             string? mo2 = GameDetector.DetectModOrganizerModsFolder(profile);
             string? vortex = GameDetector.DetectVortexDownloadsFolder(profile);
             string installPath = _currentGame?.InstallPath ?? string.Empty;
@@ -1714,7 +1717,7 @@ namespace BethesdaTrTranslator.App
                 case AppVisualMode.Fallout76:
                     HeaderAppTitle.Text = "FALLOUT 76";
                     ThemeModePillText.Text = "APPALACHIA • S.P.E.C.I.A.L.";
-                    HeaderTagline.Text = "Çevrimiçi güvenlik nedeniyle çeviri ve yama kullanılamaz";
+                    HeaderTagline.Text = "Çevrimiçi oyun • Vortex / Quick Configuration";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
                     titleLeft = Color.FromRgb(14, 15, 13);
@@ -3597,6 +3600,7 @@ namespace BethesdaTrTranslator.App
             ModScanSummaryText.Text = mods == 0
                 ? "Mod eklentisi bulunamadı."
                 : $"{mods} mod eklentisi bulundu (MO2: {mo2}, Vortex: {vortex}).";
+            if (profile.GameType == GameType.Fallout76) await ShowOnlineModsAsync(profile, game);
 
             FooterStatusText.Text = _currentGame.Profile.SupportsCreationClub
                 ? $"{_plugins.Count(p => !IsModPlugin(p))} oyun/DLC/Creation Club dosyası bulundu."
@@ -3659,7 +3663,13 @@ namespace BethesdaTrTranslator.App
         {
             try
             {
-                var last = ModInPlaceWriter.LatestBackup(ModBackupRoot);
+                bool online = _currentGame?.Profile?.GameType == GameType.Fallout76;
+                if (online && BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(_currentGame!.Profile))
+                {
+                    System.Windows.MessageBox.Show("Fallout 76 açık. Oyunu kapatınca modlar geri yüklenebilir.", "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+                var last = ModInPlaceWriter.LatestBackup(online ? OnlineModBackupRoot : ModBackupRoot);
                 if (last == null)
                 {
                     System.Windows.MessageBox.Show("Geri yüklenecek mod yedeği yok.", "Modları Kurtar", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -3797,7 +3807,7 @@ namespace BethesdaTrTranslator.App
         // Oyun seçilince mod kütüphanesinin kartları arkada hazırlanır: pencere resimleriyle birlikte anında açılır.
         private void WarmModLibrary(GameDetectionResult game)
         {
-            if (game.Profile is not { } profile || profile.GameType == GameType.Fallout76) return;
+            if (game.Profile is not { } profile) return;
             ModLibraryWindow.Translate ??= texts => _onlineTranslator.TranslateBatchAsync(texts);
             LoadModSourceSettings();
             _ = ModLibraryWindow.WarmAsync(profile.DisplayName, LibraryMods(profile, game.InstallPath), profile.GameType);
@@ -3807,7 +3817,7 @@ namespace BethesdaTrTranslator.App
         {
             using var dlg = new System.Windows.Forms.FolderBrowserDialog
             {
-                Description = "MO2 kurulum/örnek klasörünü, Vortex hazırlama (staging) klasörünü veya mod klasörlerinin bulunduğu klasörü seçin",
+                Description = (_onlineGame ? "" : "MO2 kurulum/örnek klasörünü, ") + "Vortex hazırlama (staging) klasörünü veya mod klasörlerinin bulunduğu klasörü seçin",
                 UseDescriptionForTitle = true
             };
             if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
@@ -4331,6 +4341,7 @@ namespace BethesdaTrTranslator.App
             var game = _currentGame;
             if (game?.Found != true || game.Profile == null) return;
             GameProfile profile = game.Profile;
+            if (profile.GameType == GameType.Fallout76 && ReferenceEquals(sender, BtnStartMods)) { await TranslateOnlineModsAsync(profile, game.InstallPath); return; }
             string identity = GetWorkspaceIdentity(game);
             if (_translationJobs.ContainsKey(identity)) return;
             string installPathKey = Path.GetFullPath(game.InstallPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -4845,7 +4856,7 @@ namespace BethesdaTrTranslator.App
             var hideWhileBusy = _translationJobs.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
             if (ChkIncludeModsSettings != null) ChkIncludeModsSettings.Visibility = hideWhileBusy;
             if (SettingsAutoModsCheck != null) SettingsAutoModsCheck.Visibility = hideWhileBusy;
-            if (ModLibraryRow != null && _currentGame != null && _currentGame.Profile.GameType != GameType.Fallout76) ModLibraryRow.Visibility = hideWhileBusy;
+            if (ModLibraryRow != null && _currentGame != null) ModLibraryRow.Visibility = hideWhileBusy;
             BtnCancelTop.Visibility = currentRunning ? Visibility.Visible : Visibility.Collapsed;
             BtnRetryMissing.Visibility = currentRunning || _lastUnresolvedLineCount <= 0 ? Visibility.Collapsed : Visibility.Visible;
             if (_translationJobs.TryGetValue(_activeWorkspaceIdentity, out var activeJob))

@@ -410,9 +410,9 @@
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                                     shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                            <Button x:Name="BtnWinMin" Content="─" Style="{StaticResource CaptionButtonStyle}" Click="BtnWinMin_Click" ToolTip="Küçült"/>
-                            <Button x:Name="BtnWinMax" Content="□" Style="{StaticResource CaptionButtonStyle}" Click="BtnWinMax_Click" ToolTip="Tam Ekran / Boyut"/>
-                            <Button x:Name="BtnWinClose" Content="✕" Style="{StaticResource CaptionCloseButtonStyle}" Click="BtnWinClose_Click" ToolTip="Kapat"/>
+                            <Button x:Name="BtnWinMin" Style="{StaticResource CaptionButtonStyle}" Click="BtnWinMin_Click" ToolTip="Küçült" AutomationProperties.Name="Küçült"><local:CaptionGlyph Kind="Minimize"/></Button>
+                            <Button x:Name="BtnWinMax" Style="{StaticResource CaptionButtonStyle}" Click="BtnWinMax_Click" ToolTip="Tam Ekran / Boyut" AutomationProperties.Name="Tam Ekran / Boyut"><local:CaptionGlyph x:Name="WinMaxGlyph" Kind="Maximize"/></Button>
+                            <Button x:Name="BtnWinClose" Style="{StaticResource CaptionCloseButtonStyle}" Click="BtnWinClose_Click" ToolTip="Kapat" AutomationProperties.Name="Kapat"><local:CaptionGlyph Kind="Close"/></Button>
                         </StackPanel>
                     </Grid>
 
@@ -1199,7 +1199,7 @@
                                                 </CheckBox>
                                                 <CheckBox x:Name="ChkIncludeMods" IsChecked="True" Style="{StaticResource WrappedCheckBoxStyle}" Margin="0,0,0,3" Checked="IncludeMods_Changed" Unchecked="IncludeMods_Changed"
                                                           ToolTip="MO2 / Vortex ve Data klasöründeki modların eklenti, betik ve MCM metinleri çevrilir. Modların kendi dosyalarına dokunulmaz; çeviri ayrı bir mod olarak üretilir.">
-                                                    <TextBlock Text="Modları da Türkçe yap (MO2 / Vortex / Data) — küçük dosyalar yedeklenip değiştirilir, büyükler doğrudan yazılır" TextWrapping="Wrap"/>
+                                                    <TextBlock x:Name="IncludeModsText" Text="Modları da Türkçe yap (MO2 / Vortex / Data) — küçük dosyalar yedeklenip değiştirilir, büyükler doğrudan yazılır" TextWrapping="Wrap"/>
                                                 </CheckBox>
                                                 <Grid x:Name="ModLibraryRow" Margin="0,0,0,2">
                                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -1207,7 +1207,7 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Button local:ButtonIcon.Data="{StaticResource IconFolderPlus}" Content="Mod Kütüphanesi..." Style="{StaticResource SecondaryButton}" Padding="10,3" Click="BtnModLibrary_Click"
+                                                    <Button x:Name="BtnModLibrary" local:ButtonIcon.Data="{StaticResource IconFolderPlus}" Content="Mod Kütüphanesi..." Style="{StaticResource SecondaryButton}" Padding="10,3" Click="BtnModLibrary_Click"
                                                             ToolTip="Vortex / MO2 ile kurulu modları görselleriyle, sürüm ve güncelleme durumuyla göster. Mod klasörü eklemek de buradan."/>
                                                     <ComboBox x:Name="ModSelectionModeCombo" Grid.Column="1" Margin="8,0,0,0" MinWidth="150" FontSize="11" SelectedIndex="0" SelectionChanged="ModSelectionModeCombo_SelectionChanged"
                                                               ToolTip="Otomatik: çevrilebilir tüm modlar. Manuel: yalnızca Mod Kütüphanesi'nde işaretlediğiniz modlar.">
@@ -1224,7 +1224,7 @@
 
                                         <ContentControl Grid.Column="2" Style="{StaticResource WorkspaceFrameCard}" Padding="13,10">
                                             <StackPanel>
-                                                <TextBlock Text="Kurulum Yöntemi &amp; Dil (MO2 / Vortex / Manuel)" Foreground="{DynamicResource AccentGold}"
+                                                <TextBlock x:Name="InstallBoxTitle" Text="Kurulum Yöntemi &amp; Dil (MO2 / Vortex / Manuel)" Foreground="{DynamicResource AccentGold}"
                                                            FontFamily="{DynamicResource GameHeadingFont}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                                 <ComboBox x:Name="InstallModeCombo" Height="30" SelectedIndex="0" Margin="0,0,0,4" SelectionChanged="InstallModeCombo_SelectionChanged">
                                                     <ComboBoxItem Content="Oyun dosyalarına kur (yedekli, onaylı)"/>
@@ -1235,7 +1235,7 @@
                                                 <StackPanel x:Name="AddToManagerPanel" Orientation="Horizontal" Margin="0,0,0,5">
                                                     <CheckBox x:Name="ChkAddToManager" Content="Mod yöneticisine eklensin mi?" VerticalAlignment="Center" FontSize="11.5" Margin="0,0,8,0" Checked="ManagerPref_Changed" Unchecked="ManagerPref_Changed"/>
                                                     <ComboBox x:Name="CmbManagerKind" Width="150" Height="26" SelectedIndex="1" SelectionChanged="ManagerPref_Changed" IsEnabled="{Binding IsChecked, ElementName=ChkAddToManager}">
-                                                        <ComboBoxItem Content="Mod Organizer 2"/>
+                                                        <ComboBoxItem x:Name="FirstManagerItem" Content="Mod Organizer 2"/>
                                                         <ComboBoxItem Content="Vortex"/>
                                                     </ComboBox>
                                                 </StackPanel>

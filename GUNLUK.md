@@ -44,6 +44,8 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Fallout 76 ekranı:** Mod Organizer 2 yerine Quick Configuration geldi; mod listesi oradan okunuyor. "Modları Çevir" ve Mod Kütüphanesi eklendi: yazısı olan yardımcı modlar yedek alınarak çevrilir, hile modları ve yazısız modlar nedeniyle birlikte atlanır. LOOT düğmesi bu oyunda gizli.
+- **Pencere düğmeleri:** küçült, büyüt ve kapat simgeleri yazı tipi harfi yerine ekranın piksellerine oturan ince çizgilerle çiziliyor.
 - **Kardan adam cin gibi tahmin ediyor:** adını, seviyeni ve oyunda yaptıklarını sorarak bilir; Evet ya da Hayır diye cevap verirsin, en çok üç tahminden sonra susar. Dağılma ve havai fişek kaldırıldı; tıklayınca yalnız kaçar, yakalanınca güler.
 - **Fallout 4'ün takılması:** oyun 144 Hz ekranda kendini 48 kareye kilitliyor, bir kare gecikince 36'ya düşüyordu (ölçülen kare süreleri 20,8 / 27,8 / 34,7 ms). Kilit açıldı, kare hızı NVIDIA sürücüsünün kendi sınırıyla 60'a sabitlendi. Uzaktaki her nesneyi tam ayrıntıyla çizdiren "En Yüksek" satırları da oyunun kendi Orta değerlerine indi.
 - **Dizüstü ve masaüstü ayrı ayarlanıyor:** kasa türü, ekran kartının gerçek gücü (watt), hızlı çekirdek sayısı ve diskler taranıyor. Aynı adlı kart dizüstünde ve masaüstünde farklı ayar alır.
