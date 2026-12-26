@@ -17,8 +17,8 @@ namespace BethesdaTrTranslator.App
         internal enum Mood { Walk, Rest, Flee, Burst, Gather, Wave }
         private struct Shard { public double X, Y, Vx, Vy, Size, Spin; public bool Ice; }
 
-        private const double HalfWidth = 26;
-        private double Zoom => Math.Clamp((ActualHeight - _floor) / 107, 0.4, 0.92);
+        private const double HalfWidth = 32;
+        private double Zoom => Math.Clamp((ActualHeight - _floor) / 107, 0.4, 1.0);
         private double Height0 => 98 * Zoom;
         private static readonly Random Rng = new();
         private readonly Func<bool> _allowed;

@@ -78,19 +78,20 @@ namespace BethesdaTrTranslator.App
             if (WorkspaceFxCanvas.Parent is Panel workspace) workspace.Children.Insert(workspace.Children.IndexOf(WorkspaceFxCanvas) + 1, new SeasonField(() => IsActive && !PanelPortal.IsVisible && WindowState != WindowState.Minimized && _runningGame == null) { Opacity = 0.6 });
             // Kardan adam yalnız üst şeritte, başlık ile düğmeler arasındaki boş aralıkta gezer; hiçbir yazıyı ya da düğmeyi örtmez, yer kaplamaz.
             bool Awake() => App.IsPreview || IsActive && WindowState != WindowState.Minimized && _runningGame == null;
-            Snowman AddSnowman(Grid header, double floor, Func<bool> visible, Func<AppVisualMode> game, FrameworkElement buttons, params FrameworkElement[] texts)
+            Snowman AddSnowman(Grid header, double floor, Thickness spill, Func<bool> visible, Func<AppVisualMode> game, FrameworkElement buttons, params FrameworkElement[] texts)
             {
                 Snowman man = null!;
                 double Edge(FrameworkElement e, double x) => e.IsVisible ? e.TranslatePoint(new Point(x, 0), man).X : 0;
                 man = new Snowman(() => Awake() && visible(), game, floor, () =>
                     (texts.Max(t => Edge(t, t is TextBlock ? Math.Min(t.ActualWidth, t.DesiredSize.Width) : t.ActualWidth)) + 14, Edge(buttons, 0) - 12));
+                man.Margin = spill; // şeridin üstündeki ve altındaki boşluğa taşar; böylece şerit büyümeden daha iri görünür
                 header.Children.Add(man);
                 Panel.SetZIndex(man, 50);
                 if (header.ColumnDefinitions.Count > 1) Grid.SetColumnSpan(man, header.ColumnDefinitions.Count);
                 return man;
             }
-            _portalSnowman = AddSnowman((Grid)PortalHeaderBorder.Parent, 18, () => PanelPortal.IsVisible, () => _snowmanGame, (FrameworkElement)BtnOpenPerformancePortal.Parent, PortalTagline);
-            _workspaceSnowman = AddSnowman((Grid)((FrameworkElement)BtnBackdropModeToggle.Parent).Parent, 0, () => !PanelPortal.IsVisible, () => _activeVisualMode, (FrameworkElement)BtnBackdropModeToggle.Parent, HeaderAppTitle, HeaderTagline);
+            _portalSnowman = AddSnowman((Grid)PortalHeaderBorder.Parent, 12, new Thickness(0, -13, 0, 0), () => PanelPortal.IsVisible, () => _snowmanGame, (FrameworkElement)BtnOpenPerformancePortal.Parent, PortalTagline);
+            _workspaceSnowman = AddSnowman((Grid)((FrameworkElement)BtnBackdropModeToggle.Parent).Parent, 0, new Thickness(0, -11, 0, -6), () => !PanelPortal.IsVisible, () => _activeVisualMode, (FrameworkElement)BtnBackdropModeToggle.Parent, HeaderAppTitle, HeaderTagline);
             // Kartlar yarı saydamdır; arkadaki sahne aralarından ve içlerinden görünür.
             foreach (var card in PortalCards)
                 if (card.Background is { } solid) { var glass = solid.Clone(); glass.Opacity = 0.42; card.Background = glass; }

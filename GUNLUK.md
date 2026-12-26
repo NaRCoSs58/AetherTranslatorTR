@@ -43,6 +43,10 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 | Oyuncuların sesini taklit etme | Yapay sesler hazır ve serbest seslerdir |
 | Çevrim dışı Mozilla çeviri modeli | Denendi, çeviri kalitesi yetersiz kaldı |
 
+## 26.12.2026
+
+- **Kardan adam büyüdü:** üst şeridin üstündeki ve altındaki boşluğu da kullanır; yazıların ve düğmelerin üstüne yine gelmez.
+
 ## 25.12.2026
 
 - **Kayıt denetimi:** son kayıtta kullanılan bir mod kapatılmış ya da silinmişse oyun başlatılmadan önce adıyla uyarılır.
