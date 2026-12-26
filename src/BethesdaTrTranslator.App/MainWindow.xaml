@@ -595,7 +595,7 @@
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="AETHERTRANSLATOR TR" Foreground="#F3F5F8" FontSize="14.5"
-                                                       FontWeight="Bold" FontFamily="pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia"/>
+                                                       FontWeight="Bold" FontFamily="pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Palatino Linotype"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
                                             <Rectangle Width="28" Height="1" Fill="#B89B5E" Opacity="0.7" VerticalAlignment="Center" Margin="0,0,7,0"/>

@@ -860,6 +860,27 @@ namespace BethesdaTrTranslator.App
             }
         }
 
+        /// <summary>Vault 76 kapısı: dişli çark ve ortasında numara.</summary>
+        private static FrameworkElement VaultGear(Color accent)
+        {
+            var teeth = new GeometryGroup { FillRule = FillRule.Nonzero };
+            teeth.Children.Add(new EllipseGeometry(new Point(13, 13), 10, 10));
+            for (int i = 0; i < 8; i++) teeth.Children.Add(new RectangleGeometry(new Rect(10.6, 0.4, 4.8, 5), 0, 0, new RotateTransform(i * 45, 13, 13)));
+            var gear = new Grid { Width = 26, Height = 26, Margin = new Thickness(0, -4, 6, -4) };
+            gear.Children.Add(new System.Windows.Shapes.Path { Data = teeth, Fill = new SolidColorBrush(accent) });
+            gear.Children.Add(new TextBlock
+            {
+                Text = "76", FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(16, 24, 44)),
+                FontFamily = new FontFamily("pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift"),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+            });
+            var turn = new RotateTransform();
+            gear.Children[0].RenderTransformOrigin = new Point(0.5, 0.5);
+            gear.Children[0].RenderTransform = turn;
+            turn.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, TimeSpan.FromSeconds(40)) { RepeatBehavior = RepeatBehavior.Forever });
+            return gear;
+        }
+
         /// <summary>The Strip: ufukta yanıp sönen neon ışık öbekleri (pembe, turuncu, camgöbeği, altın).</summary>
         private void AddVegasLights(Random rng)
         {
@@ -1812,33 +1833,34 @@ namespace BethesdaTrTranslator.App
                     accentSec = Color.FromRgb(168, 150, 112);
                     txtPrimary = Color.FromRgb(242, 235, 217);
                     txtSecondary = Color.FromRgb(202, 191, 165);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Palatino Linotype";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Palatino Linotype";
                     break;
 
                 case AppVisualMode.OblivionRemastered:
                     HeaderAppTitle.Text = "OBLIVION REMASTERED";
-                    ThemeModePillText.Text = "2025 • REMASTERED";
+                    ThemeModePillText.Text = "REMASTERED • 2025";
                     HeaderTagline.Text = "Oblivion Remastered (Unreal Engine 5) • Türkçe yama çalışma alanı";
                     SidebarHotkeysText.Text = "[E] Çevir • [ESC] Portal";
                     TitleBarThemeTag.Text = "v2.0";
-                    titleLeft = Color.FromRgb(20, 6, 5);
-                    titleMid = Color.FromRgb(44, 13, 9);
-                    titleRight = Color.FromRgb(17, 5, 4);
-                    titleGlow = Color.FromArgb(180, 240, 90, 60);
-                    bgPrimary = Color.FromRgb(13, 5, 4);
-                    bgSidebar = Color.FromArgb(184, 25, 9, 7);
-                    bgCard = Color.FromArgb(172, 33, 13, 10);
-                    bgCardHover = Color.FromArgb(208, 62, 23, 17);
-                    bgInput = Color.FromArgb(184, 17, 7, 5);
-                    borderSubtle = Color.FromArgb(128, 196, 84, 62);
-                    accentGold = Color.FromRgb(240, 90, 60);
-                    accentHover = Color.FromRgb(255, 138, 108);
-                    accentSec = Color.FromRgb(250, 190, 120);
-                    txtPrimary = Color.FromRgb(250, 238, 232);
-                    txtSecondary = Color.FromRgb(222, 186, 174);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia";
+                    // Yeni sürümün menüsü: siyah zemin, kan kırmızısı vurgu, düz ve dar yazı.
+                    titleLeft = Color.FromRgb(9, 8, 9);
+                    titleMid = Color.FromRgb(26, 12, 13);
+                    titleRight = Color.FromRgb(8, 7, 8);
+                    titleGlow = Color.FromArgb(180, 206, 44, 38);
+                    bgPrimary = Color.FromRgb(7, 6, 7);
+                    bgSidebar = Color.FromArgb(196, 13, 11, 12);
+                    bgCard = Color.FromArgb(184, 17, 14, 15);
+                    bgCardHover = Color.FromArgb(214, 48, 18, 19);
+                    bgInput = Color.FromArgb(196, 9, 8, 9);
+                    borderSubtle = Color.FromArgb(120, 130, 58, 56);
+                    accentGold = Color.FromRgb(232, 66, 56);
+                    accentHover = Color.FromRgb(255, 112, 98);
+                    accentSec = Color.FromRgb(214, 204, 200);
+                    txtPrimary = Color.FromRgb(246, 242, 240);
+                    txtSecondary = Color.FromRgb(202, 192, 190);
+                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Bahnschrift";
+                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI";
                     break;
 
                 default:
@@ -1900,7 +1922,7 @@ namespace BethesdaTrTranslator.App
             string bodyFont = mode switch
             {
                 AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
-                AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "Georgia, Segoe UI",
+                AppVisualMode.OblivionClassic => "Palatino Linotype, Segoe UI", // Georgia'da rakamlar farklı boydaydı (2025)
                     AppVisualMode.Fallout4 or AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
                 _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI"
             };
@@ -1908,7 +1930,7 @@ namespace BethesdaTrTranslator.App
             RenderSidebarHotkeys();
             BuildHeaderOrnament(mode, accentGold);
             HeaderAppTitle.FontFamily = new FontFamily(titleFont);
-            HeaderAppTitle.FontSize = mode is AppVisualMode.Skyrim or AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered or AppVisualMode.FalloutNV ? 18 : 26;
+            HeaderAppTitle.FontSize = mode is AppVisualMode.Skyrim or AppVisualMode.OblivionClassic or AppVisualMode.FalloutNV ? 18 : 26;
             WorkspaceShimmerStop.Color = accentHover;
             // New Vegas: başlık neon tabela gibi parlar.
             HeaderAppTitle.Effect = mode == AppVisualMode.FalloutNV
@@ -2316,8 +2338,20 @@ namespace BethesdaTrTranslator.App
                     kids.Add(Bar(110, 1.4, 0.9, true));
                     break;
 
-                case AppVisualMode.OblivionClassic:
                 case AppVisualMode.OblivionRemastered:
+                    // Oblivion kapısı: ortada alev, iki yana incelen kızıl kılıç ağzı
+                    kids.Add(Blade(150, false));
+                    kids.Add(new System.Windows.Shapes.Path
+                    {
+                        Data = Geometry.Parse("M8,0 C9,4 14,7 14,13 C14,17 11,20 8,20 C5,20 2,17 2,13 C2,10 4,9 5,6 C6,8 6,9 7,10 C8,7 7,4 8,0 Z"),
+                        Fill = new LinearGradientBrush(Color.FromRgb(255, 176, 84), accent, 90), Width = 13, Height = 19, Stretch = Stretch.Uniform,
+                        Margin = new Thickness(7, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center,
+                        Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = accent, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.9 }
+                    });
+                    kids.Add(Blade(150, true));
+                    break;
+
+                case AppVisualMode.OblivionClassic:
                     // Cyrodiil: çift ince çerçeve çizgisi ve ortada halka
                     {
                         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -2346,7 +2380,7 @@ namespace BethesdaTrTranslator.App
 
                 case AppVisualMode.Fallout76:
                     // Appalachia: ok uçları ve ince tel çizgi
-                    kids.Add(Solid(6, 6, 0.9, 5));
+                    kids.Add(VaultGear(accent));
                     for (int i = 0; i < 3; i++)
                         kids.Add(Poly("0,0 6,5 0,10 2,10 8,5 2,0", 8, 0.95 - i * 0.28, 2));
                     kids.Add(Bar(150, 2, 0.85, true, 6));
@@ -2363,8 +2397,10 @@ namespace BethesdaTrTranslator.App
                 case AppVisualMode.FalloutNV:
                     // Las Vegas: sırayla yanan tabela ampulleri, ortada şerif yıldızı
                     AddBulbs(0);
-                    kids.Add(Poly("5,0 6.2,3.6 10,3.8 7,6.1 8,9.8 5,7.6 2,9.8 3,6.1 0,3.8 3.8,3.6", 15, 1, 7));
-                    AddBulbs(9);
+                    AddSuit("♠", Color.FromRgb(255, 226, 190)); AddSuit("♥", Color.FromRgb(255, 72, 64));
+                    kids.Add(Poly("5,0 6.2,3.6 10,3.8 7,6.1 8,9.8 5,7.6 2,9.8 3,6.1 0,3.8 3.8,3.6", 15, 1, 5));
+                    AddSuit("♦", Color.FromRgb(255, 72, 64)); AddSuit("♣", Color.FromRgb(255, 226, 190));
+                    AddBulbs(6);
                     break;
 
                 default:
@@ -2374,10 +2410,23 @@ namespace BethesdaTrTranslator.App
                     break;
             }
 
+            // Ortaya doğru kalınlaşan, ucu sivri çizgi.
+            FrameworkElement Blade(double w, bool right) => new System.Windows.Shapes.Path
+            {
+                Data = Geometry.Parse(right ? "M0,0 L1,0.5 L0,1 Z" : "M1,0 L0,0.5 L1,1 Z"), Stretch = Stretch.Fill, Width = w, Height = 4,
+                Fill = new LinearGradientBrush(right ? accent : Colors.Transparent, right ? Colors.Transparent : accent, 0), VerticalAlignment = VerticalAlignment.Center
+            };
+
+            // İskambil işaretleri
+            void AddSuit(string sign, Color color) => kids.Add(new TextBlock
+            {
+                Text = sign, FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 15, Foreground = new SolidColorBrush(color), Margin = new Thickness(3, -3, 3, 0), VerticalAlignment = VerticalAlignment.Center
+            });
+
             void AddBulbs(int first)
             {
                 Color[] neon = { Color.FromRgb(255, 196, 92), Color.FromRgb(255, 90, 60), Color.FromRgb(255, 120, 190) };
-                for (int i = first; i < first + 9; i++)
+                for (int i = first; i < first + 6; i++)
                 {
                     var bulb = new System.Windows.Shapes.Ellipse { Width = 7, Height = 7, Margin = new Thickness(3, 0, 3, 0), VerticalAlignment = VerticalAlignment.Center, Fill = new RadialGradientBrush(Colors.White, neon[i % 3]) };
                     bulb.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.22, TimeSpan.FromSeconds(0.55)) { BeginTime = TimeSpan.FromSeconds(i % 3 * 0.37), AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
@@ -3443,7 +3492,7 @@ namespace BethesdaTrTranslator.App
                 string bodyFont = _activeVisualMode switch
                 {
                     AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
-                    AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "Georgia, Segoe UI",
+                    AppVisualMode.OblivionClassic => "Palatino Linotype, Segoe UI",
                     AppVisualMode.Fallout4 or AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
                     _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI"
                 };
@@ -3457,7 +3506,8 @@ namespace BethesdaTrTranslator.App
         private static string GetTitleFont(AppVisualMode mode) => mode switch
         {
             AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Georgia",
-            AppVisualMode.OblivionClassic or AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Georgia",
+            AppVisualMode.OblivionClassic => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Palatino Linotype",
+            AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Bahnschrift",
             AppVisualMode.Fallout4 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
             AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
             AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",

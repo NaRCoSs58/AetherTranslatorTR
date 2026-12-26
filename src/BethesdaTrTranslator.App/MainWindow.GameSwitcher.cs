@@ -75,19 +75,25 @@ namespace BethesdaTrTranslator.App
 
         private static string SwitcherHeroUri(GameFamily family) => family switch
         {
-            GameFamily.Skyrim => "skyrim_hero.jpg",
-            GameFamily.Fallout4 => "fallout4_hero.jpg",
-            GameFamily.Fallout76 => "fallout76_hero.jpg",
-            GameFamily.Fallout3 => "fallout3_hero.jpg",
-            GameFamily.FalloutNV => "fallout_nv_hero.jpg",
-            GameFamily.OblivionRemastered => "oblivion_remastered_hero.jpg",
-            _ => "oblivion_classic_hero.jpg"
+            GameFamily.Skyrim => "kutu_skyrim.jpg",
+            GameFamily.Fallout4 => "kutu_fallout4.jpg",
+            GameFamily.Fallout76 => "kutu_fallout76.jpg",
+            GameFamily.Fallout3 => "kutu_fallout3.jpg",
+            GameFamily.FalloutNV => "kutu_fallout_nv.jpg",
+            GameFamily.OblivionRemastered => "kutu_oblivion_remastered.jpg",
+            _ => "kutu_oblivion.jpg"
         };
 
-        // Geniş resimde asıl figürün durduğu yer; küçük kart yalnız orayı gösterir.
-        private static double SwitcherFocus(GameFamily family) => family switch
+        /// <summary>Kartın çerçevesi oyunun kendi renginde durur.</summary>
+        private static Color SwitcherColor(GameFamily family) => family switch
         {
-            GameFamily.Skyrim => 0.727, GameFamily.Fallout4 => 0.53, GameFamily.Fallout76 => 0.557, GameFamily.Fallout3 => 0.668, _ => 0.5
+            GameFamily.Skyrim => Color.FromRgb(0xA9, 0xC4, 0xD8),
+            GameFamily.Fallout4 => Color.FromRgb(0x3F, 0x8E, 0xE8),
+            GameFamily.Fallout76 => Color.FromRgb(0xF6, 0xD0, 0x52),
+            GameFamily.Fallout3 => Color.FromRgb(0x8F, 0xC2, 0x7A),
+            GameFamily.FalloutNV => Color.FromRgb(0xFF, 0x8A, 0x2B),
+            GameFamily.OblivionRemastered => Color.FromRgb(0xE0, 0x36, 0x2C),
+            _ => Color.FromRgb(0xD8, 0xBC, 0x78)
         };
 
         /// <summary>Sol alttaki resimli oyun kartları: sayfada 4 oyun, en çok oynanan başta.</summary>
@@ -153,7 +159,6 @@ namespace BethesdaTrTranslator.App
             bmp.BeginInit();
             bmp.UriSource = new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file);
             bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.DecodePixelWidth = 900;
             bmp.EndInit();
             bmp.Freeze();
             return SwitcherArtCache[file] = bmp;
@@ -176,19 +181,10 @@ namespace BethesdaTrTranslator.App
                     TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
                     Margin = new Thickness(3, 0, 3, 6)
                 };
-                // Resim kartın tamamını kaplar (fırça olarak): her kart aynı hücre boyunda, resim oranı farkı boşluk bırakmaz.
-                // Pay kartın kendi oranı kadar geniş: boynuz, el, silah kenarda kesilmez.
-                double cell = GameSwitcherPanel.ActualWidth > 40 && GameSwitcherPanel.ActualHeight > 40 ? GameSwitcherPanel.ActualWidth / GameSwitcherPanel.ActualHeight : 1.1;
-                double part = Math.Min(1, Math.Clamp(cell, 1, 2) * heroSrc.PixelHeight / heroSrc.PixelWidth);
-                var grid = new Grid
-                {
-                    Background = new ImageBrush(heroSrc)
-                    {
-                        Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Center, AlignmentY = AlignmentY.Center,
-                        Viewbox = new Rect(Math.Clamp(SwitcherFocus(family) - part / 2, 0, 1 - part), 0, part, 1)
-                    }
-                };
-                grid.Children.Add(new Border { Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(220, 0, 0, 0), 90) });
+                // Resimler kart için kare hazırlandı: figür ortada ve bütün, resim kartı boşluksuz doldurur.
+                var grid = new Grid { Background = new ImageBrush(heroSrc) { Stretch = Stretch.UniformToFill } };
+                RenderOptions.SetBitmapScalingMode(grid, BitmapScalingMode.HighQuality);
+                grid.Children.Add(new Border { Background = new LinearGradientBrush(new GradientStopCollection { new(Colors.Transparent, 0.55), new(Color.FromArgb(215, 0, 0, 0), 1) }, 90) });
                 grid.Children.Add(label);
                 var btn = new Border
                 {
@@ -197,7 +193,16 @@ namespace BethesdaTrTranslator.App
                     ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
                     Tag = family
                 };
-                btn.SetResourceReference(Border.BorderBrushProperty, family == current?.Family ? "AccentGold" : "BorderSubtle");
+                Color own = SwitcherColor(family);
+                bool selected = family == current?.Family;
+                var edge = new SolidColorBrush(Color.FromArgb((byte)(selected ? 255 : 150), own.R, own.G, own.B));
+                btn.BorderBrush = edge;
+                if (selected) label.Foreground = new SolidColorBrush(own);
+                else
+                {
+                    btn.MouseEnter += (_, _) => { edge.Color = own; label.Foreground = new SolidColorBrush(own); btn.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = own, BlurRadius = 12, ShadowDepth = 0, Opacity = 0.8 }; };
+                    btn.MouseLeave += (_, _) => { edge.Color = Color.FromArgb(150, own.R, own.G, own.B); label.Foreground = Brushes.White; btn.Effect = null; };
+                }
                 btn.MouseLeftButtonUp += (s, _) =>
                 {
                     var target = GameProfileCombo.Items.OfType<GameFamilyOption>().FirstOrDefault(o => o.Family == family);

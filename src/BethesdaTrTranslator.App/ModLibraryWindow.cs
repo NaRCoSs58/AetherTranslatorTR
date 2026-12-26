@@ -115,7 +115,7 @@ public sealed class ModLibraryWindow : Window
             if (summary.Length == 0) summary = own;
         }
         var picture = c.Picture;
-        foreach (string? src in new[] { c.Meta.ImagePath, c.Meta.NexusId > 0 ? NexusImageCache.Cached(site, c.Meta.NexusId) : NexusImageCache.CachedUrl(c.Meta.PictureUrl) })
+        foreach (string? src in new[] { c.Meta.ImagePath, c.Meta.NexusId > 0 ? NexusImageCache.Cached(site, c.Meta.NexusId) : NexusImageCache.CachedUrl(c.Meta.PictureUrl) ?? NexusImageCache.CachedName(site, c.Meta.Name) })
             if (picture == null && !string.IsNullOrEmpty(src)) picture = LoadFrozen(src);
         return c with { Title = title, Original = title.Equals(c.Meta.Name, StringComparison.OrdinalIgnoreCase) ? string.Empty : c.Meta.Name, Summary = summary, Picture = picture };
     }
@@ -129,13 +129,14 @@ public sealed class ModLibraryWindow : Window
         var needText = cards.Where(NoText).ToList();
         if (needPicture.Count == 0 && needText.Count == 0) return false;
         await Task.WhenAll(needPicture.Where(c => c.Meta.PictureUrl.Length > 0).Select(c => NexusImageCache.DownloadUrlAsync(site, c.Meta.NexusId, c.Meta.PictureUrl)));
+        bool named = (await Task.WhenAll(needPicture.Where(c => c.Meta.NexusId == 0 && c.Meta.PictureUrl.Length == 0).Select(c => NexusImageCache.FindByNameAsync(site, c.Meta.Name)))).Any(f => f);
         var ids = needPicture.Concat(needText).Select(c => c.Meta.NexusId).Where(i => i > 0).Distinct().ToList();
         await NexusImageCache.SyncAsync(site, cards.Select(c => c.Meta.NexusId).Where(i => i > 0).Distinct().ToList(), ids, allowBrowser);
-        bool changed = needPicture.Any(c => c.Meta.NexusId > 0 ? NexusImageCache.Cached(site, c.Meta.NexusId) != null : NexusImageCache.CachedUrl(c.Meta.PictureUrl) != null);
+        bool changed = named || needPicture.Any(c => c.Meta.NexusId > 0 ? NexusImageCache.Cached(site, c.Meta.NexusId) != null : NexusImageCache.CachedUrl(c.Meta.PictureUrl) != null);
         if (Translate is { } translate)
             foreach (var chunk in needText.Chunk(20))
             {
-                var source = chunk.Select(c => (Card: c, Text: ModCardTexts.Shorten(NexusImageCache.EnglishSummary(site, c.Meta.NexusId) is { Length: > 0 } s ? s
+                var source = chunk.Select(c => (Card: c, Text: ModCardTexts.Shorten(NexusImageCache.EnglishSummary(site, c.Meta.NexusId, c.Meta.Name) is { Length: > 0 } s ? s
                     : c.Meta.ShortDescription.Length > 0 ? c.Meta.ShortDescription : c.Meta.Description ?? string.Empty))).Where(x => x.Text.Length > 3).ToList();
                 if (source.Count == 0) continue;
                 List<string> turkish;
@@ -466,7 +467,7 @@ public sealed class ModLibraryWindow : Window
     {
         string g = gameName.ToLowerInvariant();
         string file = g.Contains("skyrim") ? "skyrim_hero.jpg" : g.Contains("remaster") ? "oblivion_remastered_hero.jpg" : g.Contains("oblivion") ? "oblivion_classic_hero.jpg"
-            : g.Contains("76") ? "fallout76_hero.jpg" : g.Contains("vegas") || g.Contains("new") ? "fallout_nv_hero.jpg"
+            : g.Contains("76") ? "portal_fallout76.jpg" : g.Contains("vegas") || g.Contains("new") ? "fallout_nv_hero.jpg"
             : g.Contains("3") ? "fallout3_hero.jpg" : "fallout4_hero.jpg";
         try
         {

@@ -42,6 +42,27 @@ namespace BethesdaTrTranslator.Core.Games
             return s.Length > 1 ? s : name;
         }
 
+        /// <summary>Kimliği bilinmeyen modun Nexus'ta aranacak sözcükleri: ön ek, sürüm ve bitişik yazım ayrılır. Dışarıdan gelen dosyada boş.</summary>
+        public static string[] SearchWords(string name)
+        {
+            string s = System.Uri.UnescapeDataString(name);
+            if (Regex.IsMatch(s, @"unknowncheats|\[[\w.-]+\.(me|com|net)\]", RegexOptions.IgnoreCase)) return System.Array.Empty<string>();
+            s = Regex.Replace(Regex.Replace(s, @"^(A|ST|STM)_", ""), @"\(\d+\)$|(?i)complete$|extended edition$", "");
+            s = Regex.Replace(s, @"^A(?=[A-Z][a-z])", "");
+            s = Regex.Replace(Regex.Replace(s, @"(?i)\bv?\d+(\.\d+)*v?\b|(?<=[a-z])V\d+$", ""), @"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|_", " ");
+            return Regex.Matches(s, @"[A-Za-z]+").Select(m => m.Value.ToLowerInvariant()).Where(w => w.Length > 1 || w == "b").Select(w => w == "b" ? "be" : w).ToArray();
+        }
+
+        /// <summary>Nexus'taki ad gerçekten bu mod mu: bitişik yazımı aynı başlar ya da üç ve daha çok sözcüğün hepsi geçer.</summary>
+        public static bool SameMod(string[] words, string nexusName)
+        {
+            string wanted = string.Concat(words), plain = Regex.Replace(nexusName.ToLowerInvariant(), "[^a-z]", "");
+            if (wanted.Length < 8) return wanted.Length > 3 && plain == wanted;
+            if (plain.StartsWith(wanted)) return true;
+            var have = Regex.Matches(nexusName.ToLowerInvariant(), "[a-z]+").Select(m => m.Value).ToList();
+            return words.Length > 2 && words.All(w => have.Any(h => h.StartsWith(w)));
+        }
+
         /// <summary>Uzun açıklamadan ilk bir iki cümle; kartta sığacak uzunlukta, sözcük ortasında kesilmeden.</summary>
         public static string Shorten(string text, int max = 150)
         {
