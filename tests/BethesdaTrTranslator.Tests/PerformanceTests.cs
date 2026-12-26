@@ -349,7 +349,14 @@ namespace BethesdaTrTranslator.Tests
                 BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = _ => false;
 
                 byte[] archive = File.ReadAllBytes(official);
+                // Bir moddaki eski tablo her kuruluşta oyuna kopyalanır: Türkçesiyle değişir. Satırları tam olan mod tablosu durur.
+                string oldMod = Path.Combine(install, "Mods", "Eski", "strings", "seventysix_en.STRINGS"), fullMod = Path.Combine(install, "Mods", "Tam", "strings", name);
+                byte[] oldTable = Table((1, "Open the door"), (9, "Gone line")), fullTable = Table((1, "Open the door"), (2, "Heal"), (3, "Mod Knife"), (4, "Old"), (6, "Water"));
+                foreach (string m in new[] { oldMod, fullMod }) Directory.CreateDirectory(Path.GetDirectoryName(m)!);
+                File.WriteAllBytes(oldMod, oldTable); File.WriteAllBytes(fullMod, fullTable);
                 var report = OnlineTurkish.Install(install, App);
+                Assert.Equal(File.ReadAllBytes(table), File.ReadAllBytes(oldMod));
+                Assert.Equal(fullTable, File.ReadAllBytes(fullMod));
                 Assert.Equal("1:Kapıyı aç|2:%0.0f puan iyileş|3:[Mod] Knife|4:Eski satır|6:Water bottle", Now()); // modun satırı durur
                 Assert.Equal(new[] { "Water bottle" }, report.Waiting);
                 Assert.Equal(archive, File.ReadAllBytes(official));
@@ -369,6 +376,7 @@ namespace BethesdaTrTranslator.Tests
                 Assert.StartsWith("1:Kapıyı aç|", Now());
                 Assert.Equal(1, OnlineTurkish.Remove(install, App));
                 Assert.Equal(before, File.ReadAllBytes(table));
+                Assert.Equal(oldTable, File.ReadAllBytes(oldMod));
                 Assert.Equal(OnlineTurkish.KeepResult.NotInstalled, OnlineTurkish.Keep(install, App).Result);
             }
             finally { BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = running; }

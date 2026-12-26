@@ -13,7 +13,8 @@ using Fonts76 = BethesdaTrTranslator.Core.Fonts.SwfTurkishFontPatcher;
 namespace BethesdaTrTranslator.Core.Performance
 {
     /// <summary>
-    /// Fallout 76'nın Türkçesi. Yazılan tek yer Data\strings klasörüdür; resmî arşivlere, öteki .ba2 dosyalarına, ayarlara ve modlara dokunulmaz.
+    /// Fallout 76'nın Türkçesi. Yazılan yer Data\strings klasörüdür; resmî arşivlere, öteki .ba2 dosyalarına ve ayarlara dokunulmaz. Modlarda yalnız
+    /// eski oyun sürümünden kalma tam metin tablosu değişir (<see cref="SyncModTables"/>): her kuruluşta bizimkinin üstüne yazıp yazıları siliyordu.
     /// Her tablo oyunun o anki resmî tablosundan kurulur: satır kimlikleri birebir aynıdır ("LOOKUP FAILED" çıkmaz), Türkçe yalnız İngilizcesi
     /// değişmemiş satıra yazılır. Oyun güncellenince yeni ve değişen satırlar önce İngilizce gelir, sonra arka planda çevrilir; kalkan satırlar çıkar.
     /// </summary>
@@ -75,6 +76,7 @@ namespace BethesdaTrTranslator.Core.Performance
             public string Official { get; set; } = string.Empty;                 // resmî arşivin boyu ve tarihi
             public Dictionary<string, string> Written { get; set; } = new();     // tablo → son yazdığımız dosyanın özeti
             public Dictionary<string, string> Seen { get; set; } = new();        // tablo → boy ve tarih (hızlı denetim)
+            public Dictionary<string, string> Mods { get; set; } = new();        // Mods klasöründeki tablo → son yazdığımız dosyanın özeti
         }
 
         private const string Official = "SeventySix - Localization.ba2";
@@ -268,6 +270,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 state.Official = signature;
                 SaveState(app, state);
                 SaveMemory(app, memory);
+                SyncModTables(install, app, state, files);
                 RefreshPack(install, app, memory);
             }
             finally { foreach (var (temp, _) in temps) if (File.Exists(temp)) File.Delete(temp); }
@@ -307,10 +310,50 @@ namespace BethesdaTrTranslator.Core.Performance
                     else if (File.Exists(target)) File.Delete(target);
                     count++;
                 }
+                foreach (var (relative, sha) in state.Mods)
+                {
+                    string target = Path.Combine(install, "Mods", relative), copy = Path.Combine(ModBackupDir(app), relative);
+                    if (File.Exists(target) && File.Exists(copy) && Sha(ReadShared(target)) == sha) Replace(target, File.ReadAllBytes(copy));
+                }
                 SaveState(app, new State());
                 if (Directory.Exists(BackupDir(app))) Directory.Delete(BackupDir(app), true);
                 return count;
             }
+        }
+
+        private static string ModBackupDir(string app) => Path.Combine(Root(app), "mod_yedek");
+
+        /// <summary>
+        /// Quick Configuration, Mods klasöründeki tabloyu her kuruluşta oyuna kopyalar. Güncel satırları eksik (eski) bir tablo "LOOKUP FAILED" ve İngilizce
+        /// yazı getirir; o dosya yedeklenip bizim tam tablomuzla değiştirilir. Satırları tam olan tabloya ve modun öteki dosyalarına dokunulmaz.
+        /// </summary>
+        private static void SyncModTables(string install, string app, State state, Dictionary<string, byte[]> files)
+        {
+            string mods = Path.Combine(install, "Mods");
+            if (!Directory.Exists(mods)) return;
+            foreach (string path in Directory.GetFiles(mods, "*strings", SearchOption.AllDirectories))
+            {
+                string name = files.Keys.FirstOrDefault(n => n.Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
+                if (name.Length == 0) continue;
+                try
+                {
+                    string relative = Path.GetRelativePath(mods, path);
+                    byte[] now = ReadShared(path);
+                    string sha = Sha(now), ours = Sha(files[name]);
+                    if (sha == ours) { state.Mods[relative] = ours; continue; }
+                    if (!state.Mods.TryGetValue(relative, out var last) || last != sha)
+                    {
+                        var kind = StringsFileCodec.DetectKind(name);
+                        var has = StringsFileCodec.Read(now, kind, Utf8).Select(e => e.Id).ToHashSet();
+                        if (StringsFileCodec.Read(files[name], kind, Utf8).All(e => has.Contains(e.Id))) continue;
+                        Replace(Path.Combine(ModBackupDir(app), relative), now);
+                    }
+                    Replace(path, files[name]);
+                    state.Mods[relative] = ours;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { } // mod dosyası kullanımda ya da bozuk: olduğu gibi kalır
+            }
+            SaveState(app, state);
         }
 
         private static string? Blocked(string install)
