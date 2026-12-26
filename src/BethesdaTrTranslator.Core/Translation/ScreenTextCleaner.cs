@@ -39,7 +39,7 @@ namespace BethesdaTrTranslator.Core.Translation
             if (game == GameType.Fallout4) text = Performance.Fallout4Terms.Fix(english, text);
             if (game is { } g) text = LeftoverRules.For(g).Fix(text);
             if (text == PlainPunctuation(english)) return text;
-            text = RuneText(QuestionMark(english, TurkishProofreader.Fix(SpellingFixer.Fix(NameSuffixFixer.Fix(text), english), english)));
+            text = RuneText(QuestionMark(english, TurkishProofreader.KeepTitle(text, TurkishProofreader.Sentences(TurkishProofreader.Fix(SpellingFixer.Fix(NameSuffixFixer.Fix(text), english), english), english))));
             if (!TurkishTextHeuristics.LooksTurkish(text)) return text;
             // Tırnaklı adlar ("The Lusty..."), lakaplar ("Fryssa the Wide") ve etiketler korunur.
             var parts = Regex.Split(text, "(\"[^\"\\r\\n]*\"|<[^<>]*>)");

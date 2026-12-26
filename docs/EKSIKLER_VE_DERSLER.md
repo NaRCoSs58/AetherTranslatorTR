@@ -323,6 +323,8 @@ AÇIK KALANLAR:
 1. **Fallout 76**: Türkçe metin tabloları 26.12 akşamı kuruldu (yedekli, eksik satır yok). Kalan: `AetherTR_Arayuz.ba2` paketi Quick Configuration'a eklenecek; oyun oradan açılıp menü, Pip-Boy, terminal harfleri ve konuşmalara birlikte bakılacak.
 2. **Karakter çizimleri (76'dan hemen sonra)**: kukla görünümü istenmiyor. Gerçeğe yakın, Full HD; Ejderdoğan'da taç yerine boynuzlu miğfer. Kardan adam da Full HD / 4K olacak, koşarken kolları sallanacak.
 3. **Öteki oyunlar**: New Vegas, Fallout 3, Skyrim ve Oblivion'da silah, mermi, eşya ve karakter adları ile anlamı bozulan satırlar taranacak; anlam bozuluyorsa özgün ad kalır. Örnek kurallar: `Performance/ItemTerms.cs` (76), `Performance/Fallout4Terms.cs` (4).
+   - Türkçe yazım kuralları (ek uyumu, ayrı/bitişik yazım, "Unvan", İ/ı, cümle başı büyük harf, noktalama) artık bütün oyunlarda son denetimden geçiyor; Fallout 76'da ilk kez uygulandı. New Vegas, Fallout 3 ve Oblivion eklentileri de aynı denetimle taranacak.
+   - Skyrim'de "Alduin, thur! kruziik..." ejderha dili satırı Türkçeye çevrilmiş ("Alduin, perşembe! ... satın aldınız mı?"); özgün hâline dönmeli, benzerleri aranmalı.
 4. **OStim** Türkçesine oyunda bakılacak.
 5. **En son**: kardan adam ve petlerin ipuçları, petin anlattığı öğretici ekranlar.
 

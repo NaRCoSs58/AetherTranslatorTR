@@ -4153,7 +4153,7 @@ ek:Tina	a
 ek:Genetics	in
 ek:Suns	at
 ek:Cazadores	ot
-ek:Station	it
+ek:Station	ın
 ek:Nash	it
 ek:Price	an
 ek:Redding	in
@@ -4284,7 +4284,7 @@ ek:Gladius	ot
 ek:Baker	in
 ek:Takahashi	in
 ek:Longfellow	on
-ek:Maude	i
+ek:Maude	od
 ek:Clyde	an
 ek:Ronnie	i
 ek:Briscoe	o

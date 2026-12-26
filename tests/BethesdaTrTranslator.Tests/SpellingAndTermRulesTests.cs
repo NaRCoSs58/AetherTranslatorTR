@@ -49,6 +49,21 @@ namespace BethesdaTrTranslator.Tests
         public void Fallout4_ItemNamesUseGameTerms(string en, string tr, string expected) =>
             Assert.Equal(expected, BethesdaTrTranslator.Core.Performance.Fallout4Terms.Fix(en, tr));
 
+        [Theory]
+        [InlineData("It is done. I will look.", "İş bitti. inceleyeceğim.", "İş bitti. İnceleyeceğim.")]
+        [InlineData("done. i will look.", "İş bitti. inceleyeceğim.", "İş bitti. inceleyeceğim.")]
+        [InlineData("Stop! he said. Now go.", "Durun! dedi. Şimdi git.", "Durun! dedi. Şimdi git.")]
+        [InlineData("ARCHIVE LOGIN", "ARŞiV GİRİŞİ", "ARŞİV GİRİŞİ")]
+        [InlineData("Wait... I know.", "Bekle... biliyorum.", "Bekle... biliyorum.")]
+        public void Sentences_StartWithCapital(string en, string tr, string expected) => Assert.Equal(expected, TurkishProofreader.Sentences(tr, en));
+
+        [Fact]
+        public void JoinedWordInTitleStaysTitleCase()
+        {
+            Assert.Equal("Kan Kartalı Yok Edici", TurkishProofreader.KeepTitle("Kan Kartalı Yokedici", TurkishProofreader.Fix("Kan Kartalı Yokedici")));
+            Assert.Equal("Hiç bir şey yok.", TurkishProofreader.KeepTitle("Hiç birşey yok.", "Hiç bir şey yok."));
+        }
+
         [Fact]
         public void Fallout4_InstalledNamesSkipTurkishWithTwoMeanings()
         {

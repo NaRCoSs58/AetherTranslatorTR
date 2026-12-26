@@ -679,15 +679,22 @@ namespace BethesdaTrTranslator.Core.Performance
                     if (table.TryGetValue(id, out var row) && row.English == english)
                     {
                         if (row.Turkish.Length == 0) continue;
-                        string same = name == Menu ? MenuTerms.Unify(row.Turkish) : ItemTerms.Fix(english, row.Turkish);
+                        string same = name == Menu ? MenuTerms.Unify(row.Turkish) : Spelled(english, ItemTerms.Fix(english, row.Turkish));
                         if (same != row.Turkish && (name == Menu || Same(english, same) && SameKeys(english, same))) table[id] = new Row { English = english, Turkish = same };
                         continue;
                     }
                     if (!IsVisible(english)) continue;
                     string? text = byText.TryGetValue(english, out var votes) ? votes.MaxBy(v => v.Value).Key : known?.Invoke(english);
-                    if (text != null && text != english && Clean(english, text) is { } safe) table[id] = new Row { English = english, Turkish = name == Menu ? safe : ItemTerms.Fix(english, safe) };
+                    if (text != null && text != english && Clean(english, text) is { } safe) table[id] = new Row { English = english, Turkish = name == Menu ? safe : Spelled(english, ItemTerms.Fix(english, safe)) };
                 }
             }
+        }
+
+        /// <summary>Türkçe yazım kuralları: ek uyumu, bitişik/ayrı yazım, noktalama ve cümle başı. Oyunun dolduracağı alanlar bozulacaksa eski hâli kalır.</summary>
+        internal static string Spelled(string english, string turkish)
+        {
+            string fixedText = TurkishProofreader.KeepTitle(turkish, TurkishProofreader.Sentences(TurkishProofreader.Fix(SpellingFixer.Fix(NameSuffixFixer.Fix(turkish), english), english), english));
+            return fixedText == turkish || Same(english, fixedText) && SameKeys(english, fixedText) ? fixedText : turkish;
         }
 
         /// <summary>Yamada bozuk ya da eski kalmış satırların elle yazılmış Türkçesi: "İngilizce⇥Türkçe", satır sonu \r\n.</summary>
