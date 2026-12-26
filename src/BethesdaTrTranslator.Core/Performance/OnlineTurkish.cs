@@ -434,12 +434,17 @@ namespace BethesdaTrTranslator.Core.Performance
         /// <summary>Oyunun kendi metinlerinde küçük harfle de geçen, yani özel ad olmayan sözcükler.</summary>
         internal static HashSet<string> CommonWords(IEnumerable<string> texts)
         {
-            var count = new Dictionary<string, int>(StringComparer.Ordinal);
+            Dictionary<string, int> count = new(StringComparer.Ordinal), caps = new(StringComparer.Ordinal);
             foreach (string t in texts)
-                foreach (Match m in LowerWord.Matches(t)) count[m.Value] = count.GetValueOrDefault(m.Value) + 1;
-            return count.Where(c => c.Value >= 5).Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
+                {
+                    foreach (Match m in LowerWord.Matches(t)) count[m.Value] = count.GetValueOrDefault(m.Value) + 1;
+                    foreach (Match m in MidCapital.Matches(t)) { string w = m.Groups[1].Value.ToLowerInvariant(); caps[w] = caps.GetValueOrDefault(w) + 1; }
+                }
+            // Cümle içinde çoğunlukla büyük harfle geçen sözcük addır (Rose, Grace, Frank).
+            return count.Where(c => c.Value >= 2 && c.Value * 5 >= caps.GetValueOrDefault(c.Key)).Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
         }
         private static readonly Regex LowerWord = new(@"(?<![\p{L}'’\-_$.])[a-z]{3,}(?![\p{L}_])", RegexOptions.Compiled);
+        private static readonly Regex MidCapital = new(@"(?<=[a-z,] )([A-Z][a-z]{2,})(?![\p{L}_])", RegexOptions.Compiled);
         private static readonly Regex Word = new(@"\p{L}[\p{L}'’]*", RegexOptions.Compiled);
         private static readonly HashSet<string> SmallWords = new(StringComparer.OrdinalIgnoreCase) { "the", "and", "for", "with", "from", "of", "a", "an", "in", "on", "to", "at", "by", "or" };
 
@@ -452,7 +457,16 @@ namespace BethesdaTrTranslator.Core.Performance
             var words = Word.Matches(english).Select(m => m.Value).Where(w => !SmallWords.Contains(w)).ToList();
             if (words.Count == 0) return true;
             if (words.Count > 3 || Regex.IsMatch(english, "[<%\n]")) return false;
-            bool Known(string w) => w.Length > 3 && (common.Contains(w.ToLowerInvariant()) || w.EndsWith('s') && common.Contains(w[..^1].ToLowerInvariant()));
+            bool Known(string w)
+            {
+                w = w.ToLowerInvariant();
+                if (w.Length <= 3) return false;
+                if (common.Contains(w)) return true;
+                // Çekimli biçim: toolboxes, paralyzing, untangled
+                foreach (string end in new[] { "s", "es", "ed", "ing", "er", "ers" })
+                    if (w.Length - end.Length >= 4 && w.EndsWith(end, StringComparison.Ordinal) && (common.Contains(w[..^end.Length]) || common.Contains(w[..^end.Length] + "e"))) return true;
+                return false;
+            }
             if (words.Any(w => char.IsLower(w[0])) && words.Count > 1) return false;
             return words.Count switch { 1 => !Known(words[0]), 2 => !Known(words[1]) || Regex.IsMatch(english, @"^\p{Lu}\p{L}+, \p{Lu}"), _ => !words.Skip(1).Any(Known) };
         }
@@ -485,6 +499,7 @@ namespace BethesdaTrTranslator.Core.Performance
 
         private static readonly Regex Engine = new(@"%[\d.]*[sdfiu](?!\p{L})|<(?:Alias|Global|Token|Variable|Relationship|BaseName|\d+\.)[^<>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex Amount = new(@"<\+?(mag|dur|area)\b[^<>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex Special = new(@"S\.P\.E\.C\.I\.A\.L\.?|(?<!\p{Lu}{2} )\bSPECIAL\b(?! \p{Lu}{2})", RegexOptions.Compiled);
         private static readonly Regex AnyTag = new(@"<[^<>\n]{1,80}>", RegexOptions.Compiled);
 
         /// <summary>
@@ -517,6 +532,9 @@ namespace BethesdaTrTranslator.Core.Performance
                     }
                 if (!Same(english, t)) return null;
             }
+            // S.P.E.C.I.A.L. adı özgün kalır; "SPECIAL NOTES" gibi tümü büyük başlık bu ad değildir.
+            if (Special.Match(english) is { Success: true } special && !Regex.IsMatch(t, @"S\.P\.E\.C\.I\.A\.L|SPECIAL"))
+                t = Regex.Replace(t, @"(?<!\p{L})ÖZEL('?)(\p{L}*)", m => m.Groups[2].Length == 0 ? special.Value : special.Value + "'" + m.Groups[2].Value.ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")));
             return Markup(english, t) is { } whole && SameKeys(english, whole = Keys(english, whole)) ? Terms(english, whole) : null;
         }
 

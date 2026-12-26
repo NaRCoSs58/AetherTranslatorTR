@@ -322,6 +322,8 @@ namespace BethesdaTrTranslator.Tests
         [InlineData("<p align='right'>End</p>", "<p align='doğru' >Son</p>", "<p align='right'>Son</p>")]
         [InlineData("Hold [Jump] to place it", "Yerleştirmek için [Atla] basılı tut", "Yerleştirmek için [Jump] basılı tut")]
         [InlineData("Increase %s?", "Artışlar?", null)]
+        [InlineData("You're S.P.E.C.I.A.L.!", "Sen ÖZELsin!", "Sen S.P.E.C.I.A.L.'sin!")]
+        [InlineData("SPECIAL NOTES", "ÖZEL NOTLAR", "ÖZEL NOTLAR")]
         public void OnlineTurkishRepairsOrRefusesBrokenLines(string english, string turkish, string? expected) =>
             Assert.Equal(expected, OnlineTurkish.Clean(english, turkish));
 
