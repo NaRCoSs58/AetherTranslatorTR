@@ -91,7 +91,7 @@ namespace BethesdaTrTranslator.App
                 return man;
             }
             _portalSnowman = AddSnowman((Grid)PortalHeaderBorder.Parent, 12, new Thickness(0, -13, 0, 0), () => PanelPortal.IsVisible, () => _snowmanGame, (FrameworkElement)BtnOpenPerformancePortal.Parent, PortalTagline);
-            _workspaceSnowman = AddSnowman((Grid)((FrameworkElement)BtnBackdropModeToggle.Parent).Parent, 0, new Thickness(0, -11, 0, -6), () => !PanelPortal.IsVisible, () => _activeVisualMode, (FrameworkElement)BtnBackdropModeToggle.Parent, HeaderAppTitle, HeaderTagline);
+            _workspaceSnowman = AddSnowman((Grid)((FrameworkElement)BtnBackdropModeToggle.Parent).Parent, 0, new Thickness(0, -11, 0, -20), () => !PanelPortal.IsVisible, () => _activeVisualMode, (FrameworkElement)BtnBackdropModeToggle.Parent, HeaderAppTitle, HeaderTagline);
             // Kartlar yarı saydamdır; arkadaki sahne aralarından ve içlerinden görünür.
             foreach (var card in PortalCards)
                 if (card.Background is { } solid) { var glass = solid.Clone(); glass.Opacity = 0.42; card.Background = glass; }

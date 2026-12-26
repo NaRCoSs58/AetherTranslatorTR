@@ -3115,6 +3115,12 @@ namespace BethesdaTrTranslator.App
             Opacity = 1;
             UpdateLayout();
             await CaptureAsync("01_portal.png");
+            var (oldWidth, oldHeight) = (Width, Height);
+            (Width, Height) = (1536, 824); // 1920x1080 ekranda %125 ölçekle tam pencere
+            await Task.Delay(700);
+            await CaptureAsync("01_portal_genis.png");
+            (Width, Height) = (oldWidth, oldHeight);
+            await Task.Delay(300);
 
             PanelSettingsOverlay.Visibility = Visibility.Visible;
             for (int i = 0; i < SettingsSections.Items.Count; i++)

@@ -6,7 +6,6 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 **Yapılacaklar**
 - [ ] Skyrim'de eski kayıt yüklenince oyunun donması / kapanması: takılan mod, donma anında alınan dökümle aranıyor.
-- [ ] OStim konum adlarındaki kaba makine çevirilerinin düzeltilmesi.
 - [ ] Fallout 3 Türkçe yamasının kurulup denenmesi.
 - [ ] Görev metinlerini İngilizce / Türkçe yan yana gösterme; yeni eklenen modu fark etme.
 - [ ] **Türkçe yamayı oyunda test etme:** oyun artık programdan açılıyor; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
@@ -45,7 +44,8 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
-- **Kardan adam büyüdü:** üst şeridin üstündeki ve altındaki boşluğu da kullanır; yazıların ve düğmelerin üstüne yine gelmez.
+- **OStim çevirisi iyileşti:** ayar menüsü hazır bir Türkçe yamadan, eksik satırlar ve sahne menüleri bizim düzeltmemizden; yaklaşık 690 satır daha doğal. Yamanın metinleri depoya ve indirme dosyasına konmadı, yalnız bilgisayarda kaynak olarak kullanılır.
+- **Kardan adam büyüdü:** seçim ekranında ve oyun seçildikten sonra aynı boydadır; üst şeridin çevresindeki boşluğu da kullanır; yazıların ve düğmelerin üstüne yine gelmez.
 
 ## 25.12.2026
 
