@@ -318,3 +318,16 @@ AÇIK KALANLAR:
 - `seventysix_en` metin tablosu değiştiren mod, mod çevirisine değil oyun çevirisine aittir.
 - Yalnız `.swf` içeren mod yazısını oyunun tablosundan alır; `.swf` içine gömülü yazı çevrilmiyor.
 - Pencere simgesi yazı tipi harfiyle yapılırsa %125 ölçekte bozulur; piksele oturan çizgi kullanılır.
+
+## 27.12.2026 listesi (kullanıcının istekleri)
+1. **Fallout 76**: oyun kapalıyken Türkçe metinleri kur, `AetherTR_Arayuz.ba2` paketini Quick Configuration'a ekle, oyunu oradan başlat; menü, Pip-Boy, terminal harfleri ve konuşmalara birlikte bak.
+2. **Fallout 4 bozuk çeviriler**: kaynak, bilgisayardaki Fallout 4 Türkçe yaması; eksik kısımlar üstüne eklenir. Görülen örnekler:
+   - "Knuckles" eklem değil **Muşta**; "Suppressed" bastırılmış değil **Susturuculu**.
+   - "Round" asla "Yuvarlak" olmaz: **Mermi / Fişek / Magnum**; "40mm Grenade Round" = **40mm El Bombası Mermisi**.
+   - "Stimpak" özgün kalır ("İyileştir:" olmaz); Buffout gibi adlar da özgün kalır.
+   - Terminalde "[Unlock Security Gate]" İngilizce kalmış; "Hoş" sözcüğünde ş harfi s görünüyor.
+3. **Bütün oyunlar**: silah, mermi, eşya ve karakter adları ile anlamı bozulan satırlar taranır; anlam bozuluyorsa özgün ad kalır. Sözlük sistemi de aynı yanlışlar için denetlenir. Fallout 76'daki kurallar `Performance/ItemTerms.cs` içinde; öteki oyunlara da uyarlanabilir.
+4. **Karakter çizimleri**: kukla görünümü istenmiyor. Gerçeğe yakın, Full HD; Ejderdoğan'da taç yerine Skyrim'in boynuzlu miğferi. Kardan adam da yenilenecek.
+5. **OStim** Türkçesine oyunda bakılacak.
+
+Ders: bir oyun açıkken `LeftoverTests` içindeki iki deneme başarısız olur; program açık oyunun dosyasına yazmaz, hata değildir.

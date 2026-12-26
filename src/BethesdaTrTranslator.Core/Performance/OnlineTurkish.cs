@@ -678,12 +678,14 @@ namespace BethesdaTrTranslator.Core.Performance
                     if ((name == Menu ? MenuHand(english) : null) is { } hand || Hand.Value.TryGetValue(english, out hand)) { table[id] = new Row { English = english, Turkish = name == Menu ? MenuTerms.Unify(hand) : hand }; continue; }
                     if (table.TryGetValue(id, out var row) && row.English == english)
                     {
-                        if (name == Menu && MenuTerms.Unify(row.Turkish) is var same && same != row.Turkish) table[id] = new Row { English = english, Turkish = same };
+                        if (row.Turkish.Length == 0) continue;
+                        string same = name == Menu ? MenuTerms.Unify(row.Turkish) : ItemTerms.Fix(english, row.Turkish);
+                        if (same != row.Turkish && (name == Menu || Same(english, same) && SameKeys(english, same))) table[id] = new Row { English = english, Turkish = same };
                         continue;
                     }
                     if (!IsVisible(english)) continue;
                     string? text = byText.TryGetValue(english, out var votes) ? votes.MaxBy(v => v.Value).Key : known?.Invoke(english);
-                    if (text != null && text != english && Clean(english, text) is { } safe) table[id] = new Row { English = english, Turkish = safe };
+                    if (text != null && text != english && Clean(english, text) is { } safe) table[id] = new Row { English = english, Turkish = name == Menu ? safe : ItemTerms.Fix(english, safe) };
                 }
             }
         }

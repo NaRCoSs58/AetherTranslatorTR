@@ -400,6 +400,25 @@ namespace BethesdaTrTranslator.Tests
             Assert.All(OnlineTurkish.HandWritten, h => Assert.NotNull(OnlineTurkish.Clean(h.Key, h.Value)));
         }
 
+        [Theory]
+        [InlineData("Suppressed Barrel", "Bastırılmış Namlu", "Susturuculu Namlu")]
+        [InlineData("LMG Vicious .308 Receiver", "LMG Kısır .308 Alıcı", "LMG Vahşi .308 Gövde")]
+        [InlineData("Super Sledge Firm Grip Mod", "Süper Kızak Firma Kabza Modu", "Süper Balyoz Sağlam Kabza Modu")]
+        [InlineData("I don't think Vault-Tec exists anymore.", "Sığınak-Tec'in artık var olduğunu düşünmüyorum.", "Vault-Tec'in artık var olduğunu düşünmüyorum.")]
+        [InlineData("Press [Pipboy] to open your Pip-Boy.", "Pip Boy'unuzu açmak için [Pipboy]'a basın.", "Pip-Boy'unuzu açmak için [Pipboy]'a basın.")]
+        [InlineData("Raider Psycho", "Akıncı Psikopat", "Akıncı Psikopat")]
+        [InlineData("Craft Psycho", "Psikopat Üret", "Psycho Üret")]
+        [InlineData("Wooden Barrel", "Ahşap Varil", "Ahşap Varil")]
+        [InlineData("Enclave Turret", "Yerleşim kulesi", "Enclave tareti")]
+        public void OnlineTurkishItemNamesUseGameTerms(string english, string wrong, string right)
+        {
+            Assert.Equal(right, ItemTerms.Fix(english, wrong));
+            Assert.Equal(right, ItemTerms.Fix(english, right));
+        }
+
+        [Fact]
+        public void OnlineTurkishStimpakKeepsItsName() => Assert.Equal("Stimpak", OnlineTurkish.HandWritten["Stimpak"]);
+
         [Fact]
         public void OnlineTurkishMenuLinesAreConsistent()
         {

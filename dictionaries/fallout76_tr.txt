@@ -125,3 +125,148 @@ The Vengeful Mothman Emote	İntikamcı Mothman İfadesi
 Unlocks the Adept Deathclaw Face Player Icon.	Usta Deathclaw Yüzü Oyuncu Simgesini açar.
 Unlocks the Adept Deathclaw Print Player Icon.	Usta Deathclaw Pençe İzi Oyuncu Simgesini açar.
 Vault Boy Jack O'Lantern	Vault Boy Balkabağı Feneri
+Stimpak	Stimpak
+Stimpak Healing	Stimpak İyileştirmesi
+Broadsider	Broadsider
+Gatling Gun [Left]	Gatling Silahı [Sol]
+Gatling Gun [Right]	Gatling Silahı [Sağ]
+Gatling guns	Gatling silahları
+Sentry Bot Left Laser Gatling	Sentry Bot Sol Lazer Gatling
+Sentry Bot Right Laser Gatling	Sentry Bot Sağ Lazer Gatling
+Enclave General	Enclave Generali
+Enclave Lab Entrance	Enclave Laboratuvarı Girişi
+Enclave Military Fatigues Helmet	Enclave Askeri Üniforma Miğferi
+Gold Enclave Military Beret	Altın Enclave Askeri Beresi
+Whitespring Enclave Data Center	Whitespring Enclave Veri Merkezi
+Enclave Eye Patch	Enclave Göz Bandı
+Enclave Mechanic Cap	Enclave Tamirci Şapkası
+Enclave Caps Balance	Enclave Kapak Bakiyesi
+Enclave Plotting Table	Enclave Harita Masası
+Enclave Dog Tags	Enclave Künyesi
+But we needn't keep you any longer. Welcome, member, to our little Enclave.	Ama seni daha fazla tutmayalım. Küçük Enclave'imize hoş geldin, üye.
+Regardless, welcome, member, to our little Enclave.	Her neyse, küçük Enclave'imize hoş geldin, üye.
+Then we needn't keep you any longer. Welcome, member, to our little Enclave.	O hâlde seni daha fazla tutmayalım. Küçük Enclave'imize hoş geldin, üye.
+I regret nothing. Glory to the Enclave! And a curse on the gutless traitors that doomed Project Vulcan!	Hiçbir şeyden pişman değilim. Yaşasın Enclave! Vulcan Projesi'ni mahveden ödlek hainlere de lanet olsun!
+[Add Psycho]	[Psycho Ekle]
+[Psycho] You need to get tweaked! You need to get ANGRY!	[Psycho] Biraz canlanman lazım! ÖFKELENMEN lazım!
+A compliment? Bloodthirsty maybe, but a psycho? I may take Psycho, but I ain't one.	İltifat mı? Kana susamış olabilirim ama psikopat mı? Psycho kullanıyor olabilirim ama psikopat değilim.
+I could kill for some Psycho... Hey... you. Got any Psycho?	Biraz Psycho için adam öldürürüm... Hey... sen. Psycho'n var mı?
+Look pal, lay off the Daytripper and Psycho for a bit? A little is fine but overindulgence isn't healthy.	Bak dostum, Day Tripper ile Psycho'ya biraz ara versen? Azı iyidir ama fazlası sağlığa zararlı.
+Psycho makes me feel unstoppable, but when I'm out I'm only a shadow of who I can be.	Psycho beni durdurulamaz hissettiriyor ama bitince olabileceğim kişinin gölgesiyim sadece.
+all Psycho chems	tüm Psycho ilaçları
+[Calmex] Actually got some Calmex spare, if you're wanting in.	[Calmex] Aslında fazladan Calmex'im var, istersen vereyim.
+[Calmex] Relax, I got you covered.	[Calmex] Rahat ol, sende eksik kalmaz.
+Actually got some Calmex spare, if you're wanting in.	Aslında fazladan Calmex'im var, istersen vereyim.
+Calmex Addiction	Calmex Bağımlılığı
+Damn, almost mixed some Calmex in with the Med-X. Who labels these things.	Kahretsin, az kalsın Med-X'e Calmex karıştırıyordum. Bunları kim etiketliyor?
+If I just had my Calmex I could focus and stop fretting about the little things.	Calmex'im yanımda olsa odaklanır, ufak tefek şeylere takılmazdım.
+It was a good way to pass time in the shelter and get us past the bad days, Calmex was my favorite.	Sığınakta vakit geçirmek ve kötü günleri atlatmak için iyi bir yoldu; en sevdiğim Calmex'ti.
+[Daddy-O] Daddy's here to make you feel alright.	[Daddy-O] Babacık seni iyi hissettirmeye geldi.
+Think I'm gonna take a guilt trip about killin'? Oh, Daddy-O, you really have been in the dark, haven't you?	Öldürdüm diye suçluluk duyacağımı mı sandın? Ah babalık, senin gerçekten hiçbir şeyden haberin yok, değil mi?
+Overdrive Addiction	Overdrive Bağımlılığı
+Overdrive: Fortify Crit Chance +25%	Overdrive: Kritik Şansı +%25
+Overdriven	Aşırı Yüklü
+Nuka-Cola Ammo	Nuka-Cola Cephanesi
+Nuka-Cola Cherry	Nuka-Cola Cherry
+Nuka-Cola Dark	Nuka-Cola Dark
+Nuka-Cola Wild	Nuka-Cola Wild
+Nuka-Cola Fountain Service Sign	Nuka-Cola Fıskiye Servisi Tabelası
+Fixer-Upper	Tamirlik
+Whitespring Bar	Whitespring Barı
+Whitespring Busts	Whitespring Büstleri
+Whitespring Butler	Whitespring Kâhyası
+Whitespring Carpet	Whitespring Halısı
+Whitespring Counter	Whitespring Tezgâhı
+Whitespring Curio	Whitespring Vitrini
+Whitespring Desk	Whitespring Masası
+Whitespring Dome Sculpture	Whitespring Kubbe Heykeli
+Whitespring Jumpsuit	Whitespring Tulumu
+Whitespring Sign	Whitespring Tabelası
+Whitespring Wall	Whitespring Duvarı
+Improve Scope Stability and Reduce Vats	Dürbün Sabitliğini Artırır ve V.A.T.S.'yi Azaltır
+Improved Scope Aim, -20% V.A.T.S. Accuracy	Gelişmiş Dürbün Nişanı, V.A.T.S. İsabeti -%20
+Improves Scope Aiming Stability and Decreases V.A.T.S. Accuracy	Dürbünle Nişan Sabitliğini Artırır ve V.A.T.S. İsabetini Azaltır
+Improves Scope Stability	Dürbün Sabitliğini Artırır
+Scope Out The Crash	Kaza Yerini İncele
+Weather Change Shell - Clear	Hava Değişimi Mermisi - Açık Hava
+Weather Change Shell - Clear Recipe	Hava Değişimi Mermisi - Açık Hava Tarifi
+Weather Change Shell - Rain	Hava Değişimi Mermisi - Yağmur
+MiniNuke Detonator Shell	MiniNuke Fünyeli Fişek
+Shell Shocked	Bombardıman Şoku Geçirmiş
+Shell Shocked Backpack	Bombardıman Şoku Sırt Çantası
+Firework Shell - Crackle Recipe	Havai Fişek Mermisi - Çıtırtı Tarifi
+Hunting Lever Action	Kollu Av Tüfeği
+.45-70 Lever Action	.45-70 Kollu Tüfek
+Mine 1	Maden 1
+Mine 2	Maden 2
+Mine 3	Maden 3
+Balance Handmade Rifle	Dengeli El Yapımı Tüfek
+Barbed Flaming Pitchfork	Dikenli Alevli Dirgen
+Jackhammer Drill Style	Darbeli Matkap Stili
+Fire Damage Shishkebab	Ateş Hasarlı Şişkebap
+Board Games	Masa Oyunları
+Board Painted	Boyalı Tahta
+Board Unpainted	Boyasız Tahta
+Board Sharp Mod	Keskin Tahta Modu
+Spike Board	Çivili Tahta
+Bone Bow Skin	Kemik Yay Kaplaması
+H.A.R.E. Jet Pack	H.A.R.E. Jet Paketi
+Syringer Marksman's Stock	Şırınga Keskin Nişancı Dipçiği
+Fancy Receiver	Süslü Gövde
+Fancy Barrel	Süslü Namlu
+Gilded Barrel	Yaldızlı Namlu
+True Energy Barrel	Gerçek Enerji Namlusu
+Energy Barrel	Enerji Namlusu
+Bulk Flare Gun Ammo	Toplu İşaret Fişeği Cephanesi
+Bulk Shotgun Shell Ammo	Toplu Av Tüfeği Fişeği
+Free States Paint (10mm Submachine Gun)	Özgür Devletler Boyası (10mm Hafif Makineli)
+Rifle Drill Emote	Tüfek Talimi İfadesi
+Rifle Drill	Tüfek Talimi
+Rifle Wrapping Paper Paint	Hediye Paketi Tüfek Boyası
+Enclave Officer Hellcat Paint	Enclave Subayı Hellcat Boyası
+Raider Paint (Railway Rifle)	Akıncı Boyası (Demiryolu Tüfeği)
+Film Grain	Film Greni
+Excelsior Model Home	Excelsior Örnek Ev
+Final Exam	Final Sınavı
+Yellow-Trimmed Plate	Sarı Şeritli Tabak
+Mr. Handy Arm Cruel Plate	Mr. Handy Kolu Zalim Plaka
+50 Cal Machine Gun Bruising Grip	.50 Kalibre Makineli Tüfek Ezici Kabza
+50 Cal Machine Gun True Grip	.50 Kalibre Makineli Tüfek Gerçek Kabza
+40mm Grenade Round Ammo	40mm El Bombası Mermisi Cephanesi
+Without this Buffout, the Blood Eagles won't be able to fill their ranks. We're really doing it!	Bu Buffout olmadan Kan Kartalları saflarını dolduramaz. Gerçekten başarıyoruz!
+You got the X-Cell? C'mon, Give it over. Hurry up, I'm dyin' here! There it is... That's the stuff... Ahhhhhh... I feel like I can do anything now!	X-Cell'i getirdin mi? Hadi, ver şunu. Çabuk ol, ölüyorum burada! İşte bu... Aradığım bu... Ahhhhhh... Artık her şeyi yapabilirmişim gibi hissediyorum!
+Midnight Watch Jet Pack	Gece Nöbeti Jet Paketi
+Vault-Tec Roller Dog Machine	Vault-Tec Sosis Makinesi
+Vault-Tec Hot Dog Roller Machine	Vault-Tec Sosis Makinesi
+Vault-Tec Standing Flag	Vault-Tec Ayaklı Bayrağı
+Plan: Alien Blaster Cryo Mag	Plan: Alien Blaster Kriyo Şarjörü
+Combat Rifle Hair Trigger Receiver	Muharebe Tüfeği Hassas Tetik Gövdesi
+Rip Daring Paint (Fixer + Combat Rifle)	Rip Daring Boyası (The Fixer + Muharebe Tüfeği)
+Plan: Brotherhood Recon Spring Assisted Armor Limb	Plan: Kardeşlik Keşif Yay Destekli Zırh Uzvu
+Plan: Secret Service Spring Assisted Armor Limb	Plan: Gizli Servis Yay Destekli Zırh Uzvu
+Plan: Gauss Shotgun Scorched Killer's Receiver	Plan: Gauss Av Tüfeği Kavrulmuş Avcısı Gövdesi
+Single Action Revolver Steadfast Receiver	Tek Atışlı Altıpatlar Sağlam Gövde
+Single Action Revolver Hair Trigger Receiver	Tek Atışlı Altıpatlar Hassas Tetik Gövdesi
+Plan: Single Action Revolver Steadfast Receiver	Plan: Tek Atışlı Altıpatlar Sağlam Gövde
+Meet Radcliff at the Turret Hallway	Radcliff ile Taret Koridorunda Buluşun
+Assault Rifle Short Semi-Auto Epic	Saldırı Tüfeği Kısa Yarı Otomatik Destansı
+Hunting Rifle Epic	Destansı Yivli Av Tüfeği
+Hunting Rifle Short Epic	Destansı Kısa Yivli Av Tüfeği
+Hunting Rifle Sniper Epic	Destansı Yivli Keskin Nişancı Tüfeği
+Rip Daring Paint (Hunting Rifle)	Rip Daring Boyası (Yivli Av Tüfeği)
+Gold 50 Cal Machine Gun Paint	Altın .50 Kalibre Makineli Tüfek Boyası
+Laser Rifle Player Icon	Lazer Tüfeği Oyuncu Simgesi
+Plan: MIRV Frag Grenade	Plan: MIRV Parça Tesirli El Bombası
+Plan: Smart Frag Grenade	Plan: Akıllı Parça Tesirli El Bombası
+War Glaive Heavy-Handed Grip Mod	Savaş Mızrağı Ağır Kabza Modu
+Super Sledge Heavy-Handed Grip Mod	Süper Balyoz Ağır Kabza Modu
+Boney Tambo Skin (Death Tambo)	Kemikli Tef Kaplaması (Ölüm Tefi)
+Death Tambo Jingle Bell	Ölüm Tefi Çıngırağı
+Red Rocket Dumpster	Red Rocket Çöp Konteyneri
+Red Rocket Gas Sign	Red Rocket Benzin Tabelası
+Red Rocket Posters	Red Rocket Posterleri
+Magazine Rack	Dergilik
+Magazine effects last 20% longer.	Dergi etkileri %20 daha uzun sürer.
+Drink Purified Water	Arıtılmış Su İç
+Plan: Gauss Shotgun Swift Magazine	Plan: Gauss Av Tüfeği Seri Şarjör
+Hogwash. You tellin' me some peashooter's gonna cause more bodily harm than a Super Sledge?	Saçmalık. Bana oyuncak gibi bir tabancanın Süper Balyoz'dan daha çok can yakacağını mı söylüyorsun?
