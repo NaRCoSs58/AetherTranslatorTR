@@ -76,7 +76,9 @@ namespace BethesdaTrTranslator.Core.Games
                 .Where(f => !string.IsNullOrWhiteSpace(f) && System.IO.Directory.Exists(f))
                 .ToList();
 
-            try { Add(DiscoverMo2(profile, installPath, extras, includeDisabled)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            // Fallout 76 Mod Organizer kullanmaz; modları Quick Configuration ve Vortex kurar.
+            if (profile.GameType == GameType.Fallout76) Add(OnlineMods.Discover(installPath, includeDisabled));
+            else try { Add(DiscoverMo2(profile, installPath, extras, includeDisabled)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             try { Add(DiscoverVortex(profile, installPath, extras, includeDisabled)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
             return mods;
         }
@@ -391,6 +393,7 @@ namespace BethesdaTrTranslator.Core.Games
         public static List<ManagedMod> DiscoverDataMods(GameProfile profile, string installPath)
         {
             var result = new List<ManagedMod>();
+            if (profile.GameType == GameType.Fallout76) return result; // Data içindeki eklentiler (NW.esm) Bethesda'nındır
             string dataDir = Path.Combine(installPath, "Data");
             if (!System.IO.Directory.Exists(dataDir)) return result;
             var deployment = ReadVortexDeployment(installPath);

@@ -47,6 +47,7 @@ namespace BethesdaTrTranslator.Core.Games
                     string c = raw.Replace(" ", string.Empty).Replace("_", string.Empty).Replace("-", string.Empty).ToLowerInvariant();
                     if (c is "fallout4vr") return "fallout4vr";
                     if (c is "fallout4") return "fallout4";
+                    if (c is "fallout76") return "fallout76";
                     if (c is "skyrimse" or "skyrimspecialedition") return "skyrimse";
                 }
                 string? dir = path;

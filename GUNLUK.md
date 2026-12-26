@@ -46,11 +46,17 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 ## 26.12.2026
 
 - **Oyunun küçük kahramanları:** ilkbahar, yaz ve sonbaharda kardan adamın yerine 13 kahraman gezer; oyununa göre giyinir, düşmanından kaçar ve onunla dövüşür. Çizimler bu program için yapıldı. Kışın kardan adam kalır.
-- **Fallout 76 Türkçesi:** kullanıcının indirdiği yamadan yalnız `Data\strings` içine kurulur; oyun güncellemesini kendisi izler, bozuk etiketleri ve eski değerleri onarır, yeni satırları sessizce çevirir. Oyunda henüz denenmedi.
+- **Fallout 76 Türkçesi:** kullanıcının indirdiği yamadan yalnız `Data\strings` içine kurulur; oyun güncellemesini kendisi izler, bozuk etiketleri ve eski değerleri onarır, yeni satırları sessizce çevirir. Menü ve arayüz yazılarının 900'den fazlası elle yazıldı, aynı kavram her yerde aynı sözcükle geçer. Oyunda henüz denenmedi.
 - **OStim Türkçesi ayrı katmanda:** modun dört İngilizce dil dosyası aslında kalır. Sahne, yer, gezinme, istatistik ve ayar menüsü yazıları elle yeniden yazıldı ("Kuyruk İşi", "Yalan Söylemek" gibi kaba çeviriler gitti). Oyunda denenmedi.
 - **OStim ek paketleri:** Anchor Align menüsünün 216 yazısı ayrı Türkçe dosyada; Survivor Series konuşmalarında 275 yanlış satır için düzeltme.
 - **Mod taraması Türkçeyi kabul yolunu da buluyor:** modun kendi dil dosyası, modla gelen Türkçe metin, ayrı dosya ya da olağan yedekli çeviri. Güvenli yol yoksa o dosya İngilizce kalır ve nedeni yazılır.
 - **{} alanları:** modun oyunda doldurduğu alanı eksik ya da fazla olan menü satırı artık yazılmaz.
+- **Oyun kutucukları:** sol alttaki kareler için yeni kare resimler hazırlandı; figür ortada ve bütün, boş bant yok. Her çerçeve kendi oyununun renginde, fareyle üstüne gelince parlar.
+- **Oblivion Remastered yeni görünümde:** siyah ve kızıl renkler, düz yazı tipi, başlığın altında alevli süs. Eski Oblivion parşömen ve altın renklerinde kaldı. Rakamların farklı boyda çıkması (2025) düzeldi.
+- **New Vegas'a** iskambil işaretleri, **Fallout 76'ya** dönen Vault 76 çarkı ve güncel oyun sürümü eklendi.
+- **Mod resimleri:** Nexus numarası bilinmeyen modlar adıyla aranıyor; yalnız adı tutan modun resmi alınır.
+- **Fallout 76 ekranı:** Mod Organizer 2 yerine Quick Configuration geldi; mod listesi oradan okunuyor. "Modları Çevir" ve Mod Kütüphanesi eklendi: yazısı olan yardımcı modlar yedek alınarak çevrilir, hile modları ve yazısı olmayanlar atlanır, nedeni kütüphanede yazar. LOOT düğmesi bu oyunda gizli.
+- **Pencere düğmeleri:** küçült, büyüt ve kapat simgeleri yazı tipi harfi yerine ekranın piksellerine oturan ince çizgilerle çiziliyor.
 - **Kardan adam cin gibi tahmin ediyor:** adını, seviyeni ve oyunda yaptıklarını sorarak bilir; Evet ya da Hayır diye cevap verirsin, en çok üç tahminden sonra susar. Dağılma ve havai fişek kaldırıldı; tıklayınca yalnız kaçar, yakalanınca güler.
 - **Fallout 4'ün takılması:** oyun 144 Hz ekranda kendini 48 kareye kilitliyor, bir kare gecikince 36'ya düşüyordu (ölçülen kare süreleri 20,8 / 27,8 / 34,7 ms). Kilit açıldı, kare hızı NVIDIA sürücüsünün kendi sınırıyla 60'a sabitlendi. Uzaktaki her nesneyi tam ayrıntıyla çizdiren "En Yüksek" satırları da oyunun kendi Orta değerlerine indi.
 - **Dizüstü ve masaüstü ayrı ayarlanıyor:** kasa türü, ekran kartının gerçek gücü (watt), hızlı çekirdek sayısı ve diskler taranıyor. Aynı adlı kart dizüstünde ve masaüstünde farklı ayar alır.

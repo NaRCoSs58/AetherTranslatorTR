@@ -114,7 +114,7 @@ internal static class NexusImageCache
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return string.Empty; }
     }
 
-    public static string EnglishSummary(string domain, int id) => id > 0 ? ReadText(TextPath(domain, id, ".en")) : string.Empty;
+    public static string EnglishSummary(string domain, int id, string name = "") => id > 0 || name.Length > 0 ? ReadText(TextPath(domain, id, ".en", name)) : string.Empty;
     public static string TurkishSummary(string domain, int id, string name) => ReadText(TextPath(domain, id, ".ozet", name));
     public static void SaveTurkishSummary(string domain, int id, string name, string text)
     {
@@ -160,6 +160,52 @@ internal static class NexusImageCache
             .Select(m => (Name: m.GetProperty("name").GetString() ?? "", Url: m.GetProperty("pictureUrl").GetString()!))
             .Where(m => m.Name.StartsWith(bare, StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.Name.Length).Select(m => m.Url).FirstOrDefault() ?? string.Empty;
     }
+    public static string? CachedName(string domain, string name)
+    {
+        string p = TextPath(domain, 0, ".jpg", name);
+        return File.Exists(p) && new FileInfo(p).Length > 1024 ? p : null;
+    }
+
+    /// <summary>Nexus numarası bilinmeyen modu (Quick Configuration, elle kopyalanan) adıyla arar; yalnız adı tutan mod kabul edilir.</summary>
+    public static async Task<bool> FindByNameAsync(string domain, string name)
+    {
+        string none = TextPath(domain, 0, ".none", name);
+        if (CachedName(domain, name) != null || File.Exists(none) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(none)).TotalDays < 7) return false;
+        var words = BethesdaTrTranslator.Core.Games.ModCardTexts.SearchWords(name);
+        if (words.Length == 0) return false;
+        await Parallel.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            // Bitişik yazılmış adlar da bulunsun diye önce en ayırt edici sözcükle aranır.
+            string longest = words.OrderByDescending(w => w.Length).First();
+            var found = new List<(string Name, string Url, string Summary)>();
+            foreach (string asked in new[] { string.Join(" ", words), string.Concat(words), longest }.Distinct().Where(a => a.Length > 3))
+            {
+                string json = await QueryAsync(new
+                {
+                    query = "query($n:String!,$d:String!){mods(count:50,filter:{name:{value:$n,op:WILDCARD},gameDomainName:{value:$d,op:EQUALS}}){nodes{name summary pictureUrl}}}",
+                    variables = new { n = asked, d = domain }
+                }).ConfigureAwait(false);
+                if (json.Length == 0) return false; // ağ yok: sonra yeniden
+                using var doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("mods", out var mods)) return false;
+                foreach (var m in mods.GetProperty("nodes").EnumerateArray())
+                    if (m.GetProperty("pictureUrl").ValueKind == JsonValueKind.String && BethesdaTrTranslator.Core.Games.ModCardTexts.SameMod(words, m.GetProperty("name").GetString() ?? ""))
+                        found.Add((m.GetProperty("name").GetString()!, m.GetProperty("pictureUrl").GetString()!, m.GetProperty("summary").GetString() ?? ""));
+                if (found.Count > 0) break;
+            }
+            Directory.CreateDirectory(CacheDir);
+            if (found.Count == 0) { await File.WriteAllTextAsync(none, "yok").ConfigureAwait(false); return false; }
+            var best = found.OrderBy(f => f.Name.Length).First();
+            if (await DownloadUrlAsync(domain, 0, best.Url).ConfigureAwait(false) is not { } file) return false;
+            File.Copy(file, TextPath(domain, 0, ".jpg", name), true);
+            await File.WriteAllTextAsync(TextPath(domain, 0, ".en", name), best.Summary).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or InvalidOperationException or KeyNotFoundException or UnauthorizedAccessException) { return false; }
+        finally { Parallel.Release(); }
+    }
+
     private static readonly Dictionary<string, Task> Batches = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
