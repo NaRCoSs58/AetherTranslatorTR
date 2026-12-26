@@ -99,6 +99,9 @@ namespace BethesdaTrTranslator.Core.Performance
                     return end.Length == 0 ? rule.Right : rule.Right + "'" + (NameSuffixFixer.Harmonise(rule.Spoken, end) ?? end);
                 });
             }
+            // Biçimli iletilerde "%%" yüzde işareti demektir; tek "%" ile "%30 daha" motorun dolduracağı alan sanılabilir.
+            if (english.Contains("%%", StringComparison.Ordinal) && !turkish.Contains("%%", StringComparison.Ordinal)) turkish = Regex.Replace(turkish, @"%(?=\d+(?![\d.]*[fdsi]\b))", "%%");
+            if (english.Contains("<mag>%", StringComparison.Ordinal) && !turkish.Contains('%')) turkish = turkish.Replace("<mag>", "%<mag>", StringComparison.Ordinal);
             return turkish;
         }
 
