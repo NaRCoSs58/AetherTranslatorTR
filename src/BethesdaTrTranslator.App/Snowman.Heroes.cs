@@ -85,6 +85,13 @@ namespace BethesdaTrTranslator.App
         private void DrawHero(DrawingContext dc)
         {
             var h = _hero;
+            if (h.Head == "tac")
+            {
+                dc.PushTransform(new ScaleTransform(_facing, 1));
+                Dragonborn.Draw(dc, State switch { Mood.Flee => Act.Flee, Mood.Fight => Act.Fight, Mood.Wave => Act.Wave, Mood.Walk when !Talking => Act.Walk, _ => Act.Idle }, _time, _moodTime);
+                dc.Pop();
+                return;
+            }
             bool flee = State == Mood.Flee, fight = State == Mood.Fight, moving = flee || State == Mood.Walk && !Talking;
             double pace = flee ? 15 : 6.5, step = moving ? Math.Sin(_time * pace) * (flee ? 38 : 24) : 0, hop = moving ? Math.Abs(Math.Cos(_time * pace)) * (flee ? 5 : 2) : 0;
             double breath = moving ? 0 : Math.Sin(_time * 2.4) * 0.7;
@@ -258,18 +265,6 @@ namespace BethesdaTrTranslator.App
                     if (shot) { dc.DrawLine(weapon == "lazer" ? Beam : Flashy, new Point(0, 43), new Point(0, 74)); dc.DrawEllipse(Fire, null, new Point(0, 43), 9, 9); }
                     break;
             }
-        }
-    }
-
-    internal static class DrawingArcs
-    {
-        /// <summary>İki nokta arasında aşağı doğru yay (gülümseme).</summary>
-        public static void DrawArc(this DrawingContext dc, Pen pen, Point a, Point b, double radius)
-        {
-            var g = new StreamGeometry();
-            using (var c = g.Open()) { c.BeginFigure(a, false, false); c.ArcTo(b, new Size(radius, radius), 0, false, SweepDirection.Counterclockwise, true, true); }
-            g.Freeze();
-            dc.DrawGeometry(null, pen, g);
         }
     }
 }

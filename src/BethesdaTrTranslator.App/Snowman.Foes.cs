@@ -14,6 +14,12 @@ namespace BethesdaTrTranslator.App
             if (!chase && State != Mood.Fight) return;
             double k = _moodTime / Math.Max(0.1, _until), show = Math.Clamp(Math.Min(_moodTime / 0.3, (1 - k) / 0.12), 0, 1);
             double lunge = Math.Sin(_time * 7) * 4, x = chase ? -_facing * (74 + lunge) : _facing * (76 + Math.Max(0, lunge)), way = chase ? _facing : -_facing;
+            double hit = 0;
+            if (_hero.Foe == Foe.Dragon) // geniş kanatlı: uzakta durur, kılıç değince geri savrulur
+            {
+                hit = !chase && _hero.Head == "tac" ? Dragonborn.Hit(_moodTime) : 0;
+                x = chase ? -_facing * (92 + lunge) : _facing * (84 + hit * 9);
+            }
             dc.PushOpacity(show);
             if (_hero.Foe == Foe.Daedra) // geçidin ateşi arkada yanar
             {
@@ -21,12 +27,12 @@ namespace BethesdaTrTranslator.App
                 dc.DrawEllipse(Gate, null, new Point(gx, -44), 34 + Math.Sin(_time * 9) * 2, 52);
                 dc.DrawEllipse(null, Line(Solid(0xFF, 0x7A, 0x1E), 3.4), new Point(gx, -44), 20 + Math.Sin(_time * 11), 40);
             }
-            else dc.DrawEllipse(Shadow, null, new Point(x, -1), 26, 4.4);
+            else if (_hero.Foe != Foe.Dragon) dc.DrawEllipse(Shadow, null, new Point(x, -1), 26, 4.4);
             dc.PushTransform(new TranslateTransform(x, 0));
             dc.PushTransform(new ScaleTransform(way, 1));
             switch (_hero.Foe)
             {
-                case Foe.Dragon: Dragon(dc, chase); break;
+                case Foe.Dragon: Studio.At(dc, new Point(0, 0), 0, () => DragonArt.Draw(dc, _time, chase, hit), 0.9, 0.9); break;
                 case Foe.Daedra: Daedra(dc); break;
                 case Foe.Scorpion: Scorpion(dc); break;
                 case Foe.Claw: Claw(dc); break;
@@ -46,30 +52,6 @@ namespace BethesdaTrTranslator.App
             double s = Math.Sin(_time * 12) * 28;
             foreach (int side in new[] { -1, 1 })
                 Turn(dc, side * w, hip, side * s, () => { Box(dc, side < 0 ? Dark(colour) : colour, -4.5, -2, 9, -hip - 3, 4); Box(dc, Dark(colour, 0.55), -5, -hip - 7, 14, 7, 3); });
-        }
-
-        private void Dragon(DrawingContext dc, bool breathe)
-        {
-            double flap = Math.Sin(_time * 8) * 26, bob = Math.Sin(_time * 8 + 1) * 4;
-            dc.PushTransform(new TranslateTransform(-4, -44 + bob));
-            Turn(dc, -6, -8, flap - 6, () => Shape(dc, 0x5F2E27, "M0,4 L-10,-36 L-22,-26 L-30,-34 L-36,-14 L-20,2 Z"));
-            Shape(dc, 0x7D4236, "M-20,4 Q-44,2 -54,20 Q-40,12 -18,16 Z");
-            Oval(dc, 0x8B4A3B, -4, 4, 20, 12);
-            Shape(dc, 0xC79A6B, "M-18,10 Q-2,20 14,8 Q0,12 -18,10 Z", false);
-            Shape(dc, 0x8B4A3B, "M8,-2 Q18,-18 24,-16 L26,-6 Q20,-2 14,10 Z");
-            Shape(dc, 0xE4D4B4, "M20,-16 L10,-27 L25,-21 Z");
-            double jaw = breathe ? 12 : 5;
-            Turn(dc, 24, -9, jaw, () => Shape(dc, 0x7D4236, "M0,0 L20,1 L16,6 L0,6 Z"));
-            Shape(dc, 0x9C5444, "M17,-17 Q28,-23 34,-15 L48,-11 L46,-5 L22,-5 Z");
-            Oval(dc, 0xFFD24A, 31, -13, 2.6, 2.2);
-            Turn(dc, 0, -6, -flap - 10, () => Shape(dc, 0x7A3B30, "M2,4 L-4,-38 L-16,-27 L-26,-34 L-30,-14 L-14,4 Z"));
-            if (breathe)
-                for (int i = 0; i < 6; i++)
-                {
-                    double t = (_time * 2.6 + i / 6.0) % 1;
-                    dc.DrawEllipse(Fire, null, new Point(48 + t * 34, -4 + t * 10 + Math.Sin(i * 7 + _time * 20) * 3), 5 + t * 9, 5 + t * 8);
-                }
-            dc.Pop();
         }
 
         private void Daedra(DrawingContext dc)
