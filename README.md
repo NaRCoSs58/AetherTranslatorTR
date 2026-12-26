@@ -89,6 +89,7 @@ Kış temasında üst şeritte gezer. Seni tanımaya çalışır: tahminde bulun
 - Oyunu doğru yerden başlatma: Mod Organizer 2, Vortex, script yükleyicisi ya da normal; script modu olan oyun eklentisiz açılmaz. Address Library ya da script yükleyicisi oyunun sürümüne uymuyorsa oyun açılmadan önce uyarır.
 - Mod çakışması taraması ve güvenli noktalar: eklenti listesi, oyun ayarları ve son kayıtlar oyun kapandıkça yedeklenir.
 - Fallout 76'da eskiyen metin dosyasının eksik satırlarını (LOOKUP FAILED) oyunun kendi metniyle tamamlar; oyun çevrilmez, modlara ve ayarlara dokunulmaz.
+- **Çevrim içi oyunlar (Fallout 76):** oyun dosyalarını değiştirmek oyunun kurallarına aykırı sayılabilir. Bu özelliği kullanmak kullanıcının kendi kararıdır; hesapla ilgili sonuçlardan kullanıcı sorumludur, geliştirici sorumluluk kabul etmez.
 
 ## Kurulum
 
