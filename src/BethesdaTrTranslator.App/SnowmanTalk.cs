@@ -21,15 +21,16 @@ namespace BethesdaTrTranslator.App
         };
         private static readonly string[] Idle =
         {
-            "Bana bir kez tıklarsan kaçarım. İkinciyi hiç denemeseydin keşke…",
+            "Bir oyuncu yaklaşıyor… Yok, sadece fareymiş. Devam et, izliyorum.",
+            "Aklından bir oyun tuttun. Hangisi olduğunu biliyorum ama söylersem tadı kaçar.",
             "Sıcak çikolata mı? Teşekkürler, ben buzlu alayım.",
             "Kaloriferi biraz kıssak mı? Benim için sağlık meselesi.",
-            "Çeviri bitince haber veririm. Sen çayını al gel."
+            "Bugün bir görev bitirecektin. Üç yan göreve sapacaksın, şimdiden görüyorum.",
+            "Kar taneleri birbirine benzemez derler. Oyuncular da öyle, ama seni ayırt ederim."
         };
-        private static readonly string[] Run = { "Yakala bakalım!", "Kartopundan hızlıyım!", "Bacağım yok ama koşuyorum!" };
-        private static readonly string[] Back = { "Tamam, tamam… Yakaladın! Yine buradayım.", "Kar tanesi kar tanesi toplandım. Selam!", "Bir daha dağıtma, atkım yeni!" };
-        private static readonly string[] NewYear = { "Yeni yılın kutlu olsun! Oyunların bol, hataların az olsun.", "Mutlu yıllar! Havai fişek benden." };
-
+        private static readonly string[] Run = { "Yakala bakalım!", "Kartopundan hızlıyım!", "Bacağım yok ama koşuyorum!", "Tıklayacağını biliyordum!" };
+        private static readonly string[] Caught = { "Tamam, yakaladın! Bunu bir tek ben tahmin edememiştim.", "Pes! Elin hızlıymış, not ettim.", "Yakalandım. Atkıma dikkat et, yenidir." };
+        private static readonly string[] NewYear = { "Yeni yılın kutlu olsun! Oyunların bol, hataların az olsun.", "Mutlu yıllar! Yeni yılda da ana görevi erteleyeceksin, görüyorum." };
         private static string[] Of(AppVisualMode game) => game switch
         {
             AppVisualMode.Skyrim => new[]
@@ -95,7 +96,7 @@ namespace BethesdaTrTranslator.App
                 "Fallout 76! Kampını kur, ben kapıda nöbet tutarım.",
                 "Dağlar güzel, yaratıklar meraklı. Yanından bir arkadaş eksik etme.",
                 "Etkinlik başlamadan mermini say. Sonra bana kartopu kalıyor.",
-                "Senin kaydın sunucuda, oraya bakamam. Ne yaptığını sen anlat, ben dinlerim.",
+                "Çorak topraklar kalabalık ama seni kalabalıkta da tanırım.",
                 "Deposu dolu olan elini kaldırsın! Dallarımın ikisi de havada.",
                 "Kampına konuk geldi: kapıyı kırmadı, eşyana dokunmadı. Demek ki iyi insanlar varmış."
             },
@@ -129,65 +130,140 @@ namespace BethesdaTrTranslator.App
             return entry.Facts;
         }
 
-        internal static List<string> About(AppVisualMode game, SaveFacts s, DateTime now)
-        {
-            var lines = new List<string>();
-            void Add(string stat, int least, string text) { if (s[stat] >= least) lines.Add(string.Format(Tr, text, s[stat])); }
+        // ---- Cin gibi tahmin: sorar, oyuncu Evet ya da Hayır der. Nereden bildiğini asla söylemez. ----
+        internal sealed record Guess(string Ask, string Yes, string No);
 
-            if (s.Player.Trim().Length is > 0 and < 25) lines.Add($"Sen {s.Player.Trim()} değil misin? Kaydından tanıdım. Merak etme, yalnız baktım, dokunmadım.");
-            if (s.Location.Trim() is { Length: > 0 and < 45 } place && place != "Skyrim") lines.Add($"Son kaydın şurada: {place.Replace("İngiliz Milletler Topluluğu", "Commonwealth")}. Ben senin yerinde olsam arkama bakardım.");
-            lines.Add(s.Level < 10 ? $"Daha {s.Level}. seviyedesin. Acele etme, ben de bir kar tanesiyle başladım."
-                : s.Level < 40 ? $"{s.Level}. seviye olmuşsun! Yaratıklar artık seni görünce iki kere düşünüyordur."
-                : $"{s.Level}. seviye mi? Oyunun sonundaki düşman bana seni sordu, evde yok dedim.");
-            if (s.Played is { TotalHours: >= 1 } played) lines.Add($"Kaydında {(int)played.TotalHours} saat oynadığın yazıyor. Ben o sürede üç kere eriyip dondum.");
+        private static readonly string[] Opening =
+        {
+            "Şşş… Kıpırdama. Seni görüyorum.",
+            "Dur bir dakika. Sen sıradan bir oyuncu değilsin…",
+            "Gözlerimin içine bak. Kömür ama iş görür. Tahmin ediyorum…",
+            "Karlar fısıldıyor… Senden söz ediyorlar.",
+            "Aklından karakterini geçir. Geçirdin mi? Tamam, buldum."
+        };
+        private static readonly string[] More = { "Daha bitmedi. Bir şey daha görüyorum…", "Isındım. Yani soğudum. Devam ediyorum…", "Bekle, sis dağılıyor…" };
+        private static readonly string[] Closing =
+        {
+            "Dahasını da biliyorum ama hepsini söylersem büyüsü kaçar.",
+            "Bugünlük bu kadar. Sırlarını saklarım, erimediğim sürece.",
+            "Nasıl bildiğimi sorma. Kar tanesi sır vermez."
+        };
+        private static readonly string[] Silent = { "Sustun. Demek ki doğru bildim.", "Cevap yok mu? Yüzünden okudum zaten." };
+        private static readonly HashSet<string> Asked = new();
+
+        internal static string Open(string last) => Pick(Opening, last);
+        internal static string Go(string last) => Pick(More, last);
+        internal static string Close(string last) => Pick(Closing, last);
+        internal static string Quiet(string last) => Pick(Silent, last);
+
+        /// <summary>Sıradaki tahmin: önce oyuncunun adı, sonra henüz sorulmamış olanlardan biri. Kalmadıysa null.</summary>
+        internal static Guess? Next(AppVisualMode game)
+        {
+            var facts = Known(game);
+            var own = facts == null ? new List<Guess>() : About(game, facts, DateTime.Now);
+            var fresh = own.Where(g => !Asked.Contains(g.Ask)).ToList();
+            var first = fresh.Count > 0 && fresh[0] == own[0] ? fresh[0] : null;
+            if (fresh.Count == 0) fresh = Hunches(game).Where(g => !Asked.Contains(g.Ask)).ToList();
+            var pick = first ?? fresh.OrderBy(_ => Rng.Next()).FirstOrDefault();
+            if (pick != null) Asked.Add(pick.Ask);
+            return pick;
+        }
+
+        internal static List<Guess> About(AppVisualMode game, SaveFacts s, DateTime now)
+        {
+            var list = new List<Guess>();
+            void Add(string stat, int least, string ask, string yes, string no) { if (s[stat] >= least) list.Add(new(string.Format(Tr, ask, s[stat]), yes, no)); }
+
+            string name = s.Player.Trim();
+            if (name.Length is > 1 and < 25)
+                list.Add(new($"Bir isim geliyor… İlk harfi {char.ToUpper(name[0], Tr)}… Yoksa sen {name}{Ending(name)}",
+                    $"Biliyordum! {name}, namın senden önce geldi.", $"Değil misin? Tuhaf… Kar taneleri {name} diye yemin ediyor."));
+            if (s.Location.Trim() is { Length: > 0 and < 40 } place && place != "Skyrim")
+                list.Add(new($"Gözümün önüne bir yer geliyor: {place.Replace("İngiliz Milletler Topluluğu", "Commonwealth")}. Onu en son orada bıraktın, değil mi?", "Hâlâ orada, seni bekliyor. Arkasına da bakmıyor, ben olsam bakardım.", "Hayır mı? O zaman orada senin kılığında biri dolaşıyor."));
+            list.Add(s.Level < 10 ? new($"Henüz yolun başındasın… {s.Level}. seviye, doğru mu?", "Acele etme. Ben de bir kar tanesiyle başladım.", "Alçak gönüllüsün. Ben yine de bildiğimi bilirim.")
+                : s.Level < 40 ? new($"Güçlenmişsin… Tam {s.Level}. seviyesin, değil mi?", "Yaratıklar seni görünce artık iki kere düşünüyor.", "Değil mi? Bir daha say, ben beklerim.")
+                : new($"Bu güç… {s.Level}. seviye. Doğru mu?", "Tahmin etmiştim. Son düşman bana seni sordu, evde yok dedim.", "İnkâr etme, ayak seslerinden belli."));
+            if (s.Played is { TotalHours: >= 1 } played)
+                list.Add(new($"Bu dünyada {(int)played.TotalHours} saatten fazla kaldın. Doğru mu?", "Ben o sürede üç kere eriyip dondum.", "Saat su gibi akıyor. Sana kısa gelmiş."));
             int days = (now.Date - s.SavedAt.Date).Days;
-            if (days >= 7) lines.Add($"Son kaydından bu yana {days} gün geçmiş. Karakterin hâlâ aynı yerde, ayakta bekliyor!");
-            else if (days == 0 && now >= s.SavedAt) lines.Add($"Bugün saat {s.SavedAt:HH.mm} sularında kaydetmişsin. Nereden mi biliyorum? Bilgisayarında oturuyorum ya!");
-            if (now.Hour < 5) lines.Add($"Saat {now:HH.mm} olmuş. Karakterin uyuyunca canı doluyor, bir de sen denesen?");
+            if (days >= 7) list.Add(new($"Uzaklardaydın… {days} gündür uğramadın, değil mi?", "Karakterin hâlâ ayakta bekliyor. Dizleri ağrımıştır.", "Demek özlemi bana daha uzun geldi."));
+            else if (days == 1) list.Add(new("Dün buradan ayrılıp o dünyaya geçtin. Doğru mu?", "Tam bırakılmayacak yerde bıraktın, onu da biliyorum.", "Öyleyse dün gece karakterin tek başına gezmiş."));
+            else if (days == 0 && now >= s.SavedAt) list.Add(new($"Bugün saat {s.SavedAt:HH.mm} sularında bir macerayı yarım bıraktın, değil mi?", "Biliyordum. Aklın hâlâ orada.", "Saatler yalan söyler, kar söylemez."));
+            if (now.Hour < 5) list.Add(new($"Saat {now:HH.mm}… ‘Son bir görev’ dedin, değil mi?", "Hep öyle başlar. Karakterin uyuyunca canı doluyor, bir de sen dene.", "Gözlerin öyle demiyor."));
 
             if (game == AppVisualMode.Skyrim)
             {
-                Add("People Killed", 1, "{0:N0} kişiyi alt etmişsin. Ben kişi sayılmam, değil mi?");
-                Add("Undead Killed", 5, "{0:N0} ölüyü yeniden öldürmüşsün. Mezarlık bekçisi fazla mesai istiyor.");
-                Add("Bunnies Slaughtered", 1, "{0:N0} tavşan… Tavşan ne yaptı sana? Havucumu saklıyorum.");
-                Add("Food Eaten", 30, "{0:N0} kez yemek yemişsin. Savaşın ortasında oyunu durdurup yiyorsun, biliyorum.");
-                Add("Most Gold Carried", 100000, "Üstünde {0:N0} altın taşımışsın. Kazandın mı, konsolu mu açtın? Kimseye söylemem.");
-                Add("Books Read", 50, "{0:N0} kitap açmışsın. Okudun mu, yoksa beceri veriyor mu diye mi baktın?");
-                Add("Hours Slept", 1, "Oyunda toplam {0:N0} saat uyumuşsun. Dünyayı kurtaran biri için pek az!");
-                Add("Murders", 1, "Kaydında {0:N0} cinayet yazıyor. Atkımın arkasına saklanıyorum.");
-                Add("Items Stolen", 1, "{0:N0} eşya çalmışsın. Şapkam sayılı, ona göre.");
-                Add("Locations Discovered", 20, "{0:N0} yer keşfetmişsin. Ana görev haritanın hangi ucunda kaldı?");
-                Add("Dragon Souls Collected", 5, "{0:N0} ejderha ruhu toplamışsın. İçin kalabalık olmalı.");
-                Add("Weapons Improved", 20, "{0:N0} silah bilemişsin. Dallarımdan uzak tut!");
-                Add("Wings Plucked", 5, "{0:N0} kanat koparmışsın. Kelebekler toplantı yapıyor, konu sensin.");
+                Add("People Killed", 1, "Gölgeler sayıyorum… Tam {0:N0} kişi. Hepsi senin işin, değil mi?", "Ben kişi sayılmam, değil mi? Lütfen de.", "Gölgeler ısrarcı. Ben karışmam.");
+                Add("Undead Killed", 5, "{0:N0} ölüyü bir kez daha öldürdün. Doğru mu?", "Mezarlık bekçisi fazla mesai istiyor.", "O zaman mezarlıkta senden bir tane daha var.");
+                Add("Bunnies Slaughtered", 1, "Bir çığlık duyuyorum… Minik. {0:N0} tavşan. Sendin, değil mi?", "Biliyordum! Havucumu saklıyorum.", "Tavşanlar aralarında başka türlü konuşuyor.");
+                Add("Food Eaten", 30, "Savaşın ortasında oyunu durdurup yemek yiyorsun, değil mi?", "Ağzın doluyken kılıç sallanır mı? Sen sallıyorsun.", "Peynir kırıntılarını kim döktü öyleyse?");
+                Add("Most Gold Carried", 100000, "Bir şıngırtı… Cebinde {0:N0} altın taşıdın, doğru mu?", "Nasıl kazandığını da biliyorum. Kimseye söylemem.", "Cebin öyle demiyor, yürürken ses yapıyorsun.");
+                Add("Books Read", 50, "{0:N0} kitap açtın. Ama çoğunu okumadın, değil mi?", "Beceri veriyor mu diye bakıp kapattın. Gördüm.", "Demek gerçekten okuyan biri çıktı. Şapka çıkarıyorum.");
+                Add("Hours Slept", 1, "Dünyayı kurtarıyorsun ama toplam {0:N0} saat uyudun. Doğru mu?", "Göz altların zırhından koyu.", "Ayakta uyuduklarını saymadım tabii.");
+                Add("Murders", 1, "Kapüşonlu biri görüyorum… {0:N0} cinayet. O sen misin?", "Atkımın arkasına saklanıyorum. Sakin ol, tanıdık çıktık.", "Peki… O kapüşon sende neden bu kadar iyi duruyor?");
+                Add("Items Stolen", 1, "{0:N0} eşya sahibinden habersiz yer değiştirdi. Elin uzun, değil mi?", "Şapkam sayılı, ona göre.", "Hâkim de böyle bakmıştı.");
+                Add("Locations Discovered", 20, "Ayağında {0:N0} yerin tozu var. Ama ana görev bekliyor, değil mi?", "Haritanın her yerini gördün, bir tek orayı görmedin.", "Demek bitirdin. Bak buna gerçekten şaşırdım.");
+                Add("Dragon Souls Collected", 5, "İçinde bir kalabalık var… {0:N0} ejderha ruhu. Doğru mu?", "Gece hepsi birden konuşuyor mudur?", "Onlar kendini tanıttı bile.");
+                Add("Weapons Improved", 20, "Bileği taşının sesini duyuyorum. {0:N0} silah biledin, değil mi?", "Dallarımdan uzak tut yeter.", "Örs başka birini anlatıyor demek.");
+                Add("Wings Plucked", 5, "Kelebekler senden korkuyor. {0:N0} kanat kopardın, doğru mu?", "Toplantı yapıyorlar. Konu sensin.", "Kelebekler yalan söylemez.");
             }
             else if (game == AppVisualMode.Fallout4)
             {
-                Add("People Killed", 1, "{0:N0} kişiyi alt etmişsin. Ben kişi sayılmam, değil mi?");
-                Add("Creatures Killed", 5, "{0:N0} yaratık indirmişsin. Hamamböcekleri seni masal diye anlatıyor.");
-                Add("Junk Collected", 500, "{0:N0} hurda toplamışsın. Kıyamet koptu, temizlik sana kaldı!");
-                Add("Objects Built", 50, "{0:N0} parça inşa etmişsin. Dünya yıkılmış, sen perde seçiyorsun.");
-                Add("Items Scrapped", 100, "{0:N0} eşyayı söküp hurdaya ayırmışsın. Bana öyle bakma, vidam yok.");
-                Add("Stimpaks Taken", 10, "{0:N0} stimpak kullanmışsın. Biraz da siper kullansak?");
-                Add("Corpses Eaten", 1, "Kaydında {0:N0} tane… Yok, bunu yüksek sesle söylemeyeceğim. Afiyet olsun.");
-                Add("Pants Exploded", 1, "{0:N0} pantolon patlatmışsın. İyi ki pantolonum yok.");
-                Add("Fatman Deaths", 1, "Kaydın, büyük bombayla biten {0:N0} macerandan söz ediyor. Biraz daha uzaktan at!");
-                Add("Locations Discovered", 20, "{0:N0} yer keşfetmişsin. Oğlun hâlâ bekliyor, hatırlatayım dedim.");
-                Add("Computers Hacked", 5, "{0:N0} bilgisayar kırmışsın. Bu bilgisayarın şifresini sorma, söylemem.");
-                Add("Most Caps Carried", 20000, "Cebinde {0:N0} kapak taşımışsın. Şıngırtıdan yerini herkes biliyordur.");
+                Add("People Killed", 1, "Sayıyorum… {0:N0} kişi yoluna çıktı, hiçbiri kalkmadı. Doğru mu?", "Ben yolunda durmuyorum, bak kenardayım.", "Çorak Topraklar başka türlü anlatıyor.");
+                Add("Creatures Killed", 5, "{0:N0} yaratık indirdin, değil mi?", "Hamamböcekleri seni masal diye anlatıyor.", "O zaman hamamböcekleri çok abartıyor.");
+                Add("Junk Collected", 500, "Cebin tıkırdıyor… {0:N0} parça hurda topladın. Atamıyorsun, değil mi?", "Bir gün lazım olur. Hep öyle dersin.", "Çantanı açtırma bana.");
+                Add("Objects Built", 50, "Dünya yıkılmış, sen {0:N0} parça ev kurdun. Doğru mu?", "Perde seçerken üç saat geçti, onu da biliyorum.", "O zaman o yamuk duvarı kim ördü?");
+                Add("Items Scrapped", 100, "{0:N0} eşyayı söküp hurdaya çevirdin, değil mi?", "Bana öyle bakma, vidam yok.", "Tornavida cebinden görünüyor.");
+                Add("Stimpaks Taken", 10, "Kolunda {0:N0} iğne izi görüyorum. Siper almayı sevmiyorsun, değil mi?", "Kurşuna yürüyerek gidiyorsun. Cesurca. Biraz da pahalı.", "Kolun aksini söylüyor.");
+                Add("Corpses Eaten", 1, "Bir sırrın var. {0:N0} kez… Yüksek sesle söyleyeyim mi?", "Yok, söylemeyeceğim. Afiyet olsun.", "Akıllıca. Aramızda kalsın.");
+                Add("Pants Exploded", 1, "Birinin cebine bomba koydun. {0:N0} kez. Sendin, değil mi?", "İyi ki pantolonum yok.", "Dumanı hâlâ üstünde ama neyse.");
+                Add("Fatman Deaths", 1, "Büyük bir patlama… Bombayı fazla yakına attın, değil mi?", "Bir dahaki sefere iki adım geri. Belki yirmi.", "Kaşların öyle demiyor.");
+                Add("Locations Discovered", 20, "{0:N0} yer gezdin ama birini hâlâ aramadın. Oğlunu, değil mi?", "Yolda bir yerleşim daha yardım istedi, biliyorum.", "Buldun mu? O zaman yüzündeki o bakış anlaşıldı.");
+                Add("Computers Hacked", 5, "Yeşil harfler görüyorum… {0:N0} bilgisayar kırdın, doğru mu?", "Benim şifremi sorma. İpucu: soğuk.", "Parmak uçların hâlâ yeşil.");
+                Add("Most Caps Carried", 20000, "Cebinde bir ara {0:N0} kapak vardı, değil mi?", "Şıngırtıdan yerini herkes biliyordur.", "Demek hepsini harcadın. Mermiye, değil mi? Sus, biliyorum.");
             }
             else if (game == AppVisualMode.OblivionClassic)
-                Add(SaveFacts.WorldDeaths, 10, "Dünyanda şimdiye kadar {0:N0} can eksilmiş. Hepsi sen değilsindir herhâlde… değil mi?");
-            return lines;
+                Add(SaveFacts.WorldDeaths, 10, "Dünyanda {0:N0} can eksildi. Bir kısmı sendin, değil mi?", "Dürüstlüğün için teşekkürler. Biraz uzakta dursam?", "Muhafızlar da aynı şeyi soruyordu.");
+            return list;
         }
 
-        private static string? FromSave(AppVisualMode game, string last)
+        // Adın sonundaki ünlüye göre soru eki: Loki misin, Ayla mısın, Umut musun, Gül müsün.
+        private static string Ending(string name) => name.ToLower(Tr).LastOrDefault(c => "aıoueiöüâîû".Contains(c)) switch
         {
-            var facts = Known(game);
-            if (facts == null) return null;
-            var lines = About(game, facts, DateTime.Now);
-            return lines.Count == 0 ? null : Pick(lines.ToArray(), last);
-        }
+            'e' or 'i' or 'î' => " misin?", 'o' or 'u' or 'û' => " musun?", 'ö' or 'ü' => " müsün?", '\0' => " misin?", _ => " mısın?"
+        };
+
+        /// <summary>Oyuncu hakkında bir şey bilinmeyen oyunlarda sezgi: o oyunu oynayan herkesin gizlice yaptığı şeyler.</summary>
+        private static Guess[] Hunches(AppVisualMode game) => game switch
+        {
+            AppVisualMode.Fallout76 => new Guess[]
+            {
+                new("Depon yine dolu. Neyi atacağına karar veremiyorsun, değil mi?", "Hiçbirini atmayacaksın. İkimiz de biliyoruz.", "Dolu değil mi? Seninle tanışmak bir onur."),
+                new("Kampını üç kere taşıdın ve hâlâ içine sinmedi. Doğru mu?", "Dördüncüsü de sinmeyecek. Manzara güzel ama.", "O zaman ilk seferde bulan o efsane sensin."),
+                new("Bir yabancıya karşılıksız eşya bıraktın, değil mi?", "Biliyordum. İyi kalpliler uzaktan belli olur.", "Bir gün bırakacaksın. Onu da görüyorum.")
+            },
+            AppVisualMode.OblivionRemastered => new Guess[]
+            {
+                new("Klasiğini de oynadın. Eski müziği duyunca içinden bir şey kıpırdadı, değil mi?", "Gözlerinden belli. Buğulandılar.", "Demek ilk gelişin. Muhafızlara selam ver, gerisi kolay."),
+                new("Lağımdan çıkınca ana görevi bıraktın, başka yöne koştun. Doğru mu?", "Herkes öyle yapar. Ufuk çağırır.", "Görev adamı! Senden az var.")
+            },
+            AppVisualMode.FalloutNV => new Guess[]
+            {
+                new("Kumarhaneden atıldın. Çok kazandığın için, değil mi?", "Şans sende. Zarları bana uzatma, donar.", "O zaman henüz oraya varmadın. Varacaksın."),
+                new("Kuzeye, kısa yola saptın ve pişman oldun. Doğru mu?", "O vızıltıyı hâlâ duyuyorsun, biliyorum.", "Tabelaları okuyan nadir insanlardansın.")
+            },
+            AppVisualMode.Fallout3 => new Guess[]
+            {
+                new("Metroda kayboldun. En az iki kere, değil mi?", "Çıkış hep girdiğin yerdeydi.", "Yalan söyleyince havucum uzuyor. Benimki. Garip."),
+                new("Kasabadaki bombayla ne yapacağını uzun uzun düşündün. Doğru mu?", "Seçimini de biliyorum. Yüzüne vurmayacağım.", "Düşünmeden yaptın demek. Bir adım geri gidiyorum.")
+            },
+            AppVisualMode.Bethesda => Array.Empty<Guess>(),
+            _ => new Guess[]
+            {
+                new("Çantan dolu ama hiçbir şeyi atamıyorsun, değil mi?", "Bir gün lazım olur. Olmayacak, ama olsun.", "Hafif gezen bir oyuncu! Müzelik."),
+                new("Oyundan çok mod kurdun. Doğru mu?", "Bir mod daha, sonra oynayacaksın. Tabii.", "O zaman bugün başlayacaksın. Görüyorum.")
+            }
+        };
         // ---- Çeviri sırasında, bitince ve arada bir --------------------------------------
         internal const string Repository = "https://github.com/NaRCoSs58/AetherTranslatorTR";
         /// <summary>Çeviri sürüyor.</summary>
@@ -212,9 +288,9 @@ namespace BethesdaTrTranslator.App
 
         private static string Pick(string[] lines, string last) => lines.Where(l => l != last).OrderBy(_ => Rng.Next()).FirstOrDefault() ?? lines[0];
         public static string Greeting(bool newYear, string last) => Pick(newYear && Rng.Next(3) == 0 ? NewYear : Hello, last);
-        public static string For(AppVisualMode game, bool newYear, string last) => Working && Rng.Next(3) > 0 ? Pick(Thanks, last) : (Rng.Next(2) == 0 ? FromSave(game, last) : null) ?? Pick(newYear && Rng.Next(5) == 0 ? NewYear : Rng.Next(4) == 0 ? Idle : Of(game), last);
+        public static string For(AppVisualMode game, bool newYear, string last) => Working && Rng.Next(3) > 0 ? Pick(Thanks, last) : Pick(newYear && Rng.Next(5) == 0 ? NewYear : Rng.Next(4) == 0 ? Idle : Of(game), last);
         public static string Game(AppVisualMode game, string last) { Known(game); return Pick(Of(game), last); }
         public static string Chase(string last) => Pick(Run, last);
-        public static string Return(bool newYear, string last) => Pick(newYear && Rng.Next(2) == 0 ? NewYear : Back, last);
+        public static string Stop(string last) => Pick(Caught, last);
     }
 }

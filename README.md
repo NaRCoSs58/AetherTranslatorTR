@@ -56,7 +56,7 @@ AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 
 ### Kardan adam
 
-Kış temasında üst şeritte gezer. Son kaydını yalnız okuyarak seninle konuşur; hiçbir yazının üstüne gelmez.
+Kış temasında üst şeritte gezer. Seni tanımaya çalışır: tahminde bulunur, sen Evet ya da Hayır dersin. Tahminler için bilgisayarındaki son oyun kaydını yalnız okur, hiçbir yere göndermez.
 
 ![Kardan adam](docs/screenshots/14_kardan_adam.png)
 

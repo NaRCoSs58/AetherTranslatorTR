@@ -3153,12 +3153,11 @@ namespace BethesdaTrTranslator.App
             {
                 SnowmanTalk.Known(g);
                 await Task.Delay(400);
-                var facts = SnowmanTalk.Known(g);
-                said.Add($"[{g}] {(facts == null ? "kayıt yok" : string.Empty)}");
-                if (facts == null) continue;
-                var lines = SnowmanTalk.About(g, facts, DateTime.Now);
-                said.AddRange(lines);
-                man.Say(lines.OrderByDescending(l => l.Length).First(), 8);
+                said.Add($"[{g}]");
+                var first = SnowmanTalk.Next(g);
+                for (var q = first; q != null; q = SnowmanTalk.Next(g)) { said.Add($"  {q.Ask} | {q.Yes} | {q.No}"); if (q.Ask.Length > first!.Ask.Length) first = q; }
+                if (first == null) continue;
+                man.Say(first.Ask, 8, null, first);
                 await Task.Delay(700);
                 await CaptureAsync($"01i_kayit_{g}.png");
             }
@@ -3166,10 +3165,19 @@ namespace BethesdaTrTranslator.App
             var steps = new List<string>();
             Point at = man.TransformToAncestor(this).Transform(man.Center);
             steps.Add($"tıklanan: {VisualTreeHelper.HitTest(this, at)?.VisualHit.GetType().Name}, yanı: {VisualTreeHelper.HitTest(this, new Point(at.X - 60, at.Y))?.VisualHit.GetType().Name}");
-            foreach (string shot in new[] { "kacis", "patlama", "toplanma", "selam" })
+            man.Say("Bir şey görüyorum… Doğru mu?", 8, null, new SnowmanTalk.Guess("", "Biliyordum!", ""));
+            await Task.Delay(500);
+            var button = man.TransformToAncestor(this).Transform(man.YesButton);
+            bool reached = false;
+            VisualTreeHelper.HitTest(this, null, h => { reached |= h.VisualHit == man; return HitTestResultBehavior.Continue; }, new PointHitTestParameters(button));
+            man.Answer(true);
+            await Task.Delay(500);
+            steps.Add($"Evet düğmesi: {reached}, ardından: {man.Said}");
+            await CaptureAsync("01h_cevap.png");
+            foreach (string shot in new[] { "kacis", "yakalandi", "selam" })
             {
-                if (shot is "kacis" or "patlama") man.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = MouseLeftButtonDownEvent });
-                await Task.Delay(shot switch { "patlama" => 900, "toplanma" => 1650, "selam" => 1500, _ => 500 });
+                if (shot is "kacis" or "yakalandi") man.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = MouseLeftButtonDownEvent });
+                await Task.Delay(shot == "selam" ? 1500 : 500);
                 steps.Add($"{shot}: {man.State}");
                 await CaptureAsync($"01h_{shot}.png");
             }

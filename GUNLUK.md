@@ -44,6 +44,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Kardan adam cin gibi tahmin ediyor:** adını, seviyeni ve oyunda yaptıklarını sorarak bilir; Evet ya da Hayır diye cevap verirsin, en çok üç tahminden sonra susar. Dağılma ve havai fişek kaldırıldı; tıklayınca yalnız kaçar, yakalanınca güler.
 - **Fallout 4'ün takılması:** oyun 144 Hz ekranda kendini 48 kareye kilitliyor, bir kare gecikince 36'ya düşüyordu (ölçülen kare süreleri 20,8 / 27,8 / 34,7 ms). Kilit açıldı, kare hızı NVIDIA sürücüsünün kendi sınırıyla 60'a sabitlendi. Uzaktaki her nesneyi tam ayrıntıyla çizdiren "En Yüksek" satırları da oyunun kendi Orta değerlerine indi.
 - **Dizüstü ve masaüstü ayrı ayarlanıyor:** kasa türü, ekran kartının gerçek gücü (watt), hızlı çekirdek sayısı ve diskler taranıyor. Aynı adlı kart dizüstünde ve masaüstünde farklı ayar alır.
 - **Fiş durumu izleniyor:** fişteyken normal ayar ve en çok 60 FPS, pildeyken hafif ayar ve en çok 40 FPS. Grafik ayarı oyun kapalıyken, güç planı hemen değişir.
