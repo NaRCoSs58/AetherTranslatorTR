@@ -28,7 +28,8 @@ namespace BethesdaTrTranslator.App
         private GameBooster? _booster;
         private SessionRecorder? _recorder;
         private (GameProfile Profile, int Id)? _runningGame;
-        private bool _loadReading, _watching, _textChecked;
+        private bool _loadReading, _watching, _textChecked, _boostBattery, _steppedAside;
+        private WindowState _beforeGame;
         private CancellationTokenSource? _frameCts;
         private Dictionary<int, FrameStats> _frames = new();
         private FpsOverlay? _fpsOverlay;
@@ -121,7 +122,7 @@ namespace BethesdaTrTranslator.App
             {
                 var list = games.ToList();
                 var changed = await Task.Run(() => _performance.KeepApplied(list, _appDataRoot));
-                foreach (string name in changed) AppendLog($"{name}: grafik ayarını başka bir program değiştirmiş (çoğunlukla NVIDIA App); seçtiğin ayar geri yazıldı.");
+                foreach (string note in changed) AppendLog(note);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // dosya o an kullanımda; sonraki turda denenir
         }
@@ -152,6 +153,13 @@ namespace BethesdaTrTranslator.App
                 }
                 if (now?.Item2 == before?.Id)
                 {
+                    // Oyun açıkken fiş çekildi ya da takıldı: güç planı hemen, grafik ayarı oyun kapanınca değişir.
+                    if (now is { } open && _performance.Boost && _hardware is { IsLaptop: true } && _hardware.Now().OnBattery != _boostBattery)
+                    {
+                        _boostBattery = !_boostBattery;
+                        await Task.Run(() => { _booster!.Stop(); _booster.Start(open.Item1.GameType, open.Item2, laptop: true); });
+                        AppendLog(_boostBattery ? "Fiş çekildi: güç planı pile göre ayarlandı. Oyunun grafiği, oyunu kapatıp açınca hafifler." : "Fiş takıldı: güç planı eski hâline döndü. Oyunun grafiği, oyunu kapatıp açınca yükselir.");
+                    }
                     if (now is { } playing && _recorder is { } recorder && _loadMonitor is { } monitor)
                         recorder.Add(await Task.Run(() => monitor.Read(playing.Item2)), _frames.TryGetValue(playing.Item2, out var frames) ? frames : null);
                     return;
@@ -161,6 +169,8 @@ namespace BethesdaTrTranslator.App
                 {
                     await Task.Run(() => _booster!.Stop());
                     CloseFpsOverlay();
+                    if (_steppedAside && WindowState == WindowState.Minimized) WindowState = _beforeGame;
+                    _steppedAside = false;
                     var type = closed.Profile.GameType;
                     if (_recorder?.Finish(DateTime.Now) is { } session)
                     {
@@ -179,14 +189,17 @@ namespace BethesdaTrTranslator.App
                 {
                     await EnsureMonitorAsync();
                     string install = games.First(g => g.Item1 == opened.Item1).Item2;
-                    var settings = await Task.Run(() => BestSettings.Current(opened.Item1.GameType, install));
-                    _recorder = new SessionRecorder(settings, _hardware?.MainGpu, DateTime.Now);
+                    var settings = await Task.Run(() => BestSettings.Current(opened.Item1.GameType, install, null, _hardware?.Now()));
+                    _recorder = new SessionRecorder(settings, _hardware?.MainGpu, DateTime.Now, _hardware?.Now().CardKey);
                     if (_performance.Boost)
                     {
-                        var done = await Task.Run(() => _booster!.Start(opened.Item1.GameType, opened.Item2));
+                        var done = await Task.Run(() => _booster!.Start(opened.Item1.GameType, opened.Item2, _hardware?.IsLaptop == true));
+                        _boostBattery = _hardware?.Now().OnBattery == true;
                         if (done.Count > 0) AppendLog($"{opened.Item1.DisplayName} açıldı; geçici destek: {string.Join(", ", done)}. Oyun kapanınca eski hâline döner.");
                     }
                     if (_frameCts != null) await OpenFpsOverlayAsync();
+                    // Oyunun arkasında açık kalan pencere çizilmeye devam eder ve oyunun kartından pay alır; simge durumunda hiç çizilmez.
+                    if (_performance.Boost && WindowState != WindowState.Minimized) { _steppedAside = true; _beforeGame = WindowState; WindowState = WindowState.Minimized; }
                 }
                 else if (before == null) await Task.Run(() => _booster!.Stop()); // önceki açılıştan kalan destek geri alınır
             }

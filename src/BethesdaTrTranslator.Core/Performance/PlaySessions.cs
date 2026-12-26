@@ -22,7 +22,7 @@ namespace BethesdaTrTranslator.Core.Performance
         private double? _vram;
         private FrameStats? _frames;
 
-        public SessionRecorder((string Settings, string Label) current, GpuInfo? card, DateTime started) { (_settings, _label) = current; _card = card?.Name ?? ""; _videoMemory = card?.VideoMemory ?? 0; _started = started; }
+        public SessionRecorder((string Settings, string Label) current, GpuInfo? card, DateTime started, string? cardKey = null) { (_settings, _label) = current; _card = cardKey ?? card?.Name ?? ""; _videoMemory = card?.VideoMemory ?? 0; _started = started; }
 
         public void Add(LoadSample s, FrameStats? frames)
         {
@@ -83,12 +83,13 @@ namespace BethesdaTrTranslator.Core.Performance
         {
             var start = GraphicsTuner.Recommend(game, hardware);
             // Yalnız hazır üç ayardan biriyle ölçülmüş son oturum yol gösterir.
-            var last = sessions.LastOrDefault(s => s.Measured && s.Card == (hardware.MainGpu?.Name ?? "") && Enum.TryParse<GraphicsPreset>(s.Label, out _));
+            var last = sessions.LastOrDefault(s => s.Measured && s.Card == hardware.CardKey && Enum.TryParse<GraphicsPreset>(s.Label, out _));
             string why = (GameNeeds.For(game)?.Text + " Bilgisayarına göre seçildi.").Trim();
             if (last == null) return (start, why);
             var used = Enum.Parse<GraphicsPreset>(last.Label);
             string numbers = $"Son ölçüm: {last.Fps:0} FPS, en düşük {last.Low1:0}";
-            bool slow = last.Fps < 45 || last.Low1 < 28 || last.StuttersPerMinute >= 6;
+            double target = hardware.OnBattery ? 40 : 60; // FramePacing bu sınırı koyar
+            bool slow = last.Fps < target * 0.75 || last.Low1 < target * 0.47 || last.StuttersPerMinute >= 6;
             if (slow && used > GraphicsPreset.Smooth) return (used - 1 < start ? used - 1 : start, numbers + ". Takıldığı için bir alt ayar seçildi.");
             if (slow) return (used, numbers + ". En hafif ayar seçili; kalan yük işlemciden ya da modlardan geliyor olabilir.");
             if (used > start) return (start, why); // kendiliğinden yukarı çıkılmaz
@@ -96,12 +97,12 @@ namespace BethesdaTrTranslator.Core.Performance
         }
 
         /// <summary>Oturum kaydına yazılan ayar kimliği: hazır ayarın adı ya da "elle", yanında değerlerin özeti.</summary>
-        public static (string Settings, string Label) Current(GameType game, string install, string? documents = null)
+        public static (string Settings, string Label) Current(GameType game, string install, string? documents = null, HardwareInfo? hardware = null)
         {
             var options = GraphicsTuner.Options(game, documents);
             string label = options.Count == 0 ? "yok" : "elle";
             foreach (var preset in Enum.GetValues<GraphicsPreset>())
-                if (options.Count > 0 && GraphicsTuner.Plan(game, preset, documents).Count == 0) { label = preset.ToString(); break; }
+                if (options.Count > 0 && (GraphicsTuner.Plan(game, preset, documents, hardware).Count == 0 || GraphicsTuner.Plan(game, preset, documents).Count == 0)) { label = preset.ToString(); break; }
             string values = string.Join(";", options.Select(o => $"{o.Key}={o.Now}")) + (TexturePack.IsOn(game, install) ? ";HD" : "");
             byte[] hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(values));
             return (label + "-" + Convert.ToHexString(hash, 0, 6), label);

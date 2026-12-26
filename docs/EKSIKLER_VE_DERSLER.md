@@ -298,3 +298,11 @@ AÇIK KALANLAR:
 - **Skyrim ana menüsü:** "YENİLİKLER" başlığı oyunun metnidir (Türkçe); altındaki haber yazıları Bethesda sunucusundan gelir, dosyalarda yoktur.
 - **Kapalı modlu kayıt (25.12, `LaunchCheck.SaveWarning`):** Skyrim 1.7.104, kapalı eklentiye bağlı kaydı açarken o eklentileri kendisi açar, `Plugins.txt` dosyasını kendi başlığıyla yeniden yazar ve veriyi oyun içinde yeniden yükler (aynı kayıt SKSE günlüğünde iki kez açılmış görünür). Bu yüzden oyuncunun kapattığı mod "kendiliğinden" açılmış olur. Kayıtta kullanılan mod kapatılmamalıdır.
 - **Donma dökümü:** oyun kapanmayıp donuyorsa `MiniDumpWriteDump` ile alınan küçük dökümde en çok işlemci kullanan iş parçacığının yığını, takılan .dll dosyasını gösterir.
+
+## 26.12.2026: Fallout 4 kare kilidi ve dizüstü ayrımı
+
+- Fallout 4 `iPresentInterval=1` iken ekran hızını böler: 144 Hz'de 48 FPS, geciken karede 36. Kare süreleri hep 6,94 ms'nin katıysa neden budur, kartın gücü değil.
+- `iPresentInterval=0` yalnız çalışan bir kare sınırıyla birlikte yazılır; 60'ın üstü bu motorda fiziği bozar. Sınır yazılamazsa oyunun satırına dokunulmaz.
+- AMD ve Intel kartlarda sürücü sınırı yazılmıyor; program 60 Hz seçmeyi önerir.
+- Kart adı yetmez: "RTX 3050" dizüstünde ve masaüstünde ayrı güçtedir. Masaüstü de kesintisiz güç kaynağıyla pil bildirebilir; önce kasa türüne bakılır.
+- Oyun içi sonuç henüz yeniden ölçülmedi.

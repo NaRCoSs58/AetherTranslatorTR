@@ -44,6 +44,10 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- **Fallout 4'ün takılması:** oyun 144 Hz ekranda kendini 48 kareye kilitliyor, bir kare gecikince 36'ya düşüyordu (ölçülen kare süreleri 20,8 / 27,8 / 34,7 ms). Kilit açıldı, kare hızı NVIDIA sürücüsünün kendi sınırıyla 60'a sabitlendi. Uzaktaki her nesneyi tam ayrıntıyla çizdiren "En Yüksek" satırları da oyunun kendi Orta değerlerine indi.
+- **Dizüstü ve masaüstü ayrı ayarlanıyor:** kasa türü, ekran kartının gerçek gücü (watt), hızlı çekirdek sayısı ve diskler taranıyor. Aynı adlı kart dizüstünde ve masaüstünde farklı ayar alır.
+- **Fiş durumu izleniyor:** fişteyken normal ayar ve en çok 60 FPS, pildeyken hafif ayar ve en çok 40 FPS. Grafik ayarı oyun kapalıyken, güç planı hemen değişir.
+- Oyun açılınca program simge durumuna iner; arkada çizilen pencere ekran kartından pay alıyordu.
 - Oyun seçme ekranındaki kapaklar genişletildi: Skyrim ambleminin kanatları, Fallout 4'te Vault Boy'un iki kolu, Fallout 3'te silah ve zırh, New Vegas'ta kolcunun iki eli ve Fallout 76'daki figürler artık tam görünüyor. Sol menüdeki küçük oyun kartları da figüre göre ortalandı.
 - **OStim çevirisi iyileşti:** ayar menüsü hazır bir Türkçe yamadan, eksik satırlar ve sahne menüleri bizim düzeltmemizden; yaklaşık 690 satır daha doğal. Yamanın metinleri depoya ve indirme dosyasına konmadı, yalnız bilgisayarda kaynak olarak kullanılır.
 - **Kardan adam büyüdü:** seçim ekranında ve oyun seçildikten sonra aynı boydadır; üst şeridin çevresindeki boşluğu da kullanır; yazıların ve düğmelerin üstüne yine gelmez.

@@ -16,7 +16,7 @@ namespace BethesdaTrTranslator.Core.Performance
     /// </summary>
     public static class GraphicsTuner
     {
-        private sealed record Rule(string Section, string Key, string Smooth, string Balanced, string Quality);
+        private sealed record Rule(string Section, string Key, string Smooth, string Balanced, string Quality, bool Heavy = false); // Heavy: kartı en çok yoran satırlar
 
         // Değerler oyunların kendi başlatıcılarının Düşük/Orta/Yüksek aralığındadır; fizik hızını bozan kare sınırı anahtarlarına dokunulmaz.
         private static readonly Rule[] SkyrimSe =
@@ -58,29 +58,34 @@ namespace BethesdaTrTranslator.Core.Performance
             new("LOD", "fLODFadeOutMultActors", "6.0000", "10.0000", "15.0000"),
         };
 
+        // Basamaklar oyunun kendi Low / Medium / High dosyalarındaki aralıktadır.
         private static readonly Rule[] Fallout4 =
         {
             new("Display", "iShadowMapResolution", "1024", "2048", "2048"),
-            new("Display", "fShadowDistance", "2000.0000", "3000.0000", "6000.0000"),
-            new("Display", "fDirShadowDistance", "2000.0000", "3000.0000", "6000.0000"),
-            new("Display", "uiOrthoShadowFilter", "1", "2", "3"),
-            new("Display", "uiShadowFilter", "1", "2", "3"),
+            new("Display", "fShadowDistance", "2000.0000", "3000.0000", "6000.0000", true),
+            new("Display", "fDirShadowDistance", "2000.0000", "3000.0000", "6000.0000", true),
+            new("Display", "uiOrthoShadowFilter", "1", "2", "3", true),
+            new("Display", "uiShadowFilter", "1", "2", "3", true),
             new("Display", "iVolumetricLightingQuality", "0", "0", "1"),
-            new("Display", "bVolumetricLightingEnable", "0", "1", "1"),
+            new("Display", "bVolumetricLightingEnable", "0", "1", "1", true),
             new("Display", "bSAOEnable", "0", "1", "1"),
             new("Display", "iMaxAnisotropy", "4", "16", "16"),
             new("LightingShader", "bScreenSpaceSubsurfaceScattering", "0", "0", "1"),
-            new("LightingShader", "bScreenSpaceReflections", "0", "1", "1"),
+            new("LightingShader", "bScreenSpaceReflections", "0", "1", "1", true),
             new("Imagespace", "bMBEnable", "0", "0", "1"),
             new("Imagespace", "bDoDepthOfField", "0", "0", "1"),
             new("Grass", "fGrassStartFadeDistance", "1500.0000", "3500.0000", "7000.0000"),
-            new("LOD", "fLODFadeOutMultObjects", "5.0000", "10.0000", "12.0000"),
-            new("LOD", "fLODFadeOutMultItems", "3.0000", "8.0000", "10.0000"),
-            new("LOD", "fLODFadeOutMultActors", "5.0000", "10.0000", "12.0000"),
-            new("TerrainManager", "fBlockLevel0Distance", "15000.0000", "25000.0000", "30000.0000"),
-            new("TerrainManager", "fBlockLevel1Distance", "25000.0000", "40000.0000", "60000.0000"),
+            new("LOD", "fLODFadeOutMultObjects", "5.0000", "6.0000", "9.0000"),
+            new("LOD", "fLODFadeOutMultItems", "2.0000", "3.0000", "6.0000"),
+            new("LOD", "fLODFadeOutMultActors", "5.0000", "6.0000", "9.0000"),
+            new("TerrainManager", "fBlockLevel0Distance", "15000.0000", "20000.0000", "30000.0000"),
+            new("TerrainManager", "fBlockLevel1Distance", "25000.0000", "32000.0000", "60000.0000"),
             new("TerrainManager", "fBlockLevel2Distance", "75000.0000", "80000.0000", "110000.0000"),
-            new("TerrainManager", "fBlockMaximumDistance", "100000.0000", "150000.0000", "180000.0000"),
+            new("TerrainManager", "fBlockMaximumDistance", "100000.0000", "100000.0000", "180000.0000"),
+            new("TerrainManager", "fSplitDistanceMult", "0.5000", "1.1000", "1.1000"),
+            // En Yüksek ayarda bu iki değer sınırsızdır (9999999): uzaktaki her nesne tam ayrıntıyla çizilir, işlemci ve kart boşuna yorulur.
+            new("Display", "fMeshLODLevel1FadeDist", "4000.0000", "4000.0000", "6000.0000"),
+            new("Display", "fMeshLODLevel2FadeDist", "1600.0000", "3000.0000", "4000.0000"),
             new("TerrainManager", "fTreeLoadDistance", "25000.0000", "75000.0000", "75000.0000"),
             new("Display", "iMaxFocusShadows", "1", "2", "4"),
             new("Display", "iMaxDecalsPerFrame", "10", "30", "100"),
@@ -153,13 +158,16 @@ namespace BethesdaTrTranslator.Core.Performance
         /// <param name="hardware">Verilirse önerilen ayarda her satır, yorduğu parçanın (ekran kartı, ekran belleği, işlemci) kaldırdığı basamakta yazılır.</param>
         public static List<IniChange> Plan(GameType game, GraphicsPreset preset, string? documents = null, HardwareInfo? hardware = null)
         {
-            var budget = hardware != null && Recommend(game, hardware) == preset ? GraphicsBudget.For(hardware, GameNeeds.For(game)?.Light == true) : null;
+            bool light = GameNeeds.For(game)?.Light == true;
+            var budget = hardware != null && Recommend(game, hardware) == preset ? GraphicsBudget.For(hardware, light) : null;
+            // Kullanıcının kendi seçtiği ayar da pilde bir basamak hafifler; fiş takılınca geri gelir.
+            int chosen = hardware?.OnBattery == true && !light ? Math.Max(0, (int)preset - 1) : (int)preset;
             var changes = new List<IniChange>();
             if (For(game) is not { } g || FileFor(game, documents) is not { } file || !File.Exists(file)) return changes;
             var ini = IniText.Load(file);
             foreach (var r in g.Rules)
             {
-                string after = (budget?.Limit(CostOf(r.Key)) ?? (int)preset) switch { 0 => r.Smooth, 1 => r.Balanced, _ => r.Quality };
+                string after = (budget?.Limit(CostOf(r.Key) | (r.Heavy ? GraphicsCost.Heavy : 0)) ?? chosen) switch { 0 => r.Smooth, 1 => r.Balanced, _ => r.Quality };
                 string? before = ini.Get(r.Section, r.Key);
                 if (before == null || Same(before, after)) continue; // oyunun yazmadığı anahtar eklenmez
                 changes.Add(new IniChange(file, r.Section, r.Key, before, after));
@@ -187,10 +195,11 @@ namespace BethesdaTrTranslator.Core.Performance
         internal static GraphicsCost CostOf(string key) => key switch
         {
             "iShadowMapResolution" or "bUse64bitsHDRRenderTarget" or "iMultiSample" or "iWaterReflectWidth" or "iWaterReflectHeight" => GraphicsCost.Gpu | GraphicsCost.Memory,
-            "iTexMipMapSkip" or "fBlockLevel0Distance" or "fBlockLevel1Distance" or "fBlockLevel2Distance" or "fBlockMaximumDistance" or "uLargeRefLODGridSize" => GraphicsCost.Memory,
+            "iTexMipMapSkip" or "fSplitDistanceMult" or "fBlockLevel0Distance" or "fBlockLevel1Distance" or "fBlockLevel2Distance" or "fBlockMaximumDistance" or "uLargeRefLODGridSize" => GraphicsCost.Memory,
             "fTreeLoadDistance" or "iMaxDesired" => GraphicsCost.Memory | GraphicsCost.Cpu,
             "fShadowDistance" or "fDirShadowDistance" or "fInteriorShadowDistance" or "iNumFocusShadow" or "iMaxFocusShadows" or "iActorShadowCountInt" or "iActorShadowCountExt" => GraphicsCost.Gpu | GraphicsCost.Cpu,
             "fLODFadeOutMultItems" or "fLODFadeOutMultActors" => GraphicsCost.Cpu,
+            "fMeshLODLevel1FadeDist" or "fMeshLODLevel2FadeDist" => GraphicsCost.Cpu | GraphicsCost.Gpu,
             "fLODFadeOutMultObjects" => GraphicsCost.Cpu | GraphicsCost.Memory,
             "bUseWaterReflectionsMisc" or "bUseWaterReflectionsTrees" => GraphicsCost.Gpu | GraphicsCost.Cpu,
             _ => GraphicsCost.Gpu

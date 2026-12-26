@@ -179,6 +179,67 @@ namespace BethesdaTrTranslator.Tests
             new(new DateTime(2026, 12, 24), label + "-1", label, 10, fps, low, fps == null ? null : stutters, 80, 90, 30, 70, "Kart");
 
         [Fact]
+        public void LaptopAndDesktopWithTheSameCardNameAreTunedApart()
+        {
+            string ini = "[Display]\r\nbVolumetricLightingEnable=9\r\nfShadowDistance=9.0000\r\niShadowMapResolution=9\r\nfMeshLODLevel1FadeDist=999999\r\n[LOD]\r\nfLODFadeOutMultActors=9.5000\r\n[TerrainManager]\r\nfTreeLoadDistance=9.0000\r\n";
+            Put(GraphicsTuner.FileFor(GameType.Fallout4, Docs)!, ini);
+            HardwareInfo Pc(string card, bool laptop, int cores, int fast, bool battery = false) => new() { Cores = cores, FastCores = fast, IsLaptop = laptop, OnBattery = battery, Memory = 24L << 30, ScreenWidth = 1920, ScreenHeight = 1080, Gpus = new[] { new GpuInfo(card, 0x10DE, 4L << 30, 0, "") } };
+            Dictionary<string, string> Set(HardwareInfo pc, GraphicsPreset? preset = null) => GraphicsTuner.Plan(GameType.Fallout4, preset ?? GraphicsTuner.Recommend(GameType.Fallout4, pc), Docs, pc).ToDictionary(c => c.Key, c => c.After);
+            var laptop = Set(Pc("NVIDIA GeForce RTX 3050 Laptop GPU", true, 12, 4));
+            var desktop = Set(Pc("NVIDIA GeForce RTX 3050", false, 6, 6));
+            var battery = Set(Pc("NVIDIA GeForce RTX 3050 Laptop GPU", true, 12, 4, battery: true));
+            Assert.Equal(("0", "2000.0000", "2048"), (laptop["bVolumetricLightingEnable"], laptop["fShadowDistance"], laptop["iShadowMapResolution"]));
+            Assert.Equal(("1", "3000.0000", "2048"), (desktop["bVolumetricLightingEnable"], desktop["fShadowDistance"], desktop["iShadowMapResolution"]));
+            Assert.Equal(("0", "1024", "5.0000"), (battery["bVolumetricLightingEnable"], battery["iShadowMapResolution"], battery["fLODFadeOutMultActors"]));
+            Assert.Equal("4000.0000", laptop["fMeshLODLevel1FadeDist"]);
+            // Elle seçilen ayar da pilde bir basamak iner.
+            Assert.Equal("3000.0000", Set(Pc("NVIDIA GeForce RTX 3050 Laptop GPU", true, 12, 4, battery: true), GraphicsPreset.Quality)["fShadowDistance"]);
+            Assert.Equal((true, false, null), (HardwareInfo.LaptopChassis(10), HardwareInfo.LaptopChassis(3), HardwareInfo.LaptopChassis(2)));
+        }
+
+        private sealed class FakeLimiter : IFrameLimiter
+        {
+            public uint Value = 90;
+            public bool Works = true;
+            public uint? Read(string executable) => Value;
+            public bool Write(string executable, uint limit) { if (Works) Value = limit; return Works; }
+        }
+
+        [Fact]
+        public void FrameLockIsOpenedOnlyBehindAWorkingLimit()
+        {
+            string prefs = Put(GraphicsTuner.FileFor(GameType.Fallout4, Docs)!, "[Display]\r\niPresentInterval=1\r\n"), main = Put(prefs.Replace("Prefs.ini", ".ini"), "[Display]\r\niPresentInterval=1\r\n");
+            var pc = new HardwareInfo { RefreshRate = 144, IsLaptop = true };
+            var broken = new FakeLimiter { Works = false };
+            Assert.False(FramePacing.Apply(GameType.Fallout4, pc, App, Docs, broken));
+            Assert.Contains("iPresentInterval=1", File.ReadAllText(prefs));
+            Assert.False(FramePacing.IsActive(GameType.Fallout4, App));
+
+            var limiter = new FakeLimiter();
+            Assert.True(FramePacing.Apply(GameType.Fallout4, pc, App, Docs, limiter));
+            Assert.Equal(60u, limiter.Value);
+            Assert.Contains("iPresentInterval=0", File.ReadAllText(prefs));
+            Assert.Contains("iPresentInterval=0", File.ReadAllText(main));
+            Assert.False(FramePacing.Apply(GameType.Fallout4, pc, App, Docs, limiter));
+            Assert.True(FramePacing.Apply(GameType.Fallout4, pc with { OnBattery = true }, App, Docs, limiter));
+            Assert.Equal(40u, limiter.Value);
+            Assert.True(FramePacing.Restore(GameType.Fallout4, App, Docs, limiter));
+            Assert.Equal(90u, limiter.Value); // kullanıcının kendi sınırı
+            Assert.Contains("iPresentInterval=1", File.ReadAllText(prefs));
+            Assert.Contains("iPresentInterval=1", File.ReadAllText(main));
+            Assert.False(FramePacing.Apply(GameType.Fallout76, pc, App, Docs, limiter)); // çevrimiçi oyuna dokunulmaz
+        }
+
+        [Fact]
+        public void ThisComputerIsRead()
+        {
+            var pc = HardwareInfo.Detect();
+            Assert.InRange(pc.GameCores, 1, pc.Cores);
+            Assert.Equal(pc.OnBattery, pc.Now().OnBattery);
+            if (!pc.IsLaptop) Assert.False(pc.OnBattery);
+        }
+
+        [Fact]
         public void BestSettingFollowsMeasuredPlay()
         {
             var pc = new HardwareInfo { Cores = 8, Memory = 16L << 30, Gpus = new[] { new GpuInfo("Kart", 0x10DE, 4L << 30, 0, "") } };

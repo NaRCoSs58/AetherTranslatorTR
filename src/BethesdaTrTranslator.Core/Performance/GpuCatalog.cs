@@ -79,10 +79,10 @@ namespace BethesdaTrTranslator.Core.Performance
 
     /// <summary>Bir ayarın neyi yorduğu; bir satır birden çoğunu yorabilir.</summary>
     [Flags]
-    public enum GraphicsCost { None = 0, Gpu = 1, Memory = 2, Cpu = 4 }
+    public enum GraphicsCost { None = 0, Gpu = 1, Memory = 2, Cpu = 4, Heavy = 8 }
 
     /// <summary>Kartın gücü, belleği ve işlemcinin bu oyunda kaldırdığı basamak (0 düşük, 1 orta, 2 yüksek).</summary>
-    public sealed record GraphicsBudget(int Gpu, int Memory, int Cpu)
+    public sealed record GraphicsBudget(int Gpu, int Memory, int Cpu, int Heavy = 2)
     {
         public static GraphicsBudget For(HardwareInfo hardware, bool light)
         {
@@ -91,10 +91,15 @@ namespace BethesdaTrTranslator.Core.Performance
             // 1440p ekran bir, 4K iki basamak yorar.
             int power = (GpuCatalog.Identify(card)?.Power ?? 1) - (pixels > 3 ? 2 : pixels > 1.5 ? 1 : 0);
             if (pixels > 3) gb *= 0.75;
+            // Aynı adlı dizüstü kart üreticinin verdiği güce göre çalışır: 35 W ile 95 W arasında bir basamak fark vardır.
+            if (hardware.IsLaptop && hardware.GpuWatts is > 0 and < 60) power--;
             int gpu = light ? power >= 2 ? 2 : 1 : power >= 4 ? 2 : power >= 2 ? 1 : 0;
             int memory = light ? gb >= 2 ? 2 : 1 : gb >= 8 ? 2 : gb >= 4 ? 1 : 0;
-            int cpu = hardware.Cores >= 6 ? 2 : hardware.Cores >= 4 ? 1 : 0;
-            return new GraphicsBudget(gpu, memory, light ? Math.Max(1, cpu) : cpu);
+            int cpu = hardware.GameCores >= 6 ? 2 : hardware.GameCores >= 4 ? 1 : 0;
+            int heavy = light || power >= 5 ? 2 : power >= 3 ? 1 : 0;
+            // Pilde kart da işlemci de fişteki gücünün küçük bir bölümünü alır; bellek ise aynıdır.
+            if (hardware.OnBattery) (gpu, heavy, cpu) = light ? (1, 1, 1) : (0, 0, 0);
+            return new GraphicsBudget(gpu, memory, light ? Math.Max(1, cpu) : cpu, heavy);
         }
 
         public int Limit(GraphicsCost cost)
@@ -103,6 +108,7 @@ namespace BethesdaTrTranslator.Core.Performance
             if (cost.HasFlag(GraphicsCost.Gpu)) limit = Math.Min(limit, Gpu);
             if (cost.HasFlag(GraphicsCost.Memory)) limit = Math.Min(limit, Memory);
             if (cost.HasFlag(GraphicsCost.Cpu)) limit = Math.Min(limit, Cpu);
+            if (cost.HasFlag(GraphicsCost.Heavy)) limit = Math.Min(limit, Heavy);
             return limit;
         }
     }
