@@ -319,15 +319,17 @@ AÇIK KALANLAR:
 - Yalnız `.swf` içeren mod yazısını oyunun tablosundan alır; `.swf` içine gömülü yazı çevrilmiyor.
 - Pencere simgesi yazı tipi harfiyle yapılırsa %125 ölçekte bozulur; piksele oturan çizgi kullanılır.
 
-## 27.12.2026 listesi (kullanıcının istekleri)
-1. **Fallout 76**: oyun kapalıyken Türkçe metinleri kur, `AetherTR_Arayuz.ba2` paketini Quick Configuration'a ekle, oyunu oradan başlat; menü, Pip-Boy, terminal harfleri ve konuşmalara birlikte bak.
-2. **Fallout 4 bozuk çeviriler**: kaynak, bilgisayardaki Fallout 4 Türkçe yaması; eksik kısımlar üstüne eklenir. Görülen örnekler:
-   - "Knuckles" eklem değil **Muşta**; "Suppressed" bastırılmış değil **Susturuculu**.
-   - "Round" asla "Yuvarlak" olmaz: **Mermi / Fişek / Magnum**; "40mm Grenade Round" = **40mm El Bombası Mermisi**.
-   - "Stimpak" özgün kalır ("İyileştir:" olmaz); Buffout gibi adlar da özgün kalır.
-   - Terminalde "[Unlock Security Gate]" İngilizce kalmış; "Hoş" sözcüğünde ş harfi s görünüyor.
-3. **Bütün oyunlar**: silah, mermi, eşya ve karakter adları ile anlamı bozulan satırlar taranır; anlam bozuluyorsa özgün ad kalır. Sözlük sistemi de aynı yanlışlar için denetlenir. Fallout 76'daki kurallar `Performance/ItemTerms.cs` içinde; öteki oyunlara da uyarlanabilir.
-4. **Karakter çizimleri**: kukla görünümü istenmiyor. Gerçeğe yakın, Full HD; Ejderdoğan'da taç yerine Skyrim'in boynuzlu miğferi. Kardan adam da yenilenecek.
-5. **OStim** Türkçesine oyunda bakılacak.
+## 27.12.2026 listesi (kullanıcının istekleri, sırasıyla)
+1. **Fallout 76**: Türkçe metin tabloları 26.12 akşamı kuruldu (yedekli, eksik satır yok). Kalan: `AetherTR_Arayuz.ba2` paketi Quick Configuration'a eklenecek; oyun oradan açılıp menü, Pip-Boy, terminal harfleri ve konuşmalara birlikte bakılacak.
+2. **Karakter çizimleri (76'dan hemen sonra)**: kukla görünümü istenmiyor. Gerçeğe yakın, Full HD; Ejderdoğan'da taç yerine boynuzlu miğfer. Kardan adam da Full HD / 4K olacak, koşarken kolları sallanacak.
+3. **Öteki oyunlar**: New Vegas, Fallout 3, Skyrim ve Oblivion'da silah, mermi, eşya ve karakter adları ile anlamı bozulan satırlar taranacak; anlam bozuluyorsa özgün ad kalır. Örnek kurallar: `Performance/ItemTerms.cs` (76), `Performance/Fallout4Terms.cs` (4).
+4. **OStim** Türkçesine oyunda bakılacak.
+5. **En son**: kardan adam ve petlerin ipuçları, petin anlattığı öğretici ekranlar.
 
-Ders: bir oyun açıkken `LeftoverTests` içindeki iki deneme başarısız olur; program açık oyunun dosyasına yazmaz, hata değildir.
+### Fallout 4 için bulunanlar (26.12)
+- "P.", "D.", "A.", "V.", "E.", "Cep.": topluluk yamasının kendi kısaltmaları; "eklemler" ise makine çevirisiydi. İkisi de `Fallout4Terms` ile düzeltiliyor.
+- "[Unlock Security Gate]": "Oyunu Çevir" tabloları baştan yazınca programın onardığı satırlar gidiyor, onarım 10 dakikalık turu bekliyordu; oyun o arada açılmıştı. Artık çeviri biter bitmez çalışıyor.
+- "Hoş": terminal fontunda ş'nin çengeli nokta kadardı; "ç"ninki kalınlığında yeniden çizildi.
+- Altyazı: 96.719 konuşma satırında eksik ya da boş satır yok. Floating Subtitles'ın eklentisi oyunu çökerttiği için kapalı, oyunun kendi altyazısı kullanılıyor. Kaybolan altyazı ve hızlı tıklama sorunu çeviri dosyasından gelmiyor; nedeni bulunmadı.
+
+Ders: bir oyun açıkken `LeftoverTests` içindeki iki deneme başarısız olur; program açık oyunun dosyasına yazmaz, hata değildir. `PlayerDisabledPluginAndItsPatchStayOff` bütün denemeler birlikte çalışırken ara sıra düşüyor, nedeni bulunmadı.
