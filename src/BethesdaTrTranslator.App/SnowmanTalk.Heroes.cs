@@ -6,8 +6,11 @@ namespace BethesdaTrTranslator.App
     internal static partial class SnowmanTalk
     {
         internal static bool Hero { get; set; }
-        private static readonly Regex SnowWords = new(@"kar tane|eri[ry]|don(?:du|muş)|[Hh]avu[cç]|[Aa]tkı|[Şş]apkam|[Dd]allar|[Bb]acağım|vidam|pantolonum yok|Ben kişi sayılmam");
+        private static readonly Regex SnowWords = new(@"\bkar(?:\b|lar| tane)|kartopu|\bbuz|erimed|eriy|eriri|\bdon|havu[cç]|atkı|şapka|dallar|bacağım|vidam|pantolonum|kömür|soğu|ısın|kişi sayılmam", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        /// <summary>Kar, buz, havuç ve atkı sözleri kardan adamındır; kahraman söylemez.</summary>
+        private static string[] Lines(string[] lines) => Hero && System.Array.FindAll(lines, l => !SnowWords.IsMatch(l)) is { Length: > 0 } dry ? dry : lines;
+        private static Guess Dry(Guess g) => new(g.Ask, SnowWords.IsMatch(g.Yes) ? "Biliyordum! Gözümden kaçmaz." : g.Yes, SnowWords.IsMatch(g.No) ? "Öyle olsun. Ben yine de şüpheliyim." : g.No);
         private static readonly string[] HeroHello =
         {
             "Hoş geldin! Oyununu seç, kılığımı ona göre değiştireyim.",
@@ -20,15 +23,7 @@ namespace BethesdaTrTranslator.App
             "Çeviri bitince haber veririm. Sen çayını al gel.",
             "Ben burada nöbetteyim. Yaratık görürsen sakin ol, o benim işim."
         };
-        private static readonly string[] HeroThanks =
-        {
-            "Çeviri sürüyor. Sen keyfine bak, arkanı ben kollarım.",
-            "Satır satır ilerliyoruz. Cephem dolu, moralim yerinde!",
-            "Bir sorun görürsen GitHub'daki Issues sayfasından yaz. Hepsini okuyoruz.",
-            "Çeviri sürerken oyunu açmasan iyi olur. Az kaldı, dayan!"
-        };
         private static readonly string[] HeroRun = { "Kaç! Arkamda, arkamda!", "Bu planda yoktu!", "Stratejik geri çekilme bu, kaçmıyorum!" };
-        private static readonly string[] HeroBack = { "Son kayıttan döndüm. Bu sefer hazırım!", "Üstümdeki toz geçer. Nerede kalmıştık?", "Yeniden buradayım. Bir daha tıklama, olur mu?" };
 
         private static string[] HeroOf(AppVisualMode game) => game switch
         {
@@ -62,7 +57,7 @@ namespace BethesdaTrTranslator.App
             AppVisualMode.Fallout76 => new[]
             {
                 "Ormanda iki kırmızı ışık gördüm. Trafik lambası değilmiş.",
-                "Kampı kurdum, şapkamı taktım. Appalachia bizden sorulur!",
+                "Kampı kurdum, ateşi yaktım. Appalachia bizden sorulur!",
                 "Güvenin peşindeyim. Yok, düzeltiyorum: güve benim peşimde.",
                 "Dağ havası güzel, radyasyonu hafif. Etkinliğe yetişelim!"
             },

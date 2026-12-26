@@ -15,11 +15,13 @@ namespace BethesdaTrTranslator.Core.Performance
     public sealed class GameBooster
     {
         private static readonly Guid HighPerformance = new("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c");
+        private static readonly Guid Balanced = new("381b4222-f694-41f0-9685-ff5bb260df2e");
         private static readonly string[] Background = { "chrome", "msedge", "firefox", "opera", "brave", "steamwebhelper", "EpicWebHelper", "OneDrive", "Vortex" };
 
         private sealed class State
         {
             public Guid? PowerPlan { get; set; }
+            public Guid? PowerTo { get; set; }
             public List<Lowered> Processes { get; set; } = new();
         }
         private sealed record Lowered(int Id, long Start, ProcessPriorityClass Priority);
@@ -36,16 +38,19 @@ namespace BethesdaTrTranslator.Core.Performance
         public bool IsActive => File.Exists(_state);
 
         /// <summary>Oyun açılınca. Fallout 76'nın işlemine dokunulmaz; yalnız güç planı ve arka plan programları ayarlanır.</summary>
-        public List<string> Start(GameType game, int processId)
+        public List<string> Start(GameType game, int processId, bool laptop = false)
         {
             var done = new List<string>();
             if (IsActive) return done;
             var state = new State();
-            if (GetSystemPowerStatus(out var power) && power.AcLine != 0 && PowerGetActiveScheme(IntPtr.Zero, out IntPtr p) == 0)
+            if (HardwareInfo.GetSystemPowerStatus(out var power) && PowerGetActiveScheme(IntPtr.Zero, out IntPtr p) == 0)
             {
                 Guid active = Marshal.PtrToStructure<Guid>(p);
                 LocalFree(p);
-                if (active != HighPerformance && HasPlan(HighPerformance)) state.PowerPlan = active;
+                // Masaüstü: yüksek performans. Dizüstü fişte: kullanıcının planı kalır, çünkü işlemciyi sürekli tam hızda tutmak
+                // aynı soğutucuyu paylaşan ekran kartını ısıtıp yavaşlatır. Dizüstü pilde: yüksek performans açıksa dengeliye iner.
+                Guid? to = laptop ? power.AcLine == 0 && active == HighPerformance ? Balanced : null : active != HighPerformance ? HighPerformance : null;
+                if (to is { } plan && HasPlan(plan)) (state.PowerPlan, state.PowerTo) = (active, plan);
             }
             var targets = new List<(Process Process, ProcessPriorityClass To)>();
             if (game != GameType.Fallout76) try { targets.Add((Process.GetProcessById(processId), ProcessPriorityClass.AboveNormal)); } catch (ArgumentException) { }
@@ -60,7 +65,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             Save(_state, state);
-            if (state.PowerPlan != null) { Guid high = HighPerformance; if (PowerSetActiveScheme(IntPtr.Zero, ref high) == 0) done.Add("güç planı yüksek performans"); }
+            if (state.PowerTo is { } target && PowerSetActiveScheme(IntPtr.Zero, ref target) == 0) done.Add(target == HighPerformance ? "güç planı yüksek performans" : "pilde olduğun için güç planı dengeli");
             int lowered = 0;
             foreach (var (process, to) in ready)
                 try
@@ -82,7 +87,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 {
                     Guid active = Marshal.PtrToStructure<Guid>(p);
                     LocalFree(p);
-                    if (active == HighPerformance) _ = PowerSetActiveScheme(IntPtr.Zero, ref plan); // kullanıcı başka plan seçtiyse onunki kalır
+                    if (active == (state.PowerTo ?? HighPerformance)) _ = PowerSetActiveScheme(IntPtr.Zero, ref plan); // kullanıcı başka plan seçtiyse onunki kalır
                 }
                 foreach (var l in state.Processes)
                     try
@@ -108,6 +113,9 @@ namespace BethesdaTrTranslator.Core.Performance
             };
             if (twoGpus)
                 wanted.AddRange(gameExecutables.Select(e => (@"Software\Microsoft\DirectX\UserGpuPreferences", e, (object)"GpuPreference=2;", $"{Path.GetFileName(e)} güçlü ekran kartına alındı")));
+            // Programın kendi canlı arka planı oyunun kartını yormasın: işlemcideki ekran birimiyle çizilir.
+            if (twoGpus && Environment.ProcessPath is { } self && Path.GetFileName(self).StartsWith("AetherTranslatorTR", StringComparison.OrdinalIgnoreCase))
+                wanted.Add((@"Software\Microsoft\DirectX\UserGpuPreferences", self, "GpuPreference=1;", "program dahili ekran birimine alındı"));
             var old = Load<List<RegistryValue>>(_windows) ?? new();
             foreach (var w in wanted)
             {
@@ -159,8 +167,6 @@ namespace BethesdaTrTranslator.Core.Performance
             catch (JsonException) { return null; }
         }
 
-        [StructLayout(LayoutKind.Sequential)] private struct PowerStatus { public byte AcLine, Battery, Percent, Saver; public int Life, Full; }
-        [DllImport("kernel32.dll")] private static extern bool GetSystemPowerStatus(out PowerStatus status);
         [DllImport("kernel32.dll")] private static extern IntPtr LocalFree(IntPtr p);
         [DllImport("powrprof.dll")] private static extern uint PowerGetActiveScheme(IntPtr root, out IntPtr scheme);
         [DllImport("powrprof.dll")] private static extern uint PowerSetActiveScheme(IntPtr root, ref Guid scheme);

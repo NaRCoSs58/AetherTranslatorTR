@@ -18,10 +18,21 @@ namespace BethesdaTrTranslator.Core.Performance
     public sealed record MemoryModule(long Size, int SpeedMhz);
 
     /// <summary>0 = giriş, 1 = orta, 2 = iyi, 3 = üst. Yeni oyunlar bu basamağı, eski oyunlar GameNeeds içindeki kendi eşiğini kullanır.</summary>
-    public sealed class HardwareInfo
+    public sealed record HardwareInfo
     {
         public string Processor { get; init; } = string.Empty;
         public int Cores { get; init; }
+        /// <summary>Hızlı (P) çekirdek sayısı. Bu oyunlar verimlilik çekirdeklerinden yararlanamaz; bilinmiyorsa 0.</summary>
+        public int FastCores { get; init; }
+        public int GameCores => FastCores > 0 ? FastCores : Cores;
+        /// <summary>Dizüstü mü: önce kasa türüne bakılır, çünkü kesintisiz güç kaynağına bağlı masaüstü de pil bildirir.</summary>
+        public bool IsLaptop { get; init; }
+        /// <summary>Dizüstü şu an pilde mi çalışıyor.</summary>
+        public bool OnBattery { get; init; }
+        /// <summary>Üreticinin ekran kartına verdiği en yüksek güç (watt); okunamazsa 0.</summary>
+        public double GpuWatts { get; init; }
+        /// <summary>Sabit diskler; oyun dosyaları dönen diskteyse yükleme takılmaları artar.</summary>
+        public IReadOnlyList<(string Letter, bool Spinning)> Disks { get; init; } = Array.Empty<(string, bool)>();
         public int Threads { get; init; }
         public int BaseMhz { get; init; }
         public long Memory { get; init; }
@@ -31,6 +42,16 @@ namespace BethesdaTrTranslator.Core.Performance
         public int ScreenHeight { get; init; }
         public int RefreshRate { get; init; }
         public string Windows { get; init; } = string.Empty;
+
+        /// <summary>Aynı donanımın şu andaki fiş durumu.</summary>
+        [SupportedOSPlatform("windows")]
+        public HardwareInfo Now() => PluggedOut() is var battery && (IsLaptop && battery) == OnBattery ? this : this with { OnBattery = !OnBattery };
+
+        [SupportedOSPlatform("windows")]
+        private static bool PluggedOut() => GetSystemPowerStatus(out var p) && p.AcLine == 0;
+
+        /// <summary>Ölçüm kaydındaki kart adı; pilde yapılan ölçüm fişteki ayarı etkilemez.</summary>
+        public string CardKey => (MainGpu?.Name ?? "") + (OnBattery ? " (pil)" : "");
 
         /// <summary>Oyunların kullanması gereken kart: ayrık ve belleği en büyük olan.</summary>
         public GpuInfo? MainGpu => Gpus.OrderBy(g => g.IsIntegrated).ThenByDescending(g => g.VideoMemory).FirstOrDefault();
@@ -72,21 +93,25 @@ namespace BethesdaTrTranslator.Core.Performance
             var mode = new DevMode { dmSize = (ushort)Marshal.SizeOf<DevMode>() };
             EnumDisplaySettings(null, -1, ref mode);
             int build = Environment.OSVersion.Version.Build;
+            var gpus = ReadGpus();
+            var tables = ReadTables();
+            bool laptop = Laptop(tables, gpus);
             return new HardwareInfo
             {
+                IsLaptop = laptop, OnBattery = laptop && PluggedOut(), FastCores = CountCores(fast: true), GpuWatts = ReadWatts(gpus), Disks = ReadDisks(),
                 Processor = Regex.Replace((cpu?.GetValue("ProcessorNameString") as string ?? string.Empty).Trim(), @"\s+", " "),
                 BaseMhz = cpu?.GetValue("~MHz") as int? ?? 0,
-                Cores = PhysicalCores(),
+                Cores = CountCores(fast: false),
                 Threads = Environment.ProcessorCount,
                 Memory = (long)memory.TotalPhysical,
-                Modules = ReadModules(),
-                Gpus = ReadGpus(),
+                Modules = ReadModules(tables),
+                Gpus = gpus,
                 ScreenWidth = (int)mode.dmPelsWidth, ScreenHeight = (int)mode.dmPelsHeight, RefreshRate = (int)mode.dmDisplayFrequency,
                 Windows = $"Windows {(build >= 22000 ? 11 : 10)} {win?.GetValue("DisplayVersion")} ({build})"
             };
         }
 
-        private static int PhysicalCores()
+        private static int CountCores(bool fast)
         {
             uint size = 0;
             GetLogicalProcessorInformationEx(0, IntPtr.Zero, ref size);
@@ -94,17 +119,17 @@ namespace BethesdaTrTranslator.Core.Performance
             try
             {
                 if (!GetLogicalProcessorInformationEx(0, p, ref size)) return Environment.ProcessorCount;
-                int cores = 0;
-                for (int at = 0; at < size; cores++) at += Marshal.ReadInt32(p, at + 4);
-                return cores;
+                var classes = new List<byte>(); // yüksek sınıf = hızlı çekirdek; tek tür işlemcide hepsi aynıdır
+                for (int at = 0; at < size; at += Marshal.ReadInt32(p, at + 4)) classes.Add(Marshal.ReadByte(p, at + 9));
+                return fast && classes.Count > 0 ? classes.Count(c => c == classes.Max()) : classes.Count;
             }
             finally { Marshal.FreeHGlobal(p); }
         }
 
-        /// <summary>SMBIOS tablosundaki bellek yongaları (tür 17).</summary>
-        private static List<MemoryModule> ReadModules()
+        /// <summary>SMBIOS tablosu: tür ve kaydın baytları.</summary>
+        private static List<(int Type, byte[] Data)> ReadTables()
         {
-            var list = new List<MemoryModule>();
+            var list = new List<(int, byte[])>();
             uint size = GetSystemFirmwareTable(0x52534D42, 0, null, 0);
             if (size < 8) return list;
             var b = new byte[size];
@@ -113,17 +138,67 @@ namespace BethesdaTrTranslator.Core.Performance
             {
                 int type = b[at], length = b[at + 1];
                 if (length < 4 || type == 127) break;
-                if (type == 17 && length >= 0x17 && at + length <= b.Length)
-                {
-                    int raw = BitConverter.ToUInt16(b, at + 0x0C);
-                    long bytes = raw == 0x7FFF && length >= 0x20 ? (long)(BitConverter.ToUInt32(b, at + 0x1C) & 0x7FFFFFFF) << 20
-                        : (raw & 0x8000) != 0 ? (long)(raw & 0x7FFF) << 10 : raw == 0xFFFF ? 0 : (long)raw << 20;
-                    int speed = length >= 0x22 ? BitConverter.ToUInt16(b, at + 0x20) : BitConverter.ToUInt16(b, at + 0x15);
-                    if (bytes > 0) list.Add(new MemoryModule(bytes, speed));
-                }
+                if (at + length <= b.Length) list.Add((type, b[at..(at + length)]));
                 at += length;
                 while (at + 1 < b.Length && (b[at] != 0 || b[at + 1] != 0)) at++;
                 at += 2;
+            }
+            return list;
+        }
+
+        /// <summary>Bellek yongaları (tür 17).</summary>
+        private static List<MemoryModule> ReadModules(List<(int Type, byte[] Data)> tables)
+        {
+            var list = new List<MemoryModule>();
+            foreach (var (type, b) in tables)
+            {
+                if (type != 17 || b.Length < 0x17) continue;
+                int raw = BitConverter.ToUInt16(b, 0x0C);
+                long bytes = raw == 0x7FFF && b.Length >= 0x20 ? (long)(BitConverter.ToUInt32(b, 0x1C) & 0x7FFFFFFF) << 20
+                    : (raw & 0x8000) != 0 ? (long)(raw & 0x7FFF) << 10 : raw == 0xFFFF ? 0 : (long)raw << 20;
+                int speed = b.Length >= 0x22 ? BitConverter.ToUInt16(b, 0x20) : BitConverter.ToUInt16(b, 0x15);
+                if (bytes > 0) list.Add(new MemoryModule(bytes, speed));
+            }
+            return list;
+        }
+
+        /// <summary>Kasa türü (tür 3) dizüstü mü; üretici yazmamışsa pil ve kartın dizüstü sürümü olması birlikte aranır.</summary>
+        internal static bool? LaptopChassis(int chassis) => chassis switch { 8 or 9 or 10 or 14 or 30 or 31 or 32 => true, >= 3 and <= 7 or 13 or 15 or 16 or 17 or 23 or 24 or 35 or 36 => false, _ => null };
+
+        [SupportedOSPlatform("windows")]
+        private static bool Laptop(List<(int Type, byte[] Data)> tables, List<GpuInfo> gpus)
+        {
+            foreach (var (type, b) in tables)
+                if (type == 3 && b.Length > 5 && LaptopChassis(b[5] & 0x7F) is { } known) return known;
+            bool battery = GetSystemPowerStatus(out var p) && (p.Battery & 128) == 0;
+            return battery && (gpus.All(g => g.IsIntegrated) || gpus.Any(g => GpuCatalog.Identify(g)!.Laptop));
+        }
+
+        // NVIDIA'nın sürücüyle gelen kendi aracı; aynı adlı dizüstü kartların 35 W ile 115 W arası güçte sürümleri vardır.
+        private static double ReadWatts(List<GpuInfo> gpus)
+        {
+            string tool = Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe");
+            if (!gpus.Any(g => g.Vendor == "NVIDIA") || !File.Exists(tool)) return 0;
+            try
+            {
+                using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(tool, "--query-gpu=power.max_limit --format=csv,noheader,nounits") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+                var line = p.StandardOutput.ReadLineAsync();
+                if (!line.Wait(4000)) { p.Kill(); return 0; }
+                return double.TryParse(line.Result, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double w) ? w : 0;
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or AggregateException) { return 0; }
+        }
+
+        [SupportedOSPlatform("windows")]
+        private static List<(string, bool)> ReadDisks()
+        {
+            var list = new List<(string, bool)>();
+            foreach (var d in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed))
+            {
+                using var h = CreateFile($@"\\.\{d.Name[0]}:", 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+                var query = new int[] { 7, 0, 0 }; // StorageDeviceSeekPenaltyProperty
+                var answer = new byte[12];
+                if (!h.IsInvalid && DeviceIoControl(h, 0x2D1400, query, 12, answer, 12, out _, IntPtr.Zero)) list.Add((d.Name[..2], answer[8] != 0));
             }
             return list;
         }
@@ -208,6 +283,10 @@ namespace BethesdaTrTranslator.Core.Performance
             public uint dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency, a, b, c, d, e, f, g, h;
         }
 
+        [StructLayout(LayoutKind.Sequential)] internal struct PowerStatus { public byte AcLine, Battery, Percent, Saver; public int Life, Full; }
+        [DllImport("kernel32.dll")] internal static extern bool GetSystemPowerStatus(out PowerStatus status);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "CreateFileW")] private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint mode, uint flags, IntPtr template);
+        [DllImport("kernel32.dll")] private static extern bool DeviceIoControl(Microsoft.Win32.SafeHandles.SafeFileHandle device, uint code, int[] input, int inputSize, byte[] output, int outputSize, out int read, IntPtr overlapped);
         [DllImport("dxgi.dll")] private static extern int CreateDXGIFactory1(ref Guid id, out IntPtr factory);
         [DllImport("kernel32.dll")] internal static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
         [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GetLogicalProcessorInformationEx(int relation, IntPtr buffer, ref uint size);

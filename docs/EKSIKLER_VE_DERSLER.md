@@ -303,3 +303,11 @@ AÇIK KALANLAR:
 - **Türkçeyi kabul yolu (`TurkishRoute`):** denetim dosyası, modun klasöründe adı integrity / checksum / md5 / sha olan ve metin dosyasının adını anan dosyadır. DLL içine gömülü denetim bulunamaz. Ayrı dosya yalnız Skyrim SE'de kullanılır; Fallout 4'te aynı anahtarın hangi dosyadan alındığı doğrulanmadı.
 - **Kapsam sınırı:** OStim'in sahne JSON dosyaları `integrity\scenes` ile denetlenir ve değiştirilmez. Eklenti (.esp) ve betik metinleri ayrı katmanda değildir, yedekli olarak yerinde çevrilir.
 - **Modun Türkçe kaynakları:** yalnız modla birlikte gelen `_TURKISH.txt` / `_tr.txt` ve şablon dosyaları kullanılır; Nexus'taki ayrı Türkçe çeviri sayfaları kendiliğinden aranmaz.
+
+## 26.12.2026: Fallout 4 kare kilidi ve dizüstü ayrımı
+
+- Fallout 4 `iPresentInterval=1` iken ekran hızını böler: 144 Hz'de 48 FPS, geciken karede 36. Kare süreleri hep 6,94 ms'nin katıysa neden budur, kartın gücü değil.
+- `iPresentInterval=0` yalnız çalışan bir kare sınırıyla birlikte yazılır; 60'ın üstü bu motorda fiziği bozar. Sınır yazılamazsa oyunun satırına dokunulmaz.
+- AMD ve Intel kartlarda sürücü sınırı yazılmıyor; program 60 Hz seçmeyi önerir.
+- Kart adı yetmez: "RTX 3050" dizüstünde ve masaüstünde ayrı güçtedir. Masaüstü de kesintisiz güç kaynağıyla pil bildirebilir; önce kasa türüne bakılır.
+- Oyun içi sonuç henüz yeniden ölçülmedi.

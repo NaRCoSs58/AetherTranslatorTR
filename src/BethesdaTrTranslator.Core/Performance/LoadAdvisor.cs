@@ -8,6 +8,7 @@ namespace BethesdaTrTranslator.Core.Performance
             var lines = new List<string>();
             double ram = 100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal);
             long video = hardware?.MainGpu?.VideoMemory ?? 0;
+            if (hardware?.OnBattery == true) lines.Add("Dizüstü pilde çalışıyor; ekran kartı ve işlemci tam güç alamaz. En akıcı oyun için fişe tak.");
             if (s.GpuTemperature >= 85) lines.Add($"Ekran kartı çok sıcak ({s.GpuTemperature:0} °C). Hava çıkışları kapalı olmasın; kart kendini yavaşlatır.");
             if (video > 0 && s.VideoMemoryUsed >= video * 0.93)
                 lines.Add("Ekran belleği dolu. Takılmanın en olası nedeni bu: 4K doku modlarının 2K ya da 1K sürümünü kullan, gölge çözünürlüğünü 2048'in üstüne çıkarma.");

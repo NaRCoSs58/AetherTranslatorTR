@@ -112,7 +112,10 @@ namespace BethesdaTrTranslator.App
 
         private int ApplyPreset(Option o, GraphicsPreset preset, HardwareInfo hardware)
         {
+            hardware = hardware.Now();
             int n = GraphicsTuner.Apply(o.Profile.GameType, preset, _root, null, hardware);
+            if (FramePacing.Apply(o.Profile.GameType, hardware, _root)) n++;
+            _settings.Battery[o.Profile.GameType.ToString()] = hardware.OnBattery;
             _settings.Applied[o.Profile.GameType.ToString()] = preset;
             _settings.Save(_root);
             if (TexturePack.Plan(o.Profile.GameType, o.Path, hardware) is { } on && TexturePack.Set(o.Profile.GameType, o.Path, on)) n++;
@@ -125,9 +128,9 @@ namespace BethesdaTrTranslator.App
             return RestoreFiles(o);
         }
 
-        private int RestoreFiles(Option o) => GraphicsTuner.Restore(o.Profile.GameType, _root) + (TexturePack.Set(o.Profile.GameType, o.Path, on: true) ? 1 : 0);
+        private int RestoreFiles(Option o) => GraphicsTuner.Restore(o.Profile.GameType, _root) + (FramePacing.Restore(o.Profile.GameType, _root) ? 1 : 0) + (TexturePack.Set(o.Profile.GameType, o.Path, on: true) ? 1 : 0);
 
-        private bool HasUndo(Option o) => GraphicsTuner.HasBackup(o.Profile.GameType, _root) || TexturePack.IsOff(o.Profile.GameType, o.Path);
+        private bool HasUndo(Option o) => GraphicsTuner.HasBackup(o.Profile.GameType, _root) || FramePacing.IsActive(o.Profile.GameType, _root) || TexturePack.IsOff(o.Profile.GameType, o.Path);
 
         // Elle ayar ve denetim sayfalarındaki seçim de aynı oyunu gösterir.
         private void FollowCombo(ComboBox combo)
@@ -211,6 +214,8 @@ namespace BethesdaTrTranslator.App
             var gpu = h.MainGpu;
             _cpuMeter = Part(PartsLeft, "İşlemci", h.Processor, $"{h.Cores} çekirdek, {h.Threads} iş parçacığı  •  {LevelName(h.CpuLevel)}");
             _ramMeter = Part(PartsLeft, "Bellek", $"{Gb(h.Memory)} GB RAM", $"Ekran {h.ScreenWidth} × {h.ScreenHeight}, {h.RefreshRate} Hz  •  {LevelName(h.MemoryLevel)}");
+            Part(PartsLeft, h.IsLaptop ? "Dizüstü bilgisayar" : "Masaüstü bilgisayar", !h.IsLaptop ? "Sürekli tam güç" : h.OnBattery ? "Pilde çalışıyor" : "Fişe takılı",
+                !h.IsLaptop ? "Masaüstü gücüne göre ayarlanır" : h.OnBattery ? "Hafif ayar, en çok 40 FPS" : "Dizüstüne göre ayar" + (h.GpuWatts > 0 ? $"  •  kart en çok {h.GpuWatts:0} W" : ""), meter: false);
             _gpuMeter = Part(PartsRight, "Ekran kartı", gpu?.Name ?? "Bulunamadı", gpu == null ? "" : CardLine(gpu));
             int months = gpu?.DriverDate is { } d ? (int)((DateTime.Today - d).TotalDays / 30.4) : 0;
             Part(PartsRight, "Ekran kartı sürücüsü", gpu is { DriverVersion.Length: > 0 } ? gpu.DriverVersion : "Okunamadı",
@@ -242,7 +247,7 @@ namespace BethesdaTrTranslator.App
                 body.Children.Add(result.Bars);
                 body.Children.Add(result.Text);
             }
-            host.Children.Add(new Border { Style = (Style)Resources["PerfCard"], Background = Frozen(Color.FromArgb(0xD0, 0x0B, 0x0F, 0x16)), Margin = new Thickness(0, 5, 0, 5), Child = body });
+            host.Children.Add(new Border { Style = (Style)Resources["PerfCard"], Background = Frozen(Color.FromArgb(0xD0, 0x0B, 0x0F, 0x16)), Margin = new Thickness(0, 3, 0, 3), Child = body });
             return result;
         }
 
@@ -314,7 +319,9 @@ namespace BethesdaTrTranslator.App
             if (_hardware == null) return string.Empty;
             var (best, reason) = Best(o);
             var chosen = PresetFor(o);
-            string text = chosen > best ? $"{PresetName(chosen)} ayarı bu bilgisayar için ağır; oyun takılabilir. Önerilen: {PresetName(best)}." : $"{PresetName(chosen)} ayarı yapılacak. {(chosen == best ? reason : "Eski ayarın saklanır.")}";
+            string pace = !FramePacing.SplitsRefresh(game, _hardware) ? "" : _hardware.MainGpu?.Vendor == "NVIDIA" ? $" {_hardware.RefreshRate} Hz kare kilidi açılıp {FramePacing.Target(_hardware)} FPS'e sabitlenir."
+                : $" Ekranın {_hardware.RefreshRate} Hz; bu oyun bu hızda takılabilir, Windows görüntü ayarından 60 Hz seçmek düzeltir.";
+            string text = chosen > best ? $"{PresetName(chosen)} ayarı bu bilgisayar için ağır; oyun takılabilir. Önerilen: {PresetName(best)}." + pace : $"{PresetName(chosen)} ayarı yapılacak. {(chosen == best ? reason : "Eski ayarın saklanır.")}" + pace;
             return TexturePack.Plan(game, o.Path, _hardware) == false ? text + " 8 GB ekran belleği isteyen HD doku paketi de kapatılacak." : text;
         }
 

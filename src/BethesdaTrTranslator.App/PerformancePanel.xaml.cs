@@ -27,16 +27,33 @@ namespace BethesdaTrTranslator.App
         public Dictionary<string, LaunchKind> Launch { get; set; } = new();
         /// <summary>Programın son uyguladığı ayar; başka bir program topluca değiştirirse geri yazılır.</summary>
         public System.Collections.Concurrent.ConcurrentDictionary<string, GraphicsPreset> Applied { get; set; } = new();
+        /// <summary>Ayarın en son hangi durumda yazıldığı: true = pilde.</summary>
+        public System.Collections.Concurrent.ConcurrentDictionary<string, bool> Battery { get; set; } = new();
 
-        /// <summary>Başka programın bozduğu ayarları geri yazar; düzeltilen oyunların adını döndürür. Oyun kapalıyken çağrılır.</summary>
+        /// <summary>Başka programın bozduğu ayarı geri yazar, fiş durumu değiştiyse ayarı ona göre yeniler; yapılanları anlatır. Oyun kapalıyken çağrılır.</summary>
         public List<string> KeepApplied(IEnumerable<GameProfile> games, string root)
         {
-            if (Applied.IsEmpty) return new();
-            var hardware = _keeper ??= HardwareInfo.Detect(); // karta göre yazılan satırlar yine aynı karta göre denetlenir
-            var fixedGames = new List<string>();
+            var notes = new List<string>();
+            HardwareInfo? hardware = null;
             foreach (var g in games)
-                if (Applied.TryGetValue(g.GameType.ToString(), out var preset) && GraphicsTuner.Keep(g.GameType, preset, root, null, hardware) > 0) fixedGames.Add(g.DisplayName);
-            return fixedGames;
+            {
+                string key = g.GameType.ToString();
+                bool chosen = Applied.TryGetValue(key, out var preset);
+                if (!chosen && !FramePacing.IsActive(g.GameType, root)) continue;
+                hardware ??= (_keeper ??= HardwareInfo.Detect()).Now(); // karta göre yazılan satırlar yine aynı karta göre denetlenir
+                bool switched = chosen && (Battery.TryGetValue(key, out bool was) && was) != hardware.OnBattery;
+                int n = !chosen ? 0 : switched ? GraphicsTuner.Apply(g.GameType, preset, root, null, hardware) : GraphicsTuner.Keep(g.GameType, preset, root, null, hardware);
+                bool paced = FramePacing.Apply(g.GameType, hardware, root);
+                if (switched) { Battery[key] = hardware.OnBattery; Save(root); }
+                if (n == 0 && !paced) continue;
+                notes.Add($"{g.DisplayName}: " + string.Join("; ", new[]
+                {
+                    switched ? (hardware.OnBattery ? "pilde olduğun için hafif ayar yazıldı" : "fişe takılı olduğun için normal ayar geri yazıldı")
+                        : n > 0 ? "grafik ayarı seçtiğin ayara göre yenilendi (NVIDIA App ya da program güncellemesi değiştirmiş olabilir)" : null,
+                    paced ? $"kare hızı en çok {FramePacing.Target(hardware)} FPS'e sabitlendi" : null
+                }.Where(x => x != null)) + ".");
+            }
+            return notes;
         }
 
         private static HardwareInfo? _keeper;
@@ -193,6 +210,8 @@ namespace BethesdaTrTranslator.App
                 foreach (var g in hardware.Gpus) Spec(g.IsIntegrated ? "Dahili ekran kartı" : "Ekran kartı", $"{g.Name}{(g.IsIntegrated ? "" : $", {Gb(g.VideoMemory)} GB, {GpuCatalog.Identify(g)!.PowerName.ToLowerInvariant()} sınıf")}{(g.DriverVersion.Length > 0 ? $", sürücü {g.DriverVersion}" : "")}");
                 Spec("Bellek", string.Join(" + ", hardware.Modules.Select(m => $"{m.Size >> 30} GB")) + (hardware.Modules.Count > 0 && hardware.Modules[0].SpeedMhz > 0 ? $", {hardware.Modules.Min(m => m.SpeedMhz)} MHz" : $"{Gb(hardware.Memory)} GB"));
                 Spec("Ekran", $"{hardware.ScreenWidth} × {hardware.ScreenHeight}, {hardware.RefreshRate} Hz");
+                Spec("Bilgisayar", (hardware.IsLaptop ? "Dizüstü" + (hardware.GpuWatts > 0 ? $", ekran kartı gücü en çok {hardware.GpuWatts:0} W" : "") : "Masaüstü") + (hardware.FastCores > 0 && hardware.FastCores < hardware.Cores ? $", {hardware.FastCores} hızlı çekirdek" : ""));
+                if (hardware.Disks.Count > 0) Spec("Diskler", string.Join(", ", hardware.Disks.Select(d => $"{d.Letter} {(d.Spinning ? "HDD (yavaş)" : "SSD")}")));
                 Spec("Sistem", hardware.Windows);
             }
             var options = games.Select(g => new Option(ShortName(g.Item1.GameType), g.Item1, g.Item2)).ToList();
@@ -241,6 +260,7 @@ namespace BethesdaTrTranslator.App
         // ---- Canlı izleme ----
         internal void Show(LoadSample s, FrameStats? frames, string? gameName)
         {
+            if (_hardware is { } old && !_autoRunning && old.Now() is var current && !ReferenceEquals(old, current)) { _hardware = current; ShowParts(); ResetDial(); } // fiş çekildi ya da takıldı
             _cpu.Set(s.Cpu, $"%{s.Cpu:0}", s.CpuMhz is { } m ? $"{m / 1000:0.0} GHz" : "");
             _gpu.Set(s.Gpu ?? 0, s.Gpu is { } g ? $"%{g:0}" : "—", string.Join("  •  ", new[] { s.GpuTemperature is { } t ? $"{t:0} °C" : null, s.GpuMhz is { } c ? $"{c:0} MHz" : null }.Where(x => x != null)));
             _ram.Set(100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal), $"%{100.0 * s.MemoryUsed / Math.Max(1, s.MemoryTotal):0}", $"{s.MemoryUsed / 1073741824.0:0.0} / {Gb(s.MemoryTotal)} GB");
