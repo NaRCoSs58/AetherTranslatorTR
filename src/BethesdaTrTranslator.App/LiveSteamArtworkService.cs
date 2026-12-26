@@ -247,11 +247,10 @@ namespace BethesdaTrTranslator.App
         private const string OnlineAppId = "1151340"; // Fallout 76
         private string OnlineDir => Path.Combine(_cacheRoot, nameof(AppVisualMode.Fallout76));
         public Uri? OnlineEventImage => Existing("event_1.jpg");
-        public Uri? OnlineCoverImage => Existing("cover.jpg");
         private Uri? Existing(string name) => File.Exists(Path.Combine(OnlineDir, name)) ? new Uri(Path.Combine(OnlineDir, name)) : null;
 
         /// <summary>
-        /// Fallout 76'nın Steam'deki son duyurularının geniş görsellerini ve güncel oyun kapağını indirir (hesap/anahtar istemez).
+        /// Fallout 76'nın Steam'deki son duyurularının geniş görsellerini indirir (hesap/anahtar istemez).
         /// Bakım ve kesinti duyuruları atlanır. Görsel değiştiyse true döner; internet yoksa eldekiler kalır.
         /// </summary>
         public async Task<bool> SyncOnlineEventArtAsync(CancellationToken ct)
@@ -277,9 +276,6 @@ namespace BethesdaTrTranslator.App
                         changed = true;
                     }
                 }
-                string cover = Path.Combine(OnlineDir, "cover.jpg");
-                if (!File.Exists(cover) || (DateTime.UtcNow - File.GetLastWriteTimeUtc(cover)).TotalHours > 12)
-                    changed |= await SaveImageAsync($"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{OnlineAppId}/library_600x900.jpg", cover, ct);
             }
             catch (Exception ex) when (ex is HttpRequestException or JsonException or IOException or UnauthorizedAccessException or TaskCanceledException) { }
             return changed;

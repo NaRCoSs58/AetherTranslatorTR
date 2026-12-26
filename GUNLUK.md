@@ -44,6 +44,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 
 ## 26.12.2026
 
+- Oyun seçme ekranındaki kapaklar genişletildi: Skyrim ambleminin kanatları, Fallout 4'te Vault Boy'un iki kolu, Fallout 3'te silah ve zırh, New Vegas'ta kolcunun iki eli ve Fallout 76'daki figürler artık tam görünüyor. Sol menüdeki küçük oyun kartları da figüre göre ortalandı.
 - **OStim çevirisi iyileşti:** ayar menüsü hazır bir Türkçe yamadan, eksik satırlar ve sahne menüleri bizim düzeltmemizden; yaklaşık 690 satır daha doğal. Yamanın metinleri depoya ve indirme dosyasına konmadı, yalnız bilgisayarda kaynak olarak kullanılır.
 - **Kardan adam büyüdü:** seçim ekranında ve oyun seçildikten sonra aynı boydadır; üst şeridin çevresindeki boşluğu da kullanır; yazıların ve düğmelerin üstüne yine gelmez.
 

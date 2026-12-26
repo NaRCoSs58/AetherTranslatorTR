@@ -80,14 +80,14 @@ namespace BethesdaTrTranslator.App
             GameFamily.Fallout76 => "fallout76_hero.jpg",
             GameFamily.Fallout3 => "fallout3_hero.jpg",
             GameFamily.FalloutNV => "fallout_nv_hero.jpg",
-            GameFamily.OblivionRemastered => "oblivion_remastered_cover.jpg",
-            _ => "oblivion_classic_cover.jpg"
+            GameFamily.OblivionRemastered => "oblivion_remastered_hero.jpg",
+            _ => "oblivion_classic_hero.jpg"
         };
 
         // Geniş resimde asıl figürün durduğu yer; küçük kart yalnız orayı gösterir.
         private static double SwitcherFocus(GameFamily family) => family switch
         {
-            GameFamily.Skyrim => 0.727, GameFamily.Fallout4 => 0.53, GameFamily.Fallout76 => 0.60, GameFamily.Fallout3 => 0.80, _ => 0.5
+            GameFamily.Skyrim => 0.727, GameFamily.Fallout4 => 0.53, GameFamily.Fallout76 => 0.557, GameFamily.Fallout3 => 0.668, _ => 0.5
         };
 
         /// <summary>Sol alttaki resimli oyun kartları: sayfada 4 oyun, en çok oynanan başta.</summary>
@@ -177,7 +177,9 @@ namespace BethesdaTrTranslator.App
                     Margin = new Thickness(3, 0, 3, 6)
                 };
                 // Resim kartın tamamını kaplar (fırça olarak): her kart aynı hücre boyunda, resim oranı farkı boşluk bırakmaz.
-                double part = Math.Min(1, 1.15 * heroSrc.PixelHeight / heroSrc.PixelWidth);
+                // Pay kartın kendi oranı kadar geniş: boynuz, el, silah kenarda kesilmez.
+                double cell = GameSwitcherPanel.ActualWidth > 40 && GameSwitcherPanel.ActualHeight > 40 ? GameSwitcherPanel.ActualWidth / GameSwitcherPanel.ActualHeight : 1.1;
+                double part = Math.Min(1, Math.Clamp(cell, 1, 2) * heroSrc.PixelHeight / heroSrc.PixelWidth);
                 var grid = new Grid
                 {
                     Background = new ImageBrush(heroSrc)

@@ -3028,7 +3028,6 @@ namespace BethesdaTrTranslator.App
         private void ShowOnlineGameArt()
         {
             if (_artworkService.OnlineEventImage is { } art && _artworkService.LoadImage(art) is { } picture) PortalFallout76Art.ImageSource = picture;
-            if (_artworkService.OnlineCoverImage is { } cover && _artworkService.LoadImage(cover, 300) is { } front) PortalFallout76Cover.ImageSource = front;
         }
 
         private void AdvanceBackdropSlide()
