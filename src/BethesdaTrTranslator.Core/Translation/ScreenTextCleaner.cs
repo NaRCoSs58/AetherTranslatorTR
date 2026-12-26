@@ -36,6 +36,7 @@ namespace BethesdaTrTranslator.Core.Translation
             text = RuneText(PlainPunctuation(BookCover.Fix(english, ModUiLabels.ApplyPatches(english, FalseFriends(english, text)))));
             text = AngleNotes.Apply(text);
             if (FalloutTermUnifier.Applies(game)) text = FalloutTermUnifier.Fix(english, text, game!.Value);
+            if (game == GameType.Fallout4) text = Performance.Fallout4Terms.Fix(english, text);
             if (game is { } g) text = LeftoverRules.For(g).Fix(text);
             if (text == PlainPunctuation(english)) return text;
             text = RuneText(QuestionMark(english, TurkishProofreader.Fix(SpellingFixer.Fix(NameSuffixFixer.Fix(text), english), english)));

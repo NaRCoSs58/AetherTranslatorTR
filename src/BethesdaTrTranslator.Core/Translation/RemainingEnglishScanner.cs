@@ -129,6 +129,7 @@ namespace BethesdaTrTranslator.Core.Translation
             report.SetTexts(rows);
             var rules = LeftoverRules.For(profile.GameType);
             var fixes = new string?[rows.Count];
+            var terms = profile.GameType == GameType.Fallout4 && memory != null ? Performance.Fallout4Terms.Installed(memory.LoadAllPairs()) : null;
             var marks = new (bool Count, bool English, string? Known, string? Mixed)[rows.Count];
             var skipped = new string?[rows.Count];
             Parallel.For(0, rows.Count, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) }, i =>
@@ -137,7 +138,9 @@ namespace BethesdaTrTranslator.Core.Translation
                 var probe = ReferenceEquals(text, e.OriginalText) ? e : new TranslatableEntry { RecordType = e.RecordType, SubrecordType = e.SubrecordType, EditorId = e.EditorId, InterfaceKey = e.InterfaceKey, SourceKind = e.SourceKind, OriginalText = text };
                 // Eski motorun menüleri exe'den okunur; ekranda görünen Türkçeleri ayrı eklentide durur, burada sayılmaz.
                 if (e.PluginFileName == GamebryoUiText.PluginName || e.StringsFilePathInOutput == GamebryoUiText.OblivionStringsXml || IsSceneName(e)) { skipped[i] = e.RecordType == "CREDITS" ? "Emeği geçenler (kişi adları)" : "Oyuncunun görmediği iç adlar"; return; }
-                string better = rules.Fix(text);
+                // Özgünü bilinen satır kendi İngilizcesiyle, moda gömülü satır hafızadaki eşiyle düzeltilir.
+                string named = terms == null ? text : text != e.OriginalText ? Performance.Fallout4Terms.Fix(e.OriginalText, text) : terms.GetValueOrDefault(text, text);
+                string better = rules.Fix(named);
                 if (TurkishTextHeuristics.LooksTurkish(better)) better = ScreenTextCleaner.RuneText(TurkishProofreader.Fix(SpellingFixer.Fix(NameSuffixFixer.Fix(better))));
                 if (better != text && (TagProtector.IsEngineSafe(text, better) || DocumentCode.IsMatch(text.Trim()))) fixes[i] = better;
                 if (IsInternalName(text, EditorIdOf(e)) || IsHiddenRecord(e, text)) { skipped[i] = "Oyuncunun görmediği iç adlar"; return; }

@@ -4876,6 +4876,8 @@ namespace BethesdaTrTranslator.App
                 bool chainMods = !modsOnly && !job.Failed && ChkAlsoTranslateMods.IsChecked == true
                                  && !job.Cancellation.IsCancellationRequested;
                 _translationJobs.Remove(identity);
+                // Yeni kurulan metinlerin düzeltmesi 10 dakikalık turu beklemez; yoksa hemen açılan oyunda İngilizce satır kalıyordu.
+                if (_translationJobs.Count == 0 && !_autoModRunning && !_isClosing) _autoModTask = RunAutoModsAsync();
                 _translationJobCards.Remove(job.Card);
                 job.Cancellation.Dispose();
                 job.Completion.TrySetResult();

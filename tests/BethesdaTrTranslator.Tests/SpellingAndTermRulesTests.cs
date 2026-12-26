@@ -33,6 +33,29 @@ namespace BethesdaTrTranslator.Tests
             else Assert.Equal(expected, got);
         }
 
+        [Theory]
+        [InlineData("Knuckles", "P.", "Muşta")]
+        [InlineData("Rusty Knuckles", "Paslı Eller", "Paslı Muşta")]
+        [InlineData(".38 Round", ".38 Yuvarlak", ".38 Mermi")]
+        [InlineData(".44 Round", ".44 Kalibre", ".44 Magnum Mermisi")]
+        [InlineData("Stimpak", "İyileştir:", "Stimpak")]
+        [InlineData("Suppressor", "Bastırıcı", "Susturucu")]
+        [InlineData("10mm Light Frame Receiver", "10mm Hafif Gövde Alıcısı", "10mm Hafif Çerçeveli Gövde")]
+        [InlineData("Combat Rifle Full Stock", "Savaş Tüfeği Tam Stok", "Piyade Tüfeği Tam Dipçik")]
+        [InlineData("Psycho? Is that safe?", "Psikopat mı? Bu güvenli mi?", "Psycho mu? Bu güvenli mi?")]
+        [InlineData("Burnt Fashion Magazine", "Yanmış Magazin Dergisi", "Yanmış Magazin Dergisi")]
+        [InlineData("Look for a Barrel on the lower floors.", "Alt katlarda bir Varil ara.", "Alt katlarda bir Varil ara.")]
+        [InlineData("Round Table", "Yuvarlak Masa", "Yuvarlak Masa")]
+        public void Fallout4_ItemNamesUseGameTerms(string en, string tr, string expected) =>
+            Assert.Equal(expected, BethesdaTrTranslator.Core.Performance.Fallout4Terms.Fix(en, tr));
+
+        [Fact]
+        public void Fallout4_InstalledNamesSkipTurkishWithTwoMeanings()
+        {
+            var map = BethesdaTrTranslator.Core.Performance.Fallout4Terms.Installed(new[] { ("Suppressor", "Bastırıcı"), ("Receiver", "Alıcı"), ("Buyer", "Alıcı"), ("Table", "Masa") });
+            Assert.Equal("Susturucu", Assert.Single(map).Value);
+        }
+
         [Fact]
         public void Fallout4Terms_DoNotTouchLinesWithoutTheName() =>
             Assert.Equal("Dakikalar geçti.", FalloutTermUnifier.Fix("Minutes passed.", "Dakikalar geçti.", GameType.Fallout4));
