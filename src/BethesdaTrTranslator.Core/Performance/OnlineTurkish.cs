@@ -13,7 +13,8 @@ using Fonts76 = BethesdaTrTranslator.Core.Fonts.SwfTurkishFontPatcher;
 namespace BethesdaTrTranslator.Core.Performance
 {
     /// <summary>
-    /// Fallout 76'nın Türkçesi. Yazılan yer Data\strings klasörüdür; resmî arşivlere, öteki .ba2 dosyalarına ve ayarlara dokunulmaz. Modlarda yalnız
+    /// Fallout 76'nın Türkçesi. Yazılan yerler Data\strings klasörü ve kullanıcı onayladıysa resmî metin arşividir (<see cref="PlaceArchive"/>: menü
+    /// yazılarını oyun yalnız oradan okur; özgünü saklanır). Öteki .ba2 dosyalarına ve ayarlara dokunulmaz. Modlarda yalnız
     /// eski oyun sürümünden kalma tam metin tablosu değişir (<see cref="SyncModTables"/>): her kuruluşta bizimkinin üstüne yazıp yazıları siliyordu.
     /// Her tablo oyunun o anki resmî tablosundan kurulur: satır kimlikleri birebir aynıdır ("LOOKUP FAILED" çıkmaz), Türkçe yalnız İngilizcesi
     /// değişmemiş satıra yazılır. Oyun güncellenince yeni ve değişen satırlar önce İngilizce gelir, sonra arka planda çevrilir; kalkan satırlar çıkar.
@@ -76,6 +77,10 @@ namespace BethesdaTrTranslator.Core.Performance
             public string Official { get; set; } = string.Empty;                 // resmî arşivin boyu ve tarihi
             public Dictionary<string, string> Written { get; set; } = new();     // tablo → son yazdığımız dosyanın özeti
             public Dictionary<string, string> Seen { get; set; } = new();        // tablo → boy ve tarih (hızlı denetim)
+            public bool ReplaceArchive { get; set; }                             // kullanıcı resmî metin arşivinin değişmesini onayladı
+            public string ArchiveSha { get; set; } = string.Empty;               // yerine koyduğumuz arşivin özeti
+            public string ArchiveSeen { get; set; } = string.Empty;              // onun boyu ve tarihi
+            public string ArchiveKey { get; set; } = string.Empty;               // neyden yapıldığı: aynıysa yeniden kurulmaz
             public Dictionary<string, string> Mods { get; set; } = new();        // Mods klasöründeki tablo → son yazdığımız dosyanın özeti
         }
 
@@ -121,7 +126,7 @@ namespace BethesdaTrTranslator.Core.Performance
                         entry.ExtractToFile(temp);
                     }
                     var turkish = ReadArchive(temp ?? patch);
-                    var official = ReadOfficial(install);
+                    var official = ReadOfficial(install, app);
                     if (!turkish.Keys.Any(official.ContainsKey)) throw new InvalidDataException("Bu dosyada Fallout 76 metin tablosu yok.");
                     var memory = LoadMemory(app);
                     var report = new Report();
@@ -157,7 +162,7 @@ namespace BethesdaTrTranslator.Core.Performance
         {
             var report = new Report();
             var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
-            var official = ReadOfficial(install);
+            var official = ReadOfficial(install, app);
             if (!official.Keys.Any(k => k != Menu)) throw new InvalidDataException("Oyunun resmî metin arşivi okunamadı.");
             Spread(official, memory, null);
             foreach (var (name, rows) in official)
@@ -228,19 +233,20 @@ namespace BethesdaTrTranslator.Core.Performance
         // ---- Kurma, koruma, geri alma ------------------------------------------------------------------------------
 
         /// <summary>Oyun kapalıyken Türkçe tabloları yazar; ilk yazıştan önce klasördeki dosyalar yedeklenir.</summary>
-        public static Report Install(string install, string app)
+        public static Report Install(string install, string app, bool replaceArchive = false)
         {
             lock (Gate)
             {
                 if (Blocked(install) is { } why) throw new IOException(why);
                 if (!HasMemory(app)) throw new InvalidOperationException("Önce Türkçe yama dosyası okunmalı.");
-                return Write(install, app, LoadState(app), LoadMemory(app));
+                var state = LoadState(app);
+                state.ReplaceArchive |= replaceArchive;
+                return Write(install, app, state, LoadMemory(app));
             }
         }
 
         private static Report Write(string install, string app, State state, Dictionary<string, Dictionary<uint, Row>> memory)
         {
-            string signature = OfficialSignature(install);
             var (files, report) = Compose(install, app, state, memory);
             Directory.CreateDirectory(Folder(install));
             Directory.CreateDirectory(BackupDir(app));
@@ -267,7 +273,8 @@ namespace BethesdaTrTranslator.Core.Performance
                 SaveState(app, state); // yarıda kesilirse hangi dosyanın bizim olduğu bilinir
                 foreach (var (temp, target) in temps) File.Move(temp, target, overwrite: true);
                 foreach (string name in files.Keys) state.Seen[name] = Signature(Path.Combine(Folder(install), name));
-                state.Official = signature;
+                if (state.ReplaceArchive) PlaceArchive(install, app, state, files, memory);
+                state.Official = OfficialSignature(install);
                 SaveState(app, state);
                 SaveMemory(app, memory);
                 SyncModTables(install, app, state, files);
@@ -315,10 +322,79 @@ namespace BethesdaTrTranslator.Core.Performance
                     string target = Path.Combine(install, "Mods", relative), copy = Path.Combine(ModBackupDir(app), relative);
                     if (File.Exists(target) && File.Exists(copy) && Sha(ReadShared(target)) == sha) Replace(target, File.ReadAllBytes(copy));
                 }
+                string live = Path.Combine(install, "Data", Official), kept = OriginalCopy(app);
+                if (IsOurArchive(install, state) && File.Exists(kept)) CopyOver(kept, live);
                 SaveState(app, new State());
+                if (File.Exists(kept)) File.Delete(kept);
                 if (Directory.Exists(BackupDir(app))) Directory.Delete(BackupDir(app), true);
                 return count;
             }
+        }
+
+        // ---- Resmî metin arşivi --------------------------------------------------------------------------------------
+
+        private static string OriginalCopy(string app) => Path.Combine(Root(app), "resmi", Official);
+
+        private static bool IsOurArchive(string install, State state)
+        {
+            string live = Path.Combine(install, "Data", Official);
+            if (state.ArchiveSha.Length == 0 || !File.Exists(live)) return false;
+            return Signature(live) == state.ArchiveSeen || Sha(ReadShared(live)) == state.ArchiveSha;
+        }
+
+        /// <summary>İngilizce özgün metinler: oyundaki arşiv bizimkiyse saklanan özgünden, değilse (oyun güncellendi) oyundakinden okunur.</summary>
+        private static string OriginalPath(string install, string app, State state) =>
+            IsOurArchive(install, state) && File.Exists(OriginalCopy(app)) ? OriginalCopy(app) : Path.Combine(install, "Data", Official);
+
+        /// <summary>
+        /// Menü yazılarını oyun açılışta yalnız resmî metin arşivinden okur; ayrı paketteki menü dosyası geç kalır. Arşiv özgününden yeniden kurulur:
+        /// İngilizce tablolar ile menü dosyası Türkçe olur, Türkçe harfli yazı tipi eklenir, öteki dosyalar aynen kalır. Özgünü önce saklanır.
+        /// </summary>
+        private static void PlaceArchive(string install, string app, State state, Dictionary<string, byte[]> tables, Dictionary<string, Dictionary<uint, Row>> memory)
+        {
+            string live = Path.Combine(install, "Data", Official), kept = OriginalCopy(app);
+            bool ours = IsOurArchive(install, state) && File.Exists(kept);
+            if (!ours)
+            {
+                using (var check = ArchiveFactory.Open(live))
+                    if (check.Contains(@"interface\fonts_en.swf")) throw new InvalidDataException("Oyundaki metin arşivi resmî değil (başka bir yama). Steam'de oyun dosyalarının bütünlüğünü doğrulayıp yeniden dene.");
+                CopyOver(live, kept);
+            }
+            var put = tables.ToDictionary(t => @"strings\" + t.Key, t => t.Value, StringComparer.OrdinalIgnoreCase);
+            foreach (var (path, bytes) in PackFiles(install, memory).Where(f => f.Path.StartsWith(@"interface\", StringComparison.OrdinalIgnoreCase))) put[path] = bytes;
+            string key = Sha(Utf8.GetBytes(Signature(kept) + string.Join("|", put.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + Sha(p.Value)))));
+            if (ours && key == state.ArchiveKey) { state.ArchiveSeen = Signature(live); return; }
+
+            var all = new List<(string, byte[])>();
+            using (var original = ArchiveFactory.Open(kept))
+                foreach (var file in original.Files)
+                    all.Add((file.VirtualPath, put.Remove(file.VirtualPath, out var turkish) ? turkish : original.ReadFile(file.VirtualPath)));
+            all.AddRange(put.Select(p => (p.Key, p.Value)));
+            string temp = Path.Combine(Root(app), "hazir", Official); // uzantı .ba2 kalmalı: okuyucu türü ondan seçer
+            Directory.CreateDirectory(Path.GetDirectoryName(temp)!);
+            try
+            {
+                File.WriteAllBytes(temp, Ba2Writer.Write(all));
+                using (var back = ArchiveFactory.Open(temp))
+                    foreach (var (path, bytes) in all)
+                        if (!back.Contains(path) || !back.ReadFile(path).AsSpan().SequenceEqual(bytes)) throw new InvalidDataException($"{path}: hazırlanan arşiv geri okununca tutmadı; oyundaki dosya değişmedi.");
+                if (Blocked(install) is { } why) throw new IOException(why);
+                state.ArchiveSha = Sha(ReadShared(temp));
+                state.ArchiveSeen = string.Empty;
+                state.ArchiveKey = key;
+                SaveState(app, state); // taşıma yarıda kalırsa hangi arşivin bizim olduğu özetten bilinir
+                CopyOver(temp, live);
+                state.ArchiveSeen = Signature(live);
+            }
+            finally { if (File.Exists(temp)) File.Delete(temp); }
+        }
+
+        private static void CopyOver(string from, string to)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+            string temp = to + ".aether_yeni";
+            File.Copy(from, temp, true);
+            File.Move(temp, to, true);
         }
 
         private static string ModBackupDir(string app) => Path.Combine(Root(app), "mod_yedek");
@@ -446,9 +522,9 @@ namespace BethesdaTrTranslator.Core.Performance
             return archive.Contains(@"interface\" + Menu) ? archive.ReadFile(@"interface\" + Menu) : null;
         }
 
-        private static Dictionary<string, Dictionary<uint, string>> ReadOfficial(string install)
+        private static Dictionary<string, Dictionary<uint, string>> ReadOfficial(string install, string app)
         {
-            var tables = ReadArchive(Path.Combine(install, "Data", Official));
+            var tables = ReadArchive(OriginalPath(install, app, LoadState(app)));
             if (ReadMenu(install) is { } menu)
             {
                 var rows = tables[Menu] = new();
@@ -469,7 +545,7 @@ namespace BethesdaTrTranslator.Core.Performance
             var waiting = (await Task.Run(() => Compose(install, app), ct)).Report.Waiting.OrderBy(t => t.Length).Take(max).ToList();
             if (waiting.Count == 0 || !await translator.CheckInternetAsync(ct)) return 0;
             var done = new Dictionary<string, string>(StringComparer.Ordinal);
-            var common = await Task.Run(() => CommonWords(ReadOfficial(install).Values.SelectMany(t => t.Values)), ct);
+            var common = await Task.Run(() => CommonWords(ReadOfficial(install, app).Values.SelectMany(t => t.Values)), ct);
             foreach (string name in waiting.Where(t => IsName(t, common))) done[name] = name;
             waiting.RemoveAll(done.ContainsKey);
             int names = done.Count;
@@ -501,7 +577,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 lock (Gate)
                 {
                     var memory = LoadMemory(app);
-                    foreach (var (name, rows) in ReadOfficial(install))
+                    foreach (var (name, rows) in ReadOfficial(install, app))
                     {
                         if (!memory.TryGetValue(name, out var table)) memory[name] = table = new();
                         foreach (var (id, english) in rows)

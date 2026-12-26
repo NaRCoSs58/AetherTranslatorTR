@@ -327,6 +327,39 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void OnlineArchiveIsReplacedFollowsUpdatesAndComesBack()
+        {
+            const string name = "seventysix_en.strings";
+            string data = Path.Combine(_root, "common", "Fallout76", "Data"), install = Path.GetDirectoryName(data)!, official = Path.Combine(data, "SeventySix - Localization.ba2"), patch = Path.Combine(_root, "yama.ba2");
+            Directory.CreateDirectory(Path.Combine(data, "strings"));
+            string InGame() { using var a = ArchiveFactory.Open(official); return string.Join("|", StringsFileCodec.Read(a.ReadFile("strings\\" + name), StringsFileKind.Strings, new UTF8Encoding(false)).Select(e => $"{e.Id}:{e.Text}")); }
+            byte[] first = Archive("strings\\" + name, Table((1, "Open the door"), (2, "Old line here"))), second = Archive("strings\\" + name, Table((1, "Open the door"), (3, "New line here")));
+            File.WriteAllBytes(official, first);
+            File.WriteAllBytes(patch, Archive("strings\\" + name, Table((1, "Kapıyı aç"), (2, "Eski satır"))));
+            var running = BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning;
+            try
+            {
+                BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = _ => false;
+                OnlineTurkish.Learn(install, App, patch);
+                OnlineTurkish.Install(install, App);
+                Assert.Equal(first, File.ReadAllBytes(official)); // onay yoksa resmî arşive dokunulmaz
+                OnlineTurkish.Install(install, App, replaceArchive: true);
+                Assert.Equal("1:Kapıyı aç|2:Eski satır", InGame());
+                Assert.Equal(OnlineTurkish.KeepResult.Current, OnlineTurkish.Keep(install, App).Result);
+                var again = OnlineTurkish.Install(install, App); // İngilizcesi saklanan özgünden okunur, Türkçe satır İngilizce sanılmaz
+                Assert.Empty(again.Waiting);
+                Assert.Equal("1:Kapıyı aç|2:Eski satır", InGame());
+
+                File.WriteAllBytes(official, second); // oyun güncellendi
+                Assert.Equal(OnlineTurkish.KeepResult.Renewed, OnlineTurkish.Keep(install, App).Result);
+                Assert.Equal("1:Kapıyı aç|3:New line here", InGame());
+                OnlineTurkish.Remove(install, App);
+                Assert.Equal(second, File.ReadAllBytes(official));
+            }
+            finally { BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning = running; }
+        }
+
+        [Fact]
         public void OnlineTurkishFollowsTheGameAndComesOffCleanly()
         {
             const string name = "seventysix_en.strings";

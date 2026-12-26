@@ -29,7 +29,7 @@ namespace BethesdaTrTranslator.App
             }
             var answer = MessageBox.Show(
                 "Fallout 76 çevrim içi bir oyundur. Bethesda mod ve üçüncü taraf dosyaları desteklemez; yalnız metin değiştirmenin riski düşük görünür ama sıfır değildir.\n\n" +
-                "Yalnız Data\\strings klasörüne Türkçe metin yazılır ve önceki dosyalar yedeklenir. Oyunun arşivlerine, ayarlarına ve modlarına dokunulmaz.\n\n" +
+                "Data\\strings klasörüne Türkçe metin yazılır ve oyunun resmî metin arşivi (SeventySix - Localization.ba2) Türkçesiyle değiştirilir. Özgün dosyalar saklanır, yamayı kaldırınca geri gelir. Modlarda yalnız Türkçeyi bozan eski metin tabloları düzeltilir.\n\n" +
                 (patch == null ? "" : $"Kaynak yama: {Path.GetFileName(patch)}\n\n") + "Türkçe yama kurulsun mu?",
                 "Fallout 76 Türkçe Yama", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
             if (answer != MessageBoxResult.Yes) return;
@@ -40,11 +40,11 @@ namespace BethesdaTrTranslator.App
                 var report = await Task.Run(() =>
                 {
                     if (patch != null) OnlineTurkish.Learn(install, _appDataRoot, patch);
-                    return OnlineTurkish.Install(install, _appDataRoot);
+                    return OnlineTurkish.Install(install, _appDataRoot, replaceArchive: true);
                 });
                 string pack = await Task.Run(() => OnlineTurkish.BuildPack(install, _appDataRoot));
-                AppendLog($"Fallout 76: menü yazıları ve Türkçe harfler için paket hazır: {pack}. Quick Configuration'da bir kez mod olarak eklenip Deploy denir; sonra kendiliğinden yenilenir.");
-                System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{pack}\"")?.Dispose();                _onlineTranslated = default;
+                AppendLog($"Fallout 76: menü yazıları ve Türkçe harfler oyuna kondu. Terminal oyunlarının yazı tipi için isteğe bağlı paket: {pack}.");
+                _onlineTranslated = default;
                 AppendLog($"Fallout 76: Türkçe yama kuruldu; çevrilecek yazıların %{report.Texts.Percent:0.0}'i Türkçe. {report.Lines:N0} satır: {report.Texts}. Kalan {report.Waiting.Count:N0} yazı arka planda çevrilecek; oyun güncellenince yama kendiliğinden yenilenir.");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
@@ -59,7 +59,7 @@ namespace BethesdaTrTranslator.App
         {
             if (_onlineBusy) { AppendLog("Fallout 76: arka plandaki iş bitince yeniden dene."); return; }
             if (!OnlineTurkish.IsInstalled(_appDataRoot)) { MessageBox.Show("Bu programla kurulmuş bir Fallout 76 Türkçe yaması yok.", "Fallout 76", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-            if (MessageBox.Show("Data\\strings klasörü Türkçe yamadan önceki hâline dönsün mü?", "Fallout 76 Türkçe Yamayı Kaldır", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show("Fallout 76 metinleri Türkçe yamadan önceki hâline dönsün mü?", "Fallout 76 Türkçe Yamayı Kaldır", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             _onlineBusy = true;
             try { int n = await Task.Run(() => OnlineTurkish.Remove(install, _appDataRoot)); AppendLog($"Fallout 76: {n} metin dosyası yamadan önceki hâline döndü."); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(ex.Message, "Fallout 76", MessageBoxButton.OK, MessageBoxImage.Warning); }
