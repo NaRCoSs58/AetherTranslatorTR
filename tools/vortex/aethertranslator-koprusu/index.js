@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const { actions, util, log } = require("vortex-api");
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const MAX_AGE_MS = 5 * 60 * 1000; // bekleyip bayatlamış istek sonradan kendiliğinden çalışmasın
 
 const root = path.join(process.env.LOCALAPPDATA || "", "AetherTranslatorTR", "Vortex");
@@ -88,7 +88,44 @@ async function run(api, request) {
   }
 }
 
+// Skyrim ve Fallout 4 her açılışta plugins.txt dosyasını kendi başlığıyla yeniden yazar; Vortex bunu "dışarıdan
+// değişti" sayıp her seferinde soru açıyordu. Açık eklentiler aynıysa soru gereksizdir.
+function answerPluginQuestion(state, listText) {
+  const lines = listText.split(/\r?\n/).map(l => l.trim());
+  const fromGame = /used by (skyrim|fallout)/i.test(lines[0] || "");
+  const names = lines.filter(l => l && !l.startsWith("#"));
+  const native = id => state.loadOrder?.[id] === undefined;
+  const now = new Set(names.filter(l => l.startsWith("*")).map(l => l.slice(1).toLowerCase()).filter(id => !native(id)));
+  const wanted = new Set(Object.keys(state.loadOrder || {}).filter(id => state.loadOrder[id]?.enabled === true && names.some(n => n.replace(/^\*/, "").toLowerCase() === id)));
+  const lost = [...wanted].filter(id => !now.has(id)), added = [...now].filter(id => !wanted.has(id));
+  if (lost.length === 0 && added.length === 0) return fromGame ? "Revert" : "Keep"; // başka araç yalnız sırayı değiştirdiyse sıra korunur
+  if (fromGame && lost.length > 0) return "Revert"; // oyunun kapattığı modlar açık kalsın
+  return "Keep";
+}
+
+function quietPluginQuestion(api) {
+  const ask = api.showDialog;
+  if (typeof ask !== "function") return;
+  api.showDialog = function (type, title, ...rest) {
+    if (title === "Plugin list changed outside Vortex") {
+      try {
+        const profile = api.getState().persistent.profiles?.[api.getState().settings.profiles?.activeProfileId];
+        const folder = { skyrimse: "Skyrim Special Edition", fallout4: "Fallout4" }[profile?.gameId];
+        if (folder) {
+          const action = answerPluginQuestion(api.getState(), fs.readFileSync(path.join(process.env.LOCALAPPDATA, folder, "plugins.txt"), "latin1"));
+          log("info", "eklenti listesi sorusu kendiliğinden yanıtlandı", { yanit: action });
+          return Promise.resolve({ action, input: {} });
+        }
+      } catch (err) {
+        log("warn", "eklenti listesi okunamadı, soru gösteriliyor", { hata: err?.message });
+      }
+    }
+    return ask.call(this, type, title, ...rest);
+  };
+}
+
 function start(api) {
+  quietPluginQuestion(api);
   fs.mkdirSync(inbox, { recursive: true });
   fs.mkdirSync(outbox, { recursive: true });
   let busy = false;
@@ -133,4 +170,4 @@ function init(context) {
   return true;
 }
 
-module.exports = { default: init, run };
+module.exports = { default: init, run, answerPluginQuestion };

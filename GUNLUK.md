@@ -5,7 +5,10 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 ## Sırada
 
 **Yapılacaklar**
-- [ ] Skyrim'de eski kayıt yüklenince oyunun donması / kapanması: takılan mod, donma anında alınan dökümle aranıyor.
+- [ ] Skyrim'de eski kayıt yüklenince oyunun donması / kapanması: modlar teker teker kapatılarak aranıyor. Çevrilen 98 eklenti ve betiklerin yapısı asıllarıyla karşılaştırıldı; bozulma yok.
+- [ ] Mod yapılandırma bölümü: modların ayarını ve sırasını tek yerden düzenleme.
+- [ ] Vortex'in "Plugin list changed outside Vortex" sorusunu susturan köprünün gerçek Vortex'te denenmesi.
+- [ ] Nemesis / FNIS: hareket dosyalarını tek araçla, oyun klasöründen yeniden üretme.
 - [ ] Fallout 3 Türkçe yamasının kurulup denenmesi.
 - [ ] Görev metinlerini İngilizce / Türkçe yan yana gösterme; yeni eklenen modu fark etme.
 - [ ] **Türkçe yamayı oyunda test etme:** oyun artık programdan açılıyor; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
@@ -40,6 +43,13 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 | Fallout 76 ve Oblivion Remastered kaydını okuma | Fallout 76 kaydı sunucuda; Remastered kurulu olmadığı için biçimi denenemedi |
 | Oyuncuların sesini taklit etme | Yapay sesler hazır ve serbest seslerdir |
 | Çevrim dışı Mozilla çeviri modeli | Denendi, çeviri kalitesi yetersiz kaldı |
+
+## 27.12.2026
+
+- "Mod çakışmalarını tara": aynı dosyayı getiren modlar da listelenir; hangi mod hangisini eziyor, kaç betik, animasyon, model, kaplama ya da ses, oyunu etkiler mi. Vortex ve Mod Organizer 2.
+- Hata yakalayıcı: Skyrim, Fallout 4, New Vegas ve Fallout 3 çökerse ya da donarsa oyun kapanınca nedeni ve biliniyorsa sorumlu mod Türkçe gösterilir. Fallout 76'ya dokunmaz.
+- Mod kapatırken ya da kaldırırken, ona bağlı eklentiler ve son kaydın o modu kullanıp kullanmadığı söylenir.
+- Vortex köprüsü 1.2.0: oyunun kendi yazdığı eklenti listesi yüzünden çıkan soruyu kendisi yanıtlar (gerçek Vortex'te henüz denenmedi).
 
 ## 26.12.2026
 

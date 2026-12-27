@@ -485,6 +485,9 @@ public sealed class ModLibraryWindow : Window
     private enum ModState { On, Off, Gone }
     private bool _stateBusy;
 
+    /// <summary>Oyun klasörü; mod kapatılmadan önce ona bağlı eklentiler burada aranır.</summary>
+    public string InstallPath { get; init; } = string.Empty;
+
     // Windows'un varsayılan düğmesi üstüne gelince açık maviye döner ve beyaz yazı okunmaz; bu kalıpta renk durumu gösterir.
     private static readonly ControlTemplate FlatButton = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
         "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border x:Name='b' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' Padding='{TemplateBinding Padding}'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='BorderBrush' Value='White'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
@@ -556,10 +559,14 @@ public sealed class ModLibraryWindow : Window
         if (_stateBusy) { Say("Önceki istek sürüyor. Bitince yeniden dene."); return; }
         if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(GameCatalog.GetByType(game))) { Say("Oyun açık. Oyunu kapatıp yeniden dene.", MessageBoxImage.Warning); return; }
         if (!vortex && Mo2ModState.IsRunning()) { Say("Mod Organizer 2 açık. Kapatıp yeniden dene; açıkken kendi listesini üstüne yazar.", MessageBoxImage.Warning); return; }
+        string? risk = wanted == ModState.On || item.Gone != null || InstallPath.Length == 0 ? null : await Task.Run(() => ModRemovalCheck.Warning(game, InstallPath, mod.Directory));
+        string note = risk == null ? string.Empty : "\n\nDİKKAT: " + risk;
+        if (wanted == ModState.Off && risk != null && !Ask($"\"{title}\" devre dışı bırakılsın mı?{note}")) return;
         if (delete && !Ask(vortex
-                ? $"\"{title}\" tamamen silinsin mi?\n\nMod ve indirilen arşivi Vortex'ten silinir. Geri almak için yeniden indirmen gerekir."
-                : $"\"{title}\" silinsin mi?\n\nModun klasörü Geri Dönüşüm Kutusu'na gönderilir.")) return;
-        if (vortex && !delete && wanted == ModState.Gone && !Ask($"\"{title}\" kaldırılsın mı?\n\nModun kurulu dosyaları silinir. İndirilen arşiv Vortex'te kalırsa \"Etkin\" seçerek yeniden kurabilirsin.")) return;
+                ? $"\"{title}\" tamamen silinsin mi?\n\nMod ve indirilen arşivi Vortex'ten silinir. Geri almak için yeniden indirmen gerekir.{note}"
+                : $"\"{title}\" silinsin mi?\n\nModun klasörü Geri Dönüşüm Kutusu'na gönderilir.{note}")) return;
+        if (vortex && !delete && wanted == ModState.Gone && !Ask($"\"{title}\" kaldırılsın mı?\n\nModun kurulu dosyaları silinir. İndirilen arşiv Vortex'te kalırsa \"Etkin\" seçerek yeniden kurabilirsin.{note}")) return;
+        if (!vortex && !delete && wanted == ModState.Gone && risk != null && !Ask($"\"{title}\" kaldırılsın mı?{note}")) return;
 
         _stateBusy = true;
         try

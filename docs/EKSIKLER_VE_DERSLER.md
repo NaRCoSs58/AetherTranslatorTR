@@ -329,3 +329,11 @@ AÇIK KALANLAR:
 - `seventysix_en` metin tablosu değiştiren mod, mod çevirisine değil oyun çevirisine aittir.
 - Yalnız `.swf` içeren mod yazısını oyunun tablosundan alır; `.swf` içine gömülü yazı çevrilmiyor.
 - Pencere simgesi yazı tipi harfiyle yapılırsa %125 ölçekte bozulur; piksele oturan çizgi kullanılır.
+
+## Skyrim çökme araştırması (27.12.2026)
+
+- Skyrim ana menüye her gelişte `Plugins.txt` dosyasını kendi başlığıyla yeniden yazar; Vortex bunu dışarıdan değişiklik sanıp sorar.
+- Kayıt yüklenince donma, betik motorunda bozuk bir nesnede sonsuz dönmedir; olay günlüğüne hata düşmez. Yeni oyun aynı modlarla açılıyor.
+- Bozuk nesnenin ait olduğu mod çoğu zaman kurbandır; suçlu, belleği bozan başka bir ek kod olabilir. Tek dökümle suçlu ilan edilmez, kapatarak denenir.
+- Kullanıcı bilgisayardayken yapılan kapatma denemesi geçersizdir: tuşlar karışır, oyunu kullanıcı kapatmış olabilir.
+- Çeviri denetimi: çevrilen eklentide kayıt sayısı, bayraklar ve alt kayıt sırası; betikte metin tablosundan sonraki baytlar asılla aynı olmalı.

@@ -181,6 +181,10 @@ namespace BethesdaTrTranslator.Core.Performance
         private static readonly HashSet<string> System = new(StringComparer.OrdinalIgnoreCase)
         { "ntdll.dll", "kernel32.dll", "kernelbase.dll", "ucrtbase.dll", "vcruntime140.dll", "msvcp140.dll", "user32.dll", "win32u.dll", "combase.dll", "d3d11.dll", "dxgi.dll", "crashlogger.dll", "buffout4.dll", "x3daudio1_7.dll", "xaudio2_7.dll", "steam_api64.dll" };
 
+        /// <summary>Windows'un, sürücünün ya da Steam'in dosyası; mod değildir.</summary>
+        internal static bool IsSystemFile(string name) => System.Contains(name) || name.StartsWith("nv", StringComparison.OrdinalIgnoreCase) && !name.StartsWith("nvse", StringComparison.OrdinalIgnoreCase)
+            || name.StartsWith("api-ms-", StringComparison.OrdinalIgnoreCase) || name.StartsWith("gameoverlayrenderer", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Çağrı listesinde adı ilk geçen mod dosyası ve kayıtta en çok anılan eklentiler. Kesin suçlu değil, ilk bakılacak yerdir.</summary>
         internal static ModProblem ReadCrash(string log, DateTime when)
         {

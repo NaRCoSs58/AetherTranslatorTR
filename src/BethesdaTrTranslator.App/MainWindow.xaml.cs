@@ -3950,7 +3950,7 @@ namespace BethesdaTrTranslator.App
                 profile.GameType,
                 () => MissingModFinder.Find(profile, installPath,
                     ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)))
-            { Owner = this };
+            { Owner = this, InstallPath = installPath };
             win.Show();
         }
 

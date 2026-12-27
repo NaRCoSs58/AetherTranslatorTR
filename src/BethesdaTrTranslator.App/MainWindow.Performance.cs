@@ -202,6 +202,7 @@ namespace BethesdaTrTranslator.App
                     string install = games.First(g => g.Item1 == opened.Item1).Item2;
                     var settings = await Task.Run(() => BestSettings.Current(opened.Item1.GameType, install, null, _hardware?.Now()));
                     _recorder = new SessionRecorder(settings, _hardware?.MainGpu, DateTime.Now, _hardware?.Now().CardKey);
+                    if (CrashCatcher.Start(opened.Item1.GameType, install, _appDataRoot, opened.Item2) is { } catcher) _ = ReportCrashAsync(catcher, opened.Item1);
                     _smoothDue = DateTime.UtcNow.AddSeconds(90); // açılış ve yükleme ekranları ölçülmez
                     if (_performance.Boost)
                     {
@@ -221,6 +222,16 @@ namespace BethesdaTrTranslator.App
                 AppendLog("Performans desteği bu turda çalışamadı: " + ex.Message);
             }
             finally { _watching = false; }
+        }
+
+        /// <summary>Oyun çöktüyse ya da donduysa nedenini sade Türkçe ile bildirir.</summary>
+        private async Task ReportCrashAsync(CrashCatcher catcher, GameProfile profile)
+        {
+            if (await catcher.Result is not { } record || _isClosing) return;
+            var told = CrashCatcher.Explain(record);
+            AppendLog($"{profile.DisplayName} - {told.Title}. {told.Detail}");
+            while (_runningGame != null && !_isClosing) await Task.Delay(1000); // bildirim oyun kapandıktan sonra gösterilir
+            if (!_isClosing) MessageBox.Show(told.Detail + "\n\nAyrıntı: Game Optimizer > Mod çakışmalarını tara.", $"{profile.DisplayName} - {told.Title}", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         // ---- Akıcılık testi: ekranda gerçekten görünen kareler ----
