@@ -392,3 +392,22 @@ Bütün iş tek oturumda. Sıra: (1) Skyrim kaydı yüklenince siyah ekran/donma
 - `PlayerDisabledPluginAndItsPatchStayOff` denemesinin düşme nedeni bulundu: Skyrim açıkken program eklenti açmaz; oyun kapalıyken geçer.
 - [x] Fallout 4 (27.12): Commonwealth 54+ satırda düzeldi, ~95 yer adı, Pip-Boy "EŞYA" ve "HP", terminal yazılarının başındaki "[T]" silindi. Power Fist ve Muşta zaten doğruydu. Yedek: `Yedekler\FO4_yazi_*`. Fallout 76'da aynı terimler ve "Çölhisar'da Sağ Kalma Rehberi" adı kapakla eşitlendi.
 - [ ] Fallout 4 terminal ve kitap metinlerinin dili bozuk ("Kanıt KAYDiNi GiREN", "CiSiM"): plan 3.9 ile düzeltilecek. Kayıt koruması ve Vortex "plugin list changed" sorusu bekliyor.
+
+## 27.12.2026: ajan hattı, Ghidra ve satır kanıtı (EN ÖNCELİKLİ)
+**Plana eklenen kural:** her yama işi beş adımdan geçer: Çözümleyici → Çevirmen → Denetçi → Doğrulayıcı → Güncelleyici. Hata bulunursa iş bir önceki adıma döner. Tanımlar `~/.claude/agents` içinde (cozumleyici, cevirmen, denetci, dogrulayici, guncelleyici); yeni oturumda adlarıyla çağrılır.
+- **Araçlar zaten kurulu, indirme gerekmedi:** Ghidra 12.2 (`C:\Tools\ghidra_12.2_PUBLIC`), JDK 25, JPEXS, xEdit, Champollion. Ghidra'yı REA adlı MCP sunucusu kullanıyor (`provider_id: ghidra`). Ayrı GhidraMCP eklentisi Ghidra 12.1.4 içindir, gerek yok.
+- **Ghidra denemesi:** `SimpleBabyMaking.dll` açıldı: 2.853 işlev, 1.817 metin. Ayar menüsünün yüzden fazla İngilizce yazısı DLL'in içinde; dosya taraması bunları göremez. Skyrim mod menüleri işinin girdisi budur.
+- **Satır kanıtı:** `tools/satir_kaniti`. `kanit.py` oyunun dosyalarını programın kodunu kullanmadan okur ve programla karşılaştırır; `kalan_ingilizce.ps1` İngilizce kalanı sayar; `bozulma.py` çevrilmiş eklentiyi yedekteki asliyla alan alan karşılaştırır; `onar.py` bozulan alanı aslına döndürür; `ezilen_satirlar.py` oyunun satırını ezen modun Türkçesini kurulu yamadan bulur.
+
+### Kanıtın bulduğu hatalar
+- [x] **Kayıt numarası metin sanılıyordu:** `RACE:RNAM` ve `LSCR:TNAM` kayıt numarasıdır; bayt değeri harfe benzeyince program UTF-8'e çeviriyor, numara bozuluyordu. Fallout 4'te 5 modda 44 alan (yükleme ekranı), Skyrim'de 5 modda 13 alan (USSEP, Apocalypse, Ordinator, Triumvirate, SimpleBabyMaking ırkları). Kural kaldırıldı, ikili veriye hiç yazılmıyor. Fallout 4'tekiler onarıldı (yedek `Yedekler\FO4_alan_onarimi_20261227`). Bunun Skyrim çökmesine payı olup olmadığı kanıtlanmadı.
+- [ ] Skyrim'deki 13 alan: oyun açıkken yazılmaz; oyun kapanınca `onar.py … "Skyrim Special Edition\" <yedek> --yaz`, sonra ModLedger özeti yenilenir.
+- [x] Program iki yazı türünü hiç görmüyordu: yeteneğin çıkardığı seçenek (`PERK:EPFD`, EPFT 7: "Rip Heart Out") ve New Vegas kısa cephane adı (`AMMO:QNAM`).
+- [ ] **Fallout 4 modları:** 100.478 satır İngilizce. En büyükleri Sim Settlements 2 (52.796), Unofficial Fallout 4 Patch (18.284), America Rising 2 (10.995). Unofficial Patch oyunun kendi Türkçesini de eziyor; satırlarının 18.021'i kurulu yamadan bulundu, 1.100 farklı satır çevriliyor.
+- [ ] Fallout 76: tablo eksiği 0, ama 1.661 satır İngilizce, 2.089 satır yarım ("Scorchbeast", "Mothman"...). Bir kısmı iç ad ve bilerek bırakılmış ad; ayıklanacak.
+- [ ] Skyrim: 170 İngilizce, 100 yarım satır (Input Wait Menu 79, Proteus 53).
+- [ ] New Vegas 16 + 5, Oblivion 4 + 11 satır. Fallout 3 daha çevrilmedi (48.790).
+- Metin tablosu eksiği: Skyrim'de " of " bağlacı dışında bütün oyunlarda 0. SWF içi yazılar, DLL menüleri ve sesler bu sayılarda yok.
+
+### Mod yöneticisine eklenen istek (27.12)
+- [ ] Mod kurulurken gereksinim ve eksik parça denetlenir; eksik olan Vortex, MO2 ya da Nexus üzerinden tamamlanır; kütüphane kurulu / eksik / çakışan diye gösterir; ayrıca plugins.txt'yi program değiştirince Vortex'in "plugin list changed" sorusu çıkmamalı.
