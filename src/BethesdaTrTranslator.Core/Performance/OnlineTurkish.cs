@@ -838,7 +838,12 @@ namespace BethesdaTrTranslator.Core.Performance
         }
 
         /// <summary>Yamada bozuk ya da eski kalmış satırların elle yazılmış Türkçesi: "İngilizce⇥Türkçe", satır sonu \r\n.</summary>
-        private static readonly Lazy<Dictionary<string, string>> Hand = new(() => ReadHand("fallout76_tr.txt", '\t', StringComparer.Ordinal));
+        private static readonly Lazy<Dictionary<string, string>> Hand = new(() =>
+        {
+            var map = ReadHand("fallout76_magaza_tr.txt", '\t', StringComparer.Ordinal);
+            foreach (var (english, turkish) in ReadHand("fallout76_tr.txt", '\t', StringComparer.Ordinal)) map[english] = turkish;
+            return map;
+        });
 
         /// <summary>Menü yazılarının elle yazılmış Türkçesi: "İngilizce=Türkçe". Büyük küçük harf ayrımı yok.</summary>
         internal static readonly Lazy<Dictionary<string, string>> MenuLines = new(() => ReadHand("fallout76_menu_tr.txt", '=', StringComparer.OrdinalIgnoreCase));
@@ -871,7 +876,7 @@ namespace BethesdaTrTranslator.Core.Performance
             }
             return map;
         }
-        private static string Unescape(string s) => s.Replace("\\r", "\r").Replace("\\n", "\n");
+        private static string Unescape(string s) => s.Replace("\\r", "\r").Replace("\\n", "\n").Replace("\\t", "\t");
         internal static IReadOnlyDictionary<string, string> HandWritten => Hand.Value;
 
         /// <summary>Programdaki elle yazılmış karşılıkların özeti: program güncellenince düzelen satırlar oyuna kendiliğinden ulaşır.</summary>
