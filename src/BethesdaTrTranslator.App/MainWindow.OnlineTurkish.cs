@@ -34,8 +34,12 @@ namespace BethesdaTrTranslator.App
                 "Fallout 76 Türkçe Yama", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
             if (answer != MessageBoxResult.Yes) return;
             _onlineBusy = true;
+            (TranslationJobCard Card, IDisposable Turn)? work = null;
+            bool done = false;
             try
             {
+                work = await EnterOnlineTurnAsync("Fallout 76");
+                if (work == null) return;
                 AppendLog("Fallout 76: Türkçe metinler hazırlanıyor…");
                 var report = await Task.Run(() =>
                 {
@@ -46,13 +50,16 @@ namespace BethesdaTrTranslator.App
                 AppendLog($"Fallout 76: menü yazıları ve Türkçe harfler oyuna kondu. Terminal oyunlarının yazı tipi için isteğe bağlı paket: {pack}.");
                 _onlineTranslated = default;
                 AppendLog($"Fallout 76: Türkçe yama kuruldu; çevrilecek yazıların %{report.Texts.Percent:0.0}'i Türkçe. {report.Lines:N0} satır: {report.Texts}. Kalan {report.Waiting.Count:N0} yazı arka planda çevrilecek; oyun güncellenince yama kendiliğinden yenilenir.");
+                work.Value.Card.Detail = $"Yazıların %{report.Texts.Percent:0.0}'i Türkçe; kalan {report.Waiting.Count:N0} yazı arka planda çevrilecek.";
+                done = true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
             {
+                work?.Turn.Dispose(); // pencere açık kalsa da sıradaki oyun başlar
                 AppendLog("Fallout 76: yama kurulamadı: " + ex.Message);
                 MessageBox.Show(ex.Message, "Fallout 76 Türkçe Yama", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            finally { _onlineBusy = false; }
+            finally { _onlineBusy = false; if (work is { } w) LeaveOnlineTurn(w, done); }
         }
 
         private async Task RemoveOnlineTurkishAsync(string install)

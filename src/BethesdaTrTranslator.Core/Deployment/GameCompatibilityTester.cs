@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -40,6 +40,9 @@ namespace BethesdaTrTranslator.Core.Deployment
             string nestedDataRoot = Path.Combine(rootToInspect, "Data");
             if (Directory.Exists(nestedDataRoot))
                 rootToInspect = nestedDataRoot;
+
+            bool NotWrittenByUs(string file) => deployment.Mode == InstallMode.DirectInstall && deployment.BackupCreated is { } written &&
+                !written.Files.Any(r => string.Equals(r.RelativeDataPath.Replace('/', '\\'), Path.GetRelativePath(rootToInspect, file).Replace('/', '\\'), StringComparison.OrdinalIgnoreCase));
 
             // 1. Verify all generated .STRINGS / .DLSTRINGS / .ILSTRINGS files round-trip cleanly in parallel
             string stringsDir = Path.Combine(rootToInspect, "Strings");
@@ -128,6 +131,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                     byte[] tb = File.ReadAllBytes(txt);
                     if (tb.Length < 2 || tb[0] != 0xFF || tb[1] != 0xFE)
                     {
+                        // Oyuna doğrudan kurulumda klasörde modların kendi dosyaları da durur (ör. DearModdingUI_de.txt, UTF-8): yazmadığımız dosya bizim hatamız değildir.
+                        if (NotWrittenByUs(txt)) continue;
                         report.Passed = false;
                         report.Summary = $"Dosya uyumluluk kontrolü başarısız: {Path.GetFileName(txt)} UTF-16 LE (BOM) değil.";
                         return report;

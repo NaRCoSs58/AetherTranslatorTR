@@ -74,6 +74,8 @@ namespace BethesdaTrTranslator.App
         {
             if (_onlineModsBusy) return;
             _onlineModsBusy = true;
+            (TranslationJobCard Card, IDisposable Turn)? turn = null;
+            bool finished = false;
             string work = Path.Combine(_appDataRoot, "Gecici", "Fallout76Mod_" + Guid.NewGuid().ToString("N"));
             try
             {
@@ -98,6 +100,8 @@ namespace BethesdaTrTranslator.App
                         "Fallout 76 Modları", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
                 BtnStartMods.IsEnabled = false;
+                turn = await EnterOnlineTurnAsync("Fallout 76 — Mod Çevirisi");
+                if (turn == null) return;
                 var glossary = new TurkishGlossary();
                 var targets = new System.Collections.Generic.List<ModInPlaceTarget>();
                 int lines = 0;
@@ -105,28 +109,35 @@ namespace BethesdaTrTranslator.App
                 foreach (var mod in todo)
                 {
                     AppendLog($"Fallout 76: {mod.Name} çevriliyor…");
+                    turn.Value.Card.Detail = $"{mod.Name} çevriliyor…";
+                    turn.Value.Card.Percentage = 95.0 * todo.IndexOf(mod) / todo.Count;
                     var (files, count) = await Task.Run(() => OnlineMods.PrepareAsync(mod, Path.Combine(work, targets.Count.ToString()), glossary,
                         texts => _onlineTranslator.TranslateBatchAsync(texts, _autoModCts.Token), _autoModCts.Token));
                     targets.AddRange(files);
                     lines += count;
                 }
-                if (targets.Count == 0) { MessageBox.Show("Yazılar çevrilemedi. İnternet bağlantısını denetleyip yeniden dene.", "Fallout 76 Modları", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
-                if (ModAutoTranslator.IsGameRunning(profile)) { MessageBox.Show("Çeviri sürerken oyun açıldı; hiçbir dosya değiştirilmedi.", "Fallout 76 Modları", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+                if (targets.Count == 0) { turn.Value.Turn.Dispose(); MessageBox.Show("Yazılar çevrilemedi. İnternet bağlantısını denetleyip yeniden dene.", "Fallout 76 Modları", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+                if (ModAutoTranslator.IsGameRunning(profile)) { turn.Value.Turn.Dispose(); MessageBox.Show("Çeviri sürerken oyun açıldı; hiçbir dosya değiştirilmedi.", "Fallout 76 Modları", MessageBoxButton.OK, MessageBoxImage.Information); return; }
                 var result = await Task.Run(() => ModInPlaceWriter.Apply(targets, OnlineModBackupRoot, GameType.Fallout76));
                 foreach (string message in result.Messages.Take(10)) AppendLog("Fallout 76: " + message);
                 string done = $"{result.Replaced} dosyada {lines} satır Türkçe oldu.";
                 AppendLog("Fallout 76 modları: " + done);
+                turn.Value.Card.Detail = done;
+                turn.Value.Turn.Dispose();
+                finished = true;
                 MessageBox.Show(done + (todo.Any(m => m.Manager == OnlineMods.Manager) ? "\n\nOyunda görünmesi için Quick Configuration'da \"Deploy\" düğmesine bas." : "") + "\nGeri almak için \"Modları Kurtar\" düğmesini kullan.", "Fallout 76 Modları", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException or System.Net.Http.HttpRequestException)
             {
+                turn?.Turn.Dispose();
                 AppendLog("Fallout 76 modları çevrilemedi: " + ex.Message);
                 MessageBox.Show(ex.Message, "Fallout 76 Modları", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally
             {
                 _onlineModsBusy = false;
+                if (turn is { } t) LeaveOnlineTurn(t, finished);
                 if (!_isClosing) UpdateTranslationControlAvailability();
                 try { if (Directory.Exists(work)) Directory.Delete(work, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }

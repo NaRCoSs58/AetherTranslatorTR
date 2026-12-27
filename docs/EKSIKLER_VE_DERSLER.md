@@ -431,3 +431,8 @@ Bütün iş tek oturumda. Sıra: (1) Skyrim kaydı yüklenince siyah ekran/donma
 - Bizim payımız: program bir oyun açıkken başka oyunların modlarını ve yeni Fallout 76 satırlarını çeviriyordu. Artık herhangi bir oyun açıkken arka plan çevirisi durur, kapanınca sürer.
 - Ollama açık ama içinde model yok; ekran kartını yapay zekâ kullanmıyor.
 - Uzak görüş ayarları (oyuncu 10,3 / eşya 10 / nesne 12) oyunun "Yüksek" ayarının üstünde; 4 GB kart için oyunun kendi "Orta" değerleri 7 / 3 / 7.
+## 27.12.2026 akşam: üç oyunluk sıra ve "tamamlanmadı" uyarısı
+- **Sıra (`GameTurnQueue`):** en fazla 3 oyun; biri çalışır, ötekiler "Sırada" kartıyla bekler. Bitiş, hata ya da durdurma sırayı bırakır; hata penceresi açık kalsa da sıradaki başlar. Fallout 76 aynı sıradadır. Git geçmişinde daha önce böyle bir sıra yoktu: oyunlar aynı anda çalışıyordu.
+- **Modlara geçiş:** oyun bitince mod çevirisi yalnız o oyun ekranda açıksa başlıyordu. Artık mod listesi ve ayarlar başlarken alınır, ekranda başka oyun olsa da sürer.
+- **Fallout 4 "tamamlanmadı":** eksik satır yoktu. Doğrudan kurulumda denetim bütün Data klasörüne bakıyor, Dear Modding UI modunun kendi `DearModdingUI_de.txt` dosyasını (UTF-8) hata sayıyordu. Artık yalnız programın yazdığı dosyalar denetlenir.
+- [ ] Yama koruması aynı 4 dosyayı durmadan yeniden yazıyor (27.12 günlüğü: Convenient Scrap eklentisi 44 kez, OStim'in üç dil dosyası 34 kez). Nedeni bulunmadı.
