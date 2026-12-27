@@ -424,3 +424,10 @@ Bütün iş tek oturumda. Sıra: (1) Skyrim kaydı yüklenince siyah ekran/donma
 - [ ] Kayıt koruması (kullanıcı, 27.12): online olmayan bütün oyunlarda oyundan önce kayıt yedeği, eksik mod uyarısı, mod kaldırmadan önce uyarı.
 - [x] Unofficial Fallout 4 Patch: 18.631 satır kuruldu (yedek `ModBackups\20261227_094339_938`); oyunda görülmedi.
 - [ ] Haber resmi denemesi (kullanıcı onayladı, 27.12): yalnız `FO76_PetTrainer_DeluxeBundle_1920x870_01.dds` Türkçe yazıldı (`tools/fallout76_ekran/haber_resmi.py`), `manifest` değişmedi; yedek `Yedekler\FO76_haber_resmi_20261227`. Yeni dosyanın SHA256 başı 253CA0FA1871. Oyundan sonra dosya hâlâ aynıysa oyun geri çevirmiyor demektir.
+
+### Fallout 76: harita geç açılıyor ve oyun kasıyor (27.12, inceleme)
+- Harita ekranı (`mapmenu.swf`) oyunun kendi dosyası; paketimizde yok. Yazı tipi paketinin adları ve sayısı özgünle aynı. `ControlMap_Custom.txt` 21.11 tarihli ve M ile ESC kayıtlı. Yamanın haritayı geciktirdiğine dair iz yok; oyunda yamasız deneme yapılmadı.
+- Oyun klasöründe imzasız ve Themida ile kilitli bir `dxgi.dll` var (24-25.12). Bize ait değil. Oyunun görüntüsüne araya giren türden; ilk şüpheli, kanıtlanmadı.
+- Bizim payımız: program bir oyun açıkken başka oyunların modlarını ve yeni Fallout 76 satırlarını çeviriyordu. Artık herhangi bir oyun açıkken arka plan çevirisi durur, kapanınca sürer.
+- Ollama açık ama içinde model yok; ekran kartını yapay zekâ kullanmıyor.
+- Uzak görüş ayarları (oyuncu 10,3 / eşya 10 / nesne 12) oyunun "Yüksek" ayarının üstünde; 4 GB kart için oyunun kendi "Orta" değerleri 7 / 3 / 7.
