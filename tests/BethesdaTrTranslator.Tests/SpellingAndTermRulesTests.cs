@@ -128,7 +128,7 @@ namespace BethesdaTrTranslator.Tests
         [InlineData(GameType.Fallout3, "He left the Vault.", "Sığınaktan ayrıldı.", "Vault'tan ayrıldı.")]
         [InlineData(GameType.Fallout4, "Vault-Tec's plan", "Sığınak-Tec'in planı", "Vault-Tec'in planı")]
         [InlineData(GameType.Fallout4, "A Deathclaw!", "Bir Ölümpençesi!", "Bir Deathclaw!")]
-        [InlineData(GameType.Fallout3, "Deathclaws ahead.", "İleride Ölümpençeleri var.", "İleride Deathclaw'ları var.")]
+        [InlineData(GameType.Fallout3, "Deathclaws ahead.", "İleride Ölümpençeleri var.", "İleride Deathclaw'lar var.")]
         [InlineData(GameType.Fallout4, "Mirelurk meat", "Bataklık Yengeci eti", "Mirelurk eti")]
         [InlineData(GameType.Fallout3, "Destroy the Sentry Bot.", "Nöbetçi Bot'u yok et.", "Bekçibotu yok et.")]
         [InlineData(GameType.FalloutNV, "A Deathclaw!", "Bir Ölümpençesi!", "Bir Ölümcülpençe!")]

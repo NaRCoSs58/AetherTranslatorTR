@@ -56,7 +56,11 @@ namespace BethesdaTrTranslator.Core.Translation
                 text = rule.Turkish.Replace(text, m =>
                 {
                     if (rule.Title || m.Groups[2].Length == 0) return rule.Good;
-                    string? suffix = Suffix(rule, m.Groups[2].Value);
+                    string old = m.Groups[2].Value;
+                    // "Bataklık Yengeçleri", "Ölümpençelerine" tamlama adıdır; özgün ada iyelik eki taşınmaz: Mirelurk'lar, Deathclaw'lara.
+                    if (m.Value.StartsWith("Bataklık Yengeç", StringComparison.Ordinal) || m.Value.StartsWith("Öl", StringComparison.Ordinal))
+                        old = Regex.Replace(old, "^(l[ae]r)(?:in(?=[aeıidn])|[ıi])", "$1");
+                    string? suffix = Suffix(rule, old);
                     if (suffix == null) return m.Value;
                     // Hortlak + ın → Hortlağın
                     bool soften = rule.Good.EndsWith('k') && suffix.Length > 0 && "ıiuüae".Contains(suffix[0]);
