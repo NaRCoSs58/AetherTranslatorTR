@@ -346,3 +346,14 @@ AÇIK KALANLAR:
 - Altyazı: 96.719 konuşma satırında eksik ya da boş satır yok. Floating Subtitles'ın eklentisi oyunu çökerttiği için kapalı, oyunun kendi altyazısı kullanılıyor. Kaybolan altyazı ve hızlı tıklama sorunu çeviri dosyasından gelmiyor; nedeni bulunmadı.
 
 Ders: bir oyun açıkken `LeftoverTests` içindeki iki deneme başarısız olur; program açık oyunun dosyasına yazmaz, hata değildir. `PlayerDisabledPluginAndItsPatchStayOff` bütün denemeler birlikte çalışırken ara sıra düşüyor, nedeni bulunmadı.
+
+## 27.12.2026: Fallout 76 ikinci oyun denemesi, eksik listesi
+Türkçe olanlar: mağaza alt şeridi, sol menü, ürün sayfası düğmeleri, haber başlığı.
+- [ ] YAZI TİPİ: mağaza etiketlerinde Ü çizilmiyor ("SINIRLI S?RE! 17 G?N", "SADECE ?YELER"). Bütün Türkçe harfler denetlenecek.
+- [ ] "SADECE ÜYELER" → "SADECE V.I.P." (kullanıcının önerisi; diğer önerisi "Ayrıcalıklardan Faydalan").
+- [ ] Haberler (sağ köşe ve T ekranı): Happy Holidays, Holiday Scorched, Seasonal Fish - Winter, RobCo Christmas Bundle, Pet Trainer Bundle and Deathclaw Pet Bundle ve açıklamaları.
+- [ ] Mağaza ürün adları (RobCo Christmas Bundle, Mountain Base Shelter, Mechanical Feline Bundle...), NEW etiketi, ürün açıklamaları, "İçerir" sonrası öğe adları.
+- [ ] Afiş yazıları: Christmas with RobCo, Battle for Anchorage, Greatest Hits, Weekend Sale, S.P.E.C.I.A.L Free and Special Offers.
+- [ ] YASAL UYARI: "C.A.M.P. ITEMS APPEAR WHILE IN C.A.M.P. MODE."
+- [ ] Fallout 1st tanıtım ekranı: bütün yazılar ve madde listesi (resim içinde olan varsa ayrıca yazılacak).
+- [ ] Dergi kapakları: FO4 modundaki çeviriler anlam olarak bozuk (Awesome Tales "Distopyalar", Jerky Vendor "Salak Satıcı", Taboo Tattoos "Dövmeleri", Picket Fences "Kazık Çitler", argo ve uydurma cümleler). 94 kapak İngilizce aslıyla yan yana bakıldı; yazılar oyunun asıl kapağından yeniden çizilecek, dergi adları metin tablosunda da aynı olacak.
