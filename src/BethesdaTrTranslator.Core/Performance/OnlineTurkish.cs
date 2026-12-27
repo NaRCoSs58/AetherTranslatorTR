@@ -80,6 +80,7 @@ namespace BethesdaTrTranslator.Core.Performance
             public bool ReplaceArchive { get; set; }                             // kullanıcı resmî metin arşivinin değişmesini onayladı
             public string ArchiveSha { get; set; } = string.Empty;               // yerine koyduğumuz arşivin özeti
             public string ArchiveSeen { get; set; } = string.Empty;              // onun boyu ve tarihi
+            public string Words { get; set; } = string.Empty;                    // son yazımda kullanılan elle yazılmış karşılıkların özeti
             public string ArchiveKey { get; set; } = string.Empty;               // neyden yapıldığı: aynıysa yeniden kurulmaz
             public Dictionary<string, string> Mods { get; set; } = new();        // Mods klasöründeki tablo → son yazdığımız dosyanın özeti
         }
@@ -275,6 +276,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 foreach (string name in files.Keys) state.Seen[name] = Signature(Path.Combine(Folder(install), name));
                 if (state.ReplaceArchive) PlaceArchive(install, app, state, files, memory);
                 state.Official = OfficialSignature(install);
+                state.Words = WordsKey.Value;
                 SaveState(app, state);
                 SaveMemory(app, memory);
                 SyncModTables(install, app, state, files);
@@ -294,7 +296,7 @@ namespace BethesdaTrTranslator.Core.Performance
             {
                 var state = LoadState(app);
                 if (!state.Installed) return (KeepResult.NotInstalled, null);
-                if (!force && state.Official == OfficialSignature(install)
+                if (!force && state.Words == WordsKey.Value && state.Official == OfficialSignature(install)
                     && state.Seen.Count > 0 && state.Seen.All(s => Signature(Path.Combine(Folder(install), s.Key)) == s.Value)) return (KeepResult.Current, null);
                 if (Blocked(install) != null) return (KeepResult.Busy, null);
                 return (KeepResult.Renewed, Write(install, app, state, LoadMemory(app)));
@@ -871,6 +873,9 @@ namespace BethesdaTrTranslator.Core.Performance
         }
         private static string Unescape(string s) => s.Replace("\\r", "\r").Replace("\\n", "\n");
         internal static IReadOnlyDictionary<string, string> HandWritten => Hand.Value;
+
+        /// <summary>Programdaki elle yazılmış karşılıkların özeti: program güncellenince düzelen satırlar oyuna kendiliğinden ulaşır.</summary>
+        private static readonly Lazy<string> WordsKey = new(() => Sha(Utf8.GetBytes(string.Join("\n", Hand.Value.Concat(MenuLines.Value).Select(p => p.Key + "\t" + p.Value)))));
 
         // ---- Dosyalar ----------------------------------------------------------------------------------------------
 
