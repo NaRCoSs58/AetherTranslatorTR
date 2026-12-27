@@ -360,3 +360,8 @@ Türkçe olanlar: mağaza alt şeridi, sol menü, ürün sayfası düğmeleri, h
 - [ ] Kalan ~202 kapak (Grognak, Guns and Bullets, RobCo Fun, Tales, La Coiffe, Hot Rodder, arka yüzler) aynı araçla çizilecek.
 - Mağaza/haber ekranı neden İngilizce kaldı: adların çoğu listede vardı, buna rağmen ekranda İngilizceydi; yamalı ekran dosyası metin arşivinden okunmuyor olmalı. 27.12'de ayrıca AetherTR_Arayuz paketine kondu (ekran modlarının okunduğu liste). Oyunda görülmeden kesin sayılmaz; belirti: köşedeki "NEW" etiketi "YENİ" olduysa ekran dosyamız okunuyor demektir.
 - Sunucudan gelen yazılar tools/fallout76_ekran/sunucu_yazilari.txt içinde; yeni paket/haber çıkınca buraya satır eklenip yap.py çalıştırılır.
+
+## 27.12.2026: yeni sıra ve Skyrim kayıt sorunu
+Bütün iş tek oturumda. Sıra: (1) Skyrim kaydı yüklenince siyah ekran/donma, Vortex "plugin list changed" sorusu; (2) Fallout 4: Commonwealth ve yer adları, Muşta / Güç Yumruğu, HP birliği, Pip-Boy "Envanter" sığsın; (3) Fallout 76 mağaza/haber/Fallout 1st; (4) kullanıcının oyun denemesi; (5) altyazısız sesler, çok kişili konuşma altyazısı. Sonra çeviri motoru doğrulama raporu, mod denetimi, mod yöneticisi; Fallout 3, New Vegas, Oblivion.
+- Skyrim bulguları: 21-25.12 arasındaki kayıtların paketi sağlam, kayıtta olup şimdi eksik olan eklenti yok, eksik ana dosya yok. Son kayıttan (25.12 20:02) sonra 37 eklenti eklendi (OStim ve ekleri, RaceMenu gövde ekleri, XPMSE, SimpleBabyMaking, FlowerGirls, Chanterelle, Triumvirate dışındaki yeni büyüler...). Windows olayı çökme değil donma ("Application Hang", 26.12 19:16 ve 27.12 08:51). Suçlu daha bulunmadı.
+- [x] Fallout 76 "Wasteland Survival Guide" kapakları "Çölhisar'da Sağ Kalma Rehberi".
