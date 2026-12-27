@@ -139,7 +139,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 // Eski motorun menüleri exe'den okunur; ekranda görünen Türkçeleri ayrı eklentide durur, burada sayılmaz.
                 if (e.PluginFileName == GamebryoUiText.PluginName || e.StringsFilePathInOutput == GamebryoUiText.OblivionStringsXml || IsSceneName(e)) { skipped[i] = e.RecordType == "CREDITS" ? "Emeği geçenler (kişi adları)" : "Oyuncunun görmediği iç adlar"; return; }
                 // Özgünü bilinen satır kendi İngilizcesiyle, moda gömülü satır hafızadaki eşiyle düzeltilir.
-                string named = terms == null ? text : text != e.OriginalText ? Performance.Fallout4Terms.Fix(e.OriginalText, text) : terms.GetValueOrDefault(text, text);
+                string named = terms == null ? text : text != e.OriginalText ? Performance.Fallout4Terms.Fix(e.OriginalText, FalloutTermUnifier.Fix(e.OriginalText, text, GameType.Fallout4)) : terms.GetValueOrDefault(text, text);
                 string better = rules.Fix(named);
                 if (TurkishTextHeuristics.LooksTurkish(better)) better = ScreenTextCleaner.RuneText(TurkishProofreader.Fix(SpellingFixer.Fix(NameSuffixFixer.Fix(better))));
                 if (better != text && (TagProtector.IsEngineSafe(text, better) || DocumentCode.IsMatch(text.Trim()))) fixes[i] = better;

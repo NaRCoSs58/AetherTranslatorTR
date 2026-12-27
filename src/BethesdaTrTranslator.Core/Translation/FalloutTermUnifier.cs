@@ -29,7 +29,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 else if (key.StartsWith(prefix, StringComparison.Ordinal) && key.IndexOf('|') is > 0 and var bar)
                 {
                     string bad = string.Join('|', key[(bar + 1)..].Split(',').OrderByDescending(b => b.Length).Select(Regex.Escape));
-                    list.Add(new Rule(Rx($@"(?i)(?<!\p{{L}}){Regex.Escape(key[prefix.Length..bar])}s?(?!\p{{L}})"), Rx($@"(?<![\p{{L}}'\-])(?:{bad})('?)([a-zçğıöşü]*)(?![\p{{L}}'])"), good.TrimEnd('*'), good.EndsWith('*'), false));
+                    list.Add(new Rule(Rx($@"(?i)(?<!\p{{L}}){Regex.Escape(key[prefix.Length..bar])}s?(?!\p{{L}})"), Rx($@"(?<![\p{{L}}'\-{(prefix == "terim4:" ? @"\[" : "")}])(?:{bad})('?)([a-zçğıöşü]*)(?![\p{{L}}'])"), good.TrimEnd('*'), good.EndsWith('*'), false));
                 }
             }
             return list;
@@ -78,7 +78,7 @@ namespace BethesdaTrTranslator.Core.Translation
             string tail = rule.Good.ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
             // Okunuşu bilinen özel ad kesmeyle yazılır: Projektör'den → Searchlight'tan.
             if (!rule.Possessive && ModUiLabels.AllScriptTexts.TryGetValue("ek:" + rule.Good[(rule.Good.LastIndexOf(' ') + 1)..], out string? spoken))
-                return NameSuffixFixer.Harmonise(spoken, old) is { } s ? "'" + s : null;
+                return (NameSuffixFixer.Harmonise(spoken, old) ?? (old.Length > 1 && old[0] == 'n' ? NameSuffixFixer.Harmonise(spoken, old[1..]) : null)) is { } s ? "'" + s : null; // Topluluğu'nda → Commonwealth'te
             if (!rule.Possessive)
             {
                 // Takipçiler + lerden: çoğul eki ikinci kez gelmez.

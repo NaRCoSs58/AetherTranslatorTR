@@ -286,3 +286,7 @@ Vault Boy University Statue Head	Vault Boy Üniversite Heykeli Kafası
 Umpire of the Apocalypse Outfit	Kıyamet Hakemi Kıyafeti
 Ranger Armor	Ranger Zırhı
 Deathclaw Pet	Evcil Deathclaw
+T-51 Commonwealth	T-51 Commonwealth
+Samuel	Samuel
+Home	Ev
+Nuka	Nuka

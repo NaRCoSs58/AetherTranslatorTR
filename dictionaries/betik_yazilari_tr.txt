@@ -3709,7 +3709,7 @@ ad:Rollout of the Escape to Adventure branding so far has met with very good suc
 # Fallout 4: aynı yerin, grubun ve yaratığın her satırda aynı adla geçmesi ("terim:" ile aynı kurallar).
 terim4:Goodneighbor|Goodneighbor,İyi Komşu,İyi komşu,iyi Komşu,Good Neighbor,İyi komşular,İyi Komşular	Komşuköy
 terim4:Diamond City|Diamond City,Elmas Şehir,Elmas şehir,ElmasŞehir	Elmasşehir
-terim4:Commonwealth|İngiliz Milletler Topluluğu,Milletler Topluluğu	Commonwealth
+terim4:Commonwealth|İngiliz Milletler Topluluğu,Bağımsız Devletler Topluluğu,Milletler Topluluğu,Cumhuriyet,Commenwealth,Commonweath	Commonwealth
 terim4:Ghouls|Ghouls,Gulyabaniler,Ghoullar	Hortlaklar
 terim4:Ghoul|Ghoul,Gulyabani	Hortlak
 terim4:ghoul|gulyabani	hortlak
@@ -6179,3 +6179,98 @@ terim4:Glowing Sea|Glowing Sea,Parlak Deniz,Parıldak Deniz	Parlayan Deniz
 kurulu:Tops Hotel and Casino'ya	Tops Oteli ve Kumarhanesi'ne
 kurulu:Tops Hotel and Casino'da	Tops Oteli ve Kumarhanesi'nde
 kurulu:Şanslı 38 Resort and Casino	Şanslı 38 Oteli ve Kumarhanesi
+# Fallout 4: kapı ve harita adları (adın tamamı; eski yamada yanlış ya da anlamsız olanlar)
+yer4:Andrew Station	Andrew İstasyonu
+yer4:Apartment Building	Apartman Binası
+yer4:Bradberton Overpass	Bradberton Üstgeçidi
+yer4:Bradberton Reservoir	Bradberton Su Deposu
+yer4:Breakheart Banks	Breakheart Kıyıları
+yer4:Natick Banks	Natick Kıyıları
+yer4:Broken Monorail	Kırık Monoray
+yer4:Cambridge Baseball Diamond	Cambridge Beyzbol Sahası
+yer4:Cambridge Graveyard	Cambridge Mezarlığı
+yer4:Cambridge Hardware Store	Cambridge Hırdavatçısı
+yer4:Cambridge Intake Sluice	Cambridge Su Alma Kanalı
+yer4:Cambridge Police Station	Cambridge Polis Karakolu
+yer4:Cambridge Campus Diner	Cambridge Kampüs Lokantası
+yer4:Boylston Club	Boylston Kulübü
+yer4:Boston Police Rationing Site	Boston Polis Tayın Merkezi
+yer4:Capsized Factory	Devrilmiş Fabrika
+yer4:Colonial's Department Store	Colonial's Mağazası
+yer4:Collegiate Administration Building	Üniversite Yönetim Binası
+yer4:Concord	Concord
+yer4:Concord Speakeasy	Concord Kaçak Barı
+yer4:Coolant Disposal Site	Soğutucu Atık Sahası
+yer4:Cottage	Kulübe
+yer4:Covenant	Mutabakat
+yer4:Custom House	Gümrük Binası
+yer4:Custom House Tower	Gümrük Kulesi
+yer4:Drug Den	Uyuşturucu Yuvası
+yer4:Raider Drug Den	Yağmacı Uyuşturucu Yuvası
+yer4:Dry Rock Gulch	Kuru Kayalar Vadisi
+yer4:East C.I.T. Raider Camp	Doğu CTE Yağmacı Kampı
+yer4:Easy City Downs	Easy City Hipodromu
+yer4:Edge of the Glowing Sea	Parlayan Deniz'in Kıyısı
+yer4:Egret Tours Marina	Egret Turları Marinası
+yer4:Electrical Hobbyist's Club	Elektrik Meraklıları Kulübü
+yer4:Electricial Hobbyist's Club	Elektrik Meraklıları Kulübü
+yer4:FEV Lab	ZEV Laboratuvarı
+yer4:Fallen Skybridge	Yıkık Hava Köprüsü
+yer4:Fallon's Department Store	Fallon's Mağazası
+yer4:Federal Supply Cache 84NE	Federal Erzak Deposu 84NE
+yer4:Fiddler's Green	Fiddler's Green
+yer4:Fiddler's Green Trailer Estates	Fiddler's Green Karavan Parkı
+yer4:Fort Hagen Filling Station	Hagen Hisarı Benzin İstasyonu
+yer4:Fort Strong	Strong Hisarı
+yer4:Fort Strong Armory	Strong Hisarı Cephaneliği
+yer4:Fort Strong Sublevel	Strong Hisarı Bodrumu
+yer4:Founder's Triangle	Kurucular Üçgeni
+yer4:Fraternal Post 115	Kardeşlik Lokali 115
+yer4:Freeway Pileup	Otoyol Kazası
+yer4:Hawthorne Estate	Hawthorne Malikânesi
+yer4:Home Plate	Home Plate
+yer4:Horizon Flight 1207	Horizon 1207 Enkazı
+yer4:Hub City Auto Wreckers	Hub City Oto Hurdalığı
+yer4:Irish Pride Industries Shipyard	Irish Pride Tersanesi
+yer4:Jamaica Plain	Jamaica Plain
+yer4:Jamaica Plain Town Hall Basement	Jamaica Plain Belediye Binası Bodrumu
+yer4:Kendall Parking	Kendall Otoparkı
+yer4:King Cola's Court	Kola Kralı'nın Avlusu
+yer4:Longneck Lukowski's Cannery	Longneck Lukowski'nin Konserve Fabrikası
+yer4:Mass Fusion Containment Shed	Mass Füzyon Muhafaza Barakası
+yer4:Mass Fusion Disposal Site	Mass Füzyon Atık Sahası
+yer4:Mass Fusion Executive Suite	Mass Füzyon Yönetici Katı
+yer4:Mass Gravel & Sand	Mass Çakıl ve Kum
+yer4:Mass Gravel And Sand	Mass Çakıl ve Kum
+yer4:Medford Memorial Hospital	Medford Anıt Hastanesi
+yer4:Tucker Memorial Bridge	Tucker Anıt Köprüsü
+yer4:National Guard Armory	Ulusal Muhafız Cephaneliği
+yer4:National Guard Barracks	Ulusal Muhafız Kışlası
+yer4:National Guard Recruitment Office	Ulusal Muhafız Askerlik Şubesi
+yer4:National Guard Training Yard	Ulusal Muhafız Eğitim Sahası
+yer4:Navy Yard	Tersane
+yer4:Nuka-Cade	Nuka-Cade
+yer4:Nuka-World	Nuka-World
+yer4:Nuka-Town U.S.A.	Nuka-Town U.S.A.
+yer4:Nuka-Town USA	Nuka-Town U.S.A.
+yer4:Oceanarium	Akvaryum
+yer4:Parkview Apartments	Parkview Apartmanları
+yer4:Parkview Apartments Location	Parkview Apartmanları Bölgesi
+yer4:Publick Occurrences	Halkın Sesi
+yer4:Rotten Landfill	Çürük Çöplük
+yer4:Sandy Coves Convalescent Home	Sandy Coves Bakımevi
+yer4:Somerville Place	Somerville Place
+yer4:The Slog	The Slog
+yer4:Ticker Tape Lounge	Ticker Tape Salonu
+yer4:Train Car	Tren Vagonu
+yer4:U.S.S. Constitution	U.S.S. Constitution
+yer4:USS Constitution	U.S.S. Constitution
+yer4:Union's Hope Cathedral	Birliğin Umudu Katedrali
+yer4:University Credit Union	Üniversite Kredi Birliği
+yer4:Vault 114	Sığınak 114
+yer4:Warren Theater	Warren Tiyatrosu
+yer4:West Everett Estates	Batı Everett Siteleri
+yer4:Westing Estate	Westing Malikânesi
+yer4:Wicked Shipping Fleet Lockup	Wicked Nakliyat Deposu
+yer4:Wilson Atomatoys Corporate HQ	Wilson Atomoyuncak Genel Merkezi
+yer4:Wixon's Shovel Museum	Wixon'ın Kürek Müzesi

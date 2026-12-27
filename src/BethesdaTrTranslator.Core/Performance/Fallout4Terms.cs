@@ -60,7 +60,7 @@ namespace BethesdaTrTranslator.Core.Performance
             Text("Slip Fire", @"\bKayma Yangın\b", "Seri Atış"),
             Forms(@"\bSuppressors?\b(?<!HalluciGen Suppressor)", "bastırıcı=susturucu bastırıcısı=susturucusu bastırıcılı=susturuculu bastırıcılar=susturucular"),
             Text(@"\bSuppressed\b(?! Immunity)", @"\b[Bb]astır(?:ılmış|malı)\b", "Susturuculu"),
-            Forms(@"^(?!.*\b(?:I|we|[Ll]ook|Vase|Cart|Pipes?|Fire Barrel|Flammable|Fish|Kitty|Radioactive|Waste|Toxic|Rain|Wooden|Steel|Beer|Cactus|Trap|laughs|Oil|Fat|Keg|Explosive|Metal)\b).*\w.* Barrels?\b",
+            Forms(@"^(?!.*\b(?:I|we|[Ll]ook|Vase|Cart|Uranium|Pipes?|Fire Barrel|Flammable|Fish|Kitty|Radioactive|Waste|Toxic|Rain|Wooden|Steel|Beer|Cactus|Trap|laughs|Oil|Fat|Keg|Explosive|Metal)\b).*\w.* Barrels?\b",
                 "varil=namlu varili=namlusu variller=namlular varilleri=namluları varilini=namlusunu fıçı=namlu fıçısı=namlusu fıçılar=namlular fıçıları=namluları"),
             Text("Light Barrel", @"\bIşık (?=Naml)", "Hafif "),
             Text("Bull Barrel", @"\bBoğa\b", "Kalın"),
@@ -106,6 +106,12 @@ namespace BethesdaTrTranslator.Core.Performance
             Text("Rusty Knuckles$", @"\bPaslı Muştası$", "Paslı Muşta"),
             Text("^Stock's in decent shape", @"^Hisse senedi\b", "Mallar"),
 
+            // Pip-Boy: sekme adı kutuya sığar, can puanı oyundaki gibi HP
+            new(Rx("^INV$"), Rx(@"^ENVA\.$"), _ => "EŞYA"),
+            new(Rx("^HP$"), Rx("^SP$"), _ => "HP"),
+            Text("Commonwealth Weaponry", "Çölhisar Silahları", "Commonwealth Silahları"),
+
+            Forms("Uranium Barrel", "namluları=fıçıları namlusu=fıçısı"),
             // Kısaltmalar
             Text("^Bracers$", @"^D\.$", "Bilezikler"),
             Text("^Overdriven$", @"^A\.$", "Aşırı Yüklü"),
@@ -157,6 +163,9 @@ namespace BethesdaTrTranslator.Core.Performance
 
         public static string Fix(string english, string turkish)
         {
+            if (ModUiLabels.AllScriptTexts.TryGetValue("yer4:" + english, out string? place)) return place;
+            // Eski yamanın terminal yazılarında kalan işareti; oyunda ekranda görünür.
+            if (turkish.StartsWith("[T]", StringComparison.Ordinal) && !english.Contains("[T]", StringComparison.Ordinal)) turkish = turkish[3..];
             if (english.Length > 220) return turkish;
             foreach (var rule in Rules)
                 if (rule.Turkish.IsMatch(turkish) && rule.English.IsMatch(english)) turkish = rule.Turkish.Replace(turkish, m => rule.Right(m));

@@ -102,5 +102,23 @@ namespace BethesdaTrTranslator.Tests
             Assert.Equal("RaceMenu Anniversary Edition", ModCardTexts.CleanName("RaceMenu - RaceMenu Anniversary Edition v0-5-0-0"));
             Assert.True(ModCardTexts.Shorten(new string('a', 100) + " " + new string('b', 100)).Length <= 151);
         }
+
+        [Theory]
+        [InlineData("Here's the news from the Commonwealth.", "İşte İngiliz Milletler Topluluğu'ndan son haberler.", "İşte Commonwealth'ten son haberler.")]
+        [InlineData("Just another day in the Commonwealth.", "Cumhuriyet'te sıradan bir gün daha.", "Commonwealth'te sıradan bir gün daha.")]
+        [InlineData("Long live the Republic.", "Yaşasın Cumhuriyet'in askerleri.", "Yaşasın Cumhuriyet'in askerleri.")]
+        [InlineData("Hold ([Pipboy]) for the Pip-Boy light", "Işık için ([Pipboy]) tuşunu basılı tut", "Işık için ([Pipboy]) tuşunu basılı tut")]
+        public void Fallout4_names_the_Commonwealth_and_keeps_button_tokens(string english, string turkish, string expected) =>
+            Assert.Equal(expected, FalloutTermUnifier.Fix(english, turkish, GameType.Fallout4));
+
+        [Theory]
+        [InlineData("Train Car", "Eğitim Arabası", "Tren Vagonu")]
+        [InlineData("Vault 114", "Kazı 114", "Sığınak 114")]
+        [InlineData("INV", "ENVA.", "EŞYA")]
+        [InlineData("HP", "SP", "HP")]
+        [InlineData("To: All", "[T]Kime: Herkes", "Kime: Herkes")]
+        [InlineData("Uranium Barrels", "Uranyum Fıçıları", "Uranyum Fıçıları")]
+        public void Fallout4_place_names_and_pipboy_labels(string english, string turkish, string expected) =>
+            Assert.Equal(expected, BethesdaTrTranslator.Core.Performance.Fallout4Terms.Fix(english, turkish));
     }
 }
