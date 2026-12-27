@@ -569,3 +569,5 @@ Go to the Dross Toss	Hurda Atışı'na git
 Go to the Lucky Mucker	Şanslı Kazıcı'ya git
 Lucky Mucker Coal	Şanslı Kazıcı Kömürü
 Lucky Mucker Cart	Şanslı Kazıcı Arabası
+Wasted on Nukashine	Nukashine Sarhoşu
+Progress "Wasted on Nukashine"	İlerleme: "Nukashine Sarhoşu"

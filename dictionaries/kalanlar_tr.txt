@@ -1015,9 +1015,9 @@ F!	%rootSecurity#turret>maintResetTarget0>empty$
 F!	%rootSecurity#turret>maintCalibrate0>empty$
 F=	The Wright Flyer I	Wright Flyer I
 F~	Our Lady of Hope Hastanesi	Umut Meryem Hastanesi
-F=	Penn. Cad/The Mall Metro	Penn. Cad./Ulusal Park Metrosu
+F=	Penn. Cad/The Mall Metro	Penn. Cad./National Mall Metrosu
 F=	The Statesman Oteli	Statesman Oteli
-F=	The Weatherly Otel Trenki	Weatherly Oteli Çöp Kutusu
+F=	The Weatherly Otel Trenki	Weatherly Oteli Sandığı
 F=	[sighs] I suppose. Just make it quick.	[iç çeker] Olsun bakalım. Ama çabuk ol.
 F=	[sighs] You know what I don't appreciate? I don't appreciate when people try to take advantage of me.	[iç çeker] Neyden hoşlanmam biliyor musun? İnsanların beni kullanmaya kalkmasından hoşlanmam.
 F=	Currently, the Presidential Metro System is functioning at 22 percent. Please expect delays and plan your usage accordingly.	Başkanlık Metro Sistemi şu anda yüzde 22 kapasiteyle çalışıyor. Lütfen gecikmeleri göz önünde bulundurun ve yolculuğunuzu buna göre planlayın.
@@ -1071,3 +1071,9 @@ F=	Nackt Dirty Armor hinzugef�gt.	Kirli Nackt zırhı eklendi.
 F=	Nackt Clean Armor hinzugef�gt.	Temiz Nackt zırhı eklendi.
 F~	Our Lady of Hope Hastanesini	Umut Meryem Hastanesini
 F=	The Ron buradan gidiyor!	The Ron kaçar!
+F=	Nackt Dirty Armor hinzugefügt.	Kirli Nackt zırhı eklendi.
+F=	Nackt Clean Armor hinzugefügt.	Temiz Nackt zırhı eklendi.
+F=	Penn. Ave South	Penn. Cad. Güney
+F=	Penn. Ave Kuzeybatı	Penn. Cad. Kuzeybatı
+F=	Penn. Ave/Georgetown Metrosu	Penn. Cad./Georgetown Metrosu
+F=	Weatherly Otel Grubu	Weatherly Oteli Grubu
