@@ -53,22 +53,25 @@ namespace BethesdaTrTranslator.Tests
             Assert.False(queue.IsBusy);
         }
 
+        // Modun kendi dosyası çeviriyi "tamamlanmadı" yapmaz; bizim yazdığımız dosya bozuksa yakalanır.
         [Theory]
-        [InlineData(false, true)]  // modun kendi dosyası: bizim yazmadığımız dosya çeviriyi "tamamlanmadı" yapmaz
-        [InlineData(true, false)]  // bizim yazdığımız dosya: bozuksa yakalanır
-        public void DirectInstall_ChecksOnlyInterfaceFilesWeWrote(bool written, bool passes)
+        [InlineData(@"Interface\Translations\Ornek_de.txt", false, true)]
+        [InlineData(@"Interface\Translations\Ornek_de.txt", true, false)]
+        [InlineData(@"Scripts\Ornek.pex", false, true)]
+        [InlineData(@"Scripts\Ornek.pex", true, false)]
+        public void DirectInstall_ChecksOnlyFilesWeWrote(string relative, bool written, bool passes)
         {
             string root = Path.Combine(Path.GetTempPath(), "aether_bom_" + Guid.NewGuid().ToString("N"));
             try
             {
-                string dir = Path.Combine(root, "Data", "Interface", "Translations");
-                Directory.CreateDirectory(dir);
-                File.WriteAllText(Path.Combine(dir, "Ornek_de.txt"), "$Ornek\tBeispiel");
+                string file = Path.Combine(root, "Data", relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.WriteAllText(file, "$Ornek\tBeispiel");
                 var backup = new BackupManifest();
-                if (written) backup.Files.Add(new BackupFileRecord { RelativeDataPath = @"Interface\Translations\Ornek_de.txt" });
+                if (written) backup.Files.Add(new BackupFileRecord { RelativeDataPath = relative });
                 var report = GameCompatibilityTester.VerifyDeployment(GameCatalog.GetByType(GameType.Fallout4), root,
                     new DeploymentResult { Mode = InstallMode.DirectInstall, OutputFolder = root, BackupCreated = backup }, new TranslationOptions());
-                Assert.Equal(passes, !report.Summary.Contains("Ornek_de.txt"));
+                Assert.Equal(passes, !report.Summary.Contains(Path.GetFileName(file)));
             }
             finally { Directory.Delete(root, true); }
         }

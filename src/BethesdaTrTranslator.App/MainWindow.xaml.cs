@@ -74,7 +74,7 @@ namespace BethesdaTrTranslator.App
 
         /// <summary>Çeviri başlarken ekrandaki seçimlerin kopyası; oyun değiştirilince ekrandaki ayarlar başka oyunun olur.</summary>
         private sealed record JobSettings(int Engine, int Quality, int Character, int Language, bool Fallback, bool Literary, bool Notes,
-            bool SkipDragon, string Output, string Manager);
+            bool SkipDragon, string Output, string Manager, List<string> ExtraModFolders);
 
         /// <summary>"Oyun + modlar birlikte" işinin ikinci yarısı: ekranda başka oyun açık olsa da aynı oyunun modlarıyla sürer.</summary>
         private sealed record ModFollowUp(GameDetectionResult Game, List<DiscoveredPlugin> Mods, TurkishGlossary Glossary, JobSettings Settings);
@@ -3445,7 +3445,7 @@ namespace BethesdaTrTranslator.App
             PanelPortal.Visibility = Visibility.Visible; PanelWorkspace.Visibility = Visibility.Collapsed;
             async Task Run(string game, TaskCompletionSource finish, bool ok)
             {
-                if (await EnterOnlineTurnAsync(game) is not { } work) return;
+                if (await EnterOnlineTurnAsync(game, preview: true) is not { } work) return;
                 work.Card.Percentage = 40;
                 await finish.Task;
                 LeaveOnlineTurn(work, ok);
@@ -4539,7 +4539,8 @@ namespace BethesdaTrTranslator.App
         private JobSettings ReadJobSettings() => new(EngineCombo.SelectedIndex, QualityProfileCombo.SelectedIndex, CharacterProfileCombo.SelectedIndex,
             LanguageStrategyCombo.SelectedIndex, ChkEngineFallback.IsChecked == true, ChkLiteraryBooks.IsChecked == true, ChkFalloutNotes.IsChecked == true,
             ChkSkipDragon.IsChecked == true, TxtOutputFolder.Text.Trim(),
-            InstallModeCombo.SelectedIndex == 1 && ChkAddToManager.IsChecked == true ? (CmbManagerKind.SelectedIndex == 1 ? "Vortex" : "MO2") : string.Empty);
+            InstallModeCombo.SelectedIndex == 1 && ChkAddToManager.IsChecked == true ? (CmbManagerKind.SelectedIndex == 1 ? "Vortex" : "MO2") : string.Empty,
+            _extraModFolders.ToList());
 
         /// <summary>Çeviriyi sıraya koyar. En fazla 3 oyun: biri çalışır, ötekiler geliş sırasıyla kendiliğinden başlar.</summary>
         private async Task StartTranslationAsync(bool modsOnly, ModFollowUp? followUp)
@@ -4686,6 +4687,16 @@ namespace BethesdaTrTranslator.App
                     UpdateTranslationControlAvailability();
                 }
                 job.Turn = await _gameTurns.EnterAsync(job.Cancellation.Token);
+                // Sırada beklerken oyun açılmış olabilir: açık oyunun dosyasına dokunulmaz.
+                if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(profile))
+                {
+                    job.Failed = true;
+                    if (modsOnly) { _runningGames.Add(profile.GameType); _modsWhenClosed.Add(profile.GameType); }
+                    string open = modsOnly ? "Oyun açık. Oyunu kapatınca modların çevirisi kendiliğinden başlar." : "Oyun açık olduğu için çeviri başlamadı. Oyunu kapatıp yeniden başlat.";
+                    AppendTranslationJobLog(job, open);
+                    ShowSystemNotice(job.Card.GameName + " — çeviri başlamadı", open, !modsOnly, profile.GameType);
+                    return;
+                }
                 job.StartUtc = DateTime.UtcNow; // kalan süre sırada beklenen zamanı saymaz
                 job.Card.Phase = "Ön sağlık kontrolü";
                 job.Card.Detail = "Oyun dosyaları salt okunur denetleniyor…";
@@ -4905,7 +4916,7 @@ namespace BethesdaTrTranslator.App
                     foreach (string m in inPlace.Messages.Take(30)) AppendTranslationJobLog(job, "  atlandı: " + m);
                     // Yapay ses üretimi dakikalar sürebilir; çeviri sonucu onu beklemez, sesler arka planda eklenir.
                     if (!_voiceTask.IsCompleted || new BethesdaTrTranslator.Core.Voice.VoiceSynthesizer(_appDataRoot).IsInstalled) _voicesDue = true;
-                    else modVoices = await CompleteVoicesAsync(profile, game.InstallPath, _extraModFolders.ToList());
+                    else modVoices = await CompleteVoicesAsync(profile, game.InstallPath, settings.ExtraModFolders);
                 }
                 try
                 {
@@ -5071,7 +5082,7 @@ namespace BethesdaTrTranslator.App
         }
 
         /// <summary>Kendi yolundan çevrilen Fallout 76 işi de aynı sıraya girer ve ana menüde kartı görünür. Sıra dolu ise null döner.</summary>
-        private async Task<(TranslationJobCard Card, IDisposable Turn)?> EnterOnlineTurnAsync(string name)
+        private async Task<(TranslationJobCard Card, IDisposable Turn)?> EnterOnlineTurnAsync(string name, bool preview = false)
         {
             if (_translationJobCards.Count(c => !c.Done) >= MaxConcurrentGameTranslations)
             {
@@ -5083,6 +5094,14 @@ namespace BethesdaTrTranslator.App
             IDisposable turn;
             try { turn = await _gameTurns.EnterAsync(_autoModCts.Token); }
             catch (OperationCanceledException) { FinishJobCard(card, keep: false); return null; }
+            if (!preview && BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(GameCatalog.GetByType(GameType.Fallout76)))
+            {
+                turn.Dispose();
+                FinishJobCard(card, keep: false);
+                AppendLog("Fallout 76 açık olduğu için çeviri başlamadı; hiçbir dosya değişmedi.");
+                ShowSystemNotice(name + " — çeviri başlamadı", "Fallout 76 açık. Oyunu kapatıp yeniden başlat.", true, GameType.Fallout76);
+                return null;
+            }
             card.Phase = "Çevriliyor";
             card.Detail = "Metinler hazırlanıyor…";
             UpdatePortalTranslationStrip();
