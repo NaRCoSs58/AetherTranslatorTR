@@ -401,7 +401,7 @@ Bütün iş tek oturumda. Sıra: (1) Skyrim kaydı yüklenince siyah ekran/donma
 
 ### Kanıtın bulduğu hatalar
 - [x] **Kayıt numarası metin sanılıyordu:** `RACE:RNAM` ve `LSCR:TNAM` kayıt numarasıdır; bayt değeri harfe benzeyince program UTF-8'e çeviriyor, numara bozuluyordu. Fallout 4'te 5 modda 44 alan (yükleme ekranı), Skyrim'de 5 modda 13 alan (USSEP, Apocalypse, Ordinator, Triumvirate, SimpleBabyMaking ırkları). Kural kaldırıldı, ikili veriye hiç yazılmıyor. Fallout 4'tekiler onarıldı (yedek `Yedekler\FO4_alan_onarimi_20261227`). Bunun Skyrim çökmesine payı olup olmadığı kanıtlanmadı.
-- [ ] Skyrim'deki 13 alan: oyun açıkken yazılmaz; oyun kapanınca `onar.py … "Skyrim Special Edition\" <yedek> --yaz`, sonra ModLedger özeti yenilenir.
+- [x] Skyrim'deki 13 alan da onarıldı (yedek `Yedekler\Skyrim_alan_onarimi_20261227`); 100 çevrilmiş eklentide bozuk alan 0. Oyunda görülmedi.
 - [x] Program iki yazı türünü hiç görmüyordu: yeteneğin çıkardığı seçenek (`PERK:EPFD`, EPFT 7: "Rip Heart Out") ve New Vegas kısa cephane adı (`AMMO:QNAM`).
 - [ ] **Fallout 4 modları:** 100.478 satır İngilizce. En büyükleri Sim Settlements 2 (52.796), Unofficial Fallout 4 Patch (18.284), America Rising 2 (10.995). Unofficial Patch oyunun kendi Türkçesini de eziyor; satırlarının 18.021'i kurulu yamadan bulundu, 1.100 farklı satır çevriliyor.
 - [ ] Fallout 76: tablo eksiği 0, ama 1.661 satır İngilizce, 2.089 satır yarım ("Scorchbeast", "Mothman"...). Bir kısmı iç ad ve bilerek bırakılmış ad; ayıklanacak.
