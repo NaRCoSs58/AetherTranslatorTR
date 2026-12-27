@@ -10,7 +10,7 @@ namespace BethesdaTrTranslator.Core.Translation
     /// </summary>
     public static class FalloutTermUnifier
     {
-        private sealed record Rule(Regex English, Regex Turkish, string Good, bool Possessive, bool Title);
+        private sealed record Rule(Regex English, Regex Turkish, string Good, bool Possessive, bool Title, bool Name = false);
 
         // Fallout 4 ailesinin yer ve grup adları başka bir yamadan geldiği için kendi listesi ("terim4:") vardır.
         private static readonly Lazy<List<Rule>> Rules = new(() => Load("terim:"));
@@ -63,7 +63,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (bad.Count == 0) continue;
                 bool compound = c[2].Contains(' ') && "ıiuü".Contains(c[2][^1]);
                 names.Sentence.Add(new Rule(Rx($@"(?<!\p{{L}}){Regex.Escape(c[1])}(?!\p{{L}})"),
-                    Rx($@"(?<![\p{{L}}'\-])(?:{string.Join('|', bad)})('?)([a-zçğıöşü]*)(?![\p{{L}}'])"), c[2], compound, false));
+                    Rx($@"(?<![\p{{L}}'\-])(?:{string.Join('|', bad)})('?)([a-zçğıöşü]*)(?![\p{{L}}'])"), c[2], compound, false, true));
             }
             foreach (var names in all.Values) names.Sentence.Sort((a, b) => b.English.ToString().Length - a.English.ToString().Length);
             return all;
@@ -101,6 +101,8 @@ namespace BethesdaTrTranslator.Core.Translation
                         old = Regex.Replace(old, "^(l[ae]r)(?:in(?=[aeıidn])|[ıi])", "$1");
                     string? suffix = Suffix(rule, old);
                     if (suffix == null) return m.Value;
+                    // Sözlük adı özel addır: ek kesmeyle gelir, sessiz yumuşamaz (Dusk'ım, Bay Crowley'e).
+                    if (rule.Name) return suffix.Length == 0 || suffix[0] == '\'' ? rule.Good + suffix : rule.Good + "'" + suffix;
                     // Hortlak + ın → Hortlağın
                     bool soften = rule.Good.EndsWith('k') && suffix.Length > 0 && "ıiuüae".Contains(suffix[0]);
                     return (soften ? rule.Good[..^1] + "ğ" : rule.Good) + suffix;

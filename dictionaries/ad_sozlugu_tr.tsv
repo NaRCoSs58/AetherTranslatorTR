@@ -16,9 +16,9 @@ Skyrim	All Dragonborn Weapons	Tüm Ejderdoğan Silahları	esya
 Skyrim	All Forge	Hepsi Dövülüyor	esya	
 Skyrim	Amaund Motierre's Sealed Letter	Amaund Motierre'in Mühürlü Mektubu	esya	Motierre'in Mühürlü Mektubu
 Skyrim	Amren's House	Amren'in Evi	yer	
-Skyrim	Anger	Anger	kisi	Öfke
+Skyrim	Anger	Anger	tam	Öfke
 Skyrim	Anise	Anise	kisi	Anason
-Skyrim	Apprentice	Çırak	kisi	Basit
+Skyrim	Apprentice	Çırak	tam	Basit
 Skyrim	Arcturus	Arcturus	kisi	Arkturus
 Skyrim	Ash Ghoul Ambush Cell Location	Kül Gulyabanisi Pusu Hücresi Konumu	yer	Ash Gulyabani Tuzak Hücresi Konumu
 Skyrim	Ash Vine	Kül Asması	esya	Dişbudak Asması
@@ -72,7 +72,7 @@ Skyrim	Down	Aşağı	esya
 Skyrim	Dragon Bridge Garrison	Ejderköprüsü Karargâhı	yer	Ejderha Köprüsü Garnizonu
 Skyrim	DragonFly Spawner	Yusufçuk Çıkma Yeri	esya	Yusufçuk Yumurtlama Yeri
 Skyrim	Dravynea the Stoneweaver	Taş Dokuyan Dravynea	kisi	
-Skyrim	Dread Zombie	Dehşetli Zombi	kisi	Ölü Uyandırma
+Skyrim	Dread Zombie	Dehşetli Zombi	tam	Ölü Uyandırma
 Skyrim	Dremora Holding Cell	Dremora Tutma Hücresi	yer	
 Skyrim	Dremora Shop Location	Dremora Mağazası Konumu	yer	
 Skyrim	Dukaan	Dukaan	kisi	Dukan
@@ -94,7 +94,7 @@ Skyrim	Float Down	Aşağı Süzül	esya
 Skyrim	Float Up	Yukarı Süzül	esya	
 Skyrim	Forsaken Spire	Issız Kule	yer	
 Skyrim	GasTrap Dummy	Gaz Tuzağı Mankeni	esya	
-Skyrim	Gate	Geçit	esya	Kapı
+Skyrim	Gate	Kapı	esya	Kapı
 Skyrim	General Carius' Armor	General Carius'un Zırhı	esya	Genel Carius'un Zırhı
 Skyrim	Ghost Sighting	Hayalet Gözlemi	esya	
 Skyrim	Goblin	Goblin	kisi	Cüce
@@ -541,7 +541,7 @@ Fallout4	Coolant Disposal Site	Soğutucu Atık Sahası	yer
 Fallout4	Core Guidance System	Temel Rehberlik Sistemi	esya	Temel Rehberlik System
 Fallout4	Cottage	Kulübe	yer	
 Fallout4	Courser Chip	Süvari Çipi	esya	Courser Çipi
-Fallout4	Courser Chip Data	Süvari Devre Verisi	esya	Courser Çipi Verileri
+Fallout4	Courser Chip Data	Süvari Çipi Verisi	esya	Courser Çipi Verileri
 Fallout4	Courser Chip?	Süvari Çipi mi?	esya	Courser Chip mi?
 Fallout4	Craft the mods and retrieve the Heavy Incinerator	Modları üretin ve Ağır Yakıcı'yı alın	esya	Modları üretin ve Ağır Yakma Fırınını alın
 Fallout4	Crag	Crag	kisi	Kayalık
@@ -591,7 +591,7 @@ Fallout4	Deliverer Light Frame Receiver	Kurtarıcı Hafif Gövde	esya	Deliverer 
 Fallout4	Deliverer Powerful Receiver	Kurtarıcı Güçlü Gövde	esya	Deliverer Güçlü Gövde
 Fallout4	Deliverer Quick Eject Mag	Kurtarıcı Hızlı Şarjör	esya	Deliverer Hızlı Şarjör
 Fallout4	Deliverer Sharpshooter's Grip	Kurtarıcı Nişancı Kabzası	esya	Deliverer Nişancı Kabzası
-Fallout4	Deliverer Short Barrel	Kurtarıcı Kısa Namlu	esya	Deliverer Standart Namlu
+Fallout4	Deliverer Short Barrel	Kurtarıcı Standart Namlu	esya	Deliverer Standart Namlu
 Fallout4	Deliverer Standard Grip	Kurtarıcı Standart Kabza	esya	Deliverer Standart Kabza
 Fallout4	Deliverer Standard Mag	Kurtarıcı Standart Şarjör	esya	Deliverer Standart Şarjör
 Fallout4	Deliverer Standard Receiver	Kurtarıcı Standart Gövde	esya	Deliverer Standart Gövde
@@ -817,7 +817,7 @@ Fallout4	Green Institute Division Head Coat	Yeşil Enstitü Bölüm Başkanı Ce
 Fallout4	Green Institute Lab Coat	Yeşil Enstitü Laboratuvar Önlüğü	esya	
 Fallout4	Green Vault Boy T-Shirt	Yeşil Vault Boy Tişört	esya	Yeşil Kasa Erkek Çocuk Tişört
 Fallout4	Grognak T-Shirt	Grognak Tişört	esya	
-Fallout4	Guard	Gardiyan	kisi	Muhafız
+Fallout4	Guard	Gardiyan	tam	Muhafız
 Fallout4	Guard Post	Nöbet Yeri	esya	Muhafız Karakolu
 Fallout4	Gun Case	Silah Kabı	esya	
 Fallout4	Gunner Holotape	Silahşor Holoteybi	esya	Silahşor Sanal Kaseti
@@ -893,7 +893,7 @@ Fallout4	Improved Standard Stock	Geliştirilmiş Standart Dipçik	esya
 Fallout4	Inactive Distress Pulser	Kapalı Acil Durum Cihazı	esya	Kapalı ÇK Vericisini
 Fallout4	Incendiary Receiver	Yangın Çıkarıcı Gövde	esya	
 Fallout4	Incinerator Shield	Yakıcı Kalkan	esya	
-Fallout4	Initiate	Er	kisi	Başlat
+Fallout4	Initiate	Er	tam	Başlat
 Fallout4	Initiate Clarke's Footlocker	Er Clarke'ın Sandığı	esya	Clarke'ın Ayakkabı Dolabını Başlat
 Fallout4	Initiate Clarke's Log	Er Clarke'ın Kaydı	esya	Clarke'ı Başlatma Notları
 Fallout4	Injectable	Enjekte Edilebilir	esya	
@@ -922,7 +922,7 @@ Fallout4	Jet Pack	Jet Paketi	esya
 Fallout4	Joe's Spuckies	Joe's Spuckies	yer	Joe'nun Spuckies'leri
 Fallout4	Josh's Holotape	Josh'un Holoteybi	esya	Josh'un Holoteypi
 Fallout4	Judge Zeller	Yargıç Zeller	kisi	
-Fallout4	June	June	kisi	Haziran
+Fallout4	June	June	tam	Haziran
 Fallout4	Junk Jet	Hurda Atar	esya	Hurda Jet
 Fallout4	Junk Jet JunkJet Receiver	Hurda Atar Gövdesi	esya	Junkjet Gövde
 Fallout4	Junk Jet Recoil Compensating Stock	Hurda Atar Tepme Engelleyici Dipçik	esya	Hurda Atar Geri Tepme Engelleyici Dipçik
@@ -967,7 +967,7 @@ Fallout4	Left Arm Hydraulic Frame	Sol Kol Hidrolik Çerçeve	esya	Sol Kol Hidrol
 Fallout4	Left Arm Voltaic Frame	Sol Kol Voltaik Çerçeve	esya	Sol Kol Elektrik Parçası
 Fallout4	Left Claw Actuated Frame	Sol Pençe İşletilmiş Çerçeve	esya	Sol Pençe Hareket Parçası
 Fallout4	Left Eye Actuated Frame	Sol Göz İşletilmiş Çerçeve	esya	Sol Göz Hareket Parçası
-Fallout4	Left Eye Hydraulic Frame	Sol Göz Hidrolik Çerçevesi	esya	Sol Eye Hidrolik Çerçeve
+Fallout4	Left Eye Hydraulic Frame	Sol Göz Hidrolik Çerçeve	esya	Sol Eye Hidrolik Çerçeve
 Fallout4	Left Hand Actuated Frame	Sol El İşletilmiş Çerçeve	esya	Sol El Hareket Parçası
 Fallout4	Left Hand Gatling Laser Gun	Sol El Mitralyöz Lazer Tüfek	esya	Sol El Gatling Lazer Tüfek
 Fallout4	Left Hand Hydraulic Frame	Sol El Hidrolik Çerçeve	esya	Sol El Hidrolik Parçası
@@ -1203,7 +1203,6 @@ Fallout4	Noir Penthouse	Noir Çatı Katı	yer
 Fallout4	Notice to Slocum's Joe	Slocum's Joe'ya Duyuru	esya	Slocum'un Joe'na Dikkat
 Fallout4	Nuclear Launch Key	Nükleer Ateşleme Anahtarı	esya	Nükleer Fırlatma Anahtarı
 Fallout4	Nuka Receiver	Nuka Gövde	esya	
-Fallout4	Nuka-Cade	Nuka-Cade	yer	
 Fallout4	Nuka-Cherry Ammo	Nuka-Kiraz Cephanesi	esya	
 Fallout4	Nuka-Cherry T-Shirt	Nuka-Kiraz Tişört	esya	Nuka-Cherry Tişört
 Fallout4	Nuka-Cola Bench	Nuka-Kola Bankı	esya	Nuka-Kola Tezgahı
@@ -1252,7 +1251,7 @@ Fallout4	P.A.M.	KAHİN	kisi	P.A.M.
 Fallout4	Pack Yao Guai	Sürü Yao Guayı	esya	Sürü Yao Guayısı
 Fallout4	Padded	Dolgulu	esya	Yastıklı
 Fallout4	Paddle Ball	Toplu Raket	esya	Paddle Topu
-Fallout4	Paladin	Paladin	kisi	Şövalye
+Fallout4	Paladin	Paladin	tam	Şövalye
 Fallout4	Paladin Brandis' Holotape	Paladin Brandis'in Holoteybi	esya	Paladin Brandis'in Holoteypi
 Fallout4	Parkview Apartments	Parkview Apartmanları	yer	
 Fallout4	Parkview Apartments Location	Parkview Apartmanları Bölgesi	yer	
@@ -1402,8 +1401,8 @@ Fallout4	Raider Drug Den	Yağmacı Uyuşturucu Yuvası	yer
 Fallout4	Raider Power Armor Overdrive Servos	Yağmacı Güç Zırhı Eklemlerde Aşırı Yükleme	esya	Yağmacı Güç Zırhı Hızlandırılmış Servolar
 Fallout4	Raider Rusty Knuckles	Yağmacı Paslı Muşta	esya	
 Fallout4	Raiders in <Alias=Dungeon>!	<Alias=Dungeon> Bölgesinde Yağmacılar!	esya	<Alias=Dungeon>'teki yağmacılar!
-Fallout4	Railway Rifle Recoil Compensating Stock	Çivi Tüfeği Tepme Engelleyici Dipçik	esya	
-Fallout4	Railway Rifle Standard Stock	Çivi Tüfeği Standart Dipçik	esya	
+Fallout4	Railway Rifle Recoil Compensating Stock	Demiryolu Tüfeği Tepme Engelleyici Dipçik	esya	Çivi Tüfeği Tepme Engelleyici Dipçik
+Fallout4	Railway Rifle Standard Stock	Demiryolu Tüfeği Standart Dipçik	esya	Çivi Tüfeği Standart Dipçik
 Fallout4	Ramblings	Zırvalıklar	esya	Saçmalıklar
 Fallout4	Randall's Safe Key	Randall'ın Kasa Anahtarı	esya	
 Fallout4	Random Epic	Rastgele Efsane	esya	Rastgele Destansı
@@ -1439,7 +1438,7 @@ Fallout4	Right Arm Hydraulic Frame	Sağ Kol Hidrolik Çerçeve	esya	Sağ Kol Hid
 Fallout4	Right Arm Voltaic Frame	Sağ Kol Voltaik Çerçeve	esya	Sağ Kol Elektrik Parçası
 Fallout4	Right Eye Actuated Frame	Sağ Göz İşletilmiş Çerçeve	esya	Sağ Göz Hareket Parçası
 Fallout4	Right Eye Grim Plate	Sağ Göz Gaddar Plaka	esya	Sağ Eye Grim Plaka
-Fallout4	Right Eye Hydraulic Frame	Sağ Göz Hidrolik Çerçevesi	esya	Sağ Eye Hidrolik Çerçeve
+Fallout4	Right Eye Hydraulic Frame	Sağ Göz Hidrolik Çerçeve	esya	Sağ Eye Hidrolik Çerçeve
 Fallout4	Right Eye Merciless Plate	Sağ Göz Acımasız Plaka	esya	Sağ Eye Acımasız Plaka
 Fallout4	Right Eye Primal Plate	Sağ Göz İlkel Plaka	esya	Sağ Eye Primal Plaka
 Fallout4	Right Eye Warmonger Serrated Plate	Sağ Göz Savaş Tüccarı Tırtıklı Plaka	esya	Sağ Eye Savaş Kışkırtıcısı Testere Dişli Plaka
@@ -1489,7 +1488,7 @@ Fallout4	Safe Combination Part 3	Kasa Kombinasyonu 3. Parça	esya	Kasa Şifresi 
 Fallout4	Salem Basement Key	Salem Bodrum Anahtarı	esya	
 Fallout4	Sam Teller	Sam Teller	kisi	Sam Veznedar
 Fallout4	Sanctuary Hills	Korunaklıtepe	yer	Sanctuary Hills
-Fallout4	Sandy Coves Convalescent Home	Kumlu Yollar Bakım Evi	yer	Sandy Coves Bakımevi
+Fallout4	Sandy Coves Convalescent Home	Kumlu Koylar Bakım Evi	yer	Sandy Coves Bakımevi
 Fallout4	Saugus Ironworks	Saugus Dökümhanesi	yer	Saugus Demir Fabrikası
 Fallout4	Saugus Roof Key	Saugus Çatı Anahtarı	esya	
 Fallout4	Saw Blade Launcher Calibrated Powerful Receiver	Testere Bıçağı Fırlatıcı Ayarlı Güçlü Gövde	esya	Testere Bıçağı Fırlatıcı Kalibre Edilmiş Güçlü Gövde
@@ -1516,18 +1515,18 @@ Fallout4	Semi-Auto Pistol Epic	Efsane Yarı Otomatik Tabanca	esya	Yarı Otomatik
 Fallout4	Sentry Bot	Bekçibot	esya	Nöbetçi Bot
 Fallout4	Sentry Bot Butcher	Bekçibot Kasap	esya	Nöbetçi Robot Kasap
 Fallout4	Sentry Bot Carnage	Bekçibot Kıyım	esya	Gözcü Bot Katliam
-Fallout4	Sentry Bot Helmet	Bekçibot Miğferi	esya	Nöbetçi Robot Miğferi
+Fallout4	Sentry Bot Helmet	Bekçibot Kaskı	esya	Nöbetçi Robot Miğferi
 Fallout4	Sentry Bot Lament	Bekçibot Ağıt	esya	Nöbetçi Robot Ağıt
 Fallout4	Sentry Bot Left Laser Gatling	Bekçibot Sol Lazer Mitralyözü	esya	Bekçibot Sol Lazer Gatling
 Fallout4	Sentry Bot Left Minigun	Bekçibot Sol Minigun	esya	Nöbetçi Bot Sol Minigun
-Fallout4	Sentry Bot Left Shoulder Fat Man Launcher	Bekçibot Sol Omuz Fat Man Atıcısı	esya	Gözcü Bot Sol Omuz Fat Man Fırlatıcı
+Fallout4	Sentry Bot Left Shoulder Fat Man Launcher	Bekçibot Sol Omuz Fat Man Atıcı	esya	Gözcü Bot Sol Omuz Fat Man Fırlatıcı
 Fallout4	Sentry Bot Reaper	Bekçibot Azrail	esya	Nöbetçi Robot Katil
 Fallout4	Sentry Bot Right Laser Gatling	Bekçibot Sağ Lazer Mitralyözü	esya	Bekçibot Sağ Lazer Gatling
 Fallout4	Sentry Bot Right Minigun	Bekçibot Sağ Minigun	esya	Devriye Bot Sağ Minigun
 Fallout4	Sentry Bot Ripper	Bekçibot Parçalayıcı	esya	Nöbetçi Robot Katil
 Fallout4	Sentry Bot Shoulder Left Weapon VFX	Bekçibot Omuz Sol Silah VFX	esya	Nöbetçi Robot Omuz Sol Silah VFX'i
 Fallout4	Sentry Carnage Helm	Bekçibot Kıyım Kaskı	esya	Nöbetçi Katliam Miğferi
-Fallout4	Sentry Factory Head	Bekçibot Fabrika Başı	esya	Nöbetçi Fabrika Müdürü
+Fallout4	Sentry Factory Head	Bekçibot Fabrika Kafası	esya	Nöbetçi Fabrika Müdürü
 Fallout4	Sentry Front Actuated Frame	Bekçibot Ön İşletilmiş Çerçeve	esya	Nöbetçi Ön İşletilmiş Çerçeve
 Fallout4	Sentry Front Barbaric Plate	Bekçibot Ön Vahşi Plaka	esya	Nöbetçi Ön Vahşi Plaka
 Fallout4	Sentry Front Brutal Plate	Bekçibot Ön Zalim Plaka	esya	Nöbetçi Ön Zalim Plaka
@@ -1541,8 +1540,8 @@ Fallout4	Sentry Front Primal Storage Plate	Bekçibot Ön İlkel Depolama Plaka	e
 Fallout4	Sentry Front Savage Plate	Bekçibot Ön Yırtıcı Plaka	esya	Nöbetçi Ön Yırtıcı Plaka
 Fallout4	Sentry Front Voltaic Frame	Bekçibot Ön Voltaik Çerçeve	esya	Nöbetçi Ön Voltaik Çerçeve
 Fallout4	Sentry Front Warmonger Spiked Plate	Bekçibot Ön Savaş Tüccarı Çivili Plaka	esya	Nöbetçi Ön Savaş Tüccarı Çivili Plaka
-Fallout4	Sentry Grim Helm	Bekçibot Zalim Kask	esya	Nöbetçi Gaddar Miğferi
-Fallout4	Sentry Head	Bekçibot Başı	esya	Nöbetçi Şefi
+Fallout4	Sentry Grim Helm	Bekçibot Gaddar Kask	esya	Nöbetçi Gaddar Miğferi
+Fallout4	Sentry Head	Bekçibot Kafası	esya	Nöbetçi Şefi
 Fallout4	Sentry Head Hydraulic Frame	Bekçibot Kafa Hidrolik Çerçeve	esya	Bekçibot Kafa Hidrolik Parçası
 Fallout4	Sentry Left Arm	Bekçibot Sol Kol	esya	Nöbetçi Sol Kol
 Fallout4	Sentry Left Arm Actuated Frame	Bekçibot Sol Kol İşletilmiş Çerçeve	esya	Nöbetçi Sol Kol İşletilmiş Çerçeve
@@ -1684,7 +1683,7 @@ Fallout4	Standard Stock	Standart Dipçik	esya
 Fallout4	Starport Nuka	Nuka Yıldız Geçidi	yer	Yıldızlimanı Nuka
 Fallout4	Stealth Boy Bonuses	Gizli Çocuk Bonusları	esya	Stealth Boy Bonusları
 Fallout4	Stealth Boy Transition	Gizli Çocuk Değişimi	esya	Görünmez Çocuk Değişimi
-Fallout4	Stealth Field	Gizlilik Bölgesi	esya	Gizli Alan
+Fallout4	Stealth Field	Gizlenme Alanı	esya	Gizli Alan
 Fallout4	Steamer Trunk	Mühürlü Sandık	esya	Vapur Gövdesi
 Fallout4	Stingwing	İğne Kanat	esya	İğnekanat
 Fallout4	Stingwing Barb	İğne Kanat Dikeni	esya	İğnekanat Dikeni
@@ -1700,7 +1699,7 @@ Fallout4	Submachine Gun Short Stock	Hafif Makineli Tüfek Kısa Dipçik	esya
 Fallout4	Sugar Bombs Paint Job	Şeker Bombaları Boyası	esya	Şeker Bombası Boya İşi
 Fallout4	Sunset Sarsparilla T-Shirt	Gün Batımı Sarsparilla Tişört	esya	Gün Batımı Sarsparilla T-Shirt
 Fallout4	Super Mutants in <Alias=Dungeon>!	<Alias=Dungeon> Bölgesinde Süper Mutantlar!	esya	<Alias=Dungeon>'teki Süper Mutantlar!
-Fallout4	Swan	Swan	kisi	Kuğu
+Fallout4	Swan	Swan	tam	Kuğu
 Fallout4	Sweater Vest and Slacks	Yelek, Gömlek ve Pantolon	esya	Kazak Yelek ve Pantolon
 Fallout4	Sylvia's Holotape	Sylvia'nın Holoteybi	esya	Sylvia'nın Holoteypi
 Fallout4	Synth Beacon Grenade	Sentetik İşaret Bombası	esya	
@@ -1764,7 +1763,7 @@ Fallout4	Top Hydraulic Frame	Üst Hidrolik Çerçeve	esya	Üst Hidrolik Parças�
 Fallout4	Top Merciless Serrated Plate	Üst Acımasız Tırtıklı Plaka	esya	Üst Merhametsiz Diş Plaka
 Fallout4	Top Voltaic Frame	Üst Voltaik Çerçeve	esya	Üst Elektrik Parçası
 Fallout4	Torque Rod End	Moment Çubuğu Ucu	esya	Tork Çubuğu Ucu
-Fallout4	Track the Enclave Homing Beacon within the Glowing Sea	Parlak Deniz'de Enclave Yön Bulma Sinyalini Takip Et	esya	Parlayan Deniz'de Enclave Homing Sinyalini Takip Et
+Fallout4	Track the Enclave Homing Beacon within the Glowing Sea	Parlak Deniz'de Enclave Yön Bulma Vericisini Takip Et	esya	Parlayan Deniz'de Enclave Homing Sinyalini Takip Et
 Fallout4	Train Car	Tren Vagonu	yer	
 Fallout4	Treads Mid Actuated Frame	Palet Orta İşletilmiş Çerçeve	esya	Orta Yürütücü Hareket Parçası
 Fallout4	Treads Mid Cruel Plate	Palet Orta Merhametsiz Plaka	esya	Basamaklı Orta Merhametsiz Plaka
@@ -1874,7 +1873,7 @@ Fallout4	You're SPECIAL!	SPECIAL Rehberi	esya	Sen SPECIAL'sın!
 Fallout4	Young Yao Guai	Genç Yao Guayı	kisi	Genç Yao Guai
 Fallout4	Zach	Zach	kisi	Zek
 Fallout4	Zealot's Marine Armor	Bağnaz Denizci Zırhı	esya	Zealot'un Deniz Zırhı
-Fallout4	Zeke's Jacket and Jeans	Zeke'nin Ceketi ve Kotu	esya	Zeke'in Ceketi Ve Kötü
+Fallout4	Zeke's Jacket and Jeans	Zeke'in Ceketi ve Kotu	esya	Zeke'in Ceketi Ve Kötü
 Fallout4	Zeta Invaders	Zeta İstilacıları	esya	Zeta İşgalcileri
 Fallout4	[Holotape Scenes]	[Holoteyp Sahneleri]	esya	[Kayıt Kaseti Sahneleri]
 Fallout4	[TEMP] Fridge Door	[TEMP] Buzdolabı Kapısı	esya	[TEMP] Fridge Door
@@ -1966,7 +1965,7 @@ Fallout3	Alien Worm Food	Uzaylı Solucan Yemeği	esya	Uzaylı Solucan Yemi
 Fallout3	All-Nighter Nightwear	Uyurgezer Pijamaları	esya	Tüm Gece Pijaması
 Fallout3	All-Purpose Science Suit	Çok Amaçlı Bilim Kıyafeti	esya	Çok Amaçlı Bilim Elbisesi
 Fallout3	Allistair Tenpenny's Suite Key	Allistair Tenpenny Oda Anahtarı	esya	Allistair Tenpenny'nin Süit Anahtarı
-Fallout3	Alloy Steel Assault Rifle	Alaşımlı Çelik Saldırı Tüfeği	esya	
+Fallout3	Alloy Steel Assault Rifle	Alaşımlı Çelik Taarruz Tüfeği	esya	Alaşımlı Çelik Saldırı Tüfeği
 Fallout3	Almost Home...	Neredeyse Evde...	esya	Neredeyse Eve...
 Fallout3	Alpha Cell Entry 01	Alfa Hücresi Girdisi 01	esya	Alfa Hücre Girişi 01
 Fallout3	Amata Dossier	Amata Dosyası	esya	
@@ -2023,7 +2022,7 @@ Fallout3	Arlington Library Photo	Arlington Kütüphanesi Fotoğrafı	esya
 Fallout3	Arlington Public Library Lobby	Arlington Halk Kütüphanesi Lobisi	yer	Arlington Halk Kütüphanesi Lobi
 Fallout3	Arlington READS!	Arlington OKUYOR!	esya	
 Fallout3	Arlington Utility	Arlington Tesisi	yer	Arlington Hizmet
-Fallout3	Arlington/Falls Church Metro	Arlington/Falls Kilisesi Metrosu	yer	
+Fallout3	Arlington/Falls Church Metro	Arlington/Falls Church Metrosu	yer	Arlington/Falls Kilisesi Metrosu
 Fallout3	Arlington/Wasteland Metro	Arlington/Çorak Topraklar Metrosu	yer	Arlington/Çorak Arazi Metrosu
 Fallout3	Armor Case	Zırh Sandığı	esya	Zırh Kılıfı
 Fallout3	Armory Key	Cephanelik Anahtarı	esya	Cephane Odası Anahtarı
@@ -2146,7 +2145,7 @@ Fallout3	Brock's Key	Brock'un Anahtarı	esya	Brock'nin Anahtarı
 Fallout3	Broken Hydrant	Kırık Yangın Musluğu	esya	Kırık Hidrant
 Fallout3	Broken Radio	Bozuk Radyo	esya	Kırık Radyo
 Fallout3	Broken Tranquility Lounger	Kırık Huzur Verici Şezlong	esya	Kırık Huzur Şezlongu
-Fallout3	Brotherhood Outcast	Kardeşlik Serserisi	kisi	Kardeşlik Dışlanmışı
+Fallout3	Brotherhood Outcast	Kardeşlik Sürgünü	kisi	Kardeşlik Dışlanmışı|Kardeşlik Serserisi
 Fallout3	Brotherhood Power Armor	Çelik Kardeşlik Güç Zırhı	esya	Kardeşlik Güç Zırhı
 Fallout3	Brotherhood Power Helmet	Çelik Kardeşlik Güç Kaskı	esya	Kardeşlik Güç Kaskı
 Fallout3	Brotherhood Scribe Robe	Kardeşlik Kâtip Cübbesi	esya	Kardeşlik Yazman Cübbesi
@@ -2220,7 +2219,7 @@ Fallout3	Chinese Army: Spec. Ops. Training Manual	Çin Ordusu: Özel Kuvvetler E
 Fallout3	Chinese Bulletin: spider drones	Çin Bülteni: Robotik Örümcekler	esya	Çin Bülteni: örümcek dronlar
 Fallout3	Chinese Commando	Çin Komandosu	kisi	Chinese Commando
 Fallout3	Chinese Commando Hat	Çin Komando Şapkası	esya	Chinese Commando Şapkası
-Fallout3	Chinese Dragoon Assault Rifle	Çin Ejderi Saldırı Tüfeği	esya	Çin Dragoon Saldırı Tüfeği
+Fallout3	Chinese Dragoon Assault Rifle	Çin Ejderi Taarruz Tüfeği	esya	Çin Dragoon Saldırı Tüfeği|Çin Ejderi Saldırı Tüfeği
 Fallout3	Chinese Dragoon Pistol	Çin Ejderi Tabancası	esya	Çin Dragoon Tabancası
 Fallout3	Chinese Fortification Cache	Çin Tahkimatı Zulası	esya	Çin Tahkimat Önbelleği
 Fallout3	Chinese Forward Camp Delta	Çin İleri Kampı Delta	yer	Çin İleri Kamp Deltası
@@ -2276,7 +2275,7 @@ Fallout3	Concealed Switchblade	Gizli Sustalı Bıçak	esya	Gizli Sustalı
 Fallout3	Conductor	İletken	esya	
 Fallout3	Confessor Cromwell	Rahip Cromwell	kisi	Confessor Cromwell
 Fallout3	Console	Konsol	esya	
-Fallout3	Contact Report: "Enclave"	İletişim Raporu: "Muhalifler"	esya	İletişim Raporu: "Enclave"
+Fallout3	Contact Report: "Enclave"	İletişim Raporu: "Enclave"	esya	İletişim Raporu: "Enclave"|İletişim Raporu: "Muhalifler"
 Fallout3	Container	Konteyner	esya	Kontrat
 Fallout3	Contract Killing	Kiralık Katil	esya	Suikast Sözleşmesi
 Fallout3	Contract With Ahzrukhal	Ahzrukhal ile Anlaşma	esya	Ahzrukhal ile Sözleşme
@@ -2316,8 +2315,8 @@ Fallout3	Cutting Board	Doğrama Tahtası	esya	Kesme Tahtası
 Fallout3	D.C. Journal of Internal Medicine	D.C. İç Hastalıkları Dergisi	esya	D.C. Dahiliye Dergisi
 Fallout3	DCTA Laser Firearms Protocol	DCTA Lazer Silahları Protokolü	esya	
 Fallout3	DCTA Tunnel 014-B Potomac	DCTA Tüneli 014-B Potomac	yer	DCTA Tünel 014-B Potomac
-Fallout3	DLC02 Outcast Faction	DLC02 Serseri Fraksiyonu	grup	DLC02 Dışlanmış Fraksiyon
-Fallout3	DLC03 Enclave Base Robots	DLC03 Muhalif Üssü Robotları	grup	DLC03 Enclave Tabanı Robotları
+Fallout3	DLC02 Outcast Faction	DLC02 Sürgün Fraksiyonu	grup	DLC02 Dışlanmış Fraksiyon|DLC02 Serseri Fraksiyonu
+Fallout3	DLC03 Enclave Base Robots	DLC03 Enclave Üssü Robotları	grup	DLC03 Enclave Tabanı Robotları|DLC03 Muhalif Üssü Robotları
 Fallout3	Dad's Wasteland Outfit	Babanın Çorak Topraklar Giysisi	esya	Babanın Çorak Arazi Kıyafeti
 Fallout3	Damaged Garden Gnome	Hasarlı Bahçe Cücesi	esya	Hasar Görmüş Bahçe Cinleri
 Fallout3	Dandy Boy Apples	Nazik Çocuk Elmaları	esya	Şık Elma Çocuğu
@@ -2430,28 +2429,28 @@ Fallout3	Empty Nuka-Cola Bottle	Boş Nuka-Kola Şişesi	esya	Boş Nuka-Cola Şi�
 Fallout3	Empty Sap Container	Boş Ağaç Özü Tüpü	esya	Boş Öz Sıvısı Kabı
 Fallout3	Empty Soda Bottle	Boş Soda Şişesi	esya	Boş Kola Şişesi
 Fallout3	Empty Syringe	Boş Şırınga	esya	Boş Enjektör
-Fallout3	Enclave Crate	Muhalif Sandığı	esya	Enclave Sandığı
-Fallout3	Enclave Doctor	Muhalif Doktor	kisi	Bölge Doktoru
-Fallout3	Enclave Field Report	Muhalif Saha Raporu	esya	Enclave Saha Raporu
-Fallout3	Enclave Footlocker	Muhalif Sandığı	esya	Enklav Sandığı
-Fallout3	Enclave Hellfire Armor	Muhalif Cehennem Ateşi Zırhı	esya	Enclave Cehennem Ateşi Zırhı
-Fallout3	Enclave Hellfire Helmet	Muhalif Cehennem Ateşi Kaskı	esya	Enclave Cehennem Ateşi Kaskı
-Fallout3	Enclave Hellfire Trooper	Muhalif Cehennem Ateşi Askeri	kisi	Enklav Cehennem Ateşi Askeri
-Fallout3	Enclave Officer	Muhalif Subay	kisi	Enklav Memuru
-Fallout3	Enclave Officer Hat	Muhalif Subay Şapkası	esya	Enklave Memuru Şapkası
-Fallout3	Enclave Officer Uniform	Muhalif Subay Üniforması	esya	Enclave Görevlisi Üniforması
-Fallout3	Enclave Power Armor	Muhalif Güç Zırhı	esya	Yerleşim Güç Zırhı
-Fallout3	Enclave Power Helmet	Muhalif Güç Kaskı	esya	Enclave Güç Miğferi
-Fallout3	Enclave Radio	Muhalif Radyo	esya	Enclave Radyosu
-Fallout3	Enclave Scientist	Muhalif Bilim Adamı	kisi	Enklav Bilimadamı
-Fallout3	Enclave Scientist Outfit	Muhalif Bilim Adamı Kıyafeti	esya	Enclave Bilim Adamı Kıyafeti
-Fallout3	Enclave Shocktrooper Armor	Muhalif Şok Askeri Zırhı	esya	Enclave Şok Askeri Zırhı
-Fallout3	Enclave Shocktrooper Helmet	Muhalif Şok Askeri Kaskı	esya	Enclave Şok Askeri Kaskı
-Fallout3	Enclave Sigma Leader	Muhalif Sigma Lideri	kisi	Enclave Sigma Leader
-Fallout3	Enclave Soldier	Muhalif Asker	kisi	Enklav Askeri
-Fallout3	Enclave Soldier Log #1	Muhalif Asker Kaydı #1	esya	Enclave Asker Günlüğü #1
-Fallout3	Enclave Squad Sigma	Muhalif Sigma Ekibi	kisi	Enclave Squad Sigma
-Fallout3	Enclave Storage Crate	Muhalif Depolama Kasası	esya	Yerleşim Depolama Kasası
+Fallout3	Enclave Crate	Enclave Sandığı	esya	Enclave Sandığı|Muhalif Sandığı
+Fallout3	Enclave Doctor	Enclave Doktor	kisi	Bölge Doktoru|Muhalif Doktor
+Fallout3	Enclave Field Report	Enclave Saha Raporu	esya	Enclave Saha Raporu|Muhalif Saha Raporu
+Fallout3	Enclave Footlocker	Enclave Sandığı	esya	Enklav Sandığı|Muhalif Sandığı
+Fallout3	Enclave Hellfire Armor	Enclave Cehennem Ateşi Zırhı	esya	Enclave Cehennem Ateşi Zırhı|Muhalif Cehennem Ateşi Zırhı
+Fallout3	Enclave Hellfire Helmet	Enclave Cehennem Ateşi Kaskı	esya	Enclave Cehennem Ateşi Kaskı|Muhalif Cehennem Ateşi Kaskı
+Fallout3	Enclave Hellfire Trooper	Enclave Cehennem Ateşi Askeri	kisi	Enklav Cehennem Ateşi Askeri|Muhalif Cehennem Ateşi Askeri
+Fallout3	Enclave Officer	Enclave Subay	kisi	Enklav Memuru|Muhalif Subay
+Fallout3	Enclave Officer Hat	Enclave Subay Şapkası	esya	Enklave Memuru Şapkası|Muhalif Subay Şapkası
+Fallout3	Enclave Officer Uniform	Enclave Subay Üniforması	esya	Enclave Görevlisi Üniforması|Muhalif Subay Üniforması
+Fallout3	Enclave Power Armor	Enclave Güç Zırhı	esya	Yerleşim Güç Zırhı|Muhalif Güç Zırhı
+Fallout3	Enclave Power Helmet	Enclave Güç Kaskı	esya	Enclave Güç Miğferi|Muhalif Güç Kaskı
+Fallout3	Enclave Radio	Enclave Radyo	esya	Enclave Radyosu|Muhalif Radyo
+Fallout3	Enclave Scientist	Enclave Bilim Adamı	kisi	Enklav Bilimadamı|Muhalif Bilim Adamı
+Fallout3	Enclave Scientist Outfit	Enclave Bilim Adamı Kıyafeti	esya	Enclave Bilim Adamı Kıyafeti|Muhalif Bilim Adamı Kıyafeti
+Fallout3	Enclave Shocktrooper Armor	Enclave Şok Askeri Zırhı	esya	Enclave Şok Askeri Zırhı|Muhalif Şok Askeri Zırhı
+Fallout3	Enclave Shocktrooper Helmet	Enclave Şok Askeri Kaskı	esya	Enclave Şok Askeri Kaskı|Muhalif Şok Askeri Kaskı
+Fallout3	Enclave Sigma Leader	Enclave Sigma Lideri	kisi	Enclave Sigma Leader|Muhalif Sigma Lideri
+Fallout3	Enclave Soldier	Enclave Asker	kisi	Enklav Askeri|Muhalif Asker
+Fallout3	Enclave Soldier Log #1	Enclave Asker Kaydı #1	esya	Enclave Asker Günlüğü #1|Muhalif Asker Kaydı #1
+Fallout3	Enclave Squad Sigma	Enclave Sigma Ekibi	kisi	Enclave Squad Sigma|Muhalif Sigma Ekibi
+Fallout3	Enclave Storage Crate	Enclave Depolama Kasası	esya	Yerleşim Depolama Kasası|Muhalif Depolama Kasası
 Fallout3	Encrypted Telemetry Data	Şifreli Telemetrik Veri	esya	Şifreli Telemetri Verisi
 Fallout3	Endurance Bobblehead	Dayanıklılık Biblosu	esya	Dayanıklılık Figürü
 Fallout3	Energy Cell	Enerji Pili	esya	Enerji Hücresi
@@ -2484,11 +2483,10 @@ Fallout3	FFE vendor chests	FFE satıcı sandıkları	yer
 Fallout3	Factory Employee ID	Fabrika Çalışanı Kimliği	esya	Fabrika Çalışanı Kimlik
 Fallout3	Factory Floor	Fabrika Katı	yer	
 Fallout3	Faded Pomp Estates	Faded Pomp Siteleri	yer	Sönmüş Pomp Malikâneleri
-Fallout3	Falls Church	Falls Kilisesi	yer	Falls Church
-Fallout3	Falls Church East	Falls Kilisesi Doğu	yer	Falls Church Doğu
-Fallout3	Falls Church Metro	Falls Kilisesi Metrosu	yer	Falls Church Metro
-Fallout3	Falls Church North	Falls Kilisesi Kuzey	yer	Falls Church Kuzey
-Fallout3	Falls Church/Mason Dst Metro	Falls Kilisesi/Mason Bölgesi Metrosu	yer	Falls Church/Mason Dst Metro
+Fallout3	Falls Church East	Falls Church Doğu	yer	Falls Church Doğu|Falls Kilisesi Doğu
+Fallout3	Falls Church Metro	Falls Church Metrosu	yer	Falls Church Metro|Falls Kilisesi Metrosu
+Fallout3	Falls Church North	Falls Church Kuzey	yer	Falls Church Kuzey|Falls Kilisesi Kuzey
+Fallout3	Falls Church/Mason Dst Metro	Falls Church/Mason Bölgesi Metrosu	yer	Falls Church/Mason Dst Metro|Falls Kilisesi/Mason Bölgesi Metrosu
 Fallout3	Familiar Piece of Brain	Tanıdık Bir Beyin Parçası	esya	Tanıdık Beyin Parçası
 Fallout3	Fancy Lads Snack Cakes	Ünlü Çocuklar Aperatif Kek	esya	Süslü Beyler Snack Pastaları
 Fallout3	Farragut West Metro Station	Farragut Batı Metro İstasyonu	yer	Farragut West Metro İstasyonu
@@ -2621,7 +2619,7 @@ Fallout3	Haley's Inventory Key	Haley'nin Envanter Anahtarı	esya	Haley'in Envant
 Fallout3	Hall of Columns	Sütunlu Salon	yer	Sütunlar Salonu
 Fallout3	Hallowed Moors Cemetery	Kutsal Moors Mezarlığı	yer	Kutsal Bataklık Mezarlığı
 Fallout3	Ham Radio	Amatör Radyo	esya	Radyo Alıcısı
-Fallout3	Hammer	Çekiç	kisi	Hammer
+Fallout3	Hammer	Çekiç	tam	Hammer
 Fallout3	Hand-Me-Down Raider Armor	Aşınmış Yağmacı Zırhı	esya	Kullanışlı Yağmacı Zırhı
 Fallout3	Handyman Jumpsuit	Tamirci Tulumu	esya	
 Fallout3	Hank's Electrical Supply	Hank'in Elektrik Malzemeleri	yer	
@@ -2777,14 +2775,14 @@ Fallout3	Kid's Murray the Mole Hat	Köstebek Murray Çocuk Şapkası	esya	Çocuk
 Fallout3	Kidnap Order	Kaçırma Siparişi	esya	Kaçırma Emri
 Fallout3	Knick Knick's Inventory	Knick Knick'in Eşyaları	esya	Knick Knick'in Envanteri
 Fallout3	Knife Switch	Bıçaklı Şalter	esya	Bıçak Anahtarı
-Fallout3	Knight Artemis	Silahşor Artemis	kisi	Knight Artemis
-Fallout3	Knight Captain Colvin	Silahşor Kaptan Colvin	kisi	Knight Yüzbaşı Colvin
-Fallout3	Knight Captain Durga	Silahşor Kaptan Durga	kisi	Knight Yüzbaşı Durga
-Fallout3	Knight Captain Dusk	Silahşor Kaptan Dusk	kisi	Knight Yüzbaşı Dusk
-Fallout3	Knight Captain Gallows	Silahşor Kaptan Gallows	kisi	Knight Yüzbaşı Gallows
-Fallout3	Knight Dillon	Silahşor Dillon	kisi	Knight Dillon
-Fallout3	Knight Finley	Silahşor Finley	kisi	Knight Finley
-Fallout3	Knight Sergeant Wilks	Silahşor Çavuş Wilks	kisi	Knight Çavuş Wilks
+Fallout3	Knight Artemis	Silahşor Artemis	kisi	Knight Artemis|Şövalye Artemis
+Fallout3	Knight Captain Colvin	Silahşor Kaptan Colvin	kisi	Knight Yüzbaşı Colvin|Şövalye Colvin
+Fallout3	Knight Captain Durga	Silahşor Kaptan Durga	kisi	Knight Yüzbaşı Durga|Şövalye Durga
+Fallout3	Knight Captain Dusk	Silahşor Kaptan Dusk	kisi	Knight Yüzbaşı Dusk|Şövalye Dusk
+Fallout3	Knight Captain Gallows	Silahşor Kaptan Gallows	kisi	Knight Yüzbaşı Gallows|Şövalye Gallows
+Fallout3	Knight Dillon	Silahşor Dillon	kisi	Knight Dillon|Şövalye Dillon
+Fallout3	Knight Finley	Silahşor Finley	kisi	Knight Finley|Şövalye Finley
+Fallout3	Knight Sergeant Wilks	Silahşor Çavuş Wilks	kisi	Knight Çavuş Wilks|Şövalye Wilks
 Fallout3	Knock Knock	Knock Knock	kisi	
 Fallout3	L'Enfant Plaza	L'Enfant Plaza	yer	L'Enfant Meydanı
 Fallout3	L. O. B. Enterprises Secure-Case	L. O. B. Şirketleri Güvenlik Çantası	esya	L. O. B. İşletmeleri Güvenli-Kılıf
@@ -2837,7 +2835,7 @@ Fallout3	Lil' Tyke Playhouse	Lil' Tyke Oyun Evi	yer	Küçük Tyke Oyun Evi
 Fallout3	Lincoln Memorial Poster	Lincoln Anıtı Posteri	esya	
 Fallout3	Lincoln's Hat	Lincoln'ün Şapkası	esya	
 Fallout3	Lincoln's Repeater	Lincoln'ün Tekrarlayıcısı	esya	Lincoln'ün Yenileyicisi
-Fallout3	Linden's Outcast Power Armor	Linden'in Serseri Güç Zırhı	esya	Linden'in Dışlanmış Güç Zırhı
+Fallout3	Linden's Outcast Power Armor	Linden'in Sürgün Güç Zırhı	esya	Linden'in Dışlanmış Güç Zırhı|Linden'in Serseri Güç Zırhı
 Fallout3	List of "recruits" for Paradise Falls	Cennet Şelaleleri'ne "Katılanların" Listesi	esya	Paradise Falls için "askerlerin" listesi
 Fallout3	Listening Post	Dinleme Noktası	yer	
 Fallout3	Little Lamplight	Little Lamplight	yer	Küçük Lamba Işığı
@@ -2873,7 +2871,7 @@ Fallout3	Lunch Meat Casserole Recipe	Salamlı Güveç Tarifi	esya	Öğle Yemeği
 Fallout3	Lunchbox	Öğle Yemeği Kutusu	esya	Öğle Çantası
 Fallout3	Lying, Congressional Style	Kongre Tarzı Yalan	esya	Yalan Söyleme, Kongre Tarzı
 Fallout3	Lyons' Pride Power Armor	Lyons Pride Güç Zırhı	esya	Lyons'un Gurur Güç Zırhı
-Fallout3	M199 Assault Rifle	M199 Saldırı Tüfeği	esya	M199 Taarruz Tüfeği
+Fallout3	M199 Assault Rifle	M199 Taarruz Tüfeği	esya	M199 Taarruz Tüfeği|M199 Saldırı Tüfeği
 Fallout3	MDPL Mass Relay Station	MDPL Kütle Röle İstasyonu	yer	MDPL Kütle Aktarma İstasyonu
 Fallout3	MDPL-21 Power Station	MDPL-21 Güç İstasyonu	yer	MDPL-21 Enerji Santrali
 Fallout3	MPLX "Novasurge" Prototype Plasma Pistol	MPLX "Novasurge" Prototip Plazma Tabanca	esya	
@@ -3077,12 +3075,12 @@ Fallout3	One-Stop Shopping for Devices	Cihazlar İçin Tek Durakta Alışveriş	
 Fallout3	Orange Mentats	Portakallı Mentats	esya	Turuncu Mentatlar
 Fallout3	Orders	Emirler	esya	Siparişler
 Fallout3	Our Lady of Hope Hospital 2nd Lvl	Umut Hanım Hastanesi 2. Kat	yer	Our Lady of Hope Hastanesi 2. Seviye
-Fallout3	Outcast Outpost	Serseri Karakolu	yer	Dışlanmış Üs
-Fallout3	Outcast Power Armor	Serseri Güç Zırhı	esya	Dışlanmış Güç Zırhı
-Fallout3	Outcast Power Helmet	Serseri Güç Kaskı	esya	Outcast Güç Kaskı
-Fallout3	Outcast Recon Armor	Serseri Gözcü Zırhı	esya	Dışlanmış Keşif Zırhı
-Fallout3	Outcast Recon Helmet	Serseri Gözcü Kaskı	esya	Outcast Keşif Kaskı
-Fallout3	Outcast Scribe Robe	Serseri Kâtip Cübbesi	esya	Outcast Yazman Cübbesi
+Fallout3	Outcast Outpost	Sürgün Karakolu	yer	Dışlanmış Üs|Serseri Karakolu
+Fallout3	Outcast Power Armor	Sürgün Güç Zırhı	esya	Dışlanmış Güç Zırhı|Serseri Güç Zırhı
+Fallout3	Outcast Power Helmet	Sürgün Güç Kaskı	esya	Outcast Güç Kaskı|Serseri Güç Kaskı
+Fallout3	Outcast Recon Armor	Sürgün Gözcü Zırhı	esya	Dışlanmış Keşif Zırhı|Serseri Gözcü Zırhı
+Fallout3	Outcast Recon Helmet	Sürgün Gözcü Kaskı	esya	Outcast Keşif Kaskı|Serseri Gözcü Kaskı
+Fallout3	Outcast Scribe Robe	Sürgün Kâtip Cübbesi	esya	Outcast Yazman Cübbesi|Serseri Kâtip Cübbesi
 Fallout3	Outhouse	Tuvalet	esya	Ek Bina
 Fallout3	Outpost	Karakol	yer	
 Fallout3	Overseer Mack	Yönetici Mack	kisi	Overseer Mack
@@ -3249,7 +3247,6 @@ Fallout3	Raider Sadist Armor	Yağmacı Sadist Zırhı	esya	Haydut Sadist Zırhı
 Fallout3	Raider Throwdown Armor	Yağmacı Yıkıcı Zırhı	esya	Yağmacı Düşürme Zırhı
 Fallout3	Raider Wastehound Helmet	Yağmacı Tazı Kaskı	esya	Yağmacı Wastehound Kaskı
 Fallout3	Raiders at Bridge Checkpoint	Yağmacılar Köprü Kontrol Noktasında	grup	
-Fallout3	Railway Rifle	Demiryolu Tüfeği	esya	
 Fallout3	Railway Spikes	Demiryolu Çivileri	esya	Demiryolu Kazıkları
 Fallout3	Rake	Tırmık	esya	Çapa
 Fallout3	Ranger Battle Armor	Koruyucu Savaş Zırhı	esya	Korucu Savaş Zırhı
@@ -3309,7 +3306,7 @@ Fallout3	Resconstructed Audio Log 13.13	Yeniden Oluşturulmuş Ses Kaydı 13.13	
 Fallout3	Resconstructed Audio Log 31.13	Yeniden Oluşturulmuş Ses Kaydı 31.13	esya	Yeniden Oluşturulan Ses Günlüğü 31.13
 Fallout3	Resconstructed Audio Log 40.26	Yeniden Oluşturulmuş Ses Kaydı 40.26	esya	Yeniden Oluşturulan Ses Günlüğü 40.26
 Fallout3	Research Dept. Safe Key	Araştırma Bölümü Kasa Anahtarı	esya	Araştırma Bölümü Kasası Anahtarı
-Fallout3	Research Note - Enclave Armor	Araştırma Notu - Muhalif Zırhı	esya	Araştırma Notu - Enclave Zırhı
+Fallout3	Research Note - Enclave Armor	Araştırma Notu - Enclave Zırhı	esya	Araştırma Notu - Enclave Zırhı|Araştırma Notu - Muhalif Zırhı
 Fallout3	Research Note - Laser Rifle	Araştırma Notu - Lazer Tüfek	esya	Araştırma Notu - Lazer Tüfeği
 Fallout3	Research Note - Missile Launcher	Araştırma Notu - Roket Atar	esya	Araştırma Notu - Füze Fırlatıcı
 Fallout3	Research Note - Plasma Rifle	Araştırma Notu - Plazma Tüfek	esya	Araştırma Notu - Plazma Tüfeği
@@ -3326,9 +3323,9 @@ Fallout3	Rivet City Council Minutes	Rivet Şehri Meclisi Tutanakları	esya	Rivet
 Fallout3	Rivet City Historical Record	Rivet Şehri: Tarihi Kayıt	esya	Rivet City Tarihi Kayıtları
 Fallout3	Rivet City Market	Rivet Şehri Pazarı	yer	Rivet City Pazarı
 Fallout3	Rivet City Mission Report	Rivet Şehri Görev Raporu	esya	Rivet City Görev Raporu
-Fallout3	Rivet City Security	Rivet Şehri Güvenliği	kisi	Rivet City Security
-Fallout3	Rivet City Security Helmet	Rivet Şehri Güvenlik Kaskı	esya	Rivet City Security Kask
-Fallout3	Rivet City Security Uniform	Rivet Şehri Güvenlik Üniforması	esya	Rivet City Security Üniforması
+Fallout3	Rivet City Security	Rivet City Güvenliği	kisi	Rivet City Security|Rivet Şehri Güvenliği
+Fallout3	Rivet City Security Helmet	Rivet City Güvenlik Kaskı	esya	Rivet City Security Kask|Rivet Şehri Güvenlik Kaskı
+Fallout3	Rivet City Security Uniform	Rivet City Güvenlik Üniforması	esya	Rivet City Security Üniforması|Rivet Şehri Güvenlik Üniforması
 Fallout3	Rivet City Supply Trunk	Rivet Şehri Malzeme Sandığı	esya	Rivet City Malzeme Sandığı
 Fallout3	Road Rascal Leather Armor	Yol Haydudu Deri Zırhı	esya	Yol Rascal Deri Zırhı
 Fallout3	RobCo Comptroller Orientation	RobCo Denetleyici Yönlendirmesi	esya	RobCo Kontrolör Oryantasyonu
@@ -3688,7 +3685,7 @@ Fallout3	Trench Knife	Savaş Bıçağı	esya	Siper Bıçağı
 Fallout3	Tri-beam Laser Rifle	Üç Işınlı Lazer Tüfek	esya	Üç Işınlı Lazer Tüfeği
 Fallout3	Tribal Garb	Kabile Kıyafeti	esya	Kabile Giysisi
 Fallout3	Tribal Power Armor	Kabile Güç Zırhı	esya	Kabilesel Güç Zırhı
-Fallout3	Trigger	Trigger	kisi	Tetik
+Fallout3	Trigger	Trigger	tam	Tetik
 Fallout3	Trinnie's Key	Trinnie'nin Anahtarı	esya	Trinnie'in Anahtarı
 Fallout3	Tripwire	Tuzak Teli	esya	Tripwire
 Fallout3	Trog Research	Trog Araştırması	esya	
@@ -3717,7 +3714,7 @@ Fallout3	Unidentified Material	Tanımlanamayan Madde	esya
 Fallout3	Unit Leader Log	Birim Lideri Kaydı	esya	Birim Lideri Günlüğü
 Fallout3	Uptown	Uptown	yer	Şehir Merkezi
 Fallout3	Urinal	Pisuar	esya	Çiş Kovası
-Fallout3	Utility	Tesis	yer	Yardımcı
+Fallout3	Utility	Tesis	tam	Yardımcı
 Fallout3	Utility Door	Bakım Kapısı	kapi	Çok Amaçlı Kapı
 Fallout3	Utility Gate	Bakım Kapısı	esya	Hizmet Kapısı
 Fallout3	Utility Tunnels	Servis Tünelleri	yer	Yardımcı Tüneller
@@ -3755,7 +3752,7 @@ Fallout3	Wanted: Trustworthy Surgeon - Transcript	Aranıyor: Güvenilir Cerrah -
 Fallout3	Wanted; Person of Interest	Aranıyor; Şüpheli Kişi	esya	Aranan; İlgili Kişi
 Fallout3	Wardrobe	Gardırop	esya	Dolap
 Fallout3	Warhead Storage Key	Savaş Başlığı Depo Anahtarı	esya	
-Fallout3	Warren	Kalabalık Ev	yer	Warren
+Fallout3	Warren	Kalabalık Ev	tam	Warren
 Fallout3	Warrington Trainyard	Warrington Tren İstasyonu	yer	Warrington Tren Bahçesi
 Fallout3	Waste Disposal	Atık İmha	yer	Atık Bertarafı
 Fallout3	Wasteland Captive	Çorak Topraklı Esir	kisi	Çorak Arazi Esir
@@ -3826,7 +3823,7 @@ Fallout3	Worn Slave Outfit	Eski Köle Kıyafeti	esya
 Fallout3	Wrecked Seatub	Batık Tekne	yer	Harap Olmuş Deniz Tankı
 Fallout3	X277 "Viper" Magnetic Rail Cannon	X277 "Viper" Manyetik Raylı Top	esya	X277 "Viper" Manyetik Ray Topu
 Fallout3	XVB02 "Vertibird" Prototype	XVB02 "Vertibird" Prototipi	esya	
-Fallout3	Xuanlong Assault Rifle	Xuanlong Saldırı Tüfeği	esya	Xuanlong Taarruz Tüfeği
+Fallout3	Xuanlong Assault Rifle	Xuanlong Taarruz Tüfeği	esya	Xuanlong Taarruz Tüfeği|Xuanlong Saldırı Tüfeği
 Fallout3	Yao Guai Den	Yao Guai Yuvası	yer	Yao Guai Mağarası
 Fallout3	Yao Guai Den Note	Yao Guai Yuvası Notu	esya	Yao Guai Mağarası Notu
 Fallout3	Yao Guai Meat	Yao Guai Eti	esya	Yao Guai Meat
@@ -3835,3 +3832,23 @@ Fallout3	Young's Key	Young'ın Anahtarı	esya
 Fallout3	YumYum Deviled Eggs	YumYum Şeytan Yumurtaları	esya	YumYum Şeytan Yumurtası
 Fallout3	ZAX Panel	ZAX Paneli	esya	ZAX Panel
 Fallout3	Zimmer's Hotel Door	Zimmer'ın Otel Kapısı	kapi	Zimmer'in Otel Kapısı
+Fallout4	General Atomics	General Atomics	grup	Genel Atomics|Genel Atomik
+Fallout3	General Atomics	General Atomics	grup	Genel Atomics|Genel Atomik
+Fallout4	X-01 Jet Pack	X-01 Jet Paketi	esya	X-01 Sırt Roketi
+Fallout3	Enclave	Enclave	grup	Muhalifler|Muhalif|Enklave|Enklav
+Fallout4	Enclave	Enclave	grup	Enklave|Enklav
+Fallout3	Assault Rifle	Taarruz Tüfeği	esya	
+Fallout3	Railway Rifle	Demiryolu Tüfeği	esya	
+Fallout4	Assault Rifle	Taarruz Tüfeği	esya	
+Fallout4	Railway Rifle	Demiryolu Tüfeği	esya	
+Fallout3	Outcast	Sürgün	grup	Serseri|Dışlanmış
+Fallout3	Outcasts	Sürgünler	grup	Serseriler|Dışlanmışlar
+Fallout3	The Mall	The Mall	yer	
+Fallout3	Falls Church	Falls Church	yer	Falls Kilisesi|Kilise Şelalesi
+Fallout4	Broadsider	Broadsider	esya	
+Fallout4	Bond	Tahvil	esya	
+Fallout4	Bureau	Çekmeceli Dolap	esya	
+Fallout3	Beacon Switch	İşaret Vericisi Şalteri	esya	
+Fallout3	Knight	Silahşor	esya	Şövalye
+Fallout4	Nuka-Cade	Nuka-Cade	yer	Nuka-Ardıç
+Fallout3	Overseer	Yönetici	grup	Gözetmen|GÖZETMEN|İdareci
