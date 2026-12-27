@@ -67,40 +67,39 @@ namespace BethesdaTrTranslator.App
         }
 
         /// <summary>
-        /// Oyun izleme turunda çağrılır. Değişiklik yoksa yalnız dosya tarihine bakar. Yeni satırlar oyun açıkken de çevrilir (yalnız kendi
-        /// hafızamıza); oyun dosyası her zaman oyun kapalıyken yazılır.
+        /// Oyun izleme turunda çağrılır. Değişiklik yoksa yalnız dosya tarihine bakar. Herhangi bir oyun açıkken ne çeviri yapılır ne dosya yazılır:
+        /// arkada çalışan çeviri oyunu yavaşlatıyordu (27.12.2026).
         /// </summary>
         private async Task KeepOnlineTurkishAsync(string install, bool running)
         {
-            if (_onlineBusy || _isClosing || App.IsPreview || !OnlineTurkish.IsInstalled(_appDataRoot)) return;
+            if (_onlineBusy || _isClosing || App.IsPreview || running || !OnlineTurkish.IsInstalled(_appDataRoot)) return;
             _onlineBusy = true;
+            var stop = _onlineCts = new CancellationTokenSource();
             try
             {
-                if (!running)
+                var (result, report) = await Task.Run(() => OnlineTurkish.Keep(install, _appDataRoot, force: _onlineFresh));
+                if (result == OnlineTurkish.KeepResult.Renewed)
                 {
-                    var (result, report) = await Task.Run(() => OnlineTurkish.Keep(install, _appDataRoot, force: _onlineFresh));
-                    if (result == OnlineTurkish.KeepResult.Renewed)
-                    {
-                        AppendLog($"Fallout 76: Türkçe metinler oyunun güncel sürümüne göre yenilendi (%{report!.Texts.Percent:0.0}; {report.Texts}).");
-                        if (!_onlineFresh) _onlineTranslated = default; // oyun güncellendi: yeni satırlar beklemeden çevrilir
-                        _onlineFresh = false;
-                    }
-                    if (result == OnlineTurkish.KeepResult.Busy) return;
-                    if (await Task.Run(() => OnlineCovers.Keep(install, _appDataRoot))) AppendLog("Fallout 76: Türkçe dergi kapakları Quick Configuration listesinde hazır; Deploy deyince oyuna girer.");
+                    AppendLog($"Fallout 76: Türkçe metinler oyunun güncel sürümüne göre yenilendi (%{report!.Texts.Percent:0.0}; {report.Texts}).");
+                    if (!_onlineFresh) _onlineTranslated = default; // oyun güncellendi: yeni satırlar beklemeden çevrilir
+                    _onlineFresh = false;
                 }
+                if (result == OnlineTurkish.KeepResult.Busy) return;
+                if (await Task.Run(() => OnlineCovers.Keep(install, _appDataRoot))) AppendLog("Fallout 76: Türkçe dergi kapakları Quick Configuration listesinde hazır; Deploy deyince oyuna girer.");
                 if (_translationJobs.Count > 0 || DateTime.UtcNow - _onlineTranslated < TimeSpan.FromMinutes(30)) return;
                 _onlineTranslated = DateTime.UtcNow;
                 var glossary = new TurkishGlossary();
                 glossary.LoadEmbeddedForFamily(GameFamily.Fallout76);
                 using var translator = new KeylessOnlineTranslator();
-                int count = await Task.Run(() => OnlineTurkish.TranslateWaitingAsync(install, _appDataRoot, translator, OnlineLinesPerRound, glossary, CancellationToken.None));
+                int count = await Task.Run(() => OnlineTurkish.TranslateWaitingAsync(install, _appDataRoot, translator, OnlineLinesPerRound, glossary, stop.Token));
                 if (count > 0) { _onlineFresh = true; _onlineTranslated = default; } // sıradaki tur beklemeden gelir, bitince yarım saatte bire iner
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Net.Http.HttpRequestException or OperationCanceledException)
             { _onlineTranslated = DateTime.UtcNow; } // Steam dosyayı yazıyor ya da internet yok: sonraki turda denenir
-            finally { _onlineBusy = false; }
+            finally { _onlineCts = null; _onlineBusy = false; }
         }
 
+        private CancellationTokenSource? _onlineCts;
         private bool _onlineFresh; // hafızada oyuna henüz yazılmamış yeni çeviri var
     }
 }

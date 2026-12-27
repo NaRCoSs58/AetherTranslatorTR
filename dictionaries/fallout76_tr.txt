@@ -290,3 +290,282 @@ T-51 Commonwealth	T-51 Commonwealth
 Samuel	Samuel
 Home	Ev
 Nuka	Nuka
+# Etkinlik, faaliyet ve günlük görev adları: anlamlı ve ekrana sığacak kadar kısa.
+Event: Defend <Alias=AttackLocation>	Etkinlik: Savunma - <Alias=AttackLocation>
+Event: Retake <Alias=AttackLocation>	Etkinlik: Geri Alma - <Alias=AttackLocation>
+Event: <Alias.Race=SwarmName> Swarm	Etkinlik: <Alias.Race=SwarmName> Sürüsü
+Activity: Powering Up <Alias=PowerPlantTitleNameLocation>	Faaliyet: Enerji - <Alias=PowerPlantTitleNameLocation>
+Enclave Activity: A Real Blast - <Alias=TargetLocationActual>	Enclave: Büyük Patlama - <Alias=TargetLocationActual>
+Activity: <Alias.Race=Alpha> Horde: <Alias=Region>	Faaliyet: <Alias.Race=Alpha> Sürüsü - <Alias=Region>
+Enclave Activity: Dropped Connection - <Alias=ParentLocation>	Enclave: Kopan Bağlantı - <Alias=ParentLocation>
+Enclave Activity: Bots on Parade	Enclave: Robot Geçidi
+Public Event	Açık Etkinlik
+Public Events	Açık Etkinlikler
+Public Event Quests	Açık Etkinlik Görevleri
+Daily: Ecological Balance	Günlük: Ekolojik Denge
+Event: The Battle that Never Was	Etkinlik: Hiç Yaşanmamış Savaş
+Daily: Heart of the Enemy	Günlük: Düşmanın Kalbi
+Event: Campfire Tales	Etkinlik: Kamp Ateşi Hikâyeleri
+Activity: Back on the Beat	Faaliyet: Devriyeye Dönüş
+Activity: Patrol Duty	Faaliyet: Devriye Nöbeti
+Activity: Riding Shotgun	Faaliyet: Yolda Koruma
+Event: Fasnacht Day	Etkinlik: Karnaval Günü
+Daily: Retirement Plan	Günlük: Emeklilik Planı
+I need to find the "Dross Toss" booth. I'm not sure what this will entail but it sounds different.	"Hurda Atışı" kabinini bulmam gerek. Bunun neye yol açacağından emin değilim ama kulağa farklı geliyor.
+I need to go find some contest called the "Lucky Mucker" and calibrate it. It doesn't sound too appealing.	"Şanslı Kazıcı" adında bir yarışma bulup kalibre etmem gerekiyor. Kulağa pek çekici gelmiyor.
+After dumping enough recyclable electronics into the machine, another error triggered something the automated system called "Scorched Earth" protocols, and now an Asset Denial Robot is trying to destroy the sole functioning generator. I'd better destroy the robot before it takes the whole thing down.	Yeterince geri dönüştürülebilir elektroniği makineye boşalttıktan sonra, başka bir hata otomatik sistemin "Kavrulmuş Toprak" protokolleri adlı bir şeyi tetikledi ve şimdi bir Varlık Reddi Robotu, işleyen tek jeneratörü yok etmeye çalışıyor. Her şeyi mahvetmeden önce robotu yok etsem iyi olacak.
+Warning: Authentication failure. "Scorched Earth" Protocols engaged.	Uyarı: Kimlik doğrulama hatası. "Kavrulmuş Toprak" Protokolleri devreye girdi.
+Play Time	Oyun Vakti
+Event: Barnyard Brawl	Etkinlik: Çiftlik Kavgası
+Daily: Someone To Talk To	Günlük: Dertleşecek Biri
+Daily: Queen of the Hunt	Günlük: Avın Kraliçesi
+Daily: Strange Brew	Günlük: Tuhaf İçki
+Magnum Opus	Başyapıt
+Daily: Buried with Honor	Günlük: Onurla Gömülenler
+Daily: Trick or Treat?	Günlük: Şeker mi Şaka mı?
+Event: The Glowing Swamp	Etkinlik: Parlayan Bataklık
+The Black Box	Kara Kutu
+Event: Race for the Presidency	Etkinlik: Başkanlık Yarışı
+Daily: Dross Toss	Günlük: Hurda Atışı
+Event: Welcoming Committee	Etkinlik: Karşılama Komitesi
+Event: Jail Break	Etkinlik: Hapisten Kaçış
+Daily: Lucky Mucker	Günlük: Şanslı Kazıcı
+Daily: The Chow Line	Günlük: Yemek Kuyruğu
+One Violent Night	Şiddetli Bir Gece
+Daily: Mistaken Identity	Günlük: Yanlış Kimlik
+Daily: Play Time	Günlük: Oyun Vakti
+Daily: Idle Explosives	Günlük: Başıboş Patlayıcılar
+Event: Uranium Fever	Etkinlik: Uranyum Humması
+Guided Meditation	Rehberli Meditasyon
+The Glowing Swamp	Parlayan Bataklık
+Daily: Big Game Hunter	Günlük: Büyük Av Avcısı
+Event: A Mine of Her Own	Etkinlik: Kendine Ait Bir Maden
+Project Beanstalk	Fasulye Sırığı Projesi
+Event: Super Mutant Invasion	Etkinlik: Süper Mutant İstilası
+Mistaken Identity	Yanlış Kimlik
+Complete the Daily Quest "Target Rich Environment"	"Hedefi Bol Bölge" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Dross Toss"	"Hurda Atışı" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Mistaken Identity"	"Yanlış Kimlik" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Lucky Mucker"	"Şanslı Kazıcı" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Play Time"	"Oyun Vakti" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Queen of the Hunt"	"Avın Kraliçesi" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Idle Explosives"	"Başıboş Patlayıcılar" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Big Game Hunter"	"Büyük Av Avcısı" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Pass the Buck"	"Topu Başkasına At" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Buried with Honor"	"Onurla Gömülenler" Günlük Görevini Tamamlayın
+Complete the Daily Quest "The Chow Line"	"Yemek Kuyruğu" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Ecological Balance"	"Ekolojik Denge" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Thrill of the Grill"	"Izgara Keyfi" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Waste Not"	"İsraf Etme" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Cop a Squatter"	"Bir İşgalci Yakala" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Heart of the Enemy"	"Düşmanın Kalbi" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Strange Brew"	"Tuhaf İçki" Günlük Görevini Tamamlayın
+Complete the Event "Line in the Sand"	"Kırmızı Çizgi" Etkinliğini Tamamlayın
+Complete the Event "The Battle that Never Was"	"Hiç Yaşanmamış Savaş" Etkinliğini Tamamlayın
+Complete the Activity "The Messenger"	"Haberci" Faaliyetini Tamamlayın
+Complete the Activity "Patrol Duty"	"Devriye Nöbeti" Faaliyetini Tamamlayın
+Complete the Activity "Grafton Day"	"Grafton Günü" Faaliyetini Tamamlayın
+Complete the Activity "Back on the Beat"	"Devriyeye Dönüş" Faaliyetini Tamamlayın
+Complete the Activity "Irrational Fear"	"Mantıksız Korku" Faaliyetini Tamamlayın
+Complete the Activity "Manhunt"	"İnsan Avı" Faaliyetini Tamamlayın
+Complete the Event "Dogwood Die Off"	"Kızılcıkların Ölümü" Etkinliğini Tamamlayın
+Complete the Event "Swarm of Suitors"	"Talip Sürüsü" Etkinliğini Tamamlayın
+Complete the Activity "Jail Break"	"Hapisten Kaçış" Faaliyetini Tamamlayın
+Complete the Event "A Mine of Her Own"	"Kendine Ait Bir Maden" Etkinliğini Tamamlayın
+Complete the Activity "Battle Bot"	"Savaş Robotları" Faaliyetini Tamamlayın
+Complete the Event "Lode Baring"	"Maden Damarı" Etkinliğini Tamamlayın
+Complete the Activity "Breach and Clear"	"Gir ve Temizle" Faaliyetini Tamamlayın
+Complete the Activity "Monster Mash"	"Canavar Eğlencesi" Faaliyetini Tamamlayın
+Complete the Event "Uranium Fever"	"Uranyum Humması" Etkinliğini Tamamlayın
+Complete the Activity "Surface to Air"	"Yerden Havaya" Faaliyetini Tamamlayın
+Complete the Event "One Violent Night"	"Şiddetli Bir Gece" Etkinliğini Tamamlayın
+Complete the Event "Guided Meditation"	"Rehberli Meditasyon" Etkinliğini Tamamlayın
+Complete the Event "It's a Trap"	"Bu Bir Tuzak" Etkinliğini Tamamlayın
+Complete the Event "Tea Time"	"Çay Saati" Etkinliğini Tamamlayın
+Complete the Activity "Fly Swatter"	"Sineklik" Faaliyetini Tamamlayın
+Complete the Activity "Death Blossoms"	"Ölüm Çiçekleri" Faaliyetini Tamamlayın
+Complete the Event "The Path to Enlightenment"	"Aydınlanmaya Giden Yol" Etkinliğini Tamamlayın
+Complete the Event "Leader of the Pack"	"Sürü Lideri" Etkinliğini Tamamlayın
+Complete the Activity "Collision Course"	"Çarpışma Rotası" Faaliyetini Tamamlayın
+Complete the Activity "Fertile Soil"	"Verimli Toprak" Faaliyetini Tamamlayın
+Complete the Activity "Always Vigilant"	"Daima Tetikte" Faaliyetini Tamamlayın
+Complete the Activity "Project Beanstalk"	"Fasulye Sırığı Projesi" Faaliyetini Tamamlayın
+Complete the Event "Feed the People"	"Halkı Doyur" Etkinliğini Tamamlayın
+Complete the Event "Race for the Presidency"	"Başkanlık Yarışı" Etkinliğini Tamamlayın
+Complete the Event "The Black Box"	"Kara Kutu" Etkinliğini Tamamlayın
+Complete the Activity "Power Plant"	"Enerji Santrali" Faaliyetini Tamamlayın
+Complete the Activity "AWOL Armaments"	"Firari Silahlar" Faaliyetini Tamamlayın
+Complete the Activity "Census Violence"	"Kanlı Sayım" Faaliyetini Tamamlayın
+Complete the Event "Heart of the Swamp"	"Bataklığın Kalbi" Etkinliğini Tamamlayın
+Complete the Event "Scorched Earth"	"Kavrulmuş Toprak" Etkinliğini Tamamlayın
+Complete the Activity "Protest March"	"Protesto Yürüyüşü" Faaliyetini Tamamlayın
+Complete the Event "Magnum Opus"	"Başyapıt" Etkinliğini Tamamlayın
+Complete the Activity "Distant Thunder"	"Uzak Gök Gürültüsü" Faaliyetini Tamamlayın
+Event: Guided Meditation	Etkinlik: Rehberli Meditasyon
+Event: Tea Time	Etkinlik: Çay Saati
+Event: Feed the People	Etkinlik: Halkı Doyur
+Event: Patrol Duty	Etkinlik: Devriye Nöbeti
+Event: Magnum Opus	Etkinlik: Başyapıt
+Event: Leader of the Pack	Etkinlik: Sürü Lideri
+Event: Power Plant	Etkinlik: Enerji Santrali
+Event: The Black Box	Etkinlik: Kara Kutu
+Event: GQ Horde	Etkinlik: GQ Sürüsü
+Event: Death Blossoms	Etkinlik: Ölüm Çiçekleri
+Event: Protest March	Etkinlik: Protesto Yürüyüşü
+Event: Surface to Air	Etkinlik: Yerden Havaya
+Event: Collision Course	Etkinlik: Çarpışma Rotası
+Event: Manhunt	Etkinlik: İnsan Avı
+Event: Battle Bot	Etkinlik: Savaş Robotları
+Event: Census Violence	Etkinlik: Kanlı Sayım
+Event: AWOL Armaments	Etkinlik: Firari Silahlar
+Event: Breach and Clear	Etkinlik: Gir ve Temizle
+Event: Project Beanstalk	Etkinlik: Fasulye Sırığı Projesi
+Event: Defend Workshop	Etkinlik: Atölyeyi Savun
+Event: The Messenger	Etkinlik: Haberci
+Event: Heart of the Swamp	Etkinlik: Bataklığın Kalbi
+Event: GQ Swarm	Etkinlik: GQ Sürüsü
+Event: Back on the Beat	Etkinlik: Devriyeye Dönüş
+Event: It's a Trap	Etkinlik: Bu Bir Tuzak
+Event: One Violent Night	Etkinlik: Şiddetli Bir Gece
+Event: The Path to Enlightenment	Etkinlik: Aydınlanmaya Giden Yol
+Event: Grafton Day	Etkinlik: Grafton Günü
+Event: Line in the Sand	Etkinlik: Kırmızı Çizgi
+Event: Fly Swatter	Etkinlik: Sineklik
+Event: The Battle That Never Was	Etkinlik: Hiç Yaşanmamış Savaş
+Event: Always Vigilant	Etkinlik: Daima Tetikte
+Event: Lode Baring	Etkinlik: Maden Damarı
+Event: Irrational Fear	Etkinlik: Mantıksız Korku
+Event: Swarm of Suitors	Etkinlik: Talip Sürüsü
+Event: Dogwood Die Off	Etkinlik: Kızılcıkların Ölümü
+Event: Distant Thunder	Etkinlik: Uzak Gök Gürültüsü
+Event: Scorched Earth	Etkinlik: Kavrulmuş Toprak
+Event: Monster Mash	Etkinlik: Canavar Eğlencesi
+Event: Fertile Soil	Etkinlik: Verimli Toprak
+Eviction Notice	Tahliye Bildirimi
+Event: Encryptid	Etkinlik: Şifreli Yaratık
+Project Paradise	Cennet Projesi
+Complete the Event: "The Big Bloom"	"Büyük Çiçeklenme" Etkinliğini Tamamlayın
+Event: The Big Bloom	Etkinlik: Büyük Çiçeklenme
+Daily: Cop a Squatter	Günlük: Bir İşgalci Yakala
+Activity: Breach and Clear	Faaliyet: Gir ve Temizle
+Event: Test Your Metal	Etkinlik: Çeliğini Sına
+Activity: Surface to Air	Faaliyet: Yerden Havaya
+Activity: Protest March	Faaliyet: Protesto Yürüyüşü
+Activity: AWOL Armaments	Faaliyet: Firari Silahlar
+Activity: Monster Mash	Faaliyet: Canavar Eğlencesi
+Activity: Distant Thunder	Faaliyet: Uzak Gök Gürültüsü
+Activity: Collision Course	Faaliyet: Çarpışma Rotası
+Activity: Project Beanstalk	Faaliyet: Fasulye Sırığı Projesi
+Activity: Grafton Day	Faaliyet: Grafton Günü
+Activity: Manhunt	Faaliyet: İnsan Avı
+Activity: Fly Swatter	Faaliyet: Sineklik
+Event: Mischief Night	Etkinlik: Yaramazlık Gecesi
+Complete the event "A Colossal Problem"	"Devasa Bir Sorun" Etkinliğini Tamamlayın
+Complete the Daily Quest "Photo Opportunity"	"Fotoğraf Fırsatı" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Vital Equipment"	"Hayati Ekipman" Günlük Görevini Tamamlayın
+Complete the Daily Quest "Retirement Plan"	"Emeklilik Planı" Günlük Görevini Tamamlayın
+Complete the Daily Quest "The Importance of Communication"	"İletişimin Önemi" Günlük Görevini Tamamlayın
+Complete the Event "Campfire Tales"	"Kamp Ateşi Hikâyeleri" Etkinliğini Tamamlayın
+Complete the Event "Free Range"	"Serbest Otlak" Etkinliğini Tamamlayın
+Complete the Event "Project Paradise"	"Cennet Projesi" Etkinliğini Tamamlayın
+Event: Project Paradise	Etkinlik: Cennet Projesi
+Event: Free Range	Etkinlik: Serbest Otlak
+Event: A Colossal Problem	Etkinlik: Devasa Bir Sorun
+Event: Radiation Rumble	Etkinlik: Radyasyon Kapışması
+Event: Grahm's Meat-Cook	Etkinlik: Grahm'ın Et Ziyafeti
+Test Your Metal	Çeliğini Sına
+Event: Invaders From Beyond	Etkinlik: Öteden Gelen İstilacılar
+Daily: A Better Tomorrow	Günlük: Daha İyi Bir Yarın
+Event: Neurological Warfare	Etkinlik: Nörolojik Savaş
+Event: Dangerous Pastimes	Etkinlik: Tehlikeli Eğlenceler
+Event: Beasts of Burden	Etkinlik: Yük Hayvanları
+Event: Seismic Activity	Etkinlik: Sismik Hareketlilik
+Welcoming Committee	Karşılama Komitesi
+Event: Gearin' Up	Etkinlik: Hazırlık Vakti
+Event: Moonshine Jamboree	Etkinlik: Kaçak İçki Şenliği
+Activity: Battle Bots	Faaliyet: Savaş Robotları
+Activity: Fertile Soil	Faaliyet: Verimli Toprak
+Event: Distinguished Guests	Etkinlik: Seçkin Konuklar
+Kill a Lost during the "Mischief Night" Event	"Yaramazlık Gecesi" etkinliği sırasında bir Kayıp öldür
+Complete the Event "Swarm of Suitors" while wearing Formal Wear	Resmi Kıyafet giyerek "Talip Sürüsü" Etkinliğini tamamlayın
+Complete the Event "Monster Mash" wearing Vault Tec University Clothes	Vault Tec Üniversite Kıyafetleri giyerek "Canavar Eğlencesi" Etkinliğini tamamlayın
+Complete the "Back on the Beat" event	"Devriyeye Dönüş" Etkinliğini Tamamlayın
+Complete the Event "Back on the Beat" while in a Cop Uniform and Cap	Polis Üniforması ve Şapkası giyerken "Devriyeye Dönüş" Etkinliğini tamamlayın
+Complete the Event "Collision Course" while wearing Responder Gear	Yanıtlayıcı Teçhizatı giyerken "Çarpışma Rotası" Etkinliğini tamamlayın
+Complete the Event "Radiation Rumble"	"Radyasyon Kapışması" Etkinliğini Tamamlayın
+Complete the Activity "Riding Shotgun"	"Yolda Koruma" Faaliyetini Tamamlayın
+Event: Riding Shotgun	Etkinlik: Yolda Koruma
+Event: DailyOp	Etkinlik: Günlük Operasyon
+Complete the Event: "Scorched Earth"	"Kavrulmuş Toprak" Etkinliğini Tamamlayın
+Complete the Event: "Primal Cuts"	"Vahşi Etler" Etkinliğini Tamamlayın
+Complete the Event: "Grahm's Meat-Cook"	"Grahm'ın Et Ziyafeti" Etkinliğini Tamamlayın
+Complete the Event: "Radiation Rumble"	"Radyasyon Kapışması" Etkinliğini Tamamlayın
+Complete the Event: "Project Paradise"	"Cennet Projesi" Etkinliğini Tamamlayın
+Complete the Event: "Riding Shotgun"	"Yolda Koruma" Etkinliğini Tamamlayın
+Event: Primal Cuts	Etkinlik: Vahşi Etler
+Complete the Event: "Fasnacht Day"	"Karnaval Günü" Etkinliğini Tamamlayın
+Event: Fasnacht	Etkinlik: Karnaval
+Complete the Event: "The Mothman Equinox"	"Mothman Ekinoksu" Etkinliğini Tamamlayın
+Event: The Mothman Equinox	Etkinlik: Mothman Ekinoksu
+Complete a "Grahm's Meat-Cook" Daily Challenge	"Grahm'ın Et Ziyafeti" Günlük Meydan Okumasını tamamlayın
+Event: Robot Spring Break	Etkinlik: Robotların Bahar Tatili
+Complete the Event: "Invaders From Beyond"	"Öteden Gelen İstilacılar" Etkinliğini Tamamlayın
+Complete the "Invaders From Beyond" Daily Challenge	"Öteden Gelen İstilacılar" Günlük Meydan Okumasını Tamamlayın
+Complete the Event: "Eviction Notice"	"Tahliye Bildirimi" Etkinliğini Tamamlayın
+Complete the Event: "Test Your Metal"	"Çeliğini Sına" Etkinliğini Tamamlayın
+Complete the Event: "Moonshine Jamboree"	"Kaçak İçki Şenliği" Etkinliğini Tamamlayın
+Complete the "Test Your Metal" Daily Challenge	"Çeliğini Sına" Günlük Meydan Okumasını tamamlayın
+Event: Eviction Notice	Etkinlik: Tahliye Bildirimi
+Daily: Waste Not	Günlük: İsraf Etme
+Daily: Pass the Buck	Günlük: Topu Başkasına At
+Daily: Photo Opportunity	Günlük: Fotoğraf Fırsatı
+Daily: Thrill of the Grill	Günlük: Izgara Keyfi
+Tunnel Of Love	Aşk Tüneli
+Complete the Event: "Safe & Sound"	"Sağ Salim" Etkinliğini Tamamlayın
+Complete the Event: "Beasts of Burden"	"Yük Hayvanları" Etkinliğini Tamamlayın
+Event: Safe & Sound	Etkinlik: Sağ Salim
+Complete the Event: "Mischief Night"	"Yaramazlık Gecesi" Etkinliğini Tamamlayın
+Event: Caravan Escort	Etkinlik: Kervan Muhafızlığı
+Event: Tunnel Of Love	Etkinlik: Aşk Tüneli
+Complete the Quest "Welcoming Committee"	"Karşılama Komitesi" Görevini Tamamlayın
+Event: Sinkhole Solutions	Etkinlik: Obruk Çözümleri
+Event: A Feast Fit for a King	Etkinlik: Krallara Layık Ziyafet
+Activity: Irrational Fear	Faaliyet: Mantıksız Korku
+Activity: Death Blossoms	Faaliyet: Ölüm Çiçekleri
+Activity: Leader of the Pack	Faaliyet: Sürü Lideri
+Activity: Census Violence	Faaliyet: Kanlı Sayım
+Activity: Always Vigilant	Faaliyet: Daima Tetikte
+Event: Safe and Sound	Etkinlik: Sağ Salim
+Activity: It's a Trap	Faaliyet: Bu Bir Tuzak
+Event: Most Wanted	Etkinlik: En Çok Arananlar
+Event: Spin The Wheel	Etkinlik: Çarkı Döndür
+Complete the Event "Gearin' Up"	"Hazırlık Vakti" Etkinliğini Tamamlayın
+Complete the Event "Sinkhole Solutions"	"Obruk Çözümleri" Etkinliğini Tamamlayın
+Daily: Target Rich Environment	Günlük: Hedefi Bol Bölge
+Daily: Vital Equipment	Günlük: Hayati Ekipman
+Complete the Event: "Encryptid"	"Şifreli Yaratık" Etkinliğini Tamamlayın
+Complete the Event: "A Colossal Problem"	"Devasa Bir Sorun" Etkinliğini Tamamlayın
+Complete the Event: "Seismic Activity"	"Sismik Hareketlilik" Etkinliğini Tamamlayın
+Complete the Event: "Most Wanted"	"En Çok Arananlar" Etkinliğini Tamamlayın
+Complete the Event: "Tunnel Of Love"	"Aşk Tüneli" Etkinliğini Tamamlayın
+Complete the Event: "Spin The Wheel"	"Çarkı Döndür" Etkinliğini Tamamlayın
+Daily: Big Fish in a Small Pond	Günlük: Küçük Gölde Büyük Balık
+Daily: Fieldhand Needed!	Günlük: Tarla İşçisi Aranıyor!
+Daily: Davie's Secret Mission	Günlük: Davie'nin Gizli Görevi
+Daily: Restock the Armory	Günlük: Cephaneliği Doldur
+Daily: Stewing Over Things	Günlük: Kaynayan Dertler
+Daily: Donations for the Clinic	Günlük: Kliniğe Bağış
+Daily: A Refreshing Outlook	Günlük: Ferahlatıcı Bir Bakış
+Daily: The Importance of Communication	Günlük: İletişimin Önemi
+Spin The Wheel	Çarkı Döndür
+Complete the Event: "Fasnacht Day" with any Pet	"Karnaval Günü" Etkinliğini herhangi bir Evcil Hayvanla tamamlayın
+Kill a Cultist with any Pet during "The Mothman Equinox" Event	"Mothman Ekinoksu" Etkinliği sırasında herhangi bir Evcil Hayvan ile bir Tarikat Üyesini öldür
+Kill a Super Mutant During "Fasnacht Day" with any Pet	"Karnaval Günü" Sırasında Herhangi Bir Evcil Hayvanla Bir Süper Mutantı Öldürün
+Hey there! Got a hankerin' to explore? The Lucky Mucker is the game for you!	Selam! Canın keşfe çıkmak mı istiyor? Şanslı Kazıcı tam sana göre bir oyun!
+Muckin' is hard work. This here Lucky Mucker ain't. Give it a go and see for yerself?	Kazı işi zordur. Şanslı Kazıcı öyle değil. Bir dene de kendin gör, ha?
+Ain't nothin' better than the Lucky Mucker. Them other contests are a way to spend a spell, but they ain't no Lucky Mucker.	Şanslı Kazıcı'dan iyisi yok. Öteki yarışmalarla da vakit geçer ama hiçbiri Şanslı Kazıcı'nın yerini tutmaz.
+Muckin' is hard work. This here Lucky Mucker ain't. Give it a go?	Kazı işi zordur. Şanslı Kazıcı öyle değil. Bir denesene?
+Go to the Dross Toss	Hurda Atışı'na git
+Go to the Lucky Mucker	Şanslı Kazıcı'ya git
+Lucky Mucker Coal	Şanslı Kazıcı Kömürü
+Lucky Mucker Cart	Şanslı Kazıcı Arabası

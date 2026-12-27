@@ -143,6 +143,11 @@ namespace BethesdaTrTranslator.App
                 if (games.Count == 0) return;
                 var before = _runningGame;
                 var now = await Task.Run(() => FindGame(games));
+                if (now != null)
+                {
+                    try { _backgroundCts?.Cancel(); } catch (ObjectDisposedException) { }
+                    _onlineCts?.Cancel();
+                }
                 if (now == null && !_textChecked)
                 {
                     // Yalnız kullanıcı onarımı bir kez istemişse: oyun güncellemesiyle gelen yeni satırlar tabloya eklenir.
@@ -153,7 +158,7 @@ namespace BethesdaTrTranslator.App
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { } // Steam dosyayı yazıyor olabilir; sonraki açılışta denenir
                 }
                 if (games.FirstOrDefault(g => g.Item1.GameType == GameType.Fallout76) is { Item1: not null } f76)
-                    _ = KeepOnlineTurkishAsync(f76.Item2, now?.Item1.GameType == GameType.Fallout76);
+                    _ = KeepOnlineTurkishAsync(f76.Item2, now != null);
                 if (now == null && before == null && !App.IsPreview && DateTime.UtcNow - _presetsChecked > TimeSpan.FromSeconds(30))
                 {
                     _presetsChecked = DateTime.UtcNow;
