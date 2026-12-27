@@ -152,6 +152,13 @@ namespace BethesdaTrTranslator.Core.Deployment
                         });
                         break;
                     }
+                    // Doğrudan Data'ya kurulmuş (yönetici klasörü olmayan) modun menü metni: dosya Data'da durur.
+                    if (!targets.Any(t => t.OutputFile == f) && !seen.Contains(Path.GetFullPath(deployed)) && File.Exists(deployed) &&
+                        plugins.FirstOrDefault(p => !string.IsNullOrEmpty(p.FilePath) && string.IsNullOrEmpty(p.SourceDirectory)) is { } manual)
+                    {
+                        curOwner = manual.FilePath;
+                        Add(new ModInPlaceTarget { OutputFile = f, TargetPath = deployed });
+                    }
                 }
 
             // Translated compiled Papyrus scripts (MCM / menu labels; only proven UI literals were rewritten).
@@ -222,6 +229,13 @@ namespace BethesdaTrTranslator.Core.Deployment
                         LinkedCopies = File.Exists(deployed) ? new[] { deployed } : Array.Empty<string>()
                     });
                     break;
+                }
+                string deployedOnly = Path.Combine(gameDataPath, rel);
+                if (!targets.Any(t => t.OutputFile == f) && !seen.Contains(Path.GetFullPath(deployedOnly)) && File.Exists(deployedOnly) &&
+                    plugins.FirstOrDefault(p => !string.IsNullOrEmpty(p.FilePath) && string.IsNullOrEmpty(p.SourceDirectory)) is { } manualOwner)
+                {
+                    curOwner = manualOwner.FilePath;
+                    Add(new ModInPlaceTarget { OutputFile = f, TargetPath = deployedOnly, IsMenuJson = f.EndsWith(".json", StringComparison.OrdinalIgnoreCase) });
                 }
             }
             return targets;

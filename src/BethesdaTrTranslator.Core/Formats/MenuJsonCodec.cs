@@ -16,9 +16,9 @@ namespace BethesdaTrTranslator.Core.Formats
     {
         private static readonly JsonReaderOptions Options = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
         private static readonly JsonSerializerOptions Plain = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-        private static readonly Regex McmRx = new(@"^MCM\\Config\\[^\\]+\\config\.json$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        private static readonly Regex McmRx = new(@"^MCM\\Config\\[^\\]+\\(?:config|keybinds)\.json$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
         private static readonly Regex StringsRx = new(@"^(?:SKSE|F4SE)\\Plugins\\[^\\]*Strings(?:_EN)?\.json$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
-        private static readonly HashSet<string> McmVisible = new(StringComparer.Ordinal) { "text", "help", "displayName", "pageDisplayName" };
+        private static readonly HashSet<string> McmVisible = new(StringComparer.Ordinal) { "text", "help", "displayName", "pageDisplayName", "desc", "description", "tooltip", "label", "header", "title", "heading" };
         public const string MenuFrameworkIni = @"SKSE\Plugins\SKSEMenuFramework.ini";
 
         public static bool IsMenuJson(string virtualPath) => McmRx.IsMatch(virtualPath) || StringsRx.IsMatch(virtualPath);
@@ -33,8 +33,11 @@ namespace BethesdaTrTranslator.Core.Formats
                 if (Directory.Exists(mcm))
                     foreach (string dir in Directory.GetDirectories(mcm))
                     {
-                        string file = Path.Combine(dir, "config.json");
-                        if (File.Exists(file)) found.Add((Path.Combine("MCM", "Config", Path.GetFileName(dir), "config.json"), file));
+                        foreach (string name in new[] { "config.json", "keybinds.json" })
+                        {
+                            string file = Path.Combine(dir, name);
+                            if (File.Exists(file)) found.Add((Path.Combine("MCM", "Config", Path.GetFileName(dir), name), file));
+                        }
                     }
                 foreach (string sub in new[] { "SKSE", "F4SE" })
                 {

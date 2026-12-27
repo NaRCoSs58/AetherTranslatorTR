@@ -43,6 +43,15 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void Mcm_KeybindsFile_AndDescriptions_AreTranslated()
+        {
+            const string keybinds = @"MCM\Config\MyMod\keybinds.json";
+            Assert.True(MenuJsonCodec.IsMenuJson(keybinds));
+            byte[] src = Encoding.UTF8.GetBytes(@"{""modName"":""MyMod"",""keybinds"":[{""id"":""x"",""desc"":""Open the menu""}]}");
+            Assert.Equal(new[] { "Open the menu" }, MenuJsonCodec.Read(src, keybinds).Select(t => t.Value));
+        }
+
+        [Fact]
         public void FlatStrings_AndBrokenJson()
         {
             Assert.Equal("Mod Control Panel", Assert.Single(MenuJsonCodec.Read(Encoding.UTF8.GetBytes(@"{""a.b"":""Mod Control Panel"",""n"":1}"), Strings)).Value);

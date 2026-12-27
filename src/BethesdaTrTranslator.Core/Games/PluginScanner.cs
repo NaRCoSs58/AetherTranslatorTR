@@ -109,8 +109,8 @@ namespace BethesdaTrTranslator.Core.Games
                         if (txts.Count > 0 && ModMetadata.Read(root).IsTranslationMod) txts.Clear(); // başka dilin çeviri paketi
                         // "config.json" her MCM modunda aynıdır; mod klasörünün adıyla ayrılır.
                         string carrierName = txts.Count == 0 ? string.Empty
-                            : Path.GetFileName(txts[0]).Equals("config.json", StringComparison.OrdinalIgnoreCase)
-                                ? Path.GetFileName(Path.GetDirectoryName(txts[0])) + ".config.json" : Path.GetFileName(txts[0]);
+                            : Path.GetFileName(txts[0]).Equals("config.json", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(txts[0]).Equals("keybinds.json", StringComparison.OrdinalIgnoreCase)
+                                ? Path.GetFileName(Path.GetDirectoryName(txts[0])) + "." + Path.GetFileName(txts[0]) : Path.GetFileName(txts[0]);
                         if (txts.Count > 0 && seenNames.Add(carrierName))
                         {
                             var info = ModMetadata.Read(root);
@@ -417,7 +417,10 @@ namespace BethesdaTrTranslator.Core.Games
                     .Distinct(StringComparer.OrdinalIgnoreCase));
                 AddPapyrusScriptText(looseRoots, archiveScripts, encoding, workspace,
                     modsOnly ? dataPath : null, pluginList.Where(p => string.IsNullOrEmpty(p.SourceDirectory)).Select(p => p.FilePath).ToList());
-                AddModTranslationFiles(looseRoots, archiveModTranslations, workspace, dataPath);
+                // Mod yöneticisi klasörü olmayan (doğrudan Data'ya kurulmuş) modların menü / MCM dosyaları da Data'da durur.
+                bool manualMods = modsOnly && pluginList.Any(p => string.IsNullOrEmpty(p.SourceDirectory));
+                var uiRoots = manualMods ? new[] { dataPath }.Concat(looseRoots).ToList() : looseRoots;
+                AddModTranslationFiles(uiRoots, archiveModTranslations, workspace, dataPath, manualMods);
             }
 
             int totalPlugins = pluginList.Count;
@@ -775,7 +778,8 @@ namespace BethesdaTrTranslator.Core.Games
             IReadOnlyList<string> looseRoots,
             IReadOnlyDictionary<string, (string Archive, byte[] Bytes)> archived,
             ExtractionWorkspace workspace,
-            string dataRoot)
+            string dataRoot,
+            bool dataHoldsMods = false)
         {
             var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in archived)
@@ -794,7 +798,7 @@ namespace BethesdaTrTranslator.Core.Games
                 }
 
                 // F4SE/SKSE eklenti metinleri: yalnızca mod klasörlerinde (oyunun Data klasöründe değil; orası ana oyun çevirisi).
-                if (string.Equals(Path.GetFullPath(root).TrimEnd('\\'), Path.GetFullPath(dataRoot).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                if (!dataHoldsMods && string.Equals(Path.GetFullPath(root).TrimEnd('\\'), Path.GetFullPath(dataRoot).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
                     continue;
                 foreach (string sub in new[] { "F4SE", "SKSE" })
                 {
@@ -810,7 +814,7 @@ namespace BethesdaTrTranslator.Core.Games
                 }
             }
 
-            AddMenuJsonFiles(looseRoots, workspace, dataRoot);
+            AddMenuJsonFiles(looseRoots, workspace, dataRoot, dataHoldsMods);
 
             foreach (var kv in files.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
             {
@@ -841,11 +845,11 @@ namespace BethesdaTrTranslator.Core.Games
         }
 
         /// <summary>Oyun içi mod yöneticilerinin JSON menüleri (MCM Helper, Fallout 4 MCM, SKSE Menu Framework).</summary>
-        private static void AddMenuJsonFiles(IReadOnlyList<string> looseRoots, ExtractionWorkspace workspace, string dataRoot)
+        private static void AddMenuJsonFiles(IReadOnlyList<string> looseRoots, ExtractionWorkspace workspace, string dataRoot, bool dataHoldsMods = false)
         {
             foreach (string root in looseRoots)
             {
-                if (string.Equals(Path.GetFullPath(root).TrimEnd('\\'), Path.GetFullPath(dataRoot).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                if (!dataHoldsMods && string.Equals(Path.GetFullPath(root).TrimEnd('\\'), Path.GetFullPath(dataRoot).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
                     continue;
                 foreach (var (rel, file) in MenuJsonCodec.FindIn(root))
                 {
