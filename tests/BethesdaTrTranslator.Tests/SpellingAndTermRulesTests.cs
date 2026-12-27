@@ -1,4 +1,4 @@
-using BethesdaTrTranslator.Core.Automation;
+﻿using BethesdaTrTranslator.Core.Automation;
 using BethesdaTrTranslator.Core.Games;
 using BethesdaTrTranslator.Core.Models;
 using BethesdaTrTranslator.Core.Translation;
@@ -20,8 +20,8 @@ namespace BethesdaTrTranslator.Tests
         public void Spelling_KeepsNamesFoundInEnglish() => Assert.Equal("Micheal geldi.", SpellingFixer.Fix("Micheal geldi.", "Micheal is here."));
 
         [Theory]
-        [InlineData("Watch out for Mirelurks.", "Mirelurklara dikkat et.", "Bataklık Yengeçlerine dikkat et.")]
-        [InlineData("Keep the Mirelurks away.", "Mirelurk'ları uzak tut.", "Bataklık Yengeçlerini uzak tut.")]
+        [InlineData("Watch out for Mirelurks.", "Bataklık Yengeçlerine dikkat et.", "Mirelurk'lara dikkat et.")]
+        [InlineData("Keep the Mirelurks away.", "Bataklık Yengeçlerini uzak tut.", "Mirelurk'ları uzak tut.")]
         [InlineData("Gunners?", "Silahşörler mi?", "Silahşorlar mı?")]
         [InlineData("Elder Maxson?", "Elder Maxson mi?", "Kadim Maxson mu?")]
         [InlineData("Go to Diamond City.", "Diamond City'ye git.", "Elmasşehir'e git.")]
@@ -113,12 +113,27 @@ namespace BethesdaTrTranslator.Tests
 
         [Theory]
         [InlineData("Train Car", "Eğitim Arabası", "Tren Vagonu")]
-        [InlineData("Vault 114", "Kazı 114", "Sığınak 114")]
+        [InlineData("Vault 114", "Kazı 114", "Vault 114")]
         [InlineData("INV", "ENVA.", "EŞYA")]
         [InlineData("HP", "SP", "HP")]
         [InlineData("To: All", "[T]Kime: Herkes", "Kime: Herkes")]
         [InlineData("Uranium Barrels", "Uranyum Fıçıları", "Uranyum Fıçıları")]
         public void Fallout4_place_names_and_pipboy_labels(string english, string turkish, string expected) =>
             Assert.Equal(expected, BethesdaTrTranslator.Core.Performance.Fallout4Terms.Fix(english, turkish));
+
+        // 27.12.2026: Fallout 3 ve 4'te Vault, Deathclaw, Mirelurk özgün; Sentry Bot "Bekçibot".
+        [Theory]
+        [InlineData(GameType.Fallout4, "Get back to the Vault!", "Sığınağa dön!", "Vault'a dön!")]
+        [InlineData(GameType.Fallout4, "Vault 111 is sealed.", "Sığınak 111 mühürlü.", "Vault 111 mühürlü.")]
+        [InlineData(GameType.Fallout3, "He left the Vault.", "Sığınaktan ayrıldı.", "Vault'tan ayrıldı.")]
+        [InlineData(GameType.Fallout4, "Vault-Tec's plan", "Sığınak-Tec'in planı", "Vault-Tec'in planı")]
+        [InlineData(GameType.Fallout4, "A Deathclaw!", "Bir Ölümpençesi!", "Bir Deathclaw!")]
+        [InlineData(GameType.Fallout3, "Deathclaws ahead.", "İleride Ölümpençeleri var.", "İleride Deathclaw'ları var.")]
+        [InlineData(GameType.Fallout4, "Mirelurk meat", "Bataklık Yengeci eti", "Mirelurk eti")]
+        [InlineData(GameType.Fallout3, "Destroy the Sentry Bot.", "Nöbetçi Bot'u yok et.", "Bekçibotu yok et.")]
+        [InlineData(GameType.FalloutNV, "A Deathclaw!", "Bir Ölümpençesi!", "Bir Ölümcülpençe!")]
+        [InlineData(GameType.Fallout4, "Stay in the shelter.", "Sığınakta kal.", "Sığınakta kal.")]
+        public void OriginalNames_StayOriginalInFallout3And4(GameType game, string english, string turkish, string expected) =>
+            Assert.Equal(expected, FalloutTermUnifier.Fix(english, turkish, game));
     }
 }

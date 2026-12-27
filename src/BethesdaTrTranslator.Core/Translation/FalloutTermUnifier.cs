@@ -14,7 +14,13 @@ namespace BethesdaTrTranslator.Core.Translation
 
         // Fallout 4 ailesinin yer ve grup adları başka bir yamadan geldiği için kendi listesi ("terim4:") vardır.
         private static readonly Lazy<List<Rule>> Rules = new(() => Load("terim:"));
-        private static readonly Lazy<List<Rule>> Fallout4Rules = new(() => Load("terim4:"));
+        private static readonly Lazy<List<Rule>> Fallout4Rules = new(() => Load("terim4:").Concat(Load("ozgun:")).ToList());
+        // Fallout 3, New Vegas listesini paylaşır; özgün kalan adlarda ("ozgun:") New Vegas'ın karşılığı uygulanmaz.
+        private static readonly Lazy<List<Rule>> Fallout3Rules = new(() =>
+        {
+            var original = Load("ozgun:");
+            return Rules.Value.Where(r => !original.Any(o => r.English.ToString() == o.English.ToString())).Concat(original).ToList();
+        });
 
         private static List<Rule> Load(string prefix)
         {
@@ -29,7 +35,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 else if (key.StartsWith(prefix, StringComparison.Ordinal) && key.IndexOf('|') is > 0 and var bar)
                 {
                     string bad = string.Join('|', key[(bar + 1)..].Split(',').OrderByDescending(b => b.Length).Select(Regex.Escape));
-                    list.Add(new Rule(Rx($@"(?i)(?<!\p{{L}}){Regex.Escape(key[prefix.Length..bar])}s?(?!\p{{L}})"), Rx($@"(?<![\p{{L}}'\-{(prefix == "terim4:" ? @"\[" : "")}])(?:{bad})('?)([a-zçğıöşü]*)(?![\p{{L}}'])"), good.TrimEnd('*'), good.EndsWith('*'), false));
+                    list.Add(new Rule(Rx($@"(?i)(?<!\p{{L}}){Regex.Escape(key[prefix.Length..bar])}s?(?!\p{{L}})"), Rx($@"(?<![\p{{L}}'\-{(prefix == "terim:" ? "" : @"\[")}])(?:{bad})('?)([a-zçğıöşü]*)(?![\p{{L}}'])"), good.TrimEnd('*'), good.EndsWith('*'), false));
                 }
             }
             return list;
@@ -44,7 +50,7 @@ namespace BethesdaTrTranslator.Core.Translation
             bool four = game == GameType.Fallout4;
             // Vegas ve Fallout 3 seçeneklerinde "[Attack] ..." tuş değil, saldırı cevabıdır.
             if (!four && text.StartsWith("[Attack] ", StringComparison.Ordinal)) text = "[Saldır] " + text[9..];
-            foreach (var rule in (four ? Fallout4Rules : Rules).Value)
+            foreach (var rule in (four ? Fallout4Rules : game == GameType.Fallout3 ? Fallout3Rules : Rules).Value)
             {
                 if (!rule.Turkish.IsMatch(text) || !rule.English.IsMatch(english)) continue;
                 text = rule.Turkish.Replace(text, m =>

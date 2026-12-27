@@ -1,4 +1,4 @@
-# Mod betiklerindeki ekran yazıları: İngilizce<SEKME>Türkçe. \n = satır sonu. Kenar boşlukları programda geri eklenir.
+﻿# Mod betiklerindeki ekran yazıları: İngilizce<SEKME>Türkçe. \n = satır sonu. Kenar boşlukları programda geri eklenir.
 # Birleştirilen cümle parçaları Türkçe söz dizimine uyacak biçimde yazılmıştır (ör. "X has learned Y" -> "X şunu öğrendi: Y").
 Days	Gün
 Your spouse has been away for	Eşinin uzakta kaldığı süre:
@@ -3713,8 +3713,6 @@ terim4:Commonwealth|İngiliz Milletler Topluluğu,Bağımsız Devletler Toplulu�
 terim4:Ghouls|Ghouls,Gulyabaniler,Ghoullar	Hortlaklar
 terim4:Ghoul|Ghoul,Gulyabani	Hortlak
 terim4:ghoul|gulyabani	hortlak
-terim4:Mirelurks|Mirelurklar,Mirelurk'lar	Bataklık Yengeçleri*
-terim4:Mirelurk|Mirelurk	Bataklık Yengeci*
 terim4:Minutemen|Minutemen,Dakikalar	Fedailer
 terim4:Minuteman|Minuteman,Dakika Adamı	Fedai
 terim4:Gunners|Gunners,Nişancılar,Topçular,Silahşörler,Gunnerlar,Gunner'lar	Silahşorlar
@@ -3734,8 +3732,6 @@ terim4:Brahmin|Brahmin	Angus
 terim4:Overboss|Overboss	Patron
 terim4:Nuka-Cola|Nuka-Cola,Nuka-kola,Nuka Cola	Nuka-Kola
 terim4:Holotape|Holobant	Holoteyp
-terim4:Vault-Tec|Sığınak-tec,Vault-Tec	Sığınak-Tec
-terim4:Vault-tec|Sığınak-tec	Sığınak-Tec
 terim4:Scribe|Scribe,Katip	Kâtip
 ek:Elmasşehir	ir
 ek:Komşuköy	öy
@@ -3743,7 +3739,6 @@ ek:Angus	us
 ek:Handy	i
 ek:Harbor	or
 ek:Nuka-Kola	la
-ek:Sığınak-Tec	ek
 ek:Skyrim	in
 ek:Morrowind	in
 ek:Kaya	a
@@ -6267,10 +6262,20 @@ yer4:U.S.S. Constitution	U.S.S. Constitution
 yer4:USS Constitution	U.S.S. Constitution
 yer4:Union's Hope Cathedral	Birliğin Umudu Katedrali
 yer4:University Credit Union	Üniversite Kredi Birliği
-yer4:Vault 114	Sığınak 114
+yer4:Vault 114	Vault 114
 yer4:Warren Theater	Warren Tiyatrosu
 yer4:West Everett Estates	Batı Everett Siteleri
 yer4:Westing Estate	Westing Malikânesi
 yer4:Wicked Shipping Fleet Lockup	Wicked Nakliyat Deposu
 yer4:Wilson Atomatoys Corporate HQ	Wilson Atomoyuncak Genel Merkezi
 yer4:Wixon's Shovel Museum	Wixon'ın Kürek Müzesi
+# 27.12.2026 (kullanıcı): Fallout 3 ve Fallout 4'te bu adlar özgün kalır (yamalardaki gibi). "ozgun:" satırları yalnız bu iki oyunda uygulanır.
+ozgun:Vault-Tec|Sığınak-Tec,Sığınak-tec	Vault-Tec
+ozgun:Vault|Sığınak,Sığınağ	Vault
+ozgun:Deathclaw|Ölümpençesi,Ölümpençe,Ölümcülpençe,Ölüm Pençesi,Ölüm Pençe,Ölüm pençesi,Ölüm pençe	Deathclaw
+ozgun:Mirelurk|Bataklık Yengeci,Bataklık Yengeç,Bataklık Yengec	Mirelurk
+ozgun:Sentry Bot|Nöbetçi Bot,Nöbetçi bot,Nöbetçibot,Sentry Bot	Bekçibot
+ek:Vault	volt
+ek:Vault-Tec	tek
+ek:Deathclaw	klo
+ek:Mirelurk	lark
