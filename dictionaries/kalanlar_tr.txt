@@ -1069,3 +1069,5 @@ O=	Halis Amber Helmet	Halis Kehribar Miğfer
 O=	Bleakers Way Grubu	Bleaker's Way Grubu
 F=	Nackt Dirty Armor hinzugef�gt.	Kirli Nackt zırhı eklendi.
 F=	Nackt Clean Armor hinzugef�gt.	Temiz Nackt zırhı eklendi.
+F~	Our Lady of Hope Hastanesini	Umut Meryem Hastanesini
+F=	The Ron buradan gidiyor!	The Ron kaçar!
