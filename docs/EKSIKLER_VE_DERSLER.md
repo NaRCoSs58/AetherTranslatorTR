@@ -423,3 +423,4 @@ Bütün iş tek oturumda. Sıra: (1) Skyrim kaydı yüklenince siyah ekran/donma
 - Yöntem: metin için menü dosyamızdaki `sunucu_yazilari.txt` listesi. Yeni haber çıkınca listeye satır eklenir.
 - [ ] Kayıt koruması (kullanıcı, 27.12): online olmayan bütün oyunlarda oyundan önce kayıt yedeği, eksik mod uyarısı, mod kaldırmadan önce uyarı.
 - [x] Unofficial Fallout 4 Patch: 18.631 satır kuruldu (yedek `ModBackups\20261227_094339_938`); oyunda görülmedi.
+- [ ] Haber resmi denemesi (kullanıcı onayladı, 27.12): yalnız `FO76_PetTrainer_DeluxeBundle_1920x870_01.dds` Türkçe yazıldı (`tools/fallout76_ekran/haber_resmi.py`), `manifest` değişmedi; yedek `Yedekler\FO76_haber_resmi_20261227`. Yeni dosyanın SHA256 başı 253CA0FA1871. Oyundan sonra dosya hâlâ aynıysa oyun geri çevirmiyor demektir.
