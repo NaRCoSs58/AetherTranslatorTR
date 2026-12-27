@@ -467,6 +467,12 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Theory]
+        [InlineData("Taboo Tattoos", "Seküler Dövmeler", "Tabu Dövmeler")]
+        [InlineData("Tales of a Junktown Jerky Vendor", "Bir Junktown Jerky Satıcısının Hikayeleri", "Junktown'lı Kuru Et Satıcısının Öyküleri")]
+        [InlineData("Holiday Gift", "Tatil Hediyesi", "Yılbaşı Hediyesi")]
+        [InlineData("Devil Vault Girl Head", "Şeytan Vault Kız Kafası", "Şeytan Vault Girl Kafası")]
+        [InlineData("Lady Liberty Prime Paint", "Lady Liberty Prime Boya", "Lady Liberty Prime Boyası")]
+        [InlineData("Red Paint", "Kırmızı Boya", "Kırmızı Boya")]
         [InlineData("Suppressed Barrel", "Bastırılmış Namlu", "Susturuculu Namlu")]
         [InlineData("LMG Vicious .308 Receiver", "LMG Kısır .308 Alıcı", "LMG Vahşi .308 Gövde")]
         [InlineData("Super Sledge Firm Grip Mod", "Süper Kızak Firma Kabza Modu", "Süper Balyoz Sağlam Kabza Modu")]
@@ -487,8 +493,8 @@ namespace BethesdaTrTranslator.Tests
         [InlineData("-<mag>% Damage from Robots", "-<mag> Robotlardan Alınan Hasar", "-%<mag> Robotlardan Alınan Hasar")]
         [InlineData("Fallout 1st", "Fallout 1.", "Fallout 1st")]
         [InlineData("Move C.A.M.P.", "K.A.M.P.'ı Taşı", "C.A.M.P.'ı Taşı")]
-        [InlineData("Happy Holidays! Emote", "Mutlu Tatiller! ifade", "Mutlu Tatiller! İfadesi")]
-        [InlineData("Happy Holidays Frame", "Mutlu Tatiller Çerçeve", "Mutlu Tatiller Çerçevesi")]
+        [InlineData("Happy Holidays! Emote", "Mutlu Tatiller! ifade", "Mutlu Yıllar! İfadesi")]
+        [InlineData("Happy Holidays Frame", "Mutlu Tatiller Çerçeve", "Mutlu Yıllar Çerçevesi")]
         [InlineData("+15% Damage", "+%15 Hasar", "+%15 Hasar")]
         public void OnlineTurkishKeepsPercentSigns(string en, string tr, string expected) => Assert.Equal(expected, ItemTerms.Fix(en, tr));
 

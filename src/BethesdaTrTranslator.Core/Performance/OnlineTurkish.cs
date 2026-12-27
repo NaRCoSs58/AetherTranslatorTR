@@ -361,7 +361,7 @@ namespace BethesdaTrTranslator.Core.Performance
                 CopyOver(live, kept);
             }
             var put = tables.ToDictionary(t => @"strings\" + t.Key, t => t.Value, StringComparer.OrdinalIgnoreCase);
-            foreach (var (path, bytes) in PackFiles(install, memory).Where(f => f.Path.StartsWith(@"interface\", StringComparison.OrdinalIgnoreCase))) put[path] = bytes;
+            foreach (var (path, bytes) in PackFiles(install, app, memory).Where(f => f.Path.StartsWith(@"interface\", StringComparison.OrdinalIgnoreCase))) put[path] = bytes;
             foreach (var (path, bytes) in Screens(install, app)) put[path] = bytes;
             string key = Sha(Utf8.GetBytes(Signature(kept) + string.Join("|", put.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + Sha(p.Value)))));
             if (ours && key == state.ArchiveKey) { state.ArchiveSeen = Signature(live); return; }
@@ -481,13 +481,13 @@ namespace BethesdaTrTranslator.Core.Performance
         {
             lock (Gate)
             {
-                byte[] pack = Ba2Writer.Write(PackFiles(install, LoadMemory(app)));
+                byte[] pack = Ba2Writer.Write(PackFiles(install, app, LoadMemory(app)));
                 Replace(PackPath(app), pack);
                 return PackPath(app);
             }
         }
 
-        private static List<(string Path, byte[] Bytes)> PackFiles(string install, Dictionary<string, Dictionary<uint, Row>> memory)
+        private static List<(string Path, byte[] Bytes)> PackFiles(string install, string app, Dictionary<string, Dictionary<uint, Row>> memory)
         {
             var files = new List<(string, byte[])>();
             string data = Path.Combine(install, "Data");
@@ -509,6 +509,8 @@ namespace BethesdaTrTranslator.Core.Performance
                     if (line.Key != null && table != null && table.TryGetValue(MenuId(line.Key), out var row) && row.English == line.Value && row.Turkish.Length > 0) turkish[line.Index] = row.Turkish;
                 files.Add((@"interface\" + Menu, InterfaceTextCodec.Write(lines, turkish, safe: Same)));
             }
+            // Mağaza ve haber ekranı yalnız metin arşivine konunca oyun kendi arşivindekini gösterdi; ekran modları bu paketteki listeden okunur.
+            files.AddRange(Screens(install, app));
             return files;
         }
 
@@ -519,13 +521,13 @@ namespace BethesdaTrTranslator.Core.Performance
             var archives = Directory.GetFiles(data, PackName + "*.ba2");
             var folders = Directory.Exists(mods) ? Directory.GetDirectories(mods, PackName + "*") : Array.Empty<string>();
             if (archives.Length == 0 && folders.Length == 0 && !File.Exists(PackPath(app))) return;
-            var files = PackFiles(install, memory);
+            var files = PackFiles(install, app, memory);
             byte[] pack = Ba2Writer.Write(files);
             Replace(PackPath(app), pack);
             foreach (string archive in archives) Replace(archive, pack);
             foreach (string folder in folders)
                 foreach (var (path, bytes) in files)
-                    if (File.Exists(Path.Combine(folder, path))) Replace(Path.Combine(folder, path), bytes);
+                    if (Directory.Exists(Path.GetDirectoryName(Path.Combine(folder, path)))) Replace(Path.Combine(folder, path), bytes);
         }
 
         // Menü anahtarlarında büyük küçük harf ayrıdır: "$All" ile "$ALL" iki ayrı satırdır.

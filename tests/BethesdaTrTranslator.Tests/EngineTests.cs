@@ -617,6 +617,16 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void SwfTurkishFontPatcher_AddsMissingLatinLetters_ToEnglishOnlyFont()
+        {
+            // Fallout 76'nın mağaza etiket fontunda Ü yoktu: "SÜRE" ekranda "S RE" okunuyordu.
+            var (patched, report) = SwfTurkishFontPatcher.PatchTurkishGlyphs(BuildSyntheticSwfWithDefineFont3("CGIOSUcgiosu"));
+            Assert.Equal(12, report.GlyphsInjected);
+            Assert.True(SwfTurkishFontPatcher.ValidateStructure(patched));
+            Assert.False(SwfTurkishFontPatcher.PatchTurkishGlyphs(patched).Report.WasModified);
+        }
+
+        [Fact]
         public void TagProtector_ProtectsAndRestoresSkyrimTokens()
         {
             string orig = "<Alias=Player> deals <mag> damage in [pagebreak]\nLevel %d!";
@@ -2208,10 +2218,10 @@ namespace BethesdaTrTranslator.Tests
             return ms.ToArray();
         }
 
-        private static byte[] BuildSyntheticSwfWithDefineFont3()
+        private static byte[] BuildSyntheticSwfWithDefineFont3(string letters = "GISgisÇç")
         {
             // Base glyphs: 'G', 'I', 'S', 'g', 'i', 's', 'Ç', 'ç'
-            ushort[] baseCodes = { 'G', 'I', 'S', 'g', 'i', 's', 'Ç', 'ç' };
+            ushort[] baseCodes = letters.Select(c => (ushort)c).ToArray();
             byte[] boxShape = BuildBoxShapeBytes(100, -700, 600, 0);
             byte[] twoContourShape = BuildTwoContourShapeBytes();
 

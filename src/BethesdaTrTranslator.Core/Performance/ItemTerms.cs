@@ -85,6 +85,21 @@ namespace BethesdaTrTranslator.Core.Performance
             Text("Rifle", @"\bRifle\b", @"\bRifle Hasarını\b", "Tüfek Hasarını"),
             Text("Flair", @"\bFlair\b", @"\b(?:Flair|Yeteneği)\b", "Süsü"),
             Text("Blue", "^Blue (?!Devil|Ridge)", @"^Blue\b", "Mavi"),
+
+            // Dergi adları: kapaktaki yazıyla aynı
+            Text("Astoundingly", "Astoundingly Awesome Tales", @"(?:Şaşırtıcı [Dd]erecede (?:Müthiş|Harika) (?:Masallar|Öyküler|Hik[aâ]yeler)|Harika Distopyalar)", "İnanılmaz Harika Öyküler"),
+            Text("Taboo", "Taboo Tattoos", @"\b(?:Seküler|Tabu) Dövmeler(?:i\b)?", "Tabu Dövmeler"),
+            Text("Picket Fences", "^Picket Fences", @"^(?:Kazık |Bahçe )?Çitler(?:i\b)?", "Ahşap Çitler"),
+            Text("Total Hack", "Total Hack", @"\bToplam Hack\b", "Total Hack"),
+            Text("Junktown", "Tales of a Junktown Jerky Vendor", @"(?:Bir Junktown Jerky|Junktown'un Salak) Satıcısının Hik[aâ]yeleri", "Junktown'lı Kuru Et Satıcısının Öyküleri"),
+            Text("Jerky", @"\bJerky\b", @"\bSarsıntılı\b", "Kuru Eti"),
+
+            // Fallout'ta "Holiday" yılbaşıdır, tatil değil
+            Text("Holiday", @"^[^\n]{0,80}\bHappy Holidays\b", @"\bMutlu Tatiller\b", "Mutlu Yıllar"),
+            Text("Holiday", @"^(?!.*[Vv]acation)[^\n]{0,80}\bHolidays?\b[^\n]{0,80}$", @"\bTatil(?:i|ler|leri)?\b", "Yılbaşı"),
+            Text("Vault Girl", @"\bVault Girl\b", @"\b(?:(?:Vault|Sığınak) Kız[ıi]?|Kasa Kızı|Kız Kasa)\b", "Vault Girl"),
+            Text("Vault Boy", @"\bVault Boy\b", @"\b(?:Vault|Sığınak) Çocu(?:k|ğu)\b", "Vault Boy"),
+            Text("Ghoul", @"\bGhouls?\b", @"\bGulyabani\b", "Hortlak"),
         };
 
         public static string Fix(string english, string turkish)
@@ -102,7 +117,7 @@ namespace BethesdaTrTranslator.Core.Performance
             // Biçimli iletilerde "%%" yüzde işareti demektir; tek "%" ile "%30 daha" motorun dolduracağı alan sanılabilir.
             if (english.Contains("%%", StringComparison.Ordinal) && !turkish.Contains("%%", StringComparison.Ordinal)) turkish = Regex.Replace(turkish, @"%(?=\d+(?![\d.]*[fdsi]\b))", "%%");
             foreach (var (en, tr) in Endings) // mağaza ürünü: "Mutlu Tatiller! ifade" → "Mutlu Tatiller! İfadesi"
-                if (english.EndsWith(" " + en, StringComparison.Ordinal))
+                if (english.EndsWith(" " + en, StringComparison.Ordinal) && (en is "Emote" or "Frame" || english.Count(c => c == ' ') > 1)) // "Kırmızı Boya" sıfat tamlamasıdır, ek almaz
                     foreach (string end in new[] { " " + en, " " + tr[..^2], " " + char.ToLower(tr[0], Tr) + tr[1..^2] })
                         if (turkish.EndsWith(end, StringComparison.Ordinal)) { turkish = turkish[..^end.Length] + " " + tr; break; }
             turkish = turkish.Replace("K.A.M.P", "C.A.M.P", StringComparison.Ordinal); // kullanıcının kararı: özgün yazılış kalır
@@ -111,7 +126,7 @@ namespace BethesdaTrTranslator.Core.Performance
             return turkish;
         }
 
-        private static readonly (string, string)[] Endings = { ("Emote", "İfadesi"), ("Frame", "Çerçevesi") };
+        private static readonly (string, string)[] Endings = { ("Emote", "İfadesi"), ("Frame", "Çerçevesi"), ("Uniform", "Üniforması"), ("Paint", "Boyası"), ("Skin", "Kaplaması") };
         private static readonly System.Globalization.CultureInfo Tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
     }
 }

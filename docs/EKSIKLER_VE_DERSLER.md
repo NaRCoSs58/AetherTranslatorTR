@@ -349,11 +349,13 @@ Ders: bir oyun açıkken `LeftoverTests` içindeki iki deneme başarısız olur;
 
 ## 27.12.2026: Fallout 76 ikinci oyun denemesi, eksik listesi
 Türkçe olanlar: mağaza alt şeridi, sol menü, ürün sayfası düğmeleri, haber başlığı.
-- [ ] YAZI TİPİ: mağaza etiketlerinde Ü çizilmiyor ("SINIRLI S?RE! 17 G?N", "SADECE ?YELER"). Bütün Türkçe harfler denetlenecek.
-- [ ] "SADECE ÜYELER" → "SADECE V.I.P." (kullanıcının önerisi; diğer önerisi "Ayrıcalıklardan Faydalan").
+- [x] YAZI TİPİ (düzeltildi, oyunda bakılacak; mağazanın etiket fontunda ç ö ü hiç yoktu, yama yalnız ğ ı ş İ ekliyordu): mağaza etiketlerinde Ü çizilmiyor ("SINIRLI S?RE! 17 G?N", "SADECE ?YELER"). Bütün Türkçe harfler denetlenecek.
+- [x] "SADECE ÜYELER" → "SADECE V.I.P." (kullanıcının önerisi; diğer önerisi "Ayrıcalıklardan Faydalan").
 - [ ] Haberler (sağ köşe ve T ekranı): Happy Holidays, Holiday Scorched, Seasonal Fish - Winter, RobCo Christmas Bundle, Pet Trainer Bundle and Deathclaw Pet Bundle ve açıklamaları.
 - [ ] Mağaza ürün adları (RobCo Christmas Bundle, Mountain Base Shelter, Mechanical Feline Bundle...), NEW etiketi, ürün açıklamaları, "İçerir" sonrası öğe adları.
 - [ ] Afiş yazıları: Christmas with RobCo, Battle for Anchorage, Greatest Hits, Weekend Sale, S.P.E.C.I.A.L Free and Special Offers.
 - [ ] YASAL UYARI: "C.A.M.P. ITEMS APPEAR WHILE IN C.A.M.P. MODE."
 - [ ] Fallout 1st tanıtım ekranı: bütün yazılar ve madde listesi (resim içinde olan varsa ayrıca yazılacak).
 - [ ] Dergi kapakları: FO4 modundaki çeviriler anlam olarak bozuk (Awesome Tales "Distopyalar", Jerky Vendor "Salak Satıcı", Taboo Tattoos "Dövmeleri", Picket Fences "Kazık Çitler", argo ve uydurma cümleler). 94 kapak İngilizce aslıyla yan yana bakıldı; yazılar oyunun asıl kapağından yeniden çizilecek, dergi adları metin tablosunda da aynı olacak.
+- Mağaza/haber ekranı neden İngilizce kaldı: adların çoğu listede vardı, buna rağmen ekranda İngilizceydi; yamalı ekran dosyası metin arşivinden okunmuyor olmalı. 27.12'de ayrıca AetherTR_Arayuz paketine kondu (ekran modlarının okunduğu liste). Oyunda görülmeden kesin sayılmaz; belirti: köşedeki "NEW" etiketi "YENİ" olduysa ekran dosyamız okunuyor demektir.
+- Sunucudan gelen yazılar tools/fallout76_ekran/sunucu_yazilari.txt içinde; yeni paket/haber çıkınca buraya satır eklenip yap.py çalıştırılır.

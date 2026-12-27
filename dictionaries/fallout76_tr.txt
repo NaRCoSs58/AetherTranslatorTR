@@ -270,3 +270,19 @@ Magazine effects last 20% longer.	Dergi etkileri %20 daha uzun sürer.
 Drink Purified Water	Arıtılmış Su İç
 Plan: Gauss Shotgun Swift Magazine	Plan: Gauss Av Tüfeği Seri Şarjör
 Hogwash. You tellin' me some peashooter's gonna cause more bodily harm than a Super Sledge?	Saçmalık. Bana oyuncak gibi bir tabancanın Süper Balyoz'dan daha çok can yakacağını mı söylüyorsun?
+RobCo Mall Santa	RobCo AVM Noel Babası
+Candy Cane Velvet Ropes	Şeker Bastonlu Kadife Kordon
+Santa's Slay Paint	Noel Baba Katliamı Boyası
+Santa's Slay Power Armor Paint	Noel Baba Katliamı Güç Zırhı Boyası
+Waving Santa	El Sallayan Noel Baba
+Military Intel Uniform	Askerî İstihbarat Üniforması
+Miniature Ghoul Vault Girl Statue	Minyatür Hortlak Vault Girl Heykeli
+Stack of Chems Set	Kimyasal Yığını Seti
+Toxic Gooler Cooler	Zehirli Gooler Soğutucusu
+"Armed"	"Silahlı"
+Vault 94 Frame	Vault 94 Çerçevesi
+Vault Boy University Statue	Vault Boy Üniversite Heykeli
+Vault Boy University Statue Head	Vault Boy Üniversite Heykeli Kafası
+Umpire of the Apocalypse Outfit	Kıyamet Hakemi Kıyafeti
+Ranger Armor	Ranger Zırhı
+Deathclaw Pet	Evcil Deathclaw

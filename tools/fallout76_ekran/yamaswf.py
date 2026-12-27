@@ -26,7 +26,21 @@ def shards(P):
     o=['\n']*SH
     for (a,b),(e,t) in sorted(K.items()): o[a%SH]+=f'{a}_{b}\t'+t.replace('\r','').replace('\n','\u00b6').replace('\t',' ')+'\n'
     print('entries',len(K),'collisions',len(bad),'chars',sum(map(len,o))); return o
-def patch(f,P,sites,out):
+def labels(b,L):
+    # sabit etiketler: DefineEditText icindeki baslangic yazisi
+    n=b[8]>>3; p=8+(5+4*n+7)//8+4; o=bytearray(b[:p]); done={}
+    while p<len(b):
+        s=p; h=struct.unpack_from('<H',b,p)[0]; p+=2; t=h>>6; l=h&63
+        if l==63: l=struct.unpack_from('<I',b,p)[0]; p+=4
+        x=b[p:p+l]; p+=l
+        if t==37:
+            for e,w in L.items():
+                for u,v in ((b'>'+e.encode()+b'<',b'>'+w.encode('utf8')+b'<'),(b'\0'+e.encode()+b'\0',b'\0'+w.encode('utf8')+b'\0')):
+                    if (u[:1]==b'>' and u in x) or (u[:1]==b'\0' and x.endswith(u)): x=x.replace(u,v); done[e]=done.get(e,0)+1
+            o+=struct.pack('<HI',(t<<6)|63,len(x))+x
+        else: o+=b[s:p]
+    print('etiket',done); return bytes(o)
+def patch(f,P,sites,out,L=None):
     d,b,T,A=load(sp+f'\\swf76\\{f}.swf'); t,q,k,l,s=A[0]; raw=b[s:q+k+l]; a=ABC(raw)
     meth=[m for m,n in a.names.items() if n=='GlobalFunc$.TrimZeros'][0]
     used=[1 for bd in a.bodies.values() for _,n,v in a.dis(bd['code']) for x in v if isinstance(x,str) and x.startswith('TrimZeros#')]; assert not used
@@ -138,7 +152,7 @@ def patch(f,P,sites,out):
     na=ns+raw[a.p_str_end:a.p_bodies]+nb; chk=ABC(na); assert len(chk.bodies)==len(a.bodies)
     for m in a.border:
         if m not in bodies: assert chk.bodies[m]['code']==a.bodies[m]['code']
-    body=b[q+k:s]+na; nt=struct.pack('<HI',(82<<6)|63,len(body))+body; nbuf=b[:q]+nt+b[q+k+l:]; nbuf=nbuf[:4]+struct.pack('<I',len(nbuf))+nbuf[8:]
+    body=b[q+k:s]+na; nt=struct.pack('<HI',(82<<6)|63,len(body))+body; nbuf=b[:q]+nt+b[q+k+l:]; nbuf=labels(nbuf,L) if L else nbuf; nbuf=nbuf[:4]+struct.pack('<I',len(nbuf))+nbuf[8:]
     open(out,'wb').write(b'C'+nbuf[1:8]+zlib.compress(nbuf[8:],9)); load(out); print(f,'ok',os.path.getsize(out)); return chk,meth
 def run(a,m,s):  # kucuk yorumlayici: yalniz bu islev
     code=a.bodies[m]['code']; I=a.dis(code); at={q:i for i,(q,_,_) in enumerate(I)}; L={0:'G',1:s}; st=[]; i=0; n_=0
