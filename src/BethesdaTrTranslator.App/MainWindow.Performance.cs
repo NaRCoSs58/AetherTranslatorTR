@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using BethesdaTrTranslator.Core.Deployment.Health;
 using BethesdaTrTranslator.Core.Games;
 using BethesdaTrTranslator.Core.Models;
 using BethesdaTrTranslator.Core.Performance;
@@ -205,8 +206,9 @@ namespace BethesdaTrTranslator.App
                 }
                 if (now is { } opened)
                 {
-                    await EnsureMonitorAsync();
                     string install = games.First(g => g.Item1 == opened.Item1).Item2;
+                    _ = BackupSavesAsync(opened.Item1, install); // program dışından (Vortex vb.) açılan oyun; beklenmez, destek gecikmesin
+                    await EnsureMonitorAsync();
                     var settings = await Task.Run(() => BestSettings.Current(opened.Item1.GameType, install, null, _hardware?.Now()));
                     _recorder = new SessionRecorder(settings, _hardware?.MainGpu, DateTime.Now, _hardware?.Now().CardKey);
                     if (CrashCatcher.Start(opened.Item1.GameType, install, _appDataRoot, opened.Item2) is { } catcher) _ = ReportCrashAsync(catcher, opened.Item1);
@@ -372,15 +374,32 @@ namespace BethesdaTrTranslator.App
                     for (int i = 0; i < 60 && !SteamReady(); i++) await Task.Delay(1000);
                     if (!SteamReady()) { PerfPanel.ShowPlayNote("Steam oturumu açılmadı. Steam'e girip yeniden dene."); return; }
                 }
+                string backupFailed = await BackupSavesAsync(profile, install);
                 Process.Start(new ProcessStartInfo(choice.File, choice.Arguments) { UseShellExecute = true, WorkingDirectory = choice.Folder })?.Dispose();
                 AppendLog($"{profile.DisplayName} başlatıldı: {choice.Label}.");
-                PerfPanel.ShowPlayNote($"Oyun başlatıldı: {choice.Label}." + (measured ? " FPS ölçülüyor." : " FPS ölçümü kapalı."));
+                PerfPanel.ShowPlayNote($"Oyun başlatıldı: {choice.Label}." + (measured ? " FPS ölçülüyor." : " FPS ölçümü kapalı.") + backupFailed);
             }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
             {
                 PerfPanel.ShowPlayNote("Oyun başlatılamadı: " + ex.Message);
             }
             finally { _playing = false; }
+        }
+
+        /// <summary>Oyundan önce kayıt yedeği. Hiçbir hata başlatmayı durdurmaz; alınamadıysa söylenecek cümleyi döndürür.</summary>
+        private async Task<string> BackupSavesAsync(GameProfile profile, string install)
+        {
+            try
+            {
+                if (await Task.Run(() => SaveSafetyService.AutoBackup(profile.GameType, install, _appDataRoot)) is { } backup)
+                    AppendLog($"{profile.DisplayName}: oyundan önce kayıtların yedeklendi ({backup.Files.Count} dosya).");
+                return string.Empty;
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"{profile.DisplayName}: kayıt yedeği alınamadı. {ex.Message}");
+                return " Kayıtlarının yedeği bu sefer alınamadı.";
+            }
         }
 
         private static bool SteamReady()

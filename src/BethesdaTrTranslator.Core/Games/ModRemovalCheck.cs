@@ -21,7 +21,7 @@ namespace BethesdaTrTranslator.Core.Games
                     .Where(f => PluginAutoEnabler.Masters(f, header).Any(own.Contains)).Select(f => Path.GetFileNameWithoutExtension(f)).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToList();
                 var parts = new List<string>();
                 if (needs.Count > 0) parts.Add($"Şu eklentiler bu mod olmadan çalışmaz, oyun açılışta kapanabilir: {string.Join(", ", needs.Take(5))}{(needs.Count > 5 ? $" ve {needs.Count - 5} eklenti daha" : "")}. Önce onları kapat.");
-                string folder = game switch { GameType.SkyrimSE => "Skyrim Special Edition", GameType.Fallout4 => "Fallout4", _ => "" };
+                string folder = LaunchCheck.PluginSaveFolder(game);
                 if (folder.Length > 0 && SaveFacts.Latest(folder, documents) is { } save && save.Plugins.Any(own.Contains))
                     parts.Add($"Son kaydın ({save.Player}, seviye {save.Level}) bu modu kullanıyor. Mod gidince kayıt açılmayabilir; oynamaya bu modsuz başladığın bir kayıtla devam etmen daha güvenli.");
                 return parts.Count > 0 ? string.Join("\n\n", parts) : null;

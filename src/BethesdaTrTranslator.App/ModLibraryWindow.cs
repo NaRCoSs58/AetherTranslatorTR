@@ -487,6 +487,7 @@ public sealed class ModLibraryWindow : Window
 
     /// <summary>Oyun klasörü; mod kapatılmadan önce ona bağlı eklentiler burada aranır.</summary>
     public string InstallPath { get; init; } = string.Empty;
+    public string AppDataRoot { get; init; } = string.Empty;
 
     // Windows'un varsayılan düğmesi üstüne gelince açık maviye döner ve beyaz yazı okunmaz; bu kalıpta renk durumu gösterir.
     private static readonly ControlTemplate FlatButton = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
@@ -560,7 +561,9 @@ public sealed class ModLibraryWindow : Window
         if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(GameCatalog.GetByType(game))) { Say("Oyun açık. Oyunu kapatıp yeniden dene.", MessageBoxImage.Warning); return; }
         if (!vortex && Mo2ModState.IsRunning()) { Say("Mod Organizer 2 açık. Kapatıp yeniden dene; açıkken kendi listesini üstüne yazar.", MessageBoxImage.Warning); return; }
         string? risk = wanted == ModState.On || item.Gone != null || InstallPath.Length == 0 ? null : await Task.Run(() => ModRemovalCheck.Warning(game, InstallPath, mod.Directory));
-        string note = risk == null ? string.Empty : "\n\nDİKKAT: " + risk;
+        bool hasSaves = BethesdaTrTranslator.Core.Deployment.Health.SaveSafetyService.GetSaveDirectory(game) is { } saveFolder && Directory.Exists(saveFolder)
+            && Directory.EnumerateFiles(saveFolder, "*.?ss").Concat(Directory.EnumerateFiles(saveFolder, "*.fos")).Any();
+        string note = risk == null ? string.Empty : "\n\nDİKKAT: " + risk + (hasSaves ? "\n\nDevam edersen önce kayıtlarının yedeği alınır." : string.Empty);
         if (wanted == ModState.Off && risk != null && !Ask($"\"{title}\" devre dışı bırakılsın mı?{note}")) return;
         if (delete && !Ask(vortex
                 ? $"\"{title}\" tamamen silinsin mi?\n\nMod ve indirilen arşivi Vortex'ten silinir. Geri almak için yeniden indirmen gerekir.{note}"
@@ -571,6 +574,12 @@ public sealed class ModLibraryWindow : Window
         _stateBusy = true;
         try
         {
+            if (risk != null && AppDataRoot.Length > 0)
+                try { await Task.Run(() => BethesdaTrTranslator.Core.Deployment.Health.SaveSafetyService.AutoBackup(game, InstallPath, AppDataRoot)); }
+                catch (Exception ex) // yedek alınamadıysa karar kullanıcının
+                {
+                    if (!Ask($"Kayıtlarının yedeği alınamadı: {ex.Message}\n\nYedek olmadan yine de devam edilsin mi?")) return;
+                }
             if (vortex) await VortexStateAsync(item, wanted, delete, game, Say);
             else if (!await Task.Run(() => Mo2State(item, wanted, delete, game))) Say("Mod Organizer 2 listesinde değişiklik yapılamadı.", MessageBoxImage.Warning);
         }
