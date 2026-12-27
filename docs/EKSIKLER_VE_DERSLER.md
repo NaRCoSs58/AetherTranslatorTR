@@ -388,3 +388,7 @@ Bütün iş tek oturumda. Sıra: (1) Skyrim kaydı yüklenince siyah ekran/donma
 - Bozuk nesnenin ait olduğu mod çoğu zaman kurbandır; suçlu, belleği bozan başka bir ek kod olabilir. Tek dökümle suçlu ilan edilmez, kapatarak denenir.
 - Kullanıcı bilgisayardayken yapılan kapatma denemesi geçersizdir: tuşlar karışır, oyunu kullanıcı kapatmış olabilir.
 - Çeviri denetimi: çevrilen eklentide kayıt sayısı, bayraklar ve alt kayıt sırası; betikte metin tablosundan sonraki baytlar asılla aynı olmalı.
+- Skyrim çökmesi: 27.12 09:05'teki çökme dökümünde kayıt yüklenirken SimpleRelationships'in ayar menüsü betiği (`SR_MCM.OnGameReload`) çalışıyordu; hata oyunun betik motorunda. 09:11'de Vortex'ten SimpleRelationships ve RaceMenu kapatıldıktan sonra aynı karakter açıldı ve 09:13'te yeni otomatik kayıt oluştu. RaceMenu'nün de payı var mı ayrıca denenmedi. Kayıt yedeği: `Yedekler\Skyrim_kayit_20261227_090248`.
+- `PlayerDisabledPluginAndItsPatchStayOff` denemesinin düşme nedeni bulundu: Skyrim açıkken program eklenti açmaz; oyun kapalıyken geçer.
+- [x] Fallout 4 (27.12): Commonwealth 54+ satırda düzeldi, ~95 yer adı, Pip-Boy "EŞYA" ve "HP", terminal yazılarının başındaki "[T]" silindi. Power Fist ve Muşta zaten doğruydu. Yedek: `Yedekler\FO4_yazi_*`. Fallout 76'da aynı terimler ve "Çölhisar'da Sağ Kalma Rehberi" adı kapakla eşitlendi.
+- [ ] Fallout 4 terminal ve kitap metinlerinin dili bozuk ("Kanıt KAYDiNi GiREN", "CiSiM"): plan 3.9 ile düzeltilecek. Kayıt koruması ve Vortex "plugin list changed" sorusu bekliyor.
