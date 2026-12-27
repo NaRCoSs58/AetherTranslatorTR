@@ -33,9 +33,10 @@ namespace BethesdaTrTranslator.Core.Translation
 
         public static string Clean(string english, string text, GameType? game = null)
         {
+            if (game is { } n && FalloutTermUnifier.TryName(english, n, out string name)) return name;
             text = RuneText(PlainPunctuation(BookCover.Fix(english, ModUiLabels.ApplyPatches(english, FalseFriends(english, text)))));
             text = AngleNotes.Apply(text);
-            if (FalloutTermUnifier.Applies(game)) text = FalloutTermUnifier.Fix(english, text, game!.Value);
+            if (game is { } t) text = FalloutTermUnifier.Fix(english, text, t);
             if (game == GameType.Fallout4) text = Performance.Fallout4Terms.Fix(english, text);
             if (game is { } g) text = LeftoverRules.For(g).Fix(text);
             if (text == PlainPunctuation(english)) return text;
