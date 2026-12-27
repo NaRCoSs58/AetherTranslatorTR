@@ -903,3 +903,169 @@ S~	Umana'e	Umana'ya
 S~	Umana'in	Umana'nın
 S~	Ari'in	Ari'nin
 S~	Yag'in	Yag'ın
+F=	VDSG Catalog No.	VDSG Katalog No:
+F=	VDSG Katalog No.	VDSG Katalog No:
+F=	Quick Boost ready: stick + jump in power armor	Hızlı İtiş hazır: güç zırhındayken yön çubuğu + zıplama
+F=	The chance that a restock adds an improved repair kit, 0-100 percent.	Satıcının malı yenilenince gelişmiş tamir kiti gelme olasılığı, yüzde 0-100.
+F=	Workbench repairs take 10% less scrap per Gun Nut (weapons) or Armorer (armor) rank, or up to the same by your Repair skill from Legends of the Wasteland; at most 40%.	Tezgâhta tamir, Balistikçi (silahlar) ya da Zırhçı (zırhlar) yeteneğinin her seviyesi için %10 daha az hurda ister; Legends of the Wasteland modundaki Tamir becerin de aynı orana kadar indirim sağlar. En çok %40.
+F=	Log seviyesi (B21_Legendary.log)	Günlük kaydı düzeyi (B21_Legendary.log)
+F=	Restore Et	Onar
+F=	Restore edilebilecek enkazlar	Onarılabilecek enkazlar
+F~	Doom Marine Armor Rad Direnci	Doom Marine Zırhı Rad Direnci
+F~	Captain Mercer'in	Yüzbaşı Mercer'in
+F~	Kaptan Cosmos Poster No.	Kaptan Cosmos Posteri No:
+F~	Kaptan Cosmos Poster No:	Kaptan Cosmos Posteri No:
+F~	Kaptan Cosmos Uzay Elbisesi Moon Boots Mk. ben	Kaptan Cosmos Uzay Giysisi Ay Botları Mk. I
+F~	Kaptan Cosmos Uzay Elbisesi Moon Boots	Kaptan Cosmos Uzay Giysisi Ay Botları
+F~	Kaptan Cosmos Uzay Giysisi Moon Boots	Kaptan Cosmos Uzay Giysisi Ay Botları
+F~	Yeterince Captain Cosmos Oyuncak Kutun yok.	Yeterince Kaptan Cosmos Oyuncak Kutun yok.
+F=	Surstromming Can Susturucu	Surströmming Konserve Kutusu Susturucu
+F=	.//READ_ME	.//BENİ_OKU
+F~	Captain Peterson'in	Yüzbaşı Peterson'ın
+F~	Captain Peterson'i	Yüzbaşı Peterson'ı
+F~	DEPARTMENT OF THE ARMY	KARA KUVVETLERİ BAKANLIĞI
+F~	RECRUITMENT AND COMPLIANCE	ASKERE ALMA VE DENETİM
+F~	FIELD OPERATIONS SECTOR, 01S	SAHA HAREKÂT BÖLGESİ, 01S
+F~	Day[s] : Squad : Personnel	Gün : Manga : Personel
+F=	Improvement detected: This unit has enhanced battlefield tactics efficiency by 38 percent.	Gelişme saptandı: Bu birim, savaş alanı taktiklerinin verimliliğini yüzde 38 artırdı.
+F=	Improvement detected: This unit has enhanced vertibird flight model capability by 22 percent.	Gelişme saptandı: Bu birim, Vertibird uçuş modeli yeteneğini yüzde 22 artırdı.
+F=	Improvement detected: This unit has enhanced communications encryption capabilities by 45 percent.	Gelişme saptandı: Bu birim, iletişim şifreleme yeteneklerini yüzde 45 artırdı.
+F~	WARNING: America Rising 2 - Legacy of the Enclave has encountered a startup error. A total of %.0f controller quest(s) have failed to start. You can try to play regardless however you may encounter a degraded experience.	UYARI: America Rising 2 - Legacy of the Enclave başlatılırken bir hata oluştu. Toplam %.0f denetleyici görev başlatılamadı. Yine de oynamayı deneyebilirsin ama bazı şeyler düzgün çalışmayabilir.
+F~	The controller quest that failed to start:	Başlatılamayan denetleyici görev:
+F=	Handler quest for the enKontuars in DLC03Atom_M01	DLC03Atom_M01 karşılaşmalarını yöneten görev
+F=	Yeteneks Quest	Yetenekler Görevi
+F=	Hester's Consumer Robotiks Quest	Hester's Consumer Robotics Görevi
+F=	Justin Ayo ile OLD_Talk	Justin Ayo ile konuş
+F~	Can Kurtaran Simidi	Cankurtaran Simidi
+F=	Off!	Of!
+F=	Off! Kesinlikle berbat kokuyor.	Öf! Gerçekten berbat kokuyor.
+F=	Off. Kokusunu ta buradan alabiliyorum.	Öf. Kokusunu ta buradan alabiliyorum.
+F=	*homurtu* Off...	*homurtu* Of...
+F=	Lotus... tekme! Yieee!! Off!	Lotus... tekmesi! Yaaa!! Of!
+F=	Off-Road Tekerlekleri	Arazi Tekerlekleri
+F=	Radio	Radyo
+F=	Legendary Golem Protectron	Efsanevi Golem Protectron
+F=	Legendary Securitron	Efsanevi Securitron
+F=	Legendary Integrated Securitron	Efsanevi Bütünleşik Securitron
+F=	Legendary Quantum Securitron	Efsanevi Kuantum Securitron
+F=	Legendary Servomech Securitron	Efsanevi Servomotorlu Securitron
+F=	DO NOT USE	KULLANMA
+F=	Nuka-Town Trip to USA	Nuka-Town ABD Gezisi
+F=	After Sheren's permission	Sheren'in izninden sonra
+F~	Power grid scanning complete. Results can be found in	Elektrik şebekesi taraması bitti. Sonuçlar şurada:
+F=	[DLC01 - Mekanist's Lair Dungeon Quest]	[DLC01 - Mekanist'in İni Zindan Görevi]
+F~	Retroactive fixes for	Geriye dönük düzeltmeler:
+F=	Version tracking for UFO4P Retroactive Fixes	UFO4P geriye dönük düzeltmeleri sürüm takibi
+F=	Replaced the missing DN132 quest.	Eksik DN132 görevi yerine konuldu.
+F=	Canary monitoring for UFO4P data.	UFO4P verisi için bütünlük takibi.
+F=	Storage quest for various dead actors that need to be preserved until found.	Bulunana dek saklanması gereken ölü karakterlerin görevi.
+F=	Clean up various parts of the Open Season quest once done.	Open Season görevi bitince kalan parçaları temizler.
+F=	Clean up dangling quests and aliases after destroying The Railroad.	Demiryolu yok edildikten sonra boşta kalan görevleri temizler.
+F=	Fortify Enerji Direnci Alkol	Enerji Direncini Güçlendir (Alkol)
+F=	Omni Light - Mavi	Çok Yönlü Işık - Mavi
+F~	>Welcome to<	>Hoş geldin:<
+F~	City Plan:	Şehir Planı:
+F~	Designed By:	Tasarlayan:
+F~	City Level:	Şehir Düzeyi:
+F~	Population:	Nüfus:
+F=	Agricultural plots upgrade 20%% faster at the settlement	Yerleşimdeki tarım arsaları %%20 daha hızlı gelişir
+F=	Scrap - Rare Materials - Antiseptic production increased by 10	Hurda - Nadir Malzemeler - Antiseptik üretimi 10 arttı
+F=	Scrap - Rare Materials - Antiseptic production increased by 15	Hurda - Nadir Malzemeler - Antiseptik üretimi 15 arttı
+F=	Supplies - Anti-Radiation Chems production increased by 5	Erzak - Radyasyon Önleyici İlaç üretimi 5 arttı
+F=	Supplies - Cure Chems production increased by 8	Erzak - Tedavi İlacı üretimi 8 arttı
+F=	Scrap - Building Materials - Concrete production increased by 50	Hurda - Yapı Malzemeleri - Beton üretimi 50 arttı
+F=	Scrap - Building Materials - Glass production increased by 40	Hurda - Yapı Malzemeleri - Cam üretimi 40 arttı
+F=	Scrap - Building Materials - Steel production increased by 60	Hurda - Yapı Malzemeleri - Çelik üretimi 60 arttı
+F=	Supplies - Ballistic Ammo production increased by 25	Erzak - Balistik Mermi üretimi 25 arttı
+F=	Bldg Shell Com Door01	Ticari Bina Kapısı 01
+F=	Tabela_Free The Robots	Tabela - Robotlara Özgürlük
+F=	Vlt Light01Fluor Kutusu	Sığınak Floresan Lamba Kutusu 01
+F=	Vlt Light02Fluor Res Salonu	Sığınak Konut Holü Floresan Lambası 02
+F=	Vlt Light07Util Fluor Dual01Lit	Sığınak Çiftli Floresan Lamba 01 (Yanan)
+F=	Vlt Light07Util Fluor Dual01Unlit	Sığınak Çiftli Floresan Lamba 01 (Sönük)
+F=	Vlt Light07Util Fluor Quad01Lit	Sığınak Dörtlü Floresan Lamba 01 (Yanan)
+F=	Vlt Light07Util Fluor Quad01Unlit	Sığınak Dörtlü Floresan Lamba 01 (Sönük)
+F=	Vlt Light07Util Fluor Quad02Lit	Sığınak Dörtlü Floresan Lamba 02 (Yanan)
+F=	Vlt Light07Util Fluor Quad02Yanmayan	Sığınak Dörtlü Floresan Lamba 02 (Sönük)
+F=	Vlt Light07Util Flor Bir Yatak	Sığınak Floresan Lamba Yatağı
+F=	Can Chime (Merhaba Poli)	Teneke Kutu Çanı (Merhaba Poli)
+F=	Lil Fallon's - Kral Gath - _Gold	Lil Fallon's - Kral Gath - Altın
+F=	Had to leave	Gitmek zorunda kaldım
+F=	The Ron always pays his dues. Enjoy!	The Ron borcunu her zaman öder. Keyfini çıkar!
+F=	The Ron always wins.	The Ron her zaman kazanır.
+F=	The Ron Ofisini Ziyaret Edin	The Ron'un Ofisini Ziyaret Et
+F~	The Ron'in	The Ron'un
+F~	The Ron'e	The Ron'a
+F=	Half off for all Ghoul clients! You know, cuz you ain't got much hair.	Bütün Hortlak müşterilere yarı fiyatına! Hani, pek saçınız yok ya.
+F~	New U by kinggath and danielcherng from Rise of the Commonwealth	New U, yapanlar: kinggath ve danielcherng (Rise of the Commonwealth)
+F~	Sofa King by kinggath and danielcherng from Rise of the Commonwealth	Sofa King, yapanlar: kinggath ve danielcherng (Rise of the Commonwealth)
+F~	[Barber/Surgeon]	[Berber/Cerrah]
+F~	[Furniture Store]	[Mobilya Mağazası]
+F!	The Slog
+F!	The Nucleus
+F!	The Barfly
+F!	Iron Maiden
+F!	Can Evi
+F!	Can ve Enerji
+F!	Can testi
+F!	Hafif His
+F!	Kolumdaki his
+F!	Du vil dø for dette
+F!	%rootSecurity#turret>maintResetTarget0>empty$
+F!	%rootSecurity#turret>maintCalibrate0>empty$
+F=	The Wright Flyer I	Wright Flyer I
+F~	Our Lady of Hope Hastanesi	Umut Meryem Hastanesi
+F=	Penn. Cad/The Mall Metro	Penn. Cad./Ulusal Park Metrosu
+F=	The Statesman Oteli	Statesman Oteli
+F=	The Weatherly Otel Trenki	Weatherly Oteli Çöp Kutusu
+F=	[sighs] I suppose. Just make it quick.	[iç çeker] Olsun bakalım. Ama çabuk ol.
+F=	[sighs] You know what I don't appreciate? I don't appreciate when people try to take advantage of me.	[iç çeker] Neyden hoşlanmam biliyor musun? İnsanların beni kullanmaya kalkmasından hoşlanmam.
+F=	Currently, the Presidential Metro System is functioning at 22 percent. Please expect delays and plan your usage accordingly.	Başkanlık Metro Sistemi şu anda yüzde 22 kapasiteyle çalışıyor. Lütfen gecikmeleri göz önünde bulundurun ve yolculuğunuzu buna göre planlayın.
+F=	Mommy..... why.... [crying]	Anneciğim..... neden.... [ağlar]
+F=	Perhaps if I just rest a while... [gasp] Perhaps not.	Belki biraz dinlensem... [soluğu kesilir] Belki de olmaz.
+F=	That was Ella Fitzgerald with "Into Each Life Some Rain Must Fall."	Ella Fitzgerald'dan "Into Each Life Some Rain Must Fall" adlı şarkıyı dinlediniz.
+F=	This is the Ink Spots, with their timeless classic, "I Don't Want to Set the World on Fire."	Karşınızda Ink Spots ve eskimeyen klasikleri "I Don't Want to Set the World on Fire."
+F=	We're at about 70%.	Yaklaşık %70'teyiz.
+F=	You know, you're right -- I guess I do look like a sign post. [sighs] Where do you want to go?	Biliyor musun, haklısın... Sanırım gerçekten yol tabelasına benziyorum. [iç çeker] Nereye gitmek istiyorsun?
+F=	You're always welcome in The Pitt.	Pitt'te kapımız sana her zaman açık.
+F=	We split the profits 50/50 or this will end badly for you.	Kârı yarı yarıya bölüşürüz, yoksa bu iş senin için kötü biter.
+F~	To: Richard Rubin, Overseer Vault 92	Kime: Richard Rubin, Sığınak 92 Gözetmeni
+F~	From: Professor John Malleus	Kimden: Profesör John Malleus
+F~	Section 4 is under heavy guard now. I can't even get in without a personal escort. It's my estimate that over thirty percent of the Vault's entire population is now clinically insane and poses a real danger to the rest of us. We have to consider the possibility we may need to abandon the Vault completely. Better to take a chance outside than in here. You still won't speak to me, and any attempt I've made to see you have ended in scuffles with your guards. It's obvious something's going on and I'm going to find out what.	4. Bölüm artık sıkı koruma altında. Yanımda bir refakatçi olmadan ben bile giremiyorum. Tahminime göre Sığınak nüfusunun yüzde otuzundan fazlası artık klinik olarak deli ve geri kalanımız için gerçek bir tehlike. Sığınak'ı tümüyle terk etmemiz gerekebileceğini hesaba katmalıyız. Şansımızı dışarıda denemek, burada kalmaktan iyidir. Benimle hâlâ konuşmuyorsun; seni görme girişimlerimin hepsi korumalarınla itişip kakışmayla bitti. Bir şeyler döndüğü belli ve ne olduğunu öğreneceğim.
+F=	Using the Metro tunnels, head north from here to Metro Central. Then look for the tunnels to the Dupont Circle Station. Exit from Dupont Circle Station into the Dry Sewers and follow to Our Lady of Hope Hospital.	Metro tünellerini kullanarak buradan kuzeye, Metro Merkezi'ne git. Sonra Dupont Circle İstasyonu'na giden tünelleri ara. Dupont Circle İstasyonu'ndan Kuru Kanalizasyon'a çık ve Umut Meryem Hastanesi'ne kadar ilerle.
+F~	(CORRUPTION DETECTED)	(BOZULMA SAPTANDI)
+F~	(ATTEMPT PARTIAL RECOVERY)	(KISMİ KURTARMA DENENİYOR)
+F~	*&*mpt #53:	*&*eme #53:
+F~	Gary 53 is hostile toward all non-clones, as was /.e case with t_e prev1ous 52 attempts.  We may have to con*&der a mea_s of disposal of the pre|existin* Gary clones, as the obs_rvation r00ms are g3tting quite full.	Gary 53, ö_ceki 52 dene/ede ol*uğu gibi, klon olmayan herkese düşman.  Gözl_m od4ları iyice dolduğu için eldek| Gary klonlarını orta*&n kaldırmanın bir yo_unu düşünm3miz gerekebilir.
+F~	A//empt #54:	Den//me #54:
+F~	Gary 54 e>hibit5 no ch4nge in hostility toward non-clones.  If anYThing/ he is even more hostile.  Dr. P_tersOn can attest to this, having b33n injured while e><mining Gary 54.  Tomorrow we are goi^g to dispose *f several of the Gary clones, wh1(h will leave room for many more a//3mpts.	Gary 54'ün klon olmayanlara duy>uğu düşmanlıkta deği5iklik yok.  Hat/A daha da düşman.  Gary 54'ü mu><yene ederken yara1anan Dr. P_tersOn buna tanık.  Yarın Gary klonlarının b*rkaçını ortadan kald^racağız; b(ylece daha pek çok den//m3ye yer açılacak.
+F~	(END SALVAGED DATA RECORD)	(KURTARILAN VERİ KAYDININ SONU)
+F=	With Swing For The Fences you'll do an additional 10 points of damage while any one or two handed melee weapon is equipped.	Tüm Gücünle Vur yeteneğiyle, tek ya da çift elli bir yakın dövüş silahı kuşandığında 10 puan fazladan hasar verirsin.
+F=	The Brain	Beyin
+F=	Got Dog Tape	Köpek Kaseti Alındı
+F!	Dead Money
+F=	Yakn.Sald.Has.	Yakın Sald. Has.
+F=	Level	Seviye
+F=	De get.	Hadi git.
+F!	Nat King Cole, "Love Me As Though There Were No Tomorrow"
+S=	3BBB Beden SMP ON Object Acup Only Vajina	3BBB Beden SMP Açık Nesne A Kup Yalnız Vajina
+S=	3BBB Beden SMP ON Object Ccup Only Vajina	3BBB Beden SMP Açık Nesne C Kup Yalnız Vajina
+S=	3BBB Body SMP ON Object Ccup Only Butts	3BBB Beden SMP Açık Nesne C Kup Yalnız Kalça
+S=	3BBB Body SMP ON Object Dcup Only Butts	3BBB Beden SMP Açık Nesne D Kup Yalnız Kalça
+S=	Eminent Sure Grip's Stalhrim Light Gloves	Seçkin Sağlam Kavrayışlı Hafif Stalhrim Eldiveni
+S=	Major Sure Grip's Stalhrim Light Gloves	Üstün Sağlam Kavrayışlı Hafif Stalhrim Eldiveni
+S=	Ebernanit's Death Strike	Ebernanit'in Ölüm Vuruşu
+S=	(Talk about your journey as the Dragonborn)	(Ejderdoğan olarak yolculuğunu anlat)
+S=	Off.	Öf.
+S=	Augh... where are w-	Ah... neredey-
+S=	Do what ever it is you need to do with me, Dragonborn.	Bana ne yapman gerekiyorsa yap, Ejderdoğan.
+S=	Rip Heart Out	Kalbini Sök
+S~	will delete this Home Base entirely.	bu Ana Üssü tümüyle siler.
+S~	Continue?	Devam edilsin mi?
+S~	SKSE64 is outdated.	SKSE64 sürümü eski.
+S~	SkyUI will not work correctly!	SkyUI düzgün çalışmaz!
+S=	Find Derkeethus	Derkeethus'u bul
+O=	Halis Amber Helmet	Halis Kehribar Miğfer
+O=	Bleakers Way Grubu	Bleaker's Way Grubu
+F=	Nackt Dirty Armor hinzugef�gt.	Kirli Nackt zırhı eklendi.
+F=	Nackt Clean Armor hinzugef�gt.	Temiz Nackt zırhı eklendi.
