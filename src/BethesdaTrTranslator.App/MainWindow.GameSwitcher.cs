@@ -84,7 +84,7 @@ namespace BethesdaTrTranslator.App
             _ => "kutu_oblivion.jpg"
         };
 
-        /// <summary>Kartın çerçevesi oyunun kendi renginde durur.</summary>
+        /// <summary>Seçilen ya da üstüne gelinen kartın yazısı oyunun kendi rengini alır.</summary>
         private static Color SwitcherColor(GameFamily family) => family switch
         {
             GameFamily.Skyrim => Color.FromRgb(0xA9, 0xC4, 0xD8),
@@ -177,7 +177,8 @@ namespace BethesdaTrTranslator.App
                 var heroSrc = SwitcherArt(SwitcherHeroUri(family));
                 var label = new TextBlock
                 {
-                    Text = ShortGameName(family), Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.Bold,
+                    Text = family == GameFamily.OblivionClassic ? "Oblivion\nClassic" : family == GameFamily.OblivionRemastered ? "Oblivion\nRemastered" : family == GameFamily.FalloutNV ? "New Vegas" : ShortGameName(family),
+                    Foreground = Brushes.White, FontSize = 14, FontWeight = FontWeights.Bold,
                     TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
                     Margin = new Thickness(3, 0, 3, 6)
                 };
@@ -186,22 +187,22 @@ namespace BethesdaTrTranslator.App
                 RenderOptions.SetBitmapScalingMode(grid, BitmapScalingMode.HighQuality);
                 grid.Children.Add(new Border { Background = new LinearGradientBrush(new GradientStopCollection { new(Colors.Transparent, 0.55), new(Color.FromArgb(215, 0, 0, 0), 1) }, 90) });
                 grid.Children.Add(label);
+                bool selected = family == current?.Family;
+                var frame = new GameFrame(selected ? 3.5 : 2) { Opacity = selected ? 1 : 0.75 };
+                grid.Children.Add(frame);
                 var btn = new Border
                 {
-                    Child = grid, Margin = new Thickness(3), BorderThickness = new Thickness(2), Cursor = System.Windows.Input.Cursors.Hand,
+                    Child = grid, Margin = new Thickness(3, 5, 3, 3), Cursor = System.Windows.Input.Cursors.Hand,
                     HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
                     ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
                     Tag = family
                 };
                 Color own = SwitcherColor(family);
-                bool selected = family == current?.Family;
-                var edge = new SolidColorBrush(Color.FromArgb((byte)(selected ? 255 : 150), own.R, own.G, own.B));
-                btn.BorderBrush = edge;
                 if (selected) label.Foreground = new SolidColorBrush(own);
                 else
                 {
-                    btn.MouseEnter += (_, _) => { edge.Color = own; label.Foreground = new SolidColorBrush(own); btn.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = own, BlurRadius = 12, ShadowDepth = 0, Opacity = 0.8 }; };
-                    btn.MouseLeave += (_, _) => { edge.Color = Color.FromArgb(150, own.R, own.G, own.B); label.Foreground = Brushes.White; btn.Effect = null; };
+                    btn.MouseEnter += (_, _) => { frame.Opacity = 1; frame.Thickness = 3; label.Foreground = new SolidColorBrush(own); btn.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = own, BlurRadius = 12, ShadowDepth = 0, Opacity = 0.8 }; };
+                    btn.MouseLeave += (_, _) => { frame.Opacity = 0.75; frame.Thickness = 2; label.Foreground = Brushes.White; btn.Effect = null; };
                 }
                 btn.MouseLeftButtonUp += (s, _) =>
                 {

@@ -112,7 +112,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             return off;
         }
 
-        private static List<string> Masters(string file, int header)
+        internal static List<string> Masters(string file, int header)
         {
             var list = new List<string>();
             try

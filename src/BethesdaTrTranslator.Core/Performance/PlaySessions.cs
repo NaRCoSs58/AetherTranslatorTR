@@ -21,6 +21,11 @@ namespace BethesdaTrTranslator.Core.Performance
         private double _cpu, _gpu, _ram;
         private double? _vram;
         private FrameStats? _frames;
+        private ScreenStats _screen;
+
+        /// <summary>Oyun sürerken arka planda alınan akıcılık örneği.</summary>
+        public void Add(ScreenStats s) => _screen = _screen.Add(s);
+        public ScreenStats? Screen => _screen.Seconds > 0 ? _screen : null;
 
         public SessionRecorder((string Settings, string Label) current, GpuInfo? card, DateTime started, string? cardKey = null) { (_settings, _label) = current; _card = cardKey ?? card?.Name ?? ""; _videoMemory = card?.VideoMemory ?? 0; _started = started; }
 
@@ -39,7 +44,9 @@ namespace BethesdaTrTranslator.Core.Performance
             double minutes = (ended - _started).TotalMinutes;
             if (_count == 0 || minutes < MinimumMinutes) return null; // kısa açılış ayar hakkında bir şey söylemez
             var f = _frames is { } x && x.Seconds >= MinimumMinutes * 60 ? x : null;
-            return new PlaySession(ended, _settings, _label, Math.Round(minutes, 1), f?.SessionFps, f?.SessionLow1, f == null ? null : Math.Round(f.Stutters / (f.Seconds / 60), 1),
+            // Yönetici izni verilmediyse ekrandan alınan örnekler kullanılır; ikisi de varsa donmayı ekran daha iyi görür.
+            double? sent = f == null ? null : f.Stutters / (f.Seconds / 60), seen = Screen?.FreezesPerMinute, stutters = sent is { } a && seen is { } b ? Math.Max(a, b) : sent ?? seen;
+            return new PlaySession(ended, _settings, _label, Math.Round(minutes, 1), f?.SessionFps ?? Screen?.Fps, f?.SessionLow1 ?? Screen?.Low1, stutters is { } st ? Math.Round(st, 1) : null,
                 _gpuCount == 0 ? null : Math.Round(_gpu / _gpuCount), _vram is { } v ? Math.Round(v) : null, Math.Round(_cpu / _count), Math.Round(_ram), _card);
         }
     }
@@ -90,6 +97,8 @@ namespace BethesdaTrTranslator.Core.Performance
             string numbers = $"Son ölçüm: {last.Fps:0} FPS, en düşük {last.Low1:0}";
             double target = hardware.OnBattery ? 40 : 60; // FramePacing bu sınırı koyar
             bool slow = last.Fps < target * 0.75 || last.Low1 < target * 0.47 || last.StuttersPerMinute >= 6;
+            // Kare hızı tam ve kart boşken görülen takılma grafik ayarından gelmez; ayarı düşürmek yalnız görüntüyü bozar.
+            if (slow && last.Fps >= target * 0.9 && last.Gpu is < 70 && used <= start) return (used, numbers + $". Ekran kartı zorlanmıyor (%{last.Gpu:0}); takılma grafik ayarından gelmediği için bu ayar korundu.");
             if (slow && used > GraphicsPreset.Smooth) return (used - 1 < start ? used - 1 : start, numbers + ". Takıldığı için bir alt ayar seçildi.");
             if (slow) return (used, numbers + ". En hafif ayar seçili; kalan yük işlemciden ya da modlardan geliyor olabilir.");
             if (used > start) return (start, why); // kendiliğinden yukarı çıkılmaz

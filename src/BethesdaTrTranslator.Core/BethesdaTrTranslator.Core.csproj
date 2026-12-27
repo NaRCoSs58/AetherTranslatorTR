@@ -26,6 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="..\..\tools\vortex\aethertranslator-koprusu\info.json" LogicalName="BethesdaTrTranslator.Core.Resources.vortex.info.json" />
+    <EmbeddedResource Include="..\..\tools\vortex\aethertranslator-koprusu\index.js" LogicalName="BethesdaTrTranslator.Core.Resources.vortex.index.js" />
     <EmbeddedResource Include="..\..\dictionaries\skyrim_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.skyrim_tr_glossary.json" />
     <EmbeddedResource Include="..\..\dictionaries\fallout_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout_tr_glossary.json" />
     <EmbeddedResource Include="..\..\dictionaries\fallout3_tr_glossary.json" LogicalName="BethesdaTrTranslator.Core.Resources.fallout3_tr_glossary.json" />

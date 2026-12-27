@@ -7,6 +7,10 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 **Yapılacaklar**
 - [ ] Skyrim'de eski kayıt yüklenince oyunun donması / kapanması: takılan mod, donma anında alınan dökümle aranıyor.
 - [ ] OStim: yeni Türkçe katmanın oyunda denenmesi (MCM, sahne menüsü, istatistikler, Anchor Align ayarları) ve kalan İngilizcelerin listelenmesi.
+- [ ] Skyrim'de eski kayıt yüklenince oyunun donması / kapanması: modlar teker teker kapatılarak aranıyor. Çevrilen 98 eklenti ve betiklerin yapısı asıllarıyla karşılaştırıldı; bozulma yok.
+- [ ] Mod yapılandırma bölümü: modların ayarını ve sırasını tek yerden düzenleme.
+- [ ] Vortex'in "Plugin list changed outside Vortex" sorusunu susturan köprünün gerçek Vortex'te denenmesi.
+- [ ] Nemesis / FNIS: hareket dosyalarını tek araçla, oyun klasöründen yeniden üretme.
 - [ ] Fallout 3 Türkçe yamasının kurulup denenmesi.
 - [ ] Görev metinlerini İngilizce / Türkçe yan yana gösterme; yeni eklenen modu fark etme.
 - [ ] **Türkçe yamayı oyunda test etme:** oyun artık programdan açılıyor; yamanın oyunda durup durmadığı, Türkçe harfler ve menüler denetlenecek. Bütün oyunlar için.
@@ -16,7 +20,6 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - [ ] Kış dışında oyuna ve mevsime göre değişen özgün bir karakter ve oyunun havasında konuşma kutusu; daha sonra kıyafet, zırh ve silah seçimi, olabilirse kayıttaki donanımın yansıtılması.
 - [ ] Temiz bir Windows 11 bilgisayarında açılış denemesi (geliştirme Windows 10'da yapılıyor).
 - [ ] **Fallout 76 Türkçe denemesi (26.12, ilk iş):** hazırlık bitti, adımlar [docs/FALLOUT76_PLANI.md](docs/FALLOUT76_PLANI.md) içinde.
-- [ ] Yaz, ilkbahar ve sonbahar temaları: güneş efekti kalkacak, her mevsimin kendi görünümü olacak.
 - [ ] Mod kurarken eksik gereksinimleri tamamlama; Nexus bilgisi ile programın önerisi ayrı, disk boyutu ve çakışma uyarısıyla.
 - [ ] En son: dosyaların imzalanması, kurulumlu ve kurulumsuz (taşınabilir) sürüm.
 
@@ -43,6 +46,13 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 | Oyuncuların sesini taklit etme | Yapay sesler hazır ve serbest seslerdir |
 | Çevrim dışı Mozilla çeviri modeli | Denendi, çeviri kalitesi yetersiz kaldı |
 
+## 27.12.2026
+
+- "Mod çakışmalarını tara": aynı dosyayı getiren modlar da listelenir; hangi mod hangisini eziyor, kaç betik, animasyon, model, kaplama ya da ses, oyunu etkiler mi. Vortex ve Mod Organizer 2.
+- Hata yakalayıcı: Skyrim, Fallout 4, New Vegas ve Fallout 3 çökerse ya da donarsa oyun kapanınca nedeni ve biliniyorsa sorumlu mod Türkçe gösterilir. Fallout 76'ya dokunmaz.
+- Mod kapatırken ya da kaldırırken, ona bağlı eklentiler ve son kaydın o modu kullanıp kullanmadığı söylenir.
+- Vortex köprüsü 1.2.0: oyunun kendi yazdığı eklenti listesi yüzünden çıkan soruyu kendisi yanıtlar (gerçek Vortex'te henüz denenmedi).
+
 ## 26.12.2026
 
 - **Oyunun küçük kahramanları:** ilkbahar, yaz ve sonbaharda kardan adamın yerine 13 kahraman gezer; oyununa göre giyinir, düşmanından kaçar ve onunla dövüşür. Çizimler bu program için yapıldı. Kışın kardan adam kalır.
@@ -51,6 +61,16 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - **OStim ek paketleri:** Anchor Align menüsünün 216 yazısı ayrı Türkçe dosyada; Survivor Series konuşmalarında 275 yanlış satır için düzeltme.
 - **Mod taraması Türkçeyi kabul yolunu da buluyor:** modun kendi dil dosyası, modla gelen Türkçe metin, ayrı dosya ya da olağan yedekli çeviri. Güvenli yol yoksa o dosya İngilizce kalır ve nedeni yazılır.
 - **{} alanları:** modun oyunda doldurduğu alanı eksik ya da fazla olan menü satırı artık yazılmaz.
+- **Modları programdan yönetme (Vortex ve Mod Organizer 2):** mod kartlarında durumu gösteren renkli bir düğme var: yeşil Etkin, siyah Devre Dışı, kırmızı Kaldırıldı. Yanındaki okla durum değiştirilir. Kaldırılan mod kartı durur, Etkin seçilince geri gelir; Sil düğmesi modu tamamen siler. Vortex'te işi Vortex'in kendisi yapar (küçük bir bağlantı eklentisiyle), MO2'de profil listesi değişir; yönetici ile oyun aynı kalır. Oyun açıkken hiçbir şey değiştirilmez.
+- **Uyarılar ve sorular programın kendi görünümünde:** Windows kutuları kalktı; soru, uyarı ve bildirimler seçili oyunun renkleriyle açılıyor.
+- **Çevrilenler ana menüde kalıyor:** süren işler alttaki şeritte görünüyor, bitenler de program kapanana kadar orada duruyor.
+- **Oyun kutucukları:** Fallout 76 ve Fallout 3 için yüksek çözünürlüklü, sade çark simgeleri çizildi. Oblivion'un altında "Classic" yazıyor. Kapakların yanındaki ince çerçeveler kalktı.
+- **Gökkuşağı çerçeve:** oyun kutularının çerçevesinde renkler yana doğru akıyor; pencere arkadayken ve oyun açıkken durur.
+- **Özel gün süsleri:** yılbaşında kutulara kar, ışık ve çoban püskülü, ana ekrana yılbaşı topları; Cadılar Bayramı'nda (24 - 31 Ekim) örümcek ağı, bal kabağı ve yarasa. Diğer mevsim temaları kaldırıldı.
+- **Game Optimizer düğmesi** müzik çubuğundan üst köşeye taşındı. Küçük yazılar büyütüldü; büyük harfli başlıklarda İ ve Ü noktaları artık kaybolmuyor.
+- **Oyundaki "parça parça" takılmanın bir nedeni bulundu:** ekranı doğrudan harici karta bağlı dizüstülerde, boşta uyuyan dahili ekran birimi her uyandığında görüntü 80-100 ms donuyordu. Program artık oyun boyunca onu uyanık tutuyor. Fallout 4 ana menüsünde 19 saniyede 5 olan donma 25 saniyede 0 oldu; uzun oyun oturumunda henüz ölçülmedi.
+- **Akıcılık testi:** Game Optimizer'da yeni düğme. Ekranda gerçekten görünen kareleri sayar, izin istemez; oyun sürerken arka planda da kısa örnekler alır ve oyun kapanınca sonucu yazar. Fallout 76'da çalışmaz.
+- Ekran kartı boşken görülen takılma yüzünden grafik ayarı artık düşürülmüyor.
 - **Kendi kendine kapanan anahtarlar düzeldi:** oyun değiştirilirken önceki oyunun anahtarları yeni oyunun kaydına yazılıyordu. Artık her oyun kendi ayarını korur.
 - **Oyun kutucukları:** sol alttaki kareler için yeni kare resimler hazırlandı; figür ortada ve bütün, boş bant yok. Her çerçeve kendi oyununun renginde, fareyle üstüne gelince parlar.
 - **Oblivion Remastered yeni görünümde:** siyah ve kızıl renkler, düz yazı tipi, başlığın altında alevli süs. Eski Oblivion parşömen ve altın renklerinde kaldı. Rakamların farklı boyda çıkması (2025) düzeldi.

@@ -45,6 +45,9 @@ namespace BethesdaTrTranslator.Core.Performance
         public int ScreenWidth { get; init; }
         public int ScreenHeight { get; init; }
         public int RefreshRate { get; init; }
+        /// <summary>Ana ekranı süren kart; bazı dizüstülerde ekran doğrudan harici karta bağlıdır.</summary>
+        public string ScreenCard { get; init; } = string.Empty;
+        public bool IntegratedDrivesScreen => Gpus.Any(g => g.IsIntegrated && g.Name.Equals(ScreenCard, StringComparison.OrdinalIgnoreCase));
         public string Windows { get; init; } = string.Empty;
 
         /// <summary>Aynı donanımın şu andaki fiş durumu.</summary>
@@ -110,9 +113,17 @@ namespace BethesdaTrTranslator.Core.Performance
                 Memory = (long)memory.TotalPhysical,
                 Modules = ReadModules(tables),
                 Gpus = gpus,
-                ScreenWidth = (int)mode.dmPelsWidth, ScreenHeight = (int)mode.dmPelsHeight, RefreshRate = (int)mode.dmDisplayFrequency,
+                ScreenWidth = (int)mode.dmPelsWidth, ScreenHeight = (int)mode.dmPelsHeight, RefreshRate = (int)mode.dmDisplayFrequency, ScreenCard = ReadScreenCard(),
                 Windows = $"Windows {(build >= 22000 ? 11 : 10)} {win?.GetValue("DisplayVersion")} ({build})"
             };
+        }
+
+        private static string ReadScreenCard()
+        {
+            var d = new DisplayDevice { cb = Marshal.SizeOf<DisplayDevice>() };
+            for (uint i = 0; EnumDisplayDevices(null, i, ref d, 0); i++)
+                if ((d.StateFlags & 4) != 0) return d.DeviceString; // ana ekran
+            return string.Empty;
         }
 
         private static int CountCores(bool fast)
@@ -295,6 +306,17 @@ namespace BethesdaTrTranslator.Core.Performance
         [DllImport("kernel32.dll")] internal static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
         [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GetLogicalProcessorInformationEx(int relation, IntPtr buffer, ref uint size);
         [DllImport("kernel32.dll")] private static extern uint GetSystemFirmwareTable(uint provider, uint id, byte[]? buffer, uint size);
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct DisplayDevice
+        {
+            public int cb;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string DeviceName;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceString;
+            public int StateFlags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceID;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceKey;
+        }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool EnumDisplayDevices(string? device, uint index, ref DisplayDevice result, uint flags);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool EnumDisplaySettings(string? device, int mode, ref DevMode result);
     }
 }

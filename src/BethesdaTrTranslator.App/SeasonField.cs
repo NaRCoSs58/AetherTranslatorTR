@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -6,16 +6,18 @@ using System.Windows.Threading;
 
 namespace BethesdaTrTranslator.App
 {
-    /// <summary>Sıra, Ayarlar'daki listenin sırasıdır.</summary>
-    internal enum SeasonTheme { Off, Auto, NewYear, Winter, Spring, Summer, Autumn }
+    /// <summary>İlk üçü Ayarlar'daki listenin sırasıdır. Mevsimler yalnız tarihi söyler, ekrana çizilmez.</summary>
+    internal enum SeasonTheme { Off, Auto, NewYear, Winter, Spring, Summer, Autumn, Halloween }
 
-    /// <summary>Mevsim teması: kar, yılbaşı ışıkları, çiçek yaprağı, güneş ya da sonbahar yaprağı. Pencere arkadayken ve oyun açıkken durur.</summary>
+    internal enum SeasonDecor { None, NewYear, Halloween }
+
+    /// <summary>Özel gün süsleri: yılbaşında kar, ışık ve top; Cadılar Bayramı'nda yarasa, ağ ve bal kabağı. Başka gün boştur. Pencere arkadayken ve oyun açıkken durur.</summary>
     internal sealed class SeasonField : FrameworkElement
     {
         private struct Flake { public double X, Y, Speed, Sway, Size, Phase, Spin, Alpha; public int Shape; }
 
         private static readonly Random Rng = new();
-        private static event Action? ThemeChanged;
+        internal static event Action? ThemeChanged;
         private static SeasonTheme _theme = SeasonTheme.Auto;
         public static SeasonTheme Theme { get => _theme; set { if (_theme != value) { _theme = value; ThemeChanged?.Invoke(); } } }
 
@@ -23,31 +25,34 @@ namespace BethesdaTrTranslator.App
         private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(33) };
         private Flake[] _flakes = Array.Empty<Flake>();
         private ImageSource[] _shapes = Array.Empty<ImageSource>();
-        private SeasonTheme _shown;
+        private SeasonDecor _shown;
         private double _time;
 
         public SeasonField(Func<bool> allowed)
         {
             _allowed = allowed;
             IsHitTestVisible = false;
-            _timer.Tick += (_, _) => { if (_shown != SeasonTheme.Off && _allowed()) { Step(0.033); InvalidateVisual(); } };
+            _timer.Tick += (_, _) => { if (_shown != SeasonDecor.None && _allowed()) { Step(0.033); InvalidateVisual(); } };
             Loaded += (_, _) => { ThemeChanged += Build; Build(); _timer.Start(); };
             Unloaded += (_, _) => { ThemeChanged -= Build; _timer.Stop(); };
         }
 
-        internal static SeasonTheme Resolve(SeasonTheme theme, DateTime day) => theme != SeasonTheme.Auto ? theme
+        internal static SeasonTheme Resolve(SeasonTheme theme, DateTime day) => theme == SeasonTheme.Halloween ? SeasonTheme.Autumn : theme != SeasonTheme.Auto ? theme
             : day is { Month: 12, Day: >= 15 } or { Month: 1, Day: 1 } ? SeasonTheme.NewYear
             : day.Month switch { 12 or 1 or 2 => SeasonTheme.Winter, <= 5 => SeasonTheme.Spring, <= 8 => SeasonTheme.Summer, _ => SeasonTheme.Autumn };
 
+        /// <summary>Yalnız iki özel günün süsü vardır: yılbaşı (15 Aralık - 1 Ocak) ve Cadılar Bayramı (24 - 31 Ekim).</summary>
+        internal static SeasonDecor DecorOn(SeasonTheme theme, DateTime day) =>
+            theme == SeasonTheme.Halloween || theme == SeasonTheme.Auto && day is { Month: 10, Day: >= 24 } ? SeasonDecor.Halloween
+            : Resolve(theme, day) == SeasonTheme.NewYear ? SeasonDecor.NewYear : SeasonDecor.None;
+        internal static SeasonDecor Decor => DecorOn(Theme, DateTime.Now);
+
         private void Build()
         {
-            _shown = Resolve(Theme, DateTime.Now);
-            bool snow = _shown is SeasonTheme.Winter or SeasonTheme.NewYear;
-            _shapes = snow ? new[] { SoftSnow(), Crystal(false), Crystal(true) }
-                : _shown == SeasonTheme.Spring ? new[] { Petal(0xFFF6BFD0), Petal(0xFFFFE3EA) }
-                : _shown == SeasonTheme.Autumn ? new[] { Leaf(0xFFC8641E), Leaf(0xFFD99A2B), Leaf(0xFF9C3B1B) }
-                : Array.Empty<ImageSource>();
-            _flakes = new Flake[snow ? 110 : _shapes.Length > 0 ? 48 : 0];
+            _shown = Decor;
+            bool snow = _shown == SeasonDecor.NewYear;
+            _shapes = snow ? new[] { SoftSnow(), Crystal(false), Crystal(true) } : _shown == SeasonDecor.Halloween ? new[] { Bat(0), Bat(1) } : Array.Empty<ImageSource>();
+            _flakes = new Flake[snow ? 110 : _shapes.Length > 0 ? 14 : 0];
             for (int i = 0; i < _flakes.Length; i++)
             {
                 // Uzaktaki taneler küçük, soluk ve yavaştır; derinlik böyle oluşur.
@@ -55,11 +60,11 @@ namespace BethesdaTrTranslator.App
                 bool crystal = snow && i % 5 == 0;
                 _flakes[i] = new Flake
                 {
-                    X = Rng.NextDouble(), Y = Rng.NextDouble(), Phase = Rng.NextDouble() * 6.3,
-                    Speed = snow ? 0.03 + depth * 0.06 : 0.03 + depth * 0.035, Sway = snow ? 0.012 + depth * 0.014 : 0.04,
-                    Size = crystal ? 11 + depth * 11 : snow ? 3 + depth * 6 : 13 + depth * 12,
-                    Spin = (Rng.NextDouble() - 0.5) * (snow ? 30 : 90), Alpha = snow ? 0.35 + depth * 0.55 : 0.55 + depth * 0.35,
-                    Shape = snow ? crystal ? 1 + i / 5 % 2 : 0 : i % _shapes.Length
+                    X = Rng.NextDouble(), Y = snow ? Rng.NextDouble() : 0.05 + Rng.NextDouble() * 0.75, Phase = Rng.NextDouble() * 6.3,
+                    Speed = 0.03 + depth * 0.06, Sway = 0.012 + depth * 0.014,
+                    Size = crystal ? 11 + depth * 11 : snow ? 3 + depth * 6 : 22 + depth * 30,
+                    Spin = (Rng.NextDouble() - 0.5) * 30, Alpha = 0.35 + depth * 0.55,
+                    Shape = crystal ? 1 + i / 5 % 2 : 0
                 };
             }
             InvalidateVisual();
@@ -68,34 +73,54 @@ namespace BethesdaTrTranslator.App
         private void Step(double dt)
         {
             _time += dt;
+            bool snow = _shown == SeasonDecor.NewYear;
             for (int i = 0; i < _flakes.Length; i++)
             {
                 ref var f = ref _flakes[i];
-                f.Y += f.Speed * dt;
-                f.X += Math.Sin(_time * 0.8 + f.Phase) * f.Sway * dt + 0.004 * dt;
-                if (f.Y > 1.03) { f.Y = -0.04; f.X = Rng.NextDouble(); }
-                if (f.X > 1.02) f.X = -0.02;
+                if (snow)
+                {
+                    f.Y += f.Speed * dt;
+                    f.X += Math.Sin(_time * 0.8 + f.Phase) * f.Sway * dt + 0.004 * dt;
+                    if (f.Y > 1.03) { f.Y = -0.04; f.X = Rng.NextDouble(); }
+                }
+                else { f.X += f.Speed * 0.8 * dt; f.Y += Math.Sin(_time * 1.1 + f.Phase) * 0.02 * dt; }
+                if (f.X > 1.04) { f.X = -0.04; if (!snow) f.Y = 0.05 + Rng.NextDouble() * 0.75; }
             }
         }
 
         protected override void OnRender(DrawingContext dc)
         {
             double w = ActualWidth, h = ActualHeight;
-            if (_shown == SeasonTheme.Off || w < 1 || h < 1) return;
-            if (_shown == SeasonTheme.Summer) DrawSun(dc, w, h);
+            if (_shown == SeasonDecor.None || w < 1 || h < 1) return;
+            bool snow = _shown == SeasonDecor.NewYear;
             foreach (var f in _flakes)
             {
                 double x = f.X * w, y = f.Y * h;
                 dc.PushOpacity(f.Alpha);
-                dc.PushTransform(new RotateTransform(f.Phase * 57 + _time * f.Spin, x, y));
-                dc.DrawImage(_shapes[f.Shape], new Rect(x - f.Size / 2, y - f.Size / 2, f.Size, f.Size));
+                dc.PushTransform(new RotateTransform(snow ? f.Phase * 57 + _time * f.Spin : Math.Sin(_time * 1.3 + f.Phase) * 10, x, y));
+                // Yarasa iki kareyle kanat çırpar.
+                dc.DrawImage(_shapes[snow ? f.Shape : Math.Sin(_time * 11 + f.Phase) > 0 ? 0 : 1], new Rect(x - f.Size / 2, y - f.Size / 2, f.Size, f.Size));
                 dc.Pop();
                 dc.Pop();
             }
-            if (_shown is SeasonTheme.Winter or SeasonTheme.NewYear) DrawDrift(dc, w, h);
-            if (_shown == SeasonTheme.NewYear) DrawLights(dc, w);
+            if (snow) DrawDrift(dc, w, h);
+            SeasonArt.Lights(dc, w, 0, 150, 20, 4, 1.15, _time, snow ? SeasonArt.Festive : SeasonArt.Spooky);
+            if (snow)
+            {
+                int count = Math.Max(1, (int)Math.Round(w / 150));
+                for (int i = 1; i < count; i++)
+                    SeasonArt.Bauble(dc, new Point(w / count * i, 0), 9 + i % 3 * 7, 8.5, SeasonArt.Festive.Bulbs[i % 4], Math.Sin(_time * 0.9 + i * 1.3) * 5);
+            }
+            else
+            {
+                SeasonArt.Web(dc, 130, 0);
+                dc.PushTransform(new ScaleTransform(-1, 1, w / 2, 0));
+                SeasonArt.Web(dc, 130, 0);
+                dc.Pop();
+                double glow = 0.75 + 0.2 * Math.Sin(_time * 3) + 0.05 * Math.Sin(_time * 7.3);
+                foreach (var (x, r) in new[] { (30.0, 24.0), (74.0, 16.0), (w - 32, 22.0), (w - 74, 15.0) }) SeasonArt.Pumpkin(dc, new Point(x, h - r * 0.84), r, glow);
+            }
         }
-
         /// <summary>Alt kenarda birikmiş kar.</summary>
         private void DrawDrift(DrawingContext dc, double w, double h)
         {
@@ -121,56 +146,6 @@ namespace BethesdaTrTranslator.App
         private static readonly Brush DriftBrush = Frozen(new LinearGradientBrush(Color.FromArgb(0xD8, 0xF4, 0xF9, 0xFF), Color.FromArgb(0x90, 0xB9, 0xD2, 0xEA), 90));
         private static readonly Brush DriftFar = Frozen(new LinearGradientBrush(Color.FromArgb(0xB0, 0x9D, 0xB9, 0xDA), Color.FromArgb(0x90, 0x6F, 0x8F, 0xB8), 90));
         private static readonly Pen Crest = FrozenPen(Color.FromArgb(0xF0, 0xFF, 0xFF, 0xFF), 1.4);
-        private static readonly Brush Socket = Frozen(new SolidColorBrush(Color.FromRgb(0x2A, 0x3A, 0x33))), Shine = Frozen(new SolidColorBrush(Color.FromArgb(0xD0, 255, 255, 255)));
-        private static readonly Pen Wire = FrozenPen(Color.FromArgb(0xC0, 0x1E, 0x2C, 0x26), 1.6);
-        private static readonly Color[] Bulbs = { Color.FromRgb(0xFF, 0x4B, 0x4B), Color.FromRgb(0xFF, 0xD0, 0x5A), Color.FromRgb(0x4F, 0xD8, 0x7A), Color.FromRgb(0x5A, 0xB4, 0xFF) };
-        private static readonly Brush[] BulbBrushes = Array.ConvertAll(Bulbs, c => Frozen(new SolidColorBrush(c)));
-        private static readonly Brush[] GlowBrushes = Array.ConvertAll(Bulbs, c => Frozen(new RadialGradientBrush(Color.FromArgb(0xB0, c.R, c.G, c.B), Color.FromArgb(0, c.R, c.G, c.B))));
-
-        /// <summary>Üst kenara asılı, sırayla yanan yılbaşı ışıkları.</summary>
-        private void DrawLights(DrawingContext dc, double w)
-        {
-            const double span = 150, sag = 20;
-            int n = 0;
-            for (double left = 0; left < w; left += span)
-            {
-                var g = new StreamGeometry();
-                using (var c = g.Open()) { c.BeginFigure(new Point(left, 0), false, false); c.QuadraticBezierTo(new Point(left + span / 2, sag * 2), new Point(left + span, 0), true, true); }
-                g.Freeze();
-                dc.DrawGeometry(null, Wire, g);
-                for (int i = 1; i <= 4; i++, n++)
-                {
-                    double t = i / 5.0, x = left + span * t, y = 4 * sag * t * (1 - t) + 5;
-                    double lit = 0.45 + 0.55 * (0.5 + 0.5 * Math.Sin(_time * 1.8 + n % 4 * 1.57));
-                    dc.PushOpacity(lit);
-                    dc.DrawEllipse(GlowBrushes[n % 4], null, new Point(x, y), 15, 15);
-                    dc.DrawEllipse(BulbBrushes[n % 4], null, new Point(x, y), 3.4, 5);
-                    dc.Pop();
-                    dc.DrawRectangle(Socket, null, new Rect(x - 1.7, y - 7, 3.4, 3.2));
-                    dc.DrawEllipse(Shine, null, new Point(x - 1.1, y - 1.6), 0.8, 1.4);
-                }
-            }
-        }
-
-        private static readonly Brush SunGlow = Frozen(new RadialGradientBrush(Color.FromArgb(0xD0, 0xFF, 0xD9, 0x7A), Color.FromArgb(0, 0xFF, 0xB3, 0x47)));
-        private static readonly Brush Ray = Frozen(new LinearGradientBrush(Color.FromArgb(0x58, 0xFF, 0xE2, 0x9A), Color.FromArgb(0, 0xFF, 0xE2, 0x9A), 90));
-
-        /// <summary>Sağ üstten gelen güneş ve ağır ağır dönen ışınlar.</summary>
-        private void DrawSun(DrawingContext dc, double w, double h)
-        {
-            var sun = new Point(w * 0.86, -h * 0.04);
-            double reach = Math.Max(w, h) * 1.2;
-            for (int i = 0; i < 7; i++)
-            {
-                dc.PushTransform(new RotateTransform(12 + i * 16 + Math.Sin(_time * 0.12 + i) * 4, sun.X, sun.Y));
-                var g = new StreamGeometry();
-                using (var c = g.Open()) { c.BeginFigure(sun, true, true); c.LineTo(new Point(sun.X - reach * 0.045, sun.Y + reach), true, false); c.LineTo(new Point(sun.X + reach * 0.045, sun.Y + reach), true, false); }
-                g.Freeze();
-                dc.DrawGeometry(Ray, null, g);
-                dc.Pop();
-            }
-            dc.DrawEllipse(SunGlow, null, sun, w * 0.34, w * 0.34);
-        }
 
         private static T Frozen<T>(T f) where T : Freezable { f.Freeze(); return f; }
         private static Pen FrozenPen(Color c, double width) => Frozen(new Pen(new SolidColorBrush(c), width) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round });
@@ -206,12 +181,9 @@ namespace BethesdaTrTranslator.App
             }
         });
 
-        private static ImageSource Petal(uint colour) => Sprite(dc => dc.DrawGeometry(new LinearGradientBrush(Argb(colour), Argb(colour & 0xA0FFFFFF), 90), null, Geometry.Parse("M32,60 C6,42 10,14 26,6 L32,13 L38,6 C54,14 58,42 32,60 Z")));
-
-        private static ImageSource Leaf(uint colour) => Sprite(dc =>
-        {
-            dc.DrawGeometry(new SolidColorBrush(Argb(colour)), null, Geometry.Parse("M32,2 L38,16 L50,11 L47,25 L61,28 L49,38 L52,47 L36,45 L32,50 L28,45 L12,47 L15,38 L3,28 L17,25 L14,11 L26,16 Z"));
-            dc.DrawLine(FrozenPen(Argb(0xFF5E3414), 2.4), new Point(32, 14), new Point(32, 62));
-        });
+        /// <summary>Kanadı açık (0) ve inik (1) yarasa.</summary>
+        private static ImageSource Bat(int wing) => Sprite(dc => dc.DrawGeometry(new SolidColorBrush(Argb(0xFF1A1024)), FrozenPen(Color.FromArgb(0x70, 0xC9, 0x9A, 0xFF), 1.2), Geometry.Parse(wing == 0
+            ? "M32,26 L29,20 L28,26 C20,14 10,12 1,16 C7,20 7,26 7,31 C12,27 17,30 19,36 C23,32 28,35 32,44 C36,35 41,32 45,36 C47,30 52,27 57,31 C57,26 57,20 63,16 C54,12 44,14 36,26 L35,20 Z"
+            : "M32,24 L29,18 L28,24 C21,20 13,24 6,42 C11,39 15,40 17,45 C20,39 24,38 26,41 C28,39 30,40 32,46 C34,40 36,39 38,41 C40,38 44,39 47,45 C49,40 53,39 58,42 C51,24 43,20 36,24 L35,18 Z")));
     }
 }

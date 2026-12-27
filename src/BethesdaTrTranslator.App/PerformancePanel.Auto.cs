@@ -406,7 +406,7 @@ namespace BethesdaTrTranslator.App
                 if (apply)
                 {
                     var exes = targets.SelectMany(t => t.Game!.Profile.ExecutableNames.Select(e => Path.Combine(t.Game.Path, e))).Where(File.Exists).ToList();
-                    settings += (await Task.Run(() => new GameBooster(_root).ApplyWindows(exes, hardware.HasTwoGpus))).Count;
+                    settings += (await Task.Run(() => new GameBooster(_root).ApplyWindows(exes, hardware.HasTwoGpus, hardware.IntegratedDrivesScreen))).Count;
                     _settings.Boost = true;
                     BoostCheck.IsChecked = true;
                     _settings.Save(_root);

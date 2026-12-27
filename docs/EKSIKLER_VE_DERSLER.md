@@ -312,6 +312,22 @@ AÇIK KALANLAR:
 - Kart adı yetmez: "RTX 3050" dizüstünde ve masaüstünde ayrı güçtedir. Masaüstü de kesintisiz güç kaynağıyla pil bildirebilir; önce kasa türüne bakılır.
 - Oyun içi sonuç henüz yeniden ölçülmedi.
 
+### Takılmanın kaynağı ölçüldü (26.12.2026, akşam)
+
+- Oyunun gönderdiği kare ile ekranda görülen kare aynı şey değildir. Oyun 60 kare üretirken ekranda 37 kare görüldü; aradaki fark 75-100 ms süren donmalardı. Bunu yalnız masaüstü kopyalama ölçümü (`ScreenPacing`) gösterir, FPS sayacı göstermez.
+- Neden: ekran doğrudan NVIDIA karta bağlı. Boştaki Intel birimi uyuyor; onu uyandıran her arka plan programı Windows'un görüntüyü birleştirmesini 80-100 ms durduruyor. Ana menüde aynı açılışta: normal 5 donma / 19 sn, birim uyanık tutulunca 0 / 25 sn, bırakınca yine 4 / 19 sn.
+- Suçlu çıkmayanlar, tek tek denendi: SCSKiller, oyun kolu taraması, NVIDIA güç kipi, grafik ayarı. Oyunun işlemci işi donma sırasında kesilmiyor.
+- Böyle bir dizüstünde programın kendisini Intel birimine almak ters teper; o satır artık yalnız ekran Intel'e bağlıysa yazılır.
+- 60 FPS, 144 Hz ekranda 2 ve 3 yenilemelik karelerle dağılır (hafif titreme). `iPresentInterval=1` düzgün ama 48 FPS verir. 60 Hz ekran + dikey eşitleme + sürücünün 60 sınırı birlikte 33 FPS'e düşürür; sınırsız 60 Hz denenmedi.
+- Düzeltme oyun içinde, uzun oturumda henüz ölçülmedi.
+- Kullanıcı bilgisayardayken oyuna fare ya da tuş gönderen deneme yapılmaz; fare kendi kendine kayıyor sanılır.
+
+## Vortex modları (26.12.2026)
+
+- Vortex'in kurduğu modu oyun klasöründen silmek yetmez: Vortex listesi eski kalır ve sonraki dağıtımda dosya geri gelir. Açma, kapama ve kaldırma Vortex eklentisiyle (`tools\vortex`) yapılır.
+- MO2 açıkken `modlist.txt` değiştirilmez: MO2 kapanırken kendi listesini üstüne yazar. Kapatılan modun eklentisi `plugins.txt`ten çıkar, aynı eklentiyi başka açık mod veriyorsa kalır.
+- Vortex yalnız o an açık olan oyuna dağıtım yapar; başka oyunun modunda kullanıcıya dağıtması söylenir.
+
 ## Fallout 76 modları (26.12.2026)
 
 - Fallout 76 Mod Organizer kullanmaz; mod listesi Quick Configuration'ın `Mods\managed.xml` dosyasındadır (`Pending isEnabled`).
@@ -365,3 +381,10 @@ Türkçe olanlar: mağaza alt şeridi, sol menü, ürün sayfası düğmeleri, h
 Bütün iş tek oturumda. Sıra: (1) Skyrim kaydı yüklenince siyah ekran/donma, Vortex "plugin list changed" sorusu; (2) Fallout 4: Commonwealth ve yer adları, Muşta / Güç Yumruğu, HP birliği, Pip-Boy "Envanter" sığsın; (3) Fallout 76 mağaza/haber/Fallout 1st; (4) kullanıcının oyun denemesi; (5) altyazısız sesler, çok kişili konuşma altyazısı. Sonra çeviri motoru doğrulama raporu, mod denetimi, mod yöneticisi; Fallout 3, New Vegas, Oblivion.
 - Skyrim bulguları: 21-25.12 arasındaki kayıtların paketi sağlam, kayıtta olup şimdi eksik olan eklenti yok, eksik ana dosya yok. Son kayıttan (25.12 20:02) sonra 37 eklenti eklendi (OStim ve ekleri, RaceMenu gövde ekleri, XPMSE, SimpleBabyMaking, FlowerGirls, Chanterelle, Triumvirate dışındaki yeni büyüler...). Windows olayı çökme değil donma ("Application Hang", 26.12 19:16 ve 27.12 08:51). Suçlu daha bulunmadı.
 - [x] Fallout 76 "Wasteland Survival Guide" kapakları "Çölhisar'da Sağ Kalma Rehberi".
+## Skyrim çökme araştırması (27.12.2026)
+
+- Skyrim ana menüye her gelişte `Plugins.txt` dosyasını kendi başlığıyla yeniden yazar; Vortex bunu dışarıdan değişiklik sanıp sorar.
+- Kayıt yüklenince donma, betik motorunda bozuk bir nesnede sonsuz dönmedir; olay günlüğüne hata düşmez. Yeni oyun aynı modlarla açılıyor.
+- Bozuk nesnenin ait olduğu mod çoğu zaman kurbandır; suçlu, belleği bozan başka bir ek kod olabilir. Tek dökümle suçlu ilan edilmez, kapatarak denenir.
+- Kullanıcı bilgisayardayken yapılan kapatma denemesi geçersizdir: tuşlar karışır, oyunu kullanıcı kapatmış olabilir.
+- Çeviri denetimi: çevrilen eklentide kayıt sayısı, bayraklar ve alt kayıt sırası; betikte metin tablosundan sonraki baytlar asılla aynı olmalı.
