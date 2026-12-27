@@ -356,6 +356,7 @@ Türkçe olanlar: mağaza alt şeridi, sol menü, ürün sayfası düğmeleri, h
 - [ ] Afiş yazıları: Christmas with RobCo, Battle for Anchorage, Greatest Hits, Weekend Sale, S.P.E.C.I.A.L Free and Special Offers.
 - [ ] YASAL UYARI: "C.A.M.P. ITEMS APPEAR WHILE IN C.A.M.P. MODE."
 - [ ] Fallout 1st tanıtım ekranı: bütün yazılar ve madde listesi (resim içinde olan varsa ayrıca yazılacak).
-- [ ] Dergi kapakları: FO4 modundaki çeviriler anlam olarak bozuk (Awesome Tales "Distopyalar", Jerky Vendor "Salak Satıcı", Taboo Tattoos "Dövmeleri", Picket Fences "Kazık Çitler", argo ve uydurma cümleler). 94 kapak İngilizce aslıyla yan yana bakıldı; yazılar oyunun asıl kapağından yeniden çizilecek, dergi adları metin tablosunda da aynı olacak.
+- [x] Dergi kapakları (oyunda bakılacak): 92 kapak oyunun kendi asıl kapağından yeniden çizildi (`tools/fallout76_kapak`), FO4 modunun bozuk yazıları kalktı; yalnız Total Hack'in 3 kapağı moddan. "Dövmeler", "Kuru Et", "Ahşap Çitler" metin tablosuyla aynı. Mirelurk adı ve gerçek olmayan marka/isimler özgün. Eski kapaklar `Performans\Fallout76\yedek_kapak_eski` içinde.
+- [ ] Kalan ~202 kapak (Grognak, Guns and Bullets, RobCo Fun, Tales, La Coiffe, Hot Rodder, arka yüzler) aynı araçla çizilecek.
 - Mağaza/haber ekranı neden İngilizce kaldı: adların çoğu listede vardı, buna rağmen ekranda İngilizceydi; yamalı ekran dosyası metin arşivinden okunmuyor olmalı. 27.12'de ayrıca AetherTR_Arayuz paketine kondu (ekran modlarının okunduğu liste). Oyunda görülmeden kesin sayılmaz; belirti: köşedeki "NEW" etiketi "YENİ" olduysa ekran dosyamız okunuyor demektir.
 - Sunucudan gelen yazılar tools/fallout76_ekran/sunucu_yazilari.txt içinde; yeni paket/haber çıkınca buraya satır eklenip yap.py çalıştırılır.
