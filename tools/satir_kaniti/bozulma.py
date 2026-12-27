@@ -17,6 +17,8 @@ def alanlar(d):
             if big: z,big=big,0
             L.append((k,x[q:q+z])); q+=z
         yield t,fid,hd,L
+# Yaziya benzese de ekranda gorunmeyen alanlar: ic ad, model ve doku yolu, ana dosya adi. Degismeleri her zaman bozulmadir.
+TEKNIK={b'EDID',b'MAST',b'MODL',b'MOD2',b'MOD3',b'MOD4',b'MOD5',b'ICON',b'MICO',b'ICO2',b'MIC2',b'TX00',b'TX01',b'TX02',b'TX03',b'TX04',b'TX05',b'TX06',b'TX07'}
 def metin(b):
     if not b or b[-1]!=0: return False
     b=b[:-1]
@@ -34,7 +36,7 @@ if __name__=='__main__':
             if not isinstance(m,dict): continue
             t=m.get('Target','')
             if m.get('Backup') and oy.lower() in t.lower() and t.lower().endswith(('.esp','.esm','.esl')): asil.setdefault(t.lower(),[]).append((r,m))
-    bak=boz=0; say=collections.Counter()
+    bak=boz=0; say=collections.Counter(); yazi=collections.Counter()
     for t,L in sorted(asil.items()):
         if not os.path.exists(t): continue
         n=open(t,'rb').read(); en=None
@@ -50,9 +52,12 @@ if __name__=='__main__':
             if a[3] is None or c[3] is None: continue
             if [x[0] for x in a[3]]!=[x[0] for x in c[3]]: K.append((a[0],b'SIRA',a[1],b'',b'')); continue
             for x,y in zip(a[3],c[3]):
-                if x[1]!=y[1] and x[0]!=b'VMAD' and not metin(x[1]): K.append((a[0],x[0],a[1],x[1],y[1]))
+                if x[1]!=y[1] and x[0]!=b'VMAD':
+                    if x[0] in TEKNIK or not metin(x[1]): K.append((a[0],x[0],a[1],x[1],y[1]))
+                    else: yazi[a[0].decode()+':'+x[0].decode()]+=1
         if K:
             boz+=1; print('BOZUK',os.path.basename(t),len(K),'yedek',en[0])
             for k in K[:4]: print('    ',k[0].decode(),k[1].decode(),f'{k[2]:08X}',k[3][:24],'->',k[4][:24])
             for k in K: say[k[0].decode()+':'+k[1].decode()]+=1
     print('karsilastirilan',bak,'bozuk',boz,dict(say))
+    print('degisen yazi alanlari (VMAD ayrica denetlenmez)',dict(yazi.most_common()))
