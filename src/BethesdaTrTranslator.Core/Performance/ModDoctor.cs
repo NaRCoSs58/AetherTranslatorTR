@@ -20,6 +20,8 @@ namespace BethesdaTrTranslator.Core.Performance
             if (folder == null) return list;
             if (LaunchCheck.SaveWarning(game, installPath, documents, localAppData) is { } save) list.Add(new(ProblemLevel.Critical, "Son kayıt kapalı ya da silinmiş modlara bağlı", save));
             list.AddRange(BodyMods(game, installPath, localAppData));
+            list.AddRange(PerkMods(game, installPath, localAppData));
+            if (ScriptMismatch(game, installPath) is { } scripts) list.Add(scripts);
             string logs = Path.Combine(documents ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", folder);
             if (!Directory.Exists(logs)) return list;
             string loader = Path.Combine(logs, game == GameType.SkyrimSE ? "skse64.log" : "f4se.log");
@@ -69,6 +71,52 @@ namespace BethesdaTrTranslator.Core.Performance
             if ((cbbe || unp) && !(Directory.Exists(plugins) && Directory.EnumerateFiles(plugins, "*.dll").Any(f => Regex.IsMatch(Path.GetFileName(f), "^(cbp|hdtsmp)", RegexOptions.IgnoreCase))))
                 list.Add(new(ProblemLevel.Warning, "Vücut fiziği için gereken mod eksik", "3BA / BHUNP hareketi CBPC ya da FSMP (Faster HDT-SMP) ile çalışır; ikisi de kurulu değil. Nexus'tan oyunun sürümüne uygun olanını kur."));
             return list;
+        }
+
+        /// <summary>Yetenek ağacını baştan kuran modlar aynı ağaçları değiştirir; ikisi birlikte açıksa sonda yüklenen ötekini yarım bırakır.</summary>
+        internal static List<ModProblem> PerkMods(GameType game, string installPath, string? localAppData = null)
+        {
+            var list = new List<ModProblem>();
+            if (game != GameType.SkyrimSE) return list;
+            var on = ConflictScanner.ActivePlugins(game, installPath, localAppData).Where(p => Regex.IsMatch(p, @"^(Ordinator - Perks of Skyrim|Adamant|Vokrii - Minimalistic Perks of Skyrim|SPERG-SSE)\.esp$", RegexOptions.IgnoreCase)).ToList();
+            if (on.Count > 1) list.Add(new(ProblemLevel.Critical, "Birden çok yetenek ağacı modu açık: " + string.Join(", ", on.Select(Path.GetFileNameWithoutExtension)),
+                "Hepsi aynı yetenek ağaçlarını değiştirir. Kaydında kullandığını bırak, ötekini mod yöneticisinde kapat."));
+            return list;
+        }
+
+        /// <summary>
+        /// SKSE / F4SE'nin betikleri (.pex) ile .dll dosyası aynı sürümden mi? İkisi aynı günlerde derlenir; arada bir aydan fazla varsa başka bir mod
+        /// (çoğunlukla VR ya da eski sürüm) betiklerin üzerine yazmıştır.
+        /// </summary>
+        internal static ModProblem? ScriptMismatch(GameType game, string installPath)
+        {
+            string? name = game switch { GameType.SkyrimSE => "SKSE", GameType.Fallout4 => "F4SE", _ => null };
+            if (name == null) return null;
+            string script = Path.Combine(installPath, "Data", "Scripts", name + ".pex");
+            if (!File.Exists(script)) return null;
+            try
+            {
+                var newest = Directory.EnumerateFiles(installPath, game == GameType.SkyrimSE ? "skse64_1_*.dll" : "f4se_1_*.dll").Select(Built).DefaultIfEmpty().Max();
+                byte[] pex = File.ReadAllBytes(script);
+                if (newest.Year < 2012 || pex.Length < 16) return null;
+                bool little = pex[0] == 0xDE; // Fallout 4 betikleri küçük uçludur
+                long seconds = little ? BinaryPrimitives.ReadInt64LittleEndian(pex.AsSpan(8)) : BinaryPrimitives.ReadInt64BigEndian(pex.AsSpan(8));
+                if (seconds is <= 0 or > 4102444800) return null;
+                var scripts = DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime;
+                if (Math.Abs((newest - scripts).TotalDays) <= 30) return null;
+                return new(ProblemLevel.Critical, $"{name} betikleri başka bir sürümden ({scripts:yyyy}, olması gereken {newest:yyyy})",
+                    $"Bir mod {name} betiklerinin üzerine yazmış; çoğunlukla VR ya da eski sürüm {name} paketidir. Mod yöneticisinde o paketi kapat, asıl {name} açık kalsın ve modları yeniden dağıt.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        }
+
+        private static DateTime Built(string dll)
+        {
+            using var file = new FileStream(dll, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var head = new byte[4096];
+            int n = file.Read(head, 0, head.Length);
+            int pe = n > 64 ? BinaryPrimitives.ReadInt32LittleEndian(head.AsSpan(60)) : 0;
+            return pe <= 0 || pe + 12 > n ? default : DateTimeOffset.FromUnixTimeSeconds(BinaryPrimitives.ReadUInt32LittleEndian(head.AsSpan(pe + 8))).UtcDateTime;
         }
 
         // ---- Var olmayan kayıtlar ----

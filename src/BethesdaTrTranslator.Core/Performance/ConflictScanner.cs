@@ -50,6 +50,16 @@ namespace BethesdaTrTranslator.Core.Performance
 
         internal static bool IsOfficial(string name) => Official.Contains(name);
 
+        /// <summary>plugins.txt içinde yıldızsız duran, yani kurulu ama kapalı eklentiler (Skyrim SE, Fallout 4).</summary>
+        internal static HashSet<string> SwitchedOff(GameType game, string? localAppData = null)
+        {
+            var off = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (game is not (GameType.SkyrimSE or GameType.Fallout4)) return off;
+            string list = Path.Combine(localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ListFolder(game)!, "plugins.txt");
+            if (File.Exists(list)) off.UnionWith(File.ReadAllLines(list, Encoding.Latin1).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] is not ('#' or '*')));
+            return off;
+        }
+
         /// <summary>Oyunun yüklediği eklentiler, yükleme sırasıyla.</summary>
         internal static List<string> ActivePlugins(GameType game, string installPath, string? localAppData = null)
         {

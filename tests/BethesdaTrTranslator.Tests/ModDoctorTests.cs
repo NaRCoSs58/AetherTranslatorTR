@@ -43,6 +43,27 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void OldExtenderScriptsAndTwoPerkModsAreReported()
+        {
+            static byte[] Dll(long built) { var b = new byte[256]; b[60] = 128; BitConverter.GetBytes((uint)built).CopyTo(b, 136); return b; }
+            static byte[] Pex(long built) => new byte[] { 0xFA, 0x57, 0xC0, 0xDE, 3, 2, 0, 1 }.Concat(BitConverter.GetBytes(built).Reverse()).Concat(new byte[8]).ToArray();
+            string scripts = Path.Combine(Data, "Scripts"); Directory.CreateDirectory(scripts);
+            File.WriteAllBytes(Path.Combine(_root, "skse64_1_7_104.dll"), Dll(1787845315));
+            File.WriteAllBytes(Path.Combine(scripts, "SKSE.pex"), Pex(1593642298));
+            Assert.Equal(ProblemLevel.Critical, ModDoctor.ScriptMismatch(GameType.SkyrimSE, _root)!.Level);
+            File.WriteAllBytes(Path.Combine(scripts, "SKSE.pex"), Pex(1787849430));
+            Assert.Null(ModDoctor.ScriptMismatch(GameType.SkyrimSE, _root));
+
+            string local = Path.Combine(_root, "yerel");
+            Links("Adamant.esp", "Ordinator - Perks of Skyrim.esp");
+            Assert.Single(ModDoctor.PerkMods(GameType.SkyrimSE, _root, local));
+            Links("Ordinator - Perks of Skyrim.esp");
+            Assert.Empty(ModDoctor.PerkMods(GameType.SkyrimSE, _root, local));
+            File.AppendAllText(Path.Combine(local, "Skyrim Special Edition", "plugins.txt"), "\nGTS Spells Addon - Adamant Patch.esp\n");
+            Assert.Equal("GTS Spells Addon - Adamant Patch.esp", Assert.Single(ConflictScanner.SwitchedOff(GameType.SkyrimSE, local)));
+        }
+
+        [Fact]
         public void TwoBodiesAndMissingPhysicsAreReported()
         {
             Links("3BBB.esp", "BHUNP3BBB.esp");
