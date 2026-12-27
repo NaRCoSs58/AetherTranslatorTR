@@ -486,12 +486,12 @@ Event: Moonshine Jamboree	Etkinlik: Kaçak İçki Şenliği
 Activity: Battle Bots	Faaliyet: Savaş Robotları
 Activity: Fertile Soil	Faaliyet: Verimli Toprak
 Event: Distinguished Guests	Etkinlik: Seçkin Konuklar
-Kill a Lost during the "Mischief Night" Event	"Yaramazlık Gecesi" etkinliği sırasında bir Kayıp öldür
-Complete the Event "Swarm of Suitors" while wearing Formal Wear	Resmi Kıyafet giyerek "Talip Sürüsü" Etkinliğini tamamlayın
-Complete the Event "Monster Mash" wearing Vault Tec University Clothes	Vault Tec Üniversite Kıyafetleri giyerek "Canavar Eğlencesi" Etkinliğini tamamlayın
+Kill a Lost during the "Mischief Night" Event	"Yaramazlık Gecesi" etkinliği sırasında bir Kayıp öldürün
+Complete the Event "Swarm of Suitors" while wearing Formal Wear	Resmi Kıyafet giyerek "Talip Sürüsü" Etkinliğini Tamamlayın
+Complete the Event "Monster Mash" wearing Vault Tec University Clothes	Vault-Tec Üniversitesi Kıyafetleri giyerek "Canavar Eğlencesi" Etkinliğini Tamamlayın
 Complete the "Back on the Beat" event	"Devriyeye Dönüş" Etkinliğini Tamamlayın
-Complete the Event "Back on the Beat" while in a Cop Uniform and Cap	Polis Üniforması ve Şapkası giyerken "Devriyeye Dönüş" Etkinliğini tamamlayın
-Complete the Event "Collision Course" while wearing Responder Gear	Yanıtlayıcı Teçhizatı giyerken "Çarpışma Rotası" Etkinliğini tamamlayın
+Complete the Event "Back on the Beat" while in a Cop Uniform and Cap	Polis Üniforması ve Şapkası giyerken "Devriyeye Dönüş" Etkinliğini Tamamlayın
+Complete the Event "Collision Course" while wearing Responder Gear	Yanıtlayıcı Teçhizatı giyerken "Çarpışma Rotası" Etkinliğini Tamamlayın
 Complete the Event "Radiation Rumble"	"Radyasyon Kapışması" Etkinliğini Tamamlayın
 Complete the Activity "Riding Shotgun"	"Yolda Koruma" Faaliyetini Tamamlayın
 Event: Riding Shotgun	Etkinlik: Yolda Koruma
@@ -507,14 +507,14 @@ Complete the Event: "Fasnacht Day"	"Karnaval Günü" Etkinliğini Tamamlayın
 Event: Fasnacht	Etkinlik: Karnaval
 Complete the Event: "The Mothman Equinox"	"Mothman Ekinoksu" Etkinliğini Tamamlayın
 Event: The Mothman Equinox	Etkinlik: Mothman Ekinoksu
-Complete a "Grahm's Meat-Cook" Daily Challenge	"Grahm'ın Et Ziyafeti" Günlük Meydan Okumasını tamamlayın
+Complete a "Grahm's Meat-Cook" Daily Challenge	"Grahm'ın Et Ziyafeti" Günlük Meydan Okumasını Tamamlayın
 Event: Robot Spring Break	Etkinlik: Robotların Bahar Tatili
 Complete the Event: "Invaders From Beyond"	"Öteden Gelen İstilacılar" Etkinliğini Tamamlayın
 Complete the "Invaders From Beyond" Daily Challenge	"Öteden Gelen İstilacılar" Günlük Meydan Okumasını Tamamlayın
 Complete the Event: "Eviction Notice"	"Tahliye Bildirimi" Etkinliğini Tamamlayın
 Complete the Event: "Test Your Metal"	"Çeliğini Sına" Etkinliğini Tamamlayın
 Complete the Event: "Moonshine Jamboree"	"Kaçak İçki Şenliği" Etkinliğini Tamamlayın
-Complete the "Test Your Metal" Daily Challenge	"Çeliğini Sına" Günlük Meydan Okumasını tamamlayın
+Complete the "Test Your Metal" Daily Challenge	"Çeliğini Sına" Günlük Meydan Okumasını Tamamlayın
 Event: Eviction Notice	Etkinlik: Tahliye Bildirimi
 Daily: Waste Not	Günlük: İsraf Etme
 Daily: Pass the Buck	Günlük: Topu Başkasına At
@@ -559,8 +559,8 @@ Daily: A Refreshing Outlook	Günlük: Ferahlatıcı Bir Bakış
 Daily: The Importance of Communication	Günlük: İletişimin Önemi
 Spin The Wheel	Çarkı Döndür
 Complete the Event: "Fasnacht Day" with any Pet	"Karnaval Günü" Etkinliğini herhangi bir Evcil Hayvanla tamamlayın
-Kill a Cultist with any Pet during "The Mothman Equinox" Event	"Mothman Ekinoksu" Etkinliği sırasında herhangi bir Evcil Hayvan ile bir Tarikat Üyesini öldür
-Kill a Super Mutant During "Fasnacht Day" with any Pet	"Karnaval Günü" Sırasında Herhangi Bir Evcil Hayvanla Bir Süper Mutantı Öldürün
+Kill a Cultist with any Pet during "The Mothman Equinox" Event	"Mothman Ekinoksu" Etkinliği sırasında herhangi bir Evcil Hayvan ile bir Tarikatçıyı öldürün
+Kill a Super Mutant During "Fasnacht Day" with any Pet	"Karnaval Günü" sırasında herhangi bir Evcil Hayvanla bir Süper Mutantı Öldürün
 Hey there! Got a hankerin' to explore? The Lucky Mucker is the game for you!	Selam! Canın keşfe çıkmak mı istiyor? Şanslı Kazıcı tam sana göre bir oyun!
 Muckin' is hard work. This here Lucky Mucker ain't. Give it a go and see for yerself?	Kazı işi zordur. Şanslı Kazıcı öyle değil. Bir dene de kendin gör, ha?
 Ain't nothin' better than the Lucky Mucker. Them other contests are a way to spend a spell, but they ain't no Lucky Mucker.	Şanslı Kazıcı'dan iyisi yok. Öteki yarışmalarla da vakit geçer ama hiçbiri Şanslı Kazıcı'nın yerini tutmaz.
