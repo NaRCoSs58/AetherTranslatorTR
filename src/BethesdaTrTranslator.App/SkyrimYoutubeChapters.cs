@@ -391,8 +391,8 @@ namespace BethesdaTrTranslator.App
 
         public async Task PauseAsync()
         {
+            _pendingPlay = false; // oynatıcı hazır olmadan da bekleyen çalma iptal olur
             if (!_ready || _disposed) return;
-            _pendingPlay = false;
             await ExecuteAsync("window.pausePlayback();");
         }
 

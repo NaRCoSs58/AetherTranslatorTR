@@ -143,6 +143,7 @@ namespace BethesdaTrTranslator.App
             _currentMode = mode;
             if (mode == AppVisualMode.Bethesda)
             {
+                _pendingAutoPlay = false; _autoStarted = false;
                 Stop();
                 _playlist.Clear();
                 StateChanged?.Invoke();

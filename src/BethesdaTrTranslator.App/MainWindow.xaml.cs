@@ -470,7 +470,7 @@ namespace BethesdaTrTranslator.App
                     {
                         System.Windows.Media.Imaging.BitmapImage? picture = null;
                         if (icon != null) { picture = new(); picture.BeginInit(); picture.UriSource = new Uri(icon); picture.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; picture.EndInit(); }
-                        MessageBox.Notify(NoticeSafe(title, 60), NoticeSafe(text, 250), error, picture, () => { if (!IsVisible) RestoreFromTray(); else { if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this); Activate(); } });
+                        MessageBox.Notify(NoticeSafe(title, 60), NoticeSafe(text, 250), error, picture, () => { if (!IsVisible) RestoreFromTray(); else { if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this); Activate(); } }, NoticeTint(gameType));
                         return;
                     }
                     if (NotificationService.ShowToast(NoticeSafe(title, 60), shortText, icon)) return;
@@ -483,6 +483,17 @@ namespace BethesdaTrTranslator.App
             }
             catch (Exception) { }
         }
+
+        /// <summary>Bildirimde oyunun kendi rengi; Skyrim ve ötekiler açık temanın renginde kalır.</summary>
+        private static System.Windows.Media.Color? NoticeTint(GameType? game) => game switch
+        {
+            GameType.Fallout4 or GameType.Fallout4VR => System.Windows.Media.Color.FromRgb(36, 255, 85),
+            GameType.Fallout3 => System.Windows.Media.Color.FromRgb(164, 190, 150),
+            GameType.FalloutNV => System.Windows.Media.Color.FromRgb(255, 138, 43),
+            GameType.OblivionClassic => System.Windows.Media.Color.FromRgb(216, 188, 120),
+            GameType.OblivionRemastered => System.Windows.Media.Color.FromRgb(232, 66, 56),
+            _ => null
+        };
 
         /// <summary>
         /// Windows bildirim yazı tipi ✔ ❗ ⚠ gibi simgeleri ve emojileri çizemez, beyaz kutucuk gösterir.
@@ -2200,6 +2211,7 @@ namespace BethesdaTrTranslator.App
                     return;
                 }
                 await activeOnlinePlayer.SetVolumeAsync(_musicService.Volume);
+                if (requestId != Volatile.Read(ref _musicModeRequestId)) return;
                 await activeOnlinePlayer.PlayChapterAsync(startupTrackIndex);
             }
             UpdateMusicUi();
@@ -3466,9 +3478,7 @@ namespace BethesdaTrTranslator.App
         {
             (Width, Height) = (1536, 824);
             ShowJobCard(new TranslationJobCard { GameName = "Skyrim", Phase = "Çevriliyor", Detail = "12.480 / 60.112 satır", Percentage = 21 });
-            var done = new TranslationJobCard { GameName = "Fallout 76", Phase = "Türkçe yama kurulu", Detail = "Yazıların %99,2'si Türkçe", Percentage = 99 };
-            ShowJobCard(done);
-            FinishJobCard(done, keep: true);
+            ShowJobCard(new TranslationJobCard { GameName = "Fallout 76", Phase = "Sırada", Detail = "Önceki oyun bitince kendiliğinden başlar." });
             foreach (var theme in new[] { SeasonTheme.NewYear, SeasonTheme.Halloween, SeasonTheme.Off })
             {
                 SeasonField.Theme = theme;
@@ -5059,7 +5069,7 @@ namespace BethesdaTrTranslator.App
                 job.Turn?.Dispose(); // sıradaki oyun başlar
                 // Yeni kurulan metinlerin düzeltmesi 10 dakikalık turu beklemez; yoksa hemen açılan oyunda İngilizce satır kalıyordu.
                 if (_translationJobs.Count == 0 && !_autoModRunning && !_isClosing) _autoModTask = RunAutoModsAsync();
-                FinishJobCard(job.Card, keep: !job.Failed && !job.Cancellation.IsCancellationRequested && job.Card.Percentage >= 100);
+                FinishJobCard(job.Card);
                 job.Cancellation.Dispose();
                 job.Completion.TrySetResult();
                 UpdateTranslationControlAvailability();
@@ -5093,11 +5103,11 @@ namespace BethesdaTrTranslator.App
             ShowJobCard(card);
             IDisposable turn;
             try { turn = await _gameTurns.EnterAsync(_autoModCts.Token); }
-            catch (OperationCanceledException) { FinishJobCard(card, keep: false); return null; }
+            catch (OperationCanceledException) { FinishJobCard(card); return null; }
             if (!preview && BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(GameCatalog.GetByType(GameType.Fallout76)))
             {
                 turn.Dispose();
-                FinishJobCard(card, keep: false);
+                FinishJobCard(card);
                 AppendLog("Fallout 76 açık olduğu için çeviri başlamadı; hiçbir dosya değişmedi.");
                 ShowSystemNotice(name + " — çeviri başlamadı", "Fallout 76 açık. Oyunu kapatıp yeniden başlat.", true, GameType.Fallout76);
                 return null;
@@ -5108,12 +5118,12 @@ namespace BethesdaTrTranslator.App
             return (card, turn);
         }
 
-        /// <summary>Fallout 76 işi bitti: sıra sonrakine geçer, başarılı işin kartı ana menüde kalır.</summary>
+        /// <summary>Fallout 76 işi bitti: sıra sonrakine geçer, başarılı iş bildirime gider.</summary>
         private void LeaveOnlineTurn((TranslationJobCard Card, IDisposable Turn) work, bool done)
         {
             work.Turn.Dispose();
-            if (done) { work.Card.Phase = "Tamamlandı"; work.Card.Percentage = 100; }
-            FinishJobCard(work.Card, keep: done);
+            FinishJobCard(work.Card);
+            if (done) ShowSystemNotice(work.Card.GameName + " — tamamlandı", "Çeviri tamamlandı.", false, GameType.Fallout76);
         }
 
         private void UpdatePortalTranslationStrip()
@@ -5121,7 +5131,7 @@ namespace BethesdaTrTranslator.App
             if (PortalActiveTranslationsPanel == null) return;
             int running = _translationJobCards.Count(c => !c.Done);
             PortalActiveTranslationsPanel.Visibility = _translationJobCards.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            PortalActiveTranslationsTitle.Text = running > 0 ? "ÇEVİRİLER SÜRÜYOR" : "ÇEVRİLENLER";
+            PortalActiveTranslationsTitle.Text = "ÇEVİRİLER SÜRÜYOR";
             int waiting = _translationJobCards.Count(c => !c.Done && c.Phase == "Sırada");
             PortalActiveTranslationsCount.Text = running == 0 ? string.Empty : $"{running}/{MaxConcurrentGameTranslations} oyun" + (waiting > 0 ? $", {waiting} sırada" : string.Empty);
         }
@@ -5136,11 +5146,11 @@ namespace BethesdaTrTranslator.App
             UpdatePortalTranslationStrip();
         }
 
-        /// <summary>Biten iş ana menüde kalır; duran ya da iptal edilen kalkar.</summary>
-        private void FinishJobCard(TranslationJobCard card, bool keep)
+        /// <summary>Şeritte yalnız süren ve sıradaki işler durur; biten iş kalkar, haberi bildirimle verilir.</summary>
+        private void FinishJobCard(TranslationJobCard card)
         {
             card.Done = true;
-            if (!keep) _translationJobCards.Remove(card);
+            _translationJobCards.Remove(card);
             UpdatePortalTranslationStrip();
         }
 
