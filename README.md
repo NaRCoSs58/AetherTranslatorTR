@@ -118,6 +118,21 @@ Gereksinimler: Windows 10 (1607 ve sonrası) ya da Windows 11, 64 bit; internet 
 - Ücretsiz çeviri servisleri hız sınırı uygular; büyük mod listeleri uzun sürebilir.
 - Oyun güncellemesi, SKSE/F4SE eklentilerini uyumsuz hâle getirebilir. Bu durum yamadan bağımsızdır.
 
+## Eksikler (tamamlanacak)
+
+- Skyrim ve Fallout 4'te kalan çevrilmemiş satırlar
+- Modların tamamının Türkçeleştirilmesi
+- Fallout 76 desteği (deneme aşamasında)
+- New Vegas ve Oblivion'da kalan satırlar
+- Konsol metinleri ve bozuk karakterler (kare işaretleri)
+- Mod Kütüphanesi ve mod çakışma kontrolü
+- Mod Organizer 2 desteği
+- Birden fazla konuşmanın altyazısını aynı anda gösterme
+- Game Optimizer ve performans
+- Arayüz iyileştirmeleri
+- Fallout 3 çevirisinin tamamlanması
+- Nexus Mods bağlantısı
+
 ## Kaynaktan derleme
 
 Windows 10/11 x64, .NET 6 SDK, Rust (`rustup`, MSVC), Visual Studio C++ derleme araçları ve WebView2 Runtime gerekir.
