@@ -124,6 +124,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                 foreach (var (track, game) in tracks)
                 {
                     if (CheckedLanguageFiles.IsChecked(track.Path)) continue;
+                    // Ayrı Türkçe dil dosyasını LanguageLayer yazar; eski kopyayı üstüne koymak güncel satırları geri alırdı.
+                    if (CheckedLanguageFiles.IsOurs(track.Path) && track.Path.EndsWith("_ENGLISH.txt", StringComparison.OrdinalIgnoreCase) && File.Exists(track.Path)) continue;
                     if (Paused()) { complete = false; break; }
                     if (translating && !track.Base || (game is { } g ? running.Contains(g.GameType) : anyRunning)) { complete = false; continue; }
                     try { Check(track, game, () => Paused() || (game is { } p ? isRunning(p) : games.Any(x => isRunning(x.Profile)))); }
