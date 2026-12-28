@@ -97,6 +97,26 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void DataAndStagingCopies_OfOneModFile_ExpectTheSameNewestTurkish()
+        {
+            string data = Path.Combine(Data, "Scrap.esp"), staging = Path.Combine(_root, "Staging", "Scrap", "Scrap.esp");
+            byte[] older = Table("Hayır, şimdi olmaz.", "Lütfen oyunu kaydet.");
+            Put(data, older);
+            Put(staging, older);
+            ModManifest("20260101_000000_000", (data, En, Tr));
+            ModManifest("20260102_000000_000", (data, En, older));
+            Sync(GameCatalog.SkyrimSE); // koruma Data için eski sürümün kopyasını alır
+
+            ModManifest("20260103_000000_000", (staging, En, Tr));
+            File.WriteAllBytes(data, Tr);
+            File.WriteAllBytes(staging, Tr);
+            Sync(GameCatalog.SkyrimSE);
+            Sync(GameCatalog.SkyrimSE);
+            Assert.Equal(Tr, File.ReadAllBytes(data));
+            Assert.Equal(Tr, File.ReadAllBytes(staging));
+        }
+
+        [Fact]
         public void PatchRemovedByTheUser_StaysRemoved_UntilInstalledAgain()
         {
             string rel = @"Strings\Skyrim_English.STRINGS", file = Path.Combine(Data, rel);

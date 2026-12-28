@@ -340,6 +340,20 @@ namespace BethesdaTrTranslator.Core.Deployment
                 var game = games.Where(g => t.Path.StartsWith(Path.GetFullPath(g.InstallPath).TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)).Select(g => g.Profile).FirstOrDefault();
                 result.Add((t, game));
             }
+            // Data ve Vortex/MO2 kopyası aynı mod dosyasıdır (çoğu kez tek dosyaya bağlı iki yol). İki yol ayrı sürüm
+            // beklerse koruma dosyayı birinden ötekine durmadan yazar; ikisi de en yeni Türkçeyi bekler.
+            foreach (var twins in result.Select(r => r.Item1).Where(t => !t.Base && !t.Created)
+                         .SelectMany(t => t.Originals.Select(o => (Key: Path.GetFileName(t.Path).ToUpperInvariant() + "|" + o.ToUpperInvariant(), Track: t)))
+                         .GroupBy(x => x.Key, x => x.Track).Where(g => g.Count() > 1))
+            {
+                var newest = twins.OrderByDescending(t => t.At).First();
+                foreach (var t in twins)
+                {
+                    t.Ours.UnionWith(newest.Ours);
+                    newest.Ours.UnionWith(t.Ours);
+                    t.Sha = newest.Sha;
+                }
+            }
             return result;
         }
 
