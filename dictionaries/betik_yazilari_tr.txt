@@ -6279,3 +6279,5 @@ ek:Vault	volt
 ek:Vault-Tec	tek
 ek:Deathclaw	klo
 ek:Mirelurk	lark
+terim4:General Chao|Genel Chao,General Çao,Genel Çao	General Chao
+terim4:Screen Archer Menu|Ekran Okçusu Menüsü,Ekran Okçu Menüsü	Screen Archer Menu

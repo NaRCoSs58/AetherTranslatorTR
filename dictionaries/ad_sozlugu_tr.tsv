@@ -271,9 +271,9 @@ Skyrim	ä ö ü ß Ä Ö Ü	ä ö ü ß Ä Ö Ü	esya
 Fallout4	(Optional) Start the search from the Edge of the Glowing Sea	(Opsiyonel) Aramaya Parlak Deniz'in Kıyısından Başla	esya	(Opsiyonel) Aramaya Parlayan Deniz'in Kıyısından Başla
 Fallout4	***Do NOT include a Standard Sight***	***Standart Nişangah İçermez***	esya	***Standart Nişangahı DAHİL ETMEYİN***
 Fallout4	***INCLUDE a Standard Sight***	***Standart Nişangah İçerir***	esya	***Standart Nişangah EKLEYİN***
-Fallout4	.308 Round	.308 Kalibre	esya	.308 Mermi
-Fallout4	.44 Round	.44 Kalibre	esya	.44 Magnum Mermisi
-Fallout4	.45 Round	.45 Kalibre	esya	.45 Mermi
+Fallout4	.308 Round	.308 Mermi	esya	.308 Kalibre|.308 Yuvarlak
+Fallout4	.44 Round	.44 Magnum	esya	.44 Magnum Mermisi|.44 Kalibre|.44 Yuvarlak
+Fallout4	.45 Round	.45 Mermi	esya	.45 Kalibre|.45 Yuvarlak
 Fallout4	10mm Glow Sights	10mm Parlak Nişangah	esya	
 Fallout4	10mm Hair Trigger Receiver	10mm Hassas Tetikli Gövde	esya	
 Fallout4	10mm Large Magazine	10mm Büyük Şarjör	esya	
@@ -297,8 +297,8 @@ Fallout4	40mm Pulse	40mm Darbe	esya	40mm Nabız
 Fallout4	40mm Pulse Receiver	40mm Darbe Gövdesi	esya	
 Fallout4	40mm Rocket Receiver	40mm Roket Gövdesi	esya	
 Fallout4	40mm TEST	40mm DENEME	esya	
-Fallout4	5.56 Round	5.56 Kalibre	esya	5.56 Mermi
-Fallout4	7.62 Round	7.62 Kalibre	esya	7.62 Mermi
+Fallout4	5.56 Round	5.56 Mermi	esya	5.56 Kalibre|5.56 Yuvarlak
+Fallout4	7.62 Round	7.62 Mermi	esya	7.62 Kalibre|7.62 Yuvarlak
 Fallout4	80lb Barbell	36kg Halter	esya	36 Kg Barbell
 Fallout4	80lb Curlbar	36kg Ağırlık	esya	80 Lb Curlbar
 Fallout4	Abraxo T-Shirt	Abraxo Tişört	esya	
@@ -3852,3 +3852,7 @@ Fallout3	Beacon Switch	İşaret Vericisi Şalteri	esya
 Fallout3	Knight	Silahşor	esya	Şövalye
 Fallout4	Nuka-Cade	Nuka-Cade	yer	Nuka-Ardıç
 Fallout3	Overseer	Yönetici	grup	Gözetmen|GÖZETMEN|İdareci
+Fallout4	.22 Round	.22 Mermi	esya	.22 Kalibre|.22 Yuvarlak
+Fallout4	.32 Round	.32 Mermi	esya	.32 Kalibre|.32 Yuvarlak
+Fallout4	.357 Round	.357 Magnum	esya	.357 Kalibre|.357 Yuvarlak|.357 Mermi
+Fallout4	.38 Round	.38 Mermi	esya	.38 Kalibre|.38 Yuvarlak
