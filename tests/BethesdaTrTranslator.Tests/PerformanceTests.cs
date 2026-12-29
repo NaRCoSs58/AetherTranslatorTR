@@ -376,7 +376,9 @@ namespace BethesdaTrTranslator.Tests
                 Assert.Equal("1:Kapıyı aç|2:Eski satır", InGame());
 
                 File.WriteAllBytes(official, second); // oyun güncellendi
-                Assert.Equal(OnlineTurkish.KeepResult.Renewed, OnlineTurkish.Keep(install, App).Result);
+                var renewed = OnlineTurkish.Keep(install, App);
+                Assert.Equal(OnlineTurkish.KeepResult.Renewed, renewed.Result);
+                Assert.True(renewed.Report!.ArchiveUpdated); // kullanıcı uyarılır
                 Assert.Equal("1:Kapıyı aç|3:New line here", InGame());
                 OnlineTurkish.Remove(install, App);
                 Assert.Equal(second, File.ReadAllBytes(official));

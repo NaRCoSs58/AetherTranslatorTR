@@ -88,6 +88,7 @@ namespace BethesdaTrTranslator.App
                 if (result == OnlineTurkish.KeepResult.Renewed)
                 {
                     AppendLog($"Fallout 76: Türkçe metinler oyunun güncel sürümüne göre yenilendi (%{report!.Texts.Percent:0.0}; {report.Texts}).");
+                    if (report.ArchiveUpdated) AppendLog("Fallout 76 UYARI: oyun metin dosyasını güncellemiş. Eski yama üstüne yazılmadı; dosya yeni özgünden yeniden üretildi.");
                     if (!_onlineFresh) _onlineTranslated = default; // oyun güncellendi: yeni satırlar beklemeden çevrilir
                     _onlineFresh = false;
                 }

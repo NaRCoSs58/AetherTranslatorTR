@@ -37,6 +37,8 @@ namespace BethesdaTrTranslator.Core.Performance
             public int Turkish => Texts.Translated;
             public int KeptFromMods => Texts.Mod;
             public int Unsafe { get; set; }
+            /// <summary>Resmî metin arşivi güncellenmiş (ne bizim ne sakladığımız özgün): Türkçesi yeni özgünden yeniden yapıldı.</summary>
+            public bool ArchiveUpdated { get; set; }
             /// <summary>Çevrilmeyi bekleyen farklı İngilizce metinler (geliştirici adları sayılmaz).</summary>
             public HashSet<string> Waiting { get; } = new(StringComparer.Ordinal);
             public List<string> OldTables { get; } = new();
@@ -87,6 +89,8 @@ namespace BethesdaTrTranslator.Core.Performance
 
         private const string Official = "SeventySix - Localization.ba2";
         private const string Absent = ".yoktu";
+        // Tuşları bozduğu düşünülen menü ekranları: güncel özgünden yeniden üretilip oyunda denenene kadar pakete ve arşive konmaz.
+        private static readonly string[] HeldScreens = { "mainmenu.swf", "atomicshopmenu.swf" };
         private const int OldTableLimit = 200; // resmî tabloda bulunmayan bu kadar satır: dosya eski oyun sürümünden kalmadır
         private static readonly Encoding Utf8 = new UTF8Encoding(false);
         private static readonly object Gate = new();
@@ -274,7 +278,11 @@ namespace BethesdaTrTranslator.Core.Performance
                 SaveState(app, state); // yarıda kesilirse hangi dosyanın bizim olduğu bilinir
                 foreach (var (temp, target) in temps) File.Move(temp, target, overwrite: true);
                 foreach (string name in files.Keys) state.Seen[name] = Signature(Path.Combine(Folder(install), name));
-                if (state.ReplaceArchive) PlaceArchive(install, app, state, files, memory);
+                if (state.ReplaceArchive)
+                {
+                    report.ArchiveUpdated = IsUpdatedArchive(install, app, state);
+                    PlaceArchive(install, app, state, files, memory);
+                }
                 state.Official = OfficialSignature(install);
                 state.Words = WordsKey.Value;
                 SaveState(app, state);
@@ -344,6 +352,12 @@ namespace BethesdaTrTranslator.Core.Performance
             return Signature(live) == state.ArchiveSeen || Sha(ReadShared(live)) == state.ArchiveSha;
         }
 
+        private static bool IsUpdatedArchive(string install, string app, State state)
+        {
+            string live = Path.Combine(install, "Data", Official), kept = OriginalCopy(app);
+            return state.ArchiveSha.Length > 0 && File.Exists(live) && File.Exists(kept) && !IsOurArchive(install, state) && Sha(ReadShared(live)) != Sha(ReadShared(kept));
+        }
+
         /// <summary>İngilizce özgün metinler: oyundaki arşiv bizimkiyse saklanan özgünden, değilse (oyun güncellendi) oyundakinden okunur.</summary>
         private static string OriginalPath(string install, string app, State state) =>
             IsOurArchive(install, state) && File.Exists(OriginalCopy(app)) ? OriginalCopy(app) : Path.Combine(install, "Data", Official);
@@ -401,7 +415,7 @@ namespace BethesdaTrTranslator.Core.Performance
             string folder = Path.Combine(Root(app), "ekran"), source = Path.Combine(install, "Data", "SeventySix - Interface.ba2");
             if (!Directory.Exists(folder) || !File.Exists(source)) yield break;
             using var archive = ArchiveFactory.Open(source);
-            foreach (string file in Directory.GetFiles(folder, "*.swf"))
+            foreach (string file in Directory.GetFiles(folder, "*.swf").Where(f => !HeldScreens.Contains(Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)))
             {
                 string path = @"interface\" + Path.GetFileName(file).ToLowerInvariant(), of = Path.ChangeExtension(file, ".sha");
                 if (File.Exists(of) && archive.Contains(path) && Sha(archive.ReadFile(path)).Equals(File.ReadAllText(of).Trim(), StringComparison.OrdinalIgnoreCase)) yield return (path, File.ReadAllBytes(file));
