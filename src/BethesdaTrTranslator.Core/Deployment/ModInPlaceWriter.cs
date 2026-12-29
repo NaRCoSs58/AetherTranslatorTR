@@ -277,6 +277,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                 try { newBytes = File.ReadAllBytes(t.OutputFile); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Skip(result, t.TargetPath, "çeviri çıktısı okunamadı: " + ex.Message); continue; }
 
+                if (ForbiddenTranslations.Found(newBytes, gameType)) { Skip(result, t.TargetPath, "yasak çeviri (İngiliz Milletler Topluluğu) içeriyor; yazılmadı"); continue; }
+
                 bool exists = File.Exists(t.TargetPath);
                 if (!exists && !t.AllowCreate) { Skip(result, t.TargetPath, "hedef dosya yok"); continue; }
                 if (t.IsPlugin && !ValidPluginReplacement(t.TargetPath, newBytes, gameType, dir, out string why)) { Skip(result, t.TargetPath, why); continue; }
