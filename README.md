@@ -134,7 +134,7 @@ Gereksinimler: Windows 10 (1607 ve sonrası) ya da Windows 11, 64 bit; internet 
 - Nexus Mods bağlantısı
 - Marka ve dükkân adlarının tamamının özgün İngilizce kalması (Mass Fusion, Vault-Tec, Red Rocket gibi)
 - Eski çevirilerde kalan ad biçimlerinin düzeltilmesi
-- Son uygulama değişiklikleri henüz ana dalda değil; [6 numaralı çekme isteğinde](../../pull/6) bekliyor
+- Son uygulama değişiklikleri henüz ana dalda değil
 
 ## Kaynaktan derleme
 
