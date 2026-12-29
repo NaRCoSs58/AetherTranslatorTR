@@ -132,6 +132,9 @@ Gereksinimler: Windows 10 (1607 ve sonrası) ya da Windows 11, 64 bit; internet 
 - Arayüz iyileştirmeleri
 - Fallout 3 çevirisinin tamamlanması
 - Nexus Mods bağlantısı
+- Marka ve dükkân adlarının tamamının özgün İngilizce kalması (Mass Fusion, Vault-Tec, Red Rocket gibi)
+- Eski çevirilerde kalan ad biçimlerinin düzeltilmesi
+- Son uygulama değişiklikleri henüz ana dalda değil; [6 numaralı çekme isteğinde](../../pull/6) bekliyor
 
 ## Kaynaktan derleme
 
