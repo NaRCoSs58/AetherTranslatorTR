@@ -304,6 +304,10 @@ namespace BethesdaTrTranslator.Core.Deployment
                 fontReport = report;
                 generatedFiles[profile.FontSwfRelativePath] = patchedSwf;
                 generatedFiles[@"Interface\fontconfig.txt"] = Encoding.UTF8.GetBytes(SkyrimVanillaFontConfig);
+
+                // Konsolun yazı tipi ayrı dosyada; yamalanmazsa konsola yazılan Türkçe harfler kare kutu çıkar.
+                if (BuildSkyrimConsoleFont(gameInstallPath) is { } consoleSwf)
+                    generatedFiles[SkyrimConsoleFontPath] = consoleSwf;
             }
             else if (options.PatchTurkishFontGlyphs && profile.GameType == GameType.Fallout4)
             {
@@ -476,6 +480,33 @@ namespace BethesdaTrTranslator.Core.Deployment
             }
             catch (IOException) { return null; }
         }
+        internal const string SkyrimConsoleFontPath = @"Interface\fonts_console.swf";
+
+        /// <summary>Konsol yazı tipinin Türkçe harfli kopyası; gevşek dosya yoksa oyunun BSA'sından okunur (BSA değişmez).</summary>
+        internal static byte[]? BuildSkyrimConsoleFont(string gameInstallPath)
+        {
+            try
+            {
+                string data = Path.Combine(gameInstallPath, "Data");
+                string loose = Path.Combine(data, SkyrimConsoleFontPath);
+                byte[]? source = null;
+                if (File.Exists(loose))
+                    source = File.ReadAllBytes(loose);
+                else if (File.Exists(Path.Combine(data, "Skyrim - Interface.bsa")))
+                {
+                    using var bsa = ArchiveFactory.Open(Path.Combine(data, "Skyrim - Interface.bsa"));
+                    if (bsa.Contains(SkyrimConsoleFontPath)) source = bsa.ReadFile(SkyrimConsoleFontPath);
+                }
+                if (source == null) return null;
+                var (patched, report) = SwfTurkishFontPatcher.PatchTurkishGlyphs(source, regenerate: true);
+                return report.WasModified ? patched : null;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
         private static bool TryLoadSkyrimReferenceFonts(out byte[] swf, out byte[] config)
         {
             swf = config = Array.Empty<byte>();
