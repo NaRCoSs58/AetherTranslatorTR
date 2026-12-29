@@ -198,11 +198,11 @@ namespace BethesdaTrTranslator.App
                     Tag = family
                 };
                 Color own = SwitcherColor(family);
-                if (selected) label.Foreground = new SolidColorBrush(own);
-                else
+                // Ad hep beyaz kalır: oyun rengi (Fallout 4'te mavi) kendi kapağının üstünde okunmuyor.
+                if (!selected)
                 {
-                    btn.MouseEnter += (_, _) => { frame.Opacity = 1; frame.Thickness = 3; label.Foreground = new SolidColorBrush(own); btn.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = own, BlurRadius = 12, ShadowDepth = 0, Opacity = 0.8 }; };
-                    btn.MouseLeave += (_, _) => { frame.Opacity = 0.75; frame.Thickness = 2; label.Foreground = Brushes.White; btn.Effect = null; };
+                    btn.MouseEnter += (_, _) => { frame.Opacity = 1; frame.Thickness = 3; btn.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = own, BlurRadius = 12, ShadowDepth = 0, Opacity = 0.8 }; };
+                    btn.MouseLeave += (_, _) => { frame.Opacity = 0.75; frame.Thickness = 2; btn.Effect = null; };
                 }
                 btn.MouseLeftButtonUp += (s, _) =>
                 {
