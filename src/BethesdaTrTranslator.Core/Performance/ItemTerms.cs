@@ -42,6 +42,12 @@ namespace BethesdaTrTranslator.Core.Performance
             Text("Med-X", "Med-X", @"\bMed-x\b", "Med-X"),
             Text("Rad-X", "Rad-X", @"\bRad-x\b", "Rad-X"),
 
+            // Marka ve dükkân adları özgün kalır
+            Name("Red Rocket", @"\bRed Rocket\b", "(?:Kırmızı|Kızıl) Roket", "Red Rocket", "rakıt"),
+            Name("Mass Fusion", @"\bMass Fusion\b", "(?:Kütle|Kitle) (?:Füzyonu|Birleşimi)", "Mass Fusion", "füjın"),
+            Name("Poseidon Energy", @"\bPoseidon Energy\b", "Poseidon Enerji(?:si)?", "Poseidon Energy", "enırci"),
+            Name("General Atomics", @"\bGeneral Atomics\b", "Genel Atomik(?:ler)?", "General Atomics", "atamiks"),
+
             // Silah parçaları ve mermiler
             Text("Receiver", @"\bReceivers?\b", @"\bAlıcısı\b", "Gövdesi"),
             Text("Receiver", @"\bReceivers?\b", @"\bAlıcı\b", "Gövde"),

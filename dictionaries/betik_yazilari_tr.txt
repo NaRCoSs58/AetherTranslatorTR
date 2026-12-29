@@ -6277,6 +6277,11 @@ ozgun:Mirelurk|Bataklık Yengeci,Bataklık Yengeç,Bataklık Yengec	Mirelurk
 ozgun:Sentry Bot|Nöbetçi Bot,Nöbetçi bot,Nöbetçibot,Sentry Bot	Bekçibot
 ek:Vault	volt
 ek:Vault-Tec	tek
+ozgun:Red Rocket|Kızıl Roket,Kırmızı Roket	Red Rocket
+ozgun:Mass Fusion|Kütle Füzyonu,Kitle Füzyonu,Kütle Birleşimi,Kitle Birleşimi	Mass Fusion
+ozgun:Poseidon Energy|Poseidon Enerji,Poseidon Enerjisi	Poseidon Energy
+ek:Fusion	füjın
+ek:Energy	enırci
 ek:Deathclaw	klo
 ek:Mirelurk	lark
 terim4:General Chao|Genel Chao,General Çao,Genel Çao	General Chao
