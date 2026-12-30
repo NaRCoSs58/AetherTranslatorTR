@@ -39,9 +39,13 @@ namespace BethesdaTrTranslator.App
         private double _thickness;
         public double Thickness { get => _thickness; set { if (_thickness != value) { _thickness = value; InvalidateVisual(); } } }
 
-        public GameFrame(double thickness)
+        private readonly bool _rainbow;
+
+        /// <param name="rainbow">Ana menüdeki kutular yalnız mevsim süsü alır; akan çerçeve oyun ekranındadır.</param>
+        public GameFrame(double thickness, bool rainbow = true)
         {
             _thickness = thickness;
+            _rainbow = rainbow;
             IsHitTestVisible = false;
             Loaded += (_, _) => { if (!Live.Contains(this)) Live.Add(this); SeasonField.ThemeChanged += InvalidateVisual; Timer.Start(); };
             Unloaded += (_, _) => { Live.Remove(this); SeasonField.ThemeChanged -= InvalidateVisual; if (Live.Count == 0) Timer.Stop(); };
@@ -51,7 +55,7 @@ namespace BethesdaTrTranslator.App
         {
             double w = ActualWidth, h = ActualHeight, t = _thickness;
             if (w < 20 || h < 20) return;
-            dc.DrawRectangle(null, new Pen(Rainbow, t), new Rect(t / 2, t / 2, w - t, h - t));
+            if (_rainbow) dc.DrawRectangle(null, new Pen(Rainbow, t), new Rect(t / 2, t / 2, w - t, h - t));
             double k = Math.Clamp(w / 210, 0.62, 1.25);
             switch (SeasonField.Decor)
             {

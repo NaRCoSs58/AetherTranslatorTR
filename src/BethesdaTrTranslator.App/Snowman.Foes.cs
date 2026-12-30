@@ -1,0 +1,154 @@
+using System;
+using System.Windows;
+using System.Windows.Media;
+
+namespace BethesdaTrTranslator.App
+{
+    /// <summary>Kahramanı kovalayan ve dövüşte karşısına çıkan yaratıklar. Hepsi sağa bakar çizilir.</summary>
+    internal sealed partial class Snowman
+    {
+        /// <summary>Kaçışta arkadan kovalar, dövüşte önden çıkar ve sonunda toz bulutuna karışır.</summary>
+        private void DrawFoe(DrawingContext dc)
+        {
+            bool chase = State == Mood.Flee;
+            if (!chase && State != Mood.Fight) return;
+            double k = _moodTime / Math.Max(0.1, _until), show = Math.Clamp(Math.Min(_moodTime / 0.3, (1 - k) / 0.12), 0, 1);
+            double lunge = Math.Sin(_time * 7) * 4, x = chase ? -_facing * (74 + lunge) : _facing * (76 + Math.Max(0, lunge)), way = chase ? _facing : -_facing;
+            double hit = chase ? 0 : _hero.Head == "tac" ? Dragonborn.Hit(_moodTime) : MoreLooks.Find(_hero.Name) is { } l ? Figure.Hit(l, _moodTime) : 0;
+            x = chase ? -_facing * (92 + lunge) : _facing * (84 + hit * 7); // vuruş değince geri savrulur
+            dc.PushOpacity(show);
+            dc.PushTransform(new TranslateTransform(x, 0));
+            dc.PushTransform(new ScaleTransform(way, 1));
+            switch (_hero.Foe)
+            {
+                case Foe.Dragon: Studio.At(dc, new Point(0, 0), 0, () => DragonArt.Draw(dc, _time, chase, hit), 0.9, 0.9); break;
+                case Foe.Daedra: Studio.At(dc, new Point(-16, 0), 0, () => Beasts.Gate(dc, _time)); Figure.Draw(dc, MoreLooks.Find("dremora")!, Act.Fight, _time, _time); break;
+                case Foe.Scorpion: Beasts.Scorpion(dc, _time, chase, hit); break;
+                case Foe.Claw: Beasts.Claw(dc, _time, chase, hit); break;
+                case Foe.Synth: Figure.Draw(dc, MoreLooks.Find("sentetik düşman")!, Act.Fight, _time, _time); break;
+                case Foe.Mutant: Figure.Draw(dc, MoreLooks.Find("mutant")!, Act.Fight, _time, _time); break;
+                case Foe.Moth: Beasts.Moth(dc, _time, chase, hit); break;
+            }
+            dc.Pop();
+            dc.Pop();
+            dc.Pop();
+            if (!chase && k > 0.86)
+                for (int i = 0; i < 6; i++) dc.DrawEllipse(Puff, null, new Point(x + Math.Cos(i) * 16, -34 + Math.Sin(i * 2) * 18), 20, 18);
+        }
+
+        private void Walkers(DrawingContext dc, uint colour, double hip, double w)
+        {
+            double s = Math.Sin(_time * 12) * 28;
+            foreach (int side in new[] { -1, 1 })
+                Turn(dc, side * w, hip, side * s, () => { Box(dc, side < 0 ? Dark(colour) : colour, -4.5, -2, 9, -hip - 3, 4); Box(dc, Dark(colour, 0.55), -5, -hip - 7, 14, 7, 3); });
+        }
+
+        private void Daedra(DrawingContext dc)
+        {
+            Walkers(dc, 0x2A1A1E, -24, 6);
+            Shape(dc, 0x211519, "M-16,-52 L16,-52 L11,-20 L-11,-20 Z");
+            Shape(dc, 0xB3262A, "M-9,-48 L0,-34 L9,-48 L5,-26 L0,-22 L-5,-26 Z");
+            foreach (int s in new[] { -1, 1 }) Shape(dc, 0x3A2228, s < 0 ? "M-12,-54 L-30,-62 L-22,-44 Z" : "M12,-54 L30,-62 L22,-44 Z");
+            Oval(dc, 0x7A2A2E, 1, -66, 13, 13);
+            Shape(dc, 0x1B1114, "M-10,-74 L-20,-92 L-4,-79 L1,-90 L6,-79 L20,-92 L12,-73 Q0,-80 -10,-74 Z");
+            Oval(dc, 0xFFC23A, 3, -67, 2.4, 1.8, false); Oval(dc, 0xFFC23A, 10, -67, 2.2, 1.8, false);
+            dc.DrawLine(Lid, new Point(2, -59), new Point(11, -60));
+            Turn(dc, 13, -46, -60 + Math.Sin(_time * 8) * 34, () =>
+            {
+                dc.DrawLine(SteelEdge, new Point(0, 15), new Point(34, 8));
+                dc.DrawLine(Line(Solid(0xC8, 0x2E, 0x2A), 3), new Point(6, 14), new Point(34, 8));
+                Box(dc, 0x2A1A1E, -4, -3, 8, 19, 4);
+            });
+        }
+
+        private void Scorpion(DrawingContext dc)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                double s = Math.Sin(_time * 16 + i * 1.6) * 5;
+                dc.DrawLine(Line(C(0x3B2A1C), 3), new Point(-14 + i * 9, -14), new Point(-20 + i * 12 + s, -1));
+            }
+            double sting = Math.Sin(_time * 6) * 9;
+            Turn(dc, -18, -18, sting, () =>
+            {
+                Oval(dc, 0x5E4126, -9, -6, 8, 7); Oval(dc, 0x6B4A2B, -13, -18, 7, 7); Oval(dc, 0x5E4126, -9, -30, 6.5, 6.5); Oval(dc, 0x6B4A2B, 1, -38, 6, 6);
+                Shape(dc, 0xD8B25A, "M4,-42 Q18,-42 17,-28 Q13,-35 4,-34 Z");
+            });
+            Oval(dc, 0x6B4A2B, 0, -18, 23, 11);
+            foreach (double x in new[] { -10.0, 0, 9 }) dc.DrawLine(Edge, new Point(x, -27), new Point(x + 2, -10));
+            Oval(dc, 0xE2432F, 17, -22, 2, 2, false);
+            double pinch = 12 + Math.Sin(_time * 12) * 10;
+            Oval(dc, 0x7A5531, 27, -14, 7, 6);
+            Turn(dc, 31, -15, -pinch, () => Shape(dc, 0x7A5531, "M0,0 Q8,-10 20,-3 Q10,-4 4,3 Z"));
+            Turn(dc, 31, -13, pinch, () => Shape(dc, 0x7A5531, "M0,0 Q8,10 20,3 Q10,4 4,-3 Z"));
+        }
+
+        private void Claw(DrawingContext dc)
+        {
+            Turn(dc, -14, -26, Math.Sin(_time * 5) * 8, () => Shape(dc, 0x5E4A34, "M4,-8 Q-20,-4 -34,14 Q-16,10 4,8 Z"));
+            Walkers(dc, 0x6E5840, -26, 7);
+            Shape(dc, 0x6E5840, "M-18,-26 Q-20,-58 4,-60 Q20,-54 14,-24 Q0,-16 -18,-26 Z");
+            Shape(dc, 0xB99E73, "M0,-52 Q14,-46 10,-26 Q2,-22 0,-28 Z", false);
+            Shape(dc, 0xD9C8A2, "M4,-74 Q-14,-80 -16,-92 Q-2,-88 12,-78 Z");
+            Shape(dc, 0xD9C8A2, "M14,-76 Q12,-92 22,-96 Q22,-84 24,-74 Z");
+            Shape(dc, 0x7B6448, "M0,-60 Q-2,-80 14,-80 Q30,-78 36,-66 L32,-58 L12,-54 Z");
+            Shape(dc, 0xF5EFD8, "M16,-58 L19,-52 L22,-59 L25,-53 L28,-60 Z");
+            Oval(dc, 0xF4C430, 19, -71, 2.8, 2.4);
+            foreach (int i in new[] { 0, 1 })
+                Turn(dc, 6 + i * 6, -48, -72 + Math.Sin(_time * 10 + i * 2) * 30, () =>
+                {
+                    Box(dc, i == 0 ? 0x5E4A34u : 0x7B6448u, -4, -2, 8, 22, 4);
+                    foreach (int f in new[] { -4, 0, 4 }) Shape(dc, 0xF0E4C4, $"M{f - 2},19 L{f + 2},19 L{f + 3},32 Z");
+                });
+        }
+
+        private void SynthFoe(DrawingContext dc)
+        {
+            Walkers(dc, 0x9AA5AD, -24, 6);
+            Box(dc, 0xC9D0D5, -12, -50, 24, 27, 5);
+            for (int i = 0; i < 3; i++) dc.DrawLine(Edge, new Point(-7, -43 + i * 5), new Point(7, -43 + i * 5));
+            Oval(dc, 0xDDE3E6, 1, -65, 14, 14.5);
+            dc.DrawLine(Edge, new Point(-9, -74), new Point(10, -74)); dc.DrawLine(Edge, new Point(-6, -56), new Point(9, -56));
+            Oval(dc, 0xF5D042, 2, -66, 2.8, 2.8); Oval(dc, 0xF5D042, 10, -66, 2.6, 2.8);
+            bool shot = Math.Sin(_time * 9) > 0.7;
+            Turn(dc, 10, -44, -88, () => { DrawWeapon(dc, "lazer", shot); Box(dc, 0xAAB4BB, -4, -3, 8, 19, 4); });
+        }
+
+        private void Mutant(DrawingContext dc)
+        {
+            Walkers(dc, 0x5B5140, -26, 8);
+            Shape(dc, 0x7E9150, "M-21,-56 Q0,-66 21,-56 L14,-22 L-14,-22 Z");
+            Shape(dc, 0x5A4632, "M-16,-58 L-9,-60 L15,-24 L7,-22 Z");
+            Oval(dc, 0x8DA15B, 3, -69, 13, 13);
+            Shape(dc, 0x73864A, "M-7,-74 L17,-72 L16,-68 L-6,-69 Z");
+            Oval(dc, 0xFFF2C0, 5, -67, 2.2, 1.8, false); Oval(dc, 0xFFF2C0, 12, -67, 2, 1.8, false);
+            Box(dc, 0xEDE6CF, 2, -62, 12, 4.4, 1);
+            Turn(dc, 18, -52, -110 + Math.Sin(_time * 8) * 40, () =>
+            {
+                dc.DrawLine(Line(C(0x6A4A2C), 6.5), new Point(-4, 22), new Point(30, 20));
+                Box(dc, 0x7E9150, -5.5, -3, 11, 25, 5.5);
+            });
+        }
+
+        private void Moth(DrawingContext dc)
+        {
+            double flap = Math.Sin(_time * 14) * 20;
+            dc.PushTransform(new TranslateTransform(0, -12 + Math.Sin(_time * 5) * 5));
+            foreach (int s in new[] { -1, 1 })
+            {
+                dc.PushTransform(new TranslateTransform(s * 4, -40));
+                dc.PushTransform(new ScaleTransform(s, 1));
+                dc.PushTransform(new RotateTransform(flap));
+                Shape(dc, 0x4A3D3A, "M0,-2 Q18,-36 38,-26 Q42,-6 20,2 Q34,14 22,28 Q6,22 0,8 Z");
+                Oval(dc, 0xC9A25C, 24, -14, 5, 5); Oval(dc, 0x1F1716, 24, -14, 2.4, 2.4, false);
+                dc.Pop(); dc.Pop(); dc.Pop();
+            }
+            Shape(dc, 0x2F2725, "M-9,-50 Q0,-56 9,-50 L6,-14 L0,-6 L-6,-14 Z");
+            Oval(dc, 0x3A302D, 0, -58, 11, 10);
+            dc.DrawEllipse(Gate, null, new Point(5, -59), 11, 9);
+            Oval(dc, 0xFF2D20, 1, -59, 3.6, 3.8); Oval(dc, 0xFF2D20, 9, -59, 3.2, 3.8);
+            Shape(dc, 0x5B4B46, "M-4,-66 Q-14,-76 -16,-84 Q-6,-78 0,-67 Z"); Shape(dc, 0x5B4B46, "M4,-66 Q14,-76 18,-84 Q8,-80 1,-67 Z");
+            dc.Pop();
+        }
+    }
+}

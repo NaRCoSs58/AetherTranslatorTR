@@ -9,7 +9,7 @@ using BethesdaTrTranslator.Core.Games;
 namespace BethesdaTrTranslator.App
 {
     /// <summary>Kardan adamın konuşma balonundaki sözler. Hepsi bu program için yazılmıştır; oyunlardan alıntı yapılmaz.</summary>
-    internal static class SnowmanTalk
+    internal static partial class SnowmanTalk
     {
         private static readonly Random Rng = new();
 
@@ -31,7 +31,7 @@ namespace BethesdaTrTranslator.App
         private static readonly string[] Run = { "Yakala bakalım!", "Kartopundan hızlıyım!", "Bacağım yok ama koşuyorum!", "Tıklayacağını biliyordum!" };
         private static readonly string[] Caught = { "Tamam, yakaladın! Bunu bir tek ben tahmin edememiştim.", "Pes! Elin hızlıymış, not ettim.", "Yakalandım. Atkıma dikkat et, yenidir." };
         private static readonly string[] NewYear = { "Yeni yılın kutlu olsun! Oyunların bol, hataların az olsun.", "Mutlu yıllar! Yeni yılda da ana görevi erteleyeceksin, görüyorum." };
-        private static string[] Of(AppVisualMode game) => game switch
+        private static string[] Of(AppVisualMode game) => Hero ? HeroOf(game) : game switch
         {
             AppVisualMode.Skyrim => new[]
             {
@@ -166,7 +166,7 @@ namespace BethesdaTrTranslator.App
             if (fresh.Count == 0) fresh = Hunches(game).Where(g => !Asked.Contains(g.Ask)).ToList();
             var pick = first ?? fresh.OrderBy(_ => Rng.Next()).FirstOrDefault();
             if (pick != null) Asked.Add(pick.Ask);
-            return pick;
+            return Hero && pick != null ? Dry(pick) : pick;
         }
 
         internal static List<Guess> About(AppVisualMode game, SaveFacts s, DateTime now)
@@ -286,11 +286,11 @@ namespace BethesdaTrTranslator.App
         internal const string Star = "Beni ya da programı sevdiysen GitHub'da bir yıldız verir misin? Bu balona tıklaman yeter. Kar tanesi de olur.";
         internal static string Done(string last) => Pick(Finished, last);
 
-        private static string Pick(string[] lines, string last) => lines.Where(l => l != last).OrderBy(_ => Rng.Next()).FirstOrDefault() ?? lines[0];
-        public static string Greeting(bool newYear, string last) => Pick(newYear && Rng.Next(3) == 0 ? NewYear : Hello, last);
-        public static string For(AppVisualMode game, bool newYear, string last) => Working && Rng.Next(3) > 0 ? Pick(Thanks, last) : Pick(newYear && Rng.Next(5) == 0 ? NewYear : Rng.Next(4) == 0 ? Idle : Of(game), last);
+        private static string Pick(string[] lines, string last) => Lines(lines).Where(l => l != last).OrderBy(_ => Rng.Next()).FirstOrDefault() ?? lines[0];
+        public static string Greeting(bool newYear, string last) => Pick(newYear && Rng.Next(3) == 0 ? NewYear : Hero ? HeroHello : Hello, last);
+        public static string For(AppVisualMode game, bool newYear, string last) => Working && Rng.Next(3) > 0 ? Pick(Thanks, last) : Pick(newYear && Rng.Next(5) == 0 ? NewYear : Rng.Next(4) == 0 ? (Hero ? HeroIdle : Idle) : Of(game), last);
         public static string Game(AppVisualMode game, string last) { Known(game); return Pick(Of(game), last); }
-        public static string Chase(string last) => Pick(Run, last);
+        public static string Chase(string last) => Pick(Hero ? HeroRun : Run, last);
         public static string Stop(string last) => Pick(Caught, last);
     }
 }

@@ -85,7 +85,7 @@ namespace BethesdaTrTranslator.Core.Games
         };
 
         public static List<MissingMod> Find(
-            GameProfile profile, string installPath, IReadOnlyList<ManagedMod> mods, IEnumerable<string>? downloadFolders = null)
+            GameProfile profile, string installPath, IReadOnlyList<ManagedMod> mods, IEnumerable<string>? downloadFolders = null, string? localAppData = null)
         {
             var result = new Dictionary<string, MissingMod>(StringComparer.OrdinalIgnoreCase);
             string data = Path.Combine(installPath, "Data");
@@ -97,9 +97,13 @@ namespace BethesdaTrTranslator.Core.Games
                 foreach (string file in PluginsIn(root))
                     plugins.TryAdd(Path.GetFileName(file), file);
 
+            // Eklenti listesinde kapalı duran dosya oyuna yüklenmez; gerektirdiği mod da eksik sayılmaz (MO2'nin listesi kendi profilindedir).
+            var off = mods.Any(m => m.ModListPath.Length > 0) ? new HashSet<string>() : BethesdaTrTranslator.Core.Performance.ConflictScanner.SwitchedOff(profile.GameType, localAppData);
+
             var known = Known.GetValueOrDefault(GameCatalog.GetFamily(profile.GameType));
             foreach (var (name, path) in plugins)
             {
+                if (off.Contains(name)) continue;
                 IReadOnlyList<string> masters;
                 try { masters = PluginRecordCodec.ReadMasterNames(path, profile.GameType); }
                 catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or OverflowException) { continue; }

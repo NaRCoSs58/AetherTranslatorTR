@@ -40,7 +40,8 @@ namespace BethesdaTrTranslator.Core.Formats
 
         private static readonly HashSet<string> SafeRnamTypes = new(StringComparer.Ordinal)
         {
-            "ACTI", "DOOR", "FLOR", "RACE", "TERM"
+            // RACE:RNAM metin değil, zırh ırkının kayıt numarasıdır; yazılırsa ırk bozulur.
+            "ACTI", "DOOR", "FLOR", "TERM"
         };
 
         private static readonly HashSet<string> AllRelevantRecordTypes = new(StringComparer.Ordinal)
@@ -89,6 +90,7 @@ namespace BethesdaTrTranslator.Core.Formats
             // New Vegas: activation prompt ("Search Corpse"), VATS special attack name and the "dumb" (low skill) dialogue prompt.
             if ((subrecordType == "XATO" && recordType is "REFR" or "ACTI" or "ACHR" or "ACRE") ||
                 (subrecordType == "VANM" && recordType == "WEAP") ||
+                (subrecordType == "QNAM" && recordType == "AMMO") || // sayaçtaki kısa cephane adı ("Bulk", "Opt.")
                 (subrecordType == "TDUM" && recordType == "DIAL"))
             {
                 sourceKind = TextSourceKind.StringsFile;
@@ -113,7 +115,7 @@ namespace BethesdaTrTranslator.Core.Formats
                 return true;
             }
 
-            if (subrecordType == "TNAM" && (recordType == "LSCR" || recordType == "WOOP" || recordType == "NOTE"))
+            if (subrecordType == "TNAM" && (recordType == "WOOP" || recordType == "NOTE") /* LSCR:TNAM kayıt numarasıdır */)
             {
                 sourceKind = TextSourceKind.StringsFile;
                 return true;

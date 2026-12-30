@@ -93,6 +93,50 @@ namespace BethesdaTrTranslator.Tests
             finally { File.Delete(path); }
         }
 
+        [Theory]
+        [InlineData("RACE", "RNAM", new byte[] { 0x98, 0x79, 0x0B, 0x00 })]
+        [InlineData("RACE", "RNAM", new byte[] { 0xF8, 0x31, 0x01, 0x00 })]
+        [InlineData("LSCR", "TNAM", new byte[] { 0xF1, 0x3F, 0x21, 0x00 })]
+        [InlineData("BOOK", "FULL", new byte[] { 0x40, 0xB5, 0x17, 0x00 })]
+        [InlineData("BOOK", "FULL", new byte[] { 0xD0, 0x3A, 0x00, 0x02 })]
+        public void RecordNumbersAreNeverRewrittenAsText(string record, string sub, byte[] number)
+        {
+            byte[] plugin = BuildPlugin(headerFlags: 0x1, Record(record, 0x00000801, Sub("EDID", Z("X")), Sub(sub, number)));
+            string path = Path.Combine(Path.GetTempPath(), "num_" + Guid.NewGuid().ToString("N") + ".esp");
+            File.WriteAllBytes(path, plugin);
+            try
+            {
+                var utf8 = new UTF8Encoding(false);
+                Assert.Empty(PluginRecordCodec.Extract(path, utf8, GameType.SkyrimSE).EmbeddedEntries);
+                var forced = new Dictionary<string, string> { [PluginRecordCodec.BuildEmbeddedKey(Path.GetFileName(path), 0x801, record, sub, 0)] = "Ben" };
+                if (record != "BOOK") forced.Clear();
+                Assert.Equal(plugin, PluginRecordCodec.ApplyEmbeddedTranslations(path, forced, utf8, GameType.SkyrimSE));
+            }
+            finally { File.Delete(path); }
+        }
+
+        [Fact]
+        public void PerkPromptIsTranslated_ButPerkVariableNameIsNot()
+        {
+            byte[] plugin = BuildPlugin(headerFlags: 0x1,
+                Record("PERK", 0x00000801, Sub("EDID", Z("P")),
+                    Sub("EPFT", new byte[] { 6 }), Sub("EPFD", Z("bPerkQuickShot")),
+                    Sub("EPFT", new byte[] { 7 }), Sub("EPFD", Z("Rip Heart Out"))));
+            string path = Path.Combine(Path.GetTempPath(), "perk_" + Guid.NewGuid().ToString("N") + ".esp");
+            File.WriteAllBytes(path, plugin);
+            try
+            {
+                var utf8 = new UTF8Encoding(false);
+                var entry = Assert.Single(PluginRecordCodec.Extract(path, utf8, GameType.SkyrimSE).EmbeddedEntries);
+                Assert.Equal("Rip Heart Out", entry.OriginalText);
+                string written = Encoding.UTF8.GetString(PluginRecordCodec.ApplyEmbeddedTranslations(path, new Dictionary<string, string> { [entry.UniqueKey] = "Kalbini Sök" }, utf8, GameType.SkyrimSE));
+                Assert.Contains("Kalbini Sök", written);
+                Assert.Contains("bPerkQuickShot", written);
+                Assert.DoesNotContain("Rip Heart Out", written);
+            }
+            finally { File.Delete(path); }
+        }
+
         [Fact]
         public void Fo4LocalizedPlugin_RecordsStringIdContext_NotEmbedded()
         {

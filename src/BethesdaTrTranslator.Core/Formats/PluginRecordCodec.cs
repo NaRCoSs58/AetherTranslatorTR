@@ -309,8 +309,10 @@ namespace BethesdaTrTranslator.Core.Formats
             bool isUniqueActor = useUniqueFlag && recordType == "NPC_" && CharacterNameRules.HasUniqueFlag(acbs);
 
             var occurrenceCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+            byte perkValueType = 0;
             foreach (var sub in subrecords)
             {
+                if (sub.Type == "EPFT" && sub.Data.Length > 0) perkValueType = sub.Data[0];
                 occurrenceCounts.TryGetValue(sub.Type, out int occ);
                 occurrenceCounts[sub.Type] = occ + 1;
 
@@ -347,7 +349,8 @@ namespace BethesdaTrTranslator.Core.Formats
                     continue;
                 }
 
-                if (!RecordSubrecordRules.TryGetTextSourceKind(recordType, sub.Type, editorId, out var sourceKind))
+                if (!RecordSubrecordRules.TryGetTextSourceKind(recordType, sub.Type, editorId, out var sourceKind) &&
+                    !IsPerkPrompt(recordType, sub.Type, perkValueType))
                     continue;
 
                 bool isProtectedName = isUniqueActor && CharacterNameRules.IsNameSubrecord(recordType, sub.Type);
@@ -365,7 +368,7 @@ namespace BethesdaTrTranslator.Core.Formats
                     continue;
                 }
 
-                if (!isLocalized)
+                if (!isLocalized && IsTextPayload(sub.Data))
                 {
                     string text = DecodeNullTerminated(sub.Data, encoding);
                     if (IsTranslatableText(text))
@@ -456,9 +459,11 @@ namespace BethesdaTrTranslator.Core.Formats
 
                     bool anyModified = false;
                     var occurrenceCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+                    byte perkValueType = 0;
                     for (int i = 0; i < subrecords.Count; i++)
                     {
                         var sub = subrecords[i];
+                        if (sub.Type == "EPFT" && sub.Data.Length > 0) perkValueType = sub.Data[0];
                         occurrenceCounts.TryGetValue(sub.Type, out int occ);
                         occurrenceCounts[sub.Type] = occ + 1;
 
@@ -484,8 +489,9 @@ namespace BethesdaTrTranslator.Core.Formats
                             continue;
                         }
 
-                        if (!RecordSubrecordRules.TryGetTextSourceKind(type, sub.Type, editorId, out _))
+                        if (!RecordSubrecordRules.TryGetTextSourceKind(type, sub.Type, editorId, out _) && !IsPerkPrompt(type, sub.Type, perkValueType))
                             continue;
+                        if (!IsTextPayload(sub.Data)) continue;
 
                         string key = BuildEmbeddedKey(pluginFileName, formId, type, sub.Type, occ);
                         if (translationsByUniqueKey.TryGetValue(key, out string? translated) &&
@@ -522,6 +528,13 @@ namespace BethesdaTrTranslator.Core.Formats
                 }
             }
         }
+
+        /// <summary>
+        /// Yeteneğin nesneye bakınca çıkardığı seçenek ("Rip Heart Out"): EPFD yalnız EPFT 7 iken ekrana yazılan metindir;
+        /// 6 iken iç değişken adıdır ("bPerkQuickShot") ve çevrilirse yetenek bozulur.
+        /// </summary>
+        private static bool IsPerkPrompt(string recordType, string subrecordType, byte valueType) =>
+            recordType == "PERK" && subrecordType == "EPFD" && valueType == 7;
 
         public static string BuildEmbeddedKey(
             string pluginFileName,
@@ -631,6 +644,19 @@ namespace BethesdaTrTranslator.Core.Formats
                 }
             }
             return ms.ToArray();
+        }
+
+        /// <summary>
+        /// Metin alanı yalnız yazıdan ve en sonda sıfırdan oluşur. Kayıt numarası gibi ikili veri ("40 B5 17 00") metin sanılıp
+        /// yeniden yazılırsa eklenti bozulur; böyle bir alana hiç dokunulmaz.
+        /// </summary>
+        internal static bool IsTextPayload(byte[] data)
+        {
+            int end = Array.IndexOf(data, (byte)0);
+            if (end < 0) end = data.Length;
+            for (int i = 0; i < end; i++) if (data[i] < 0x20 && data[i] is not (9 or 10 or 13)) return false;
+            for (int i = end; i < data.Length; i++) if (data[i] != 0) return false;
+            return true;
         }
 
         private static string DecodeNullTerminated(byte[] data, Encoding encoding)

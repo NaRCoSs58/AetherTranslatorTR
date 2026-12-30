@@ -157,10 +157,11 @@ namespace BethesdaTrTranslator.App
         private static Window? _notice;
 
         /// <summary>Ekranın sağ altında kendiliğinden kapanan kısa haber; öne geçmez, klavyeyi almaz.</summary>
-        internal static void Notify(string title, string text, bool error, ImageSource? picture, Action clicked)
+        internal static void Notify(string title, string text, bool error, ImageSource? picture, Action clicked, Color? tint = null)
         {
             _notice?.Close();
             var card = BuildNotice(title, text, error, picture);
+            if (tint is { } colour) card.Resources["AccentGold"] = new SolidColorBrush(colour);
             var window = new Window
             {
                 Title = title, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false,

@@ -83,6 +83,36 @@ namespace BethesdaTrTranslator.Core.Translation
             bool Known(string word) => words != null && words.Contains(word);
         }
 
+        private static readonly Regex StartRx = new(@"(?<=(\p{L}*\p{Ll}{3})[.!?] +)(?!(?:dedi|diye|demiş|der|diyor)\p{Ll}*)\p{Ll}[\p{L}'’]*(?![\p{L}<])", Opt), EnglishLowRx = new(@"[a-z][.!?][""”’)]? +[a-z]", Opt);
+        private static readonly Regex MixedCaseRx = new(@"(?<!\p{L})\p{Lu}*\p{Lu}{2}(?:i\p{Lu}+)+(?!\p{L})", Opt);
+        private static readonly HashSet<string> Shortened = new(StringComparer.OrdinalIgnoreCase) { "örn", "mak", "bkz", "müh", "yrd", "doç", "prof", "alb", "kapt", "çvş", "sayf", "ort", "yakl", "misc" };
+
+        /// <summary>Cümle büyük harfle başlar ("Bitti. sonra" → "Bitti. Sonra"); büyük yazılmış sözcüğün içinde küçük i kalmaz ("ARŞiV" → "ARŞİV"). Özgününde küçük başlayan metne dokunulmaz.</summary>
+        public static string Sentences(string text, string? english)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(english)) return text;
+            var fields = TokenRx.Matches(text);
+            bool Inside(Match m) => fields.Any(f => m.Index >= f.Index && m.Index < f.Index + f.Length);
+            bool InEnglish(string word) => Regex.IsMatch(english, $@"(?<!\p{{L}}){Regex.Escape(word)}(?!\p{{L}})");
+            var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+            if (MixedCaseRx.IsMatch(text)) text = MixedCaseRx.Replace(text, m => Inside(m) || InEnglish(m.Value) ? m.Value : m.Value.Replace('i', 'İ'));
+            if (!StartRx.IsMatch(text) || EnglishLowRx.IsMatch(english) || ArtRx.IsMatch(TokenRx.Replace(text, " ")) || !TurkishTextHeuristics.LooksTurkish(text)) return text;
+            return StartRx.Replace(text, m => Inside(m) || InEnglish(m.Value) || Shortened.Contains(m.Groups[1].Value) ? m.Value : char.ToUpper(m.Value[0], tr) + m.Value[1..]);
+        }
+
+        private static readonly Regex WordStartRx = new(@"(?<![\p{L}'’\-])\p{L}[\p{L}'’]+", Opt);
+        private static readonly HashSet<string> SmallWords = new(StringComparer.Ordinal) { "ve", "ile", "için", "de", "da", "ya", "ki", "mi", "mı", "mu", "mü" };
+
+        /// <summary>Baş Harfleri Büyük adda ayrılan sözcük de büyük başlar: "Özel Birşey" → "Özel Bir Şey".</summary>
+        public static string KeepTitle(string before, string after)
+        {
+            if (before == after || before.Length > 80) return after;
+            var words = WordStartRx.Matches(before).Select(m => m.Value).Where(w => !SmallWords.Contains(w)).ToList();
+            if (words.Count < 2 || words.Any(w => !char.IsUpper(w[0]))) return after;
+            var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+            return WordStartRx.Replace(after, m => SmallWords.Contains(m.Value) ? m.Value : char.ToUpper(m.Value[0], tr) + m.Value[1..]);
+        }
+
         private static char LastVowel(string word) => word.LastOrDefault(c => Vowels.Contains(c));
         private static bool IsFront(string word) => LastVowel(word) is var v && v != default && Front.Contains(v);
 

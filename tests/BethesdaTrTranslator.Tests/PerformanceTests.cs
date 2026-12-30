@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -324,6 +324,18 @@ namespace BethesdaTrTranslator.Tests
             Assert.Equal(1, OnlineTextTable.Restore(install, App));
             if (loose) Assert.Equal(old, File.ReadAllBytes(table)); else Assert.False(File.Exists(table));
             Assert.False(OnlineTextTable.HasBackup(App));
+        }
+
+        [Fact]
+        public void WrittenArchiveIsReadBack()
+        {
+            byte[] big = Encoding.ASCII.GetBytes(new string('a', 5000)), small = { 1, 2, 3 };
+            string file = Path.Combine(_root, "paket.ba2");
+            Directory.CreateDirectory(_root);
+            File.WriteAllBytes(file, Ba2Writer.Write(new[] { (@"interface\translate_en.txt", big), (@"programs\x.swf", small) }));
+            using var archive = ArchiveFactory.Open(file);
+            Assert.Equal(big, archive.ReadFile(@"interface\translate_en.txt"));
+            Assert.Equal(small, archive.ReadFile(@"programs\x.swf"));
         }
     }
 }

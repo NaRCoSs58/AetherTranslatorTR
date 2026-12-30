@@ -17,15 +17,22 @@ namespace BethesdaTrTranslator.Core.Deployment
         private static readonly Dictionary<string, string> Known = new(StringComparer.OrdinalIgnoreCase)
         {
             ["ONav_ENGLISH.txt"] = @"OStim\integrity\translations",
-            ["OScenes_ENGLISH.txt"] = @"OStim\integrity\translations"
+            ["OScenes_ENGLISH.txt"] = @"OStim\integrity\translations",
+            // Bu ikisini mod denetlemez ama aynı yoldan okur; asılları da olduğu gibi kalsın diye Türkçeleri ayrı durur (LanguageLayer).
+            ["OStat_ENGLISH.txt"] = @"OStim\integrity\translations",
+            ["OStim_ENGLISH.txt"] = @"OStim\integrity\translations"
         };
+
+        public static IReadOnlyCollection<string> Names => Known.Keys;
 
         public static bool IsOurs(string path) => Path.GetFileName(path).StartsWith(Prefix, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Mod bu dosyayı kendisi mi denetliyor? Öyleyse içine yazılmaz.</summary>
         public static bool IsChecked(string path)
         {
-            if (!Known.TryGetValue(Path.GetFileName(path), out string? proof)) return false;
+            if (IsOurs(path)) return false;
+            if (!Known.TryGetValue(Path.GetFileName(path), out string? proof))
+                return path.EndsWith("_ENGLISH.txt", StringComparison.OrdinalIgnoreCase) && File.Exists(TurkishPath(path)); // tarama ayrı dosyaya karar vermişti
             string? folder = Path.GetDirectoryName(Path.GetFullPath(path));
             if (folder == null || !Path.GetFileName(folder).Equals("Translations", StringComparison.OrdinalIgnoreCase)) return false;
             string? root = Path.GetDirectoryName(Path.GetDirectoryName(folder));

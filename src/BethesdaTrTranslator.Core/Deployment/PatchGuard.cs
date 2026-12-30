@@ -106,6 +106,14 @@ namespace BethesdaTrTranslator.Core.Deployment
                             if (n > 0) report.Messages.Add($"{profile.DisplayName}: modun kendi denetlediği {n} dil dosyası aslına döndü; Türkçesi yanındaki ayrı dosyada.");
                         }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { report.Messages.Add(ex.Message); }
+                if (write && !Paused() && !ModOriginalSession.AnyActive(Path.Combine(appDataRoot, "ModBackups")))
+                    foreach (var (profile, install) in games.Where(g => !running.Contains(g.Profile.GameType)))
+                        try
+                        {
+                            int n = LanguageLayer.Apply(Path.Combine(install, "Data"), Path.Combine(appDataRoot, "ModBackups"), profile.GameType, localAppData);
+                            if (n > 0) report.Messages.Add($"{profile.DisplayName}: ayrı Türkçe dil katmanı yenilendi ({n} dosya); modların İngilizce dosyalarına dokunulmadı.");
+                        }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { report.Messages.Add(ex.Message); }
                 string key = ManifestKey(games, appDataRoot);
                 if (deep || _lastTracks.Key != key) { _lastTracks = (key, Collect(games, appDataRoot)); Settled.Clear(); }
                 var tracks = _lastTracks.Tracks;
@@ -116,6 +124,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                 foreach (var (track, game) in tracks)
                 {
                     if (CheckedLanguageFiles.IsChecked(track.Path)) continue;
+                    // Ayrı Türkçe dil dosyasını LanguageLayer yazar; eski kopyayı üstüne koymak güncel satırları geri alırdı.
+                    if (CheckedLanguageFiles.IsOurs(track.Path) && track.Path.EndsWith("_ENGLISH.txt", StringComparison.OrdinalIgnoreCase) && File.Exists(track.Path)) continue;
                     if (Paused()) { complete = false; break; }
                     if (translating && !track.Base || (game is { } g ? running.Contains(g.GameType) : anyRunning)) { complete = false; continue; }
                     try { Check(track, game, () => Paused() || (game is { } p ? isRunning(p) : games.Any(x => isRunning(x.Profile)))); }
@@ -327,6 +337,20 @@ namespace BethesdaTrTranslator.Core.Deployment
                 foreach (string o in all.SelectMany(e => e.Originals).Where(o => o.Length > 0 && !all.Any(e => e.Installed.Equals(o, StringComparison.OrdinalIgnoreCase)))) t.Originals.Add(o);
                 var game = games.Where(g => t.Path.StartsWith(Path.GetFullPath(g.InstallPath).TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)).Select(g => g.Profile).FirstOrDefault();
                 result.Add((t, game));
+            }
+            // Data ve Vortex/MO2 kopyası aynı mod dosyasıdır (çoğu kez tek dosyaya bağlı iki yol). İki yol ayrı sürüm
+            // beklerse koruma dosyayı birinden ötekine durmadan yazar; ikisi de en yeni Türkçeyi bekler.
+            foreach (var twins in result.Select(r => r.Item1).Where(t => !t.Base && !t.Created)
+                         .SelectMany(t => t.Originals.Select(o => (Key: Path.GetFileName(t.Path).ToUpperInvariant() + "|" + o.ToUpperInvariant(), Track: t)))
+                         .GroupBy(x => x.Key, x => x.Track).Where(g => g.Count() > 1))
+            {
+                var newest = twins.OrderByDescending(t => t.At).First();
+                foreach (var t in twins)
+                {
+                    t.Ours.UnionWith(newest.Ours);
+                    newest.Ours.UnionWith(t.Ours);
+                    t.Sha = newest.Sha;
+                }
             }
             return result;
         }

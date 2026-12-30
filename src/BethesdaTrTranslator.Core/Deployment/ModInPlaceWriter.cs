@@ -62,10 +62,15 @@ namespace BethesdaTrTranslator.Core.Deployment
             var targets = new List<ModInPlaceTarget>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string curOwner = string.Empty;
+            string? curDir = null;
             void Add(ModInPlaceTarget t)
             {
                 string live = t.LinkedCopies.FirstOrDefault() ?? t.TargetPath;
-                if (CheckedLanguageFiles.IsChecked(live)) // modun denetlediği dosya değişmez, Türkçesi yanına konur
+                bool menuText = live.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
+                if (menuText) UseShippedTurkish(t);
+                bool refused = menuText && Games.TurkishRoute.IsRefused(live, curDir);
+                if (refused && !Games.TurkishRoute.CanStandBeside(live, IsSkyrimSE(gameDataPath) ? GameType.SkyrimSE : null)) return; // mod kabul etmiyor, güvenli yol da yok
+                if (refused) // modun denetlediği dosya değişmez, Türkçesi yanına konur
                     t = new ModInPlaceTarget { OutputFile = t.OutputFile, TargetPath = CheckedLanguageFiles.TurkishPath(live), AllowCreate = true };
                 if (seen.Add(Path.GetFullPath(t.TargetPath))) { t.OwnerPlugin = curOwner; targets.Add(t); }
             }
@@ -94,7 +99,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             foreach (var p in plugins)
             {
                 if (string.IsNullOrEmpty(p.FilePath) || !File.Exists(p.FilePath)) continue;
-                curOwner = p.FilePath;
+                curOwner = p.FilePath; curDir = p.SourceDirectory;
                 string baseName = Path.GetFileNameWithoutExtension(p.FilePath);
                 string pluginDir = Path.GetDirectoryName(p.FilePath)!;
                 var linked = string.IsNullOrEmpty(p.StagingFilePath) ? Array.Empty<string>() : new[] { p.StagingFilePath! };
@@ -144,7 +149,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                     {
                         string own = Path.Combine(p.SourceDirectory!, rel);
                         if (!File.Exists(own)) continue;
-                        curOwner = p.FilePath;
+                        curOwner = p.FilePath; curDir = p.SourceDirectory;
                         Add(new ModInPlaceTarget
                         {
                             OutputFile = f, TargetPath = own,
@@ -178,7 +183,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                                   IsUnder(owner.FilePath, gameDataPath)
                         ? gameDataPath
                         : owner.SourceDirectory!;
-                    curOwner = owner.FilePath;
+                    curOwner = owner.FilePath; curDir = owner.SourceDirectory;
                     Add(new ModInPlaceTarget { OutputFile = f, TargetPath = Path.Combine(root, rel), AllowCreate = true });
                 }
             }
@@ -200,7 +205,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                         var links = new List<string>();
                         if (File.Exists(deployed) && !string.Equals(Path.GetFullPath(deployed), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
                             links.Add(deployed);
-                        curOwner = p.FilePath;
+                        curOwner = p.FilePath; curDir = p.SourceDirectory;
                         Add(new ModInPlaceTarget { OutputFile = f, TargetPath = target, LinkedCopies = links, IsPluginText = true });
                         break;
                     }
@@ -215,7 +220,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                     string own = new[] { Path.Combine(p.SourceDirectory!, rel), Path.Combine(p.SourceDirectory!, "Data", rel) }.FirstOrDefault(File.Exists) ?? string.Empty;
                     if (own.Length == 0) continue;
                     string deployed = Path.Combine(gameDataPath, rel);
-                    curOwner = p.FilePath;
+                    curOwner = p.FilePath; curDir = p.SourceDirectory;
                     Add(new ModInPlaceTarget
                     {
                         OutputFile = f, TargetPath = own, IsMenuJson = f.EndsWith(".json", StringComparison.OrdinalIgnoreCase),
@@ -225,6 +230,16 @@ namespace BethesdaTrTranslator.Core.Deployment
                 }
             }
             return targets;
+        }
+
+        private static bool IsSkyrimSE(string data) => File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(data).TrimEnd('\\'))!, "SkyrimSE.exe"));
+
+        /// <summary>Mod kendi Türkçe metniyle geliyorsa o satırlar makine çevirisinin yerine geçer.</summary>
+        private static void UseShippedTurkish(ModInPlaceTarget t)
+        {
+            if (Games.TurkishRoute.ShippedTurkish(t.TargetPath) is not { } shipped || !File.Exists(t.TargetPath)) return;
+            try { File.WriteAllBytes(t.OutputFile, Games.TurkishRoute.WithShipped(File.ReadAllBytes(t.OutputFile), ReadShared(t.TargetPath), ReadShared(shipped))); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { }
         }
 
         /// <summary>Eklenti, hedeften farklı bir oyunun Data klasöründe mi duruyor?</summary>
@@ -261,6 +276,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                 byte[] newBytes;
                 try { newBytes = File.ReadAllBytes(t.OutputFile); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Skip(result, t.TargetPath, "çeviri çıktısı okunamadı: " + ex.Message); continue; }
+
+                if (ForbiddenTranslations.Found(newBytes, gameType)) { Skip(result, t.TargetPath, "yasak çeviri (İngiliz Milletler Topluluğu) içeriyor; yazılmadı"); continue; }
 
                 bool exists = File.Exists(t.TargetPath);
                 if (!exists && !t.AllowCreate) { Skip(result, t.TargetPath, "hedef dosya yok"); continue; }

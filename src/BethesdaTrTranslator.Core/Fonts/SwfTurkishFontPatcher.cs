@@ -33,6 +33,17 @@ namespace BethesdaTrTranslator.Core.Fonts
             0x015F  // ş
         };
 
+        // Batı Avrupa fontlarında hazır gelir; Fallout 76'nın etiket fontu (Berlin Sans) gibi yalnız İngilizce çizilmiş fontlarda yoktur
+        // ve "SÜRE" ekranda "S RE" okunuyordu. Fontta olana dokunulmaz.
+        private static readonly ushort[] SharedLatinCodes = { 0x00C7, 0x00D6, 0x00DC, 0x00E7, 0x00F6, 0x00FC };
+
+        private static char BaseLetter(ushort code) => code switch
+        {
+            0x011E => 'G', 0x011F => 'g', 0x0130 => 'I', 0x0131 => 'i', 0x015E => 'S', 0x015F => 's',
+            0x00C7 => 'C', 0x00D6 => 'O', 0x00DC => 'U', 0x00E7 => 'c', 0x00F6 => 'o', 0x00FC => 'u',
+            _ => '\0'
+        };
+
         // Makes the hook of "J" read clearly as a J (not as a plain I) by raising the hook's tip; runs once (guarded by tip height).
         private static byte[] DeepenJHook(byte[] shape, int coordScale)
         {
@@ -445,9 +456,15 @@ namespace BethesdaTrTranslator.Core.Fonts
 
             // Re-generate Turkish glyphs from scratch: drop any previously added (possibly misplaced dot/cedilla/breve) versions first.
             var keep = Enumerable.Range(0, codes.Count).ToList();
+            var original = shapes.ToArray();
             for (int i = codes.Count - 1; i >= 0; i--)
             {
-                if (!regenerate || !TurkishCodes.Contains(codes[i])) continue;
+                bool shared = SharedLatinCodes.Contains(codes[i]);
+                if (!shared && !TurkishCodes.Contains(codes[i])) continue;
+                // Kodu olup çizimi olmayan harf de ekranda boşluk bırakır.
+                bool blank = SwfShapeCodec.DecodeContours(shapes[i]).Count == 0 && indexByCode.TryGetValue(BaseLetter(codes[i]), out int letter)
+                    && SwfShapeCodec.DecodeContours(original[letter]).Count > 0;
+                if (!blank && (shared || !regenerate)) continue;
                 shapes.RemoveAt(i); codes.RemoveAt(i); keep.RemoveAt(i);
                 if (hasLayout) { advances.RemoveAt(i); bounds.RemoveAt(i); }
             }
@@ -460,7 +477,7 @@ namespace BethesdaTrTranslator.Core.Fonts
 
             // Build every new glyph from the ORIGINAL glyph indices first, then insert them in code order.
             var pending = new List<(ushort Code, byte[] Shape, short Advance, SwfRect Bound, int BaseIndex)>();
-            foreach (ushort targetCode in TurkishCodes)
+            foreach (ushort targetCode in TurkishCodes.Concat(SharedLatinCodes))
             {
                 if (indexByCode.ContainsKey(targetCode))
                     continue;
@@ -472,7 +489,8 @@ namespace BethesdaTrTranslator.Core.Fonts
                     advances,
                     bounds,
                     coordScale,
-                    fontName.StartsWith("skyrimbooks_", StringComparison.Ordinal) ? 1.7 : 1.0,
+                    // Fallout 4 terminalinin fontunda da çengel nokta kadar kalıyor, "Hoş" ekranda "Hos" okunuyordu.
+                    fontName.StartsWith("skyrimbooks_", StringComparison.Ordinal) ? 1.7 : fontName.StartsWith("share-tech", StringComparison.Ordinal) ? 2.4 : 1.0,
                     out byte[] newShape,
                     out short newAdvance,
                     out SwfRect newBound))
@@ -613,16 +631,7 @@ namespace BethesdaTrTranslator.Core.Fonts
 
         private static int BaseGlyphIndex(ushort targetCode, Dictionary<ushort, int> indexByCode)
         {
-            char baseChar = targetCode switch
-            {
-                0x011E => 'G',
-                0x011F => 'g',
-                0x0130 => 'I',
-                0x0131 => 'i',
-                0x015E => 'S',
-                _ => 's'
-            };
-            return indexByCode[baseChar];
+            return indexByCode[BaseLetter(targetCode)];
         }
 
         /// <summary>Rewrites a DefineFontAlignZones tag so it has one record per glyph in the font's new glyph order.</summary>
@@ -727,16 +736,7 @@ namespace BethesdaTrTranslator.Core.Fonts
             newAdvance = 0;
             newBound = new SwfRect(0, 0, 0, 0);
 
-            char baseChar = targetCode switch
-            {
-                0x011E => 'G',
-                0x011F => 'g',
-                0x0130 => 'I',
-                0x0131 => 'i',
-                0x015E => 'S',
-                0x015F => 's',
-                _ => '\0'
-            };
+            char baseChar = BaseLetter(targetCode);
 
             if (baseChar == '\0' || !indexByCode.TryGetValue(baseChar, out int baseIdx))
                 return false;
@@ -787,7 +787,7 @@ namespace BethesdaTrTranslator.Core.Fonts
                     }
                 }
             }
-            else if (targetCode == 0x015E || targetCode == 0x015F) // Ş / ş = S/s + cedilla from Ç/ç
+            else if (targetCode is 0x015E or 0x015F or 0x00C7 or 0x00E7) // Ş / ş = S/s + cedilla from Ç/ç
             {
                 resultContours.AddRange(baseContours.Select(c => c.Clone()));
                 char cedillaSource = targetCode == 0x015E ? 'Ç' : 'ç';
@@ -826,13 +826,16 @@ namespace BethesdaTrTranslator.Core.Fonts
                         int band = baseRect.YMax - Math.Max(1, (baseRect.YMax - baseRect.YMin) / 12);
                         var low = baseContours.SelectMany(c => c.Segments).Where(g => g.Ay >= band).Select(g => g.Ax).ToList();
                         int foot = low.Count > 0 ? (int)low.Average() : (baseRect.XMin + baseRect.XMax) / 2;
-                        double size = (baseRect.YMax - baseRect.YMin) * (targetCode == 0x015E ? 0.26 : 0.38);
-                        // Kalemle çekilmiş gibi incelen çengel.
-                        drawn = SwfContour.FromPolygon(new (double X, double Y)[]
+                        double size = (baseRect.YMax - baseRect.YMin) * (targetCode is 0x015E or 0x00C7 ? 0.26 : 0.38);
+                        // Kalemle çekilmiş gibi incelen çengel; terminal fontunda "ç"ninki gibi kalın ve köşeli.
+                        drawn = SwfContour.FromPolygon((cedillaScale > 2 ? new (double X, double Y)[]
+                        {
+                            (-0.2, 0), (0.42, 0), (0.42, 0.55), (0.17, 0.85), (-0.5, 0.85), (-0.5, 0.5), (-0.03, 0.5), (-0.03, 0.3), (-0.2, 0.3)
+                        } : new (double X, double Y)[]
                         {
                             (-0.08, -0.12), (0.24, -0.12), (0.17, 0.2), (0.42, 0.33), (0.45, 0.55), (0.24, 0.8), (-0.12, 0.96), (-0.5, 1.0),
                             (-0.52, 0.92), (-0.18, 0.84), (0.06, 0.7), (0.14, 0.52), (0.06, 0.42), (-0.14, 0.36)
-                        }.Select(q => ((int)(foot + q.X * size), (int)(baseRect.YMax + q.Y * size))).ToArray());
+                        }).Select(q => ((int)(foot + q.X * size), (int)(baseRect.YMax + q.Y * size))).ToArray());
                     }
                     resultContours.Add(drawn);
                 }
@@ -841,6 +844,29 @@ namespace BethesdaTrTranslator.Core.Fonts
             {
                 resultContours.AddRange(baseContours.Select(c => c.Clone()));
                 resultContours.Add(CreateBreveContour(baseRect, coordScale));
+            }
+
+            else // Ö Ü ö ü = harf + 'i' noktasından iki nokta
+            {
+                resultContours.AddRange(baseContours.Select(c => c.Clone()));
+                var iContours = indexByCode.TryGetValue('i', out int iIdx) ? SwfShapeCodec.DecodeContours(shapes[iIdx]) : new List<SwfContour>();
+                SwfContour dot;
+                if (iContours.Count >= 2)
+                    dot = iContours.OrderBy(c => c.AreaEstimate).ThenBy(c => c.MaxY).First();
+                else
+                {
+                    int side = Math.Max(60 * coordScale / 20, (baseRect.YMax - baseRect.YMin) / 7);
+                    dot = SwfContour.FromPolygon(new[] { (0, 0), (side, 0), (side, side), (0, side) });
+                }
+                int width = dot.MaxX - dot.MinX, height = dot.MaxY - dot.MinY;
+                int half = Math.Max(width * 7 / 10, (baseRect.XMax - baseRect.XMin) * 22 / 100);
+                int center = (baseRect.XMin + baseRect.XMax) / 2, gap = Math.Max(40 * coordScale / 20, height / 2);
+                foreach (int side in new[] { -half, half })
+                {
+                    var copy = dot.Clone();
+                    copy.Translate(center + side - (dot.MinX + dot.MaxX) / 2, baseRect.YMin - gap - dot.MaxY);
+                    resultContours.Add(copy);
+                }
             }
 
             newBound = ComputeBounds(resultContours);

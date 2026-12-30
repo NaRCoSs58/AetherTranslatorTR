@@ -40,7 +40,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\dictionaries\gamebryo_ui_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.gamebryo_ui_tr.txt" />
-    <EmbeddedResource Include="..\..\dictionaries\betik_yazilari_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.betik_yazilari_tr.txt" />
+    <EmbeddedResource Include="..\..\dictionaries\betik_yazilari_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.betik_yazilari_tr.txt" />
+    <EmbeddedResource Include="..\..\dictionaries\mod_dilleri_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.mod_dilleri_tr.txt" />
     <EmbeddedResource Include="..\..\dictionaries\kalanlar_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.kalanlar_tr.txt" />
     <EmbeddedResource Include="..\..\dictionaries\dil_dosyalari_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.dil_dosyalari_tr.txt" />
     <EmbeddedResource Include="..\..\dictionaries\mod_kartlari_tr.txt" LogicalName="BethesdaTrTranslator.Core.Resources.mod_kartlari_tr.txt" />

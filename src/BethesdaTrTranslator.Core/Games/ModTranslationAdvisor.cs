@@ -50,7 +50,21 @@ namespace BethesdaTrTranslator.Core.Games
         private static readonly Regex FrameworkCategoryNameRx = new(
             @"^\s*(modders?'?s?\s*resources|utilities|script\s*extenders?)\s*,?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
+        /// <summary>Çevrilip çevrilmeyeceği ve modun Türkçeyi hangi yolla kabul edeceği.</summary>
         public static ModTranslationDecision Decide(ModMetadata meta, IReadOnlyList<string>? pluginFiles = null, GameType? gameType = null)
+        {
+            var d = DecideText(meta, pluginFiles, gameType);
+            if (!d.ShouldTranslate && d.Verdict != "EKLENTİ YOK") return d;
+            var (kind, why) = TurkishRoute.Decide(meta.ModDirectory, gameType);
+            if (kind == TurkishRouteKind.InPlace || !d.ShouldTranslate && kind != TurkishRouteKind.OwnLanguageFile) return d;
+            return new ModTranslationDecision
+            {
+                ShouldTranslate = d.ShouldTranslate, Verdict = d.ShouldTranslate ? d.Verdict : "KENDİ DİL DOSYASI", Language = d.Language, TextLines = d.TextLines,
+                Reason = d.ShouldTranslate ? d.Reason + " " + why : why
+            };
+        }
+
+        private static ModTranslationDecision DecideText(ModMetadata meta, IReadOnlyList<string>? pluginFiles, GameType? gameType)
         {
             var plugins = (pluginFiles ?? meta.PluginFiles).ToList();
             if (plugins.Count > 0 && plugins.All(p => OfficialNonModPlugins.Contains(Path.GetFileName(p))))

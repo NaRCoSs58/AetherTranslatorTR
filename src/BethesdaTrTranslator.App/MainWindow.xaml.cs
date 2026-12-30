@@ -55,7 +55,7 @@ namespace BethesdaTrTranslator.App
         {
             public bool Failed { get; set; }
             public double OverallPct { get; set; }
-            public DateTime StartUtc { get; } = DateTime.UtcNow;
+            public DateTime StartUtc { get; set; } = DateTime.UtcNow;
             public string Identity { get; init; } = string.Empty;
             public GameDetectionResult Game { get; init; } = null!;
             public List<DiscoveredPlugin> Plugins { get; init; } = null!;
@@ -65,10 +65,21 @@ namespace BethesdaTrTranslator.App
             public TranslationJobCard Card { get; init; } = null!;
             public CancellationTokenSource Cancellation { get; } = new();
             public Task<PipelineResult>? PipelineTask { get; set; }
+            /// <summary>Çalışma sırası; iş bitince ya da kullanıcıya soru penceresi açılmadan önce bırakılır ki sıradaki oyun beklemesin.</summary>
+            public IDisposable? Turn { get; set; }
             public TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
             public DateTime LastUiProgressUtc { get; set; }
             public string LastLoggedPhase { get; set; } = string.Empty;
         }
+
+        /// <summary>Çeviri başlarken ekrandaki seçimlerin kopyası; oyun değiştirilince ekrandaki ayarlar başka oyunun olur.</summary>
+        private sealed record JobSettings(int Engine, int Quality, int Character, int Language, bool Fallback, bool Literary, bool Notes,
+            bool SkipDragon, string Output, string Manager, List<string> ExtraModFolders);
+
+        /// <summary>"Oyun + modlar birlikte" işinin ikinci yarısı: ekranda başka oyun açık olsa da aynı oyunun modlarıyla sürer.</summary>
+        private sealed record ModFollowUp(GameDetectionResult Game, List<DiscoveredPlugin> Mods, TurkishGlossary Glossary, JobSettings Settings);
+
+        private readonly BethesdaTrTranslator.Core.Automation.GameTurnQueue _gameTurns = new();
 
         private sealed record PortalThemePalette(
             string Hero,
@@ -459,7 +470,7 @@ namespace BethesdaTrTranslator.App
                     {
                         System.Windows.Media.Imaging.BitmapImage? picture = null;
                         if (icon != null) { picture = new(); picture.BeginInit(); picture.UriSource = new Uri(icon); picture.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; picture.EndInit(); }
-                        MessageBox.Notify(NoticeSafe(title, 60), NoticeSafe(text, 250), error, picture, () => { if (!IsVisible) RestoreFromTray(); else { if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this); Activate(); } });
+                        MessageBox.Notify(NoticeSafe(title, 60), NoticeSafe(text, 250), error, picture, () => { if (!IsVisible) RestoreFromTray(); else { if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this); Activate(); } }, NoticeTint(gameType));
                         return;
                     }
                     if (NotificationService.ShowToast(NoticeSafe(title, 60), shortText, icon)) return;
@@ -472,6 +483,17 @@ namespace BethesdaTrTranslator.App
             }
             catch (Exception) { }
         }
+
+        /// <summary>Bildirimde oyunun kendi rengi; Skyrim ve ötekiler açık temanın renginde kalır.</summary>
+        private static System.Windows.Media.Color? NoticeTint(GameType? game) => game switch
+        {
+            GameType.Fallout4 or GameType.Fallout4VR => System.Windows.Media.Color.FromRgb(36, 255, 85),
+            GameType.Fallout3 => System.Windows.Media.Color.FromRgb(164, 190, 150),
+            GameType.FalloutNV => System.Windows.Media.Color.FromRgb(255, 138, 43),
+            GameType.OblivionClassic => System.Windows.Media.Color.FromRgb(216, 188, 120),
+            GameType.OblivionRemastered => System.Windows.Media.Color.FromRgb(232, 66, 56),
+            _ => null
+        };
 
         /// <summary>
         /// Windows bildirim yazı tipi ✔ ❗ ⚠ gibi simgeleri ve emojileri çizemez, beyaz kutucuk gösterir.
@@ -2189,6 +2211,7 @@ namespace BethesdaTrTranslator.App
                     return;
                 }
                 await activeOnlinePlayer.SetVolumeAsync(_musicService.Volume);
+                if (requestId != Volatile.Read(ref _musicModeRequestId)) return;
                 await activeOnlinePlayer.PlayChapterAsync(startupTrackIndex);
             }
             UpdateMusicUi();
@@ -3184,10 +3207,11 @@ namespace BethesdaTrTranslator.App
         public async Task RenderUiPreviewSnapshotsAsync(string outputDir)
         {
             Directory.CreateDirectory(outputDir);
-            async Task CaptureAsync(string name)
+            async Task CaptureAsync(string name, Action? pose = null)
             {
                 await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
                 await Task.Delay(180);
+                if (pose != null) { pose(); await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render); }
                 int w = Math.Max(1180, (int)ActualWidth);
                 int h = Math.Max(780, (int)ActualHeight);
                 var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
@@ -3238,6 +3262,8 @@ namespace BethesdaTrTranslator.App
                 await CaptureAsync("14_mod_durumlari.png");
                 return;
             }
+            // "sira" ile bitiyorsa üç oyunluk çeviri sırası çizilir.
+            if (outputDir.EndsWith("sira", StringComparison.OrdinalIgnoreCase)) { await CaptureQueueAsync(f => CaptureAsync(f)); return; }
             // "suslu" ile bitiyorsa yalnız ana menü, oyun kutuları ve özel gün süsleri çizilir.
             if (outputDir.EndsWith("suslu", StringComparison.OrdinalIgnoreCase)) { await CaptureDecorAsync(f => CaptureAsync(f)); return; }
             await CaptureAsync("01_portal.png");
@@ -3275,6 +3301,16 @@ namespace BethesdaTrTranslator.App
                 await CaptureAsync($"01g_kardan_{hat}.png");
             }
             var man = _portalSnowman!;
+            SeasonField.Theme = SeasonTheme.Spring;
+            foreach (var hero in Snowman.Heroes)
+            {
+                _snowmanGame = hero.Game;
+                await Task.Delay(120);
+                foreach (var mood in new[] { Snowman.Mood.Wave, Snowman.Mood.Flee, Snowman.Mood.Fight }) await CaptureAsync($"01k_{Array.IndexOf(Snowman.Heroes, hero):00}_{mood}.png", () => man.Pose(hero.Name, mood));
+            }
+            SeasonField.Theme = SeasonTheme.NewYear;
+            _snowmanGame = AppVisualMode.Fallout76;
+            await Task.Delay(200);
             var said = new List<string>();
             foreach (var g in new[] { AppVisualMode.Skyrim, AppVisualMode.Fallout4, AppVisualMode.FalloutNV, AppVisualMode.Fallout3, AppVisualMode.OblivionClassic, AppVisualMode.OblivionRemastered, AppVisualMode.Fallout76 })
             {
@@ -3414,13 +3450,35 @@ namespace BethesdaTrTranslator.App
         /// <summary>Eski sürümde seçilmiş mevsimler otomatiğe döner; listede yalnız Kapalı, Otomatik ve Yılbaşı vardır.</summary>
         private static int SeasonChoice(int stored) => stored is >= 0 and <= 2 ? stored : 1;
 
+        /// <summary>Üç oyunluk sırayı gerçek sıra ve kartlarla gösterir; hiçbir oyun dosyasına dokunmaz. İkinci iş bilerek hata verir.</summary>
+        private async Task CaptureQueueAsync(Func<string, Task> capture)
+        {
+            (Width, Height) = (1536, 824);
+            PanelPortal.Visibility = Visibility.Visible; PanelWorkspace.Visibility = Visibility.Collapsed;
+            async Task Run(string game, TaskCompletionSource finish, bool ok)
+            {
+                if (await EnterOnlineTurnAsync(game, preview: true) is not { } work) return;
+                work.Card.Percentage = 40;
+                await finish.Task;
+                LeaveOnlineTurn(work, ok);
+            }
+            var ends = new[] { new TaskCompletionSource(), new TaskCompletionSource(), new TaskCompletionSource() };
+            var runs = new[] { Run("Skyrim", ends[0], true), Run("Fallout 4", ends[1], false), Run("Fallout 76", ends[2], true) };
+            await Task.Delay(600);
+            await capture("1_ilk_oyun_calisiyor.png");
+            ends[0].SetResult(); await Task.Delay(400);
+            await capture("2_ikinci_basladi.png");
+            ends[1].SetResult(); await Task.Delay(400);
+            await capture("3_ikinci_hata_verdi_ucuncu_basladi.png");
+            ends[2].SetResult(); await Task.WhenAll(runs);
+            await capture("4_bitti.png");
+        }
+
         private async Task CaptureDecorAsync(Func<string, Task> capture)
         {
             (Width, Height) = (1536, 824);
             ShowJobCard(new TranslationJobCard { GameName = "Skyrim", Phase = "Çevriliyor", Detail = "12.480 / 60.112 satır", Percentage = 21 });
-            var done = new TranslationJobCard { GameName = "Fallout 76", Phase = "Türkçe yama kurulu", Detail = "Yazıların %99,2'si Türkçe", Percentage = 99 };
-            ShowJobCard(done);
-            FinishJobCard(done, keep: true);
+            ShowJobCard(new TranslationJobCard { GameName = "Fallout 76", Phase = "Sırada", Detail = "Önceki oyun bitince kendiliğinden başlar." });
             foreach (var theme in new[] { SeasonTheme.NewYear, SeasonTheme.Halloween, SeasonTheme.Off })
             {
                 SeasonField.Theme = theme;
@@ -3950,7 +4008,7 @@ namespace BethesdaTrTranslator.App
                 profile.GameType,
                 () => MissingModFinder.Find(profile, installPath,
                     ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)))
-            { Owner = this, InstallPath = installPath };
+            { Owner = this, InstallPath = installPath, AppDataRoot = _appDataRoot };
             win.Show();
         }
 
@@ -4486,19 +4544,28 @@ namespace BethesdaTrTranslator.App
             return $"{ts.Seconds} sn";
         }
 
-        private async void BtnStartTranslation_Click(object sender, RoutedEventArgs e)
+        private async void BtnStartTranslation_Click(object sender, RoutedEventArgs e) => await StartTranslationAsync(ReferenceEquals(sender, BtnStartMods), null);
+
+        private JobSettings ReadJobSettings() => new(EngineCombo.SelectedIndex, QualityProfileCombo.SelectedIndex, CharacterProfileCombo.SelectedIndex,
+            LanguageStrategyCombo.SelectedIndex, ChkEngineFallback.IsChecked == true, ChkLiteraryBooks.IsChecked == true, ChkFalloutNotes.IsChecked == true,
+            ChkSkipDragon.IsChecked == true, TxtOutputFolder.Text.Trim(),
+            InstallModeCombo.SelectedIndex == 1 && ChkAddToManager.IsChecked == true ? (CmbManagerKind.SelectedIndex == 1 ? "Vortex" : "MO2") : string.Empty,
+            _extraModFolders.ToList());
+
+        /// <summary>Çeviriyi sıraya koyar. En fazla 3 oyun: biri çalışır, ötekiler geliş sırasıyla kendiliğinden başlar.</summary>
+        private async Task StartTranslationAsync(bool modsOnly, ModFollowUp? followUp)
         {
-            if (_currentGame?.Found != true || _currentGame.Profile == null)
+            if (followUp == null && (_currentGame?.Found != true || _currentGame.Profile == null))
             {
                 MessageBox.Show("Önce oyunu tespit edin veya 'Klasör Seç' ile oyun klasörünü seçin.", "Oyun Seçilmedi", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            await Task.WhenAll(_pluginScan, _glossaryLoad); // tarama / sözlük yükleme sürüyorsa bitmesini bekle
-            var game = _currentGame;
+            if (followUp == null) await Task.WhenAll(_pluginScan, _glossaryLoad); // tarama / sözlük yükleme sürüyorsa bitmesini bekle
+            var game = followUp?.Game ?? _currentGame;
             if (game?.Found != true || game.Profile == null) return;
             GameProfile profile = game.Profile;
-            if (profile.GameType == GameType.Fallout76 && ReferenceEquals(sender, BtnStartMods)) { await TranslateOnlineModsAsync(profile, game.InstallPath); return; }
+            if (profile.GameType == GameType.Fallout76 && modsOnly) { await TranslateOnlineModsAsync(profile, game.InstallPath); return; }
             string identity = GetWorkspaceIdentity(game);
             if (_translationJobs.ContainsKey(identity)) return;
             string installPathKey = Path.GetFullPath(game.InstallPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -4506,12 +4573,12 @@ namespace BethesdaTrTranslator.App
                     Path.GetFullPath(active.Game.InstallPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
                     installPathKey, StringComparison.OrdinalIgnoreCase)))
             {
-                MessageBox.Show("Aynı oyun kurulumunda başka bir çeviri hâlihazırda çalışıyor.", "Kurulum Zaten İşleniyor", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Bu oyunun çevirisi zaten çalışıyor ya da sırada.", "Kurulum Zaten İşleniyor", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            if (_translationJobs.Count >= MaxConcurrentGameTranslations)
+            if (_translationJobCards.Count(c => !c.Done) >= MaxConcurrentGameTranslations)
             {
-                MessageBox.Show("Aynı anda en fazla 3 farklı oyun çevirilebilir. Bir işlem tamamlanınca yeni oyun başlatın.", "Üç Oyun Sınırı", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Sırada en fazla 3 oyun olabilir. Biri bitince yeni oyun ekleyebilirsin.", "Üç Oyun Sınırı", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -4529,7 +4596,6 @@ namespace BethesdaTrTranslator.App
             }
 
             // Oyun çevirisi ve mod çevirisi ayrı düğmelerle başlatılır.
-            bool modsOnly = ReferenceEquals(sender, BtnStartMods);
             if (modsOnly && BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(profile))
             {
                 _runningGames.Add(profile.GameType);
@@ -4538,21 +4604,26 @@ namespace BethesdaTrTranslator.App
                 ShowSystemNotice(ShortGameName(GameCatalog.GetFamily(profile.GameType)) + " — Mod Çevirisi", "Oyun şu an açık. Oyunu kapatınca modların çevirisi ve sesleri kendiliğinden başlar.", false, profile.GameType);
                 return;
             }
-            if (_plugins.Count > 0 && !string.Equals(_pluginsGamePath, game.InstallPath, StringComparison.OrdinalIgnoreCase))
+            if (followUp == null && _plugins.Count > 0 && !string.Equals(_pluginsGamePath, game.InstallPath, StringComparison.OrdinalIgnoreCase))
             {
                 MessageBox.Show("Oyun az önce değiştirildi; dosyalar bu oyun için yeniden taranıyor. Birkaç saniye sonra tekrar başlatın.", "Dosyalar Taranıyor", MessageBoxButton.OK, MessageBoxImage.Information);
                 _ = RescanCurrentGamePluginsAsync();
                 return;
             }
-            string narrationCode = CharacterProfileCombo.SelectedIndex switch { 1 => "Heroic", 2 => "Formal", 3 => "Colloquial", _ => "Neutral" };
+            var settings = followUp?.Settings ?? ReadJobSettings();
+            // Oyun bitince modlara geçilecekse mod listesi şimdi alınır; o sırada ekranda başka oyun açık olabilir.
+            bool modsAfterGame = !modsOnly && ChkAlsoTranslateMods.IsChecked == true;
+            var plugins = followUp?.Mods ?? _plugins.ToList();
+            string narrationCode = settings.Character switch { 1 => "Heroic", 2 => "Formal", 3 => "Colloquial", _ => "Neutral" };
             var renew = modsOnly
-                ? BethesdaTrTranslator.Core.Automation.ModAutoTranslator.OutdatedOwnTranslations(profile, _plugins.Where(IsModPlugin), _appDataRoot, narrationCode)
+                ? BethesdaTrTranslator.Core.Automation.ModAutoTranslator.OutdatedOwnTranslations(profile, plugins.Where(IsModPlugin), _appDataRoot, narrationCode)
                 : new HashSet<string>();
-            var selectedPlugins = _plugins.Where(p => (p.Selected || renew.Contains(p.FilePath)) && IsModPlugin(p) == modsOnly && (!modsOnly || ModSelectionStore.Allows(p.FilePath, p.SourceDirectory))).ToList();
+            var selectedPlugins = plugins.Where(p => (p.Selected || renew.Contains(p.FilePath)) && IsModPlugin(p) == modsOnly && (!modsOnly || ModSelectionStore.Allows(p.FilePath, p.SourceDirectory))).ToList();
             foreach (var p in selectedPlugins) p.Selected = true;
             if (selectedPlugins.Count == 0)
             {
                 if (modsOnly) _voicesDue = true;
+                if (followUp != null) return;
                 MessageBox.Show(modsOnly ? "Çevrilecek seçili mod eklentisi yok. Mod Kütüphanesi'nden mod klasörü ekleyin." : "Çevrilecek en az bir oyun eklentisi seçin.", "Seçim Yok", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -4569,7 +4640,7 @@ namespace BethesdaTrTranslator.App
             }
 
             GameFamily family = GameCatalog.GetFamily(profile.GameType);
-            var glossarySnapshot = CloneGlossary(_glossary, family);
+            var glossarySnapshot = CloneGlossary(followUp?.Glossary ?? _glossary, family);
             if (!_cacheDatabases.TryGetValue(identity, out var jobCache))
             {
                 jobCache = CreateCacheDb(Path.Combine(identity, "translation_cache.db"));
@@ -4589,24 +4660,23 @@ namespace BethesdaTrTranslator.App
             ShowJobCard(job.Card);
             UpdateTranslationControlAvailability();
 
-            // Snapshot all screen settings before the first await. The user may switch profiles while this job runs.
-            int engineIndex = EngineCombo.SelectedIndex;
-            int qualityIndex = QualityProfileCombo.SelectedIndex;
-            int characterIndex = CharacterProfileCombo.SelectedIndex;
+            // All screen settings come from the snapshot. The user may switch profiles while this job runs.
+            int engineIndex = settings.Engine;
+            int qualityIndex = settings.Quality;
+            int characterIndex = settings.Character;
             int installIndex = 1; // "OYUNU ÇEVİR" oyuna (yedekli) kurar; yalnızca mod çevirisi ayrı çıktı üretir.
             // Metni .esm/.esp içinde taşıyan oyunlar (Fallout 3 / New Vegas / Oblivion) doğrudan oyuna kurulamaz:
             // ana oyun dosyalarına dokunmamak için yalıtılmış mod çıktısı (+ZIP, Vortex/MO2) üretilir.
             if (profile.GameType is GameType.Fallout3 or GameType.FalloutNV or GameType.OblivionClassic)
                 installIndex = 0;
-            int languageIndex = LanguageStrategyCombo.SelectedIndex;
-            bool useFallback = ChkEngineFallback.IsChecked == true;
-            bool literaryBooks = ChkLiteraryBooks.IsChecked == true;
-            bool falloutNotes = ChkFalloutNotes.IsChecked == true;
+            int languageIndex = settings.Language;
+            bool useFallback = settings.Fallback;
+            bool literaryBooks = settings.Literary;
+            bool falloutNotes = settings.Notes;
             bool patchFont = true; // Türkçe harf (İıŞşĞğ) yamalı fontlar her zaman kurulur: kutucuk/soru işareti çıkmasın.
-            bool skipDragonLanguage = ChkSkipDragon.IsChecked == true;
-            string outputDirectory = TxtOutputFolder.Text.Trim();
-            string addToManager = InstallModeCombo.SelectedIndex == 1 && ChkAddToManager.IsChecked == true
-                ? (CmbManagerKind.SelectedIndex == 1 ? "Vortex" : "MO2") : string.Empty;
+            bool skipDragonLanguage = settings.SkipDragon;
+            string outputDirectory = settings.Output;
+            string addToManager = settings.Manager;
             if (modsOnly)
             {
                 // Mod çevirisi: çıktı her seferinde boş, ayrı bir klasöre üretilir; sonra yedek alınarak modların kendi
@@ -4618,6 +4688,26 @@ namespace BethesdaTrTranslator.App
 
             try
             {
+                if (_gameTurns.IsBusy)
+                {
+                    job.Card.Phase = "Sırada";
+                    job.Card.Detail = "Önceki oyun bitince kendiliğinden başlar.";
+                    AppendTranslationJobLog(job, "Sıraya alındı; önceki oyunun çevirisi bitince kendiliğinden başlayacak.");
+                    UpdatePortalTranslationStrip();
+                    UpdateTranslationControlAvailability();
+                }
+                job.Turn = await _gameTurns.EnterAsync(job.Cancellation.Token);
+                // Sırada beklerken oyun açılmış olabilir: açık oyunun dosyasına dokunulmaz.
+                if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(profile))
+                {
+                    job.Failed = true;
+                    if (modsOnly) { _runningGames.Add(profile.GameType); _modsWhenClosed.Add(profile.GameType); }
+                    string open = modsOnly ? "Oyun açık. Oyunu kapatınca modların çevirisi kendiliğinden başlar." : "Oyun açık olduğu için çeviri başlamadı. Oyunu kapatıp yeniden başlat.";
+                    AppendTranslationJobLog(job, open);
+                    ShowSystemNotice(job.Card.GameName + " — çeviri başlamadı", open, !modsOnly, profile.GameType);
+                    return;
+                }
+                job.StartUtc = DateTime.UtcNow; // kalan süre sırada beklenen zamanı saymaz
                 job.Card.Phase = "Ön sağlık kontrolü";
                 job.Card.Detail = "Oyun dosyaları salt okunur denetleniyor…";
                 await _guardTask; // yama koruması çeviri sürerken dosyalara dokunmaz
@@ -4628,6 +4718,8 @@ namespace BethesdaTrTranslator.App
                 if (criticalFindings.Count > 0)
                 {
                     string criticalSummary = string.Join("\n", criticalFindings.Select(f => "• " + f.Message));
+                    job.Failed = true;
+                    job.Turn?.Dispose(); // pencere açık kalsa da sıradaki oyun başlar
                     MessageBox.Show($"Yama öncesi sağlık kontrolü kritik sorun buldu; çeviri/kurulum başlatılmadı.\n\n{criticalSummary}\n\nRapor: {preflightPath}", "Yama Güvenlik Kapısı", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
@@ -4638,6 +4730,8 @@ namespace BethesdaTrTranslator.App
                 job.Cancellation.Token.ThrowIfCancellationRequested();
                 if (!_isInternetAvailable)
                 {
+                    job.Failed = true;
+                    job.Turn?.Dispose(); // pencere açık kalsa da sıradaki oyun başlar
                     MessageBox.Show("İnternet bağlantısı bulunamadı! Bu program internetsiz çeviri yapmaz. Lütfen internet bağlantınızı kontrol edin.", "İnternet Gerekli", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
@@ -4832,7 +4926,7 @@ namespace BethesdaTrTranslator.App
                     foreach (string m in inPlace.Messages.Take(30)) AppendTranslationJobLog(job, "  atlandı: " + m);
                     // Yapay ses üretimi dakikalar sürebilir; çeviri sonucu onu beklemez, sesler arka planda eklenir.
                     if (!_voiceTask.IsCompleted || new BethesdaTrTranslator.Core.Voice.VoiceSynthesizer(_appDataRoot).IsInstalled) _voicesDue = true;
-                    else modVoices = await CompleteVoicesAsync(profile, game.InstallPath, _extraModFolders.ToList());
+                    else modVoices = await CompleteVoicesAsync(profile, game.InstallPath, settings.ExtraModFolders);
                 }
                 try
                 {
@@ -4921,7 +5015,12 @@ namespace BethesdaTrTranslator.App
                 AppendTranslationJobLog(job, summary.Replace(Environment.NewLine, " "));
 
                 job.Card.Phase = runApproved ? "Tamamlandı" : "Doğrulama uyarısı";
-                job.Card.Detail = runApproved ? "Paket ve oyun denetimi tamamlandı." : "Çeviri tamamlanmadı veya uyarı oluştu.";
+                int leftLines = audit.TagErrors + audit.EmptyErrors + audit.UntranslatedRemaining;
+                string plainReason = postflightHasCritical ? "Kurulumdan sonra oyunun dosyalarında ciddi bir sorun bulundu."
+                    : !translationApproved ? $"{leftLines:N0} satır Türkçeye çevrilemedi ya da hatalı çıktı. \"Eksik satırları tekrar dene\" ile sürdürebilirsin."
+                    : "Bütün satırlar çevrildi, kalan satır 0; ama dosya denetimi takıldı: " + gameTest.Summary.Replace("Dosya uyumluluk kontrolü başarısız: ", string.Empty);
+                if (!runApproved) AppendTranslationJobLog(job, "Neden tamamlanmadı: " + plainReason);
+                job.Card.Detail = runApproved ? "Paket ve oyun denetimi tamamlandı." : plainReason;
                 job.Card.Percentage = 100;
                 UpdatePortalTranslationStrip();
                 if (isCurrentJob)
@@ -4941,7 +5040,7 @@ namespace BethesdaTrTranslator.App
                 // Hangi oyunun sayfası açık olursa olsun, biten her işlem kendi bildirimini ve müziğini alır.
                 NotificationService.QueueCompletionSound(profile.GameType, _musicService.Volume);
                 if (runApproved && !notInstalled) CelebrateTranslation();
-                ShowSystemNotice(job.Card.GameName + " — " + (modInPlace != null && runApproved ? "modlar Türkçe" : notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved, profile.GameType);
+                ShowSystemNotice(job.Card.GameName + " — " + (modInPlace != null && runApproved ? "modlar Türkçe" : notInstalled ? "Türkçe yama oyuna kurulmadı" : runApproved ? "Türkçe yama hazır" : "Türkçe yama tamamlanmadı"), !runApproved ? plainReason : summary.Length > 240 ? summary.Substring(0, 240) + "…" : summary, !runApproved, profile.GameType);
             }
             catch (OperationCanceledException)
             {
@@ -4954,6 +5053,7 @@ namespace BethesdaTrTranslator.App
                 else
                 {
                     job.Failed = true;
+                    job.Turn?.Dispose(); // hata penceresi açık kalsa da sıradaki oyun başlar
                     AppendTranslationJobLog(job, $"HATA: {ex.Message}");
                     ShowSystemNotice(job.Card.GameName + " — çeviri durdu", ex.Message, true, profile.GameType);
                     if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase) && PanelWorkspace.Visibility == Visibility.Visible)
@@ -4963,17 +5063,20 @@ namespace BethesdaTrTranslator.App
             finally
             {
                 // "Oyun + modlar birlikte": oyun çevirisi başarıyla bitince mod çevirisi otomatik başlar.
-                bool chainMods = !modsOnly && !job.Failed && ChkAlsoTranslateMods.IsChecked == true
+                bool chainMods = modsAfterGame && !job.Failed && !_isClosing
                                  && !job.Cancellation.IsCancellationRequested;
                 _translationJobs.Remove(identity);
-                FinishJobCard(job.Card, keep: !job.Failed && !job.Cancellation.IsCancellationRequested && job.Card.Percentage >= 100);
+                job.Turn?.Dispose(); // sıradaki oyun başlar
+                // Yeni kurulan metinlerin düzeltmesi 10 dakikalık turu beklemez; yoksa hemen açılan oyunda İngilizce satır kalıyordu.
+                if (_translationJobs.Count == 0 && !_autoModRunning && !_isClosing) _autoModTask = RunAutoModsAsync();
+                FinishJobCard(job.Card);
                 job.Cancellation.Dispose();
                 job.Completion.TrySetResult();
                 UpdateTranslationControlAvailability();
-                if (chainMods && ReferenceEquals(_currentGame, game))
+                if (chainMods)
                 {
                     AppendTranslationJobLog(job, "Oyun çevirisi bitti; modların çevirisi otomatik başlatılıyor.");
-                    _ = Dispatcher.BeginInvoke(new Action(() => BtnStartTranslation_Click(BtnStartMods, new RoutedEventArgs())));
+                    _ = Dispatcher.BeginInvoke(new Action(() => _ = StartTranslationAsync(true, new ModFollowUp(game, plugins, job.Glossary, settings))));
                 }
             }
         }
@@ -4988,13 +5091,49 @@ namespace BethesdaTrTranslator.App
             return snapshot;
         }
 
+        /// <summary>Kendi yolundan çevrilen Fallout 76 işi de aynı sıraya girer ve ana menüde kartı görünür. Sıra dolu ise null döner.</summary>
+        private async Task<(TranslationJobCard Card, IDisposable Turn)?> EnterOnlineTurnAsync(string name, bool preview = false)
+        {
+            if (_translationJobCards.Count(c => !c.Done) >= MaxConcurrentGameTranslations)
+            {
+                MessageBox.Show("Sırada en fazla 3 oyun olabilir. Biri bitince yeni oyun ekleyebilirsin.", "Üç Oyun Sınırı", MessageBoxButton.OK, MessageBoxImage.Information);
+                return null;
+            }
+            var card = new TranslationJobCard { GameName = name, Phase = _gameTurns.IsBusy ? "Sırada" : "Çevriliyor", Detail = _gameTurns.IsBusy ? "Önceki oyun bitince kendiliğinden başlar." : "Metinler hazırlanıyor…" };
+            ShowJobCard(card);
+            IDisposable turn;
+            try { turn = await _gameTurns.EnterAsync(_autoModCts.Token); }
+            catch (OperationCanceledException) { FinishJobCard(card); return null; }
+            if (!preview && BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(GameCatalog.GetByType(GameType.Fallout76)))
+            {
+                turn.Dispose();
+                FinishJobCard(card);
+                AppendLog("Fallout 76 açık olduğu için çeviri başlamadı; hiçbir dosya değişmedi.");
+                ShowSystemNotice(name + " — çeviri başlamadı", "Fallout 76 açık. Oyunu kapatıp yeniden başlat.", true, GameType.Fallout76);
+                return null;
+            }
+            card.Phase = "Çevriliyor";
+            card.Detail = "Metinler hazırlanıyor…";
+            UpdatePortalTranslationStrip();
+            return (card, turn);
+        }
+
+        /// <summary>Fallout 76 işi bitti: sıra sonrakine geçer, başarılı iş bildirime gider.</summary>
+        private void LeaveOnlineTurn((TranslationJobCard Card, IDisposable Turn) work, bool done)
+        {
+            work.Turn.Dispose();
+            FinishJobCard(work.Card);
+            if (done) ShowSystemNotice(work.Card.GameName + " — tamamlandı", "Çeviri tamamlandı.", false, GameType.Fallout76);
+        }
+
         private void UpdatePortalTranslationStrip()
         {
             if (PortalActiveTranslationsPanel == null) return;
             int running = _translationJobCards.Count(c => !c.Done);
             PortalActiveTranslationsPanel.Visibility = _translationJobCards.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            PortalActiveTranslationsTitle.Text = running > 0 ? "ÇEVİRİLER SÜRÜYOR" : "ÇEVRİLENLER";
-            PortalActiveTranslationsCount.Text = running > 0 ? $"{running}/{MaxConcurrentGameTranslations} oyun" : string.Empty;
+            PortalActiveTranslationsTitle.Text = "ÇEVİRİLER SÜRÜYOR";
+            int waiting = _translationJobCards.Count(c => !c.Done && c.Phase == "Sırada");
+            PortalActiveTranslationsCount.Text = running == 0 ? string.Empty : $"{running}/{MaxConcurrentGameTranslations} oyun" + (waiting > 0 ? $", {waiting} sırada" : string.Empty);
         }
 
         /// <summary>Ana menünün altındaki şeride kart koyar; aynı oyunun eski kartı ve yer yoksa en eski biten kart kalkar.</summary>
@@ -5007,11 +5146,11 @@ namespace BethesdaTrTranslator.App
             UpdatePortalTranslationStrip();
         }
 
-        /// <summary>Biten iş ana menüde kalır; duran ya da iptal edilen kalkar.</summary>
-        private void FinishJobCard(TranslationJobCard card, bool keep)
+        /// <summary>Şeritte yalnız süren ve sıradaki işler durur; biten iş kalkar, haberi bildirimle verilir.</summary>
+        private void FinishJobCard(TranslationJobCard card)
         {
             card.Done = true;
-            if (!keep) _translationJobCards.Remove(card);
+            _translationJobCards.Remove(card);
             UpdatePortalTranslationStrip();
         }
 

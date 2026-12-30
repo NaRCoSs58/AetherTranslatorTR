@@ -37,12 +37,49 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
         public string SourceSaveDirectory { get; set; } = string.Empty;
         public DateTime CreatedUtc { get; set; }
         public List<SaveFileRecord> Files { get; set; } = new();
+        public bool Automatic { get; set; } // eski ve elle alınan yedeklerde false; yalnız true olanlar silinebilir
     }
 
     /// <summary>Save operations only read originals. Restores are staged outside the game's save folder.</summary>
     public static class SaveSafetyService
     {
-        private static readonly string[] CompanionExtensions = { ".skse", ".bak", ".f4se", ".nvse" };
+        private static readonly string[] CompanionExtensions = { ".skse", ".bak", ".f4se", ".nvse", ".obse" };
+        private static readonly object AutoLock = new();
+
+        private static bool IsSaveFile(string path, string extension) =>
+            Path.GetExtension(path).Equals(extension, StringComparison.OrdinalIgnoreCase) ||
+            CompanionExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Oyundan ya da mod kaldırmadan önce alınan yedek. Kayıt yoksa ya da son yedekten beri değişmediyse null döner.
+        /// Yalnız otomatik yedeklerin en yeni <paramref name="keep"/> tanesi tutulur.
+        /// </summary>
+        public static SaveBackupManifest? AutoBackup(GameType type, string installPath, string appDataRoot, string? documentsRoot = null, int keep = 10)
+        {
+            lock (AutoLock)
+            {
+                string? directory = GetSaveDirectory(type, documentsRoot);
+                if (directory == null || !Directory.Exists(directory)) return null;
+                string extension = GameHealthService.GetCapabilities(type).SaveExtension;
+                var saves = new DirectoryInfo(directory).GetFiles().Where(f => IsSaveFile(f.Name, extension)).ToList();
+                if (!saves.Any(f => f.Extension.Equals(extension, StringComparison.OrdinalIgnoreCase))) return null;
+                var last = ListBackups(type, installPath, appDataRoot).FirstOrDefault();
+                if (last != null && last.Files.Count == saves.Count && saves.All(f => last.Files.Any(b =>
+                        b.FileName.Equals(f.Name, StringComparison.OrdinalIgnoreCase) && b.Length == f.Length && b.LastWriteUtc == f.LastWriteTimeUtc)))
+                    return null;
+
+                var made = CreateBackup(type, installPath, appDataRoot, documentsRoot, automatic: true);
+                try
+                {
+                    string root = Path.Combine(GameDataIsolation.GetScopeRoot(type, installPath, appDataRoot), "SaveBackups");
+                    foreach (var old in ListBackups(type, installPath, appDataRoot).Where(m => m.Automatic).Skip(keep))
+                        if (old.BackupId.Length > 0 && Path.GetFileName(old.BackupId).Equals(old.BackupId, StringComparison.Ordinal) && !old.BackupId.StartsWith('.'))
+                            Directory.Delete(Path.Combine(root, old.BackupId), recursive: true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // eski yedek kalırsa sonraki seferde silinir
+                return made;
+            }
+        }
 
         public static string? GetSaveDirectory(GameType type, string? documentsRoot = null)
         {
@@ -76,8 +113,7 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
 
             string extension = cap.SaveExtension;
             var saves = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
-                .Where(p => Path.GetExtension(p).Equals(extension, StringComparison.OrdinalIgnoreCase) ||
-                            CompanionExtensions.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
+                .Where(p => IsSaveFile(p, extension))
                 .OrderByDescending(p => { try { return File.GetLastWriteTimeUtc(p); } catch { return DateTime.MinValue; } }).ToArray();
             if (saves.Length == 0) report.Findings.Add("Klasörde tanınan Save veya yardımcı kayıt dosyası yok.");
             foreach (string path in saves)
@@ -123,7 +159,7 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
             return report;
         }
 
-        public static SaveBackupManifest CreateBackup(GameType type, string installPath, string appDataRoot, string? documentsRoot = null)
+        public static SaveBackupManifest CreateBackup(GameType type, string installPath, string appDataRoot, string? documentsRoot = null, bool automatic = false)
         {
             var report = Analyze(type, installPath, documentsRoot);
             if (string.IsNullOrWhiteSpace(report.SaveDirectory) || !Directory.Exists(report.SaveDirectory))
@@ -148,7 +184,8 @@ namespace BethesdaTrTranslator.Core.Deployment.Health
                     GameType = type.ToString(),
                     InstallPath = Path.GetFullPath(installPath),
                     SourceSaveDirectory = report.SaveDirectory,
-                    CreatedUtc = DateTime.UtcNow
+                    CreatedUtc = DateTime.UtcNow,
+                    Automatic = automatic
                 };
                 foreach (var record in report.Files)
                 {

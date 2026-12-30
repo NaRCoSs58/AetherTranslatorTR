@@ -16,7 +16,7 @@ namespace BethesdaTrTranslator.App;
 /// "Mod Kütüphanesi": Vortex / MO2 ile kurulu modları kart kart (görsel, ad, sürüm, açıklama, güncelleme durumu) gösterir.
 /// Resim ve özetler önceden hazırlanır; eksikler Nexus'un herkese açık bilgisinden kendiliğinden tamamlanır.
 /// </summary>
-public sealed class ModLibraryWindow : Window
+public sealed partial class ModLibraryWindow : Window
 {
     private sealed record Card(ManagedMod Mod, ModMetadata Meta, long Size, ModTranslationDecision Decision, string Title, string Original, string Summary, BitmapImage? Picture, RemovedMod? Gone = null);
 
@@ -63,6 +63,7 @@ public sealed class ModLibraryWindow : Window
         buttons.Children.Add(modeBox);
         buttons.Children.Add(MakeButton("Yenile", (_, _) => _ = RefreshAsync()));
         buttons.Children.Add(MakeButton("Mod klasörü ekle...", (_, _) => { _addFolder(); _ = RefreshAsync(); }));
+        AddCategoryControls(buttons);
         bar.Children.Add(buttons);
         bar.Children.Add(_summary);
         root.Children.Add(bar);
@@ -122,6 +123,7 @@ public sealed class ModLibraryWindow : Window
         var picture = c.Picture;
         foreach (string? src in new[] { c.Meta.ImagePath, c.Meta.NexusId > 0 ? NexusImageCache.Cached(site, c.Meta.NexusId) : NexusImageCache.CachedUrl(c.Meta.PictureUrl) ?? NexusImageCache.CachedName(site, c.Meta.Name) })
             if (picture == null && !string.IsNullOrEmpty(src)) picture = LoadFrozen(src);
+        AutoClasses.GetOrAdd(c.Mod.SelectionKey, _ => Detect(c));
         return c with { Title = title, Original = title.Equals(c.Meta.Name, StringComparison.OrdinalIgnoreCase) ? string.Empty : c.Meta.Name, Summary = summary, Picture = picture };
     }
 
@@ -216,6 +218,7 @@ public sealed class ModLibraryWindow : Window
             else _cards.Children.Add(card);
             if (++built % 24 == 0) await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
         }
+        FillCategories();
     }
 
     /// <summary>
@@ -336,10 +339,9 @@ public sealed class ModLibraryWindow : Window
         string nexus = meta.NexusId > 0 ? $" • Nexus #{meta.NexusId}" : string.Empty;
         text.Children.Add(Line($"Kaynak: {meta.SourceLabel}{nexus}", "#8FB4FF"));
         text.Children.Add(Line($"Kurulum: {manager}" + (gone == null ? $" • {FormatSize(size)}" : string.Empty), "#8FB4FF"));
-        string cat = meta.CategoryLabel.Length > 0 ? meta.CategoryLabel + (meta.CategoryIsGuess ? " (tahmin)" : string.Empty)
-                   : meta.Category.Length > 0 && meta.Category != "0" ? meta.Category : "bilinmiyor";
-        text.Children.Add(Line($"Kategori: {cat}" + (meta.Author.Length > 0 ? $" • Yazar: {meta.Author}" : string.Empty) +
-                               (version.Length > 0 ? $" • Sürüm: {version}" : string.Empty), "#C7D2FE"));
+        if (meta.Author.Length > 0 || version.Length > 0)
+            text.Children.Add(Line(string.Join(" • ", new[] { meta.Author.Length > 0 ? $"Yazar: {meta.Author}" : "", version.Length > 0 ? $"Sürüm: {version}" : "" }.Where(x => x.Length > 0)), "#C7D2FE"));
+        AddCategoryLines(text, item);
         text.Children.Add(new TextBlock
         {
             Text = desc.Length > 0 ? desc : "Açıklama yok.",
@@ -487,6 +489,7 @@ public sealed class ModLibraryWindow : Window
 
     /// <summary>Oyun klasörü; mod kapatılmadan önce ona bağlı eklentiler burada aranır.</summary>
     public string InstallPath { get; init; } = string.Empty;
+    public string AppDataRoot { get; init; } = string.Empty;
 
     // Windows'un varsayılan düğmesi üstüne gelince açık maviye döner ve beyaz yazı okunmaz; bu kalıpta renk durumu gösterir.
     private static readonly ControlTemplate FlatButton = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
@@ -560,7 +563,9 @@ public sealed class ModLibraryWindow : Window
         if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(GameCatalog.GetByType(game))) { Say("Oyun açık. Oyunu kapatıp yeniden dene.", MessageBoxImage.Warning); return; }
         if (!vortex && Mo2ModState.IsRunning()) { Say("Mod Organizer 2 açık. Kapatıp yeniden dene; açıkken kendi listesini üstüne yazar.", MessageBoxImage.Warning); return; }
         string? risk = wanted == ModState.On || item.Gone != null || InstallPath.Length == 0 ? null : await Task.Run(() => ModRemovalCheck.Warning(game, InstallPath, mod.Directory));
-        string note = risk == null ? string.Empty : "\n\nDİKKAT: " + risk;
+        bool hasSaves = BethesdaTrTranslator.Core.Deployment.Health.SaveSafetyService.GetSaveDirectory(game) is { } saveFolder && Directory.Exists(saveFolder)
+            && Directory.EnumerateFiles(saveFolder, "*.?ss").Concat(Directory.EnumerateFiles(saveFolder, "*.fos")).Any();
+        string note = risk == null ? string.Empty : "\n\nDİKKAT: " + risk + (hasSaves ? "\n\nDevam edersen önce kayıtlarının yedeği alınır." : string.Empty);
         if (wanted == ModState.Off && risk != null && !Ask($"\"{title}\" devre dışı bırakılsın mı?{note}")) return;
         if (delete && !Ask(vortex
                 ? $"\"{title}\" tamamen silinsin mi?\n\nMod ve indirilen arşivi Vortex'ten silinir. Geri almak için yeniden indirmen gerekir.{note}"
@@ -571,6 +576,12 @@ public sealed class ModLibraryWindow : Window
         _stateBusy = true;
         try
         {
+            if (risk != null && AppDataRoot.Length > 0)
+                try { await Task.Run(() => BethesdaTrTranslator.Core.Deployment.Health.SaveSafetyService.AutoBackup(game, InstallPath, AppDataRoot)); }
+                catch (Exception ex) // yedek alınamadıysa karar kullanıcının
+                {
+                    if (!Ask($"Kayıtlarının yedeği alınamadı: {ex.Message}\n\nYedek olmadan yine de devam edilsin mi?")) return;
+                }
             if (vortex) await VortexStateAsync(item, wanted, delete, game, Say);
             else if (!await Task.Run(() => Mo2State(item, wanted, delete, game))) Say("Mod Organizer 2 listesinde değişiklik yapılamadı.", MessageBoxImage.Warning);
         }

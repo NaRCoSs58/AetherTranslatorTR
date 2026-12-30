@@ -12,7 +12,7 @@ namespace BethesdaTrTranslator.Core.Games
         private const int Limit = 8 << 20; // istatistikler dosyanın başındadır, büyük kaydın tamamı okunmaz
         public const string WorldDeaths = "World Deaths";
 
-        /// <summary>Kaydın bağlı olduğu eklentiler (yalnız Skyrim SE ve Fallout 4; okunamazsa boş).</summary>
+        /// <summary>Kaydın bağlı olduğu eklentiler (Skyrim SE, Fallout 4, New Vegas ve Oblivion; Fallout 3 gerçek örnekle doğrulanmadı; okunamazsa boş).</summary>
         public IReadOnlyList<string> Plugins { get; init; } = Array.Empty<string>();
 
         public int this[string stat] => Stats.TryGetValue(stat, out int v) ? v : 0;
@@ -104,11 +104,14 @@ namespace BethesdaTrTranslator.Core.Games
             int level = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(p)); p += 2;
             string place = Short(b, ref p);
             var stats = new Dictionary<string, int>();
-            var facts = new SaveFacts(name, level, place, TimeSpan.FromMilliseconds((uint)Int(b, p + 4)), savedAt, stats);
+            var list = new List<string>();
+            var facts = new SaveFacts(name, level, place, TimeSpan.FromMilliseconds((uint)Int(b, p + 4)), savedAt, stats) { Plugins = list };
             try
             {
                 p = checked(38 + size);
-                for (int plugins = b[p++]; plugins > 0; plugins--) p += 1 + b[p];
+                var names = new List<string>();
+                for (int plugins = b[p++]; plugins > 0; plugins--) names.Add(Short(b, ref p));
+                if (names.All(IsPluginName)) list.AddRange(names); // ad bozuksa biçim bilinmiyordur
                 p += 12 + 12 + 16; // sayaçlar, dünya, oyuncunun yeri
                 p += 2 + 8 * BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(p)) + 2;
                 int kinds = Int(b, p), total = 0; p += 4;
@@ -124,7 +127,9 @@ namespace BethesdaTrTranslator.Core.Games
         private static SaveFacts OldFallout(byte[] b, DateTime savedAt)
         {
             int p = 15 + 5;
-            if (b[p + 4] != '|') p += 65;
+            bool newVegas = b[p + 4] != '|';
+            if (newVegas) p += 65;
+            int width = Int(b, p), height = Int(b, p + 5);
             p += 15; // genişlik, yükseklik, sıra
             string Field() { int n = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(p)); string s = Old(b, p + 3, n); p += 3 + n + 1; return s; }
             string name = Field();
@@ -133,8 +138,28 @@ namespace BethesdaTrTranslator.Core.Games
             string place = Field();
             var time = Field().Split('.');
             TimeSpan? played = time.Length == 3 && int.TryParse(time[0], out int h) && int.TryParse(time[1], out int m) && int.TryParse(time[2], out int s) ? new TimeSpan(h, m, s) : null;
-            return new SaveFacts(name, level, place, played, savedAt, new Dictionary<string, int>());
+            var plugins = new List<string>();
+            if (newVegas)
+                try { OldPlugins(b, checked(15 + Int(b, 11) + width * height * 3), plugins); }
+                catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or OverflowException) { }
+            return new SaveFacts(name, level, place, played, savedAt, new Dictionary<string, int>()) { Plugins = plugins };
         }
+
+        /// <summary>Ekran görüntüsünden sonra: sürüm baytı, uzunluk, sayı, '|' ve her biri "uzunluk|ad|" olan eklentiler.</summary>
+        private static void OldPlugins(byte[] b, int at, List<string> plugins)
+        {
+            int end = checked(at + 5 + Int(b, at + 1)), p = at + 7;
+            var read = new List<string>();
+            for (int n = b[at + 5]; n > 0 && p < end; n--)
+            {
+                int length = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(p));
+                read.Add(Old(b, p + 3, length));
+                p += length + 4;
+            }
+            if (p == end && read.All(IsPluginName)) plugins.AddRange(read);
+        }
+
+        private static bool IsPluginName(string name) => name.EndsWith(".esm", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".esp", StringComparison.OrdinalIgnoreCase);
 
         private static int Int(byte[] b, int at) => BinaryPrimitives.ReadInt32LittleEndian(b.AsSpan(at));
         private static string Text(byte[] b, ref int p) { int n = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(p)); string s = Encoding.UTF8.GetString(b, p + 2, n); p += 2 + n; return s; }

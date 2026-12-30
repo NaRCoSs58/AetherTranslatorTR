@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -41,11 +41,15 @@ namespace BethesdaTrTranslator.Core.Deployment
             if (Directory.Exists(nestedDataRoot))
                 rootToInspect = nestedDataRoot;
 
+            // Oyuna doğrudan kurulumda klasörde modların kendi dosyaları da durur (ör. DearModdingUI_de.txt, UTF-8): yazmadığımız dosya bizim hatamız değildir.
+            bool NotWrittenByUs(string file) => deployment.Mode == InstallMode.DirectInstall && deployment.BackupCreated is { } written &&
+                !written.Files.Any(r => string.Equals(r.RelativeDataPath.Replace('/', '\\'), Path.GetRelativePath(rootToInspect, file).Replace('/', '\\'), StringComparison.OrdinalIgnoreCase));
+
             // 1. Verify all generated .STRINGS / .DLSTRINGS / .ILSTRINGS files round-trip cleanly in parallel
             string stringsDir = Path.Combine(rootToInspect, "Strings");
             if (Directory.Exists(stringsDir))
             {
-                var stringFiles = Directory.GetFiles(stringsDir, "*.*STRINGS");
+                var stringFiles = Directory.GetFiles(stringsDir, "*.*STRINGS").Where(f => !NotWrittenByUs(f)).ToArray();
                 string? failedStringFile = null;
                 int verifiedStrings = 0;
 
@@ -80,6 +84,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 .Where(f => f.EndsWith(".esp", StringComparison.OrdinalIgnoreCase) ||
                             f.EndsWith(".esm", StringComparison.OrdinalIgnoreCase) ||
                             f.EndsWith(".esl", StringComparison.OrdinalIgnoreCase))
+                .Where(f => !NotWrittenByUs(f))
                 .ToArray();
 
             int verifiedPlugins = 0;
@@ -98,7 +103,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             string scriptsDir = Path.Combine(rootToInspect, "Scripts");
             if (Directory.Exists(scriptsDir))
             {
-                foreach (string pex in Directory.EnumerateFiles(scriptsDir, "*.pex", SearchOption.AllDirectories))
+                foreach (string pex in Directory.EnumerateFiles(scriptsDir, "*.pex", SearchOption.AllDirectories).Where(f => !NotWrittenByUs(f)))
                 {
                     try
                     {
@@ -123,7 +128,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 .Concat(Directory.Exists(interfaceDir) ? Directory.EnumerateFiles(interfaceDir, "translate_*.txt") : Enumerable.Empty<string>())
                 .ToList();
             {
-                foreach (string txt in interfaceTexts)
+                foreach (string txt in interfaceTexts.Where(f => !NotWrittenByUs(f)))
                 {
                     byte[] tb = File.ReadAllBytes(txt);
                     if (tb.Length < 2 || tb[0] != 0xFF || tb[1] != 0xFE)

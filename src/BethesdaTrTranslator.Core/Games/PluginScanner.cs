@@ -788,7 +788,7 @@ namespace BethesdaTrTranslator.Core.Games
                 foreach (string file in Directory.Exists(dir) ? Directory.EnumerateFiles(dir, "*.txt", SearchOption.TopDirectoryOnly) : Array.Empty<string>())
                 {
                     string rel = Path.Combine("Interface", "Translations", Path.GetFileName(file));
-                    if (!IsModTranslationFile(rel)) continue;
+                    if (!IsModTranslationFile(rel) || Deployment.LanguageLayer.IsMenuLayer(file)) continue;
                     try { files[rel] = File.ReadAllBytes(file); }
                     catch (IOException) { }
                 }

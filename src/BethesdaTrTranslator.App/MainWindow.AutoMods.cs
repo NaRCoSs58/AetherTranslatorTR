@@ -19,6 +19,10 @@ namespace BethesdaTrTranslator.App
         private bool _autoModRunning;
         private Task _autoModTask = Task.CompletedTask;
         private readonly CancellationTokenSource _autoModCts = new();
+        private CancellationTokenSource? _backgroundCts; // herhangi bir oyun açılınca iptal edilir
+
+        /// <summary>Hangi oyun olursa olsun, biri açıkken arka plan çevirisi yapılmaz: işlemciyi, belleği ve interneti oyun kullanır.</summary>
+        private bool AnyGameRunning() => _guardGames.Any(g => ModAutoTranslator.IsGameRunning(g.Item1));
 
         // Ayar açıksa: açılışta bir kez, sonra her 10 dakikada bir yeni/güncellenen modları sessizce çevirir.
         private void StartAutoModTimer()
@@ -268,7 +272,11 @@ namespace BethesdaTrTranslator.App
         private async Task RunAutoModsAsync()
         {
             if (_autoModRunning || !_userSettings.AutoTranslateMods || _isClosing) return;
+            if (_runningGame != null || await Task.Run(AnyGameRunning) || _autoModRunning) return; // oyun kapanınca ResumeModsAfterGame başlatır
             _autoModRunning = true;
+            using var background = CancellationTokenSource.CreateLinkedTokenSource(_autoModCts.Token);
+            _backgroundCts = background;
+            var stop = background.Token;
             var prio = System.Diagnostics.Process.GetCurrentProcess().PriorityClass;
             try { System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal; } catch (Exception) { }
             try
@@ -286,6 +294,7 @@ namespace BethesdaTrTranslator.App
                 foreach (var g in games)
                 {
                     var pr = g.Profile;
+                    stop.ThrowIfCancellationRequested();
                     if (!g.Found || pr == null || pr.GameType == GameType.Fallout76) continue;
                     try
                     {
@@ -301,6 +310,7 @@ namespace BethesdaTrTranslator.App
                 foreach (var game in games)
                 {
                     if (_isClosing) return;
+                    stop.ThrowIfCancellationRequested();
                     var profile = game.Profile;
                     if (!game.Found || profile == null || !ModAutoTranslator.IsSupported(profile.GameType)) continue;
                     if (!profile.IsFullTranslationSupported) continue;
@@ -380,17 +390,17 @@ namespace BethesdaTrTranslator.App
                                 TargetGameFamily = family, ApplicationLanguageCode = _userSettings.ApplicationLanguageCode, TargetLanguageCode = _userSettings.TargetLanguageCode
                             });
                             var fix = await Task.Run(() => InstalledTableRefresher.RunAsync(profile, game.InstallPath, glossary, cache, _onlineTranslator,
-                                scope, _appDataRoot, write: true, _autoModCts.Token), _autoModCts.Token);
+                                scope, _appDataRoot, write: true, stop), stop);
                             if (fix.Finished) AppendLog($"{profile.DisplayName}: kurulu oyun metinlerinde {fix.Lines} satır düzeltildi ({fix.Files} dosya).");
                         }
                         if (InstalledPluginTextFixer.IsNeeded(profile, game.InstallPath, _appDataRoot))
                         {
-                            var fix = await Task.Run(() => InstalledPluginTextFixer.Run(profile, game.InstallPath, _appDataRoot, write: true, _autoModCts.Token), _autoModCts.Token);
+                            var fix = await Task.Run(() => InstalledPluginTextFixer.Run(profile, game.InstallPath, _appDataRoot, write: true, stop), stop);
                             if (fix.Finished && fix.Lines > 0) AppendLog($"{profile.DisplayName}: kurulu oyun metinlerinde {fix.Lines} satır düzeltildi ({fix.Files} dosya).");
                         }
                         if (GamebryoMenuLocalizer.IsNeeded(profile, game.InstallPath, _appDataRoot))
                         {
-                            var fix = await Task.Run(() => GamebryoMenuLocalizer.Run(profile, game.InstallPath, _appDataRoot), _autoModCts.Token);
+                            var fix = await Task.Run(() => GamebryoMenuLocalizer.Run(profile, game.InstallPath, _appDataRoot), stop);
                             if (fix.Finished && fix.Files > 0) AppendLog($"{profile.DisplayName}: {fix.Files} menü/resim dosyası Türkçeleştirildi.");
                         }
                     }
@@ -399,7 +409,7 @@ namespace BethesdaTrTranslator.App
                         AppendLog($"{profile.DisplayName}: kurulu metinler düzeltilemedi: {ex.Message}");
                     }
 
-                    var report = await ModAutoTranslator.RunAsync(profile, game.InstallPath, Translate, null, _autoModCts.Token,
+                    var report = await ModAutoTranslator.RunAsync(profile, game.InstallPath, Translate, null, stop,
                         isAllowed: path => ModSelectionStore.Allows(path, null),
                         appDataRoot: _appDataRoot,
                         extraModFolders: isCurrent ? extra : null,
@@ -409,12 +419,12 @@ namespace BethesdaTrTranslator.App
                     // Yarım kalmış satırlar tamamlanır, oyunu çökertecek eksik modlar adıyla yazılır.
                     try
                     {
-                        var done = await Task.Run(() => LeftoverFixer.CompleteIfChanged(profile, game.InstallPath, isCurrent ? extra : null, _appDataRoot, _autoModCts.Token), _autoModCts.Token);
+                        var done = await Task.Run(() => LeftoverFixer.CompleteIfChanged(profile, game.InstallPath, isCurrent ? extra : null, _appDataRoot, stop), stop);
                         if (done is { Lines: > 0 }) AppendLog($"{profile.DisplayName}: yarım kalmış {done.Lines} satır tamamlandı ({done.Files} dosya, yedekli).");
                         if (!ModAutoTranslator.IsGameRunning(profile))
-                            foreach (string mod in await Task.Run(() => ModLanguageFiles.Apply(game.InstallPath), _autoModCts.Token)) AppendLog($"{profile.DisplayName}: {mod} modunun kendi menüsü ve raporu Türkçe yapıldı.");
+                            foreach (string mod in await Task.Run(() => ModLanguageFiles.Apply(game.InstallPath), stop)) AppendLog($"{profile.DisplayName}: {mod} modunun kendi menüsü ve raporu Türkçe yapıldı.");
                         if (done != null && BethesdaTrTranslator.Core.Performance.ConflictScanner.Supports(profile.GameType))
-                            foreach (var p in (await Task.Run(() => BethesdaTrTranslator.Core.Performance.ConflictScanner.Scan(profile.GameType, game.InstallPath), _autoModCts.Token)).Where(p => p.Title.EndsWith("yok ya da kapalı")))
+                            foreach (var p in (await Task.Run(() => BethesdaTrTranslator.Core.Performance.ConflictScanner.Scan(profile.GameType, game.InstallPath), stop)).Where(p => p.Title.EndsWith("yok ya da kapalı")))
                                 if (_pluginNotes.Add($"{profile.GameType}|{p.Title}")) AppendLog($"{profile.DisplayName}: eksik mod var. {p.Title}. Gereken modu kur ya da bu eklentiyi kapat.");
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { AppendLog($"{profile.DisplayName}: yarım satırlar tamamlanamadı: {ex.Message}"); }
@@ -433,7 +443,7 @@ namespace BethesdaTrTranslator.App
             {
                 try { AppendLog("Otomatik mod çevirisi atlandı: " + ex.Message); } catch { }
             }
-            finally { _autoModRunning = false; try { System.Diagnostics.Process.GetCurrentProcess().PriorityClass = prio; } catch (Exception) { } }
+            finally { _backgroundCts = null; _autoModRunning = false; try { System.Diagnostics.Process.GetCurrentProcess().PriorityClass = prio; } catch (Exception) { } }
         }
     }
 }

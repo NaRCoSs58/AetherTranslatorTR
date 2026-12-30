@@ -621,3 +621,459 @@ S=	Yukarı Yüz	Aşağı Süzül
 S=	Aşağı Yüz	Yukarı Süzül
 S=	Kilitlenmemiş Potansiyel	Açığa Çıkan Potansiyel
 S~	Şafakmuhafizi	Şafakmuhafızı
+# OStim ek paketleri (Survivor Series): yanlış anlaşılmış konuşmalar.
+S=	normal dil boşalması	kalça ışığı, loş
+S=	normal dil piercingi	yüz ışığı büyüsü
+S=	normal dil piercingi boşalmak	yüz ışığı büyüsü, loş
+S=	uzun dil boşalmak	kasık ışığı büyüsü, loş
+S=	uzun dil piercingi	kalça ışığı büyüsü
+S=	uzun dil piercing boşalmak	kalça ışığı büyüsü, loş
+S=	kalips strapon	Calyps takma penis
+S=	calyps strapon basit	Calyps takma penis, sade
+S=	ön cephe zırhı	yüz ışığı zırhı
+S=	ön yüz loş zırh	yüz ışığı zırhı, loş
+S=	kasık ışığı loş zırh	kasık ışığı zırhı, loş
+S=	Asslight zırhı	kalça ışığı zırhı
+S=	Asslight loş zırh	kalça ışığı zırhı, loş
+S=	animasyonlu kuyruk	hareketli kuyruk
+S=	Bu ayrıcalığın koşulları OStim tarafından aktörleri doğrulamak için kullanılır. Oyuncuların bu yeteneğe sahip olmalarına gerek yok, sadece bunun koşullarını yerine getirmek gerekiyor.	Bu yeteneğin koşullarını OStim karakterleri denetlemek için kullanır. Karakterlerin bu yeteneğe sahip olması gerekmez, yalnız koşullarını karşılaması yeter.
+S=	Mmm... Biliyor musun...bana böyle baktığında nasıl davranacağımı unutuyorum.	Mmm... Biliyor musun... bana böyle bakınca nasıl davranacağımı unutuyorum.
+S=	Dikkatli ol aşkım. Eğer bu kadar karşı konulamaz olmaya devam edersen, seni kurutabilirim...	Dikkatli ol aşkım. Bu kadar karşı konulmaz olmayı sürdürürsen seni kurutabilirim...
+S=	Seni istiyorum. Şu anda. Bana iki kez sormaya zorlama.	Seni istiyorum. Hemen şimdi. Bana iki kez söyletme.
+S=	Buraya gel. İzin ver de şu zırhı üzerinden çıkarayım... yavaşça.	Buraya gel. Bırak da şu zırhı üzerinden çıkarayım... yavaşça.
+S=	Sabahtan beri senin için uğraşıyorum.	Sabahtan beri senin için yanıp tutuşuyorum.
+S=	Malacath tarafından... Biraz romantizmin bir Orkun dizlerinin bu kadar zayıf hissetmesine neden olabileceğini kim bilebilirdi?	Malacath adına... Biraz romantizmin bir Ork'un dizlerinin bağını böyle çözebileceğini kim bilebilirdi?
+S=	Ha! Bana bak. Büyük, korkunç bir savaşçı, aşk hastası bir aptal gibi sırıtıyor.	Ha! Şu hâlime bak. Koca, korkunç savaşçı, sırılsıklam âşık bir aptal gibi sırıtıyor.
+S=	Ah, hayatım... Eğer Valie'e şu anda ne kadar utanç verici derecede mutlu olduğumu söylersen, her şeyi inkar ederim.	Ah, hayatım... Şu an ne kadar mutlu olduğumu Valie'ye söylersen her şeyi inkâr ederim.
+S=	Mmm... tadı hatırladığımdan daha da güzel.	Mmm... tadın hatırladığımdan da güzel.
+S=	Mmm... meme uçlarım hâlâ karıncalanıyor. Bunu sen yaptın, seni hain şey.	Mmm... göğüs uçlarım hâlâ karıncalanıyor. Bunu sen yaptın, seni yaramaz.
+S=	Seni hâlâ içimde hissedebiliyorum. Tanrılar, bütün gün komik bir şekilde yürüyeceğim.	Seni hâlâ içimde hissediyorum. Tanrılar, bütün gün tuhaf yürüyeceğim.
+S=	Dilini hâlâ hissedebiliyorum... Tanrılar, bütün gün komik bir şekilde yürüyeceğim.	Dilini hâlâ hissediyorum... Tanrılar, bütün gün tuhaf yürüyeceğim.
+S=	Bana böyle bakmaya devam edersen seni yatağına geri sürüklerim tatlım...	Bana böyle bakmayı sürdürürsen seni yatağa geri sürüklerim, tatlım...
+S=	Mmm... tadı tam da hayal ettiğim gibi. Ve inan bana tatlım, bunu oldukça detaylı bir şekilde hayal ettim.	Mmm... tadın tam hayal ettiğim gibi. İnan bana hayatım, bunu epey ayrıntılı hayal ettim.
+S=	Bir dahaki sefere ayaklarımı kullanıyorum. Bu kadar şaşırma canım, yalvaracaksın.	Bir dahaki sefere ayaklarımı kullanacağım. Öyle şaşırma hayatım, bunun için yalvaracaksın.
+S=	Bir dahaki sefere... ellerimi bağla... ve kıçımı kır... Usta...	Bir dahaki sefere... ellerimi bağla... ve hiç acıma... Efendim...
+S=	Bir dahaki sefere... ellerimi bağla... ve kıçımı kır... Hanımım...	Bir dahaki sefere... ellerimi bağla... ve hiç acıma... Hanımım...
+S=	Doğru! Yatak odası! Hemen! Kimse kıyafetlerini burada tutmaz!	Tamam! Yatak odasına! Hemen! Kimsenin giysisi üstünde kalmıyor!
+S=	Üçümüz mü? Mmm. Sonra Yag'in göğüslerine dib çağırıyorum.	Üçümüz mü? Mmm. O zaman Yag'ın göğüsleri benim, baştan söyleyeyim.
+S=	Yag. Valie. Bu gece kullanılmak istiyorum. Hepiniz tarafından. Nazik olmayın.	Yag. Valie. Bu gece kendimi size bırakmak istiyorum. Hepinize. Nazik olmayın.
+S=	Üçü de mi? Kızlar burada değil tatlım! Onları topla... ya da beklerken anneni yukarı çıkar.	Üçümüz mü? Kızlar burada değil tatlım! Git onları topla... ya da beklerken anacığını yukarı çıkar.
+S=	Üçümüz mü? Sevgilim, bir tane sayıyorum. Git diğerlerini getir. Ben uzanacağım.	Üçümüz mü? Hayatım, ben bir kişi sayıyorum. Git ötekileri getir. Ben de esneme yapayım.
+S=	Burada değiller... Gidip onları bulabilirim. Ya da... sadece bana sahip olabilirsin. Şikayet etmezdim.	Burada değiller... Gidip onları bulabilirim. Ya da... yalnız benimle yetinebilirsin. Şikâyet etmem.
+S=	...hepimiz mi? Bir anda mı?	...Hepimiz mi? Aynı anda?
+S=	Hepimiz tatlım! Herkes kıyafetlerini çıkarsın. İlk önce annem gidiyor!	Hepimiz tatlım! Herkes soyunsun. Önce anacığınız başlıyor!
+S=	Annem her zaman önce gelir.	Anacığınız her zaman ilk başlar.
+S=	Ve annem her zaman en son bitirir! HA!	Ve anacığınız her zaman en son bitirir! HA!
+S=	O zaman her iki durumda da çığlık attığını duyacaklar tatlım!	O zaman çığlıklarını her türlü duyacaklar, tatlım!
+S=	İkisi birden! Bu yüzden onları seviyoruz!	İkisi de! Onları bu yüzden seviyoruz!
+S=	Umana, yatakta yüzü aşağı dönük. Yag, tamamlayın ve kapalı tutun. Ben sevgilimizle ilgileneceğim.	Umana, yatağa, yüzüstü. Yag, üstünü çıkar ve bir daha giyme. Sevgilimizle ben ilgilenirim.
+S=	HER ZAMAN dibs'i ararsınız!	Her seferinde ilk sen kapıyorsun!
+S=	Ve her zaman kazanıyorum. Umana, sevgilimizi al. Tabii sıranın sana gelmesi için yalvarmayı tercih etmezsen.	Ve her seferinde ben kazanıyorum. Umana, sevgilimiz senin. Tabii sıran için yalvarmayı yeğlemezsen.
+S=	...yalvarmayı tercih ederim.	...Yalvarmayı yeğlerim.
+S=	Yapacağını biliyorum. Herkesin kıyafetlerini çıkarın!	Biliyorum. Herkes soyunsun!
+S=	Ah, ona bak! Zaten titriyor!	Ayy, şuna bakın! Şimdiden titriyor!
+S=	Lütfen. Hepinize ihtiyacım var. Şu anda.	Lütfen. Hepinizi istiyorum. Hemen şimdi.
+S=	Ama tatlım, kibarca sorman hoşuma gidiyor.	Ah, ama hayatım, kibarca istemene bayılıyorum.
+S=	Kuyu! Bu annemden bir evet!	Eh! Anacığınızdan size bir evet!
+S=	...yapma. Olmak. Nazik.	...Nazik. Olma. Sakın.
+S=	Kuyu. Şimdi başım dönüyor.	Eh. Şimdi başım döndü.
+S=	HA! Herkes hâlâ tek parça halinde mi?	HA! Herkes hâlâ sağlam mı?
+S=	Az ya da çok. Elbisem ters giyilmiş ve onu düzeltmekle uğraşamam.	Aşağı yukarı. Elbisem ters ama düzeltmeye üşeniyorum.
+S=	Tatlım, bütün kahrolası grup zaten bunu konuşuyor!	Tatlım, bütün kahrolası bölge şimdiden bunu konuşuyor!
+S=	Bah! Zaten giyinmiş misin? Bir kez daha sarılmak istiyorum!	Pöh! Giyindiniz mi hemen? Bir kez daha sarılmak istiyorum!
+S=	Her zaman! Buraya gelin hepiniz. Hepinizi seviyorum.	Her seferinde! Gelin buraya hepiniz. Hepinizi seviyorum.
+S=	...biz de seni seviyoruz. Şimdi bırak gitsin. Bağcıklarımı yeni yaptım.	...Biz de seni seviyoruz. Şimdi bırak. Bağcıklarımı yeni bağladım.
+S=	Zırhım sanki... daha sıkı.	Zırhım sanki... daralmış.
+S=	Çünkü hepiniz kızarmış ve mutlusunuz, tatlım!	Çünkü al al olmuşsun ve mutlusun, tatlım!
+S=	Ve yeni doğmuş bir tay gibi yürüyorum. Son derece sevimli.	Üstelik yeni doğmuş tay gibi yürüyorsun. Pek sevimli.
+S=	...bundan sonra bir daha asla zırh giymeyeceğim.	...Bunun üstüne bir daha asla hemen zırh giymeyeceğim.
+S=	O zaman yapma! Yatağına geri dön! HA!	O zaman giyme! Yatağa geri dön! HA!
+S=	Valie. Günlüğünüzü bu sabah çantamda buldum.	Valie. Bu sabah çantamda günlüğünü buldum.
+S=	Yaptın mı? Ne kadar dikkatsizim. Geri ver lütfen.	Öyle mi? Ne dikkatsizlik. Geri ver lütfen.
+S=	'Konu U. kulak ısırmaya güçlü tepki veriyor. Sağdan çok sol. Bkz. sayfa on dördüncü.'	'Denek U. Kulağının ısırılmasına güçlü tepki veriyor. Soluna, sağından çok. Bkz. sayfa on dört.'
+S=	Bu özel burs.	O özel bir bilimsel çalışma.
+S=	'Konu U, alçak sesle konuşulduğunda bacaklarını bir arada tutamıyor. Daha fazla test yapılması gerekiyor.'	'Denek U, alçak sesle konuşulunca bacaklarını bir arada tutamıyor. Daha çok deneme gerekiyor.'
+S=	Açıkçası. Örneklem büyüklüğü utanç verici.	Elbette. Örnek sayısı utanç verici.
+S=	Çizimler var, Valie. Onlardan biri de benim. Sevgilimizin kucağında. Arkadan.	İçinde çizimler var, Valie. Birindeki benim. Sevgilimizin kucağında. Arkadan.
+S=	Gölgelendirme çok hoş değil mi? Bütün bir akşamı senin arkanda tek başıma geçirdim.	Gölgeleme çok hoş, değil mi? Yalnız senin arkana bütün bir akşam harcadım.
+S=	...çok doğru.	...Çok doğru çizilmiş.
+S=	Mükemmel referans materyalim vardı. Yirminci sayfayı çevirin. Bu gece.	Kaynağım kusursuzdu. Yirminci sayfayı aç. O da bu gece.
+S=	...İlahiler. Bu mümkün mü?	...Tanrılar. Bu mümkün mü ki?
+S=	Benim için? Kolayca. Senin için tatlım, önce esnememiz gerekecek.	Benim için mi? Kolayca. Senin için tatlım, önce biraz esnememiz gerekecek.
+S=	Arcadia'dan ne satın aldınız?	Arcadia'dan ne aldın?
+S=	Sarf malzemeleri. İyileşme, kuvvet, her zamanki gibi.	Malzeme. İyileşme, dayanıklılık, her zamanki şeyler.
+S=	Çok kızardı ve 'geçen seferkinin aynısı'na ihtiyacınız olup olmayacağını sordu.	Kıpkırmızı oldu ve 'geçen seferkinden' isteyip istemediğini sordu.
+S=	Arcadia'nın mükemmel bir hafızası vardır ve hiçbir takdir yetkisi yoktur.	Arcadia'nın belleği mükemmeldir, ağzı ise hiç sıkı değildir.
+S=	'Geçen seferkinin aynısı' nedir?	'Geçen seferki' ne?
+S=	Nereye dokunursa?	Dokunduğu her yeri mi?
+S=	Her yerde, Komutan. İlk önce sırtında göstereceğim. Ve sonra indirin. Sonra da sevgilimizin işi bitirmesine izin vereceğim.	Her yeri, Komutan. Önce sırtında göstereceğim. Sonra daha aşağıda. Ardından işi bitirmeyi sevgilimize bırakacağım.
+S=	Yaklaşık bir saat. Bu da ne kadar dayanabileceğin anlamına geliyor.	Bir saat kadar. Yani aşağı yukarı senin dayanabileceğin kadar.
+S=	Haritacılık, tatlım. Sevgilimizin olduğu her yerde bizden biri var. Veya her ikisi de.	Haritacılık, hayatım. Sevgilimizin birimizle birlikte olduğu her yer. Ya da ikimizle.
+S=	12. Biri Vadikent'in altında gizli. Sağduyulu davranıyordum.	On iki. Biri Vadikent'in altında gizli. İhtiyatlı davrandım.
+S=	Sen kayaların üzerindesin, sırılsıklamsın, sevgilimize durmamasını söylüyorsun. Sevgiyle hatırlıyorum.	Sen, kayaların üstünde, sırılsıklam, sevgilimize durmamasını söylüyordun. Tatlı bir anı.
+S=	Tabakçıda senin için bir şeyler hazırladım.	Tabakçıya senin için bir şey yaptırdım.
+S=	Bu bir ip değil. Bu bir tasma. Yumuşak siyah deri, küçük gümüş yüzüklü.	İp değil. Bir tasma. Yumuşak siyah deri, küçük gümüş halkalı.
+S=	Sadece iç mekan için. Sadece akşamları. Sadece istersen.	Yalnız ev içinde. Yalnız akşamları. Yalnız sen istersen.
+S=	İçeride, bunu yalnızca senin hissedeceğin yerde.	İç yüzünde, yalnız senin hissedeceğin yerde.
+S=	Ne diyor?	Ne yazıyor?
+S=	'İyi kız'	'Aferin kıza.'
+S=	Sen sustun. Bu ya öfke ya da arzudur ve kulaklarınız öfke için fazlasıyla kırmızıdır.	Sustun. Bu ya öfke ya arzu; kulakların da öfke için fazla kırmızı.
+S=	...sevgilimiz bunu bana yaptırabilir mi?	...Onu bana sevgilimiz takabilir mi?
+S=	Bu akşam. Ve ben sana ne kadar güzel göründüğünü söylerken yüzüğü tutacaklar.	Bu gece. Ben sana ne kadar güzel göründüğünü söylerken halkasını da o tutacak.
+S=	Bu akşam yemek yapma sırası sizde Komutan.	Bu akşam yemek sırası sende, Komutan.
+S=	Duymadın.	Daha duymadın bile.
+S=	...bu işte korkutucu derecede iyi olmaya başladın. Evet. Sadece önlük. Altında hiçbir şey yok.	...Bu işte ürkütücü derecede iyileşiyorsun. Evet. Yalnız önlük. Altında hiçbir şey yok.
+S=	Kendimi yakacağım.	Bir yerimi yakarım.
+S=	Daha sonra dikkatlice pişirin. Sevgilimiz ve ben masada olacağız. Mutfağın manzarasına hayran kaldım.	O zaman dikkatli pişir. Sevgilimizle ben masada olacağız. Mutfak manzarasının tadını çıkararak.
+S=	Arka tarafımı kastediyorsun.	Arkamı demek istiyorsun.
+S=	Bu mutfağın en güzel özelliği tatlım. Güveç ikinci sırada geliyor.	Mutfağın en güzel yanı o, tatlım. Güveç ikinci sırada.
+S=	...İyi. Ama güveç servis edilene kadar kimse bana dokunmuyor.	...Peki. Ama güveç sofraya gelene kadar kimse bana dokunmayacak.
+S=	Kabul edildi. Doğrudan tatlıya geçeceğiz.	Anlaştık. Doğrudan tatlıya geçeriz.
+S=	Var? Ne kadar gizemli.	Öyle mi? Ne gizemli.
+S=	Bütün gece mırıldandı, Valie. Sevgilimiz yerde eşekarısı yuvası olduğunu sanıyordu.	Bütün gece vızıldadı, Valie. Sevgilimiz döşemede yaban arısı yuvası var sandı.
+S=	Oblivion'da Dwemer'in buna ne ihtiyacı var ki?	Dwemer'in böyle bir şeye ne ihtiyacı olabilir Oblivion aşkına?
+S=	Sevgilim, binlerce yıl yeraltında yaşadılar. Sıkıldılar.	Hayatım, binlerce yıl yer altında yaşadılar. Canları sıkılmış.
+S=	Kapsamlı olarak. Günlüğümün otuz birinci sayfası. Üç yıldız. Dört tane olacaktı ama en yüksek ayarda takılıp kaldı.	Uzun uzadıya. Günlüğümün otuz birinci sayfası. Üç yıldız. Dört olacaktı ama en yüksek ayarda takılıp kaldı.
+S=	...Sıkışmak?	...Takılıp mı kaldı?
+S=	Boynumda, tatlım. Gel ve al. Sevgilimiz sonu bükebilir.	Boynumda, tatlım. Gel de al. Ucunu sevgilimiz çevirebilir.
+S=	Kıçını yakaladı!	Kıçını elledi!
+S=	Kılıcını çekiyordun. Çok yavaş! O eşek bize ve sevgilimize ait. Başka kimse sıkışamaz.	Kılıcını çekiyordun. Çok yavaş! O kıç bize ve sevgilimize ait. Başka kimse elleyemez.
+S=	Öyle miydi? Dedin-	Öyle mi? Demiştin ki...
+S=	Ah, yüzüne bak! Peki tatlım. İki. Biri benden, biri sevgilimizden.	Ah, şu yüzüne bak! Peki tatlım. İki. Biri benden, biri sevgilimizden.
+S=	Biliyorum! Salıncağın tam ortasında! Patlatmak!	Biliyorum! Tam kılıcı savururken! Çat!
+S=	Ve sonra her şey... ortaya çıktı.	Ve sonra her şey... dışarı çıktı.
+S=	Ha! İkisi de! Doğrudan güneş ışığına fırladı!	Ha! İkisi de! Doğruca güneşe fırladılar!
+S=	O kamptaki her haydut, bakmak için savaşmayı bıraktı.	O kamptaki bütün haydutlar dövüşü bırakıp baktı.
+S=	Şimdiye kadar yaptığımız en kolay dövüş! Hemen yukarı çıktım ve onları tek tek devirdim.	Şimdiye kadarki en kolay dövüşümüz! Yanlarına gidip hepsini tek tek devirdim.
+S=	...Bunlar bizim, Yag... Başka kimse bakamayacak.	...Onlar bizim, Yag... Başka kimse bakamaz.
+S=	Ah! Seni dinle! Sahiplenici küçük savaşçı!	Ayy! Şuna bakın! Sahiplenici küçük savaşçı!
+S=	Sorunu düzelttikten sonra hâlâ iyi olduklarından emin olmak zorundasın, değil mi? Çok iyice. Ağzınla.	Onardıktan sonra da hâlâ iyiler mi diye bakman gerekecek, değil mi? Çok titizlikle. Ağzınla.
+S=	Sevgilimizden bana bir Nidayı öğretmesini istemeyi düşünüyordum.	Sevgilimizden bana bir Nida öğretmesini istemeyi düşünüyorum.
+S=	Ben değillim.	Bilmiyorum.
+S=	Bu Acımasız Güçtü! Panjurlar açıldı! Dışarıda bir tavuk çitten düştü!	O, Amansız Kuvvet'ti! Panjurlar fırlayıp açıldı! Dışarıda bir tavuk çitten düştü!
+S=	Değildi.	Yoktu.
+S=	Oradaydı! Kırsakallar Ses'te bir rahatsızlık hissetti! Gece yarısı Akçay yakınlarında kimin bağırdığını bilmek istiyorlar!	Vardı! Kırsakallar Ses'te bir dalgalanma hissetmiş! Gece yarısı Akçay yakınında kimin Nida attığını öğrenmek istiyorlar!
+S=	...Neye karşılık yazdın?	...Ne yanıt yazdın?
+S=	Yeni başlayan biri olduğunu ve sevgilimizin onu her gece eğittiğini. Çok zor.	Bir acemi olduğunu ve sevgilimizin onu her gece çalıştırdığını. Hem de çok sıkı.
+S=	Bir at kadar ağırdır.	Bir at kadar ağır.
+S=	İyi! Orklara dayanıklı. Artık çatlak yok, çökme yok, marangozlara ödeme yok.	İyi ya! Ork'a dayanıklı. Artık çatlama yok, çökme yok, marangoza para yok.
+S=	Yatak başlığına cıvatalanmış halkalar bulunmaktadır.	Yatak başlığına halkalar cıvatalanmış.
+S=	...dört yüzük.	...Dört halka.
+S=	İkisi bilekleriniz için, ikisi ayak bilekleriniz için. Eğer onları istiyorsan tatlım.	İkisi bileklerin, ikisi ayak bileklerin için. İstersen tabii, tatlım.
+S=	Peki ya yapmazsam?	Peki ya istemezsem?
+S=	O zaman havlu asmak için varlar! Ama kulakların tamamen kızardı bu yüzden ellerinde havlu tutacağını sanmıyorum.	O zaman havlu asmak için! Ama kulakların kıpkırmızı oldu, bence onlara havlu asılmayacak.
+S=	...çerçeveyi test etmeliyiz. Sağlam olduğundan emin olmak için.	...Karyolayı denemeliyiz. Sağlam olduğundan emin olmak için.
+S=	Ha! Bu akşam! Sahip olduğum her şeyle!	Ha! Bu gece! Bütün gücümle!
+S=	Bu gece Hakikat mi Balşarabı mı oynayacağız!	Bu gece Doğruluk mu Bal Şarabı mı oynuyoruz!
+S=	On dakika sonra sarhoş olacağım.	On dakikaya sarhoş olurum.
+S=	Sadece yalan söylersen tatlım! Tur alıştırması yapın. Lejyon teftişi sırasında beni hiç düşündün mü?	Yalnız yalan söylersen, tatlım! Deneme turu. Lejyon denetimi sırasında hiç beni düşündün mü?
+S=	Bu iki! Sonraki. Geçen hafta gerçekten yüzün göğsümde uyuya mı kaldın, yoksa saçını okşamam için mi numara yapıyordun?	Etti iki! Sıradaki. Geçen hafta yüzün göğsümde gerçekten uyuyakaldın mı, yoksa saçını okşayayım diye numara mı yapıyordun?
+S=	...rol yapmak.	...Numara yapıyordum.
+S=	Ah! Gerçek! Sonuncusu. Bu gece ya bana ya da sevgilimize sahip olabilseydin. DSÖ?	Ayy! Doğru söyledi! Sonuncusu. Bu gece ya ben ya sevgilimiz senin olacak olsa. Hangimiz?
+S=	HA! Akıllı kız! O zaman ikimizi de yakaladın ve sessiz kalamayacak kadar sarhoşsun!	HA! Akıllı kız! O zaman ikimiz de seniniz, sessiz kalamayacak kadar da çakırkeyifsin!
+S=	...Ben küçük bir kızken evimizi bir fırtına yıktı. Bütün gece çatının altında mahsur kaldım.	...Ben küçükken bir fırtına evimizi yıktı. Bütün gece çatının altında mahsur kaldım.
+S=	Sonra sevgilimiz boynunu öpmeye başladı. Ve her yerini öpmeye başladım.	Sonra sevgilimiz boynunu öpmeye başladı. Ben de geri kalan her yerini.
+S=	O zaman hazır olacağız tatlım. Annem seni yakaladı. Ve seni hiçbir şey duyamayacak kadar meşgul edeceğim.	O zaman hazır oluruz, tatlım. Ben yanındayım. Seni de hiçbir şey duyamayacak kadar oyalarım.
+S=	Zırhımı giyemiyorum! Kayışlar her hareket ettiğinde neredeyse düşüyordum!	Zırhımı giyemiyorum! Kayışlar her oynadığında az kalsın düşüyorum!
+S=	NE işe yarar?	NE işe yarıyor?
+S=	Hassasiyeti güçlendirin, sevgilim. Kendi tarifim. Çoğunlukla göğsünüz için.	Hassasiyet Güçlendirme, hayatım. Kendi tarifim. Daha çok göğsün için.
+S=	...Çoğunlukla?	...Daha çok mu?
+S=	Muhtemelen her yerde. Notlarım biraz belirsizdi.	Belki her yerin için. Notlarım biraz belirsizdi.
+S=	Sevgilimiz bir saat önce kolumu fırçaladı ve ben kızgın bir kılıç kedisi gibi ses çıkardım!	Sevgilimiz bir saat önce koluma sürtündü ve kızgın bir kılıç dişli kedi gibi ses çıkardım!
+S=	Duydum. Haydutlar da öyle. Koştular.	Duydum. Haydutlar da duydu. Kaçtılar.
+S=	Yarın sabaha kadar. Bu gece sevgilim, aşkımız ve ben senin ne kadar hassas olduğunu tam olarak göreceğiz.	Yarın sabaha kadar. Yani bu gece hayatım, aşkımızla ben ne kadar hassaslaştığını tam olarak göreceğiz.
+S=	Öyle mi? Ne kadar meraklı.	Öyle mi? Ne tuhaf.
+S=	Ve adımı bağırarak aşağı indim. Aşkımız perdeleri açmak zorunda kaldı.	Sonra da adımı haykırarak indin. Aşkımız perdeleri söndürmek zorunda kaldı.
+S=	Beyaz keten. Sırılsıklam. Her viraja tutunmak.	Beyaz keten. Sırılsıklam. Her kıvrımına yapışmış.
+S=	Val! Bana söyleyebilirdin!	Val! Söyleseydin ya!
+S=	Ve onu mahvettin mi? Sevgilim, o yoldaki her adam, deniz ve keçi senin geçişini izlemek için durdu.	Keyfini mi kaçırsaydım? Hayatım, o yoldaki her insan, elf ve keçi durup geçişini izledi.
+S=	Sevgilimiz bir arabaya girdi!	Sevgilimiz bir at arabasına tosladı!
+S=	Yağmur için Kynareth. Dibella, gömlek için. Ve Mara, çünkü bu gece durduğumuzda, onu senden çok çok yavaş bir şekilde soyacağım.	Yağmur için Kynareth. Gömlek için Dibella. Bir de Mara, çünkü bu gece durduğumuzda onu üstünden çok ama çok yavaş soyacağım.
+S=	Ben öyleydim. Ayleid mimarisi üzerine bir inceleme. Büyüleyici.	Okuyordum. Ayleid mimarisi üzerine bir inceleme. Büyüleyici.
+S=	Sen öyleydin.	Yatıyordun.
+S=	Ve AYAKLARINIZ okumuyordu, değil mi?	Ama AYAKLARIN okumuyordu, değil mi?
+S=	Çoklu görev. Bir bayan meşgul olmalı.	Aynı anda birkaç iş. Bir hanımefendi boş durmamalı.
+S=	Öyle mi yaptım? Mutlu olduğumda daima şarkı söylerim.	Öyle mi? Mutluyken hep şarkı söylerim.
+S=	Bir Ork şarkısı. Çok düşük. Bunu göğsünden hissedebiliyordum.	Bir Ork şarkısı. Çok kısık sesle. Göğsünden hissedebiliyordum.
+S=	İkinci ayetin ortasında uyuyakalmışım.	İkinci kıtanın ortasında uyuyakaldım.
+S=	Biliyorum! Ağzımın suyu aktı!	Biliyorum! Üstüme salyanı akıttın!
+S=	Elflerin salyaları akmaz.	Elflerin salyası akmaz.
+S=	Bu öyle! Tam göğüslerimin aşağısında!	Bununki akıyor! Tam göğüslerimin arasına!
+S=	...Kuyu. Hayatımda hiç bu kadar çabuk uykuya dalmamıştım. Güvende hissettim.	...Eh. Hayatımda hiç bu kadar çabuk uyumamıştım. Kendimi güvende hissettim.
+S=	Yaptım. Senin ve aşkımızın sessiz bir geceyi hak ettiğinizi düşündüm.	Çalıştım. Aşkımızla sen sessiz bir geceyi hak ediyorsunuz diye düşündüm.
+S=	Ve sonra karanlıkta büyük yatağa tırmandın. Tam aramızda.	Sonra karanlıkta büyük yatağa tırmandın. Tam aramıza.
+S=	...o zamanlar çok sessizdi. Horlama yok. Battaniyeleri saran kimse yok. Uykumda beni ezen bir kol yok.	...O zaman fazla sessizdi. Horlayan yok. Battaniyeyi çeken yok. Uykumda beni ezen bir kol yok.
+S=	HA! Ayrılmanın karşılığı bu! Bu gece kollarımdan çıkmana bile izin verilmiyor.	HA! Gidersen olacağı bu! Bu gece kollarımdan çıkman bile yasak.
+S=	Umana, zırhını kim tasarladıysa ona iltifat etmeliyim.	Umana, zırhını kim diktiyse ona iltifat etmeliyim.
+S=	Ya da elleri! Bir kereden fazla yakaladıklarına tanık oldum!	Ellerini de! Kaç kez avuçladığını gördüm!
+S=	...İlahiler.	...Tanrılar.
+S=	Ah, o güzel allığı saklama! El izleriyle çok iyi gidiyor!	Ayy, o güzel kızarıklığını saklama! El izleriyle ne güzel uyuyor!
+S=	Ve birliklere komuta etme konusunda mükemmel bir yeteneğe sahip.	Ve asker yönetmekte son derece yetkinim.
+S=	Ve başka birinin sorumluluğu almasına izin mi vereceksin? Bitirmene ne zaman izin verileceğini mi söylüyorsun?	Dizginleri başkasına bırakmayı da mı? Ne zaman bitirebileceğini sana söylemesini?
+S=	Peki bunu nasıl istersin tatlım? Bize hatırlat.	Peki bunu nasıl istiyorsun hayatım? Bize hatırlat.
+S=	Bunu burada söylemiyorum.	Bunu burada, dışarıda söylemem.
+S=	Özür dilerim. Sadece Ork anatomisi üzerinde düşünüyordum.	Affedersin. Yalnızca Ork anatomisi üzerine düşünüyordum.
+S=	Çok geniş bir konu. Gerçekten. Henüz onları tutabilecek bir çift el bulamadım.	Geniş bir konu. Gerçek anlamıyla. Onları kavrayabilecek bir çift el henüz bulamadım.
+S=	Bunu açıklamanın bir yolu bu.	Öyle de denebilir.
+S=	Ve işte yine büyüleyerek beladan kurtulma yolunu buluyor.	İşte, yine cilve yapıp işin içinden sıyrılıyor.
+S=	Bu tehlikeli görünüyor.	Kulağa tehlikeli geliyor.
+S=	Akçay'dan birkaç şey aldım. İpek halat. Isınma yağı. Oldukça hoş bir göz bağı.	Akçay'dan birkaç şey aldım. İpek ip. Isıtan yağ. Pek hoş bir göz bağı.
+S=	İdeal olarak akşam hayatta kalan biri.	Tercihen geceyi sağ atlatan bir yatak.
+S=	Kırmızı, tatlım. Allığınıza uyum sağlamak için.	Kırmızı, hayatım. Yanaklarının kızarıklığına uysun diye.
+S=	...akşamı ikinizle birlikte geçirmekten çekinmem.	...Akşamı ikinizle geçirmeye hayır demem.
+S=	Gerçekten mi? Ne kadar harika bir ilerleme kaydettiniz.	Gerçekten mi? Ne hoş bir açık sözlülük.
+S=	Vay be! Buraya gel tatlım!	AYY! Buraya gel, tatlım!
+S=	...belli ki davet edilmişler. Halatı tutabilirler.	...Elbette o da davetli. İpi tutabilir.
+S=	HA! Neyse, sorun çözüldü! Bu gece kimse uyumuyor!	HA! O zaman anlaştık! Bu gece kimse uyumuyor!
+S=	Her iki ayak bileği. Her iki kulağın arkasında. Aynı zamanda.	İki ayak bileğin de. İki kulağının da arkasında. Aynı anda.
+S=	Sevgilimizin yüzü! Kynareth'e bu kadar minnettar göründüklerini hiç görmemiştim!	Sevgilimizin yüzünü görecektin! Kynareth'e böyle minnettar baktığını hiç görmemiştim!
+S=	Yönetemediğiniz bir pozisyon var mı?	Yapamadığın bir duruş var mı?
+S=	Ne zaman gelirsen demek istiyor canım. En yakınınızda kim varsa onu yakalar ve sıkarsınız.	Doruğa ulaştığında demek istiyor hayatım. En yakınında kim varsa kapıp sıkıyorsun.
+S=	Belki bir dahaki sefere sevgilimiz kollarında olmalı. Onlar en sağlam olanlardır.	Belki bir dahaki sefere kollarında sevgilimiz olmalı. En sağlamımız o.
+S=	HA! Ah, zaten biliyorlar! Sizce neden sonunda hep bu kadar yakın duruyorlar?	HA! O bunu çoktan biliyor! Sence neden sonunda hep bu kadar yakın duruyor?
+S=	Cesur ruh. Ya da ezilmeyi çok ama çok seviyor.	Cesur biri. Ya da ezilmeyi çok ama çok seviyor.
+S=	Valie. Bir kelime. Dün geceki akşam yemeği hakkında.	Valie. Bir şey diyeceğim. Dün geceki akşam yemeği hakkında.
+S=	Geyik etinden bahsetmiyorum. Ayağınızdan bahsediyorum.	Geyik etinden söz etmiyorum. Ayağından söz ediyorum.
+S=	Ayağını mı? Bekle... bu yüzden mi bal likörünü ozanın her yerine döktün?	Ayağı mı? Dur... bal şarabını bu yüzden mi ozanın üstüne döktün?
+S=	Bir bayan birden fazla görevi yerine getirmelidir.	Bir hanımefendi aynı anda birkaç iş yapabilmeli.
+S=	Birisi fark etti. Sırada arkadaşımız vardı. Neredeyse senin kadar uzun süre dayandılar, Umana.	Biri fark etti. Sıradaki sevgilimizdi. Neredeyse senin kadar dayandı, Umana.
+S=	...Bu konuda çok sessiz kaldılar.	...Hiç sesini çıkarmadı.
+S=	Bazı insanların aksine. Şaşırmış bir horer gibi ses çıkardın.	Bazılarının aksine. Sen ürkmüş bir horker gibi ses çıkardın.
+S=	O zaman daha da kolay erişime sahip olacağım, değil mi?	O zaman işim daha da kolaylaşır, değil mi?
+S=	Ah, içimde her türden şey var! Onu yavaşça sallamayı seviyorum. Çığlık atmadığı zamanlarda çok tatlı küçük sesler çıkarıyor.	Ah, bende her şey var! Onu yavaş yavaş titretmeyi seviyorum. Çığlık atmadığında çok tatlı küçük sesler çıkarıyor.
+S=	Ve sen, Val. Başını göğsüme yaslayıp uyuyakalmışsın. Horlama.	Sen de Val. Başın göğsümde uyuyakaldın. Horlayarak.
+S=	...İyi. Oldukça rahat bir yastıktır.	...Peki. Gerçekten çok rahat bir yastık.
+S=	Genellikle üçümüzle birlikte olurlar. Onları kim suçlayabilir?	Üçümüzün yanında genellikle öyle. Onu kim suçlayabilir?
+S=	Ah, fark ettim. Ve o günden beri her gece bunu düşünüyorum.	Ah, fark ettim. O günden beri de her gece düşünüyorum.
+S=	Gece kapısı. Bu akşam. Beni bekleyen sıcak bir banyo olacak... ve ben de içindeyim.	Tünkapısı. Bu gece. Sıcak bir banyo hazır olacak... içinde de ben.
+S=	Şu haline bir bak, yarı yarıya donarak ölmüşsün. Gel buraya, seni iyice ısıtayım.	Şu hâline bak, donmak üzeresin. Gel buraya, seni güzelce ısıtayım.
+S=	Sevgilim, bir soru. Tamamen akademik. Ne kadar esnek olduğunuzu söyleyebilirsiniz?	Hayatım, bir soru. Tamamen bilimsel. Kendini ne kadar esnek sayarsın?
+S=	Çünkü olağanüstü derecede esnekim ve bunu sana kanıtlamak için ölüyorum.	Çünkü ben olağanüstü esneğim ve bunu sana kanıtlamak için can atıyorum.
+S=	Donmuş Ocak, bu gece. Hiçbir şey getirme. Daha az giyin.	Donuk Ocak, bu gece. Hiçbir şey getirme. Daha az giyin.
+S=	Sen geldin. İyi. Üç kez bira içtim ve konuşmamı dört kez yeniden yazdım.	Geldin. İyi. Üç bal şarabı içtim, konuşmamı da dört kez baştan yazdım.
+S=	Oh, konuşmayı unut. Beni o masada bulduğundan beri seni istiyordum. O zamandan beri her gece.	Ah, konuşmayı boş ver. Beni o masada bulduğundan beri seni istiyorum. O günden beri her gece.
+S=	Ah, tatlım. Niyetim var. İyice.	Ah, hayatım. Niyetim o. Hem de iyice.
+S=	Senden bir şey isteyebilir miyim? ...Ve lütfen gülmeyin.	Senden bir şey isteyebilir miyim? ...Lütfen gülme.
+S=	Onu bana getir. Ve yolda okumayın.	Yalnız onu bana getir. Yolda da okuma.
+S=	Kitabınızı getirdim.	Kitabını getirdim.
+S=	Okudunuz değil mi? ...Yüzün okuduğunu söylüyor.	Okudun, değil mi? ...Yüzünden belli.
+S=	Hiç kimseyle birlikte olmadım. Bir kez değil. Bütün hayatımı zırhın içinde geçirdim.	Hiç kimseyle birlikte olmadım. Bir kez bile. Bütün ömrüm zırhın içinde geçti.
+S=	Ama o kitabın her sayfasında... tek düşünebildiğim ipi tutan senindi.	Ama o kitabın her sayfasında... tek düşünebildiğim, ipi senin tuttuğundu.
+S=	Bayraklı Kısrak. Bu akşam. Odayı kiralayacağım. İlk seferinde nazik ol... ondan sonra olma.	Sancaklı Kısrak. Bu gece. Odayı ben tutarım. İlk seferinde nazik ol... ondan sonra olma.
+S=	O zaman izin ver seninle ilgileneyim.	O zaman bırak seninle ben ilgileneyim.
+S=	Bütün bu haftalar kurnazlık yaptığımı düşündüm... Görünüşe göre hayır. Yag beni bu gece Nightgate'te istiyor... ve görünüşe göre akşam yemeği de benim...WOOHHOOO!	Bunca hafta belli etmediğimi sanıyordum... Demek ki öyle değilmiş. Yag beni bu gece Tünkapısı Hanı'nda bekliyor... ve görünüşe göre akşam yemeği benim... YAŞASIN!
+S=	Snu-snu gerçek ve zar zor hayatta kaldım! Yag o zamandan beri sırıtmayı bırakmadı. Ben de öyle.	Snu-snu gerçekmiş ve zar zor sağ çıktım! Yag o günden beri sırıtıyor. Ben de öyle.
+S=	Bu gece Tünkapısı Hanı'nda Yag ile tanışın	Bu gece Tünkapısı Hanı'nda Yag ile buluş
+S=	"Hiçbir şey getirme. Daha az giyin." Mırıldanarak ayrılmadan önce söylediği tek şey buydu. Sanırım Valie'in yeni bir deneyi var... ve ben testin deneğiyim.	"Hiçbir şey getirme. Daha az giyin." Mırıldanarak gitmeden önce tek söylediği buydu. Sanırım Valie'nin yeni bir deneyi var... denek de benim.
+S=	Deney tam bir başarıydı. Test konusu bir daha asla düz yürümeyebilir. Ve bir dahaki sefere görünüşe göre ayaklarını kullanacak. Valie'in bu akşamki notları... kapsamlı olacak.	Deney tam bir başarıydı. Denek bir daha düz yürüyemeyebilir. Bir dahaki sefere de ayaklarını kullanacakmış. Valie'nin bu geceye ait notları epey... ayrıntılı olacak.
+S=	Bu gece Frozen Hearth'ta Valie ile tanışın	Bu gece Donuk Ocak'ta Valie ile buluş
+S=	Umana benden ona bir kitap almamı istedi. Sadece başlığı söylerken bile kızardı... Anlamsız Aşk, Irmakkoru Tüccarı'dan. Ve yolda okumamam gerekiyor. Peki...şimdi çok merak ediyorum.	Umana ona bir kitap almamı istedi. Adını söylerken bile kızardı... Anlamsız Aşk, Irmakkoru Tüccarı'ndan. Yolda okumamam gerekiyormuş. Eh... şimdi çok merak ettim.
+S=	Okuyacağımı biliyordu. Sonra bana hiç kimseyle birlikte olmadığını ve her sayfada ona benim ipi tuttuğumu hatırlattığını söyledi. Bir daha o kitaba aynı gözle bakacağımı sanmıyorum.	Okuyacağımı biliyordu. Sonra hiç kimseyle birlikte olmadığını... ve her sayfada ipi tutanın ben olduğumu düşündüğünü söyledi. O kitaba bir daha aynı gözle bakamam.
+S=	"Ben iyi bir kız mıydım?" daha sonra bana sordu... Bir dahaki sefere ellerinin bağlı olmasını ister. Skyrim'deki en uygun kadının tüm bunların zırhının altında saklı olduğunu kim bilebilirdi?	"Uslu durdum mu?" diye sordu sonra... Bir dahaki sefere ellerinin bağlanmasını istiyor. Skyrim'in en düzgün kadınının zırhının altında bunları sakladığını kim bilebilirdi?
+S=	Irmakkoru Tüccarı'dan Anlamsız Sevgiyi Satın Alın	Irmakkoru Tüccarı'ndan Anlamsız Aşk kitabını al
+S=	Kitabı Umana'e getirin	Kitabı Umana'ya götür
+S=	Bu gece Bannered Mare'de Umana ile tanışın	Bu gece Sancaklı Kısrak'ta Umana ile buluş
+S=	ALFTAND HAYATTA KALANLAR OSTİM	ALFTAND'DAN KURTULANLAR OSTIM
+S=	Beni sıkı tut... ayaklarımın altındaki toprağı kaybetmemi sağla.	Sıkı sarıl bana... ayaklarımı yerden kes.
+S=	Buraya gel...	Mmm... buraya gel...
+S=	Bu muhteşemdi! Tekrar gidebilir miyiz?	Vay... bu harikaydı! Bir daha yapalım mı?
+S=	Huff... huff... Sanırım beni çok fazla uzattın... Gülme! Hahaha!	Of... of... Sanırım beni fazla esnettin... Gülme! Hahaha!
+S=	Mmm...Buraya gelin..ve birlikte terleyelim..	Mmm... Buraya gel... birlikte terleyelim...
+S=	Peki... beklemeye değdi. Kendinden bu kadar memnun görünme.	Eh... beklemeye değdi. Öyle kendinden memnun bakma.
+S=	Hâlâ nefes alıyor musun? İyi. Cesedi açıklamaktan nefret ederim.	Hâlâ nefes alıyor musun? İyi. Ortadaki cesedi açıklamak istemezdim.
+S=	Böyle devam edersen çok kötü bir etki yaratacağım.	Böyle sürdürürsen sana çok kötü örnek olacağım.
+S=	Huff...Sanırım bu kadar acı çekmemiştim... Horoz gibi sırıtmayı bırak... Rövanş istiyorum...	Of... Sanırım hiç bu kadar yorulmamıştım... Horker gibi sırıtmayı kes... Rövanş istiyorum...
+S=	Lanet zamanı. Bütün gün bunu düşündüm.	Nihayet. Bütün gün bunu düşündüm.
+S=	İki kere sormana gerek yok. ...Ya da gerçekten bir kez.	İki kez sormana gerek yok. ...Aslında bir kez bile.
+S=	Uzan... Benim için nasıl yüz ifadeleri yapacağını görmek istiyorum...	Uzan... Yüzünün benim için ne hâle geleceğini görmek istiyorum...
+S=	Hahh... Bunu kesinlikle tekrar yapıyoruz...	Of... Bunu kesinlikle bir daha yapıyoruz...
+S=	Kota bitti. Hepsi... Yani. Hımm. Benimle... Moss Mother'a gelir misin? Orada açıklayacağım. Bence.	Kota doldu. Hepsi... Yani. Şey. Benimle... Yosun Ana'ya gelir misin? Orada açıklarım. Sanırım.
+S=	O zamandan beri buraya dönmedim... Biliyorsun.	Buraya o zamandan beri dönmedim... Biliyorsun.
+S=	Orada yatıyordum. Bacağımı hissetmiyordum. Düşünmeye devam ettim, işte bu. Kimse gelmiyor. Kimse yaşadığımı bile bilmiyor.	Tam şurada yatıyordum. Bacağımı hissetmiyordum. Buraya kadarmış diyordum. Kimse gelmeyecek. Yaşadığımı bilen bile yok.
+S=	Düzelinceye kadar seninle avlanacağımı söyledim. Bir süredir aynı durumdayız... ve ben hâlâ buradayım. Nedenler bulmaya devam ettim.	Ödeşene kadar seninle avlanırım demiştim. Epeydir ödeştik... ve ben hâlâ buradayım. Hep bir bahane buldum.
+S=	Kahretsin, bu çok zor... Sözlerden çok yay kullanmakta daha iyiyim. Ben... seni istiyorum. Av ortağı olarak değil. Daha fazlası. Bok. Ben söyledim.	Kahretsin, bu çok zor... Yayla aram sözcüklerden iyi. Ben... seni istiyorum. Av arkadaşı olarak değil. Daha... fazlası olarak. Kahretsin. Söyledim işte.
+S=	...Gerçekten mi? Tanrılar. Sinirimi kaybetmeden buraya gel.	...Gerçekten mi? Tanrılar. Cesaretimi yitirmeden buraya gel.
+S=	DAHA İYİ BİR BELLEK	DAHA İYİ BİR ANI
+S=	Ari'in kotası doldu. Onunla birlikte Moss Ana Mağarası'na gelmemi istiyor. Nedenini söylemedi.	Ari'nin kotası doldu. Onunla Yosun Ana Mağarası'na gitmemi istiyor. Nedenini söylemedi.
+S=	Ari neredeyse ölmek üzere olduğu havuzda beni istediğini söyledi. Artık sevgiliyiz.	Neredeyse öldüğü o su birikintisinin başında Ari beni istediğini söyledi. Artık sevgiliyiz.
+S=	Ari ile Yosun Ana Korusu'daki havuza gidin	Ari ile Yosun Ana Mağarası'ndaki havuza git
+S~	Valie'e	Valie'ye
+S~	Valie'in	Valie'nin
+S~	Umana'e	Umana'ya
+S~	Umana'in	Umana'nın
+S~	Ari'in	Ari'nin
+S~	Yag'in	Yag'ın
+F=	VDSG Catalog No.	VDSG Katalog No:
+F=	VDSG Katalog No.	VDSG Katalog No:
+F=	Quick Boost ready: stick + jump in power armor	Hızlı İtiş hazır: güç zırhındayken yön çubuğu + zıplama
+F=	The chance that a restock adds an improved repair kit, 0-100 percent.	Satıcının malı yenilenince gelişmiş tamir kiti gelme olasılığı, yüzde 0-100.
+F=	Workbench repairs take 10% less scrap per Gun Nut (weapons) or Armorer (armor) rank, or up to the same by your Repair skill from Legends of the Wasteland; at most 40%.	Tezgâhta tamir, Balistikçi (silahlar) ya da Zırhçı (zırhlar) yeteneğinin her seviyesi için %10 daha az hurda ister; Legends of the Wasteland modundaki Tamir becerin de aynı orana kadar indirim sağlar. En çok %40.
+F=	Log seviyesi (B21_Legendary.log)	Günlük kaydı düzeyi (B21_Legendary.log)
+F=	Restore Et	Onar
+F=	Restore edilebilecek enkazlar	Onarılabilecek enkazlar
+F~	Doom Marine Armor Rad Direnci	Doom Marine Zırhı Rad Direnci
+F~	Captain Mercer'in	Yüzbaşı Mercer'in
+F~	Kaptan Cosmos Poster No.	Kaptan Cosmos Posteri No:
+F~	Kaptan Cosmos Poster No:	Kaptan Cosmos Posteri No:
+F~	Kaptan Cosmos Uzay Elbisesi Moon Boots Mk. ben	Kaptan Cosmos Uzay Giysisi Ay Botları Mk. I
+F~	Kaptan Cosmos Uzay Elbisesi Moon Boots	Kaptan Cosmos Uzay Giysisi Ay Botları
+F~	Kaptan Cosmos Uzay Giysisi Moon Boots	Kaptan Cosmos Uzay Giysisi Ay Botları
+F~	Yeterince Captain Cosmos Oyuncak Kutun yok.	Yeterince Kaptan Cosmos Oyuncak Kutun yok.
+F=	Surstromming Can Susturucu	Surströmming Konserve Kutusu Susturucu
+F=	.//READ_ME	.//BENİ_OKU
+F~	Captain Peterson'in	Yüzbaşı Peterson'ın
+F~	Captain Peterson'i	Yüzbaşı Peterson'ı
+F~	DEPARTMENT OF THE ARMY	KARA KUVVETLERİ BAKANLIĞI
+F~	RECRUITMENT AND COMPLIANCE	ASKERE ALMA VE DENETİM
+F~	FIELD OPERATIONS SECTOR, 01S	SAHA HAREKÂT BÖLGESİ, 01S
+F~	Day[s] : Squad : Personnel	Gün : Manga : Personel
+F=	Improvement detected: This unit has enhanced battlefield tactics efficiency by 38 percent.	Gelişme saptandı: Bu birim, savaş alanı taktiklerinin verimliliğini yüzde 38 artırdı.
+F=	Improvement detected: This unit has enhanced vertibird flight model capability by 22 percent.	Gelişme saptandı: Bu birim, Vertibird uçuş modeli yeteneğini yüzde 22 artırdı.
+F=	Improvement detected: This unit has enhanced communications encryption capabilities by 45 percent.	Gelişme saptandı: Bu birim, iletişim şifreleme yeteneklerini yüzde 45 artırdı.
+F~	WARNING: America Rising 2 - Legacy of the Enclave has encountered a startup error. A total of %.0f controller quest(s) have failed to start. You can try to play regardless however you may encounter a degraded experience.	UYARI: America Rising 2 - Legacy of the Enclave başlatılırken bir hata oluştu. Toplam %.0f denetleyici görev başlatılamadı. Yine de oynamayı deneyebilirsin ama bazı şeyler düzgün çalışmayabilir.
+F~	The controller quest that failed to start:	Başlatılamayan denetleyici görev:
+F=	Handler quest for the enKontuars in DLC03Atom_M01	DLC03Atom_M01 karşılaşmalarını yöneten görev
+F=	Yeteneks Quest	Yetenekler Görevi
+F=	Hester's Consumer Robotiks Quest	Hester's Consumer Robotics Görevi
+F=	Justin Ayo ile OLD_Talk	Justin Ayo ile konuş
+F~	Can Kurtaran Simidi	Cankurtaran Simidi
+F=	Off!	Of!
+F=	Off! Kesinlikle berbat kokuyor.	Öf! Gerçekten berbat kokuyor.
+F=	Off. Kokusunu ta buradan alabiliyorum.	Öf. Kokusunu ta buradan alabiliyorum.
+F=	*homurtu* Off...	*homurtu* Of...
+F=	Lotus... tekme! Yieee!! Off!	Lotus... tekmesi! Yaaa!! Of!
+F=	Off-Road Tekerlekleri	Arazi Tekerlekleri
+F=	Radio	Radyo
+F=	Legendary Golem Protectron	Efsanevi Golem Protectron
+F=	Legendary Securitron	Efsanevi Securitron
+F=	Legendary Integrated Securitron	Efsanevi Bütünleşik Securitron
+F=	Legendary Quantum Securitron	Efsanevi Kuantum Securitron
+F=	Legendary Servomech Securitron	Efsanevi Servomotorlu Securitron
+F=	DO NOT USE	KULLANMA
+F=	Nuka-Town Trip to USA	Nuka-Town ABD Gezisi
+F=	After Sheren's permission	Sheren'in izninden sonra
+F~	Power grid scanning complete. Results can be found in	Elektrik şebekesi taraması bitti. Sonuçlar şurada:
+F=	[DLC01 - Mekanist's Lair Dungeon Quest]	[DLC01 - Mekanist'in İni Zindan Görevi]
+F~	Retroactive fixes for	Geriye dönük düzeltmeler:
+F=	Version tracking for UFO4P Retroactive Fixes	UFO4P geriye dönük düzeltmeleri sürüm takibi
+F=	Replaced the missing DN132 quest.	Eksik DN132 görevi yerine konuldu.
+F=	Canary monitoring for UFO4P data.	UFO4P verisi için bütünlük takibi.
+F=	Storage quest for various dead actors that need to be preserved until found.	Bulunana dek saklanması gereken ölü karakterlerin görevi.
+F=	Clean up various parts of the Open Season quest once done.	Open Season görevi bitince kalan parçaları temizler.
+F=	Clean up dangling quests and aliases after destroying The Railroad.	Demiryolu yok edildikten sonra boşta kalan görevleri temizler.
+F=	Fortify Enerji Direnci Alkol	Enerji Direncini Güçlendir (Alkol)
+F=	Omni Light - Mavi	Çok Yönlü Işık - Mavi
+F~	>Welcome to<	>Hoş geldin:<
+F~	City Plan:	Şehir Planı:
+F~	Designed By:	Tasarlayan:
+F~	City Level:	Şehir Düzeyi:
+F~	Population:	Nüfus:
+F=	Agricultural plots upgrade 20%% faster at the settlement	Yerleşimdeki tarım arsaları %%20 daha hızlı gelişir
+F=	Scrap - Rare Materials - Antiseptic production increased by 10	Hurda - Nadir Malzemeler - Antiseptik üretimi 10 arttı
+F=	Scrap - Rare Materials - Antiseptic production increased by 15	Hurda - Nadir Malzemeler - Antiseptik üretimi 15 arttı
+F=	Supplies - Anti-Radiation Chems production increased by 5	Erzak - Radyasyon Önleyici İlaç üretimi 5 arttı
+F=	Supplies - Cure Chems production increased by 8	Erzak - Tedavi İlacı üretimi 8 arttı
+F=	Scrap - Building Materials - Concrete production increased by 50	Hurda - Yapı Malzemeleri - Beton üretimi 50 arttı
+F=	Scrap - Building Materials - Glass production increased by 40	Hurda - Yapı Malzemeleri - Cam üretimi 40 arttı
+F=	Scrap - Building Materials - Steel production increased by 60	Hurda - Yapı Malzemeleri - Çelik üretimi 60 arttı
+F=	Supplies - Ballistic Ammo production increased by 25	Erzak - Balistik Mermi üretimi 25 arttı
+F=	Bldg Shell Com Door01	Ticari Bina Kapısı 01
+F=	Tabela_Free The Robots	Tabela - Robotlara Özgürlük
+F=	Vlt Light01Fluor Kutusu	Sığınak Floresan Lamba Kutusu 01
+F=	Vlt Light02Fluor Res Salonu	Sığınak Konut Holü Floresan Lambası 02
+F=	Vlt Light07Util Fluor Dual01Lit	Sığınak Çiftli Floresan Lamba 01 (Yanan)
+F=	Vlt Light07Util Fluor Dual01Unlit	Sığınak Çiftli Floresan Lamba 01 (Sönük)
+F=	Vlt Light07Util Fluor Quad01Lit	Sığınak Dörtlü Floresan Lamba 01 (Yanan)
+F=	Vlt Light07Util Fluor Quad01Unlit	Sığınak Dörtlü Floresan Lamba 01 (Sönük)
+F=	Vlt Light07Util Fluor Quad02Lit	Sığınak Dörtlü Floresan Lamba 02 (Yanan)
+F=	Vlt Light07Util Fluor Quad02Yanmayan	Sığınak Dörtlü Floresan Lamba 02 (Sönük)
+F=	Vlt Light07Util Flor Bir Yatak	Sığınak Floresan Lamba Yatağı
+F=	Can Chime (Merhaba Poli)	Teneke Kutu Çanı (Merhaba Poli)
+F=	Lil Fallon's - Kral Gath - _Gold	Lil Fallon's - Kral Gath - Altın
+F=	Had to leave	Gitmek zorunda kaldım
+F=	The Ron always pays his dues. Enjoy!	The Ron borcunu her zaman öder. Keyfini çıkar!
+F=	The Ron always wins.	The Ron her zaman kazanır.
+F=	The Ron Ofisini Ziyaret Edin	The Ron'un Ofisini Ziyaret Et
+F~	The Ron'in	The Ron'un
+F~	The Ron'e	The Ron'a
+F=	Half off for all Ghoul clients! You know, cuz you ain't got much hair.	Bütün Hortlak müşterilere yarı fiyatına! Hani, pek saçınız yok ya.
+F~	New U by kinggath and danielcherng from Rise of the Commonwealth	New U, yapanlar: kinggath ve danielcherng (Rise of the Commonwealth)
+F~	Sofa King by kinggath and danielcherng from Rise of the Commonwealth	Sofa King, yapanlar: kinggath ve danielcherng (Rise of the Commonwealth)
+F~	[Barber/Surgeon]	[Berber/Cerrah]
+F~	[Furniture Store]	[Mobilya Mağazası]
+F!	The Slog
+F!	The Nucleus
+F!	The Barfly
+F!	Iron Maiden
+F!	Can Evi
+F!	Can ve Enerji
+F!	Can testi
+F!	Hafif His
+F!	Kolumdaki his
+F!	Du vil dø for dette
+F!	%rootSecurity#turret>maintResetTarget0>empty$
+F!	%rootSecurity#turret>maintCalibrate0>empty$
+F=	The Wright Flyer I	Wright Flyer I
+F~	Our Lady of Hope Hastanesi	Umut Meryem Hastanesi
+F=	Penn. Cad/The Mall Metro	Penn. Cad./National Mall Metrosu
+F=	The Statesman Oteli	Statesman Oteli
+F=	The Weatherly Otel Trenki	Weatherly Oteli Sandığı
+F=	[sighs] I suppose. Just make it quick.	[iç çeker] Olsun bakalım. Ama çabuk ol.
+F=	[sighs] You know what I don't appreciate? I don't appreciate when people try to take advantage of me.	[iç çeker] Neyden hoşlanmam biliyor musun? İnsanların beni kullanmaya kalkmasından hoşlanmam.
+F=	Currently, the Presidential Metro System is functioning at 22 percent. Please expect delays and plan your usage accordingly.	Başkanlık Metro Sistemi şu anda yüzde 22 kapasiteyle çalışıyor. Lütfen gecikmeleri göz önünde bulundurun ve yolculuğunuzu buna göre planlayın.
+F=	Mommy..... why.... [crying]	Anneciğim..... neden.... [ağlar]
+F=	Perhaps if I just rest a while... [gasp] Perhaps not.	Belki biraz dinlensem... [soluğu kesilir] Belki de olmaz.
+F=	That was Ella Fitzgerald with "Into Each Life Some Rain Must Fall."	Ella Fitzgerald'dan "Into Each Life Some Rain Must Fall" adlı şarkıyı dinlediniz.
+F=	This is the Ink Spots, with their timeless classic, "I Don't Want to Set the World on Fire."	Karşınızda Ink Spots ve eskimeyen klasikleri "I Don't Want to Set the World on Fire."
+F=	We're at about 70%.	Yaklaşık %70'teyiz.
+F=	You know, you're right -- I guess I do look like a sign post. [sighs] Where do you want to go?	Biliyor musun, haklısın... Sanırım gerçekten yol tabelasına benziyorum. [iç çeker] Nereye gitmek istiyorsun?
+F=	You're always welcome in The Pitt.	Pitt'te kapımız sana her zaman açık.
+F=	We split the profits 50/50 or this will end badly for you.	Kârı yarı yarıya bölüşürüz, yoksa bu iş senin için kötü biter.
+F~	To: Richard Rubin, Overseer Vault 92	Kime: Richard Rubin, Sığınak 92 Gözetmeni
+F~	From: Professor John Malleus	Kimden: Profesör John Malleus
+F~	Section 4 is under heavy guard now. I can't even get in without a personal escort. It's my estimate that over thirty percent of the Vault's entire population is now clinically insane and poses a real danger to the rest of us. We have to consider the possibility we may need to abandon the Vault completely. Better to take a chance outside than in here. You still won't speak to me, and any attempt I've made to see you have ended in scuffles with your guards. It's obvious something's going on and I'm going to find out what.	4. Bölüm artık sıkı koruma altında. Yanımda bir refakatçi olmadan ben bile giremiyorum. Tahminime göre Sığınak nüfusunun yüzde otuzundan fazlası artık klinik olarak deli ve geri kalanımız için gerçek bir tehlike. Sığınak'ı tümüyle terk etmemiz gerekebileceğini hesaba katmalıyız. Şansımızı dışarıda denemek, burada kalmaktan iyidir. Benimle hâlâ konuşmuyorsun; seni görme girişimlerimin hepsi korumalarınla itişip kakışmayla bitti. Bir şeyler döndüğü belli ve ne olduğunu öğreneceğim.
+F=	Using the Metro tunnels, head north from here to Metro Central. Then look for the tunnels to the Dupont Circle Station. Exit from Dupont Circle Station into the Dry Sewers and follow to Our Lady of Hope Hospital.	Metro tünellerini kullanarak buradan kuzeye, Metro Merkezi'ne git. Sonra Dupont Circle İstasyonu'na giden tünelleri ara. Dupont Circle İstasyonu'ndan Kuru Kanalizasyon'a çık ve Umut Meryem Hastanesi'ne kadar ilerle.
+F~	(CORRUPTION DETECTED)	(BOZULMA SAPTANDI)
+F~	(ATTEMPT PARTIAL RECOVERY)	(KISMİ KURTARMA DENENİYOR)
+F~	*&*mpt #53:	*&*eme #53:
+F~	Gary 53 is hostile toward all non-clones, as was /.e case with t_e prev1ous 52 attempts.  We may have to con*&der a mea_s of disposal of the pre|existin* Gary clones, as the obs_rvation r00ms are g3tting quite full.	Gary 53, ö_ceki 52 dene/ede ol*uğu gibi, klon olmayan herkese düşman.  Gözl_m od4ları iyice dolduğu için eldek| Gary klonlarını orta*&n kaldırmanın bir yo_unu düşünm3miz gerekebilir.
+F~	A//empt #54:	Den//me #54:
+F~	Gary 54 e>hibit5 no ch4nge in hostility toward non-clones.  If anYThing/ he is even more hostile.  Dr. P_tersOn can attest to this, having b33n injured while e><mining Gary 54.  Tomorrow we are goi^g to dispose *f several of the Gary clones, wh1(h will leave room for many more a//3mpts.	Gary 54'ün klon olmayanlara duy>uğu düşmanlıkta deği5iklik yok.  Hat/A daha da düşman.  Gary 54'ü mu><yene ederken yara1anan Dr. P_tersOn buna tanık.  Yarın Gary klonlarının b*rkaçını ortadan kald^racağız; b(ylece daha pek çok den//m3ye yer açılacak.
+F~	(END SALVAGED DATA RECORD)	(KURTARILAN VERİ KAYDININ SONU)
+F=	With Swing For The Fences you'll do an additional 10 points of damage while any one or two handed melee weapon is equipped.	Tüm Gücünle Vur yeteneğiyle, tek ya da çift elli bir yakın dövüş silahı kuşandığında 10 puan fazladan hasar verirsin.
+F=	The Brain	Beyin
+F=	Got Dog Tape	Köpek Kaseti Alındı
+F!	Dead Money
+F=	Yakn.Sald.Has.	Yakın Sald. Has.
+F=	Level	Seviye
+F=	De get.	Hadi git.
+F!	Nat King Cole, "Love Me As Though There Were No Tomorrow"
+S=	3BBB Beden SMP ON Object Acup Only Vajina	3BBB Beden SMP Açık Nesne A Kup Yalnız Vajina
+S=	3BBB Beden SMP ON Object Ccup Only Vajina	3BBB Beden SMP Açık Nesne C Kup Yalnız Vajina
+S=	3BBB Body SMP ON Object Ccup Only Butts	3BBB Beden SMP Açık Nesne C Kup Yalnız Kalça
+S=	3BBB Body SMP ON Object Dcup Only Butts	3BBB Beden SMP Açık Nesne D Kup Yalnız Kalça
+S=	Eminent Sure Grip's Stalhrim Light Gloves	Seçkin Sağlam Kavrayışlı Hafif Stalhrim Eldiveni
+S=	Major Sure Grip's Stalhrim Light Gloves	Üstün Sağlam Kavrayışlı Hafif Stalhrim Eldiveni
+S=	Ebernanit's Death Strike	Ebernanit'in Ölüm Vuruşu
+S=	(Talk about your journey as the Dragonborn)	(Ejderdoğan olarak yolculuğunu anlat)
+S=	Off.	Öf.
+S=	Augh... where are w-	Ah... neredey-
+S=	Do what ever it is you need to do with me, Dragonborn.	Bana ne yapman gerekiyorsa yap, Ejderdoğan.
+S=	Rip Heart Out	Kalbini Sök
+S~	will delete this Home Base entirely.	bu Ana Üssü tümüyle siler.
+S~	Continue?	Devam edilsin mi?
+S~	SKSE64 is outdated.	SKSE64 sürümü eski.
+S~	SkyUI will not work correctly!	SkyUI düzgün çalışmaz!
+S=	Find Derkeethus	Derkeethus'u bul
+O=	Halis Amber Helmet	Halis Kehribar Miğfer
+O=	Bleakers Way Grubu	Bleaker's Way Grubu
+F=	Nackt Dirty Armor hinzugef�gt.	Kirli Nackt zırhı eklendi.
+F=	Nackt Clean Armor hinzugef�gt.	Temiz Nackt zırhı eklendi.
+F~	Our Lady of Hope Hastanesini	Umut Meryem Hastanesini
+F=	The Ron buradan gidiyor!	The Ron kaçar!
+F=	Nackt Dirty Armor hinzugefügt.	Kirli Nackt zırhı eklendi.
+F=	Nackt Clean Armor hinzugefügt.	Temiz Nackt zırhı eklendi.
+F=	Penn. Ave South	Penn. Cad. Güney
+F=	Penn. Ave Kuzeybatı	Penn. Cad. Kuzeybatı
+F=	Penn. Ave/Georgetown Metrosu	Penn. Cad./Georgetown Metrosu
+F=	Weatherly Otel Grubu	Weatherly Oteli Grubu

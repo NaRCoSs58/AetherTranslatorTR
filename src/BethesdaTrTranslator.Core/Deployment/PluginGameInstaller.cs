@@ -93,6 +93,9 @@ namespace BethesdaTrTranslator.Core.Deployment
                 Directory.CreateDirectory(backupData);
                 var manifest = new Manifest { GameDataPath = data };
 
+                string? banned = files.FirstOrDefault(f => ForbiddenTranslations.Found(File.ReadAllBytes(System.IO.Path.Combine(outputFolder, f)), game));
+                if (banned != null) { result.Error = "Yasak çeviri (İngiliz Milletler Topluluğu) bulundu, hiçbir dosya kurulmadı: " + banned; return result; }
+
                 // 1) Önce tüm orijinalleri yedekle (hiçbir şey yazmadan).
                 foreach (string rel in files)
                 {

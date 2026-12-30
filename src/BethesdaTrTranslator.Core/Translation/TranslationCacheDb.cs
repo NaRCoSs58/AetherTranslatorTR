@@ -233,6 +233,21 @@ namespace BethesdaTrTranslator.Core.Translation
         public Dictionary<string, string> LoadReference(IEnumerable<string> sources) =>
             LoadForSources(sources, "target_lang = $lang AND engine = 'community-tm'", "tr");
 
+        /// <summary>Hafızadaki bütün kısa satırlar, her kapsamdan (İngilizce, Türkçe).</summary>
+        public List<(string Source, string Translated)> LoadAllPairs(int maxLength = 220)
+        {
+            var list = new List<(string, string)>();
+            lock (_gate)
+            {
+                using var cmd = _connection.CreateCommand();
+                cmd.CommandText = "SELECT source_text, translated_text FROM translations WHERE target_lang LIKE 'tr%' AND length(source_text) <= $max";
+                cmd.Parameters.AddWithValue("$max", maxLength);
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read()) list.Add((reader.GetString(0), reader.GetString(1)));
+            }
+            return list;
+        }
+
         public Dictionary<string, string> LoadReferenceAll()
         {
             var dict = new Dictionary<string, string>(StringComparer.Ordinal);
