@@ -244,6 +244,7 @@ namespace BethesdaTrTranslator.Core.Translation
             var existingModByRelAndId = LoadExistingValidOutputStrings(profile, options, gameInstallPath);
             var analysis = new AnalysisReport { TotalScanned = workspace.Entries.Count };
             var entriesList = workspace.Entries;
+            var modPlugins = selectedPlugins.Where(DoubtGate.IsMod).Select(x => x.FileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
             // "<Say nothing.>" / "<Log Off>": tamamı köşeli parantezli oyuncu seçenekleri etiket değil, görünen metindir.
             // Parantezler çeviri boyunca çıkarılır (motor etiket sanıp atlamasın), yazmadan önce geri eklenir.
             var bracketed = new HashSet<TranslatableEntry>();
@@ -420,7 +421,8 @@ namespace BethesdaTrTranslator.Core.Translation
                     }
 
                     // 1. Existing valid output check
-                    if (entry.SourceKind != TextSourceKind.EmbeddedSubrecord &&
+                    // Modda oyunun kendi Türkçesi eski çıktıdan önce gelir.
+                    if (entry.SourceKind != TextSourceKind.EmbeddedSubrecord && !(modPlugins.Contains(entry.PluginFileName) && referenceMap.ContainsKey(entry.OriginalText)) &&
                         existingModByRelAndId.TryGetValue((entry.StringsFilePathInOutput, entry.StringId), out string? existingTr))
                     {
                         var verdict = TranslationQualityGuard.Evaluate(entry.OriginalText, existingTr, _glossary, family, out string cleaned, entry.RecordType, entry.SubrecordType);
@@ -457,7 +459,9 @@ namespace BethesdaTrTranslator.Core.Translation
 
                     // 2. Context-aware glossary & smart RPG phrase engine
                     if (!options.KeepProperNounsUntouched &&
-                        SmartSkyrimPhraseEngine.TryTranslate(entry, _glossary, family, out string smartTr))
+                        (modPlugins.Contains(entry.PluginFileName) // modda düz sözlük, önbellekten sonra denenir
+                            ? _glossary.TryContextualMatch(entry, family, out string smartTr)
+                            : SmartSkyrimPhraseEngine.TryTranslate(entry, _glossary, family, out smartTr)))
                     {
                         var smartVerdict = TranslationQualityGuard.Evaluate(entry.OriginalText, smartTr, _glossary, family, out string smartClean, entry.RecordType, entry.SubrecordType);
                         if (smartVerdict != QualityVerdict.NeedsRetranslation &&
@@ -504,6 +508,18 @@ namespace BethesdaTrTranslator.Core.Translation
                             state.GlossaryReady++;
                             return state;
                         }
+                    }
+
+                    if (modPlugins.Contains(entry.PluginFileName) && !options.KeepProperNounsUntouched &&
+                        SmartSkyrimPhraseEngine.TryTranslate(entry, _glossary, family, out string plainTr) &&
+                        TranslationQualityGuard.Evaluate(entry.OriginalText, plainTr, _glossary, family, out string plainClean, entry.RecordType, entry.SubrecordType) != QualityVerdict.NeedsRetranslation &&
+                        _names.Preserved(entry.OriginalText, plainClean))
+                    {
+                        entry.TranslatedText = plainClean;
+                        entry.Status = TranslationEntryStatus.GlossaryMatched;
+                        entry.QualityValidated = true;
+                        state.GlossaryReady++;
+                        return state;
                     }
 
                     state.ToTranslate++;
@@ -621,6 +637,11 @@ namespace BethesdaTrTranslator.Core.Translation
             MenuTextFitter.Apply(workspace.Entries);
             ScreenTextCleaner.Apply(workspace.Entries, profile.GameType);
             HandFixes.Apply(workspace.Entries, family);
+
+            // Mod satırlarında şüpheli çeviri yazılmaz; özgün metin kalır ve listeye eklenir.
+            DoubtGate.Apply(workspace.Entries, selectedPlugins.ToList(), family, Path.Combine(options.SystemArchiveRoot ?? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR"), $"supheli_ceviriler_{profile.GameType}.tsv"), _names, bracketed,
+                text => referenceMap.ContainsKey(text) || gameTexts.Count > 0 && gameTexts.ContainsKey(Automation.InstalledTableRefresher.TextKey(text)));
 
             var coverage = CoverageReportBuilder.Build(workspace.Entries);
             coverage.GameLabel = profile.DisplayName;

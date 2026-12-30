@@ -61,7 +61,13 @@ namespace BethesdaTrTranslator.Core.Automation
 
             // 1) Bütün yeni içerikler bellekte hazırlanır ve denetlenir; hiçbiri yazılmadan hata çıkarsa o dosya atlanır.
             var work = new List<(string Path, string Rel, byte[] Old, byte[] New, int Lines)>();
-            foreach (var group in report.Fixable.GroupBy(f => FileOf(f.Entry, data, plugins), StringComparer.OrdinalIgnoreCase))
+            // Modda şüpheli bulunan karşılık sonradan da yazılmaz.
+            var family = Games.GameCatalog.GetFamily(profile.GameType);
+            var fixable = report.Fixable.Select(f => plugins.TryGetValue(f.Entry.PluginFileName, out var mod) && DoubtGate.IsMod(mod)
+                    ? (f.Entry, f.Now, Fixed: DoubtGate.Repair(f.Entry.OriginalText, f.Fixed, family), Mod: true) : (f.Entry, f.Now, f.Fixed, Mod: false))
+                .Where(f => !f.Mod || DoubtGate.Reason(f.Entry.OriginalText, f.Fixed, family) == null)
+                .Select(f => (f.Entry, f.Now, f.Fixed)).ToList();
+            foreach (var group in fixable.GroupBy(f => FileOf(f.Entry, data, plugins), StringComparer.OrdinalIgnoreCase))
             {
                 if (group.Key.Length == 0 || !File.Exists(group.Key)) { skipped.Add($"{group.First().Entry.PluginFileName}: {group.Count()} satırın dosyası mod arşivinin içinde"); continue; }
                 log?.Report(Path.GetFileName(group.Key));
@@ -82,7 +88,7 @@ namespace BethesdaTrTranslator.Core.Automation
                 Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
                 File.WriteAllBytes(copy, w.Old);
             }
-            File.WriteAllLines(Path.Combine(backup, "satirlar.tsv"), report.Fixable.Select(f => $"{f.Entry.UniqueKey}\t{OneLine(f.Now)}\t{OneLine(f.Fixed)}"));
+            File.WriteAllLines(Path.Combine(backup, "satirlar.tsv"), fixable.Select(f => $"{f.Entry.UniqueKey}\t{OneLine(f.Now)}\t{OneLine(f.Fixed)}"));
 
             // 3) Yazma. Mod defteri yalnız değişiklikten önce bizim son halimizi taşıyan modlar için güncellenir.
             var ledger = new ModLedger(ModLedger.DefaultPathFor(profile.GameType, appDataRoot));

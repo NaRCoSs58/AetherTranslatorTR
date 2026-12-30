@@ -41,6 +41,9 @@ namespace BethesdaTrTranslator.App
 
         private readonly bool _rainbow;
 
+        /// <summary>Gökkuşağı yalnız yılbaşı günlerinde akar; diğer günlerde çerçeve oyunun kendi rengindedir.</summary>
+        public Color Plain { get; set; }
+
         /// <param name="rainbow">Ana menüdeki kutular yalnız mevsim süsü alır; akan çerçeve oyun ekranındadır.</param>
         public GameFrame(double thickness, bool rainbow = true)
         {
@@ -55,7 +58,7 @@ namespace BethesdaTrTranslator.App
         {
             double w = ActualWidth, h = ActualHeight, t = _thickness;
             if (w < 20 || h < 20) return;
-            if (_rainbow) dc.DrawRectangle(null, new Pen(Rainbow, t), new Rect(t / 2, t / 2, w - t, h - t));
+            if (_rainbow) dc.DrawRectangle(null, new Pen(SeasonField.Decor == SeasonDecor.NewYear ? Rainbow : new SolidColorBrush(Plain), t), new Rect(t / 2, t / 2, w - t, h - t));
             double k = Math.Clamp(w / 210, 0.62, 1.25);
             switch (SeasonField.Decor)
             {

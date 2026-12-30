@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -188,7 +188,8 @@ namespace BethesdaTrTranslator.App
                 grid.Children.Add(new Border { Background = new LinearGradientBrush(new GradientStopCollection { new(Colors.Transparent, 0.55), new(Color.FromArgb(215, 0, 0, 0), 1) }, 90) });
                 grid.Children.Add(label);
                 bool selected = family == current?.Family;
-                var frame = new GameFrame(selected ? 3.5 : 2) { Opacity = selected ? 1 : 0.75 };
+                Color own = SwitcherColor(family);
+                var frame = new GameFrame(selected ? 3.5 : 2) { Opacity = selected ? 1 : 0.75, Plain = own };
                 grid.Children.Add(frame);
                 var btn = new Border
                 {
@@ -197,7 +198,6 @@ namespace BethesdaTrTranslator.App
                     ToolTip = ShortGameName(family) + (mins > 0 ? $" • {mins / 60.0:0.#} saat" : ""),
                     Tag = family
                 };
-                Color own = SwitcherColor(family);
                 // Seçili oyunun adı sarı: oyun rengi (Fallout 4'te mavi) kendi kapağının üstünde okunmuyor.
                 if (selected)
                 {

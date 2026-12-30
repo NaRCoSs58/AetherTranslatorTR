@@ -116,9 +116,16 @@ namespace BethesdaTrTranslator.Core.Performance
             Text("Ghoul", @"\bGhouls?\b", @"\bGulyabani\b", "Hortlak"),
         };
 
-        public static string Fix(string english, string turkish)
+        /// <summary>Satırda geçen ve özgün kalması gereken ad ve markalar.</summary>
+        internal static IEnumerable<string> KeptNames(string english) =>
+            Rules.Where(r => r.Needle == r.Right && r.English.IsMatch(english)).Select(r => r.Right);
+
+        /// <summary>Silah ve eşya kuralları olmadan yalnız özgün kalan adları onarır.</summary>
+        public static string FixNames(string english, string turkish) => Apply(Rules.Where(r => r.Needle == r.Right), english, turkish);
+
+        private static string Apply(IEnumerable<Rule> rules, string english, string turkish)
         {
-            foreach (var rule in Rules)
+            foreach (var rule in rules)
             {
                 if (!english.Contains(rule.Needle, StringComparison.Ordinal) || !rule.English.IsMatch(english)) continue;
                 turkish = rule.Turkish.Replace(turkish, m =>
@@ -128,6 +135,12 @@ namespace BethesdaTrTranslator.Core.Performance
                     return end.Length == 0 ? rule.Right : rule.Right + "'" + (NameSuffixFixer.Harmonise(rule.Spoken, end) ?? end);
                 });
             }
+            return turkish;
+        }
+
+        public static string Fix(string english, string turkish)
+        {
+            turkish = Apply(Rules, english, turkish);
             // Biçimli iletilerde "%%" yüzde işareti demektir; tek "%" ile "%30 daha" motorun dolduracağı alan sanılabilir.
             if (english.Contains("%%", StringComparison.Ordinal) && !turkish.Contains("%%", StringComparison.Ordinal)) turkish = Regex.Replace(turkish, @"%(?=\d+(?![\d.]*[fdsi]\b))", "%%");
             foreach (var (en, tr) in Endings) // mağaza ürünü: "Mutlu Tatiller! ifade" → "Mutlu Tatiller! İfadesi"
