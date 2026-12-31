@@ -76,18 +76,20 @@ namespace BethesdaTrTranslator.App
             }
             if (!_ownsMutex)
             {
-                MessageBox.Show("AetherTranslator TR zaten açık. Mevcut pencereyi kullanın.",
-                    "AetherTranslator TR", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Arvelion Translator zaten açık. Mevcut pencereyi kullanın.",
+                    "Arvelion Translator", MessageBoxButton.OK, MessageBoxImage.Information);
                 Shutdown(0);
                 return;
             }
+
+            BethesdaTrTranslator.Core.AppIdentity.MigrateData();
 
             DispatcherUnhandledException += (_, args) =>
             {
                 CrashLogWriter.TryWrite(args.Exception, "DispatcherUnhandledException");
                 args.Handled = true;
                 MessageBox.Show("Beklenmeyen bir hata oluştu. Ayrıntılar yerel hata kaydına yazıldı; uygulama güvenli biçimde kapatılacak.",
-                    "AetherTranslator TR — Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "Arvelion Translator — Hata", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown(-1);
             };
             AppDomain.CurrentDomain.UnhandledException += (_, args) =>
@@ -100,7 +102,9 @@ namespace BethesdaTrTranslator.App
             };
 
             base.OnStartup(e);
+            var splash = SplashScreenHost.Start();
             var mainWindow = new MainWindow();
+            mainWindow.ContentRendered += (_, _) => splash.MainWindowReady();
             MainWindow = mainWindow;
             global::BethesdaTrTranslator.App.MainWindow.T("show-call");
             mainWindow.Show();

@@ -1,3 +1,4 @@
+using BethesdaTrTranslator.Core;
 using System.Collections.Generic;
 using System.Linq;
 using System;
@@ -24,7 +25,7 @@ internal static class NexusImageCache
     private static WebView2? _view;
     private static DateTime _sessionFailedAt = DateTime.MinValue;
 
-    private static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+    private static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
     private static string CacheDir => Path.Combine(Root, "ModImages");
 
     public static string? Cached(string domain, int id)

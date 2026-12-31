@@ -103,7 +103,7 @@ try {
     }
   }
   $info = Join-Path $Target 'fomod\info.xml'
-  if ((Test-Path -LiteralPath $info) -and ((Get-Content -LiteralPath $info -Raw -Encoding UTF8) -like '*AetherTranslator TR*')) {
+  if ((Test-Path -LiteralPath $info) -and ((Get-Content -LiteralPath $info -Raw -Encoding UTF8) -match 'AetherTranslator TR|Arvelion Translator')) {
     Remove-Item -LiteralPath $info -Force
     $fd = Split-Path -Parent $info
     if (-not (Get-ChildItem -LiteralPath $fd -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $fd -Force }

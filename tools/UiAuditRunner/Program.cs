@@ -418,7 +418,7 @@ namespace UiAuditRunner
             {
                 try
                 {
-                    var fontUri = new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/{font.File}");
+                    var fontUri = new Uri($"pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/{font.File}");
                     var glyphTypeface = new GlyphTypeface(fontUri);
                     foreach (char ch in glyphs)
                     {

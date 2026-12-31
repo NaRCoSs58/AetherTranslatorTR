@@ -1,3 +1,4 @@
+using BethesdaTrTranslator.Core;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,7 +12,7 @@ public static class ModSelectionStore
 {
     private sealed class Data { public bool Manual { get; set; } public List<string> Unselected { get; set; } = new(); }
 
-    private static string PathFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "mod_selection.json");
+    private static string PathFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "mod_selection.json");
     private static Data _d = Load();
 
     private static Data Load()

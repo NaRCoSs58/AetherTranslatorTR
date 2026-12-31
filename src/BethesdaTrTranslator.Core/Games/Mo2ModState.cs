@@ -30,7 +30,7 @@ namespace BethesdaTrTranslator.Core.Games
         private sealed class Data { public List<RemovedMod> Removed { get; set; } = new(); public List<string> Off { get; set; } = new(); }
         private static readonly object Gate = new();
         private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-        public static string FilePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "mod_durumlari.json");
+        public static string FilePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "mod_durumlari.json");
 
         private static Data Read()
         {

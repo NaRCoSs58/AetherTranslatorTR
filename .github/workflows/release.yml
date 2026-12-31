@@ -30,40 +30,40 @@ jobs:
         run: >
           dotnet publish src\BethesdaTrTranslator.App\BethesdaTrTranslator.App.csproj -c Release -r win-x64
           --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false -o publish\AetherTranslatorTR
+          -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false -o publish\ArvelionTranslator
 
       - name: İmzala (sertifika yoksa atlanır)
         shell: pwsh
         env:
           AETHER_SIGN_PFX_BASE64: ${{ secrets.AETHER_SIGN_PFX_BASE64 }}
           AETHER_SIGN_PFX_PASSWORD: ${{ secrets.AETHER_SIGN_PFX_PASSWORD }}
-        run: .\tools\imza\imzala.ps1 -File publish\AetherTranslatorTR\AetherTranslatorTR.exe
+        run: .\tools\imza\imzala.ps1 -File publish\ArvelionTranslator\ArvelionTranslator.exe
 
       - name: Paketle
         shell: pwsh
         run: |
-          Copy-Item -Recurse dictionaries publish\AetherTranslatorTR\ -Force
-          Copy-Item README.md, LICENSE publish\AetherTranslatorTR\ -Force
+          Copy-Item -Recurse dictionaries publish\ArvelionTranslator\ -Force
+          Copy-Item README.md, LICENSE publish\ArvelionTranslator\ -Force
           $tag = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "manual" }
-          Compress-Archive -Path publish\AetherTranslatorTR\* -DestinationPath "AetherTranslatorTR-$tag-win-x64.zip" -Force
+          Compress-Archive -Path publish\ArvelionTranslator\* -DestinationPath "ArvelionTranslator-$tag-win-x64.zip" -Force
 
       - name: SHA-256 özeti
         shell: pwsh
         run: |
-          Get-ChildItem AetherTranslatorTR-*-win-x64.zip | ForEach-Object {
+          Get-ChildItem ArvelionTranslator-*-win-x64.zip | ForEach-Object {
             "$((Get-FileHash $_).Hash.ToLower())  $($_.Name)" | Set-Content "$($_.Name).sha256" -Encoding ascii
           }
 
       - name: Derleme kaynağı kanıtı
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: AetherTranslatorTR-*-win-x64.zip
+          subject-path: ArvelionTranslator-*-win-x64.zip
 
       - name: Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            AetherTranslatorTR-*-win-x64.zip
-            AetherTranslatorTR-*-win-x64.zip.sha256
+            ArvelionTranslator-*-win-x64.zip
+            ArvelionTranslator-*-win-x64.zip.sha256
           generate_release_notes: true

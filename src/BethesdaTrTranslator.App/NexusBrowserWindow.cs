@@ -1,4 +1,5 @@
 ﻿using System;
+using BethesdaTrTranslator.Core;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -17,7 +18,7 @@ public sealed class NexusBrowserWindow : Window
 {
     private readonly WebView2 _view = new();
     private readonly string _startUrl;
-    private static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+    private static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
     private static readonly string ModeFile = Path.Combine(Root, "nexus_download_mode.txt");
     private static readonly string DownloadDir = Path.Combine(Root, "ModDownloads");
     private bool _useVortex = !File.Exists(ModeFile) || File.ReadAllText(ModeFile).Trim() != "app";
@@ -92,7 +93,7 @@ public sealed class NexusBrowserWindow : Window
     {
         try
         {
-            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "NexusBrowser");
+            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "NexusBrowser");
             Directory.CreateDirectory(root);
             var env = await CoreWebView2Environment.CreateAsync(null, root);
             await _view.EnsureCoreWebView2Async(env);

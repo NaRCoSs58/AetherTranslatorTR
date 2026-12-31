@@ -19,7 +19,7 @@ foreach($e in $ex.EmbeddedEntries){ $k="$($e.RecordType):$($e.SubrecordType)|$($
 $yaz=$T.PluginRecordCodec.GetMethods()|Where-Object {$_.Name -eq 'ApplyEmbeddedTranslations'}|Select-Object -First 1
 $b=$yaz.Invoke($null,@($yol,$map,$u,$F4)); $T.PluginRecordCodec.GetMethod('VerifyPluginBinaryIntegrity').Invoke($null,@([byte[]]$b,$F4)); $c="$SP\deneme\$Eklenti"; New-Item -ItemType Directory "$SP\deneme" -Force|Out-Null; [IO.File]::WriteAllBytes($c,$b); "deneme $c $($b.Length) bayt"
 if($Kur){ if(Get-Process Fallout4 -EA Ignore){'oyun acik, yazilmadi';return}
- $kok="$env:LOCALAPPDATA\AetherTranslatorTR"; $once=$T.ModLedger::HashFiles([string[]]@($yol)); $h=[Activator]::CreateInstance($T.ModInPlaceTarget); foreach($p in @{OutputFile=$c;TargetPath=$yol;IsPlugin=$true;OwnerPlugin=$yol}.GetEnumerator()){ $T.ModInPlaceTarget.GetProperty($p.Key).SetValue($h,$p.Value) }
+ $kok="$env:LOCALAPPDATA\ArvelionTranslator"; $once=$T.ModLedger::HashFiles([string[]]@($yol)); $h=[Activator]::CreateInstance($T.ModInPlaceTarget); foreach($p in @{OutputFile=$c;TargetPath=$yol;IsPlugin=$true;OwnerPlugin=$yol}.GetEnumerator()){ $T.ModInPlaceTarget.GetProperty($p.Key).SetValue($h,$p.Value) }
  $a=[Array]::CreateInstance($T.ModInPlaceTarget,1); $a.SetValue($h,0); $r=$T.ModInPlaceWriter.GetMethod('Apply').Invoke($null,@($a,"$kok\ModBackups",$F4)); "yazilan $($r.Replaced) atlanan $($r.Skipped) yedek $($r.BackupDirectory)"; $r.Messages
  if($r.Replaced){ $d=[Activator]::CreateInstance($T.ModLedger,@("$kok\ModLedger\Fallout4.json")); $d.Load(); $d.Record($yol,$once,$T.ModLedger::HashFiles([string[]]@($yol)),$r.BackupDirectory); $d.Save(); "ayni mi: $((Get-FileHash $yol).Hash -eq (Get-FileHash $c).Hash) baglanti: $((Get-Item $yol).LinkType)" } }
 

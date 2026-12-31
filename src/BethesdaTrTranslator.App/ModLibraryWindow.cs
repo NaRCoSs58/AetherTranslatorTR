@@ -471,7 +471,7 @@ public sealed partial class ModLibraryWindow : Window
             : g.Contains("3") ? "fallout3_hero.jpg" : "fallout4_hero.jpg";
         try
         {
-            var b = new BitmapImage(new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{file}", UriKind.Absolute));
+            var b = new BitmapImage(new Uri($"pack://application:,,,/ArvelionTranslator;component/Assets/{file}", UriKind.Absolute));
             b.Freeze();
             return b;
         }

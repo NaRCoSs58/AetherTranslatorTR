@@ -61,7 +61,7 @@ namespace BethesdaTrTranslator.Core.Automation
         /// given (empty) output folder; returns the folder the pipeline actually produced (result.Deployment.OutputFolder),
         /// or null/empty when nothing was produced. Options must be mod-mode (OutputDirectory = given folder, no manager add).
         /// <paramref name="isAllowed"/>: false for plugins the user unselected (ModSelectionStore); null = allow all.
-        /// <paramref name="appDataRoot"/>: default %LOCALAPPDATA%\AetherTranslatorTR (ledger + backups + temp output live here).
+        /// <paramref name="appDataRoot"/>: default %LOCALAPPDATA%\ArvelionTranslator (ledger + backups + temp output live here).
         /// </summary>
         public static async Task<AutoModRunReport> RunAsync(
             GameProfile profile,
@@ -119,7 +119,7 @@ namespace BethesdaTrTranslator.Core.Automation
             }
 
             string root = appDataRoot ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
             var ledger = new ModLedger(ModLedger.DefaultPathFor(profile.GameType, root));
             ledger.Load();
             ledger.UseNarration(narration);
@@ -285,7 +285,7 @@ namespace BethesdaTrTranslator.Core.Automation
         {
             try
             {
-                string root = appDataRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+                string root = appDataRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
                 var ledger = new ModLedger(ModLedger.DefaultPathFor(profile.GameType, root));
                 ledger.Load();
                 ledger.UseNarration(narration);

@@ -1,3 +1,4 @@
+using BethesdaTrTranslator.Core;
 using System;
 using System.IO;
 using System.Security;
@@ -10,12 +11,12 @@ namespace BethesdaTrTranslator.App
 {
     /// <summary>
     /// Gerçek Windows 10/11 bildirimi (Eylem Merkezi'ne düşer) ve oyuna özel kısa bitiş sesi.
-    /// Ses dosyaları orijinal haliyle %LOCALAPPDATA%\AetherTranslatorTR\Sounds içinde durur; kesilmez,
+    /// Ses dosyaları orijinal haliyle %LOCALAPPDATA%\ArvelionTranslator\Sounds içinde durur; kesilmez,
     /// yalnızca ilk birkaç saniyesi çalınır ve sonu yumuşakça kısılır.
     /// </summary>
     internal static class NotificationService
     {
-        private const string Aumid = "AetherTranslatorTR.App";
+        private const string Aumid = "ArvelionTranslator.App";
         private static bool _registered;
 
         private static void EnsureRegistered()
@@ -25,7 +26,7 @@ namespace BethesdaTrTranslator.App
             try
             {
                 using var key = Registry.CurrentUser.CreateSubKey(@"Software\Classes\AppUserModelId\" + Aumid);
-                key?.SetValue("DisplayName", "AetherTranslator TR");
+                key?.SetValue("DisplayName", "Arvelion Translator");
                 key?.SetValue("ShowInSettings", 1, RegistryValueKind.DWord);
             }
             catch (Exception) { }
@@ -36,7 +37,7 @@ namespace BethesdaTrTranslator.App
         {
             try
             {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "Icons");
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "Icons");
                 Directory.CreateDirectory(dir);
                 string path = Path.Combine(dir, Path.GetFileName(packUri.AbsolutePath));
                 if (!File.Exists(path))
@@ -85,7 +86,7 @@ namespace BethesdaTrTranslator.App
         /// </summary>
         public static void QueueCompletionSound(GameType type, double volume) =>
             Sounds.Enqueue(SoundFor(type) is { } name
-                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "Sounds", name)
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "Sounds", name)
                 : string.Empty, volume <= 0 ? 0.6 : volume);
 
         private static readonly CompletionSoundQueue Sounds = new(CompletionSoundQueue.Play);

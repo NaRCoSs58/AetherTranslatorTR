@@ -24,7 +24,7 @@ namespace BethesdaTrTranslator.Core.Games
         public const string ExtensionName = "aethertranslator-koprusu";
         private const string ResourcePrefix = "BethesdaTrTranslator.Core.Resources.vortex.";
 
-        public static string Root { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "Vortex");
+        public static string Root { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "Vortex");
 
         public static string? VortexExe()
         {

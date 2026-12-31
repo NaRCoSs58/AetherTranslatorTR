@@ -40,7 +40,7 @@ namespace BethesdaTrTranslator.Core.Automation
         SkipNotTranslatable
     }
 
-    /// <summary>Persistent per-game record of which mod files were translated (JSON in %LOCALAPPDATA%\AetherTranslatorTR\ModLedger).</summary>
+    /// <summary>Persistent per-game record of which mod files were translated (JSON in %LOCALAPPDATA%\ArvelionTranslator\ModLedger).</summary>
     public sealed class ModLedger
     {
         private readonly string _path;
@@ -51,7 +51,7 @@ namespace BethesdaTrTranslator.Core.Automation
         public static string DefaultPathFor(GameType game, string? appDataRoot = null)
         {
             string root = appDataRoot ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
             return Path.Combine(root, "ModLedger", game + ".json");
         }
 

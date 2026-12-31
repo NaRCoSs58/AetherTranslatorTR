@@ -72,7 +72,7 @@ namespace BethesdaTrTranslator.App
                 return cached;
             try
             {
-                var uri = new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{fileName}", UriKind.Absolute);
+                var uri = new Uri($"pack://application:,,,/ArvelionTranslator;component/Assets/{fileName}", UriKind.Absolute);
                 var bmp = new BitmapImage(uri);
                 bmp.Freeze();
                 AssetCache[fileName] = bmp;

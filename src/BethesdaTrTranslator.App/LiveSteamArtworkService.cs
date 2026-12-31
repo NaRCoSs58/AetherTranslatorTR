@@ -1,3 +1,4 @@
+using BethesdaTrTranslator.Core;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -26,10 +27,10 @@ namespace BethesdaTrTranslator.App
         public LiveSteamArtworkService()
         {
             _http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-            _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "AetherTranslatorTR/2.2");
+            _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "ArvelionTranslator/2.0");
             _cacheRoot = CacheRootOverride ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "AetherTranslatorTR",
+                    AppIdentity.DataFolder,
                     "LiveArtworkCache");
         }
 
@@ -48,12 +49,16 @@ namespace BethesdaTrTranslator.App
             };
 
             return names
-                .Select(n => new Uri($"pack://application:,,,/AetherTranslatorTR;component/Assets/{n}", UriKind.Absolute))
+                .Select(n => new Uri($"pack://application:,,,/ArvelionTranslator;component/Assets/{n}", UriKind.Absolute))
                 .ToList();
         }
 
+        /// <summary>Oblivion Remastered: şövalye yalnız kapakta durur; arkada karaktersiz kendi manzaramız vardır.</summary>
+        internal static bool OwnBackdropOnly(AppVisualMode mode) => mode == AppVisualMode.OblivionRemastered;
+
         public List<Uri> GetCachedSteamSlides(AppVisualMode mode)
         {
+            if (OwnBackdropOnly(mode)) return new List<Uri>();
             var dir = Path.Combine(_cacheRoot, mode.ToString());
             if (!Directory.Exists(dir)) return new List<Uri>();
 
@@ -88,7 +93,7 @@ namespace BethesdaTrTranslator.App
         {
             var slides = GetBuiltInSlides(mode);
             string dir = Path.Combine(_cacheRoot, mode.ToString());
-            if (Directory.Exists(dir))
+            if (!OwnBackdropOnly(mode) && Directory.Exists(dir))
                 slides.AddRange(Directory.GetFiles(dir, "event_*.jpg").OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
                     .Concat(Directory.GetFiles(dir, "live_*.jpg").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
                     .Where(IsCardImage).Select(f => new Uri(f, UriKind.Absolute)));

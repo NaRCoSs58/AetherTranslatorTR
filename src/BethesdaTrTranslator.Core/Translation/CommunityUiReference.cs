@@ -3,7 +3,7 @@ namespace BethesdaTrTranslator.Core.Translation
     /// <summary>
     /// Menü/arayüz ($anahtar) çevirileri için topluluk yaması referansı: Fallout 4 (Nexus 81731) ve Skyrim modları (OStim, Nexus 176220).
     /// Yazarının dağıtım izni olmadığı için depoya ve EXE'ye konmaz; yalnızca kullanıcının kendi bilgisayarındaki
-    /// %LocalAppData%\AetherTranslatorTR\Yerel\fallout4_ui_community_tr.txt ya da skyrim_ui_community_tr.txt dosyası varsa okunur (ANAHTAR, sekme, Türkçe).
+    /// %LocalAppData%\ArvelionTranslator\Yerel\fallout4_ui_community_tr.txt ya da skyrim_ui_community_tr.txt dosyası varsa okunur (ANAHTAR, sekme, Türkçe).
     /// Yalnızca anahtar eşleşirse ve kalite denetimi geçerse kullanılır; aksi halde normal çeviri akışı sürer.
     /// </summary>
     public static class CommunityUiReference
@@ -23,7 +23,7 @@ namespace BethesdaTrTranslator.Core.Translation
             try
             {
                 string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "AetherTranslatorTR", "Yerel", name);
+                    AppIdentity.DataFolder, "Yerel", name);
                 if (!File.Exists(path)) return d;
                 using var r = new StreamReader(path);
                 string? line;

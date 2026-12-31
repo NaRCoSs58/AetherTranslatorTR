@@ -353,7 +353,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 try
                 {
                     string packRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                        "AetherTranslatorTR", "ExtraPacks", "Fallout4");
+                        AppIdentity.DataFolder, "ExtraPacks", "Fallout4");
                     string texDir = Path.Combine(packRoot, "Textures");
                     if (Directory.Exists(texDir))
                         foreach (string file in Directory.EnumerateFiles(texDir, "*.dds", SearchOption.AllDirectories))
@@ -574,8 +574,8 @@ namespace BethesdaTrTranslator.Core.Deployment
             // Include FOMOD metadata so both MO2 & Vortex show clean Mod Name & Version
             string infoXml =
                 $"<fomod>\n" +
-                $"  <Name>{SecurityElement.Escape(profile.DisplayName + " — Türkçe Yama (AetherTranslator TR)")}</Name>\n" +
-                $"  <Author>AetherTranslator TR</Author>\n" +
+                $"  <Name>{SecurityElement.Escape(profile.DisplayName + " — Türkçe Yama (Arvelion Translator)")}</Name>\n" +
+                $"  <Author>Arvelion Translator</Author>\n" +
                 $"  <Version>1.0.0</Version>\n" +
                 $"  <Description>Denetim raporu ekli Türkçe lokalizasyon paketi. MO2 veya Vortex içinden kullanıcı tarafından yüklenip etkinleştirilir.</Description>\n" +
                 $"</fomod>\n";
@@ -598,7 +598,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                 $"version=1.0.0\r\n" +
                 $"newestVersion=1.0.0\r\n" +
                 $"category=\"Translation\"\r\n" +
-                $"notes=\"AetherTranslator TR tarafindan olusturuldu ({profile.DisplayName})\"\r\n" +
+                $"notes=\"Arvelion Translator tarafindan olusturuldu ({profile.DisplayName})\"\r\n" +
                 $"installationFile=\r\n";
             File.WriteAllText(metaPath, content, new UTF8Encoding(false));
         }

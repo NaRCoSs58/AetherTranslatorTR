@@ -18,7 +18,7 @@ namespace BethesdaTrTranslator.App
     /// </summary>
     internal static class MessageBox
     {
-        public static MessageBoxResult Show(string text, string title = "AetherTranslator TR", MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, MessageBoxResult preferred = MessageBoxResult.None)
+        public static MessageBoxResult Show(string text, string title = "Arvelion Translator", MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, MessageBoxResult preferred = MessageBoxResult.None)
             => Show(null, text, title, buttons, image, preferred);
 
         public static MessageBoxResult Show(Window? owner, string text, string title, MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, MessageBoxResult preferred = MessageBoxResult.None)

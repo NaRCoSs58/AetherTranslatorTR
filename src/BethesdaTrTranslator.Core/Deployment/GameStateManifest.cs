@@ -25,7 +25,7 @@ namespace BethesdaTrTranslator.Core.Deployment
         public static string GetManifestPath(Models.GameType gameType, string? archiveBaseDirectory = null, string? installPath = null)
         {
             string root = archiveBaseDirectory ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
             return string.IsNullOrWhiteSpace(installPath)
                 ? Path.Combine(root, "GameArchives", gameType.ToString(), "game_state.json")
                 : Path.Combine(GameDataIsolation.GetScopeRoot(gameType, installPath, root), "game_state.json");

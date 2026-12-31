@@ -12,7 +12,7 @@ namespace BethesdaTrTranslator.Core.Translation
     public static class HandFixes
     {
         public static string FilePath { get; set; } = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "elle_duzeltmeler.tsv");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "elle_duzeltmeler.tsv");
 
         public static int Apply(IEnumerable<TranslatableEntry> entries, GameFamily family)
         {

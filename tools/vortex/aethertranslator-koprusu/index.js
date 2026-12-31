@@ -1,4 +1,4 @@
-// AetherTranslatorTR Köprüsü: program istek klasörüne küçük bir dosya bırakır, bu eklenti işi Vortex'in kendi
+// Arvelion Köprüsü: program istek klasörüne küçük bir dosya bırakır, bu eklenti işi Vortex'in kendi
 // işlevleriyle yapar ve yanıt yazar. İnternete bağlanmaz; yalnızca Vortex'te zaten kurulu olan modlara dokunur.
 const fs = require("fs");
 const path = require("path");
@@ -7,7 +7,9 @@ const { actions, util, log } = require("vortex-api");
 const VERSION = "1.2.0";
 const MAX_AGE_MS = 5 * 60 * 1000; // bekleyip bayatlamış istek sonradan kendiliğinden çalışmasın
 
-const root = path.join(process.env.LOCALAPPDATA || "", "AetherTranslatorTR", "Vortex");
+const local = process.env.LOCALAPPDATA || "";
+// Veri klasörü yeni ada taşınana kadar eski ad okunur.
+const root = path.join(local, require("fs").existsSync(path.join(local, "ArvelionTranslator")) ? "ArvelionTranslator" : "AetherTranslatorTR", "Vortex");
 const inbox = path.join(root, "istek");
 const outbox = path.join(root, "yanit");
 
@@ -144,12 +146,12 @@ function start(api) {
           Object.assign(reply, await run(api, request), { tamam: true });
         } catch (err) {
           reply.hata = err?.message || String(err);
-          log("warn", "AetherTranslatorTR isteği yapılamadı", { hata: reply.hata });
+          log("warn", "ArvelionTranslator isteği yapılamadı", { hata: reply.hata });
         }
         writeJson(path.join(outbox, name), reply);
       }
     } catch (err) {
-      log("warn", "AetherTranslatorTR köprüsü istekleri okuyamadı", { hata: err?.message });
+      log("warn", "ArvelionTranslator köprüsü istekleri okuyamadı", { hata: err?.message });
     } finally {
       busy = false;
     }
@@ -165,7 +167,7 @@ function start(api) {
 
 function init(context) {
   context.once(() => {
-    try { start(context.api); } catch (err) { log("error", "AetherTranslatorTR köprüsü başlayamadı", { hata: err?.message }); }
+    try { start(context.api); } catch (err) { log("error", "ArvelionTranslator köprüsü başlayamadı", { hata: err?.message }); }
   });
   return true;
 }

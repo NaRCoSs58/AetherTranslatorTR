@@ -14,7 +14,7 @@ public static class ModTurkishShare
 {
     public sealed record Count(int Turkish, int Other);
 
-    public static string FilePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "mod_turkce_orani.json");
+    public static string FilePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "mod_turkce_orani.json");
 
     /// <summary>Yazı yoksa null. Kalan satır varken hiçbir zaman 100 dönmez.</summary>
     public static int? Percent(int turkish, int other) => turkish + other == 0 ? null : (int)(turkish * 100L / (turkish + other));

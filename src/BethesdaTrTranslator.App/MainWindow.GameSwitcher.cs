@@ -157,7 +157,7 @@ namespace BethesdaTrTranslator.App
             if (SwitcherArtCache.TryGetValue(file, out var cached)) return cached;
             var bmp = new BitmapImage();
             bmp.BeginInit();
-            bmp.UriSource = new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file);
+            bmp.UriSource = new Uri("pack://application:,,,/ArvelionTranslator;component/Assets/" + file);
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.EndInit();
             bmp.Freeze();

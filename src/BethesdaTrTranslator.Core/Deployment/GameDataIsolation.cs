@@ -16,7 +16,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             byte[] pathHash = SHA256.HashData(Encoding.UTF8.GetBytes(normalizedPath.ToUpperInvariant()));
             string installKey = Convert.ToHexString(pathHash.AsSpan(0, 12));
             string root = appDataRoot ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
             return Path.Combine(root, "Games", gameType.ToString(), installKey);
         }
 

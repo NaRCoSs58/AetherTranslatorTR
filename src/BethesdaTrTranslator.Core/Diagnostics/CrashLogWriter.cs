@@ -7,7 +7,7 @@ namespace BethesdaTrTranslator.Core.Diagnostics
     public static class CrashLogWriter
     {
         public static string GetLogDirectory() => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "logs");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "logs");
 
         public static string? TryWrite(Exception exception, string source, bool terminating = false)
             => TryWriteToDirectory(GetLogDirectory(), exception, source, terminating);

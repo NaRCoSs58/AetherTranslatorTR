@@ -43,9 +43,9 @@
         <CornerRadius x:Key="ButtonCorner">0</CornerRadius>
 
         <!-- Dynamic Embedded Per-Game Font Families (100% Turkish glyph verified) -->
-        <FontFamily x:Key="GameHeadingFont">pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Space Grotesk, Segoe UI</FontFamily>
-        <FontFamily x:Key="GameMenuFont">pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI</FontFamily>
-        <FontFamily x:Key="GameBodyFont">pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI</FontFamily>
+        <FontFamily x:Key="GameHeadingFont">pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Space Grotesk, Segoe UI</FontFamily>
+        <FontFamily x:Key="GameMenuFont">pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow, Segoe UI</FontFamily>
+        <FontFamily x:Key="GameBodyFont">pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow, Segoe UI</FontFamily>
 
         <!-- Pip-Boy Retro CRT Horizontal Scanline Brush -->
         <DrawingBrush x:Key="CrtScanlinesBrush" TileMode="Tile" Viewport="0,0,4,4" ViewportUnits="Absolute">

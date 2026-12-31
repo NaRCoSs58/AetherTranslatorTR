@@ -55,7 +55,7 @@ namespace BethesdaTrTranslator.Core.Deployment
         public static string GetSystemArchiveRoot(Models.GameType gameType, string? archiveBaseDirectory = null, string? gameInstallPath = null)
         {
             string root = archiveBaseDirectory ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
             return string.IsNullOrWhiteSpace(gameInstallPath)
                 ? Path.Combine(root, "GameArchives", gameType.ToString())
                 : Path.Combine(GameDataIsolation.GetScopeRoot(gameType, gameInstallPath, root), "GameArchives");

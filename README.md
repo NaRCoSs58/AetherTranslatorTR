@@ -1,6 +1,6 @@
 <div align="center">
 
-# AetherTranslator TR
+# Arvelion Translator
 
 **Bethesda oyunları ve modları için Türkçe yama stüdyosu**
 
@@ -16,7 +16,7 @@
 
 </div>
 
-AetherTranslator TR, bilgisayarında kurulu Bethesda oyunlarını bulur; menüleri, diyalogları, görevleri, eşyaları, kitapları ve istersen kurduğun modları Türkçeye çevirip oyuna kurar. Türkçe harfleri (ğ, ı, ş, İ…) oyunun kendi yazı tipine ekler ve bir dosyaya dokunmadan önce yedeğini alır.
+Arvelion Translator, bilgisayarında kurulu Bethesda oyunlarını bulur; menüleri, diyalogları, görevleri, eşyaları, kitapları ve istersen kurduğun modları Türkçeye çevirip oyuna kurar. Türkçe harfleri (ğ, ı, ş, İ…) oyunun kendi yazı tipine ekler ve bir dosyaya dokunmadan önce yedeğini alır.
 
 > *English:* a Windows desktop app that detects installed Bethesda games, machine-translates game and mod text into Turkish with glossary and quality checks, patches the game fonts with Turkish glyphs, and installs everything with backups.
 
@@ -93,7 +93,7 @@ Kış temasında üst şeritte gezer. Seni tanımaya çalışır: tahminde bulun
 
 ## Kurulum
 
-1. [Son sürüm](../../releases/latest) sayfasından `AetherTranslatorTR-v2.0.0-win-x64.zip` dosyasını indir ve bir klasöre çıkar. `AetherTranslatorTR.exe` ile `dictionaries` klasörü yan yana kalmalı.
+1. [Son sürüm](../../releases/latest) sayfasından `AetherTranslatorTR-v2.0.0-win-x64.zip` (sonraki sürümlerde `ArvelionTranslator-...zip`) dosyasını indir ve bir klasöre çıkar. `AetherTranslatorTR.exe` ile `dictionaries` klasörü yan yana kalmalı.
 2. Uygulamayı aç, oyununu seç ve **Oyunu Çevir**'e bas. Modlar için **Modları Çevir**'i kullan.
 3. Kendi DeepL anahtarın varsa Ayarlar'a girebilirsin; zorunlu değildir.
 

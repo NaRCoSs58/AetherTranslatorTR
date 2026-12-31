@@ -1,3 +1,4 @@
+using BethesdaTrTranslator.Core;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -59,8 +60,8 @@ namespace BethesdaTrTranslator.App
             public string Identity { get; init; } = string.Empty;
             public GameDetectionResult Game { get; init; } = null!;
             public List<DiscoveredPlugin> Plugins { get; init; } = null!;
-            public TurkishGlossary Glossary { get; init; } = null!;
-            public TranslationCacheDb Cache { get; init; } = null!;
+            public TurkishGlossary Glossary { get; set; } = null!;
+            public TranslationCacheDb Cache { get; set; } = null!;
             public string ActivityLogPath { get; init; } = string.Empty;
             public TranslationJobCard Card { get; init; } = null!;
             public CancellationTokenSource Cancellation { get; } = new();
@@ -154,6 +155,7 @@ namespace BethesdaTrTranslator.App
         private CancellationTokenSource? _artworkSyncCts;
 
         private GameDetectionResult? _currentGame;
+        private readonly HashSet<string> _preparingJobs = new(StringComparer.OrdinalIgnoreCase);
         private bool _isRunning => _translationJobs.ContainsKey(_activeWorkspaceIdentity);
         private bool _isInternetAvailable;
         private readonly Queue<string> _logLines = new();
@@ -188,7 +190,7 @@ namespace BethesdaTrTranslator.App
             PortalTranslationList.ItemsSource = _translationJobCards;
             _backdropTimer.Tick += (_, _) => AdvanceBackdropSlide();
             _appDataRoot = AppDataRootOverride ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder);
             _activeCachePath = Path.Combine(_appDataRoot, "Games", "Portal", "translation_cache.db");
             _cacheDb = CreateCacheDb(_activeCachePath);
             _cacheDatabases["portal"] = _cacheDb;
@@ -423,7 +425,7 @@ namespace BethesdaTrTranslator.App
             {
                 try
                 {
-                    var dlg = new Microsoft.Win32.SaveFileDialog { FileName = $"AetherTR_gunluk_{DateTime.Now:yyyyMMdd_HHmmss}.txt", Filter = "Metin dosyası|*.txt" };
+                    var dlg = new Microsoft.Win32.SaveFileDialog { FileName = $"Arvelion_gunluk_{DateTime.Now:yyyyMMdd_HHmmss}.txt", Filter = "Metin dosyası|*.txt" };
                     if (dlg.ShowDialog(this) == true) File.WriteAllText(dlg.FileName, ReadFullLogText(), System.Text.Encoding.UTF8);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
@@ -542,7 +544,7 @@ namespace BethesdaTrTranslator.App
                 _trayIcon = new System.Windows.Forms.NotifyIcon
                 {
                     Icon = icon ?? System.Drawing.SystemIcons.Application,
-                    Text = "AetherTranslator TR",
+                    Text = "Arvelion Translator",
                     ContextMenuStrip = menu,
                     Visible = true
                 };
@@ -903,7 +905,7 @@ namespace BethesdaTrTranslator.App
             gear.Children.Add(new TextBlock
             {
                 Text = "76", FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(16, 24, 44)),
-                FontFamily = new FontFamily("pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift"),
+                FontFamily = new FontFamily("pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Bahnschrift"),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
             });
             var turn = new RotateTransform();
@@ -1539,7 +1541,7 @@ namespace BethesdaTrTranslator.App
             GameFamily family = GameCatalog.GetFamily(result.Profile!.GameType);
             _glossaryLoad = LoadWorkspaceGlossaryAsync(identity, family, _customGlossaryPath, _externalGlossaryPathFile);
 
-            // Varsayılan çıktı: Desktop\AetherTranslatorTR_Ciktilar\<Oyun>. Çıkarılmış USB / masaüstü kökü / eski
+            // Varsayılan çıktı: %USERPROFILE%\Arvelion\Ciktilar\<Oyun>. Çıkarılmış USB / masaüstü kökü / eski
             // masaüstü klasörü kayıtlıysa varsayılana dönülür ve kayıt güncellenir (mevcut dosyalara dokunulmaz).
             string outputSettingsPath = Path.Combine(identity, "output_folder.txt");
             string storedOutput = string.Empty;
@@ -1691,7 +1693,7 @@ namespace BethesdaTrTranslator.App
             }
         }
 
-        private static BitmapImage LogoAsset(string file) => new(new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file, UriKind.Absolute));
+        private static BitmapImage LogoAsset(string file) => new(new Uri("pack://application:,,,/ArvelionTranslator;component/Assets/" + file, UriKind.Absolute));
 
         private void ApplyVisualTheme(AppVisualMode mode, bool animate = true)
         {
@@ -1743,8 +1745,8 @@ namespace BethesdaTrTranslator.App
                     accentSec = Color.FromRgb(186, 196, 210);
                     txtPrimary = Color.FromRgb(248, 250, 252);
                     txtSecondary = Color.FromRgb(190, 200, 214);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Segoe UI";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Segoe UI";
+                    headFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow Condensed, Segoe UI";
+                    menuFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow Condensed, Segoe UI";
                     break;
 
                 case AppVisualMode.Fallout4:
@@ -1768,8 +1770,8 @@ namespace BethesdaTrTranslator.App
                     accentSec = Color.FromRgb(25, 204, 64);
                     txtPrimary = Color.FromRgb(226, 255, 232);
                     txtSecondary = Color.FromRgb(146, 235, 164);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
+                    headFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
+                    menuFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
                     showScanlines = true;
                     break;
 
@@ -1794,8 +1796,8 @@ namespace BethesdaTrTranslator.App
                     accentSec = Color.FromRgb(224, 184, 60);
                     txtPrimary = Color.FromRgb(247, 245, 238);
                     txtSecondary = Color.FromRgb(204, 200, 186);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
+                    headFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
+                    menuFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Segoe UI";
                     break;
 
                 case AppVisualMode.Fallout3:
@@ -1819,8 +1821,8 @@ namespace BethesdaTrTranslator.App
                     accentSec = Color.FromRgb(152, 166, 146);
                     txtPrimary = Color.FromRgb(234, 239, 230);
                     txtSecondary = Color.FromRgb(188, 199, 181);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
+                    headFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
+                    menuFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Overpass Mono, Consolas";
                     showScanlines = true;
                     break;
 
@@ -1845,8 +1847,8 @@ namespace BethesdaTrTranslator.App
                     accentSec = Color.FromRgb(240, 104, 48);
                     txtPrimary = Color.FromRgb(255, 238, 220);
                     txtSecondary = Color.FromRgb(236, 184, 142);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas";
+                    headFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#JetBrains Mono, Segoe UI";
+                    menuFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Overpass Mono, Consolas";
                     showScanlines = true;
                     break;
 
@@ -1871,8 +1873,8 @@ namespace BethesdaTrTranslator.App
                     accentSec = Color.FromRgb(168, 150, 112);
                     txtPrimary = Color.FromRgb(242, 235, 217);
                     txtSecondary = Color.FromRgb(202, 191, 165);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Palatino Linotype";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Palatino Linotype";
+                    headFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Cinzel, Palatino Linotype";
+                    menuFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Cinzel, Palatino Linotype";
                     break;
 
                 case AppVisualMode.OblivionRemastered:
@@ -1897,8 +1899,8 @@ namespace BethesdaTrTranslator.App
                     accentSec = Color.FromRgb(214, 204, 200);
                     txtPrimary = Color.FromRgb(246, 242, 240);
                     txtSecondary = Color.FromRgb(202, 192, 190);
-                    headFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Bahnschrift";
-                    menuFont = "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI";
+                    headFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow Condensed, Bahnschrift";
+                    menuFont = "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow, Segoe UI";
                     break;
 
                 default:
@@ -1959,10 +1961,10 @@ namespace BethesdaTrTranslator.App
             SetThemeFont("GameMenuFont", menuFont);
             string bodyFont = mode switch
             {
-                AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
+                AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Overpass Mono, Consolas",
                 AppVisualMode.OblivionClassic => "Palatino Linotype, Segoe UI", // Georgia'da rakamlar farklı boydaydı (2025)
-                    AppVisualMode.Fallout4 or AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
-                _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI"
+                    AppVisualMode.Fallout4 or AppVisualMode.Fallout76 => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
+                _ => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow, Segoe UI"
             };
             SetThemeFont("GameBodyFont", bodyFont);
             RenderSidebarHotkeys();
@@ -2519,14 +2521,14 @@ namespace BethesdaTrTranslator.App
 
         private static string GetMusicIconUri(AppVisualMode mode) => mode switch
         {
-            AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_skyrim.png",
-            AppVisualMode.OblivionClassic => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_oblivion.png",
-            AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_oblivion_remastered.png",
-            AppVisualMode.Fallout4 => "pack://application:,,,/AetherTranslatorTR;component/Assets/fallout4_vaultboy_icon.png",
-            AppVisualMode.Fallout3 => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_fo3.png",
-            AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_nv.png",
-            AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_fo76.png",
-            _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/music_skyrim.png"
+            AppVisualMode.Skyrim => "pack://application:,,,/ArvelionTranslator;component/Assets/music_skyrim.png",
+            AppVisualMode.OblivionClassic => "pack://application:,,,/ArvelionTranslator;component/Assets/music_oblivion.png",
+            AppVisualMode.OblivionRemastered => "pack://application:,,,/ArvelionTranslator;component/Assets/music_oblivion_remastered.png",
+            AppVisualMode.Fallout4 => "pack://application:,,,/ArvelionTranslator;component/Assets/fallout4_vaultboy_icon.png",
+            AppVisualMode.Fallout3 => "pack://application:,,,/ArvelionTranslator;component/Assets/music_fo3.png",
+            AppVisualMode.FalloutNV => "pack://application:,,,/ArvelionTranslator;component/Assets/music_nv.png",
+            AppVisualMode.Fallout76 => "pack://application:,,,/ArvelionTranslator;component/Assets/music_fo76.png",
+            _ => "pack://application:,,,/ArvelionTranslator;component/Assets/music_skyrim.png"
         };
 
         private void EnsureMusicWaveBars()
@@ -3248,6 +3250,12 @@ namespace BethesdaTrTranslator.App
                 UpdateLayout();
                 await CaptureAsync("07d_bildirim.png");
                 stage.Children.Remove(news);
+                var splash = new Grid { Background = Brushes.Black, Children = { new Grid { Width = 560, Height = 420, Children = { SplashScreenHost.BuildContent(false) } } } };
+                Grid.SetRowSpan(splash, 20); Grid.SetColumnSpan(splash, 20); Panel.SetZIndex(splash, 9999);
+                stage.Children.Add(splash);
+                UpdateLayout();
+                await CaptureAsync("07e_acilis.png");
+                stage.Children.Remove(splash);
             }
             }
             // Klasör adı "uyari" ile bitiyorsa yalnız uyarı pencereleri çizilir.
@@ -3501,9 +3509,9 @@ namespace BethesdaTrTranslator.App
         }
 
         private static string BackdropCustomDir => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "Backgrounds");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "Backgrounds");
         private string BackdropSelectionFile => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "backdrop-selection-" + _activeVisualMode + ".txt");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "backdrop-selection-" + _activeVisualMode + ".txt");
 
         private List<string>? LoadBackdropSelection()
         {
@@ -3651,15 +3659,15 @@ namespace BethesdaTrTranslator.App
                 SetThemeFont("GameHeadingFont", titleF);
                 SetThemeFont("GameMenuFont", _activeVisualMode switch
                 {
-                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
+                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Overpass Mono, Consolas",
                     _ => titleF
                 });
                 string bodyFont = _activeVisualMode switch
                 {
-                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
+                    AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Overpass Mono, Consolas",
                     AppVisualMode.OblivionClassic => "Palatino Linotype, Segoe UI",
-                    AppVisualMode.Fallout4 or AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
-                    _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow, Segoe UI"
+                    AppVisualMode.Fallout4 or AppVisualMode.Fallout76 => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
+                    _ => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow, Segoe UI"
                 };
                 SetThemeFont("GameBodyFont", bodyFont);
                 FontFamily = new FontFamily(bodyFont);
@@ -3670,13 +3678,13 @@ namespace BethesdaTrTranslator.App
 
         private static string GetTitleFont(AppVisualMode mode) => mode switch
         {
-            AppVisualMode.Skyrim => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Georgia",
-            AppVisualMode.OblivionClassic => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Palatino Linotype",
-            AppVisualMode.OblivionRemastered => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Barlow Condensed, Bahnschrift",
-            AppVisualMode.Fallout4 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
-            AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Overpass Mono, Consolas",
-            AppVisualMode.Fallout76 => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
-            _ => "pack://application:,,,/AetherTranslatorTR;component/Assets/Fonts/#Cinzel, Segoe UI"
+            AppVisualMode.Skyrim => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow Condensed, Georgia",
+            AppVisualMode.OblivionClassic => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Cinzel, Palatino Linotype",
+            AppVisualMode.OblivionRemastered => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Barlow Condensed, Bahnschrift",
+            AppVisualMode.Fallout4 => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
+            AppVisualMode.Fallout3 or AppVisualMode.FalloutNV => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Overpass Mono, Consolas",
+            AppVisualMode.Fallout76 => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Roboto Condensed, Bahnschrift",
+            _ => "pack://application:,,,/ArvelionTranslator;component/Assets/Fonts/#Cinzel, Segoe UI"
         };
 
         private static Color DeriveBackground(Color color, byte alpha, int lift) => Color.FromArgb(
@@ -4615,9 +4623,19 @@ namespace BethesdaTrTranslator.App
             bool modsAfterGame = !modsOnly && ChkAlsoTranslateMods.IsChecked == true;
             var plugins = followUp?.Mods ?? _plugins.ToList();
             string narrationCode = settings.Character switch { 1 => "Heroic", 2 => "Formal", 3 => "Colloquial", _ => "Neutral" };
-            var renew = modsOnly
-                ? BethesdaTrTranslator.Core.Automation.ModAutoTranslator.OutdatedOwnTranslations(profile, plugins.Where(IsModPlugin), _appDataRoot, narrationCode)
-                : new HashSet<string>();
+            var renew = new HashSet<string>();
+            if (modsOnly)
+            {
+                // Defter ve yedek klasörleri diskten okunur; pencere donmasın diye arkada. Bu sırada ikinci tıklama işi iki kez başlatmaz.
+                if (!_preparingJobs.Add(identity)) return;
+                try
+                {
+                    var mods = plugins.Where(IsModPlugin).ToList();
+                    renew = await Task.Run(() => BethesdaTrTranslator.Core.Automation.ModAutoTranslator.OutdatedOwnTranslations(profile, mods, _appDataRoot, narrationCode));
+                }
+                finally { _preparingJobs.Remove(identity); }
+                if (_translationJobs.ContainsKey(identity) || !CanUpdateWindow) return;
+            }
             var selectedPlugins = plugins.Where(p => (p.Selected || renew.Contains(p.FilePath)) && IsModPlugin(p) == modsOnly && (!modsOnly || ModSelectionStore.Allows(p.FilePath, p.SourceDirectory))).ToList();
             foreach (var p in selectedPlugins) p.Selected = true;
             if (selectedPlugins.Count == 0)
@@ -4640,22 +4658,17 @@ namespace BethesdaTrTranslator.App
             }
 
             GameFamily family = GameCatalog.GetFamily(profile.GameType);
-            var glossarySnapshot = CloneGlossary(followUp?.Glossary ?? _glossary, family);
-            if (!_cacheDatabases.TryGetValue(identity, out var jobCache))
-            {
-                jobCache = CreateCacheDb(Path.Combine(identity, "translation_cache.db"));
-                _cacheDatabases[identity] = jobCache;
-            }
             var job = new TranslationJobContext
             {
                 Identity = identity,
                 Game = game,
                 Plugins = selectedPlugins,
-                Glossary = glossarySnapshot,
-                Cache = jobCache,
                 ActivityLogPath = Path.Combine(identity, "activity.log"),
-                Card = new TranslationJobCard { GameName = ShortGameName(family) + (modsOnly ? " — Mod Çevirisi" : "") }
+                Card = new TranslationJobCard { GameName = ShortGameName(family) + (modsOnly ? " — Mod Çevirisi" : ""), Phase = "Hazırlanıyor", Detail = "Sözlük ve çeviri belleği açılıyor…" }
             };
+            // Sözlük kopyası ve çeviri belleği arkada hazırlanır; terimler burada alınır ki sonraki değişiklik karışmasın.
+            var terms = (followUp?.Glossary ?? _glossary).ExactTerms.ToArray();
+            _cacheDatabases.TryGetValue(identity, out var openCache);
             _translationJobs.Add(identity, job);
             ShowJobCard(job.Card);
             UpdateTranslationControlAvailability();
@@ -4688,6 +4701,16 @@ namespace BethesdaTrTranslator.App
 
             try
             {
+                job.Glossary = await Task.Run(() => CloneGlossary(terms, family));
+                job.Cache = openCache ?? await Task.Run(() => new TranslationCacheDb(Path.Combine(identity, "translation_cache.db")));
+                if (openCache == null)
+                {
+                    // Bellek açılırken kullanıcı bu oyuna geçtiyse aynı dosya zaten açılmıştır; o kullanılır.
+                    if (_cacheDatabases.TryGetValue(identity, out var opened)) { job.Cache.Dispose(); job.Cache = opened; }
+                    else _cacheDatabases[identity] = job.Cache;
+                    if (!string.IsNullOrWhiteSpace(job.Cache.RecoveryWarning)) AppendLog(job.Cache.RecoveryWarning);
+                }
+                job.Cancellation.Token.ThrowIfCancellationRequested();
                 if (_gameTurns.IsBusy)
                 {
                     job.Card.Phase = "Sırada";
@@ -4754,7 +4777,8 @@ namespace BethesdaTrTranslator.App
                 if (string.Equals(identity, _activeWorkspaceIdentity, StringComparison.OrdinalIgnoreCase))
                 {
                     BtnRetryMissing.Visibility = Visibility.Collapsed;
-                    ApplyVisualTheme(ResolveGameVisualMode(profile.GameType), animate: true);
+                    var look = ResolveGameVisualMode(profile.GameType);
+                    if (_activeVisualMode != look) ApplyVisualTheme(look, animate: true); // aynı görünüm yeniden kurulmaz; pencereyi bekletir
                     AuditSummaryText.Text = string.Empty;
                     AuditSummaryText.Visibility = Visibility.Collapsed;
                 }
@@ -4869,9 +4893,11 @@ namespace BethesdaTrTranslator.App
                 // Çeviri sürerken oyun/bilgisayar kasmasın: işlem önceliği düşürülür, bitince eski haline döner.
                 System.Diagnostics.Process? self = null;
                 try { self = System.Diagnostics.Process.GetCurrentProcess(); self.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal; } catch { }
+                // Bütün işlemci çeviriyle doluyken de pencere tıklamaya cevap versin.
+                Thread.CurrentThread.Priority = ThreadPriority.AboveNormal;
                 try { var result0 = await runTask; }
                 catch { }
-                finally { try { if (self != null) self.PriorityClass = System.Diagnostics.ProcessPriorityClass.Normal; } catch { } }
+                finally { Thread.CurrentThread.Priority = ThreadPriority.Normal; try { if (self != null) self.PriorityClass = System.Diagnostics.ProcessPriorityClass.Normal; } catch { } }
                 var result = await runTask;
                 job.Cancellation.Token.ThrowIfCancellationRequested();
                 PluginInstallResult? pluginInstall = null;
@@ -5081,11 +5107,13 @@ namespace BethesdaTrTranslator.App
             }
         }
 
-        private static TurkishGlossary CloneGlossary(TurkishGlossary source, GameFamily family)
+        private static TurkishGlossary CloneGlossary(TurkishGlossary source, GameFamily family) => CloneGlossary(source.ExactTerms, family);
+
+        private static TurkishGlossary CloneGlossary(IEnumerable<KeyValuePair<string, string>> terms, GameFamily family)
         {
             var snapshot = new TurkishGlossary();
             snapshot.LoadEmbeddedForFamily(family);
-            foreach (var term in source.ExactTerms)
+            foreach (var term in terms)
                 snapshot.AddOrUpdate(term.Key, term.Value);
             snapshot.RebuildPhraseRules();
             return snapshot;

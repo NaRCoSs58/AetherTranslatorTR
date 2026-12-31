@@ -1,7 +1,7 @@
 {
   "id": "aethertranslator-koprusu",
-  "name": "AetherTranslatorTR Köprüsü",
+  "name": "Arvelion Köprüsü",
   "author": "NaRCoSs58",
   "version": "1.2.0",
-  "description": "AetherTranslatorTR'deki mod kartlarından gelen etkinleştir, devre dışı bırak, kaldır ve sil isteklerini Vortex'in kendi yoluyla yapar; oyunun yazdığı eklenti listesi için çıkan soruyu kendisi yanıtlar."
+  "description": "ArvelionTranslator'deki mod kartlarından gelen etkinleştir, devre dışı bırak, kaldır ve sil isteklerini Vortex'in kendi yoluyla yapar; oyunun yazdığı eklenti listesi için çıkan soruyu kendisi yanıtlar."
 }

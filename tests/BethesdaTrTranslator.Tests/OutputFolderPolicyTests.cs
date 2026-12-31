@@ -19,7 +19,7 @@ namespace BethesdaTrTranslator.Tests
         public void DefaultIsUnderSingleRootFolder()
         {
             string desk = NewDesktop();
-            Assert.Equal(Path.Combine(desk, "AetherTranslatorTR_Ciktilar", "SkyrimSE"), OutputFolderPolicy.GetDefault("SkyrimSE", desk));
+            Assert.Equal(Path.Combine(desk, "Arvelion", "Ciktilar", "SkyrimSE"), OutputFolderPolicy.GetDefault("SkyrimSE", desk));
         }
 
         [Fact]

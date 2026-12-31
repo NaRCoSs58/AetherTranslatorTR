@@ -15,7 +15,7 @@ namespace BethesdaTrTranslator.App
 
         private static readonly string[] Hello =
         {
-            "Merhaba! AetherTranslator'a hoş geldin. Bugün hangi oyunu Türkçe yapalım?",
+            "Merhaba! Arvelion Translator'a hoş geldin. Bugün hangi oyunu Türkçe yapalım?",
             "Hoş geldin! Bir oyunun üstüne gel, şapkamı ona göre değiştireyim.",
             "Selam! Oyunu sen seç, çeviriyi bana bırak. Ben zaten hep soğukkanlıyım."
         };
@@ -270,7 +270,7 @@ namespace BethesdaTrTranslator.App
         internal static bool Working { get; set; }
         private static readonly string[] Thanks =
         {
-            "AetherTranslator'ı tercih ettiğin için teşekkürler! Çeviri sürüyor, sen keyfine bak.",
+            "Arvelion Translator'ı tercih ettiğin için teşekkürler! Çeviri sürüyor, sen keyfine bak.",
             "Bir sorun görürsen GitHub'daki Issues sayfasından yaz. Hepsini okuyoruz.",
             "Satır satır çeviriyorum. Dallarım yoruldu ama moralim yerinde!",
             "Çeviri sürerken oyunu açmasan iyi olur. Ben de o sırada kar taneleriyle sohbet ederim.",

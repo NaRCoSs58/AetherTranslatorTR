@@ -53,7 +53,7 @@ public sealed class LiveModApplyTests
             return;
         }
 
-        string backupRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "ModBackups");
+        string backupRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), BethesdaTrTranslator.Core.AppIdentity.DataFolder, "ModBackups");
         var r = ModInPlaceWriter.Apply(targets, backupRoot, gameType);
         File.WriteAllText(Path.Combine(outDir, $"mod_kurulum_{gameType}.txt"),
             $"hedef={targets.Count} degisen={r.Replaced} yeni={r.Created} atlanan={r.Skipped}\nyedek={r.BackupDirectory}\n" +

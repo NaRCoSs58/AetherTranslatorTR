@@ -342,7 +342,7 @@ namespace BethesdaTrTranslator.App
             try
             {
                 var b = new BitmapImage();
-                b.BeginInit(); b.UriSource = new Uri("pack://application:,,,/AetherTranslatorTR;component/Assets/" + file); b.DecodePixelWidth = 260; b.CacheOption = BitmapCacheOption.OnLoad; b.EndInit();
+                b.BeginInit(); b.UriSource = new Uri("pack://application:,,,/ArvelionTranslator;component/Assets/" + file); b.DecodePixelWidth = 260; b.CacheOption = BitmapCacheOption.OnLoad; b.EndInit();
                 b.Freeze();
                 return b;
             }

@@ -147,7 +147,6 @@ namespace BethesdaTrTranslator.App
                 if (now != null)
                 {
                     try { _backgroundCts?.Cancel(); } catch (ObjectDisposedException) { }
-                    _onlineCts?.Cancel();
                 }
                 if (now == null && !_textChecked)
                 {

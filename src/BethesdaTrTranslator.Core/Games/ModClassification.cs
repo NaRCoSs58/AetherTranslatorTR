@@ -169,7 +169,7 @@ namespace BethesdaTrTranslator.Core.Games
 
         private static readonly object Gate = new();
         private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-        public static string FilePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherTranslatorTR", "mod_kategorileri.json");
+        public static string FilePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder, "mod_kategorileri.json");
 
         private static Dictionary<string, Choice> Read()
         {

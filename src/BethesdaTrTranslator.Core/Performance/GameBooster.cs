@@ -116,7 +116,7 @@ namespace BethesdaTrTranslator.Core.Performance
             // Programın kendi canlı arka planı oyunun kartını yormasın: işlemcideki ekran birimiyle çizilir. Ekran harici karta bağlıysa
             // bu ters teper: her kare iki kart arasında kopyalanır ve uyuyan dahili birim uyanırken görüntü donar.
             if (!integratedDrivesScreen) FreeSelf(done);
-            if (twoGpus && integratedDrivesScreen && Environment.ProcessPath is { } self && Path.GetFileName(self).StartsWith("AetherTranslatorTR", StringComparison.OrdinalIgnoreCase))
+            if (twoGpus && integratedDrivesScreen && Environment.ProcessPath is { } self && Path.GetFileName(self).StartsWith("ArvelionTranslator", StringComparison.OrdinalIgnoreCase))
                 wanted.Add((@"Software\Microsoft\DirectX\UserGpuPreferences", self, "GpuPreference=1;", "program dahili ekran birimine alındı"));
             var old = Load<List<RegistryValue>>(_windows) ?? new();
             foreach (var w in wanted)
@@ -135,7 +135,7 @@ namespace BethesdaTrTranslator.Core.Performance
         /// <summary>Eski sürümün programı dahili birime alan satırını kaldırır; programın sonraki açılışında geçerlidir.</summary>
         public static void FreeSelf(List<string>? done = null)
         {
-            if (Environment.ProcessPath is not { } self || !Path.GetFileName(self).StartsWith("AetherTranslatorTR", StringComparison.OrdinalIgnoreCase)) return;
+            if (Environment.ProcessPath is not { } self || !Path.GetFileName(self).StartsWith("ArvelionTranslator", StringComparison.OrdinalIgnoreCase)) return;
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\DirectX\UserGpuPreferences", writable: true);
             if (key?.GetValue(self) as string != "GpuPreference=1;") return;
             key.DeleteValue(self, false);

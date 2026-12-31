@@ -4,15 +4,15 @@ using System.IO;
 namespace BethesdaTrTranslator.Core.Deployment
 {
     /// <summary>
-    /// Tüm varsayılan çıktılar masaüstünde tek klasörde toplanır: Desktop\AetherTranslatorTR_Ciktilar\&lt;Oyun&gt;.
+    /// Tüm varsayılan çıktılar kullanıcı klasöründe tek yerde toplanır: %USERPROFILE%\Arvelion\Ciktilar\&lt;Oyun&gt;.
     /// Kayıtlı yol çıkarılmış bir sürücüyü (USB) veya doğrudan masaüstü kökünü gösteriyorsa varsayılana dönülür.
     /// </summary>
     public static class OutputFolderPolicy
     {
-        public const string RootFolderName = "AetherTranslatorTR_Ciktilar";
+        public const string RootFolderName = @"Arvelion\Ciktilar";
 
         public static string GetRoot(string? desktopPath = null) =>
-            Path.Combine(desktopPath ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), RootFolderName);
+            Path.Combine(desktopPath ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), RootFolderName);
 
         public static string GetDefault(string gameShortName, string? desktopPath = null)
         {
