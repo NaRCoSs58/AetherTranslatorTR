@@ -49,7 +49,7 @@ namespace BethesdaTrTranslator.App
                 {
                     WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ResizeMode = ResizeMode.NoResize,
                     ShowInTaskbar = false, ShowActivated = false, Topmost = true, WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                    Width = 560, Height = 420, Title = "Arvelion Translator", Content = BuildContent(SystemParameters.ClientAreaAnimation)
+                    Width = 560, Height = 420, Title = "Arvelion Translator", Content = BuildContent(true)
                 };
                 bool clicked = false, closing = false;
                 var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -73,7 +73,7 @@ namespace BethesdaTrTranslator.App
             catch (Exception ex) { CrashLogWriter.TryWrite(ex, "Splash"); }
         }
 
-        /// <param name="animate">false: son hâli (hareket kapalı Windows ayarı ve ekran görüntüsü denetimi).</param>
+        /// <param name="animate">false: son hâli (ekran görüntüsü denetimi).</param>
         internal static FrameworkElement BuildContent(bool animate)
         {
             Image Layer(string file, RotateTransform turn)
