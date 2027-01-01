@@ -66,6 +66,7 @@ namespace BethesdaTrTranslator.Core.Translation
             new(Rx(@"\batronachs?\b"), new[] { "atronach" }, "ifrit", AnyLength: true),
             new(Rx(@"\bskeevers?\b"), new[] { "skeever" }, "sıçan", AnyLength: true),
             new(Rx(@"\bchaurus\b"), new[] { "chaurus" }, "çıyan", AnyLength: true),
+            new(Rx(@"\bnetch(es)?\b"), new[] { "çıban" }, "Netch", AnyLength: true), // yaratık adı; "çıban" deri yarasıdır
             new(Rx(@"\bsprigg?ans?\b"), new[] { "spriggan" }, "ağaçperisi", AnyLength: true),
             new(Rx(@"\bhagravens?\b"), new[] { "hagraven" }, "ucube", AnyLength: true),
             new(Rx(@"(?-i:\bGlass (Armor|Sword|War ?axe|Battleaxe|Greatsword|Dagger|Mace|Warhammer|Bow|Arrow|Shield|Boots|Gauntlets|Helmet|Bolt|Crossbow))"), new[] { "cam" }, "kristal"),
