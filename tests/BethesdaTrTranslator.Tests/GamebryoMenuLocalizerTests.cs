@@ -32,6 +32,23 @@ namespace BethesdaTrTranslator.Tests
                 GamebryoMenuLocalizer.LocalizeXml(@"menus\caravan_bet_menu.xml", xml, new[] { ("Raise", "Artır") }));
         }
 
+        // Menü dosyasında yalnız <string> içi değişebilir: ad, kimlik ve tuş kodu bozulursa oyun menüyü açamaz.
+        [Theory]
+        [InlineData(GameType.FalloutNV)]
+        [InlineData(GameType.Fallout3)]
+        [InlineData(GameType.OblivionClassic)]
+        public void Translation_KeepsElementNamesAndIds(GameType game)
+        {
+            foreach (var (path, rows) in GamebryoMenuLocalizer.XmlRows(game)!)
+            {
+                string xml = string.Concat(rows.Select((r, i) =>
+                    $"<text name=\"{r.En}\"><id> {i} </id><ref src=\"{r.En}\"/><target> {r.En} </target><string> {r.En} </string></text>"));
+                string output = GamebryoMenuLocalizer.LocalizeXml(path, xml, rows);
+                static string Skeleton(string s) => System.Text.RegularExpressions.Regex.Replace(s, "<string>.*?</string>", "<string/>");
+                Assert.Equal(Skeleton(xml), Skeleton(output));
+            }
+        }
+
         [Fact]
         public void LooseFiles_AreEnabledWithBackup()
         {

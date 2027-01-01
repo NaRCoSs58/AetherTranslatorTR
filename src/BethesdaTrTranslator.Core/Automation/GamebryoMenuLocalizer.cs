@@ -43,7 +43,7 @@ namespace BethesdaTrTranslator.Core.Automation
             [@"menus\options\main_menu.xml"] = new[] { ("Version", "Sürüm") }
         };
 
-        private static Dictionary<string, (string En, string Tr)[]>? XmlRows(GameType type) => type switch
+        internal static Dictionary<string, (string En, string Tr)[]>? XmlRows(GameType type) => type switch
         {
             GameType.FalloutNV or GameType.Fallout3 => FalloutXml,
             GameType.OblivionClassic => OblivionXml,
