@@ -265,7 +265,7 @@ namespace BethesdaTrTranslator.App
             }
         };
         // ---- Çeviri sırasında, bitince ve arada bir --------------------------------------
-        internal const string Repository = "https://github.com/NaRCoSs58/AetherTranslatorTR";
+        internal const string Repository = "https://github.com/NaRCoSs58/ArvelionTranslator";
         /// <summary>Çeviri sürüyor.</summary>
         internal static bool Working { get; set; }
         private static readonly string[] Thanks =

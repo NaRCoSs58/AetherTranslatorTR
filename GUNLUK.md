@@ -11,6 +11,7 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - MO2 / Vortex'teki yama modunu güncelleme; oyun ya da mod yöneticisi açıkken işi bekletme.
 - Çeviri sırasında pencere takılırsa hangi adımda takıldığını kaydetme.
 - Fallout 3 ve New Vegas yazı tiplerinde ç ve ğ işaretlerinin kaybolması düzeltildi.
+- Çeviri belleği adımında ne yapıldığı yazıyor; Durdur bu adımda da hemen duruyor (programda görüldü).
 
 ![Satır düzeltme ekranı](docs/screenshots/satir_duzelt.png)
 ![Eski sürücüler](docs/screenshots/eski_suruculer.png)
@@ -19,9 +20,10 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - Satır düzeltme ekranındaki Kaydet düğmesi programda denenmedi (birim testi geçti).
 - Sürücü silme yolu denenmedi; yalnız listeleme programda görüldü.
 - Yazı tipi ve mod yöneticisi düzeltmeleri oyunda görülmedi.
+- Fallout 4 tek tezgâh eklentisi yazıldı ve derlendi; oyuna kurulmadı (henüz depoda değil).
 
 **Eklenmedi**
-- Tek tezgâh modu: Fallout 4 betik derleyicisi olmadan yazılamıyor.
+- Kendi çok kişili altyazı modumuz: henüz başlanmadı.
 - Skyrim yükleme ekranı ayarı: kazancı kanıtlı değil, sonsuz yükleme riski var.
 
 ## Sırada

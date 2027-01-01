@@ -1,6 +1,6 @@
 # Üçüncü taraf bildirimleri
 
-AetherTranslator TR'nin kendi kodu MIT lisanslıdır. Aşağıdaki bileşenler kendi sahiplerine aittir ve kendi lisanslarıyla kullanılır.
+Arvelion Translator'ın kendi kodu MIT lisanslıdır. Aşağıdaki bileşenler kendi sahiplerine aittir ve kendi lisanslarıyla kullanılır.
 
 ## Kütüphaneler
 
@@ -34,4 +34,4 @@ Pakette yoktur; yalnız Ayarlar'daki "Yapay sesi kur" düğmesiyle yapımcısın
 
 Oyun kapakları, logolar, arka plan görselleri ve oyun yazı tiplerinden uyarlanan dosyalar (`src/**/Assets`) Bethesda Softworks / ZeniMax Media ve ilgili hak sahiplerine aittir. Yalnızca oyunu tanıtmak ve uyumluluk sağlamak için bulunur; **MIT lisansı bu dosyaları kapsamaz**.
 
-Hak sahibi olduğun bir içeriğin kaldırılmasını istersen [Issues](https://github.com/NaRCoSs58/AetherTranslatorTR/issues) sayfasından yazabilirsin.
+Hak sahibi olduğun bir içeriğin kaldırılmasını istersen [Issues](https://github.com/NaRCoSs58/ArvelionTranslator/issues) sayfasından yazabilirsin.

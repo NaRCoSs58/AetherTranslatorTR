@@ -4,8 +4,8 @@
 
 **Bethesda oyunları ve modları için Türkçe yama stüdyosu**
 
-[![Sürüm](https://img.shields.io/github/v/release/NaRCoSs58/AetherTranslatorTR?label=s%C3%BCr%C3%BCm&color=c5a059)](../../releases/latest)
-[![CI](https://github.com/NaRCoSs58/AetherTranslatorTR/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Sürüm](https://img.shields.io/github/v/release/NaRCoSs58/ArvelionTranslator?label=s%C3%BCr%C3%BCm&color=c5a059)](../../releases/latest)
+[![CI](https://github.com/NaRCoSs58/ArvelionTranslator/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-2b6cb0)
 ![.NET](https://img.shields.io/badge/.NET-6-512bd4)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-3c8064)](LICENSE)
