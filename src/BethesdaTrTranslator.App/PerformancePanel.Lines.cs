@@ -45,16 +45,20 @@ namespace BethesdaTrTranslator.App
             root.Children.Add(bottom);
             root.Children.Add(results);
 
-            find.Click += (_, _) =>
+            find.Click += async (_, _) =>
             {
                 if (search.Text.Trim().Length < 2) { status.Text = "En az iki harf yaz."; return; }
                 try
                 {
-                    var lines = LineFixes.Search(cache, family, search.Text.Trim());
+                    find.IsEnabled = false;
+                    status.Text = "Aranıyor…";
+                    var text = search.Text.Trim();
+                    var lines = await System.Threading.Tasks.Task.Run(() => LineFixes.Search(cache, family, text));
                     results.ItemsSource = lines;
                     status.Text = lines.Count == 0 ? "Bu oyunun çeviri hafızasında bulunamadı." : $"{lines.Count} satır.";
                 }
                 catch (Exception ex) when (ex is IOException or Microsoft.Data.Sqlite.SqliteException) { status.Text = "Aranamadı: " + ex.Message; }
+                finally { find.IsEnabled = true; }
             };
             results.SelectionChanged += (_, _) =>
             {

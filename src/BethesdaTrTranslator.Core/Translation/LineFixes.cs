@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using BethesdaTrTranslator.Core.Models;
@@ -18,16 +19,17 @@ namespace BethesdaTrTranslator.Core.Translation
             var fixes = Read(family);
             // Önce elle düzeltilenler: hafızada olmasalar da listede çıkar.
             foreach (var pair in fixes)
-                if (found.Count < limit && (pair.Key.Contains(text, StringComparison.CurrentCultureIgnoreCase) || pair.Value.Contains(text, StringComparison.CurrentCultureIgnoreCase)))
+                if (found.Count < limit && (Has(pair.Key, text) || Has(pair.Value, text)))
                     found[pair.Key] = pair.Value;
             if (File.Exists(cachePath))
             {
                 var builder = new SqliteConnectionStringBuilder { DataSource = cachePath, Mode = SqliteOpenMode.ReadOnly, Pooling = false };
                 using var connection = new SqliteConnection(builder.ToString());
                 connection.Open();
+                // SQLite LIKE yalnız İngiliz harflerinde büyük/küçük ayırmaz; İ/ı için kendi karşılaştırmamız.
+                connection.CreateFunction("icerir", (string s) => Has(s, text));
                 using var command = connection.CreateCommand();
-                command.CommandText = "SELECT source_text, translated_text FROM translations WHERE source_text LIKE $t ESCAPE '!' OR translated_text LIKE $t ESCAPE '!' ORDER BY length(source_text) LIMIT $n";
-                command.Parameters.AddWithValue("$t", "%" + text.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_") + "%");
+                command.CommandText = "SELECT source_text, translated_text FROM translations WHERE icerir(source_text) OR icerir(translated_text) ORDER BY length(source_text) LIMIT $n";
                 command.Parameters.AddWithValue("$n", limit);
                 using var reader = command.ExecuteReader();
                 while (reader.Read() && found.Count < limit)
@@ -61,6 +63,10 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (parts.Length == 3 && parts[0] == family.ToString()) fixes[Unescape(parts[1])] = Unescape(parts[2]);
             return fixes;
         }
+
+        private static readonly CompareInfo Turkish = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
+        private static bool Has(string s, string part) =>
+            s.Contains(part, StringComparison.OrdinalIgnoreCase) || Turkish.IndexOf(s, part, CompareOptions.IgnoreCase) >= 0;
 
         private static string Escape(string s) => s.Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t");
         private static string Unescape(string s) => s.Replace("\\r", "\r").Replace("\\n", "\n").Replace("\\t", "\t");
