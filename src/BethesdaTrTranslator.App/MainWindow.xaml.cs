@@ -290,6 +290,7 @@ namespace BethesdaTrTranslator.App
             SettingsNormalWindowCheck.IsChecked = _userSettings.NormalWindow;
             SettingsAutoModsCheck.IsChecked = _userSettings.AutoTranslateMods;
             SettingsAutoPluginsCheck.IsChecked = _userSettings.AutoEnablePlugins;
+            SettingsBlurAdultCheck.IsChecked = ModLibraryWindow.BlurAdult = _userSettings.BlurAdultImages;
             SettingsSeasonCombo.SelectedIndex = SeasonChoice(_userSettings.SeasonTheme);
             SeasonField.Theme = (SeasonTheme)SettingsSeasonCombo.SelectedIndex;
             SettingsSeasonCombo.SelectionChanged += (_, _) => SeasonField.Theme = (SeasonTheme)Math.Max(0, SettingsSeasonCombo.SelectedIndex);
@@ -1135,6 +1136,7 @@ namespace BethesdaTrTranslator.App
             bool tray = SettingsMinimizeToTrayCheck.IsChecked == true, autoMods = SettingsAutoModsCheck.IsChecked == true,
                 autoPlugins = SettingsAutoPluginsCheck.IsChecked == true;
             int season = SettingsSeasonCombo.SelectedIndex;
+            bool blurAdult = ModLibraryWindow.BlurAdult = SettingsBlurAdultCheck.IsChecked == true;
             bool normalWindow = SettingsNormalWindowCheck.IsChecked == true, windowChanged = normalWindow != _userSettings.NormalWindow;
             _settingsSaveRunning = true;
             try
@@ -1143,7 +1145,7 @@ namespace BethesdaTrTranslator.App
                     google, azure, azureRegion, qualityIdx, fallback,
                     accent, background, text, font, fontScale, appLang, targetLang,
                     musicFolderPath: musicRoot, musicUseLocalFiles: useLocal,
-                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods, autoEnablePlugins: autoPlugins, seasonTheme: season, normalWindow: normalWindow));
+                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods, autoEnablePlugins: autoPlugins, seasonTheme: season, normalWindow: normalWindow, blurAdultImages: blurAdult));
             }
             catch (Exception ex)
             {
@@ -3299,6 +3301,29 @@ namespace BethesdaTrTranslator.App
             if (outputDir.EndsWith("sira", StringComparison.OrdinalIgnoreCase)) { await CaptureQueueAsync(f => CaptureAsync(f)); return; }
             // "suslu" ile bitiyorsa yalnız ana menü, oyun kutuları ve özel gün süsleri çizilir.
             if (outputDir.EndsWith("suslu", StringComparison.OrdinalIgnoreCase)) { await CaptureDecorAsync(f => CaptureAsync(f)); return; }
+            // "temiz" ile bitiyorsa README görüntüleri: süssüz ve kullanıcı adı yazmadan; süs ve kardan adam kareleri atlanır.
+            bool temiz = outputDir.EndsWith("temiz", StringComparison.OrdinalIgnoreCase);
+            if (temiz)
+            {
+                SeasonField.Theme = SeasonTheme.Off;
+                await Task.Delay(700);
+                await CaptureAsync("01_portal.png");
+                PanelSettingsOverlay.Visibility = Visibility.Visible;
+                SettingsSections.SelectedIndex = 0;
+                await Task.Delay(700);
+                await CaptureAsync("13_ayarlar.png");
+                PanelSettingsOverlay.Visibility = Visibility.Collapsed;
+                foreach (var (game, file) in new[] { (GameType.SkyrimSE, "02_skyrim.png"), (GameType.Fallout4, "03_fallout4.png"), (GameType.FalloutNV, "04_new_vegas.png"), (GameType.OblivionClassic, "05_oblivion.png") })
+                {
+                    EnterGameWorkspace(game);
+                    await Task.Delay(2500);
+                    TxtOutputFolder.Text = @"C:\Users\Kullanıcı\AppData\Local\ArvelionTranslator\ModTranslations";
+                    UpdateLayout();
+                    await CaptureAsync(file);
+                }
+            }
+            if (!temiz)
+            {
             await CaptureAsync("01_portal.png");
             var (oldWidth, oldHeight) = (Width, Height);
             (Width, Height) = (1536, 824); // 1920x1080 ekranda %125 ölçekle tam pencere
@@ -3378,10 +3403,12 @@ namespace BethesdaTrTranslator.App
                 await CaptureAsync($"01h_{shot}.png");
             }
             File.WriteAllLines(Path.Combine(outputDir, "kardan.txt"), steps);
-            SeasonField.Theme = SeasonTheme.Auto;
+            }
+            SeasonField.Theme = temiz ? SeasonTheme.Off : SeasonTheme.Auto;
             WindowState = WindowState.Normal;
             PanelPerformanceOverlay.Visibility = Visibility.Visible;
             BtnOpenPerformance_Click(this, new RoutedEventArgs());
+            if (temiz) await Task.Delay(8000);
             await Task.Delay(9000);
             PerfPanel.SelectGame(GameType.FalloutNV);
             await Task.Delay(1800);

@@ -116,6 +116,10 @@ namespace BethesdaTrTranslator.Tests
             };
 
             var mods = VortexStateReader.Parse(raw, "skyrimse");
+            Assert.Null(Assert.Single(mods.Values).Adult); // bilgi yok: bilinmiyor
+            raw[p + "archiveId"] = "\"dl1\"";
+            raw["persistent###downloads###files###dl1###modInfo###nexus###modInfo###contains_adult_content"] = "true";
+            Assert.True(Assert.Single(VortexStateReader.Parse(raw, "skyrimse").Values).Adult);
 
             var m = Assert.Single(mods.Values);
             Assert.Equal("Eternal Bond - Infinite Weapon Charges", m.Name);

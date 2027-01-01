@@ -32,6 +32,7 @@ namespace BethesdaTrTranslator.App
         public bool AutoTranslateMods { get; init; }
         public bool AutoEnablePlugins { get; init; } = true;
         public int SeasonTheme { get; init; } = 1;
+        public bool BlurAdultImages { get; init; } = true;
     }
 
     internal sealed class UserSettingsStore
@@ -62,6 +63,7 @@ namespace BethesdaTrTranslator.App
             public bool AutoTranslateMods { get; set; }
             public bool AutoEnablePlugins { get; set; } = true;
             public int SeasonTheme { get; set; } = 1;
+            public bool BlurAdultImages { get; set; } = true;
         }
 
         private readonly string _path;
@@ -139,7 +141,7 @@ namespace BethesdaTrTranslator.App
                     MinimizeToTray = stored.MinimizeToTray,
                     NormalWindow = stored.NormalWindow,
                     AutoTranslateMods = stored.AutoTranslateMods,
-                    AutoEnablePlugins = stored.AutoEnablePlugins, SeasonTheme = stored.SeasonTheme
+                    AutoEnablePlugins = stored.AutoEnablePlugins, SeasonTheme = stored.SeasonTheme, BlurAdultImages = stored.BlurAdultImages
                 };
             }
             catch
@@ -158,7 +160,7 @@ namespace BethesdaTrTranslator.App
             string? musicFolderPath = null, bool? musicUseLocalFiles = null,
             bool? musicShuffleEnabled = null, bool? minimizeToTray = null, bool? autoTranslateMods = null,
             bool? autoEnablePlugins = null,
-            int? seasonTheme = null, bool? normalWindow = null)
+            int? seasonTheme = null, bool? normalWindow = null, bool? blurAdultImages = null)
         {
             var previous = Load();
             var stored = new StoredSettings
@@ -186,7 +188,8 @@ namespace BethesdaTrTranslator.App
                 NormalWindow = normalWindow ?? previous.NormalWindow,
                 AutoTranslateMods = autoTranslateMods ?? previous.AutoTranslateMods,
                 AutoEnablePlugins = autoEnablePlugins ?? previous.AutoEnablePlugins,
-                SeasonTheme = seasonTheme ?? previous.SeasonTheme
+                SeasonTheme = seasonTheme ?? previous.SeasonTheme,
+                BlurAdultImages = blurAdultImages ?? previous.BlurAdultImages
             };
 
             string? directory = Path.GetDirectoryName(_path);
@@ -197,6 +200,7 @@ namespace BethesdaTrTranslator.App
 
             return new UserSettings
             {
+                BlurAdultImages = stored.BlurAdultImages,
                 DeepLApiKey = deepLApiKey.Trim(),
                 GoogleCloudApiKey = googleCloudApiKey.Trim(),
                 AzureTranslatorApiKey = azureTranslatorApiKey.Trim(),

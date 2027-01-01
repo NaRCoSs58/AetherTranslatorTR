@@ -23,6 +23,8 @@ namespace BethesdaTrTranslator.Core.Games
         public int NexusModId { get; init; }
         public int CategoryId { get; init; }
         public string CategoryName { get; init; } = string.Empty;  // from Vortex's own category table when present
+        /// <summary>Nexus's own adult flag from the download record; null when Vortex has no information.</summary>
+        public bool? Adult { get; init; }
         public bool? Enabled { get; init; }                        // active profile's modState, null if unknown
     }
 
@@ -80,6 +82,7 @@ namespace BethesdaTrTranslator.Core.Games
                     k.StartsWith(modsPrefix, StringComparison.Ordinal) ||
                     k.StartsWith(catPrefix, StringComparison.Ordinal) ||
                     k.StartsWith("settings###profiles###lastActiveProfile###", StringComparison.Ordinal) ||
+                    (k.StartsWith("persistent###downloads###files###", StringComparison.Ordinal) && k.EndsWith("###contains_adult_content", StringComparison.Ordinal)) ||
                     (k.StartsWith("persistent###profiles###", StringComparison.Ordinal) && k.Contains("###modState###", StringComparison.Ordinal)));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { return new(); }
@@ -149,10 +152,19 @@ namespace BethesdaTrTranslator.Core.Games
                     NexusModId = GetInt("modId"),
                     CategoryId = cat,
                     CategoryName = cat > 0 && categories.TryGetValue(cat, out string? cn) ? cn : string.Empty,
-                    Enabled = enabled.TryGetValue(id, out bool on) ? on : null
+                    Enabled = enabled.TryGetValue(id, out bool on) ? on : null,
+                    Adult = AdultFlag(raw, Get("contains_adult_content"), a.TryGetValue("@archiveId", out string? archive) ? JsonString(archive) : string.Empty)
                 };
             }
             return result;
+        }
+
+        private static bool? AdultFlag(IReadOnlyDictionary<string, string> raw, string attribute, string archiveId)
+        {
+            string value = attribute;
+            if (value.Length == 0 && archiveId.Length > 0 && raw.TryGetValue($"persistent###downloads###files###{archiveId}###modInfo###nexus###modInfo###contains_adult_content", out string? v))
+                value = JsonString(v);
+            return bool.TryParse(value, out bool adult) ? adult : null;
         }
 
         private static string FirstNonEmpty(params string[] values) => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? string.Empty;

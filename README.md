@@ -51,14 +51,12 @@ Mod çevirisi en çok Skyrim ve Fallout 4 ile denenmiştir.
 | ![Canlı izleme](docs/screenshots/08_canli_izleme.png) | ![Ekran kartı listesi](docs/screenshots/09_ekran_karti_listesi.png) |
 | **Önce / sonra (örnek veri)** | **İngilizce kalanları bulma** |
 | ![Önce / sonra](docs/screenshots/10_once_sonra.png) | ![İngilizce kalanlar](docs/screenshots/11_ingilizce_kalanlar.png) |
-| **Yılbaşı teması** | **Ayarlar** |
-| ![Yılbaşı teması](docs/screenshots/12_mevsim.png) | ![Ayarlar](docs/screenshots/13_ayarlar.png) |
+| **Ayarlar** | |
+| ![Ayarlar](docs/screenshots/13_ayarlar.png) | |
 
 ### Kardan adam
 
 Kış temasında üst şeritte gezer. Seni tanımaya çalışır: tahminde bulunur, sen Evet ya da Hayır dersin. Tahminler için bilgisayarındaki son oyun kaydını yalnız okur, hiçbir yere göndermez.
-
-![Kardan adam](docs/screenshots/14_kardan_adam.png)
 
 ## Özellikler
 

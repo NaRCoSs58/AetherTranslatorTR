@@ -1703,6 +1703,9 @@
                             <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Kapalı eklentileri otomatik etkinleştir" Tag="ESM, ESP ve ESL dosyaları. Senin kapattığın eklenti kapalı kalır; gerektirdiği dosya eksik olan açılmaz.">
                                 <CheckBox x:Name="SettingsAutoPluginsCheck" IsChecked="True" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Kapalı eklentileri otomatik etkinleştir"/>
                             </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="18+ mod resimlerini bulanıklaştır" Tag="Nexus'un yetişkin diye işaretlediği modların resmi Mod Kütüphanesi'nde tıklayana kadar bulanık kalır.">
+                                <CheckBox x:Name="SettingsBlurAdultCheck" IsChecked="True" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="18+ mod resimlerini bulanıklaştır"/>
+                            </HeaderedContentControl>
                             <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Mod klasörü" Tag="Başka bir yerdeki mod klasörünü listeye ekler.">
                                 <Button Content="Mod klasörü ekle…" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="BtnAddModFolder_Click"/>
                             </HeaderedContentControl>

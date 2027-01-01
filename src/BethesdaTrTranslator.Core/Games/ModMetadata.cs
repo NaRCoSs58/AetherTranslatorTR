@@ -83,6 +83,8 @@ namespace BethesdaTrTranslator.Core.Games
         public string ShortDescription { get; init; } = string.Empty;
         /// <summary>Remote preview picture (Nexus CDN) recorded by Vortex; shown only if the UI decides to load it.</summary>
         public string PictureUrl { get; init; } = string.Empty;
+        /// <summary>Nexus adult mark; null = unknown.</summary>
+        public bool? Adult { get; init; }
         public int CategoryId { get; init; }
         /// <summary>Turkish category label for display (e.g. "Büyü - Büyüler ve Efsunlar").</summary>
         public string CategoryLabel { get; init; } = string.Empty;
@@ -445,6 +447,7 @@ namespace BethesdaTrTranslator.Core.Games
                 Version = version,
                 ShortDescription = shortDesc,
                 PictureUrl = picture,
+                Adult = vortex?.Adult,
                 PluginFiles = plugins,
                 IsTranslationMod = hit.Success,
                 Reason = hit.Success ? $"ad/kategori: \"{hit.Value}\"" : string.Empty

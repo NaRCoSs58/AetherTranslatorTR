@@ -317,7 +317,7 @@ public sealed partial class ModLibraryWindow : Window
         var grid = new Grid { Margin = new Thickness(10) };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var img = BuildImage(title, picture, _gameName);
+        var img = BuildImage(title, picture, _gameName, meta.Adult == true && BlurAdult);
         grid.Children.Add(img);
 
         var text = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
@@ -400,7 +400,7 @@ public sealed partial class ModLibraryWindow : Window
         grid.Children.Add(text);
 
         card.Child = grid;
-        card.ToolTip = (mod.PluginPath.Length > 0 ? mod.PluginPath : mod.Directory) + "\nBilgi kaynağı: " + meta.InfoOrigin;
+        card.ToolTip = (mod.PluginPath.Length > 0 ? mod.PluginPath : mod.Directory) + "\nBilgi kaynağı: " + meta.InfoOrigin + "\n18+: " + (meta.Adult switch { true => "evet", false => "hayır", _ => "bilinmiyor" });
         return card;
     }
 
@@ -409,12 +409,31 @@ public sealed partial class ModLibraryWindow : Window
         Text = s, FontSize = 11.5, Foreground = Brush(color), Margin = new Thickness(0, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis
     };
 
-    private static UIElement BuildImage(string title, BitmapImage? picture, string gameName)
+    internal static bool BlurAdult { get; set; } = true;
+
+    private static UIElement BuildImage(string title, BitmapImage? picture, string gameName, bool hide = false)
     {
         var frame = new Border { CornerRadius = new CornerRadius(0), ClipToBounds = true, Background = Brush("#1C1E26"), VerticalAlignment = VerticalAlignment.Top };
         // Her kartta 16:9 sabit oran: resim tam sığar, hepsi eşit boyda.
         frame.SizeChanged += (_, e) => { if (e.WidthChanged) frame.Height = e.NewSize.Width * 9.0 / 16.0; };
         frame.Child = picture != null ? new Image { Stretch = Stretch.UniformToFill, Source = picture } : PlaceholderArt(title, gameName);
+        if (hide && picture != null && frame.Child is Image image)
+        {
+            // Bir tık resmi açar; kart yeniden çizilince yine bulanıktır.
+            image.Effect = new System.Windows.Media.Effects.BlurEffect { Radius = 40 };
+            var note = new TextBlock { Text = "18+  •  görmek için tıkla", Foreground = Brush("#FFFFFF"), Background = Brush("#CC000000"), Padding = new Thickness(8, 4, 8, 4), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var cover = new Grid { Background = Brush("#1C1E26"), ClipToBounds = true, Cursor = System.Windows.Input.Cursors.Hand };
+            frame.Child = cover;
+            cover.Children.Add(image);
+            cover.Children.Add(note);
+            cover.MouseLeftButtonDown += (_, e) =>
+            {
+                if (image.Effect == null) return;
+                image.Effect = null;
+                cover.Children.Remove(note);
+                e.Handled = true;
+            };
+        }
         return frame;
     }
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, BitmapImage> _imgCache = new();
@@ -540,10 +559,12 @@ public sealed partial class ModLibraryWindow : Window
     {
         var game = BethesdaTrTranslator.Core.Models.GameType.SkyrimSE;
         var window = new ModLibraryWindow("Skyrim Special Edition", () => new(), () => { }, game);
-        var row = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Background = window.Background };
+        var row = new System.Windows.Controls.Primitives.UniformGrid { Columns = 5, Background = window.Background };
         foreach (var (title, on, gone) in new[] { ("Açık Mod", true, false), ("Kapalı Mod", false, false), ("Kaldırılmış Mod", false, true) })
             row.Children.Add(window.BuildCard(new Card(new ManagedMod { Manager = "MO2", Name = title, Directory = title, ModListPath = "modlist.txt", Enabled = on }, new ModMetadata { Name = title }, 1 << 20,
                 new ModTranslationDecision { Verdict = gone ? "KALDIRILDI" : "ÇEVRİLMEZ", Reason = "Örnek kart." }, title, "", "İĞÜŞÖÇ ığüşöç örnek açıklama.", null, gone ? new RemovedMod() : null)));
+        row.Children.Add(window.BuildCard(new Card(new ManagedMod { Manager = "MO2", Name = "Örnek 18+", Directory = "x", ModListPath = "modlist.txt", Enabled = true }, new ModMetadata { Name = "Örnek 18+", Adult = true }, 1 << 20,
+            new ModTranslationDecision { Verdict = "ÇEVRİLMEZ", Reason = "Örnek kart." }, "Örnek 18+ mod", "", "Resim tıklayana kadar bulanık.", FallbackArt("fallout4") as BitmapImage)));
         var panel = (WrapPanel)window.BuildStateRow(new Card(new ManagedMod { Manager = "MO2" }, new ModMetadata(), 0, new ModTranslationDecision(), "", "", "", null), game);
         var popup = panel.Children.OfType<System.Windows.Controls.Primitives.Popup>().First();
         var list = (FrameworkElement)popup.Child;
