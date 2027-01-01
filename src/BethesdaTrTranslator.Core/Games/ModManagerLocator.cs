@@ -87,7 +87,7 @@ namespace BethesdaTrTranslator.Core.Games
         /// Copies a finished mod folder into the matching MO2 instance (mods folder + top of the active profile's modlist, disabled-safe: never overwrites).
         /// Returns the new mod folder path, or null when no MO2 instance for this game exists or the name is taken.
         /// </summary>
-        public static string? TryInstallIntoMo2(GameProfile profile, string installPath, string sourceModDir, string modName)
+        public static string? TryInstallIntoMo2(GameProfile profile, string installPath, string sourceModDir, string modName, string? pendingRoot = null, Func<bool>? mo2Running = null)
         {
             try
             {
@@ -109,16 +109,26 @@ namespace BethesdaTrTranslator.Core.Games
                     string modlist = Path.Combine(profilesDir, kv.GetValueOrDefault("selected_profile") ?? "Default", "modlist.txt");
                     if (File.Exists(modlist))
                     {
-                        var lines = File.ReadAllLines(modlist).ToList();
-                        int at = lines.FindIndex(l => l.Length > 0 && l[0] != '#');
-                        lines.Insert(at < 0 ? lines.Count : at, "+" + modName);
-                        File.WriteAllLines(modlist, lines);
+                        // MO2 açıkken yazılan liste kapanışta ezilir: dosyalar hemen yerinde, liste satırı kapanınca eklenir.
+                        if ((mo2Running ?? Mo2ModState.IsRunning)())
+                            Deployment.PendingWork.Add(pendingRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder),
+                                new Deployment.PendingWork.Item("mo2", modName, modlist, profile.GameType));
+                        else AddToMo2List(modlist, modName);
                     }
                     return dest;
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             return null;
+        }
+
+        internal static void AddToMo2List(string modlist, string modName)
+        {
+            var lines = File.ReadAllLines(modlist).ToList();
+            if (lines.Any(l => l.Length > 1 && l.Substring(1).Equals(modName, StringComparison.OrdinalIgnoreCase))) return;
+            int at = lines.FindIndex(l => l.Length > 0 && l[0] != '#');
+            lines.Insert(at < 0 ? lines.Count : at, "+" + modName);
+            File.WriteAllLines(modlist, lines);
         }
 
         /// <summary>Puts the mod ZIP into Vortex's downloads folder for this game; Vortex lists it there and installs it with one click.</summary>

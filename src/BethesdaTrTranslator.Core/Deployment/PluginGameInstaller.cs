@@ -133,10 +133,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                     string src = System.IO.Path.Combine(outputFolder, rec.Path);
                     string dst = System.IO.Path.Combine(data, rec.Path);
                     Directory.CreateDirectory(System.IO.Path.GetDirectoryName(dst)!);
-                    // Yer değiştirerek yaz: Vortex dosyaları sabit bağla kurar, üstüne yazmak mod yöneticisindeki aslını da bozardı.
-                    string temp = dst + ".aether_yeni";
-                    File.Copy(src, temp, overwrite: true);
-                    File.Move(temp, dst, overwrite: true);
+                    // Vortex'in sabit bağlı kopyası da güncellenir (yedek yukarıda alındı).
+                    LinkSafe.Write(dst, File.ReadAllBytes(src));
                     if (IsPlugin(rec.Path) && rec.Existed) File.SetLastWriteTimeUtc(dst, rec.OriginalWriteUtc);
                     else if (rec.Path.Equals(GamebryoUiText.PluginName, StringComparison.OrdinalIgnoreCase))
                         // Sıra tarihe göredir: ana dosyalardan hemen sonra yüklensin, diğer modlar bunun üstüne yazabilsin.

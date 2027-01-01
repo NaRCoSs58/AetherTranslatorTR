@@ -837,9 +837,7 @@ try {
                     }
 
                     // Atomic write via staging temp file so existing files are never half-written
-                    string tmpPath = fullPath + ".aether_tmp";
-                    File.WriteAllBytes(tmpPath, kv.Value);
-                    File.Move(tmpPath, fullPath, overwrite: true);
+                    LinkSafe.Write(fullPath, kv.Value);
                     int current = Interlocked.Increment(ref done);
 
                     if (progress != null && (current % 10 == 0 || current == files.Count))

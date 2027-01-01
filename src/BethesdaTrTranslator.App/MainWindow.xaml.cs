@@ -176,6 +176,21 @@ namespace BethesdaTrTranslator.App
             try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "aether_startup.log"), $"{_traceSw.ElapsedMilliseconds} {s}\n"); } catch { }
         }
 
+        private readonly DispatcherTimer _pendingTimer = new() { Interval = TimeSpan.FromSeconds(30) };
+
+        /// <summary>Oyun ya da mod yöneticisi kapanınca bekleyen işleri tamamlar.</summary>
+        private async Task RunPendingWorkAsync()
+        {
+            _pendingTimer.Stop();
+            try
+            {
+                var done = await Task.Run(() => PendingWork.RunDue(_appDataRoot,
+                    BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning));
+                if (done.Count > 0) ShowSystemNotice("Arvelion Translator", string.Join(" ", done));
+            }
+            finally { _pendingTimer.Start(); }
+        }
+
         public MainWindow()
         {
             T("ctor-start");
@@ -183,6 +198,8 @@ namespace BethesdaTrTranslator.App
             // UI iş parçacığı işçilerle eşit öncelikte kalınca tıklamalar saniyelerce gecikir. UI'yi öne al.
             try { System.Threading.Thread.CurrentThread.Priority = System.Threading.ThreadPriority.Highest; } catch { }
             InitializeComponent();
+            _pendingTimer.Tick += async (_, _) => await RunPendingWorkAsync();
+            _pendingTimer.Start();
             ModSelectionModeCombo.SelectedIndex = ModSelectionStore.Manual ? 1 : 0;
             T("initcomp-done");
             ReplaceGlyphButtonsWithVectorIcons(this);
@@ -4934,7 +4951,10 @@ namespace BethesdaTrTranslator.App
                     }
                     string[] procs = profile.GameType == GameType.Fallout3 ? new[] { "Fallout3" } : profile.GameType == GameType.FalloutNV ? new[] { "FalloutNV" } : new[] { "Oblivion" };
                     if (procs.Any(p => System.Diagnostics.Process.GetProcessesByName(p).Length > 0))
-                        pluginInstall = new PluginInstallResult { Error = "Oyun şu an açık; kapatıp 'Oyunu Çevir'e tekrar basın." };
+                    {
+                        PendingWork.Add(_appDataRoot, new PendingWork.Item("plugins", result.Deployment.OutputFolder!, game.InstallPath, profile.GameType));
+                        pluginInstall = new PluginInstallResult { Error = "Oyun açık; kapanınca yama kendiliğinden kurulacak." };
+                    }
                     else
                         pluginInstall = await Task.Run(() => PluginGameInstaller.Install(result.Deployment.OutputFolder!, game.InstallPath, _appDataRoot,
                             m => AppendTranslationJobLog(job, m), profile.GameType));
