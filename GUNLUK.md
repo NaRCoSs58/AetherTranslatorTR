@@ -2,6 +2,25 @@
 
 Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. Sürüm numarası, program tamamlanana kadar **2.0.0** olarak kalır; indirme dosyası her güncellemede yenilenir.
 
+## 1 Ocak 2027
+
+**Eklendi**
+- Satır düzeltme ekranı: çeviri hafızasında arayıp bir satırın Türkçesini elle değiştirme (Game Optimizer → Denetim ve yedek).
+- Eski sürücüler: Windows'un sakladığı kullanılmayan eski sürücü paketlerini gösterme; silmeden önce yedek ve onay. Ekran kartı, ses, ağ, yonga ve disk sürücüleri korunur.
+- Program açılışta doğrudan ana menüye, pencereli tam ekran olarak gelir.
+- MO2 / Vortex'teki yama modunu güncelleme; oyun ya da mod yöneticisi açıkken işi bekletme.
+- Çeviri sırasında pencere takılırsa hangi adımda takıldığını kaydetme.
+- Fallout 3 ve New Vegas yazı tiplerinde ç ve ğ işaretlerinin kaybolması düzeltildi.
+
+**Denenmedi**
+- Satır düzeltme ekranındaki Kaydet düğmesi programda denenmedi (birim testi geçti).
+- Sürücü silme yolu denenmedi; yalnız listeleme programda görüldü.
+- Yazı tipi ve mod yöneticisi düzeltmeleri oyunda görülmedi.
+
+**Eklenmedi**
+- Tek tezgâh modu: Fallout 4 betik derleyicisi olmadan yazılamıyor.
+- Skyrim yükleme ekranı ayarı: kazancı kanıtlı değil, sonsuz yükleme riski var.
+
 ## Sırada
 
 **Yapılacaklar**
