@@ -33,7 +33,7 @@ namespace BethesdaTrTranslator.Core.Translation
                 if (p.Length < 2 || p[0].Length != 2 || p[0][0] != code && p[0][0] != '*' || p[1].Length == 0) continue;
                 if (p[0][1] == '!') _kept.Add(p[1]);
                 else if (p.Length < 3) continue;
-                else if (p[0][1] == '=') _whole[p[1]] = p[2];
+                else if (p[0][1] == '=') _whole[p[1].Replace("\\r\\n", "\r\n")] = p[2].Replace("\\r\\n", "\r\n");
                 else _parts.Add((p[1], p[2], new Regex((char.IsLetterOrDigit(p[1][0]) ? @"(?<!\p{L})" : "") + Regex.Escape(p[1]) + (char.IsLetterOrDigit(p[1][^1]) ? @"(?!\p{L})" : ""), RegexOptions.CultureInvariant)));
             }
         }
