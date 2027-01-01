@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -188,22 +188,29 @@ namespace BethesdaTrTranslator.Core.Fonts
 
         // ---------------- glyph recipes ----------------
 
-        /// <summary>Ş / ş: base letter with the cedilla rows that Ç / ç add below C / c.</summary>
+        /// <summary>Ş / ş: base letter with the cedilla that Ç / ç add below C / c.</summary>
         private static Built BuildCedilla(BitmapFont font, BitmapTexture tex, byte baseCode, byte cedillaCode, byte plainCode)
         {
             var baseImg = Need(font, tex, baseCode);
             var withCed = Need(font, tex, cedillaCode);
             var plain = Need(font, tex, plainCode);
-            int rows = withCed.Height - plain.Height;
-            if (rows <= 0)
+            // Measure on the solid letter, not the image box: glow fonts pad every glyph with a halo, and the cedilla
+            // starts inside that padding. Cutting at plain.Height would keep only its faint tail (ş drawn as s).
+            var (plainTop, plainBottom) = Core(plain, plainCode);
+            var (cedTop, cedBottom) = Core(withCed, cedillaCode);
+            int start = cedTop + (plainBottom - plainTop) + 1;
+            int end = Math.Min(withCed.Height, cedBottom + plain.Height - plainBottom);
+            if (end <= start)
                 throw new InvalidOperationException($"0x{cedillaCode:X2} glifi 0x{plainCode:X2}'den uzun değil; sedilya bulunamadı.");
 
-            var cedilla = Crop(withCed, plain.Height, rows);
-            var image = Compose(baseImg.Width, baseImg, cedilla);
+            var cedilla = Crop(withCed, start, end - start);
+            int y = Core(baseImg, baseCode).Bottom + 1;
+            var image = new BitmapImage(baseImg.Width, Math.Max(baseImg.Height, y + cedilla.Height));
+            Overlay(image, baseImg, 0);
+            Overlay(image, cedilla, y);
             var factors = Factors(font, tex, cedillaCode, plainCode);
-            return new Built { Image = image, Metrics = Derive(font.Glyphs[baseCode], image, factors, rows) };
+            return new Built { Image = image, Metrics = Derive(font.Glyphs[baseCode], image, factors, image.Height - baseImg.Height) };
         }
-
         /// <summary>İ: capital I with the dot of i (plus i's own dot-to-stem gap) above it.</summary>
         private static Built BuildDottedCapitalI(BitmapFont font, BitmapTexture tex)
         {
@@ -250,25 +257,69 @@ namespace BethesdaTrTranslator.Core.Fonts
             var baseImg = Need(font, tex, baseCode);
             var accented = Need(font, tex, accentedCode);
             var plain = Need(font, tex, plainCode);
-            int rows = accented.Height - plain.Height;
-            if (rows <= 0)
-                throw new InvalidOperationException($"0x{accentedCode:X2} glifi 0x{plainCode:X2}'den uzun değil; aksan bulunamadı.");
-
-            var accentBlock = Crop(accented, 0, rows);
-            int first = -1, last = -1;
-            for (int y = 0; y < accentBlock.Height; y++)
-                if (!accentBlock.IsRowEmpty(y)) { if (first < 0) first = y; last = y; }
-            if (first < 0)
+            var (plainTop, plainBottom) = Core(plain, plainCode);
+            var (accentTop, accentedBottom) = Core(accented, accentedCode);
+            // Â and A share the baseline, so the letter inside Â starts one letter-height above its bottom.
+            int letterTop = accentedBottom - (plainBottom - plainTop);
+            int last = letterTop - 1;
+            while (last >= accentTop && !IsCoreRow(accented, last, Peak(accented))) last--;
+            if (last < accentTop)
                 throw new InvalidOperationException($"0x{accentedCode:X2} glifinde aksan pikseli yok.");
 
-            int gap = accentBlock.Height - 1 - last;
-            var shape = Flip(Crop(accentBlock, first, last - first + 1));
-            var block = Compose(shape.Width, shape, new BitmapImage(shape.Width, gap));
-            var image = Compose(baseImg.Width, block, baseImg);
+            int gap = letterTop - 1 - last;
+            int halo = Math.Min(Math.Min(plainTop, 2), accentTop);
+            int haloBelow = Math.Min(halo, gap);
+            var shape = Flip(Crop(accented, accentTop - halo, last + haloBelow - (accentTop - halo) + 1));
+            // After the flip the core starts haloBelow rows down; its last row sits "gap" rows above the letter.
+            int y = Core(baseImg, baseCode).Top - 1 - gap - (haloBelow + last - accentTop);
+            int added = Math.Max(0, -y);
+            var image = new BitmapImage(baseImg.Width, baseImg.Height + added);
+            Overlay(image, baseImg, added);
+            Overlay(image, shape, y + added);
             var factors = Factors(font, tex, accentedCode, plainCode);
-            return new Built { Image = image, Metrics = Derive(font.Glyphs[baseCode], image, factors, block.Height) };
+            return new Built { Image = image, Metrics = Derive(font.Glyphs[baseCode], image, factors, added) };
         }
 
+        /// <summary>Brightness x alpha of the most solid pixel.</summary>
+        private static int Peak(BitmapImage img)
+        {
+            int peak = 0;
+            for (int p = 0; p < img.Pixels.Length; p += 4) peak = Math.Max(peak, Solidity(img, p));
+            return peak;
+        }
+
+        private static int Solidity(BitmapImage img, int p) =>
+            img.Pixels[p + 3] * Math.Max(img.Pixels[p], Math.Max(img.Pixels[p + 1], img.Pixels[p + 2])) / 255;
+
+        private static bool IsCoreRow(BitmapImage img, int y, int peak)
+        {
+            for (int x = 0; x < img.Width; x++)
+                if (Solidity(img, (y * img.Width + x) * 4) * 2 > peak) return true;
+            return false;
+        }
+
+        /// <summary>First and last row of the letter itself, ignoring glow/shadow halo.</summary>
+        private static (int Top, int Bottom) Core(BitmapImage img, byte code)
+        {
+            int peak = Peak(img), top = -1, bottom = -1;
+            for (int y = 0; y < img.Height; y++)
+                if (IsCoreRow(img, y, peak)) { if (top < 0) top = y; bottom = y; }
+            if (top < 0)
+                throw new InvalidOperationException($"0x{code:X2} glifinde piksel yok.");
+            return (top, bottom);
+        }
+
+        /// <summary>Draws src centred at row y, keeping the stronger value per channel so halos merge.</summary>
+        private static void Overlay(BitmapImage dst, BitmapImage src, int y)
+        {
+            int copy = Math.Min(dst.Width, src.Width), dx = (dst.Width - copy) / 2, sx = (src.Width - copy) / 2;
+            for (int row = Math.Max(0, -y); row < src.Height && y + row < dst.Height; row++)
+                for (int b = 0; b < copy * 4; b++)
+                {
+                    int d = ((y + row) * dst.Width + dx) * 4 + b;
+                    dst.Pixels[d] = Math.Max(dst.Pixels[d], src.Pixels[(row * src.Width + sx) * 4 + b]);
+                }
+        }
         /// <summary>Splits the lower-case i into dot rows, the gap below the dot and the stem start row.</summary>
         private static (BitmapImage Dot, int Gap, int StemStart) SplitDot(BitmapImage i, byte code)
         {

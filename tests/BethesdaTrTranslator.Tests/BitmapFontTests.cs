@@ -50,7 +50,7 @@ namespace BethesdaTrTranslator.Tests
         private const int TexSize = 256;
 
         /// <summary>16x16 grid of 16-pixel cells, glyph drawn at the cell's top-left; leaves plenty of free texture.</summary>
-        private static (byte[] fnt, byte[] tex) BuildFont(int texSize = TexSize, bool omit = false, int skipCode = -1)
+        private static (byte[] fnt, byte[] tex) BuildFont(int texSize = TexSize, bool omit = false, int skipCode = -1, Func<byte, string[]?>? shapes = null)
         {
             var pixels = new byte[texSize * texSize * 4];
             var font = new BitmapFont { LineHeight = 14f, TexName = "synthetic_font" };
@@ -58,14 +58,14 @@ namespace BethesdaTrTranslator.Tests
             {
                 var g = font.Glyphs[code];
                 if (code == skipCode) continue; // unused glyph (zero size)
-                var shape = Shape((byte)code);
+                var shape = shapes?.Invoke((byte)code) ?? Shape((byte)code);
                 int cx = (code % 16) * 16, cy = (code / 16) * 16;
                 for (int y = 0; y < shape.Length; y++)
                     for (int x = 0; x < shape[y].Length; x++)
-                        if (shape[y][x] == '#')
+                        if (shape[y][x] != '.')
                         {
                             int o = ((cy + y) * texSize + cx + x) * 4;
-                            pixels[o] = 255; pixels[o + 1] = 255; pixels[o + 2] = 255; pixels[o + 3] = 255;
+                            pixels[o] = 255; pixels[o + 1] = 255; pixels[o + 2] = 255; pixels[o + 3] = shape[y][x] == '+' ? (byte)40 : (byte)255;
                         }
                 int w = shape[0].Length, h = shape.Length;
                 g.SetRect((float)cx / texSize, (float)cy / texSize, (float)(cx + w) / texSize, (float)(cy + h) / texSize);
@@ -182,7 +182,29 @@ namespace BethesdaTrTranslator.Tests
             return (x, y, (int)Math.Round(g.X4 * t.Width) - x, (int)Math.Round(g.Y4 * t.Height) - y);
         }
 
+        // Glow fonts pad every glyph with a faint halo and the cedilla starts inside that padding; cutting at the image
+        // height of c kept only the faint tail, so New Vegas drew "ş" as "s".
         [Fact]
+        public void Patch_KeepsTheCedilla_WhenTheGlyphHasAHaloBelowTheLetter()
+        {
+            string[] plain = Enumerable.Repeat("#######", 5).Concat(new[] { "+++++++", "+++++++" }).ToArray();
+            var (fnt, tex) = BuildFont(shapes: code => code switch
+            {
+                0x63 or 0x73 => plain,
+                0xE7 => Enumerable.Repeat("#######", 5).Concat(new[] { "...#...", "...#...", "...+..." }).ToArray(),
+                _ => null
+            });
+            var result = BitmapFontTurkishPatcher.Patch(fnt, tex);
+            Assert.True(result.Success, result.Message);
+
+            var font = BitmapFont.Read(result.Fnt);
+            var img = BitmapTexture.Read(result.Tex).CropGlyph(font.Glyphs[0xFE])!;
+            foreach (int row in new[] { 5, 6 })
+                Assert.Equal(255, img.Pixels[(row * img.Width + 3) * 4 + 3]);
+        }
+
+        [Fact]
+
         public void Verify_AcceptsPatchedFont_AndRejectsAnEmptyTurkishSlot()
         {
             var (fnt, tex) = BuildFont();
