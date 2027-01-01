@@ -1691,7 +1691,6 @@ namespace BethesdaTrTranslator.App
         private void UpdateModManagerStatus(GameProfile profile)
         {
             if (profile.GameType == GameType.Fallout76) { UpdateOnlineManagerStatus(profile); return; }
-            string? mo2 = GameDetector.DetectModOrganizerModsFolder(profile);
             string? vortex = GameDetector.DetectVortexDownloadsFolder(profile);
             string installPath = _currentGame?.InstallPath ?? string.Empty;
             List<ManagedMod> managed = new();
@@ -1702,7 +1701,7 @@ namespace BethesdaTrTranslator.App
             }
 
             var found = new List<string>();
-            if (!string.IsNullOrEmpty(mo2) || managed.Any(m => m.Manager == "MO2")) found.Add("MO2");
+            if ((installPath.Length > 0 && ModManagerLocator.Mo2Instances(profile, installPath, _extraModFolders.ToList()).Count > 0) || managed.Any(m => m.Manager == "MO2")) found.Add("MO2");
             if (!string.IsNullOrEmpty(vortex) || managed.Any(m => m.Manager == "Vortex")) found.Add("Vortex");
 
             if (found.Count > 0)
@@ -4080,7 +4079,7 @@ namespace BethesdaTrTranslator.App
                 profile.GameType,
                 () => MissingModFinder.Find(profile, installPath,
                     ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)))
-            { Owner = this, InstallPath = installPath, AppDataRoot = _appDataRoot };
+            { Owner = this, InstallPath = installPath, AppDataRoot = _appDataRoot, Profile = profile };
             win.Show();
         }
 

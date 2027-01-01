@@ -169,58 +169,6 @@ namespace BethesdaTrTranslator.Core.Games
             };
         }
 
-        public static string? DetectModOrganizerModsFolder(GameProfile profile)
-        {
-            var candidateRoots = new List<string>();
-            string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string mo2App = Path.Combine(localApp, "ModOrganizer");
-
-            if (Directory.Exists(mo2App))
-            {
-                foreach (string instDir in Directory.GetDirectories(mo2App))
-                {
-                    string ini = Path.Combine(instDir, "ModOrganizer.ini");
-                    if (File.Exists(ini))
-                    {
-                        foreach (string line in File.ReadAllLines(ini))
-                        {
-                            if (line.StartsWith("mod_directory=", StringComparison.OrdinalIgnoreCase))
-                            {
-                                string modDir = line["mod_directory=".Length..].Trim().Replace('/', '\\');
-                                if (Directory.Exists(modDir))
-                                    candidateRoots.Add(modDir);
-                            }
-                        }
-                    }
-
-                    string defaultMods = Path.Combine(instDir, "mods");
-                    if (Directory.Exists(defaultMods))
-                        candidateRoots.Add(defaultMods);
-                }
-            }
-
-            foreach (string root in candidateRoots)
-            {
-                bool isSkyrim = profile.GameType is GameType.SkyrimSE or GameType.SkyrimLE or GameType.SkyrimVR;
-                bool isFallout = profile.GameType is GameType.Fallout4 or GameType.Fallout4VR or GameType.Fallout3 or GameType.FalloutNV or GameType.Fallout76;
-
-                if (profile.GameType == GameType.SkyrimVR && root.Contains("Skyrim VR", StringComparison.OrdinalIgnoreCase))
-                    return root;
-                if (isSkyrim && root.Contains("Skyrim", StringComparison.OrdinalIgnoreCase))
-                    return root;
-                if (profile.GameType == GameType.Fallout4VR && root.Contains("Fallout 4 VR", StringComparison.OrdinalIgnoreCase))
-                    return root;
-                if (profile.GameType == GameType.FalloutNV && (root.Contains("New Vegas", StringComparison.OrdinalIgnoreCase) || root.Contains("FalloutNV", StringComparison.OrdinalIgnoreCase)))
-                    return root;
-                if (profile.GameType == GameType.Fallout3 && root.Contains("Fallout 3", StringComparison.OrdinalIgnoreCase))
-                    return root;
-                if (isFallout && root.Contains("Fallout", StringComparison.OrdinalIgnoreCase))
-                    return root;
-            }
-
-            return candidateRoots.FirstOrDefault();
-        }
-
         public static string GetVortexGameDomain(GameType gameType) => gameType switch
         {
             GameType.SkyrimSE => "skyrimse",

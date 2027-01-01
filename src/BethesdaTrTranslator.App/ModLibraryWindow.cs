@@ -63,6 +63,8 @@ public sealed partial class ModLibraryWindow : Window
         buttons.Children.Add(modeBox);
         buttons.Children.Add(MakeButton("Yenile", (_, _) => _ = RefreshAsync()));
         buttons.Children.Add(MakeButton("Mod klasörü ekle...", (_, _) => { _addFolder(); _ = RefreshAsync(); }));
+        if (gameType is { } scanGame && BethesdaTrTranslator.Core.Performance.ConflictScanner.Supports(scanGame))
+            buttons.Children.Add(MakeButton("Çakışmaları tara", (sender, e) => _ = ShowConflictsAsync((Button)sender)));
         AddCategoryControls(buttons);
         bar.Children.Add(buttons);
         bar.Children.Add(_summary);
