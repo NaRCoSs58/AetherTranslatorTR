@@ -3294,6 +3294,8 @@ namespace BethesdaTrTranslator.App
                 await CaptureAsync("14_mod_durumlari.png");
                 return;
             }
+            // "durdur" ile bitiyorsa çeviri ekranı önce boşta, sonra "Durdur" görünürken çizilir ve kutu ölçüleri yazılır (çeviri başlatılmaz).
+            if (outputDir.EndsWith("durdur", StringComparison.OrdinalIgnoreCase)) { await CaptureStopLayoutAsync(outputDir, f => CaptureAsync(f)); return; }
             // "sira" ile bitiyorsa üç oyunluk çeviri sırası çizilir.
             if (outputDir.EndsWith("sira", StringComparison.OrdinalIgnoreCase)) { await CaptureQueueAsync(f => CaptureAsync(f)); return; }
             // "suslu" ile bitiyorsa yalnız ana menü, oyun kutuları ve özel gün süsleri çizilir.
@@ -3483,6 +3485,35 @@ namespace BethesdaTrTranslator.App
         private static int SeasonChoice(int stored) => stored is >= 0 and <= 2 ? stored : 1;
 
         /// <summary>Üç oyunluk sırayı gerçek sıra ve kartlarla gösterir; hiçbir oyun dosyasına dokunmaz. İkinci iş bilerek hata verir.</summary>
+        private async Task CaptureStopLayoutAsync(string outputDir, Func<string, Task> capture)
+        {
+            PanelPortal.Visibility = Visibility.Collapsed;
+            PanelWorkspace.Visibility = Visibility.Visible;
+            ApplyVisualTheme(AppVisualMode.Fallout4, animate: false);
+            ApplyTranslationFeatureVisibility(GameFamily.Fallout4);
+            var lines = new System.Text.StringBuilder();
+            foreach (var (w, h) in new[] { (1536d, 824d), (1180d, 780d) })
+                foreach (bool running in new[] { false, true })
+                {
+                    (Width, Height) = (w, h);
+                    BtnCancelTop.Visibility = running ? Visibility.Visible : Visibility.Hidden;
+                    BtnStartTop.IsEnabled = BtnStartMods.IsEnabled = !running;
+                    ModLibraryRow.Visibility = running ? Visibility.Hidden : Visibility.Visible;
+                    await Task.Delay(900);
+                    UpdateLayout();
+                    string state = running ? "durdur" : "bosta";
+                    lines.AppendLine($"== {w}x{h} {state}");
+                    foreach (var (name, element) in new (string, FrameworkElement)[] { ("OyunuCevir", BtnStartTop), ("ModlariCevir", BtnStartMods), ("OyunuKurtar", BtnUninstallTop), ("ModlariKurtar", BtnRestoreMods), ("Durdur", BtnCancelTop), ("Kutucuk", ChkAlsoTranslateMods), ("DugmeAlani", (FrameworkElement)BtnStartTop.Parent), ("MotorKutusu", EngineCombo), ("KurulumKutusu", InstallModeCombo), ("Ilerleme", MonitorProgress) })
+                    {
+                        if (!element.IsVisible) continue;
+                        var r = element.TransformToAncestor(this).TransformBounds(new Rect(element.RenderSize));
+                        lines.AppendLine(FormattableString.Invariant($"{name}: x={r.X:0.##} y={r.Y:0.##} g={r.Width:0.##} y2={r.Height:0.##} sag={r.Right:0.##}"));
+                    }
+                    await capture($"{w}_{state}.png");
+                }
+            await File.WriteAllTextAsync(Path.Combine(outputDir, "olculer.txt"), lines.ToString());
+        }
+
         private async Task CaptureQueueAsync(Func<string, Task> capture)
         {
             (Width, Height) = (1536, 824);
@@ -5236,8 +5267,8 @@ namespace BethesdaTrTranslator.App
             var hideWhileBusy = _translationJobs.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
             if (ChkIncludeModsSettings != null) ChkIncludeModsSettings.Visibility = hideWhileBusy;
             if (SettingsAutoModsCheck != null) SettingsAutoModsCheck.Visibility = hideWhileBusy;
-            if (ModLibraryRow != null && _currentGame != null) ModLibraryRow.Visibility = hideWhileBusy;
-            BtnCancelTop.Visibility = currentRunning ? Visibility.Visible : Visibility.Collapsed;
+            if (ModLibraryRow != null && _currentGame != null) ModLibraryRow.Visibility = _translationJobs.Count > 0 ? Visibility.Hidden : Visibility.Visible;
+            BtnCancelTop.Visibility = currentRunning ? Visibility.Visible : Visibility.Hidden; // gizliyken de yerini tutar, kutular kaymaz
             BtnRetryMissing.Visibility = currentRunning || _lastUnresolvedLineCount <= 0 ? Visibility.Collapsed : Visibility.Visible;
             if (_translationJobs.TryGetValue(_activeWorkspaceIdentity, out var activeJob))
             {
