@@ -254,14 +254,19 @@ namespace BethesdaTrTranslator.Core.Translation
             string cacheScope = TranslationContextProfile.CacheScope(options);
             // Oyunun kendi Türkçesi: modda oyundakiyle aynı İngilizce satır varsa aynı karşılık kullanılır ("Iron Mace" her yerde aynı ad).
             var allSources = entriesList.Select(e => e.OriginalText).Distinct(StringComparer.Ordinal).ToList();
+            // 150.000+ satırda bu bölüm yarım dakika sürer: ekranda ne yapıldığı yazar ve Durdur beklemez.
+            progress?.Report(new TranslationProgressReport { Phase = "[1] Sistem 1 — Çeviri Belleği", Message = "Kayıtlı çeviriler karşılaştırılıyor, yaklaşık yarım dakika sürebilir…", Completed = 0, Total = 1 });
             var referenceMap = _cache.LoadReference(allSources);
+            ct.ThrowIfCancellationRequested();
             foreach (var kv in referenceMap.ToList())
                 if (string.Equals(kv.Key.Trim(), kv.Value.Trim(), StringComparison.Ordinal) || IsUntranslatedEcho(kv.Key, kv.Value) || !(family == GameFamily.OblivionClassic ? TagProtector.IsEngineSafe(kv.Key, kv.Value) || TagProtector.TrustBookLayout(kv.Key, kv.Value) : TagProtector.ValidateTagParity(kv.Key, kv.Value)))
                     referenceMap.Remove(kv.Key);
             // Çeviri hafızasından öğrenilen yazım denetimi: düşmüş Türkçe harf, zaten Türkçe satır, yarım İngilizce çıktı.
             var spelling = await Task.Run(() => new TurkishSpelling(_cache.LoadAllForLanguage(cacheScope).Concat(_cache.LoadReferenceAll())), ct);
+            ct.ThrowIfCancellationRequested();
             var cachedMap = _cache.LoadForSourcesWithOlderScopes(allSources, cacheScope, TranslationContextProfile.CacheScopePrefix(options));
             // Motorun İngilizceyi aynen geri verdiği kayıtlar "çeviri" sayılmaz: çok kelimeli İngilizce satır yeniden çevrilir.
+            ct.ThrowIfCancellationRequested();
             foreach (var kv in cachedMap.ToList())
                 if (IsUntranslatedEcho(kv.Key, kv.Value) || !IsCacheSafe(kv.Key, kv.Value) || spelling.IsHalfEnglish(kv.Key, kv.Value)) cachedMap.Remove(kv.Key);
             // Kısa satır taraması: önbellekteki bilinen kısa-satır hatalarını (mastar, marka adı) otomatik onarır.
@@ -302,6 +307,7 @@ namespace BethesdaTrTranslator.Core.Translation
             Parallel.For(
                 0,
                 entriesList.Count,
+                new ParallelOptions { CancellationToken = ct },
                 () => new LocalPreAnalysisState(),
                 (idx, _, state) =>
                 {
