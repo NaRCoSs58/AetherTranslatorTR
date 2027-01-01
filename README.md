@@ -26,13 +26,13 @@ Arvelion Translator, bilgisayarında kurulu Bethesda oyunlarını bulur; menüle
 |---|:---:|:---:|:---:|
 | Skyrim SE / AE / LE / VR | ✅ | ✅ | ✅ |
 | Fallout 4 (Standart, GOTY, Next-Gen, VR) | ✅ | ✅ | ✅ |
-| Fallout 3 (GOTY) | ✅ | ✅ ¹ | ✅ |
-| Fallout: New Vegas (Ultimate) | ✅ | ✅ ¹ | ✅ |
-| Oblivion (2006) | ✅ | ✅ ¹ | ✅ |
+| Fallout 3 (GOTY) | ✅ | ✅ | ✅ |
+| Fallout: New Vegas (Ultimate) | ✅ | ✅ | ✅ |
+| Oblivion (2006) | ✅ | ✅ | ✅ |
 | Oblivion Remastered | yalnızca tanıma ve sağlık | – | – |
 | Fallout 76 | yalnızca tanıma ve sağlık | – | – |
 
-¹ Aynı sistemi kullanır; en çok Skyrim ve Fallout 4 ile denenmiştir.
+Mod çevirisi en çok Skyrim ve Fallout 4 ile denenmiştir.
 
 ## Ekran görüntüleri
 
