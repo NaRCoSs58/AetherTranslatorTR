@@ -4706,6 +4706,8 @@ namespace BethesdaTrTranslator.App
 
             try
             {
+                // Pencere takılırsa süresi ve adımı ui_donma.log'a yazılır (çeviri başlarken 3-5 sn donma).
+                using var stallWatch = new UiStallWatch(Dispatcher, Path.Combine(_appDataRoot, "ui_donma.log"), () => job.Card.Phase);
                 job.Glossary = await Task.Run(() => CloneGlossary(terms, family));
                 job.Cache = openCache ?? await Task.Run(() => new TranslationCacheDb(Path.Combine(identity, "translation_cache.db")));
                 if (openCache == null)
