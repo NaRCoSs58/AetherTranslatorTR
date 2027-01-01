@@ -161,6 +161,7 @@ namespace BethesdaTrTranslator.App
             EnglishButton.Click += async (_, _) => await FindEnglishAsync();
             EnglishFixButton.Click += async (_, _) => { if (SafeCombo.SelectedItem is Option o && !GameOpen(o, SafeStatus)) await FindEnglishAsync(fix: true); };
             EnglishOpenButton.Click += (_, _) => { if (File.Exists(EnglishFile)) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(EnglishFile) { UseShellExecute = true })?.Dispose(); };
+            LineFixButton.Click += (_, _) => ShowLineFix();
             DriversButton.Click += async (_, _) => await ShowOldDriversAsync();
             FilesButton.Click += async (_, _) => await RunAsync("Oyun dosyaları denetleniyor…", o =>
             {
