@@ -1,6 +1,6 @@
 <div align="center">
 
-# Arvelion Translator
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-koyu.svg"><img src="docs/logo-acik.svg" width="620" alt="Arvelion Translator"></picture></h1>
 
 **Bethesda oyunları ve modları için Türkçe yama stüdyosu**
 
