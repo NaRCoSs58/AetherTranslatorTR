@@ -102,10 +102,10 @@ namespace BethesdaTrTranslator.App
             };
 
             base.OnStartup(e);
-            var splash = SplashScreenHost.Start();
             var mainWindow = new MainWindow();
-            mainWindow.ContentRendered += (_, _) => splash.MainWindowReady();
             MainWindow = mainWindow;
+            // Varsayılan: görev çubuğu hariç bütün ekranı kaplayan pencere, doğrudan ana menü.
+            if (!mainWindow.PrefersNormalWindow) mainWindow.WindowState = WindowState.Maximized;
             global::BethesdaTrTranslator.App.MainWindow.T("show-call");
             mainWindow.Show();
             try { mainWindow.Activate(); } catch (Exception) { }

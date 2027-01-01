@@ -28,6 +28,7 @@ namespace BethesdaTrTranslator.App
         public bool MusicUseLocalFiles { get; init; }
         public bool MusicShuffleEnabled { get; init; }
         public bool MinimizeToTray { get; init; }
+        public bool NormalWindow { get; init; }
         public bool AutoTranslateMods { get; init; }
         public bool AutoEnablePlugins { get; init; } = true;
         public int SeasonTheme { get; init; } = 1;
@@ -57,6 +58,7 @@ namespace BethesdaTrTranslator.App
             public bool MusicUseLocalFiles { get; set; }
             public bool MusicShuffleEnabled { get; set; }
             public bool MinimizeToTray { get; set; }
+            public bool NormalWindow { get; set; }
             public bool AutoTranslateMods { get; set; }
             public bool AutoEnablePlugins { get; set; } = true;
             public int SeasonTheme { get; set; } = 1;
@@ -135,6 +137,7 @@ namespace BethesdaTrTranslator.App
                     MusicUseLocalFiles = stored.MusicUseLocalFiles,
                     MusicShuffleEnabled = stored.MusicShuffleEnabled,
                     MinimizeToTray = stored.MinimizeToTray,
+                    NormalWindow = stored.NormalWindow,
                     AutoTranslateMods = stored.AutoTranslateMods,
                     AutoEnablePlugins = stored.AutoEnablePlugins, SeasonTheme = stored.SeasonTheme
                 };
@@ -155,7 +158,7 @@ namespace BethesdaTrTranslator.App
             string? musicFolderPath = null, bool? musicUseLocalFiles = null,
             bool? musicShuffleEnabled = null, bool? minimizeToTray = null, bool? autoTranslateMods = null,
             bool? autoEnablePlugins = null,
-            int? seasonTheme = null)
+            int? seasonTheme = null, bool? normalWindow = null)
         {
             var previous = Load();
             var stored = new StoredSettings
@@ -180,6 +183,7 @@ namespace BethesdaTrTranslator.App
                 MusicUseLocalFiles = musicUseLocalFiles ?? previous.MusicUseLocalFiles,
                 MusicShuffleEnabled = musicShuffleEnabled ?? previous.MusicShuffleEnabled,
                 MinimizeToTray = minimizeToTray ?? previous.MinimizeToTray,
+                NormalWindow = normalWindow ?? previous.NormalWindow,
                 AutoTranslateMods = autoTranslateMods ?? previous.AutoTranslateMods,
                 AutoEnablePlugins = autoEnablePlugins ?? previous.AutoEnablePlugins,
                 SeasonTheme = seasonTheme ?? previous.SeasonTheme
@@ -213,6 +217,7 @@ namespace BethesdaTrTranslator.App
                 MusicUseLocalFiles = stored.MusicUseLocalFiles,
                 MusicShuffleEnabled = stored.MusicShuffleEnabled,
                 MinimizeToTray = stored.MinimizeToTray,
+                NormalWindow = stored.NormalWindow,
                 AutoTranslateMods = stored.AutoTranslateMods,
                 AutoEnablePlugins = stored.AutoEnablePlugins, SeasonTheme = stored.SeasonTheme
             };

@@ -1615,6 +1615,9 @@
                             <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Görev çubuğu tepsisine gizle" Tag="Kapatınca veya küçültünce tepside çalışmayı sürdürür (sağ tık: Göster / Çıkış). Kapalıyken uygulamadan çıkınca bütün arka plan işleri de sonlanır.">
                                 <CheckBox x:Name="SettingsMinimizeToTrayCheck" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Görev çubuğu tepsisine gizle"/>
                             </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Normal pencerede aç" Tag="Kapalıyken program ekranı kaplayan pencerede açılır.">
+                                <CheckBox x:Name="SettingsNormalWindowCheck" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Normal pencerede aç"/>
+                            </HeaderedContentControl>
                             <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Sözlük ve yedekler" Tag="Özel sözlüğü düzenle, eski yedekleri geri yükle.">
                                 <Button Content="Sözlük &amp; Yedek…" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,5" Click="BtnOpenGlossaryFromSettings_Click"/>
                             </HeaderedContentControl>

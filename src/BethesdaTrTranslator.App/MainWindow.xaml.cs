@@ -268,6 +268,7 @@ namespace BethesdaTrTranslator.App
             ChkEngineFallback.IsChecked = _userSettings.AllowAutomaticFallback;
             SettingsFallbackCheck.IsChecked = _userSettings.AllowAutomaticFallback;
             SettingsMinimizeToTrayCheck.IsChecked = _userSettings.MinimizeToTray;
+            SettingsNormalWindowCheck.IsChecked = _userSettings.NormalWindow;
             SettingsAutoModsCheck.IsChecked = _userSettings.AutoTranslateMods;
             SettingsAutoPluginsCheck.IsChecked = _userSettings.AutoEnablePlugins;
             SettingsSeasonCombo.SelectedIndex = SeasonChoice(_userSettings.SeasonTheme);
@@ -552,12 +553,14 @@ namespace BethesdaTrTranslator.App
             }
         }
 
+        internal bool PrefersNormalWindow => _userSettings.NormalWindow;
+
         private void RestoreFromTray()
         {
             Dispatcher.Invoke(() =>
             {
                 Show();
-                WindowState = WindowState.Normal;
+                WindowState = _userSettings.NormalWindow ? WindowState.Normal : WindowState.Maximized;
                 Activate();
             });
         }
@@ -1113,6 +1116,7 @@ namespace BethesdaTrTranslator.App
             bool tray = SettingsMinimizeToTrayCheck.IsChecked == true, autoMods = SettingsAutoModsCheck.IsChecked == true,
                 autoPlugins = SettingsAutoPluginsCheck.IsChecked == true;
             int season = SettingsSeasonCombo.SelectedIndex;
+            bool normalWindow = SettingsNormalWindowCheck.IsChecked == true, windowChanged = normalWindow != _userSettings.NormalWindow;
             _settingsSaveRunning = true;
             try
             {
@@ -1120,7 +1124,7 @@ namespace BethesdaTrTranslator.App
                     google, azure, azureRegion, qualityIdx, fallback,
                     accent, background, text, font, fontScale, appLang, targetLang,
                     musicFolderPath: musicRoot, musicUseLocalFiles: useLocal,
-                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods, autoEnablePlugins: autoPlugins, seasonTheme: season));
+                    musicShuffleEnabled: shuffle, minimizeToTray: tray, autoTranslateMods: autoMods, autoEnablePlugins: autoPlugins, seasonTheme: season, normalWindow: normalWindow));
             }
             catch (Exception ex)
             {
@@ -1129,6 +1133,7 @@ namespace BethesdaTrTranslator.App
             }
             finally { _settingsSaveRunning = false; }
             if (_isClosing) return;
+            if (windowChanged) WindowState = normalWindow ? WindowState.Normal : WindowState.Maximized;
             StartAutoModTimer();
             ApplyUserAppearance();
             EngineCombo.SelectedIndex = _userSettings.EngineSelectionIndex;
