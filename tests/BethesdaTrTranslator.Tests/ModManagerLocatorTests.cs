@@ -43,6 +43,22 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void Mo2InstanceOfAnotherGameIsNotCounted()
+        {
+            string game = Path.Combine(_root, "game");
+            string other = Path.Combine(_root, "Oblivion");
+            string own = Path.Combine(_root, "Skyrim");
+            Directory.CreateDirectory(other);
+            Directory.CreateDirectory(own);
+            File.WriteAllText(Path.Combine(other, "ModOrganizer.ini"), "[General]\ngameName=Oblivion\ngamePath=@ByteArray(C:\\\\Games\\\\Oblivion)\n");
+            File.WriteAllText(Path.Combine(own, "ModOrganizer.ini"), "[General]\ngameName=Skyrim Special Edition\ngamePath=@ByteArray(" + game.Replace("\\", "\\\\") + ")\n");
+
+            var found = ModManagerLocator.Mo2Instances(Skyrim(), game, new[] { other, own }, Path.Combine(_root, "empty"));
+
+            Assert.Equal(own, Assert.Single(found).Dir);
+        }
+
+        [Fact]
         public void VortexDeploymentManifestDecidesWhichModsAreActive()
         {
             string game = Path.Combine(_root, "game");
