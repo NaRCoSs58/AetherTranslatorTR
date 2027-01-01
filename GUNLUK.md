@@ -12,6 +12,9 @@ Neler eklendi, neler bilerek eklenmedi, sırada ne var. En yeni gün üsttedir. 
 - Çeviri sırasında pencere takılırsa hangi adımda takıldığını kaydetme.
 - Fallout 3 ve New Vegas yazı tiplerinde ç ve ğ işaretlerinin kaybolması düzeltildi.
 
+![Satır düzeltme ekranı](docs/screenshots/satir_duzelt.png)
+![Eski sürücüler](docs/screenshots/eski_suruculer.png)
+
 **Denenmedi**
 - Satır düzeltme ekranındaki Kaydet düğmesi programda denenmedi (birim testi geçti).
 - Sürücü silme yolu denenmedi; yalnız listeleme programda görüldü.
