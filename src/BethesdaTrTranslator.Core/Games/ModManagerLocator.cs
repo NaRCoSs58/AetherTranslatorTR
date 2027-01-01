@@ -103,7 +103,12 @@ namespace BethesdaTrTranslator.Core.Games
                     string modsDir = ResolveDir(kv.GetValueOrDefault("mod_directory"), baseDir) ?? Path.Combine(baseDir, "mods");
                     if (!System.IO.Directory.Exists(modsDir)) continue;
                     string dest = Path.Combine(modsDir, modName);
-                    if (System.IO.Directory.Exists(dest)) return null;
+                    if (System.IO.Directory.Exists(dest))
+                    {
+                        // Yama zaten kurulu: yalnız dosyaları yenilenir, listedeki açık/kapalı durumu ve meta.ini kalır.
+                        UpdateCopy(sourceModDir, dest, pendingRoot);
+                        return dest;
+                    }
                     CopyDir(sourceModDir, dest);
                     string profilesDir = ResolveDir(kv.GetValueOrDefault("profiles_directory"), baseDir) ?? Path.Combine(baseDir, "profiles");
                     string modlist = Path.Combine(profilesDir, kv.GetValueOrDefault("selected_profile") ?? "Default", "modlist.txt");
@@ -120,6 +125,49 @@ namespace BethesdaTrTranslator.Core.Games
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             return null;
+        }
+
+        /// <summary>Mod yöneticisindeki kopyayı yeni çıktıyla günceller; değişen her dosyanın eskisi önce yedeklenir.</summary>
+        internal static void UpdateCopy(string source, string dest, string? backupRoot = null)
+        {
+            string backup = Path.Combine(backupRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolder),
+                "ModBackups", DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + "_yonetici_kopyasi");
+            foreach (string file in System.IO.Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            {
+                string rel = Path.GetRelativePath(source, file), target = Path.Combine(dest, rel);
+                if (rel.Equals("meta.ini", StringComparison.OrdinalIgnoreCase)) continue;
+                byte[] bytes = File.ReadAllBytes(file);
+                if (File.Exists(target))
+                {
+                    if (File.ReadAllBytes(target).AsSpan().SequenceEqual(bytes)) continue;
+                    System.IO.Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(backup, rel))!);
+                    File.Copy(target, Path.Combine(backup, rel), true);
+                }
+                System.IO.Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                Deployment.LinkSafe.Write(target, bytes);
+            }
+        }
+
+        /// <summary>Yama Vortex'e daha önce kurulduysa hazırlık klasöründeki kopyası da yenilenir.</summary>
+        public static int UpdateVortexCopies(GameProfile profile, string installPath, string sourceModDir, string modName)
+        {
+            int n = 0;
+            try
+            {
+                foreach (string staging in VortexStagingCandidates(profile, ReadVortexDeployment(installPath)).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    if (!System.IO.Directory.Exists(staging)) continue;
+                    foreach (string dir in System.IO.Directory.GetDirectories(staging))
+                    {
+                        string name = Path.GetFileName(dir);
+                        if (!name.Equals(modName, StringComparison.OrdinalIgnoreCase) && !name.StartsWith(modName + "-", StringComparison.OrdinalIgnoreCase)) continue;
+                        UpdateCopy(sourceModDir, dir);
+                        n++;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
+            return n;
         }
 
         internal static void AddToMo2List(string modlist, string modName)

@@ -420,7 +420,9 @@ namespace BethesdaTrTranslator.Core.Deployment
                 {
                     string zipPath = CreateModPackageZip(targetModParent, modName, generatedDict, profile);
                     result.ZipPath = zipPath;
-                    if (options.AddToManager == "Vortex")
+                    if (options.AddToManager == "Vortex" && Games.ModManagerLocator.UpdateVortexCopies(profile, gameInstallPath, modRoot, modName) > 0)
+                        result.InstalledToVortex = true;
+                    else if (options.AddToManager == "Vortex")
                         result.InstalledToVortex = Games.ModManagerLocator.TryCopyZipToVortexDownloads(profile, zipPath);
 
                 }
@@ -837,7 +839,9 @@ try {
                     }
 
                     // Atomic write via staging temp file so existing files are never half-written
-                    LinkSafe.Write(fullPath, kv.Value);
+                    string tmpPath = fullPath + ".aether_tmp";
+                    File.WriteAllBytes(tmpPath, kv.Value);
+                    File.Move(tmpPath, fullPath, overwrite: true);
                     int current = Interlocked.Increment(ref done);
 
                     if (progress != null && (current % 10 == 0 || current == files.Count))

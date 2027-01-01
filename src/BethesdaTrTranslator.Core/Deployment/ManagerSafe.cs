@@ -50,8 +50,48 @@ namespace BethesdaTrTranslator.Core.Deployment
         public const string FileName = "bekleyen_isler.json";
         private static readonly object Gate = new();
 
-        /// <summary>Kind "plugins": Source = çıktı klasörü, Target = oyun klasörü. Kind "mo2": Source = mod adı, Target = modlist.txt.</summary>
-        public sealed record Item(string Kind, string Source, string Target, GameType Game);
+        /// <summary>
+        /// Kind "plugins": Source = çıktı klasörü, Target = oyun klasörü. Kind "mo2": Source = mod adı, Target = modlist.txt.
+        /// Kind "mods": Source = çıktı klasörü, Target = yedek klasörü, Files = yazılacak mod dosyaları.
+        /// </summary>
+        public sealed record Item(string Kind, string Source, string Target, GameType Game)
+        {
+            public List<ModInPlaceTarget>? Files { get; init; }
+            /// <summary>Kuyruğa girerken hedeflerin özeti; oyun ya da mod güncellendiyse eski çıktı üstüne yazılmaz.</summary>
+            public Dictionary<string, string>? Hashes { get; init; }
+        }
+
+        public static void AddPlugins(string root, string output, string install, GameType game)
+        {
+            string data = Path.Combine(install, "Data");
+            var targets = Directory.EnumerateFiles(output, "*", SearchOption.AllDirectories)
+                .Select(f => Path.Combine(data, Path.GetRelativePath(output, f)));
+            Add(root, new Item("plugins", output, install, game) { Hashes = Hash(targets) });
+        }
+
+        public static void AddMods(string root, string output, string backupRoot, List<ModInPlaceTarget> files, GameType game) =>
+            Add(root, new Item("mods", output, backupRoot, game) { Files = files, Hashes = Hash(files.Select(f => f.TargetPath)) });
+
+        /// <summary>Doğrudan kurulum başarılı olunca aynı oyunun bekleyen eski işi düşer.</summary>
+        public static void Cancel(string root, string kind, string target)
+        {
+            lock (Gate)
+            {
+                var items = Load(root);
+                var left = items.Where(i => !(i.Kind == kind && i.Target.Equals(target, StringComparison.OrdinalIgnoreCase))).ToList();
+                if (left.Count != items.Count) Save(root, left);
+            }
+        }
+
+        private static Dictionary<string, string> Hash(IEnumerable<string> files) =>
+            files.Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, Sha);
+
+        private static string Sha(string file)
+        {
+            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return Convert.ToHexString(sha.ComputeHash(stream));
+        }
 
         public static IReadOnlyList<Item> Load(string root)
         {
@@ -66,7 +106,7 @@ namespace BethesdaTrTranslator.Core.Deployment
             lock (Gate)
             {
                 var items = Load(root).Where(i => !(i.Kind == item.Kind && i.Target.Equals(item.Target, StringComparison.OrdinalIgnoreCase)
-                    && (i.Kind != "mo2" || i.Source == item.Source))).ToList();
+                    && ((i.Kind != "mo2" && i.Kind != "mods") || i.Source == item.Source))).ToList();
                 items.Add(item);
                 Save(root, items);
             }
@@ -85,12 +125,24 @@ namespace BethesdaTrTranslator.Core.Deployment
                     try
                     {
                         string process = item.Kind == "mo2" ? "ModOrganizer"
+                            : item.Game is GameType.SkyrimSE or GameType.SkyrimVR ? "Skyrim" + (item.Game == GameType.SkyrimVR ? "VR" : "SE")
+                            : item.Game == GameType.SkyrimLE ? "TESV" : item.Game is GameType.Fallout4 ? "Fallout4"
+                            : item.Game == GameType.Fallout4VR ? "Fallout4VR" : item.Game == GameType.Fallout76 ? "Fallout76"
                             : item.Game == GameType.Fallout3 ? "Fallout3" : item.Game == GameType.FalloutNV ? "FalloutNV" : "Oblivion";
                         if (isRunning(process)) continue;
-                        if (item.Kind == "mo2")
+                        if (item.Hashes != null && item.Hashes.Any(h => !File.Exists(h.Key) || Sha(h.Key) != h.Value))
+                            done.Add("Bekleyen yama kurulmadı: dosyalar bu arada değişmiş, yeniden çevirin.");
+                        else if (item.Kind == "mo2")
                         {
                             if (File.Exists(item.Target)) ModManagerLocator.AddToMo2List(item.Target, item.Source);
                             done.Add($"{item.Source} Mod Organizer listesine eklendi.");
+                        }
+                        else if (!Directory.Exists(item.Source))
+                            done.Add("Bekleyen yama kurulmadı: çeviri çıktısı silinmiş, yeniden çevirin.");
+                        else if (item.Kind == "mods")
+                        {
+                            var applied = ModInPlaceWriter.Apply(item.Files!, item.Target, item.Game);
+                            done.Add($"Bekleyen mod çevirisi yazıldı: {applied.Replaced + applied.Created} dosya.");
                         }
                         else
                         {
@@ -102,7 +154,8 @@ namespace BethesdaTrTranslator.Core.Deployment
                                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
                                 { log?.Invoke("Menü resimleri Türkçeleştirilemedi: " + ex.Message); }
                             }
-                            else done.Add("Bekleyen yama kurulamadı: " + result.Error);
+                            else if (result.Error.StartsWith("Yasak", StringComparison.Ordinal)) done.Add(result.Error);
+                            else { log?.Invoke(result.Error); continue; } // geçici kilit: iş kuyrukta kalır
                         }
                         items.Remove(item);
                     }

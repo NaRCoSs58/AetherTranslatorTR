@@ -181,6 +181,7 @@ namespace BethesdaTrTranslator.App
         /// <summary>Oyun ya da mod yöneticisi kapanınca bekleyen işleri tamamlar.</summary>
         private async Task RunPendingWorkAsync()
         {
+            if (_translationJobs.Count > 0 || _autoModRunning) return; // süren işle aynı dosyaya yazılmasın
             _pendingTimer.Stop();
             try
             {
@@ -188,6 +189,7 @@ namespace BethesdaTrTranslator.App
                     BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning));
                 if (done.Count > 0) ShowSystemNotice("Arvelion Translator", string.Join(" ", done));
             }
+            catch (Exception ex) { BethesdaTrTranslator.Core.Diagnostics.CrashLogWriter.TryWrite(ex, "PendingWork"); } // zamanlayıcı hatası programı düşürmesin
             finally { _pendingTimer.Start(); }
         }
 
@@ -3898,6 +3900,15 @@ namespace BethesdaTrTranslator.App
         private ModInPlaceResult ApplyModTranslationInPlace(List<DiscoveredPlugin> plugins, string outputFolder, GameProfile profile, string installPath, ModOriginalSession? originals, string narration)
         {
             var targets = ModInPlaceWriter.Plan(plugins, outputFolder, System.IO.Path.Combine(installPath, "Data"));
+            if (profile.ExecutableNames.Any(e => BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsProcessRunning(System.IO.Path.GetFileNameWithoutExtension(e))))
+            {
+                // Oyun açıkken mod dosyaları kilitli: hepsi birlikte, oyun kapanınca yazılır.
+                PendingWork.AddMods(_appDataRoot, outputFolder, ModBackupRoot, targets, profile.GameType);
+                originals?.Dispose();
+                var waiting = new ModInPlaceResult();
+                waiting.Messages.Add("Oyun açık; mod dosyaları oyun kapanınca kendiliğinden yazılacak.");
+                return waiting;
+            }
             var applied = ModInPlaceWriter.Apply(targets, ModBackupRoot, profile.GameType);
             originals?.Dispose();
             BethesdaTrTranslator.Core.Automation.ModAutoTranslator.RecordManual(profile, plugins, targets, applied, _appDataRoot, narration);
@@ -4952,7 +4963,7 @@ namespace BethesdaTrTranslator.App
                     string[] procs = profile.GameType == GameType.Fallout3 ? new[] { "Fallout3" } : profile.GameType == GameType.FalloutNV ? new[] { "FalloutNV" } : new[] { "Oblivion" };
                     if (procs.Any(p => System.Diagnostics.Process.GetProcessesByName(p).Length > 0))
                     {
-                        PendingWork.Add(_appDataRoot, new PendingWork.Item("plugins", result.Deployment.OutputFolder!, game.InstallPath, profile.GameType));
+                        PendingWork.AddPlugins(_appDataRoot, result.Deployment.OutputFolder!, game.InstallPath, profile.GameType);
                         pluginInstall = new PluginInstallResult { Error = "Oyun açık; kapanınca yama kendiliğinden kurulacak." };
                     }
                     else
@@ -4960,6 +4971,7 @@ namespace BethesdaTrTranslator.App
                             m => AppendTranslationJobLog(job, m), profile.GameType));
                     if (pluginInstall.Success)
                     {
+                        PendingWork.Cancel(_appDataRoot, "plugins", game.InstallPath);
                         // Menü dosyalarına ve resimlere gömülü yazılar eklentilerle birlikte Türkçeleşsin.
                         try { await Task.Run(() => BethesdaTrTranslator.Core.Automation.GamebryoMenuLocalizer.Run(profile, game.InstallPath, _appDataRoot, m => AppendTranslationJobLog(job, m))); }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)

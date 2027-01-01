@@ -57,7 +57,49 @@ public class ManagerSafeTests
     }
 
     [Fact]
-    public void PluginInstall_RunsWhenTheGameCloses()
+    public void PendingInstall_IsDropped_WhenTheTargetChanged()
+    {
+        var (dir, output, game, target) = Pending();
+        File.WriteAllText(target, "update");
+
+        Assert.Single(PendingWork.RunDue(dir, _ => false));
+        Assert.Equal("update", File.ReadAllText(target));
+        Assert.Empty(PendingWork.Load(dir));
+        Directory.Delete(dir, true);
+    }
+
+    [Fact]
+    public void PendingInstall_StaysQueued_WhileTheFileIsLocked()
+    {
+        var (dir, _, _, target) = Pending();
+        using (new FileStream(target, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
+        {
+            PendingWork.RunDue(dir, _ => false);
+            Assert.Single(PendingWork.Load(dir));
+        }
+        Directory.Delete(dir, true);
+    }
+
+    [Fact]
+    public void ExistingManagerCopy_IsUpdated_AndMetaIniKept()
+    {
+        string dir = Temp(), source = Path.Combine(dir, "src"), dest = Path.Combine(dir, "mo2mod");
+        Directory.CreateDirectory(source);
+        Directory.CreateDirectory(dest);
+        File.WriteAllText(Path.Combine(source, "a.esp"), "yeni");
+        File.WriteAllText(Path.Combine(source, "meta.ini"), "bizim");
+        File.WriteAllText(Path.Combine(dest, "a.esp"), "eski");
+        File.WriteAllText(Path.Combine(dest, "meta.ini"), "mo2");
+
+        ModManagerLocator.UpdateCopy(source, dest, dir);
+
+        Assert.Equal("yeni", File.ReadAllText(Path.Combine(dest, "a.esp")));
+        Assert.Equal("mo2", File.ReadAllText(Path.Combine(dest, "meta.ini")));
+        Assert.Single(Directory.GetFiles(Path.Combine(dir, "ModBackups"), "a.esp", SearchOption.AllDirectories));
+        Directory.Delete(dir, true);
+    }
+
+    private static (string Dir, string Output, string Game, string Target) Pending()
     {
         string dir = Temp(), output = Path.Combine(dir, "out"), game = Path.Combine(dir, "game");
         Directory.CreateDirectory(output);
@@ -65,7 +107,14 @@ public class ManagerSafeTests
         File.WriteAllText(Path.Combine(output, "Mod.esp"), "turkce");
         string target = Path.Combine(game, "Data", "Mod.esp");
         File.WriteAllText(target, "english");
-        PendingWork.Add(dir, new PendingWork.Item("plugins", output, game, GameType.FalloutNV));
+        PendingWork.AddPlugins(dir, output, game, GameType.FalloutNV);
+        return (dir, output, game, target);
+    }
+
+    [Fact]
+    public void PluginInstall_RunsWhenTheGameCloses()
+    {
+        var (dir, _, _, target) = Pending();
 
         Assert.Empty(PendingWork.RunDue(dir, p => p == "FalloutNV"));
         Assert.Equal("english", File.ReadAllText(target));
