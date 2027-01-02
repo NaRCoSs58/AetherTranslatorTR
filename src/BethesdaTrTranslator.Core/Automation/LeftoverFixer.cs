@@ -42,11 +42,41 @@ namespace BethesdaTrTranslator.Core.Automation
             if (ModAutoTranslator.IsGameRunning(profile)) return null;
             string file = StampFile(profile, appDataRoot);
             if (File.Exists(file) && File.ReadAllText(file) == Stamp(installPath)) return null;
+            RepairMaps(profile, installPath, appDataRoot);
             var result = Apply(profile, installPath, Read(profile, installPath, extraFolders, appDataRoot, ct), appDataRoot);
             if (ModAutoTranslator.IsGameRunning(profile)) return result;
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllText(file, Stamp(installPath));
             return result;
+        }
+
+        /// <summary>
+        /// Eski sürümlerin kurduğu çevirilerde dünya tablosu kaymış olabilir (harita gri ve boş görünür). Fallout 3, New Vegas ve
+        /// Oblivion'da yedek alıp düzeltir; doğru dosyaya dokunmaz. Düzeltilen dosya sayısını döndürür.
+        /// </summary>
+        public static int RepairMaps(GameProfile profile, string installPath, string appDataRoot)
+        {
+            if (profile.GameType is not (GameType.Fallout3 or GameType.FalloutNV or GameType.OblivionClassic)) return 0;
+            string data = Path.Combine(installPath, "Data"), backup = Path.Combine(appDataRoot, "ModLedger", "kalanlar_yedek", $"Harita_{profile.GameType}_{DateTime.Now:yyyyMMdd_HHmmss}");
+            if (!Directory.Exists(data)) return 0;
+            int files = 0;
+            foreach (string file in Directory.EnumerateFiles(data).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".esm" or ".esp").ToList())
+            {
+                if (ModAutoTranslator.IsGameRunning(profile)) break;
+                try
+                {
+                    byte[] old = File.ReadAllBytes(file), fixedBytes = (byte[])old.Clone();
+                    if (PluginRecordCodec.RepairWorldOffsets(fixedBytes, profile.GameType) == 0) continue;
+                    PluginRecordCodec.VerifyPluginBinaryIntegrity(fixedBytes, profile.GameType);
+                    Directory.CreateDirectory(backup);
+                    File.WriteAllBytes(Path.Combine(backup, Path.GetFileName(file)), old);
+                    ModInPlaceWriter.WriteInPlace(file, fixedBytes);
+                    PatchGuard.RecordRewrite(appDataRoot, file, old, fixedBytes);
+                    files++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { }
+            }
+            return files;
         }
 
         public static LeftoverResult Apply(GameProfile profile, string installPath, RemainingEnglishReport report, string appDataRoot, IProgress<string>? log = null)

@@ -91,7 +91,8 @@ namespace BethesdaTrTranslator.Core.Games
             string cat = Cat(meta);
             if (translationPack && lang == ModTextLanguage.Turkish && !HasInterfaceTextSources(plugins))
                 return Skip("ZATEN TÜRKÇE (ÇEVİRİ MODU)", $"Bu mod bir çeviri/dil paketi ({meta.Reason}) ve metinleri zaten Türkçe; tekrar çevrilmez.");
-            if (translationPack && lang != ModTextLanguage.Turkish)
+            // Modun yazısı İngilizce çeviri paketinden geliyorsa oyuncunun gördüğü metin odur; paket çevrilir (VIGILANT, 02.01).
+            if (translationPack && lang != ModTextLanguage.Turkish && lang != ModTextLanguage.English)
                 return Skip("ÇEVİRİ MODU — ATLANDI", $"Bu mod başka bir dilin çeviri/dil paketi ({meta.Reason}); asıl mod çevrilir, bu paket atlanır.");
             bool menuText = looseMenuText || HasInterfaceTextSources(plugins);
             if (lang == ModTextLanguage.NoText && !menuText && meta.IsNonTextCategory)

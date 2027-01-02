@@ -9,6 +9,7 @@ using Xunit;
 
 namespace BethesdaTrTranslator.Tests
 {
+    [Collection("oyun sureci")] // oyun açık mı denetimi ortak ve değiştirilebilir; bu testler aynı anda koşmaz
     public sealed class PerformanceTests : IDisposable
     {
         private readonly string _root = Path.Combine(Path.GetTempPath(), "aether_perf_" + Guid.NewGuid().ToString("N"));

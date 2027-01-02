@@ -10,6 +10,7 @@ using Xunit;
 
 namespace BethesdaTrTranslator.Tests
 {
+    [Collection("oyun sureci")] // oyun açık mı denetimi ortak ve değiştirilebilir; bu testler aynı anda koşmaz
     public sealed class LeftoverTests
     {
         private static LeftoverRules Rules(char code = 'F') => new(new[] { "F=\tMetal Scrap\tHurda Metal", "F~\tReactor şu anda\tReaktör şu anda", "S~\tKing\tKral", "*!\tPiper Wright" }, code);

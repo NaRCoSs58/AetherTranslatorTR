@@ -10,6 +10,7 @@ using Xunit;
 namespace BethesdaTrTranslator.Tests
 {
     /// <summary>Çeviri dosyayı kaydırınca dünya kaydındaki hücre yerleri de güncellenmeli; yoksa harita gri ve boş kalır.</summary>
+    [Collection("oyun sureci")]
     public class WorldOffsetTests
     {
         private static byte[] Join(params byte[][] parts) => parts.SelectMany(p => p).ToArray();
@@ -92,6 +93,34 @@ namespace BethesdaTrTranslator.Tests
             foreach (int entry in new[] { 0, 1, 3 }) BitConverter.GetBytes(BitConverter.ToInt32(file, table + entry * 4) - 365).CopyTo(file, table + entry * 4);
             Assert.Equal(3, PluginRecordCodec.RepairWorldOffsets(file, GameType.FalloutNV));
             Assert.Equal(good, file);
+        }
+
+        [Fact]
+        public void OldInstallationWithAStaleTableIsRepairedOnceWithABackup()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "aether_harita_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string data = Path.Combine(root, "oyun", "Data"), file = Path.Combine(data, "FalloutNV.esm"), app = Path.Combine(root, "uygulama");
+                Directory.CreateDirectory(data);
+                byte[] good = Plugin(24), stale = good.ToArray();
+                int table = Find(stale, "OFST", 0) + 6;
+                BitConverter.GetBytes(BitConverter.ToInt32(stale, table) + 12).CopyTo(stale, table);
+                File.WriteAllBytes(file, stale);
+                var date = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                File.SetLastWriteTimeUtc(file, date);
+                var profile = BethesdaTrTranslator.Core.Games.GameCatalog.GetByType(GameType.FalloutNV);
+
+                int repaired = BethesdaTrTranslator.Core.Automation.LeftoverFixer.RepairMaps(profile, Path.Combine(root, "oyun"), app);
+                if (BethesdaTrTranslator.Core.Automation.ModAutoTranslator.IsGameRunning(profile)) return;
+
+                Assert.Equal(1, repaired);
+                Assert.Equal(good, File.ReadAllBytes(file));
+                Assert.Equal(date, File.GetLastWriteTimeUtc(file));
+                Assert.Equal(stale, File.ReadAllBytes(Directory.GetFiles(Path.Combine(app, "ModLedger"), "FalloutNV.esm", SearchOption.AllDirectories).Single()));
+                Assert.Equal(0, BethesdaTrTranslator.Core.Automation.LeftoverFixer.RepairMaps(profile, Path.Combine(root, "oyun"), app));
+            }
+            finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         }
     }
 }
