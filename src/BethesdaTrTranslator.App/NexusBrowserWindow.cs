@@ -2,6 +2,7 @@
 using BethesdaTrTranslator.Core;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -129,6 +130,16 @@ public sealed class NexusBrowserWindow : Window
     {
         try
         {
+            if (OneClick(uri) is { } vortex)
+            {
+                // Vortex'e "indir ve kur" denir; Vortex'in ayarı değişmez.
+                var start = new ProcessStartInfo(vortex);
+                start.ArgumentList.Add("-i");
+                start.ArgumentList.Add(uri);
+                Process.Start(start)?.Dispose();
+                _status.Text = "Vortex indirip kuracak.";
+                return;
+            }
             Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
             _status.Text = "İndirme Vortex/Mod Yöneticisi'ne gönderildi.";
         }
@@ -136,6 +147,20 @@ public sealed class NexusBrowserWindow : Window
         {
             _status.Text = "nxm bağlantısını açacak bir mod yöneticisi (Vortex/MO2) kayıtlı değil.";
         }
+    }
+
+    /// <summary>
+    /// Tek tık kurulum yalnız nxm bağlantıları Vortex'e kayıtlıysa, tek mod dosyasında ve oyun kapalıyken yapılır.
+    /// Koleksiyonda, MO2'de ya da oyun açıkken bağlantı eskisi gibi yöneticiye bırakılır.
+    /// </summary>
+    private static string? OneClick(string uri)
+    {
+        if (!uri.Contains("/mods/", StringComparison.OrdinalIgnoreCase) || uri.Contains('"')) return null;
+        string? handler = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(@"nxm\shell\open\command")?.GetValue(null) as string;
+        if (handler == null || !handler.Contains("Vortex.exe", StringComparison.OrdinalIgnoreCase)) return null;
+        string[] games = { "SkyrimSE", "TESV", "Fallout4", "FalloutNV", "Fallout3", "Oblivion", "Fallout76" };
+        if (games.Any(g => Process.GetProcessesByName(g).Length > 0)) return null;
+        return BethesdaTrTranslator.Core.Games.VortexBridge.VortexExe();
     }
 
     private static Button Btn(string text, RoutedEventHandler click)

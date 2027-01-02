@@ -610,6 +610,7 @@
                                             </StackPanel>
                                         </Button>
                                         <Button x:Name="BtnOpenMusicPortal" Content="Müzik" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="12" Margin="0,0,8,0" Click="BtnOpenMusicDrawer_Click" ToolTip="Oyun müzik çalarını aç"/>
+                                        <Button x:Name="BtnLanguagePortal" Content="🌐 Dil / Language" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="12" Margin="0,0,8,0" Click="BtnLanguage_Click" ToolTip="Program dilini değiştir"/>
                                         <Button x:Name="BtnOpenSettingsPortal" Style="{StaticResource CogSettingsButton}"
                                                 Padding="8,6" Click="BtnOpenSettings_Click" ToolTip="Ayarlar">
                                             <Path Data="M12,1.5 L13.8,1.5 L14.4,4.1 A7.8,7.8 0 0 1 16.5,5.0 L18.8,3.6 L20.4,5.2 L19.0,7.5 A7.8,7.8 0 0 1 19.9,9.6 L22.5,10.2 L22.5,13.8 L19.9,14.4 A7.8,7.8 0 0 1 19.0,16.5 L20.4,18.8 L18.8,20.4 L16.5,19.0 A7.8,7.8 0 0 1 14.4,19.9 L13.8,22.5 L10.2,22.5 L9.6,19.9 A7.8,7.8 0 0 1 7.5,19.0 L5.2,20.4 L3.6,18.8 L5.0,16.5 A7.8,7.8 0 0 1 4.1,14.4 L1.5,13.8 L1.5,10.2 L4.1,9.6 A7.8,7.8 0 0 1 5.0,7.5 L3.6,5.2 L5.2,3.6 L7.5,5.0 A7.8,7.8 0 0 1 9.6,4.1 L10.2,1.5 Z M12,8.2 A3.8,3.8 0 1 0 12,15.8 A3.8,3.8 0 1 0 12,8.2 Z"
@@ -950,8 +951,9 @@
 
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="274"/>
-                            <ColumnDefinition Width="*"/>
+                            <!-- Pencere büyüyünce fazlalık iki sütuna da dağılır -->
+                            <ColumnDefinition Width="274*" MinWidth="274" MaxWidth="400"/>
+                            <ColumnDefinition Width="906*"/>
                         </Grid.ColumnDefinitions>
 
                         <!-- OPEN-EDGE FLOATING HUD LEFT RAIL (ZERO CLUNKY DOUBLE BOXES!) -->
@@ -1603,14 +1605,10 @@
                                 <ScrollViewer Style="{StaticResource SettingsPage}"><StackPanel>
                             <TextBlock Text="Genel" Style="{StaticResource SettingsPageTitle}"/>
                             <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Uygulama dili" Tag="Program menülerinin dili.">
-                                <ComboBox x:Name="ApplicationLanguageCombo" SelectedIndex="0" Height="32" AutomationProperties.Name="Uygulama dili">
-                                    <ComboBoxItem Content="Türkçe (tr-TR)"/>
-                                </ComboBox>
+                                <ComboBox x:Name="ApplicationLanguageCombo" Height="32" AutomationProperties.Name="Uygulama dili"/>
                             </HeaderedContentControl>
                             <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Çeviri hedef dili" Tag="Oyun ve mod metinleri bu dile çevrilir.">
-                                <ComboBox x:Name="TargetLanguageCombo" SelectedIndex="0" Height="32" AutomationProperties.Name="Çeviri hedef dili">
-                                    <ComboBoxItem Content="Türkçe (tr-TR)"/>
-                                </ComboBox>
+                                <ComboBox x:Name="TargetLanguageCombo" Height="32" AutomationProperties.Name="Çeviri hedef dili"/>
                             </HeaderedContentControl>
                             <HeaderedContentControl Style="{StaticResource SettingsRow}" Header="Görev çubuğu tepsisine gizle" Tag="Kapatınca veya küçültünce tepside çalışmayı sürdürür (sağ tık: Göster / Çıkış). Kapalıyken uygulamadan çıkınca bütün arka plan işleri de sonlanır.">
                                 <CheckBox x:Name="SettingsMinimizeToTrayCheck" IsChecked="False" Style="{StaticResource SettingsSwitch}" AutomationProperties.Name="Görev çubuğu tepsisine gizle"/>

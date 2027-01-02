@@ -215,6 +215,7 @@ namespace BethesdaTrTranslator.App
             _cacheDatabases["portal"] = _cacheDb;
             _userSettingsStore = new UserSettingsStore(Path.Combine(_appDataRoot, "user_settings.json"));
             _userSettings = _userSettingsStore.Load();
+            StartLanguage();
             _musicShuffleEnabled = _userSettings.MusicShuffleEnabled;
             _musicService = new GameMusicService(_appDataRoot, AppDomain.CurrentDomain.BaseDirectory);
             if (!string.IsNullOrWhiteSpace(_userSettings.MusicFolderPath))
@@ -556,8 +557,8 @@ namespace BethesdaTrTranslator.App
                 System.Drawing.Icon? icon = null;
                 try { icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? string.Empty); } catch { }
                 var menu = new System.Windows.Forms.ContextMenuStrip();
-                menu.Items.Add("Göster", null, (_, _) => RestoreFromTray());
-                menu.Items.Add("Çıkış", null, (_, _) =>
+                menu.Items.Add(UiLanguage.T("Göster"), null, (_, _) => RestoreFromTray());
+                menu.Items.Add(UiLanguage.T("Çıkış"), null, (_, _) =>
                 {
                     _exitFromTray = true;
                     Dispatcher.Invoke(Close);
@@ -1095,6 +1096,7 @@ namespace BethesdaTrTranslator.App
             SettingsMusicShuffleEnabled.IsChecked = _musicShuffleEnabled;
             _syncingMusicShuffleSetting = false;
             UpdateMusicUi();
+            FillLanguageLists();
             PanelSettingsOverlay.Visibility = Visibility.Visible;
         }
 
@@ -1131,7 +1133,7 @@ namespace BethesdaTrTranslator.App
             string accent = _accentColorHex, background = _backgroundColorHex, text = _textColorHex;
             string font = ThemeFontCombo.SelectedIndex == 0 ? "Theme" : (ThemeFontCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Theme";
             double fontScale = ThemeFontScaleSlider.Value;
-            string appLang = _userSettings.ApplicationLanguageCode, targetLang = _userSettings.TargetLanguageCode;
+            string appLang = PickedLanguage(ApplicationLanguageCombo, _userSettings.ApplicationLanguageCode), targetLang = PickedLanguage(TargetLanguageCombo, _userSettings.TargetLanguageCode);
             bool useLocal = SettingsMusicUseLocalFiles.IsChecked == true, shuffle = _musicShuffleEnabled;
             bool tray = SettingsMinimizeToTrayCheck.IsChecked == true, autoMods = SettingsAutoModsCheck.IsChecked == true,
                 autoPlugins = SettingsAutoPluginsCheck.IsChecked == true;
@@ -1154,6 +1156,7 @@ namespace BethesdaTrTranslator.App
             }
             finally { _settingsSaveRunning = false; }
             if (_isClosing) return;
+            UiLanguage.Use(_userSettings.ApplicationLanguageCode);
             if (windowChanged) WindowState = normalWindow ? WindowState.Normal : WindowState.Maximized;
             StartAutoModTimer();
             ApplyUserAppearance();
@@ -3428,7 +3431,8 @@ namespace BethesdaTrTranslator.App
             await Task.Delay(2500);
             await CaptureAsync("01c_performans.png");
             var places = new System.Text.StringBuilder();
-            for (int view = 0; view < 3; view++)
+            // Gösterge gerçek ekranın köşesinde açılır; yalnız klasör adı "gosterge" ile bitiyorsa çizilir.
+            for (int view = 0; view < 3 && outputDir.EndsWith("gosterge", StringComparison.OrdinalIgnoreCase); view++)
             {
                 var overlay = new FpsOverlay();
                 overlay.Configure((OverlayView)view, (OverlayCorner)(view + 1));
@@ -3474,6 +3478,15 @@ namespace BethesdaTrTranslator.App
             ApplyTranslationFeatureVisibility(GameFamily.Skyrim);
             UpdateLayout();
             await CaptureAsync("02_skyrim_quest_ui.png");
+            var (keepWidth, keepHeight) = (Width, Height);
+            foreach (int wide in new[] { 1536, 1920 })
+            {
+                (Width, Height) = (wide, wide == 1536 ? 824 : 1040);
+                await Task.Delay(500);
+                await CaptureAsync($"02_skyrim_{wide}.png");
+            }
+            (Width, Height) = (keepWidth, keepHeight);
+            await Task.Delay(300);
 
             ApplyVisualTheme(AppVisualMode.OblivionClassic, animate: false);
             ApplyTranslationFeatureVisibility(GameFamily.OblivionClassic);
@@ -4106,7 +4119,7 @@ namespace BethesdaTrTranslator.App
                 profile.GameType,
                 () => MissingModFinder.Find(profile, installPath,
                     ModManagerLocator.Discover(profile, installPath, _extraModFolders.ToList(), includeDisabled: true)))
-            { Owner = this, InstallPath = installPath, AppDataRoot = _appDataRoot, Profile = profile };
+            { Owner = this, InstallPath = installPath, AppDataRoot = _appDataRoot, Profile = profile, ExtraModFolders = () => PerfPanel.ExtraModFolders?.Invoke(installPath) };
             win.Show();
         }
 
@@ -4653,6 +4666,7 @@ namespace BethesdaTrTranslator.App
         /// <summary>Çeviriyi sıraya koyar. En fazla 3 oyun: biri çalışır, ötekiler geliş sırasıyla kendiliğinden başlar.</summary>
         private async Task StartTranslationAsync(bool modsOnly, ModFollowUp? followUp)
         {
+            if (followUp == null && TargetNotReady()) return;
             if (followUp == null && (_currentGame?.Found != true || _currentGame.Profile == null))
             {
                 MessageBox.Show("Önce oyunu tespit edin veya 'Klasör Seç' ile oyun klasörünü seçin.", "Oyun Seçilmedi", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -5466,7 +5480,7 @@ namespace BethesdaTrTranslator.App
             while (_pendingLog.TryDequeue(out var item))
             {
                 any = true;
-                _logLines.Enqueue($"[{item.Time:HH:mm:ss}] {item.Message}");
+                _logLines.Enqueue($"[{item.Time:HH:mm:ss}] {UiLanguage.T(item.Message)}"); // dosyada Türkçe kalır
                 if (!string.IsNullOrWhiteSpace(item.Path))
                     fileLines.Add((item.Path!, $"[{item.Time:O}] {item.Message}{Environment.NewLine}"));
             }

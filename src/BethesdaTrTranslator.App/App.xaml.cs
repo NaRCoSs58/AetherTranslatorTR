@@ -19,6 +19,8 @@ namespace BethesdaTrTranslator.App
     {
         /// <summary>Yalnız ekran görüntüsü alınır; oyunlara ve arka plan işlerine dokunulmaz.</summary>
         internal static bool IsPreview { get; private set; }
+        /// <summary>Önizlemenin dili: --ui-lang ru; Windows dili gibi davranması için --ui-lang windows:de.</summary>
+        internal static string PreviewLanguage { get; private set; } = "tr";
 
         private Mutex? _instanceMutex;
         private bool _ownsMutex;
@@ -48,14 +50,21 @@ namespace BethesdaTrTranslator.App
             if (!string.IsNullOrWhiteSpace(previewOutDir))
             {
                 IsPreview = true;
+                int lang = Array.IndexOf(e.Args, "--ui-lang");
+                if (lang >= 0 && lang + 1 < e.Args.Length)
+                {
+                    PreviewLanguage = e.Args[lang + 1];
+                    if (PreviewLanguage.StartsWith("windows:")) { UiLanguage.Windows = System.Globalization.CultureInfo.GetCultureInfo(PreviewLanguage[8..]); PreviewLanguage = "auto"; }
+                }
                 base.OnStartup(e);
-                var previewWin = new MainWindow { ShowInTaskbar = false, ShowActivated = false, Focusable = false, Opacity = 0, Left = -4000, Top = -4000 };
+                var previewWin = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false, Focusable = false, Opacity = 0, Left = -4000, Top = -4000 };
                 MainWindow = previewWin;
                 previewWin.Loaded += async (_, _) =>
                 {
                     try
                     {
                         await previewWin.RenderUiPreviewSnapshotsAsync(previewOutDir);
+                        if (UiLanguage.Current != "tr") System.IO.File.WriteAllLines(System.IO.Path.Combine(previewOutDir, "eksik_" + UiLanguage.Current + ".txt"), UiLanguage.Missing.Select(m => m.Replace("\r", "").Replace("\n", "\\n")).OrderBy(m => m));
                     }
                     catch (Exception ex) { CrashLogWriter.TryWrite(ex, "UiPreview"); }
                     finally

@@ -11,7 +11,15 @@ namespace BethesdaTrTranslator.App
         private sealed record Placement(double Left, double Top, double Width, double Height, bool Maximized);
         private DispatcherTimer? _placementTimer;
 
-        /// <summary>Pencere, kapandığı boyutta ve yerde açılır; ilk açılışta ekranı kaplar.</summary>
+        /// <summary>Ana ekrandaysa çalışma alanına sığdırılıp ortalanır; ikinci ekrandaki yer olduğu gibi kalır.</summary>
+        internal static (double, double, double, double) OpeningPlace(Rect saved, Rect area)
+        {
+            if (!area.Contains(new Point(saved.Left + saved.Width / 2, saved.Top + 20))) return (saved.Left, saved.Top, saved.Width, saved.Height);
+            double w = Math.Min(saved.Width, area.Width), h = Math.Min(saved.Height, area.Height);
+            return (area.Left + (area.Width - w) / 2, area.Top + (area.Height - h) / 2, w, h);
+        }
+
+        /// <summary>Pencere kapandığı boyutta, ana ekranda ortalı açılır (iki yanda eşit boşluk); ilk açılışta ekranı kaplar.</summary>
         private void KeepWindowPlacement()
         {
             if (App.IsPreview) return;
@@ -23,7 +31,7 @@ namespace BethesdaTrTranslator.App
                 if (p != null && p.Width >= MinWidth && p.Height >= MinHeight && p.Width <= screen.Width + 40 && p.Height <= screen.Height + 40 && screen.Contains(new Point(p.Left + p.Width / 2, p.Top + 20)))
                 {
                     WindowStartupLocation = WindowStartupLocation.Manual;
-                    (Left, Top, Width, Height) = (p.Left, p.Top, p.Width, p.Height);
+                    (Left, Top, Width, Height) = OpeningPlace(new Rect(p.Left, p.Top, p.Width, p.Height), SystemParameters.WorkArea);
                 }
                 if (p?.Maximized != false) WindowState = WindowState.Maximized;
             }

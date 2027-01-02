@@ -29,7 +29,7 @@ namespace BethesdaTrTranslator.App
         {
             _autoModTimer?.Stop();
             StartPatchGuard();
-            if (!_userSettings.AutoTranslateMods) return;
+            if (!_userSettings.AutoTranslateMods || TargetLanguage != "tr") return;
             if (_autoModTimer == null)
             {
                 _autoModTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };

@@ -126,6 +126,49 @@ namespace BethesdaTrTranslator.Core.Performance
             return problems.OrderByDescending(p => p.Level).ToList();
         }
 
+        /// <summary>
+        /// Açık eklentilerin kapalı duran ana dosyalarını açar; hiçbir eklentiyi kapatmaz. Önce güvenli nokta alınır, sonra listeden doğrulanır.
+        /// Yalnız yıldızlı liste kullanan oyunlar (Skyrim SE, Fallout 4). Dönen yedek, eski plugins.txt dosyasıdır.
+        /// </summary>
+        public static (List<string> Enabled, string? Backup) EnableMasters(GameType game, string installPath, string appDataRoot, string? documents = null, string? localAppData = null)
+        {
+            var enabled = new List<string>();
+            if (game is not (GameType.SkyrimSE or GameType.Fallout4)) return (enabled, null);
+            string data = Path.Combine(installPath, "Data");
+            string list = Path.Combine(localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ListFolder(game)!, "plugins.txt");
+            var active = ActivePlugins(game, installPath, localAppData);
+            if (active.Count == 0) return (enabled, null);
+            var on = active.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var lines = File.ReadAllLines(list, Encoding.Latin1).ToList();
+            var todo = new Queue<string>(active);
+            while (todo.TryDequeue(out string? name))
+                foreach (string master in Deployment.PluginAutoEnabler.Masters(Path.Combine(data, name), 24))
+                {
+                    if (!File.Exists(Path.Combine(data, master)) || !on.Add(master)) continue;
+                    int at = lines.FindIndex(l => l.Trim().Equals(master, StringComparison.OrdinalIgnoreCase));
+                    if (at >= 0) lines[at] = "*" + master;
+                    else
+                    {
+                        at = lines.FindIndex(l => l.Trim().Equals("*" + name, StringComparison.OrdinalIgnoreCase));
+                        lines.Insert(at < 0 ? lines.Count : at, "*" + master);
+                    }
+                    enabled.Add(master);
+                    todo.Enqueue(master);
+                }
+            if (enabled.Count == 0) return (enabled, null);
+            string backup = Path.Combine(SafePoint.Create(game, appDataRoot, documents, localAppData), "liste_plugins.txt");
+            File.WriteAllLines(list, lines, Encoding.Latin1);
+            if (!enabled.All(ActivePlugins(game, installPath, localAppData).Contains))
+            {
+                File.Copy(backup, list, true);
+                throw new IOException("Eklenti listesi doğrulanamadı; eski liste geri kondu.");
+            }
+            return (enabled, backup);
+        }
+
+        public static void UndoEnableMasters(GameType game, string backup, string? localAppData = null) => File.Copy(backup,
+            Path.Combine(localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ListFolder(game)!, "plugins.txt"), true);
+
         private static Plugin Read(string file, int header, bool records)
         {
             byte[] b = File.ReadAllBytes(file);

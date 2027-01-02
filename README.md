@@ -79,12 +79,14 @@ Kış temasında üst şeritte gezer. Seni tanımaya çalışır: tahminde bulun
 **Görünüm ve oyun**
 - Oyunun kendi yazı tipine Türkçe harf ekler; menü yazılarını kutulara sığacak biçimde seçer.
 - Her oyuna özel tema, canlı arka plan ve müzik; gökkuşağı çerçeveli oyun kutuları, yılbaşı ve Cadılar Bayramı süsleri ve kışın başlığı ile şakaları oyuna göre değişen, son kaydını yalnız okuyup konuşan kardan adam.
+- Program dili: Türkçe, English, Русский. İlk açılışta Windows dilini izler; ana ekrandaki **Dil / Language** düğmesinden değiştirilir.
 - Yedi bölümlü Ayarlar ekranı; pencere kapandığı boyutta yeniden açılır.
 - Oyun Sağlığı: eksik dosya, uyumsuz SKSE/F4SE eklentisi ve kayıt dosyası denetimi.
 - İlerleme yüzdesi, kalan süre ve Windows bildirimi.
 - Game Optimizer: tek tuşla donanımı ve oyunları tarar; her oyunun kendi sistem gereksinimine ve ekran kartına göre Performans, Dengeli ya da Kaliteli ayarı yapar, istenirse geri alır; satır satır elle ayar; işlemci, ekran kartı, bellek ve FPS izlemesi; oyun açıkken geçici destek; önce / sonra karşılaştırması ve ölçüme göre en iyi ayar.
 - İngilizce kalanları bulma: oyunun ve modların bütün metinlerini okur, Türkçe olmayan satırları ana oyun, DLC, Creation Club ve mod olarak ayrı yüzdelerle listeler; doğrusu bilinenleri yedek alıp düzeltir.
 - Oyunu doğru yerden başlatma: Mod Organizer 2, Vortex, script yükleyicisi ya da normal; script modu olan oyun eklentisiz açılmaz. Address Library ya da script yükleyicisi oyunun sürümüne uymuyorsa oyun açılmadan önce uyarır.
+- Mod çakışmasında kapalı kalmış ana dosyaları tek tıkla açma ve geri alma (Skyrim SE, Fallout 4).
 - Mod çakışması taraması ve güvenli noktalar: eklenti listesi, oyun ayarları ve son kayıtlar oyun kapandıkça yedeklenir.
 - Fallout 76'da eskiyen metin dosyasının eksik satırlarını (LOOKUP FAILED) oyunun kendi metniyle tamamlar; oyun çevrilmez, modlara ve ayarlara dokunulmaz.
 - **Çevrim içi oyunlar (Fallout 76):** oyun dosyalarını değiştirmek oyunun kurallarına aykırı sayılabilir. Bu özelliği kullanmak kullanıcının kendi kararıdır; hesapla ilgili sonuçlardan kullanıcı sorumludur, geliştirici sorumluluk kabul etmez.
@@ -129,7 +131,8 @@ Gereksinimler: Windows 10 (1607 ve sonrası) ya da Windows 11, 64 bit; internet 
 - Game Optimizer ve performans
 - Arayüz iyileştirmeleri
 - Fallout 3 çevirisinin tamamlanması
-- Nexus Mods bağlantısı
+- Nexus Mods tek tık kurulumunun denenmesi
+- Rusça çeviri hedefi (şimdilik yalnız modların menü yazıları)
 - Marka ve dükkân adlarının tamamının özgün İngilizce kalması (Mass Fusion, Vault-Tec, Red Rocket gibi)
 - Eski çevirilerde kalan ad biçimlerinin düzeltilmesi
 - Son uygulama değişiklikleri henüz ana dalda değil

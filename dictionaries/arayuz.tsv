@@ -1,0 +1,1628 @@
+tr	en	ru
+"Oyun dosyasına kur" seçip tekrar Başlat'a basın (önbellekten birkaç dakikada biter, önce yedek alınır)	Choose "Install into game files" and press Start again (takes a few minutes from cache, a backup is made first)	Выберите «Установить в файлы игры» и снова нажмите «Старт» (из кэша это несколько минут, сначала делается резервная копия)
+"{0}" Vortex'te değişti.\n\nOyuna da işlenmesi için Vortex'te {1} oyununu açıp modları dağıt.	"{0}" was changed in Vortex.\n\nTo apply it to the game, open {1} in Vortex and deploy the mods.	«{0}» изменён в Vortex.\n\nЧтобы это попало в игру, откройте {1} в Vortex и разверните моды.
+"{0}" alanında bir mod	a mod in the "{0}" area	мод из области «{0}»
+"{0}" devre dışı bırakılsın mı?{1}	Disable "{0}"?{1}	Отключить «{0}»?{1}
+"{0}" kaldırılsın mı?\n\nModun kurulu dosyaları silinir. İndirilen arşiv Vortex'te kalırsa "Etkin" seçerek yeniden kurabilirsin.{1}	Remove "{0}"?\n\nThe mod's installed files are deleted. If the downloaded archive stays in Vortex, you can reinstall it by choosing "Enabled".{1}	Удалить «{0}»?\n\nУстановленные файлы мода будут удалены. Если скачанный архив останется в Vortex, мод можно установить снова, выбрав «Включён».{1}
+"{0}" kaldırılsın mı?{1}	Remove "{0}"?{1}	Удалить «{0}»?{1}
+"{0}" silinsin mi?\n\nModun klasörü Geri Dönüşüm Kutusu'na gönderilir.{1}	Delete "{0}"?\n\nThe mod folder is sent to the Recycle Bin.{1}	Стереть «{0}»?\n\nПапка мода будет отправлена в Корзину.{1}
+"{0}" tamamen silinsin mi?\n\nMod ve indirilen arşivi Vortex'ten silinir. Geri almak için yeniden indirmen gerekir.{1}	Delete "{0}" completely?\n\nThe mod and its downloaded archive are deleted from Vortex. To get it back you'll have to download it again.{1}	Полностью удалить «{0}»?\n\nМод и скачанный архив будут удалены из Vortex. Чтобы вернуть, придётся скачать заново.{1}
+%{0} Türkçe.	{0}% Turkish.	На турецком: {0}%.
+%{0} Türkçe. {1} satır İngilizce kalmış.	{0}% Turkish. {1} lines are still in English.	На турецком: {0}%. Строк на английском: {1}.
+(Köşeli)	(Square)	(Квадратные)
+(Windows Kayıt Defteri)	(Windows Registry)	(реестр Windows)
+(geri almak için içindeki Aether_Geri_Al.bat). Oyunu açıp gerçekten Türkçe olduğunu kontrol edin; bu program oyunu başlatmadı.	(to undo, run Aether_Geri_Al.bat inside it). Open the game and check that it really is in Turkish; this program did not launch the game.	(для отката запустите Aether_Geri_Al.bat внутри). Откройте игру и проверьте, что она действительно на турецком: эта программа игру не запускала.
+(indirilmiş, kurulmamış)	(downloaded, not installed)	(скачан, не установлен)
+(kaldırıldı)	(removed)	(удалён)
+(kurulu ama kapalı)	(installed but disabled)	(установлен, но выключен)
+(yalnız mod menüleri)	(mod menus only)	(только меню модов)
+({0} FPS, en yavaş anlar {1})	({0} FPS, slowest moments {1})	({0} FPS, в худшие моменты {1})
+({0} satır)	({0} lines)	(строк: {0})
+(çevrildi {0}, değişmeden onaylı {1}, korunan karakter adı {2},	(translated {0}, approved unchanged {1}, character names kept {2},	(переведено {0}, принято без изменений {1}, сохранено имён персонажей {2},
+(önerilen)	(recommended)	(рекомендуется)
+(örnek veri)	(sample data)	(пример данных)
+) geri yüklenecek; modların orijinal dosyaları geri konur. Devam?	) will be restored; the original mod files will be put back. Continue?	) будут восстановлены; оригинальные файлы модов вернутся на место. Продолжить?
++ Ekle	+ Add	+ Добавить
++5 sn	+5 s	+5 с
+, ekran kartı gücü en çok {0} W	, graphics card power up to {0} W	, мощность видеокарты до {0} Вт
+, sürücü {0}	, driver {0}	, драйвер {0}
+, {0} GB, {1} sınıf	, {0} GB, class {1}	, {0} ГБ, класс {1}
+, {0} hızlı çekirdek	, {0} performance cores	, {0} быстрых ядра
+, {0} sırada	, {0} queued	, в очереди: {0}
+. Oyunlarda sonraki açılışta geçerli olur.	. Takes effect the next time the game starts.	. Вступит в силу при следующем запуске игры.
+0/3 oyun	0/3 games	0/3 игр
+1 GB ekran belleği, 4 GB RAM	1 GB video memory, 4 GB RAM	1 ГБ видеопамяти, 4 ГБ ОЗУ
+1 resim seçili: sabit resim olarak gösterilir.	1 image selected: it will be shown as a still picture.	Выбрана 1 картинка: она будет показана неподвижно.
+1. Metinleri dışa aktar	1. Export text	1. Экспорт текстов
+12.480 / 60.112 satır	12,480 / 60,112 lines	12 480 / 60 112 строк
+128 MB ekran belleği, 512 MB RAM	128 MB video memory, 512 MB RAM	128 МБ видеопамяти, 512 МБ ОЗУ
+18+  •  görmek için tıkla	18+  •  click to view	18+  •  нажмите, чтобы увидеть
+18+ mod resimlerini bulanıklaştır	Blur images of 18+ mods	Размывать изображения модов 18+
+2. Çeviriyi içe aktar	2. Import translation	2. Импорт перевода
+256 MB ekran belleği, 2 GB RAM	256 MB video memory, 2 GB RAM	256 МБ видеопамяти, 2 ГБ ОЗУ
+3 Aşamalı Hızlı Çeviri Sistemi	3-Step Fast Translation System	Быстрый перевод в 3 этапа
+3. Çevirileri doğrulat	3. Verify translations	3. Проверить переводы
+5 saniye geri sar	Rewind 5 seconds	Назад на 5 секунд
+5 saniye ileri sar	Skip forward 5 seconds	Вперёд на 5 секунд
+512 MB ekran belleği, 2 GB RAM	512 MB video memory, 2 GB RAM	512 МБ видеопамяти, 2 ГБ ОЗУ
+8 GB ekran belleği isteyen HD doku paketi de kapatılacak.	The HD texture pack, which needs 8 GB of video memory, will be turned off too.	Пакет HD-текстур, требующий 8 ГБ видеопамяти, тоже будет отключён.
+; yenisi çıkmış olabilir	; a newer one may be out	; возможно, вышел новый
+; önerilen {0}.	; recommended: {0}.	; рекомендуется: {0}.
+AI köprüsü doğrulama hatası:	AI bridge validation error:	Ошибка проверки ИИ-моста:
+AI köprüsü dışa aktarma hatası:	AI bridge export error:	Ошибка экспорта ИИ-моста:
+AI köprüsü içe aktarma hatası:	AI bridge import error:	Ошибка импорта ИИ-моста:
+AI köprüsü içe aktarma: {0} eklendi, {1} reddedildi, {2} eşleşmedi.	AI bridge import: {0} added, {1} rejected, {2} unmatched.	Импорт ИИ-моста: добавлено {0}, отклонено {1}, не совпало {2}.
+API anahtarları	API keys	Ключи API
+API anahtarları (isteğe bağlı)	API keys (optional)	Ключи API (необязательно)
+ARVELION TRANSLATOR	ARVELION TRANSLATOR	ARVELION TRANSLATOR
+AYARLAR	SETTINGS	НАСТРОЙКИ
+Acele etme. Ben de bir kar tanesiyle başladım.	No rush. I started with a single snowflake myself.	Не спешите. Я и сам начинал с одной снежинки.
+Aklına takılan bir çeviri olursa not al, GitHub'dan bildir; birlikte düzeltelim.	If a translation bugs you, jot it down and report it on GitHub; we'll fix it together.	Если какой-то перевод не даёт покоя, запишите и сообщите на GitHub: исправим вместе.
+Aklından bir oyun tuttun. Hangisi olduğunu biliyorum ama söylersem tadı kaçar.	You're thinking of a game. I know which one, but saying it would spoil the fun.	Вы загадали игру. Я знаю какую, но если скажу, будет неинтересно.
+Aklından karakterini geçir. Geçirdin mi? Tamam, buldum.	Picture your character. Got it? Okay, found it.	Представьте своего персонажа. Представили? Всё, нашёл.
+Akrep iğnesini kaldırdıysa selam vermiyordur.	If a radscorpion raises its stinger, it isn't waving hello.	Если радскорпион поднял жало, это он не здоровается.
+Akıcı çalıştığı için bu ayar korundu.	This setting was kept because it runs smoothly.	Настройка сохранена: игра идёт плавно.
+Akıcılık testi	Smoothness test	Тест плавности
+Akıllı Otomatik	Smart Auto	Умный авторежим
+Akıllıca. Aramızda kalsın.	Smart. Let's keep it between us.	Умно. Пусть это останется между нами.
+Alan	Area	Область
+Alan derinliği bulanıklığı	Depth of field blur	Глубина резкости
+Algılandı: Quick Configuration ({0} etkin mod) + Vortex ({1} etkin mod).	Detected: Quick Configuration ({0} active mods) + Vortex ({1} active mods).	Обнаружено: Quick Configuration (активных модов: {0}) + Vortex (активных модов: {1}).
+Algılandı: Quick Configuration ({0} etkin mod).	Detected: Quick Configuration ({0} active mods).	Обнаружено: Quick Configuration (активных модов: {0}).
+Algılandı: Vortex ({0} etkin mod).	Detected: Vortex ({0} active mods).	Обнаружено: Vortex (активных модов: {0}).
+Algılandı: {0} ({1} etkin mod taranabilir). Paket dışa aktarılır; kurulum ve etkinleştirme yalnızca bu yöneticilerin kendi arayüzünde yapılır.{2}	Detected: {0} ({1} active mods can be scanned). The package is exported; installing and enabling is done only in these managers' own interface.{2}	Обнаружено: {0} (активных модов для сканирования: {1}). Пакет экспортируется; установка и включение выполняются только в интерфейсе самих менеджеров.{2}
+Alt dal	Sub-branch	Подветка
+Altın zırhlı şövalye	Golden-armored knight	Рыцарь в золотой броне
+Alçak gönüllüsün. Ben yine de bildiğimi bilirim.	You're being modest. I still know what I know.	Вы скромничаете. Но я-то знаю, что знаю.
+Ana görev beklesin. Önce şu peynirleri toplayalım, üstümüzde yük kalmasın.	The main quest can wait. Let's collect all these cheese wheels first, so nothing's weighing on us.	Основной квест подождёт. Сначала соберём все эти головки сыра, чтобы ничего не тяготило.
+Ana oyun	Base game	Основная игра
+Anahtarlar bu bilgisayarda, yalnızca bu Windows hesabının açabileceği biçimde şifreli saklanır (DPAPI).	Keys are stored on this computer, encrypted so that only this Windows account can open them (DPAPI).	Ключи хранятся на этом компьютере в зашифрованном виде: открыть их может только эта учётная запись Windows (DPAPI).
+Analiz tamamlanamadı:	Analysis could not be completed:	Анализ не завершён:
+Anlatım profili (etkin oyun)	Style profile (current game)	Стиль текста (текущая игра)
+Ara:	Search:	Поиск:
+Aranamadı:	Search failed:	Поиск не удался:
+Aranıyor…	Searching…	Поиск…
+Arazi görüş uzaklığı	Terrain view distance	Дальность ландшафта
+Arka Plan Resimleri	Background Images	Фоновые картинки
+Arka plan	Background	Фон
+Arka plan resimlerini seç, kendi resmini ekle (tek resim = sabit görüntü)	Choose background images, add your own (one image = still picture)	Выберите фоны, добавьте свой (одна картинка = неподвижно)
+Arka planda çeviri sürüyor:	Translation is running in the background:	В фоне идёт перевод:
+Arvelion Translator	Arvelion Translator	Arvelion Translator
+Arvelion Translator v2.0 — Bethesda Türkçe Çeviri Stüdyosu	Arvelion Translator v2.0 — Bethesda Translation Studio	Arvelion Translator v2.0 — студия перевода игр Bethesda
+Arvelion Translator zaten açık. Mevcut pencereyi kullanın.	Arvelion Translator is already open. Use the existing window.	Arvelion Translator уже открыт. Используйте это окно.
+Arvelion Translator — Hata	Arvelion Translator — Error	Arvelion Translator — Ошибка
+Arvelion Translator'ı tercih ettiğin için teşekkürler! Çeviri sürüyor, sen keyfine bak.	Thanks for choosing Arvelion Translator! Translation is running, just relax.	Спасибо, что выбрали Arvelion Translator! Перевод идёт, а вы отдыхайте.
+Arşivler	Archives	Архивы
+Atkımın arkasına saklanıyorum. Sakin ol, tanıdık çıktık.	I'm hiding behind my scarf. Relax, turns out we know each other.	Я прячусь за шарфом. Спокойно, это оказались свои.
+Atla dağa dik tırmanıyorsun ya… At da şaşkın, dağ da, ben de.	Climbing a mountain straight up on horseback… The horse is confused, so is the mountain, so am I.	Штурмуете гору верхом по отвесной стене… Конь в шоке, гора в шоке, я тоже.
+Atlanan	Skipped	Пропущено
+Ayakta uyuduklarını saymadım tabii.	Not counting the times you slept standing up, of course.	Сон стоя я, конечно, не считал.
+Ayar dosyası okunamadı:	Could not read the settings file:	Не удалось прочитать файл настроек:
+Ayarlar	Settings	Настройки
+Ayarlar bu Windows hesabı için güvenli biçimde kaydedildi.	Settings were saved securely for this Windows account.	Настройки надёжно сохранены для этой учётной записи Windows.
+Ayarlar kaydedilemedi:	Settings could not be saved:	Не удалось сохранить настройки:
+Ayağında {0:N0} yerin tozu var. Ama ana görev bekliyor, değil mi?	You've got {0:N0} places' worth of dust on your boots. But the main quest is waiting, right?	На ваших сапогах пыль {0:N0} мест. Но основной квест-то ждёт, верно?
+Aynı SHA-256 değerine sahip {0} dosya bulundu ({1}); bu eşleşme kayıtların oyun içinde sağlam olduğunu kanıtlamaz.	Found {0} files with the same SHA-256 ({1}); this match does not prove the saves are sound in game.	Найдено файлов с одинаковым SHA-256: {0} ({1}); это совпадение не доказывает, что сохранения исправны в игре.
+Ayrı Save Kurtarma Kopyası	Separate Save Recovery Copy	Отдельная копия сохранений
+Ayrıntı: Game Optimizer > Mod çakışmalarını tara.	Details: Game Optimizer > Scan for mod conflicts.	Подробнее: Game Optimizer > Поиск конфликтов модов.
+Ayrıntılı gölge sayısı	Detailed shadow count	Число детальных теней
+Azure Translator	Azure Translator	Azure Translator
+Azure Translator API (ücretli)	Azure Translator API (paid)	Azure Translator API (платно)
+Azure bağlantısı sınanıyor; test çağrısı sağlayıcı kotasını kullanabilir…	Testing the Azure connection; the test call may use your provider quota…	Проверяется подключение Azure; тестовый вызов может расходовать квоту провайдера…
+Azure bağlantısını sına	Test Azure connection	Проверить Azure
+Azure testi başarısız: {0}	Azure test failed: {0}	Тест Azure не пройден: {0}
+Açık	On	Вкл.
+Açık Mod	Enabled Mod	Включённый мод
+Açık olan oyunun ayarı geri alınmadı.	The settings of the game that is open were not reverted.	Настройки запущенной игры не возвращены.
+Açıklama yok.	No description.	Нет описания.
+Açılacak kapalı ana dosya yok. Sıralama uyarısı varsa "LOOT ile sırala" düzeltir.	There are no disabled master files to enable. If there's an order warning, "Sort with LOOT" fixes it.	Отключённых мастер-файлов нет. Если есть предупреждение о порядке, поможет «Сортировать LOOT».
+Açıldı ve listeden doğrulandı: {0}. Sıralama için "LOOT ile sırala".	Enabled and verified in the list: {0}. To sort, use "Sort with LOOT".	Включено и проверено по списку: {0}. Для сортировки: «Сортировать LOOT».
+Açılış süresi: sözlük {0} ms, oyun algılama {1} ms, kalan {2} ms (toplam {3} ms, işlem başlangıcından {4} ms).	Startup time: dictionary {0} ms, game detection {1} ms, rest {2} ms (total {3} ms, {4} ms since process start).	Время запуска: словарь {0} мс, поиск игр {1} мс, остальное {2} мс (всего {3} мс, от старта процесса {4} мс).
+Ağaç görüş uzaklığı	Tree view distance	Дальность деревьев
+Ağzın doluyken kılıç sallanır mı? Sen sallıyorsun.	Swinging a sword with your mouth full? You do.	Махать мечом с набитым ртом? У вас получается.
+Aşırı Yüklü	Overencumbered	Перегруз
+BETHESDA STUDIO	BETHESDA STUDIO	BETHESDA STUDIO
+BETHESDA TÜRKÇE ÇEVİRİ STÜDYOSU	BETHESDA TRANSLATION STUDIO	СТУДИЯ ПЕРЕВОДА ИГР BETHESDA
+BULGULAR	FINDINGS	РЕЗУЛЬТАТЫ
+Bacağım yok ama koşuyorum!	I've got no legs, but I'm running!	Ног нет, а я бегу!
+Bana tıklarsan peşimdeki de uyanır, haberin olsun.	Click me and the one behind me wakes up too, just so you know.	Нажмёте на меня — проснётся и тот, что за мной. Имейте в виду.
+Bana öyle bakma, vidam yok.	Don't look at me like that, I've got no screws.	Не смотрите так, у меня нет ни одного винтика.
+Bantları topla, hurdaları atma! Tenekenin değerini sığınaktan çıkan bilir.	Grab the duct tape, don't toss the junk! Vault dwellers know what a tin can is worth.	Собирайте изоленту, не бросайте хлам! Цену жестянки знает тот, кто вышел из убежища.
+Barajı ben beklerim, sen kasadan uzak dur.	I'll watch the dam, you stay away from the vault.	Плотину я посторожу, а вы держитесь подальше от сейфа.
+Bayt	Bytes	Байт
+Bağlantı kontrolü	Connection check	Проверка связи
+Bağımsız mod klasörü + ZIP	Standalone mod folder + ZIP	Отдельная папка мода + ZIP
+Bağımsız mod klasörü + ZIP hazırlanır; MO2 profili varsa içine de kurulur. Oyun dosyalarına dokunulmaz.	A standalone mod folder + ZIP is prepared; if there is an MO2 profile, it is installed there too. Game files are not touched.	Готовится отдельная папка мода + ZIP; если есть профиль MO2, мод ставится и туда. Файлы игры не трогаются.
+Bağımsız mod klasörü + ZIP hazırlanır; Quick Configuration ya da Vortex ile kurulur. Oyun dosyalarına dokunulmaz.	A standalone mod folder + ZIP is prepared; install it with Quick Configuration or Vortex. Game files are not touched.	Готовится отдельная папка мода + ZIP; установка через Quick Configuration или Vortex. Файлы игры не трогаются.
+Başka bir yerdeki mod klasörünü listeye ekler.	Adds a mod folder from another location to the list.	Добавляет в список папку мода из другого места.
+Başka site	Other site	Другой сайт
+Başkentte yol sorma, herkes metroyu tarif ediyor.	Don't ask for directions in the Capital, everyone just describes the metro.	В Столице не спрашивайте дорогу: все объясняют через метро.
+Başlat: {0}	Start: {0}	Старт: {0}
+Beceri atlamak için duvara doğru zıplayıp duruyordun, gördüm. Klasik taktik!	You kept jumping at a wall to level up a skill. I saw that. A classic!	Вы прыгали в стену, чтобы прокачать навык. Я всё видел. Классика!
+Beceri veriyor mu diye bakıp kapattın. Gördüm.	You opened it to see if it gave a skill, then closed it. I saw.	Открыли посмотреть, даст ли навык, и закрыли. Я видел.
+Bekle, sis dağılıyor…	Wait, the fog is clearing…	Подождите, туман рассеивается…
+Beklenmeyen bir hata oluştu. Ayrıntılar yerel hata kaydına yazıldı; uygulama güvenli biçimde kapatılacak.	An unexpected error occurred. Details were written to the local error log; the app will close safely.	Произошла непредвиденная ошибка. Подробности записаны в локальный журнал; приложение будет безопасно закрыто.
+Belirgin bir fark yok.	No clear difference.	Заметной разницы нет.
+Bellek	Memory	Память
+Bellek (RAM)	Memory (RAM)	Память (RAM)
+Bellek (en çok)	Memory (peak)	Память (макс.)
+Ben burada nöbetteyim. Yaratık görürsen sakin ol, o benim işim.	I'm on watch here. If you see a creature, stay calm, that's my job.	Я здесь на посту. Увидите чудище — спокойно, это моя работа.
+Ben kişi sayılmam, değil mi? Lütfen de.	I don't count as a person, right? Please say I don't.	Я же не считаюсь за человека? Скажите, что нет.
+Ben o sürede üç kere eriyip dondum.	In that time I've melted and refrozen three times.	За это время я трижды растаял и замёрз.
+Ben yolunda durmuyorum, bak kenardayım.	I'm not in your way, look, I'm off to the side.	Я вам не мешаю, видите, стою с краю.
+Beni ya da programı sevdiysen GitHub'da bir yıldız verir misin? Bu balona tıklaman yeter. Kar tanesi de olur.	If you like me or the program, would you give it a star on GitHub? Just click this bubble. A snowflake works too.	Если вам нравлюсь я или программа, поставите звезду на GitHub? Просто нажмите на это облачко. Снежинка тоже сойдёт.
+Benim şifremi sorma. İpucu: soğuk.	Don't ask for my password. Hint: cold.	Не спрашивайте мой пароль. Подсказка: холодный.
+Bethesda Fallout 76 için üçüncü taraf mod/patch desteği vermiyor. Dosya değişikliği ve yama kaldırma engellendi.	Bethesda does not support third-party mods or patches for Fallout 76. File changes and patch removal are blocked.	Bethesda не поддерживает сторонние моды и патчи для Fallout 76. Изменение файлов и удаление патча заблокированы.
+Bethesda Remastered için resmî mod desteği bildirmiyor; yama dışa aktarma ve kurulum engellendi.	Bethesda does not announce official mod support for Remastered; patch export and installation are blocked.	Bethesda не заявляет официальной поддержки модов для Remastered; экспорт и установка патча заблокированы.
+Bethesda Stüdyo Modu • 3 Aşamalı Turbo Sistem	Bethesda Studio Mode • 3-Stage Turbo System	Режим студии Bethesda • 3-ступенчатая турбосистема
+Bethesda Türkçe Çeviri Stüdyosu • Oyununu ve sürümünü seç	Bethesda Translation Studio • Choose your game and version	Студия перевода игр Bethesda • Выберите игру и версию
+Bethesda'nın çevrim içi güvenlik kısıtları nedeniyle Fallout 76'da yama işlemi kapalıdır.	Patching is disabled for Fallout 76 because of Bethesda's online security restrictions.	Из-за сетевых ограничений Bethesda установка патча для Fallout 76 отключена.
+Bilerek çevrilmeyenler (yüzdeye katılmaz)	Intentionally untranslated (not counted in the percentage)	Намеренно не переведено (не входит в процент)
+Bilerek özgün kalan özel adlar	Proper names kept on purpose	Имена, намеренно оставленные как есть
+Bileği taşının sesini duyuyorum. {0:N0} silah biledin, değil mi?	I hear a grindstone. You sharpened {0:N0} weapons, didn't you?	Слышу точильный камень. Наточили {0:N0} клинков, верно?
+Bilgi	Info	Инфо
+Bilgi kaynağı:	Source of information:	Источник сведений:
+Bilgisayar	Computer	Компьютер
+Bilgisayar fişe takılınca ölçülür	Measured when the computer is plugged in	Замер — при питании от сети
+Bilgisayarına göre seçildi.	Chosen for your computer.	Подобрано под ваш компьютер.
+Bilgisayarını izle, oyunları hızlandır, modları denetle	Monitor your PC, speed up games, check mods	Следите за ПК, ускоряйте игры, проверяйте моды
+Bilgisayarını izle, oyunu hızlandır	Monitor your PC, speed up the game	Следите за ПК, ускоряйте игру
+Bilgisayarınızda kuruluysa 'Klasör Seç' ile klasörü gösterebilirsiniz.	If it's installed on your computer, you can point to the folder with 'Choose folder'.	Если игра установлена, укажите её папку кнопкой «Выбрать папку».
+Biliyordum! Gözümden kaçmaz.	I knew it! Nothing gets past me.	Я так и знал! От меня ничего не скроется.
+Biliyordum! Havucumu saklıyorum.	I knew it! I'm hiding my carrot.	Я так и знал! Прячу свою морковку.
+Biliyordum! {0}, namın senden önce geldi.	I knew it! {0}, your reputation got here before you.	Я так и знал! {0}, слава о вас бежит впереди.
+Biliyordum. Aklın hâlâ orada.	I knew it. Your mind's still there.	Я знал. Мыслями вы всё ещё там.
+Biliyordum. İyi kalpliler uzaktan belli olur.	I knew it. You can spot a kind heart from a mile off.	Я знал. Доброе сердце видно издалека.
+Bing	Bing	Bing
+Bing LLM Pool (12 Oturum Bağlamsal Çeviri)	Bing LLM Pool (12-session contextual translation)	Bing LLM Pool (контекстный перевод, 12 сессий)
+Bir dahaki sefere iki adım geri. Belki yirmi.	Next time, two steps back. Maybe twenty.	В следующий раз два шага назад. А лучше двадцать.
+Bir gün bırakacaksın. Onu da görüyorum.	One day you'll quit. I can see that too.	Однажды вы бросите. Это я тоже вижу.
+Bir gün lazım olur. Hep öyle dersin.	It'll come in handy some day. That's what you always say.	Когда-нибудь пригодится. Вы всегда так говорите.
+Bir gün lazım olur. Olmayacak, ama olsun.	It'll come in handy some day. It won't, but still.	Когда-нибудь пригодится. Не пригодится, но пусть будет.
+Bir isim geliyor… İlk harfi {0}… Yoksa sen {1}{2}	A name is coming to me… The first letter is {0}… Could you be {1}{2}	Мне является имя… Первая буква {0}… Уж не вы ли {1}{2}
+Bir kapı kapanır, iki kapı açılır. Bu diyarda kelimenin tam anlamıyla.	One gate closes, two open. In this land, quite literally.	Одни врата закрываются, другие два открываются. В этих краях — буквально.
+Bir kısmı özel addır.	Some of them are proper names.	Часть из них — имена собственные.
+Bir mod daha, sonra oynayacaksın. Tabii.	One more mod, then you'll play. Sure.	Ещё один мод, и играть. Ну конечно.
+Bir modla başlar, bir bakmışsın üç yüz mod olmuş. Oyun mu? Onu sonra oynarız.	It starts with one mod, and next thing you know there are three hundred. The game? We'll play it later.	Начинается с одного мода, а там уже триста. Игра? Поиграем потом.
+Bir oyuncu yaklaşıyor… Yok, sadece fareymiş. Devam et, izliyorum.	A player is approaching… Nope, just a mouse. Carry on, I'm watching.	Приближается игрок… А, это просто мышка. Продолжайте, я наблюдаю.
+Bir sorun görürsen GitHub'daki Issues sayfasından yaz. Hepsini okuyoruz.	If you spot a problem, post it on the Issues page on GitHub. We read every one.	Нашли проблему — напишите в Issues на GitHub. Мы читаем всё.
+Bir sırrın var. {0:N0} kez… Yüksek sesle söyleyeyim mi?	You've got a secret. {0:N0} times… Shall I say it out loud?	У вас есть тайна. {0:N0} раз… Сказать вслух?
+Bir yabancıya karşılıksız eşya bıraktın, değil mi?	You gave a stranger an item for nothing, didn't you?	Вы отдали незнакомцу вещь просто так, верно?
+Bir yerleşim daha yardım istiyormuş. Haritayı saklıyorum.	Another settlement needs your help. I'm hiding the map.	Ещё одному поселению нужна ваша помощь. Я прячу карту.
+Bir çığlık duyuyorum… Minik. {0:N0} tavşan. Sendin, değil mi?	I hear a scream… A tiny one. {0:N0} rabbits. That was you, wasn't it?	Слышу писк… Тоненький. Кроликов: {0:N0}. Это ведь вы?
+Bir şey görüyorum… Doğru mu?	I'm seeing something… Is it true?	Что-то вижу… Это правда?
+Bir şıngırtı… Cebinde {0:N0} altın taşıdın, doğru mu?	A jingle… You've carried {0:N0} gold in your pocket, right?	Что-то звенит… Вы носили в кармане {0:N0} золотых, верно?
+Biraz radyasyon alırsam parlayan kardan adam olurum. Gece lambasına gerek kalmaz.	A bit more radiation and I'll be a glowing snowman. Who needs a night light then?	Ещё немного радиации, и я стану светящимся снеговиком. Ночник не понадобится.
+Birinin cebine bomba koydun. {0:N0} kez. Sendin, değil mi?	You slipped a bomb into someone's pocket. {0:N0} times. That was you, wasn't it?	Вы подсунули кому-то в карман бомбу. Раз: {0:N0}. Это ведь вы?
+Bitince portaldaki etkin çeviriler şeridinden ya da o oyunun sayfasından görebilirsiniz.	When it finishes, you'll see it in the active translations strip on the portal or on that game's page.	Когда закончится, смотрите в ленте активных переводов на портале или на странице игры.
+Bitti! Artık anlamadım bahanesi yok, görevler seni bekliyor. İyi oyunlar!	Done! No more "I didn't get it" excuses, the quests are waiting. Have fun!	Готово! Отговорка «я не понял» больше не работает, квесты ждут. Приятной игры!
+Boynuzlu komşular geldi. Kılıcımı alıp hoş geldin diyeyim.	The horned neighbors are here. Let me grab my sword and say welcome.	Рогатые соседи пожаловали. Возьму меч и скажу «добро пожаловать».
+Boynuzlu miğfer yakıştı, değil mi? Şimdi avazım çıktığı kadar Türkçe bağıracağım.	The horned helmet suits you, right? Now I'm going to shout in Turkish at the top of my lungs.	Рогатый шлем идёт, правда? Сейчас как крикну по-турецки во всё горло.
+Boynuzlu savaşçı	Horned warrior	Рогатый воин
+Bu ayarı uygula	Apply this setting	Применить настройку
+Bu bilgisayar için önerilen ayar.	Recommended setting for this computer.	Рекомендуется для этого компьютера.
+Bu dünyada {0} saatten fazla kaldın. Doğru mu?	You've spent over {0} hours in this world. Right?	Вы провели в этом мире больше {0} ч. Верно?
+Bu eski metin dosyası oyunun güncel dosyasının önüne geçiyor (kaynak: {0}). Eksik satırlar oyunda LOOKUP FAILED diye görünür.	This old text file overrides the game's current file (source: {0}). Missing lines show up in game as LOOKUP FAILED.	Этот старый текстовый файл перекрывает актуальный файл игры (источник: {0}). Недостающие строки в игре видны как LOOKUP FAILED.
+Bu güç… {0}. seviye. Doğru mu?	This power… level {0}. Right?	Эта мощь… уровень {0}. Верно?
+Bu klasör doğrulanmış ayrı Save kopyasıdır. Oyun Save klasörüne otomatik kurulmadı; orijinal kayıtlar değiştirilmedi.	This folder is a verified separate copy of your saves. It was not installed into the game's Save folder automatically; the original saves were not changed.	Это проверенная отдельная копия сохранений. В папку сохранений игры она автоматически не ставилась; оригиналы не изменены.
+Bu noktaya dön	Return to this point	Вернуться к этой точке
+Bu oyun eskimedi, demlendi. Çay gibi. Ben çay içemiyorum ama.	This game hasn't aged, it's steeped. Like tea. Not that I can drink tea.	Эта игра не состарилась, а настоялась. Как чай. Хотя мне чай нельзя.
+Bu oyun için MP3 / WAV ekle	Add MP3 / WAV for this game	Добавить MP3 / WAV для этой игры
+Bu oyun için dış sözlük okunamadı: {0}	Could not read the external dictionary for this game: {0}	Не удалось прочитать внешний словарь для этой игры: {0}
+Bu oyun için salt okunur tanılama kullanılabilir.	Read-only diagnostics are available for this game.	Для этой игры доступна диагностика только для чтения.
+Bu oyun için özel sözlük okunamadı: {0}	Could not read the custom dictionary for this game: {0}	Не удалось прочитать пользовательский словарь для этой игры: {0}
+Bu oyun profili tam yama üretimini desteklemiyor.	This game profile does not support building a full patch.	Профиль этой игры не поддерживает сборку полного патча.
+Bu oyuna MP3 eklemek için müzik ayarlarını aç.	To add MP3s to this game, open the music settings.	Чтобы добавить MP3 к этой игре, откройте настройки музыки.
+Bu oyunda mod çakışması taranmaz.	Mod conflicts are not scanned for this game.	Для этой игры конфликты модов не проверяются.
+Bu oyunun grafik ayarı kendi menüsündedir; Windows ayarları yapılır, oyun açıkken destek verilir.	This game's graphics settings are in its own menu; Windows settings are applied and support runs while the game is open.	Графика этой игры настраивается в её меню; настройки Windows применяются, поддержка работает, пока игра запущена.
+Bu oyunun grafik ayarı oyunun kendi menüsünden yapılır. Sağdaki Windows ayarları bu oyunda da çalışır.	This game's graphics are set in its own menu. The Windows settings on the right work for this game too.	Графика этой игры настраивается в её меню. Настройки Windows справа работают и для неё.
+Bu oyunun çeviri hafızasında bulunamadı.	Not found in this game's translation memory.	Не найдено в памяти переводов этой игры.
+Bu oyunun çevirisi zaten çalışıyor ya da sırada.	Translation of this game is already running or queued.	Перевод этой игры уже идёт или стоит в очереди.
+Bu planda yoktu!	That was not in the plan!	Этого в плане не было!
+Bu salt okunur ön kontroldür; tamamlanmış çeviri paketi veya oyunda başarıyla test edilmiş yama anlamına gelmez.	This is a read-only pre-check; it does not mean a finished translation package or a patch successfully tested in game.	Это предварительная проверка только для чтения; она не означает готовый пакет перевода или патч, успешно проверенный в игре.
+Bu seçenek, çeviri tamamlandıktan sonra doğrulanmış yedek alıp seçilen oyun Data dosyalarına yazabilir. Bu işlem mevcut oyun kurulumunu değiştirir. Devam edilsin mi?	After translation finishes, this option can make a verified backup and write into the selected game's Data files. This changes your current game installation. Continue?	После перевода эта опция может сделать проверенную резервную копию и записать в файлы Data выбранной игры. Это изменит вашу установку. Продолжить?
+Bugün bir görev bitirecektin. Üç yan göreve sapacaksın, şimdiden görüyorum.	You meant to finish a quest today. You'll wander off into three side quests, I can see it already.	Сегодня вы собирались закончить квест. Свернёте на три побочных, я уже вижу.
+Bugün saat {0} sularında bir macerayı yarım bıraktın, değil mi?	Around {0} today you left an adventure half done, didn't you?	Сегодня около {0} вы бросили приключение на полпути, верно?
+Bugünlük bu kadar. Sırlarını saklarım, erimediğim sürece.	That's enough for today. Your secrets are safe with me, as long as I don't melt.	На сегодня хватит. Ваши тайны я сохраню, пока не растаю.
+Buldun mu? O zaman yüzündeki o bakış anlaşıldı.	Found it? That explains the look on your face.	Нашли? Тогда понятно, почему у вас такое лицо.
+Bulgu / Öneri	Finding / Advice	Результат / совет
+Bulunamadı	Not found	Не найдено
+Bulunan Save ve eşlikçi dosyaları seçili oyunun yalıtılmış uygulama alanına kopyalanacak. Orijinal kayıtlar değiştirilmeyecek. Devam edilsin mi?	The saves and companion files found will be copied to the selected game's isolated app area. The original saves will not be changed. Continue?	Найденные сохранения и сопутствующие файлы будут скопированы в изолированную область приложения для выбранной игры. Оригиналы не изменятся. Продолжить?
+Bulunanları düzelt	Fix what was found	Исправить найденное
+Bütün oyunlar	All games	Все игры
+Bütün oyunları tek seferde ayarla	Tune all games at once	Настроить все игры разом
+Bütün oyunların için hazır	Ready for all your games	Готово для всех ваших игр
+Bütün satırlar çevrildi, kalan satır 0; ama dosya denetimi takıldı:	All lines are translated, 0 left; but the file check failed:	Все строки переведены, осталось 0; но проверка файлов не прошла:
+Büyü ve yetenekler %{0}	Spells and perks {0}%	Заклинания и навыки {0}%
+Büyük bir patlama… Bombayı fazla yakına attın, değil mi?	A huge explosion… You threw the bomb a bit too close, didn't you?	Мощный взрыв… Бросили гранату слишком близко, да?
+BİTTİ	DONE	ГОТОВО
+Canlı Arka Plan	Live Background	Живой фон
+Canlı izleme	Live monitoring	Мониторинг
+Cebin tıkırdıyor… {0:N0} parça hurda topladın. Atamıyorsun, değil mi?	Your pockets are rattling… You've hoarded {0:N0} pieces of junk. You can't throw it out, can you?	В карманах гремит… Набрали хлама: {0:N0}. Выбросить рука не поднимается, да?
+Cebin öyle demiyor, yürürken ses yapıyorsun.	Your pockets disagree, you jingle when you walk.	А карманы говорят другое: вы звените при ходьбе.
+Cebinde bir ara {0:N0} kapak vardı, değil mi?	You once had {0:N0} caps in your pocket, right?	Когда-то у вас в кармане было {0:N0} крышек, верно?
+Cevap yok mu? Yüzünden okudum zaten.	No answer? I read it on your face anyway.	Молчите? Я всё равно прочёл по лицу.
+Classic · 2006	Classic · 2006	Classic · 2006
+Commonwealth Silahları	Commonwealth Weapons	Оружие Содружества
+Commonwealth'te dört taraf var, hepsi bana iş veriyor.	There are four factions in the Commonwealth, and every one gives me work.	В Содружестве четыре фракции, и все дают мне задания.
+Crash Kayıtları	Crash Logs	Журналы вылетов
+Crash kayıtları salt okunur olarak taranıyor…	Scanning crash logs read-only…	Сканирование журналов сбоев (только чтение)…
+Crash taraması tamamlanamadı:	Crash scan could not be completed:	Сканирование сбоев не завершено:
+Creation dosyası yok • {0}	No Creation file • {0}	Нет файла Creation • {0}
+Daha bitmedi. Bir şey daha görüyorum…	Not done yet. I see one more thing…	Это ещё не всё. Вижу кое-что ещё…
+Dahasını da biliyorum ama hepsini söylersem büyüsü kaçar.	I know even more, but if I told you everything the magic would be gone.	Я знаю и больше, но если всё выложу, пропадёт волшебство.
+Dahili + {0} dosya	Built-in + {0} files	Встроенный + файлов: {0}
+Dahili + {0} dosya ({1} terim)	Built-in + {0} files ({1} terms)	Встроенный + файлов: {0} (терминов: {1})
+Dahili ekran birimi oyun boyunca uyanık tutuluyor; uyanırken görüntüyü donduruyordu.	The built-in display unit is being kept awake during the game; it froze the picture while waking up.	Встроенный модуль дисплея не засыпает во время игры: при пробуждении он замораживал картинку.
+Dahili ekran kartı	Integrated graphics	Встроенная графика
+Dakikada takılma	Stutters per minute	Фризов в минуту
+Dallarımdan uzak tut yeter.	Just keep it away from my branches.	Только держите это подальше от моих веток.
+Data (elle kurulmuş)	Data (manually installed)	Data (установлено вручную)
+Data klasörü	Data folder	Папка Data
+Data klasörü (yöneticisiz)	Data folder (no manager)	Папка Data (без менеджера)
+Dağ havası güzel, radyasyonu hafif. Etkinliğe yetişelim!	The mountain air is nice, the radiation is mild. Let's make it to the event!	Горный воздух хорош, радиация лёгкая. Успеем на событие!
+Dağlar güzel, yaratıklar meraklı. Yanından bir arkadaş eksik etme.	The mountains are lovely, the creatures are curious. Don't go without a friend.	Горы красивые, твари любопытные. Не ходите без напарника.
+DeepL	DeepL	DeepL
+DeepL API (anahtar gerekli; kota kullanır)	DeepL API (key required; uses quota)	DeepL API (нужен ключ; тратит квоту)
+DeepL API + Hibrit (anahtar varsa kota kullanır)	DeepL API + Hybrid (uses quota if you have a key)	DeepL API + гибрид (с ключом тратит квоту)
+DeepL API + hibrit (anahtarla kota kullanır)	DeepL API + hybrid (uses quota with a key)	DeepL API + гибрид (с ключом тратит квоту)
+DeepL API — anahtar gerekli; kota kullanır	DeepL API — key required; uses quota	DeepL API — нужен ключ; тратит квоту
+DeepL bağlantısı sınanıyor…	Testing the DeepL connection…	Проверка подключения DeepL…
+DeepL bağlantısını sına	Test DeepL connection	Проверить DeepL
+Demek bitirdin. Bak buna gerçekten şaşırdım.	So you finished it. Now that really surprises me.	Значит, прошли. Вот это я правда удивлён.
+Demek gerçekten okuyan biri çıktı. Şapka çıkarıyorum.	So someone actually reads. Hats off.	Значит, кто-то всё-таки читает. Снимаю шляпу.
+Demek hepsini harcadın. Mermiye, değil mi? Sus, biliyorum.	So you spent it all. On ammo, right? Hush, I know.	Значит, всё потратили. На патроны, да? Тсс, я знаю.
+Demek ilk gelişin. Muhafızlara selam ver, gerisi kolay.	So it's your first time. Say hi to the guards, the rest is easy.	Значит, вы впервые. Поздоровайтесь со стражей, дальше всё просто.
+Demek özlemi bana daha uzun geldi.	So missing you just made it feel longer to me.	Значит, это мне в разлуке показалось дольше.
+Demiryolu ajanı	Railroad agent	Агент Подземки
+Denetim ve yedek	Checks and backup	Проверка и копии
+Dengeli	Balanced	Сбалансированный
+Dengeli (varsayılan)	Balanced (default)	Сбалансированно (по умолч.)
+Dengeli (önerilen)	Balanced (recommended)	Сбалансированный (рекомендуется)
+Depon yine dolu. Neyi atacağına karar veremiyorsun, değil mi?	Your stash is full again. You can't decide what to throw away, can you?	Тайник опять полон. Не можете решить, что выбросить, да?
+Deposu dolu olan elini kaldırsın! Dallarımın ikisi de havada.	Hands up if your stash is full! Both my branches are in the air.	У кого полный тайник — поднимите руку! Я поднял обе ветки.
+Derin Dosya Taraması	Deep File Scan	Глубокое сканирование
+Derin tarama kullanıcı tarafından durduruldu; mevcut dosyalara dokunulmadı.	Deep scan stopped by the user; existing files were not touched.	Глубокое сканирование остановлено пользователем; файлы не тронуты.
+Derin tarama: dosyalar sırayla hash'leniyor; oyun dosyaları değiştirilmiyor…	Deep scan: hashing files one by one; game files are not modified…	Глубокое сканирование: файлы хэшируются по очереди; файлы игры не меняются…
+Destek hazır	Support ready	Поддержка готова
+Devam edersen önce kayıtlarının yedeği alınır.	If you continue, your saves are backed up first.	Если продолжите, сначала будут скопированы ваши сохранения.
+Devre Dışı	Disabled	Отключён
+Değil mi? Bir daha say, ben beklerim.	Really? Count again, I'll wait.	Да ну? Пересчитайте, я подожду.
+Değil misin? Tuhaf… Kar taneleri {0} diye yemin ediyor.	You're not? Odd… The snowflakes swear you're {0}.	Не вы? Странно… Снежинки клянутся, что вы {0}.
+Değişiklik yapılamadı:	Could not apply the change:	Не удалось внести изменение:
+Disk hızı	Disk speed	Скорость диска
+Diskler	Drives	Диски
+Dizim olmadığı için ok da yiyemem. Muhafızlar kıskansın!	No knees, so no arrows to the knee either. Let the guards be jealous!	Колен у меня нет, так что и стрела в колено не грозит. Пусть стража завидует!
+Dizüstü	Laptop	Ноутбук
+Dizüstü bilgisayar	Laptop computer	Ноутбук
+Dizüstüne göre ayar	Laptop tuning	Настройка под ноутбук
+Diğer	Other	Другое
+Diğer oyunlar	Other games	Другие игры
+Doku keskinliği	Texture sharpness	Чёткость текстур
+Doku küçültme	Texture downscaling	Уменьшение текстур
+Dolu değil mi? Seninle tanışmak bir onur.	Full, isn't it? It's an honor to meet you.	Полный, да? Для меня честь познакомиться.
+Donanım okunuyor…	Reading hardware…	Чтение оборудования…
+Donanım taranıyor	Scanning hardware	Сканирование железа
+Donanımın taranır, her oyun kendi sistem gereksinimine göre ayarlanır. Eski ayarların saklanır.	Your hardware is scanned and each game is tuned to its own system requirements. Your old settings are kept.	Сканируется ваше железо, и каждая игра настраивается под свои требования. Старые настройки сохраняются.
+Dosya taraması tamamlanamadı: {0}	File scan could not be completed: {0}	Сканирование файлов не завершено: {0}
+Dosya uyumluluk kontrolü başarısız:	File compatibility check failed:	Проверка совместимости файлов не пройдена:
+Dosyalar "Manuel İndir" ile	Files with "Manual Download"	Файлы через «Manual Download»
+Dosyalar Taranıyor	Scanning Files	Сканирование файлов
+Dosyalar taranır, çeviri ve kalite kontrolü yapılır, seçilen paket biçimi doğrulanır. Oyun otomatik başlatılmaz.	Files are scanned, translation and quality checks run, and the chosen package format is verified. The game is not launched automatically.	Файлы сканируются, выполняются перевод и контроль качества, проверяется выбранный формат пакета. Игра сама не запускается.
+Dosyalar taranıyor…	Scanning files…	Сканирование файлов…
+Doğrudan Oyun Kurulumu Onayı	Confirm Direct Game Installation	Подтверждение установки в игру
+Doğrudan kurulum yapıldığında eski oyun dosyalarınız ve save'leriniz buraya otomatik yedeklenir.	When you install directly, your old game files and saves are backed up here automatically.	При прямой установке старые файлы игры и сохранения автоматически копируются сюда.
+Doğrulama dosyası hazırlanamadı:	Could not prepare the verification file:	Не удалось подготовить файл проверки:
+Doğrulama dosyası çıkar	Export verification file	Экспорт файла проверки
+Doğrulama uyarısı	Verification warning	Предупреждение проверки
+Doğrulanacak çevrilmiş satır bulunamadı (önce bir çeviri çalıştırın).	No translated lines to verify (run a translation first).	Нет переведённых строк для проверки (сначала запустите перевод).
+Doğrulanan {0}/{1}	Verified {0}/{1}	Проверено {0}/{1}
+Doğrulanmış Save kopyasının çıkarılacağı ayrı kurtarma klasörünü seçin.	Choose a separate recovery folder to extract the verified save copy into.	Выберите отдельную папку восстановления для проверенной копии сохранений.
+Doğrusu bilinen satırları kurulu Türkçe yamaya ve modlara yazar. Önce yedek alır; oyun kapalı olmalıdır.	Writes lines with a known correct translation into the installed Turkish patch and mods. Makes a backup first; the game must be closed.	Записывает строки с известным верным переводом в установленный турецкий патч и моды. Сначала делает копию; игра должна быть закрыта.
+Dumanı hâlâ üstünde ama neyse.	Still smoking, but oh well.	Ещё дымится, ну да ладно.
+Dur bir dakika. Sen sıradan bir oyuncu değilsin…	Hold on. You're no ordinary player…	Минуточку. А вы не простой игрок…
+Durdur	Stop	Остановить
+Durduruldu (İlerleme kaydedildi).	Stopped (progress saved).	Остановлено (прогресс сохранён).
+Durum	Status	Статус
+Durumu değiştir	Change status	Сменить статус
+Dördüncüsü de sinmeyecek. Manzara güzel ama.	The fourth one won't feel right either. Nice view, though.	Четвёртое место тоже не приживётся. Зато вид красивый.
+Dört taraf da seni istiyor. Beni kimse istemiyor, eriyorum diye.	All four factions want you. Nobody wants me, because I melt.	Вы нужны всем четырём фракциям. А я никому — потому что таю.
+Dün buradan ayrılıp o dünyaya geçtin. Doğru mu?	Yesterday you left here and crossed into that world. Right?	Вчера вы ушли отсюда в тот мир. Верно?
+Dünya yıkılmış, sen {0:N0} parça ev kurdun. Doğru mu?	The world's in ruins and you built a house out of {0:N0} pieces. Right?	Мир в руинах, а вы построили дом из {0:N0} деталей. Верно?
+Dünyanda {0:N0} can eksildi. Bir kısmı sendin, değil mi?	{0:N0} lives are gone from your world. Some of that was you, right?	В вашем мире стало на {0:N0} жизней меньше. Часть — ваша работа, да?
+Dünyayı kurtarıyorsun ama toplam {0:N0} saat uyudun. Doğru mu?	You're saving the world, but you've slept {0:N0} hours in total. Right?	Вы спасаете мир, а проспали в общей сложности {0:N0} ч. Верно?
+Dürüstlüğün için teşekkürler. Biraz uzakta dursam?	Thanks for your honesty. Mind if I stand a little further away?	Спасибо за честность. Можно я отойду подальше?
+Düzeltilemedi:	Could not fix:	Не удалось исправить:
+Düzeltilen satır yok.	No corrected lines.	Исправленных строк нет.
+Düşük	Low	Низкое
+Düşük ({0})	Low ({0})	Низкое ({0})
+Düşünmeden yaptın demek. Bir adım geri gidiyorum.	So you did it without thinking. I'm taking a step back.	Значит, сделали не подумав. Отхожу на шаг.
+DİKKAT:	WARNING:	ВНИМАНИЕ:
+Dış Sözlük Tara	Scan External Dictionary	Загрузить внешний словарь
+Dış sözlük tarandı ({0}): {1} dosya, +{2} terim.	External dictionary scanned ({0}): {1} files, +{2} terms.	Внешний словарь просмотрен ({0}): файлов {1}, терминов +{2}.
+Dışa aktar	Export	Экспорт
+Dışa aktarma başarısız:	Export failed:	Экспорт не удался:
+Dışarıda gölgeli karakter	Character shadows outdoors	Тени персонажей снаружи
+ESM, ESP ve ESL dosyaları. Senin kapattığın eklenti kapalı kalır; gerektirdiği dosya eksik olan açılmaz.	ESM, ESP and ESL files. A plugin you disabled stays disabled; one missing a required file is not enabled.	Файлы ESM, ESP и ESL. Отключённый вами плагин остаётся выключенным; без нужного файла плагин не включается.
+Edebî kitap profili — Skyrim ve Oblivion BOOK kayıtları için anlatım ve biçim denetimi	Literary book profile — narrative and formatting check for Skyrim and Oblivion BOOK records	Профиль художественной книги — проверка стиля и формата записей BOOK в Skyrim и Oblivion
+Ejderdoğan	Dragonborn	Довакин
+Eklenti Dosyası	Plugin File	Файл плагина
+Eklentiler okunuyor…	Reading plugins…	Чтение плагинов…
+Ekran	Display	Экран
+Ekran belleği	Video memory	Видеопамять
+Ekran belleği (en çok)	Video memory (peak)	Видеопамять (макс.)
+Ekran iletileri %{0}	On-screen messages {0}%	Сообщения на экране {0}%
+Ekran kartı	Graphics card	Видеокарта
+Ekran kartı bulunamadı	No graphics card found	Видеокарта не найдена
+Ekran kartı sürücüsü	Graphics driver	Драйвер видеокарты
+Ekran kartı ve sürücü okundu	Graphics card and driver read	Видеокарта и драйвер считаны
+Ekran kartı çok sıcak ({0} °C).	The graphics card is very hot ({0} °C).	Видеокарта очень горячая ({0} °C).
+Ekran kartın ısınıyor mu? Yanına oturmayayım, eririm.	Is your graphics card heating up? I won't sit next to you, I'd melt.	Видеокарта греется? Рядом не сяду, растаю.
+Ekran kartına göre ayar	Settings for your graphics card	Настройки под вашу видеокарту
+Ekran yansımaları	Screen space reflections	Экранные отражения
+Ekranı temizle	Clear screen	Очистить экран
+Ekranın {0} Hz; bu oyun bu hızda takılabilir, Windows görüntü ayarından 60 Hz seçmek düzeltir.	Your display runs at {0} Hz; this game may stutter at that rate, choosing 60 Hz in Windows display settings fixes it.	Частота экрана {0} Гц; на ней игра может дёргаться. Поможет выбор 60 Гц в параметрах экрана Windows.
+Eksik Satırları Tekrar Dene	Retry Missing Lines	Повторить пропуски
+Eksik ana dosya denetimi: {0}.	Missing master check: {0}.	Проверка главных файлов: {0}.
+Eksik metin yok.	No missing text.	Недостающих текстов нет.
+Eksik metinler ekleniyor…	Adding missing text…	Добавление недостающих текстов…
+Eksik metinleri tamamla	Complete missing texts	Дополнить недостающие тексты
+Elle Data klasörüne kopyalanmış (kaynak bilinmiyor)	Copied into the Data folder by hand (source unknown)	Скопировано в папку Data вручную (источник неизвестен)
+Elle ayar	Manual settings	Ручная настройка
+Elle ayarla	Set manually	Настроить вручную
+Emeği geçenler (kişi adları)	Credits (people's names)	Создатели (имена людей)
+En az	Minimum	Минимум
+En az iki harf yaz.	Type at least two letters.	Введите хотя бы две буквы.
+En doğru sonuç için oyunun aynı yerinde dolaş.	For the most accurate result, walk around the same spot in the game.	Для точного результата походите по одному и тому же месту в игре.
+En yavaş anlar (FPS)	Slowest moments (FPS)	Худшие моменты (FPS)
+En üst	Top	Макс.
+Enstitü	Institute	Институт
+Enstitü bilgini	Institute scholar	Учёный Института
+Eski ayarıma dön	Restore my old settings	Вернуть мои прежние настройки
+Eski ayarın saklanır.	Your old settings are kept.	Старые настройки сохраняются.
+Eski eklenti listesi geri kondu.	The old plugin list was put back.	Старый список плагинов возвращён.
+Eski metin dosyası bulundu. "Eksik metinleri tamamla" düğmesi yalnız eksik satırları ekler.	An old text file was found. The "Complete missing text" button adds only the missing lines.	Найден старый текстовый файл. Кнопка «Дополнить тексты» добавит только недостающие строки.
+Eski sürücüler	Old drivers	Старые драйверы
+Etkin mod bulunamadı.	No active mods found.	Активные моды не найдены.
+Etkinlik başlamadan mermini say. Sonra bana kartopu kalıyor.	Count your ammo before the event starts. Afterwards all that's left for me is snowballs.	Пересчитайте патроны до начала события. А то мне потом останутся только снежки.
+Evet	Yes	Да
+Evet düğmesi: {0}, ardından: {1}	Yes button: {0}, then: {1}	Кнопка «Да»: {0}, затем: {1}
+EŞYA	ITEM	ПРЕДМЕТ
+Eşya görüş uzaklığı	Item view distance	Дальность предметов
+Eşyalar %{0}	Items {0}%	Предметы {0}%
+FPS	FPS	FPS
+FPS + sıcaklık	FPS + temperature	FPS + температура
+FPS iki oturumda da ölçülmediği için yalnız yük karşılaştırılıyor.	FPS was not measured in both sessions, so only load is compared.	FPS замерен не в обоих сеансах, поэтому сравнивается только нагрузка.
+FPS ölçülmedi	FPS not measured	FPS не измерялся
+FPS ölçülüyor.	Measuring FPS.	Идёт замер FPS.
+FPS ölçümü kapalı.	FPS measurement off.	Замер FPS выключен.
+Fallout 3	Fallout 3	Fallout 3
+Fallout 3 çalışma alanı	Fallout 3 workspace	Рабочая область Fallout 3
+Fallout 3! Babanı ararken bana da bir havuç bul.	Fallout 3! While you look for your dad, find me a carrot too.	Fallout 3! Пока ищете отца, найдите и мне морковку.
+Fallout 4	Fallout 4	Fallout 4
+Fallout 4 VR	Fallout 4 VR	Fallout 4 VR
+Fallout 76	Fallout 76	Fallout 76
+Fallout 76 Güvenlik Kısıtı	Fallout 76 Safety Restriction	Защитное ограничение Fallout 76
+Fallout 76 Modları	Fallout 76 Mods	Моды Fallout 76
+Fallout 76 Türkçe Yama	Fallout 76 Turkish Patch	Турецкий патч Fallout 76
+Fallout 76 ayarlarına ve dosyalarına dokunulmaz; kayıtlar Bethesda sunucusundadır.	Fallout 76 settings and files are not touched; saves are on Bethesda's servers.	Настройки и файлы Fallout 76 не трогаются; сохранения лежат на серверах Bethesda.
+Fallout 76 açık olduğu için çeviri başlamadı; hiçbir dosya değişmedi.	Translation did not start because Fallout 76 is running; no files were changed.	Перевод не начат: Fallout 76 запущен. Файлы не менялись.
+Fallout 76 açık. Oyunu kapatınca modlar geri yüklenebilir.	Fallout 76 is running. Mods can be restored once you close the game.	Fallout 76 запущен. Моды можно восстановить после закрытия игры.
+Fallout 76 açık. Oyunu kapatınca modlar çevrilebilir.	Fallout 76 is running. Mods can be translated once you close the game.	Fallout 76 запущен. Моды можно перевести после закрытия игры.
+Fallout 76 açık. Oyunu kapatıp yeniden başlat.	Fallout 76 is running. Close the game and start again.	Fallout 76 запущен. Закройте игру и начните заново.
+Fallout 76 karakter kayıtları sunucu tarafındadır; yerel Save yedeği oluşturulmadı.	Fallout 76 character saves are server-side; no local save backup was made.	Сохранения персонажей Fallout 76 на сервере; локальная копия не создавалась.
+Fallout 76 modları çevrilemedi:	Could not translate Fallout 76 mods:	Не удалось перевести моды Fallout 76:
+Fallout 76 modları:	Fallout 76 mods:	Моды Fallout 76:
+Fallout 76 çevrim içi bir oyundur. Yalnız metin değiştirmenin riski düşüktür ama sıfır değildir; Bethesda üçüncü taraf dosyaları desteklemez.\n\nİĞÜŞÖÇ ığüşöç. Devam edilsin mi?	Fallout 76 is an online game. The risk of changing text only is low but not zero; Bethesda does not support third-party files.\n\nİĞÜŞÖÇ ığüşöç. Continue?	Fallout 76 — онлайн-игра. Риск при замене только текста низкий, но не нулевой; Bethesda не поддерживает сторонние файлы.\n\nİĞÜŞÖÇ ığüşöç. Продолжить?
+Fallout 76 çevrim içi olduğu için görüntüsü okunmaz.	Fallout 76 is online, so its screen is not read.	Fallout 76 — онлайн-игра, поэтому её изображение не считывается.
+Fallout 76 — çeviri bitti	Fallout 76 — translation finished	Fallout 76 — перевод завершён
+Fallout 76! Kampını kur, ben kapıda nöbet tutarım.	Fallout 76! Build your camp, I'll guard the door.	Fallout 76! Стройте лагерь, а я постою на страже у двери.
+Fallout 76'da resmi olmayan dosya geri yükleme desteklenmiyor ve engellendi.	Restoring unofficial files in Fallout 76 is not supported and was blocked.	Восстановление неофициальных файлов в Fallout 76 не поддерживается и заблокировано.
+Fallout 76'nın ayar ve oyun dosyalarına dokunulmaz; kendi düzenlemelerin aynen kalır. Sağdaki Windows ayarları ve oyun açıkken destek bu oyunda da çalışır.	Fallout 76's settings and game files are not touched; your own edits stay as they are. The Windows settings on the right and in-game support work for this game too.	Настройки и файлы Fallout 76 не трогаются; ваши правки остаются как есть. Настройки Windows справа и поддержка во время игры работают и здесь.
+Fallout 76'nın dosyalarına ve ayarlarına dokunulmaz; Windows ayarları yapılır, oyun açıkken destek verilir.	Fallout 76's files and settings are not touched; Windows settings are applied and support runs while the game is open.	Файлы и настройки Fallout 76 не трогаются; применяются настройки Windows, поддержка работает, пока игра запущена.
+Fallout 76: sunucu tarafı kayıtlar; yerel kurtarma yok.	Fallout 76: saves are server-side; no local recovery.	Fallout 76: сохранения на сервере; локального восстановления нет.
+Fallout 76: {0} çevriliyor…	Fallout 76: translating {0}…	Fallout 76: переводится {0}…
+Fallout: New Vegas	Fallout: New Vegas	Fallout: New Vegas
+Fallout: New Vegas çalışma alanı	Fallout: New Vegas workspace	Рабочая область Fallout: New Vegas
+Fiş takıldı: güç planı eski hâline döndü. Oyunun grafiği, oyunu kapatıp açınca yükselir.	Plugged in: the power plan is back to normal. Game graphics go up after you restart the game.	Питание от сети: план электропитания возвращён. Графика игры повысится после её перезапуска.
+Fiş çekildi: güç planı pile göre ayarlandı. Oyunun grafiği, oyunu kapatıp açınca hafifler.	Unplugged: the power plan was set for battery. Game graphics get lighter after you restart the game.	Сеть отключена: план электропитания настроен под батарею. Графика игры станет легче после перезапуска.
+Fişe takılı	Plugged in	От сети
+Fişek	Round	Патрон
+Font yaması kapalı	Font patch off	Патч шрифта выкл.
+Free (:fx ile biter) veya Pro anahtarı. Girilirse Otomatik Mod ve DeepL seçenekleri kullanır; girilmezse atlanır.	Free (ends with :fx) or Pro key. If entered, Auto Mode and DeepL options use it; otherwise it is skipped.	Ключ Free (оканчивается на :fx) или Pro. Если указан, его используют авторежим и варианты DeepL; иначе пропускается.
+GOTY · 2008	GOTY · 2008	GOTY · 2008
+Game Optimizer	Game Optimizer	Game Optimizer
+Gece hepsi birden konuşuyor mudur?	I wonder, do they all talk at once at night?	Интересно, ночью они все говорят разом?
+Genel	General	Общие
+Geri al	Undo	Отменить
+Geri almak için "Modları Kurtar" düğmesini kullan.	To undo, use the "Restore mods" button.	Для отката нажмите «Вернуть моды».
+Geri alınacak ayar yok.	No settings to revert.	Возвращать нечего.
+Geri alınamadı:	Could not revert:	Не удалось откатить:
+Geri alınıyor…	Reverting…	Откат…
+Geri dönülüyor…	Going back…	Возврат…
+Geri yükleme başarısız:	Restore failed:	Восстановление не удалось:
+Geri yüklenecek mod yedeği yok.	No mod backup to restore.	Нет копии модов для восстановления.
+Gerçekçi / gündelik	Realistic / everyday	Реалистично / повседневное
+Giriş	Intro	Вступление
+Google	Google	Google
+Google Clients5 / AT (Çoklu Ayna Dizi Motoru)	Google Clients5 / AT (Multi-Mirror Batch Engine)	Google Clients5 / AT (пакетный движок с зеркалами)
+Google Cloud Translation	Google Cloud Translation	Google Cloud Translation
+Google Cloud Translation API (ücretli)	Google Cloud Translation API (paid)	Google Cloud Translation API (платно)
+Google Cloud bağlantısı sınanıyor; test çağrısı sağlayıcı kotasını kullanabilir…	Testing the Google Cloud connection; the test call may use your provider quota…	Проверяется подключение Google Cloud; тестовый вызов может расходовать квоту провайдера…
+Google Cloud bağlantısını sına	Test Google Cloud connection	Проверить Google Cloud
+Google Cloud projesinde Translation API ve faturalandırma etkin olmalı. Sınama kotayı kullanabilir.	The Translation API and billing must be enabled in your Google Cloud project. Testing may use quota.	В проекте Google Cloud должны быть включены Translation API и оплата. Проверка может расходовать квоту.
+Google Cloud testi başarısız: {0}	Google Cloud test failed: {0}	Тест Google Cloud не пройден: {0}
+GÜNCELLEME → v{0}	UPDATE → v{0}	ОБНОВИТЬ → v{0}
+Gökte bir gölge var… Bulut de, ne olur bulut de.	There's a shadow in the sky… Please be a cloud, please be a cloud.	В небе тень… Пусть это будет облако, ну пожалуйста.
+Gölge ayrıntısı	Shadow detail	Детализация теней
+Gölge uzaklığı	Shadow distance	Дальность теней
+Gölge yumuşaklığı	Shadow softness	Мягкость теней
+Gölge çözünürlüğü	Shadow resolution	Разрешение теней
+Gölgeler sayıyorum… Tam {0:N0} kişi. Hepsi senin işin, değil mi?	I'm counting shadows… Exactly {0:N0}. All your doing, right?	Считаю тени… Ровно {0:N0}. Всё ваших рук дело, да?
+Gölgeler ısrarcı. Ben karışmam.	The shadows are persistent. I'm staying out of it.	Тени настойчивы. Я не вмешиваюсь.
+Gömülü tarayıcı başlatılamadı (WebView2 gerekli):	Could not start the embedded browser (WebView2 required):	Не удалось запустить встроенный браузер (нужен WebView2):
+Görev adamı! Senden az var.	A true quest hero! There aren't many like you.	Человек квестов! Таких мало.
+Görev çubuğu tepsisine gizle	Hide to system tray	Сворачивать в системный трей
+Görevler %{0}	Quests {0}%	Задания {0}%
+Görüntü okunamadı. Programı kapatıp açtıktan sonra yeniden dene.	Could not read the screen. Close the program, reopen it and try again.	Не удалось считать изображение. Закройте программу, откройте снова и повторите.
+Görünüm	Appearance	Вид
+Göster	Show	Показать
+Göz altların zırhından koyu.	The bags under your eyes are darker than your armor.	Круги под глазами темнее вашей брони.
+Gözlerimin içine bak. Kömür ama iş görür. Tahmin ediyorum…	Look into my eyes. They're coal, but they work. My guess is…	Посмотрите мне в глаза. Это угольки, но работают. Я предсказываю…
+Gözlerin öyle demiyor.	Your eyes say otherwise.	А глаза говорят другое.
+Gözlerinden belli. Buğulandılar.	It's in your eyes. They've misted over.	По глазам видно. Затуманились.
+Gözümün önüne bir yer geliyor: {0}. Onu en son orada bıraktın, değil mi?	A place is coming to me: {0}. That's where you left it last, right?	Перед глазами встаёт место: {0}. Там вы его и оставили в последний раз, да?
+Güncel sürüm · {0}	Up to date · {0}	Актуальная версия · {0}
+Günlük kaydı oluştur (dosyaya kaydet)...	Create a log (save to file)...	Создать журнал (сохранить в файл)...
+Güvenin peşindeyim. Yok, düzeltiyorum: güve benim peşimde.	I'm on the hunt for Mothman. No, let me correct that: Mothman is on the hunt for me.	Я выслеживаю Человека-мотылька. Нет, поправлюсь: это он выслеживает меня.
+Güvenli Geri Yükleme Durduruldu	Safe Restore Stopped	Восстановление остановлено
+Güvenli Kaldırma Durduruldu	Safe Removal Stopped	Удаление остановлено
+Güvenli geri yükleme durduruldu: {0}	Safe restore stopped: {0}	Безопасное восстановление остановлено: {0}
+Güvenli kaldırma durduruldu: {0}	Safe removal stopped: {0}	Безопасное удаление остановлено: {0}
+Güvenli nokta oluştur	Create restore point	Создать точку восстановления
+Güvenli nokta oluşturuldu.	Restore point created.	Точка восстановления создана.
+Güvenli noktalar	Restore points	Точки восстановления
+Güvenli noktaya dön	Return to restore point	Вернуться к точке
+Güvenlik Kontrolü	Safety Check	Проверка безопасности
+Güç zırhına sığar mıyım? Buz çekirdeğiyle çalışan modeli çıkarsa haber ver.	Would I fit in power armor? Let me know if they ever make an ice-core model.	Влезу ли я в силовую броню? Дайте знать, если выпустят модель на ледяном ядре.
+Güçlenmişsin… Tam {0}. seviyesin, değil mi?	You've grown stronger… Exactly level {0}, right?	Вы стали сильнее… Ровно {0}-й уровень, да?
+HATA	ERROR	ОШИБКА
+HATA: {0}	ERROR: {0}	ОШИБКА: {0}
+HAZIR	READY	ГОТОВО
+HAZIR DEĞİL — {0} {1}	NOT READY — {0} {1}	НЕ ГОТОВО — {0} {1}
+HAZIR DEĞİL — Önce portalda desteklenen bir oyunu seçip kurulum klasörünü tanıtın.	NOT READY — First pick a supported game on the portal and set its installation folder.	НЕ ГОТОВО — сначала выберите на портале поддерживаемую игру и укажите папку установки.
+HD doku paketi:  Açık → Kapalı (8 GB ekran belleği ister)	HD texture pack:  On → Off (needs 8 GB of video memory)	Пакет HD-текстур:  Вкл. → Выкл. (нужно 8 ГБ видеопамяти)
+HD doku paketi:  Kapalı → Açık	HD texture pack:  Off → On	Пакет HD-текстур:  Выкл. → Вкл.
+HDD (yavaş)	HDD (slow)	HDD (медленный)
+Hafif ayar, en çok 40 FPS	Light settings, 40 FPS cap	Лёгкие настройки, до 40 FPS
+Hafif gezen bir oyuncu! Müzelik.	A player who travels light! Belongs in a museum.	Игрок налегке! Экспонат для музея.
+Hafif Çerçeve	Light Frame	Облегчённый каркас
+Hamamböcekleri seni masal diye anlatıyor.	The cockroaches tell tales about you.	Тараканы рассказывают о вас сказки.
+Hancılara "Fener Bekçisi" adlı kısa bir hikâye ekler: seçenekli Türkçe konuşma; yapay ses kuruluysa İngilizce seslendirilir.	Adds a short story called "Lighthouse Keeper" to innkeepers: Turkish dialogue with choices; voiced in English if synthetic voice is installed.	Добавляет трактирщикам короткую историю «Смотритель маяка»: турецкие диалоги с выбором; при установленном синтезе речи озвучка на английском.
+Hangi modun neden atlandığı Mod Kütüphanesi'nde yazar.	The Mod Library shows which mod was skipped and why.	Какие моды пропущены и почему, написано в Библиотеке модов.
+Hareket bulanıklığı	Motion blur	Размытие в движении
+Haritanın her yerini gördün, bir tek orayı görmedin.	You've seen every corner of the map except that one.	Вы видели все уголки карты, кроме этого.
+Hash doğrulanmış ayrı Save kopyası oluşturuldu; orijinal kayıtlar değişmedi:	A hash-verified separate save copy was created; the original saves are unchanged:	Создана отдельная копия сохранений, проверенная по хэшу; оригиналы не изменены:
+Hata	Error	Ошибка
+Hata: {0}	Error: {0}	Ошибка: {0}
+Hava çıkışları kapalı olmasın; kart kendini yavaşlatır.	Keep the air vents clear; the card slows itself down.	Не закрывайте вентиляцию: карта снижает скорость.
+Hayır	No	Нет
+Hayır mı? O zaman orada senin kılığında biri dolaşıyor.	No? Then someone who looks just like you is walking around there.	Нет? Значит, там бродит кто-то в вашем обличье.
+Hazır — Başlatmak için sağdaki butona basın	Ready — press the button on the right to start	Готово — нажмите кнопку справа, чтобы начать
+Hazır.	Ready.	Готово.
+Hazırlanıyor	Preparing	Подготовка
+Hedef Oyun & Sürüm	Target Game & Version	Игра и версия
+Hedef Sürüm: {0}	Target Version: {0}	Целевая версия: {0}
+Henüz kayıt yok. Oyunu buradan başlat, en az 3 dakika dolaş; oyunu kapatınca sonucun burada görünür.	No record yet. Launch the game from here and play for at least 3 minutes; when you close it, the result appears here.	Замеров пока нет. Запустите игру отсюда и побродите минимум 3 минуты; после закрытия игры здесь появится результат.
+Henüz kontrol edilmedi.	Not checked yet.	Ещё не проверялось.
+Henüz tarama yapılmadı.	Nothing scanned yet.	Сканирование ещё не выполнялось.
+Henüz yolun başındasın… {0}. seviye, doğru mu?	You're still early on the road… level {0}, right?	Вы пока в начале пути… {0}-й уровень, верно?
+Hep öyle başlar. Karakterin uyuyunca canı doluyor, bir de sen dene.	That's how it always starts. Your character heals by sleeping, give it a try yourself.	Всегда так начинается. Персонаж во сне лечится, попробуйте и вы.
+Hepsi zaten uygun durumda.	Everything is already in good shape.	Всё уже в порядке.
+Hepsini seç	Select all	Выбрать всё
+Her satırı kendin seç, sonra uygula.	Pick each line yourself, then apply.	Выберите каждую строку сами и примените.
+Her şey yolunda. Bir oyun açınca onu neyin sınırladığı burada yazar.	All good. Start a game to see what limits it.	Всё в порядке. Запустите игру, и здесь появится, что её ограничивает.
+Herkes sana dik dik bakıyorsa korkma, burada sohbet böyle başlar.	If everyone is staring at you, don't worry, that's how chats start here.	Если все на вас пялятся, не бойтесь: тут так начинают разговор.
+Herkes öyle yapar. Ufuk çağırır.	Everyone does. The horizon calls.	Все так делают. Горизонт зовёт.
+Hile modu; çevrilmez ve dosyalarına dokunulmaz.	Cheat mod; it is not translated and its files are not touched.	Чит-мод; не переводится, его файлы не трогаются.
+Hiçbir dosya değiştirilmedi.	No files were changed.	Ни один файл не изменён.
+Hiçbirini atmayacaksın. İkimiz de biliyoruz.	You won't throw any of it away. We both know that.	Вы ничего из этого не выбросите. Мы оба это знаем.
+Hoş geldin! Bir oyunun üstüne gel, şapkamı ona göre değiştireyim.	Welcome! Hover over a game and I'll change my hat to match.	Добро пожаловать! Наведите на игру, и я сменю шляпу под неё.
+Hoş geldin! Oyununu seç, kılığımı ona göre değiştireyim.	Welcome! Pick your game and I'll change my outfit to match.	Добро пожаловать! Выберите игру, и я сменю наряд под неё.
+Hâkim de böyle bakmıştı.	The judge looked at me like that too.	Судья смотрел так же.
+Hâlâ orada, seni bekliyor. Arkasına da bakmıyor, ben olsam bakardım.	It's still there, waiting for you. Not even watching its back. I would.	Всё ещё там, ждёт вас. И даже не оглядывается. Я бы оглянулся.
+HİLE	CHEAT	ЧИТ
+HİLE — ÇEVRİLMEZ	CHEAT — NOT TRANSLATED	ЧИТ — НЕ ПЕРЕВОДИТСЯ
+Hızlandırılmış Servolar	Accelerated Servos	Ускоренные сервоприводы
+Hızlı	Fast	Быстро
+Hızlı (önerilen)	Fast (recommended)	Быстро (рекомендуется)
+Hızlı Analiz	Quick Analysis	Быстрый анализ
+Hızlı analiz çalışıyor…	Quick analysis running…	Идёт быстрый анализ…
+Hızlı Çeviri Motoru	Fast Translation Engine	Быстрый движок перевода
+Inon Zur	Inon Zur	Inon Zur
+Isı	Heat	Нагрев
+Isındım. Yani soğudum. Devam ediyorum…	Warmed up. I mean cooled down. Carrying on…	Согрелся. То есть остыл. Продолжаю…
+Işık huzmeleri	Light shafts	Лучи света
+Işık huzmesi kalitesi	Light shaft quality	Качество лучей света
+Jenerik ve yasal metin	Credits and legal text	Титры и юридический текст
+KALDIRILDI	REMOVED	УДАЛЕНО
+KAPALI	OFF	ВЫКЛ.
+KAYIT DOSYALARI	SAVE FILES	СОХРАНЕНИЯ
+KENDİ DİL DOSYASI	OWN LANGUAGE FILE	СВОЙ ЯЗЫКОВОЙ ФАЙЛ
+KLASİK & ANNIVERSARY	CLASSIC & ANNIVERSARY	CLASSIC & ANNIVERSARY
+KONTROL TAMAMLANAMADI —	CHECK NOT COMPLETED —	ПРОВЕРКА НЕ ЗАВЕРШЕНА —
+KONTROL TAMAMLANAMADI — tarama durduruldu; yama hazır sonucu verilmedi.	CHECK NOT COMPLETED — the scan was stopped; no patch-ready result was given.	ПРОВЕРКА НЕ ЗАВЕРШЕНА — сканирование остановлено; готовность патча не подтверждена.
+Kaldırıldı	Removed	Удалён
+Kaldırılmış Mod	Removed Mod	Удалённый мод
+Kaldırılıyor…	Removing…	Удаление…
+Kalite kontrolü	Quality check	Контроль качества
+Kalite kontrolü —	Quality check —	Контроль качества —
+Kalite profili	Quality profile	Профиль качества
+Kaliteli	High quality	Высокое качество
+Kaliteli (önerilen)	High quality (recommended)	Высокое качество (рекомендуется)
+Kaloriferi biraz kıssak mı? Benim için sağlık meselesi.	Could we turn the heating down a bit? It's a health matter for me.	Может, убавим отопление? Для меня это вопрос здоровья.
+Kalın	Bold	Жирный
+Kampı kurdum, ateşi yaktım. Appalachia bizden sorulur!	Camp's up, fire's lit. Appalachia is ours now!	Лагерь разбит, костёр горит. Аппалачия теперь наша!
+Kampına konuk geldi: kapıyı kırmadı, eşyana dokunmadı. Demek ki iyi insanlar varmış.	A guest came to your camp: didn't break the door, didn't touch your stuff. So good people do exist.	К вам в лагерь заходил гость: дверь не ломал, вещи не трогал. Значит, хорошие люди есть.
+Kampını üç kere taşıdın ve hâlâ içine sinmedi. Doğru mu?	You've moved your camp three times and it still doesn't feel right. Right?	Вы трижды переносили лагерь, а всё не по душе. Верно?
+Kapalı	Off	Выключено
+Kapalı Mod	Disabled Mod	Выключенный мод
+Kapalı eklentileri otomatik etkinleştir	Enable disabled plugins automatically	Автоматически включать отключённые плагины
+Kapalıyken program ekranı kaplayan pencerede açılır.	When off, the program opens maximized.	Если выключено, программа открывается на весь экран.
+Kapat	Close	Закрыть
+Kapatınca veya küçültünce tepside çalışmayı sürdürür (sağ tık: Göster / Çıkış). Kapalıyken uygulamadan çıkınca bütün arka plan işleri de sonlanır.	Keeps running in the tray when closed or minimized (right-click: Show / Exit). When this is off, exiting the app also ends all background tasks.	При закрытии или сворачивании работает в трее (правый клик: Показать / Выход). Если выключено, при выходе завершаются и все фоновые задачи.
+Kapsam raporu kaydedilemedi: {0}	Could not save the coverage report: {0}	Не удалось сохранить отчёт о покрытии: {0}
+Kapsam raporu: çevrilebilir {0} satırın %{1}'i Türkçe/onaylı	Coverage report: {1}% of {0} translatable lines are Turkish/approved	Отчёт о покрытии: из переводимых строк ({0}) на турецком или одобрено {1}%
+Kapüşonlu biri görüyorum… {0:N0} cinayet. O sen misin?	I see someone in a hood… {0:N0} murders. Is that you?	Вижу кого-то в капюшоне… Убийств: {0:N0}. Это вы?
+Kapı açılmış yine. Kim açık bıraktıysa kapatsın, içerisi sıcak!	The door's open again. Whoever left it, shut it, it's warm in here!	Опять дверь открыта. Кто оставил, закройте: тут жарко!
+Kar taneleri birbirine benzemez derler. Oyuncular da öyle, ama seni ayırt ederim.	They say no two snowflakes are alike. Players aren't either, but I can tell you apart.	Говорят, двух одинаковых снежинок нет. Игроков тоже, но вас я узнаю.
+Karakter görüş uzaklığı	Character view distance	Дальность персонажей
+Karakterin hâlâ ayakta bekliyor. Dizleri ağrımıştır.	Your character is still standing there waiting. Those knees must ache.	Ваш персонаж всё ещё стоит и ждёт. Колени, поди, ноют.
+Karakterler %{0}	Characters {0}%	Персонажи {0}%
+Kardan adam tatilde, nöbet bende. Nereye gidiyoruz?	The snowman is on holiday, I'm on watch. Where are we going?	Снеговик в отпуске, на посту я. Куда идём?
+Karlar fısıldıyor… Senden söz ediyorlar.	The snow is whispering… It's talking about you.	Снег шепчется… О вас.
+Kart	Card	Видеокарта
+Kartopundan hızlıyım!	I'm faster than a snowball!	Я быстрее снежка!
+Kasabadaki bombayla ne yapacağını uzun uzun düşündün. Doğru mu?	You thought long and hard about what to do with the bomb in town. Right?	Вы долго думали, что делать с бомбой в городке. Верно?
+Kasabanın ortasında patlamamış bomba var, herkes sakin. Ben biraz uzakta durayım.	There's an unexploded bomb in the middle of town and everyone's calm. I'll stand a little further off.	Посреди городка неразорвавшаяся бомба, а все спокойны. Я постою подальше.
+Kasaya güvenme, şansına güven. Kartlar bende!	Don't trust the house, trust your luck. I've got the cards!	Не верьте казино, верьте удаче. Карты у меня!
+Kategori	Category	Категория
+Kategoriyi değiştir	Change category	Сменить категорию
+Kaydedildi. Oyuna girmesi için bu oyunun yamasını yeniden kur.	Saved. Reinstall this game's patch for it to show in game.	Сохранено. Чтобы это попало в игру, переустановите патч этой игры.
+Kaydet	Save	Сохранить
+Kaynak	Source	Источник
+Kaynak yama: {0}	Source patch: {0}	Исходный патч: {0}
+Kayıt	Save	Сохранение
+Kayıt dosyaları inceleniyor; hiçbiri değiştirilmez…	Examining save files; none are changed…	Изучаются файлы сохранений; ни один не меняется…
+Kayıtlar yalnızca okunur ve yedeklenir; bozuk kayıt onarımı yoktur.	Saves are only read and backed up; there is no repair for corrupted saves.	Сохранения только читаются и копируются; ремонта повреждённых нет.
+Kayıtlarının yedeği alınamadı: {0}\n\nYedek olmadan yine de devam edilsin mi?	Could not back up your saves: {0}\n\nContinue without a backup anyway?	Не удалось сделать копию сохранений: {0}\n\nПродолжить всё равно без копии?
+Kayıtlarının yedeği bu sefer alınamadı.	Your saves could not be backed up this time.	В этот раз копию сохранений сделать не удалось.
+Kaç! Arkamda, arkamda!	Run! It's behind me, right behind me!	Бегите! Оно у меня за спиной!
+Kaşların öyle demiyor.	Your eyebrows say otherwise.	А брови говорят другое.
+Kelebekler senden korkuyor. {0:N0} kanat kopardın, doğru mu?	Butterflies are afraid of you. You've torn off {0:N0} wings, right?	Бабочки вас боятся. Оборвали {0:N0} крылышек, верно?
+Kelebekler yalan söylemez.	Butterflies don't lie.	Бабочки не врут.
+Kenar yumuşatma	Anti-aliasing	Сглаживание
+Kenarlı	Bordered	С рамкой
+Kendi MP3 / WAV Ekle	Add Your Own MP3 / WAV	Добавить свои MP3 / WAV
+Kendi MP3 listemi kullan	Use my own MP3 list	Мой список MP3
+Kendi ayarın	Your own setting	Ваша настройка
+Kendi günlerinde (otomatik)	On their own days (automatic)	В свои дни (автоматически)
+Kendim seçeyim	Let me choose	Выберу сам
+Kitaplar %{0}	Books {0}%	Книги {0}%
+Klasik Oblivion! 2006'dan beri buradayım, bir kere bile erimedim.	Classic Oblivion! Been here since 2006 and haven't melted once.	Классический Oblivion! Я тут с 2006 года и ни разу не растаял.
+Klasiği bilen anlar: her şey değişmiş ama o garip bakışlar yerinde duruyor.	Those who know the classic get it: everything's changed, but those weird stares are right where they were.	Кто знает оригинал, поймёт: всё изменилось, а те странные взгляды на месте.
+Klasiğini de oynadın. Eski müziği duyunca içinden bir şey kıpırdadı, değil mi?	You played the classic too. Something stirred inside when you heard the old music, right?	Вы играли и в оригинал. Услышали старую музыку — и что-то внутри дрогнуло, да?
+Klasör Seç	Choose folder	Выбрать папку
+Klasör...	Folder...	Папка...
+Klasörü aç	Open folder	Открыть папку
+Klasör…	Folder…	Папка…
+Kod, etiket ve özgün kalan metinler (Ejderha dili gibi)	Code, tags and texts kept as is (such as the dragon language)	Код, теги и тексты, оставленные как есть (например, язык драконов)
+Kolun aksini söylüyor.	Your arm says otherwise.	А рука говорит другое.
+Kolunda {0:N0} iğne izi görüyorum. Siper almayı sevmiyorsun, değil mi?	I see {0:N0} needle marks on your arm. You don't like taking cover, do you?	Вижу на руке следов от уколов: {0:N0}. Не любите прятаться в укрытии, да?
+Kontrol et, sonra "Kaydet ve kur"a bas.	Check it, then press "Save and install".	Проверьте и нажмите «Сохранить и установить».
+Konuşma seçenekleri %{0}	Dialogue options {0}%	Варианты ответов {0}%
+Konuşma çarkını çevir: şaka, övgü, tehdit… Üçü de aynı anda, ne güzel sohbet!	Spin the dialogue wheel: joke, praise, threat… All three at once, what a lovely chat!	Крутите колесо диалога: шутка, лесть, угроза… Всё сразу, какая милая беседа!
+Konuşma, kitap, not ve görev metinlerinin dilini belirler; eşya, büyü, menü ve yer adlarına dokunmaz. Değiştirdikten sonra Oyunu Çevir veya Modları Çevir'i bir kez çalıştır.	Sets the language of dialogue, book, note and quest text; item, spell, menu and place names are not touched. After changing it, run Translate Game or Translate Mods once.	Задаёт язык диалогов, книг, записок и заданий; названия предметов, заклинаний, меню и мест не меняются. После смены один раз запустите перевод игры или модов.
+Konuşmalar %{0}	Dialogue {0}%	Диалоги {0}%
+Kopyala	Copy	Копировать
+Kovansız	Caseless	Безгильзовый
+Kritik bulgu sonrası otomatik geri alma güvenlik nedeniyle durdu: {0}	Automatic rollback after a critical finding stopped for safety: {0}	Автоматический откат после критической проблемы остановлен ради безопасности: {0}
+Kritik sağlık bulgusu sonrası yalnızca hash eşleşen Translator dosyaları geri alındı ({0} işlem).	After a critical health finding, only hash-matching Translator files were rolled back ({0} operations).	После критической проблемы откачены только файлы Translator с совпадающим хэшем (операций: {0}).
+Kum, güneş, akrep. Tatil köyü gibi, değil mi?	Sand, sun, scorpions. Like a holiday resort, isn't it?	Песок, солнце, скорпионы. Прямо курорт, да?
+Kumarhaneden atıldın. Çok kazandığın için, değil mi?	You got thrown out of a casino. For winning too much, right?	Вас выгнали из казино. За слишком крупный выигрыш, да?
+Kurtarma kopyası oluşturulmadı:	No recovery copy was made:	Копия для восстановления не создана:
+Kurulu	Installed	Установлено
+Kurulu Değil	Not Installed	Не установлен
+Kurulu değil	Not installed	Не установлено
+Kurulu. Herhangi bir hancıya "Bana yol üstünde duyulmayan bir hikâye anlat." de.	Installed. Say "Bana yol üstünde duyulmayan bir hikâye anlat." (tell me an unheard story from the road) to any innkeeper.	Установлено. Скажите любому трактирщику «Bana yol üstünde duyulmayan bir hikâye anlat.» (расскажите неслыханную дорожную историю).
+Kurulu. Skyrim modlarında kaydı olmayan konuşmalar arka planda İngilizce seslendirilir.	Installed. Unvoiced dialogue in Skyrim mods is voiced in English in the background.	Установлено. Неозвученные диалоги модов Skyrim озвучиваются в фоне на английском.
+Kurulu: {0}	Installed: {0}	Установлено: {0}
+Kurulum Yöntemi & Dil (MO2 / Vortex / Manuel)	Install Method & Language (MO2 / Vortex / Manual)	Способ установки и язык (MO2 / Vortex / вручную)
+Kurulum Yöntemi & Dil ({0} / Manuel)	Installation Method & Language ({0} / Manual)	Способ установки и язык ({0} / вручную)
+Kurulum Zaten İşleniyor	Installation Already in Progress	Установка уже идёт
+Kurulum bulunamadı; klasör seçilebilir.	No installation found; you can choose a folder.	Установка не найдена; можно выбрать папку.
+Kurulum: {0}	Install: {0}	Установка: {0}
+Kurulumdan sonra oyunun dosyalarında ciddi bir sorun bulundu.	A serious problem was found in the game files after installation.	После установки в файлах игры найдена серьёзная проблема.
+Kurşuna yürüyerek gidiyorsun. Cesurca. Biraz da pahalı.	You walk toward bullets. Brave. Also a bit expensive.	Вы идёте прямо на пули. Смело. И слегка накладно.
+Kuzeye, kısa yola saptın ve pişman oldun. Doğru mu?	You took the shortcut north and regretted it. Right?	Вы пошли на север короткой дорогой и пожалели. Верно?
+Kuş Saçması	Bird Shot	Птичья дробь
+Kvatch kahramanı	Hero of Kvatch	Герой Кватча
+Köpeğin burnunu dallarımdan uzak tut, çubuk sanıyor!	Keep the dog's nose off my branches, it thinks they're sticks!	Держите пёсий нос подальше от моих веток: он думает, это палки!
+Köprü oyun dosyalarına dokunmaz; oyuna yazma işlemi yine normal çeviri sırasında, yedek alınarak yapılır.	The bridge does not touch game files; writing to the game still happens during normal translation, with a backup.	Мост не трогает файлы игры; запись в игру по-прежнему идёт при обычном переводе, с резервной копией.
+Küçült	Minimize	Свернуть
+Kısa yol diye kuzeye gitme. Oradakilerin iğnesi uzun, sabrı kısa.	Don't go north as a shortcut. The folks there have long stingers and short tempers.	Не ходите на север «напрямик». У тамошних жал длинные, а терпение короткое.
+LOOT açıldı.	LOOT opened.	LOOT открыт.
+LOOT ile modları sırala...	Sort mods with LOOT...	Сортировать моды через LOOT...
+LOOT ile sırala	Sort with LOOT	Сортировать через LOOT
+LOOT'u bu oyun için açar: çakışmaları, uyarıları ve yükleme sırasını gösterir. Sıralayıp Uygula diyebilirsiniz.	Opens LOOT for this game: shows conflicts, warnings and load order. You can sort and then Apply.	Открывает LOOT для этой игры: конфликты, предупреждения и порядок загрузки. Можно отсортировать и нажать Apply.
+Lazerim dolu, bandım bol. Hazırım!	Laser's charged, tape's plenty. I'm ready!	Лазер заряжен, изоленты полно. Я готов!
+Lağımdan çıkınca ana görevi bıraktın, başka yöne koştun. Doğru mu?	You came out of the sewers, dropped the main quest and ran the other way. Right?	Выбрались из канализации, бросили главный квест и побежали в другую сторону. Верно?
+Legendary	Legendary	Legendary
+Levye Mekanizmalı Tüfek	Lever-Action Rifle	Рычажная винтовка
+Listeye yeni parça ekle veya klasörü aç.	Add a new track to the list or open the folder.	Добавьте трек в список или откройте папку.
+Lütfen geri yüklemek istediğiniz yedeği listeden seçin.	Please select the backup you want to restore from the list.	Выберите в списке копию для восстановления.
+METİN YOK	NO TEXT	НЕТ ТЕКСТА
+MO2 / Vortex bulunamadı. Güvenli varsayılan, oyun klasöründen ayrı mod paketi üretir.	MO2 / Vortex not found. The safe default builds a mod package separate from the game folder.	MO2 / Vortex не найдены. Безопасный вариант по умолчанию — пакет мода отдельно от папки игры.
+MO2 / Vortex ve Data klasöründeki modların eklenti, betik ve MCM metinleri çevrilir. Modların kendi dosyalarına dokunulmaz; çeviri ayrı bir mod olarak üretilir.	Plugin, script and MCM text of mods in MO2 / Vortex and the Data folder is translated. The mods' own files are not touched; the translation is built as a separate mod.	Переводятся тексты плагинов, скриптов и MCM модов из MO2 / Vortex и папки Data. Файлы самих модов не трогаются; перевод делается отдельным модом.
+MO2 kurulum/örnek klasörünü,	the MO2 install/instance folder,	папку установки/экземпляра MO2,
+MO2 ve Vortex modları. Oyun ekranındaki kutuyla aynı ayardır; modlara dokunulmaz, çeviri ayrı bir mod olarak üretilir.	MO2 and Vortex mods. Same setting as the box on the game screen; mods are not touched, the translation is built as a separate mod.	Моды MO2 и Vortex. Та же настройка, что и флажок на экране игры; моды не трогаются, перевод — отдельным модом.
+MOD KÜTÜPHANESİ	MOD LIBRARY	БИБЛИОТЕКА МОДОВ
+MODLARI ÇEVİR	TRANSLATE MODS	ПЕРЕВЕСТИ МОДЫ
+MP3 Ayarı	MP3 Settings	Настройка MP3
+MP3 ekle…	Add MP3…	Добавить MP3…
+MP3 kitaplığının ana klasörünü seçin. Her oyun için ayrı alt klasör kullanılır.	Choose the main folder of your MP3 library. A separate subfolder is used for each game.	Выберите главную папку MP3-библиотеки. Для каждой игры используется своя подпапка.
+Main Title	Main Title	Main Title
+Manifest dışı olası Türkçe override bulunmadı; İngilizce oyun durumu bu taramayla doğrulanmış sayılmaz.	No possible Turkish override outside the manifest was found; this scan does not confirm the game is in its English state.	Возможных турецких переопределений вне манифеста не найдено; это не подтверждает, что игра вернулась к английскому.
+Manifestteki yama geri alındı ({0} işlem).\n{1}	The patch in the manifest was rolled back ({0} operations).\n{1}	Патч из манифеста откачен (операций: {0}).\n{1}
+Manifestteki yama geri alındı: {0} işlem. {1}	The patch in the manifest was rolled back: {0} operations. {1}	Патч из манифеста откачен, операций: {0}. {1}
+Manuel (işaretlediklerim)	Manual (the ones I ticked)	Вручную (отмеченные)
+Manuel (seçtiklerim)	Manual (my selection)	Вручную (мой выбор)
+Manuel modda yalnızca işaretli modlar çevrilir (Otomatik modda çevrilecek olanların hepsi).	In manual mode only ticked mods are translated (Automatic mode translates all that need it).	В ручном режиме переводятся только отмеченные моды (в автоматическом — все, что нужно).
+Masaüstü	Desktop	Настольный ПК
+Masaüstü bilgisayar	Desktop computer	Настольный компьютер
+Masaüstü gücüne göre ayarlanır	Tuned to your desktop's power	Настраивается под мощность ПК
+Mağaraya girince önce sandığa mı bakıyorsun? Draugr'lar da öyle diyor.	Do you check the chest first when entering a cave? The draugr say the same.	Входя в пещеру, сначала лезете в сундук? Драугры то же самое говорят.
+Menü geçişi	Menu transition	Переход меню
+Menü resimleri Türkçeleştirilemedi:	Could not translate menu images:	Не удалось перевести картинки меню:
+Menü resimleri Türkçeleştirilemedi: {0}	Could not translate menu images: {0}	Не удалось перевести картинки меню: {0}
+Menü yazıları eklentisi oyunda açıldı: {0}	The menu text plugin was enabled in the game: {0}	Плагин текстов меню включён в игре: {0}
+Menüler %{0}	Menus {0}%	Меню {0}%
+Merhaba! Arvelion Translator'a hoş geldin. Bugün hangi oyunu Türkçe yapalım?	Hello! Welcome to Arvelion Translator. Which game shall we turn Turkish today?	Здравствуйте! Добро пожаловать в Arvelion Translator. Какую игру сегодня переведём на турецкий?
+Merhaba! Bugün hangi oyunu Türkçe yapalım?	Hello! Which game shall we turn Turkish today?	Здравствуйте! Какую игру сегодня переведём на турецкий?
+Metin	Text	Текст
+Metin dili: {0}{1}	Text language: {0}{1}	Язык текста: {0}{1}
+Metin dosyası|*.txt	Text file|*.txt	Текстовый файл|*.txt
+Metinler hazırlanıyor…	Preparing text…	Подготовка текстов…
+Metinleri eski hâline döndür	Restore original texts	Вернуть исходные тексты
+Metroda kayboldun mu? Merak etme, orada iki yüz yıldır herkes kayıp.	Lost in the metro? Don't worry, everyone's been lost down there for two hundred years.	Заблудились в метро? Не переживайте, там все теряются уже двести лет.
+Metroda kayboldun. En az iki kere, değil mi?	You got lost in the metro. At least twice, right?	Вы заблудились в метро. Минимум дважды, да?
+Mezarlık bekçisi fazla mesai istiyor.	The graveyard keeper wants overtime pay.	Смотритель кладбища требует сверхурочные.
+Mod Kütüphanesi	Mod Library	Библиотека модов
+Mod Kütüphanesi — {0}	Mod Library — {0}	Библиотека модов — {0}
+Mod Kütüphanesi...	Mod Library...	Библиотека модов...
+Mod Organizer 2	Mod Organizer 2	Mod Organizer 2
+Mod Organizer 2 (kapalı)	Mod Organizer 2 (off)	Mod Organizer 2 (выкл.)
+Mod Organizer 2 açık. Kapatıp yeniden dene; açıkken kendi listesini üstüne yazar.	Mod Organizer 2 is running. Close it and try again; while open it overwrites the list with its own.	Mod Organizer 2 запущен. Закройте его и повторите: пока открыт, он перезаписывает список своим.
+Mod Organizer 2 listesinde değişiklik yapılamadı.	Could not change the Mod Organizer 2 list.	Не удалось изменить список Mod Organizer 2.
+Mod Yöneticisi kontrol ediliyor...	Checking the mod manager...	Проверка менеджера модов...
+Mod ara	Search mods	Поиск модов
+Mod bulunamadı. Taşınabilir kurulum için "Mod klasörü ekle" kullanın.	No mods found. For a portable install, use "Add mod folder".	Моды не найдены. Для портативной установки нажмите «Добавить папку модов».
+Mod desteği	Mod support	Поддержка модов
+Mod dosyaları da çeviriye dahil edildi (modların kendi dosyalarına dokunulmaz; ayrı mod üretilir).	Mod files are now included in translation (the mods' own files are not touched; a separate mod is built).	Файлы модов включены в перевод (сами файлы модов не трогаются; создаётся отдельный мод).
+Mod dosyaları çeviriden çıkarıldı.	Mod files were excluded from translation.	Файлы модов исключены из перевода.
+Mod dosyalarına Türkçe yazıldı: {0} dosya değişti, {1} yeni çeviri dosyası, {2} atlandı. Orijinaller yedeklendi: {3} ("Modları Kurtar" ile geri alınır).	Turkish was written into mod files: {0} files changed, {1} new translation files, {2} skipped. Originals backed up: {3} (undo with "Restore mods").	Турецкий записан в файлы модов: изменено {0}, новых файлов перевода {1}, пропущено {2}. Оригиналы сохранены: {3} (откат: «Вернуть моды»).
+Mod eklentisi bulunamadı.	No mod plugin found.	Плагин мода не найден.
+Mod kaldırma: {0}	Mod removal: {0}	Удаление мода: {0}
+Mod kaldırılmış.	The mod has been removed.	Мод удалён.
+Mod kaldırılmış. Önce "Etkin" seçip yeniden kur.	The mod has been removed. Choose "Enabled" to reinstall it first.	Мод удалён. Сначала выберите «Включён», чтобы установить снова.
+Mod klasörü	Mod folder	Папка мода
+Mod klasörü ekle...	Add mod folder...	Добавить папку модов...
+Mod klasörü ekle…	Add mod folder…	Добавить папку модов…
+Mod konuşmaları seslendiriliyor: {0} / {1}	Voicing mod dialogue: {0} / {1}	Озвучка диалогов модов: {0} / {1}
+Mod kütüphanesi	Mod library	Библиотека модов
+Mod sayfası	Mod page	Страница мода
+Mod yöneticisine eklensin mi?	Add to the mod manager?	Добавить в менеджер модов?
+Mod çakışmaları — {0}	Mod conflicts — {0}	Конфликты модов — {0}
+Mod çakışmalarını tara	Scan for mod conflicts	Искать конфликты модов
+Mod çevirisinden önce alınan yedeği geri yükler	Restores the backup taken before mod translation	Восстанавливает копию, сделанную до перевода модов
+Mod çıktısının kaydedileceği klasörü seçin	Choose the folder to save the mod output in	Выберите папку для сохранения мода
+Mod şu dosyaları denetliyor ve ayrı Türkçe dosyayı okumuyor: {0} → bu dosyalar İngilizce kalır, geri kalanı çevrilir.	The mod checks these files and does not read a separate Turkish file: {0} → these files stay in English, the rest is translated.	Мод проверяет эти файлы и не читает отдельный турецкий файл: {0} → они останутся на английском, остальное переведётся.
+Modlar	Mods	Моды
+Modlar Türkçeleştirildi.	Mods translated into Turkish.	Моды переведены на турецкий.
+Modlar okunamadı:	Could not read mods:	Не удалось прочитать моды:
+Modlar taranıyor...	Scanning mods...	Сканирование модов...
+Modlar ve ses	Mods and sound	Моды и звук
+Modları Kurtar	Restore Mods	Восстановить моды
+Modları da Türkçe yap	Translate mods too	Переводить и моды
+Modları da Türkçe yap (MO2 / Vortex / Data) — küçük dosyalar yedeklenip değiştirilir, büyükler doğrudan yazılır	Translate mods too (MO2 / Vortex / Data) — small files are backed up and changed, large ones written directly	Переводить и моды (MO2 / Vortex / Data): мелкие файлы копируются и меняются, крупные пишутся напрямую
+Modları da Türkçe yap (Quick Configuration / Vortex) — yardımcı modlar çevrilir, hile modlarına dokunulmaz	Translate mods too (Quick Configuration / Vortex) — helper mods are translated, cheat mods are not touched	Переводить и моды (Quick Configuration / Vortex): вспомогательные переводятся, читы не трогаются
+Modları otomatik Türkçeleştir	Translate mods to Turkish automatically	Автоматически переводить моды на турецкий
+Modların çevirisi sürüyor. Dosyalar yarım kalmasın diye oyun, çeviri bitince başlatılabilir.	Mod translation is in progress. To avoid half-written files, the game can be launched once translation finishes.	Идёт перевод модов. Чтобы файлы не остались недописанными, игру можно запустить после окончания.
+Modu Geri Dönüşüm Kutusu'na gönderir	Sends the mod to the Recycle Bin	Отправляет мод в Корзину
+Modu ve indirilen arşivini Vortex'ten siler	Deletes the mod and its downloaded archive from Vortex	Удаляет мод и скачанный архив из Vortex
+Mojave'de devriye gezmek insana kışı özletiyor, kardan adamı da.	Patrolling the Mojave almost makes you wish for winter, and for a snowman.	Патрулируя Мохаве, так и мечтаешь о зиме. И о снеговике.
+Motorun yaptığı çevirileri yapay zekâya kontrol ettirir; düzeltmeler içe aktarılarak geri alınır.	Has AI check the engine's translations; corrections are brought back by importing them.	Отдаёт переводы движка на проверку ИИ; правки возвращаются через импорт.
+Muhafız geliyor! Çaldığın kaşığı yerine koy.	A guard's coming! Put back the spoon you stole.	Стража идёт! Положите на место украденную ложку.
+Muhafızlar da aynı şeyi soruyordu.	The guards were asking the same thing.	Стражники спрашивали то же самое.
+Mutasyon Geçirmiş	Mutated	Мутировавший
+Mutlu yıllar! Yeni yılda da ana görevi erteleyeceksin, görüyorum.	Happy New Year! I can see you'll put off the main quest this year too.	С Новым годом! Вижу, в этом году вы снова отложите основной квест.
+Muşta	Knuckles	Кастет
+Müsabaka	Match	Состязание
+Müzik	Music	Музыка
+Müzik dosyaları	Music files	Музыкальные файлы
+Müzik kaynağı tercihi Kaydet'e basıldığında uygulanır.	The music source choice is applied when you press Save.	Выбор источника музыки применяется после нажатия «Сохранить».
+Müzik klasörü	Music folder	Папка с музыкой
+Müzik klasörü yolu geçersiz:\n{0}	Invalid music folder path:\n{0}	Неверный путь к папке музыки:\n{0}
+Müzik oynatıcı hatası:	Music player error:	Ошибка музыкального плеера:
+Müzik oynatıcısı komutu başarısız: {0}	Music player command failed: {0}	Команда плеера не выполнена: {0}
+Müzik oynatıcısı sayfası açılamadı.	Could not open the music player page.	Не удалось открыть страницу плеера.
+Müzik parçasına atlanamadı:	Could not skip to the track:	Не удалось перейти к треку:
+Müzik ses düzeyi	Music volume	Громкость музыки
+Müziği çal / duraklat	Play / pause music	Музыка: играть / пауза
+Nasıl bildiğimi sorma. Kar tanesi sır vermez.	Don't ask how I know. A snowflake keeps its secrets.	Не спрашивайте, откуда знаю. Снежинки тайн не выдают.
+Nasıl kazandığını da biliyorum. Kimseye söylemem.	I know how you won, too. I won't tell anyone.	Как вы выиграли, я тоже знаю. Никому не скажу.
+Neden tamamlanmadı:	Why it did not complete:	Почему не завершено:
+Nesne görüş uzaklığı	Object view distance	Дальность объектов
+New Vegas	New Vegas	New Vegas
+New Vegas! Zarlar soğuk, ben daha soğuğum.	New Vegas! The dice are cold, I'm colder.	New Vegas! Кости холодные, а я холоднее.
+Next-Gen / GOTY	Next-Gen / GOTY	Next-Gen / GOTY
+Next-Gen, GOTY, Standart ve VR • Türkçe yama çalışma alanı	Next-Gen, GOTY, Standard and VR • Turkish patch workspace	Next-Gen, GOTY, Standard и VR • Рабочая область турецкого патча
+Nexus Mods (tahmin: dosya adı)	Nexus Mods (guess: file name)	Nexus Mods (по имени файла)
+Nexus Mods (tahmin: dosya/klasör adı)	Nexus Mods (guess: file/folder name)	Nexus Mods (по имени файла/папки)
+Nexus sayfası	Nexus page	Страница на Nexus
+Nexus'ta Gözat — {0}	Browse on Nexus — {0}	Обзор на Nexus — {0}
+Nexus'ta gözat	Browse on Nexus	Искать на Nexus
+Nexus'taki "Mod Yöneticisi ile İndir" Vortex'e gider.	"Mod Manager Download" on Nexus goes to Vortex.	«Mod Manager Download» на Nexus отправляет в Vortex.
+Nexus'un yetişkin diye işaretlediği modların resmi Mod Kütüphanesi'nde tıklayana kadar bulanık kalır.	Images of mods Nexus marks as adult stay blurred in the Mod Library until you click them.	Картинки модов, помеченных на Nexus как взрослые, размыты в Библиотеке модов, пока не нажмёте.
+Normal pencerede aç	Open in a normal window	Открывать в обычном окне
+Not defterleri, not kağıtları & terminal kayıtları (NOTE / TERM / BOOK) — günlük ve satır düzenini koru	Notebooks, paper notes & terminal entries (NOTE / TERM / BOOK) — keep the diary and line layout	Тетради, записки и терминалы (NOTE / TERM / BOOK): сохранять вид дневника и строк
+O vızıltıyı hâlâ duyuyorsun, biliyorum.	You can still hear that buzzing, I know.	Вы всё ещё слышите то жужжание, я знаю.
+O zaman bugün başlayacaksın. Görüyorum.	Then you'll start today. I can see it.	Значит, начнёте сегодня. Вижу.
+O zaman hamamböcekleri çok abartıyor.	Then the cockroaches are really exaggerating.	Значит, тараканы сильно преувеличивают.
+O zaman henüz oraya varmadın. Varacaksın.	Then you haven't got there yet. You will.	Значит, вы туда ещё не дошли. Дойдёте.
+O zaman mezarlıkta senden bir tane daha var.	Then there's another one of you in the graveyard.	Значит, на кладбище есть ещё один вы.
+O zaman o yamuk duvarı kim ördü?	Then who built that crooked wall?	Тогда кто сложил ту кривую стену?
+OPTİMİZE ET	OPTIMIZE	ОПТИМИЗИРОВАТЬ
+OYUN MENÜSÜ	GAME MENU	МЕНЮ ИГР
+OYUN METNİ	GAME TEXT	ТЕКСТ ИГРЫ
+OYUN MÜZİK STÜDYOSU	GAME MUSIC STUDIO	МУЗЫКА ИГР
+OYUN SAĞLIK MERKEZİ	GAME HEALTH CENTER	ЦЕНТР ДИАГНОСТИКИ ИГР
+OYUN SAĞLIĞI / SAVE	GAME HEALTH / SAVES	ДИАГНОСТИКА ИГР
+OYUNA KURULAMADI: {0}	NOT INSTALLED INTO THE GAME: {0}	НЕ УСТАНОВЛЕНО В ИГРУ: {0}
+OYUNLAR	GAMES	ИГРЫ
+OYUNU ÇEVİR  [E]	TRANSLATE GAME  [E]	ПЕРЕВЕСТИ ИГРУ  [E]
+Oblivion	Oblivion	Oblivion
+Oblivion (2006)	Oblivion (2006)	Oblivion (2006)
+Oblivion 2006	Oblivion 2006	Oblivion 2006
+Oblivion 2006 (TES4 Classic) • Türkçe yama çalışma alanı	Oblivion 2006 (TES4 Classic) • Turkish patch workspace	Oblivion 2006 (TES4 Classic) • Рабочая область турецкого патча
+Oblivion Remastered	Oblivion Remastered	Oblivion Remastered
+Oblivion Remastered (2025)	Oblivion Remastered (2025)	Oblivion Remastered (2025)
+Oblivion Remastered (Unreal Engine 5) • Türkçe yama çalışma alanı	Oblivion Remastered (Unreal Engine 5) • Turkish patch workspace	Oblivion Remastered (Unreal Engine 5) • Рабочая область турецкого патча
+Oblivion'a özgü kayıt/strings doğrulaması henüz tamamlanmadı; güvenlik nedeniyle yama başlatılmadı.	Oblivion-specific save/strings verification is not finished yet; for safety the patch was not started.	Проверка сохранений/строк для Oblivion ещё не готова; ради безопасности патч не запускался.
+Okunamadı	Could not be read	Не удалось прочитать
+Onarım Planı	Repair Plan	План восстановления
+Onarım Planı — Kullanıcı Onayı Gerekli	Repair Plan — Your Approval Required	План восстановления — нужно ваше согласие
+Onarım yolu: {0}	Repair path: {0}	Путь восстановления: {0}
+Onlar kendini tanıttı bile.	They've already introduced themselves.	Они уже и сами представились.
+Online yazıları güncelle	Update online texts	Обновить сетевые тексты
+Optimize et	Optimize	Оптимизировать
+Orijinal fonta Türkçe harf (ğ, ı, ş) ekle — Kare kutucuk önler	Add Turkish letters (ğ, ı, ş) to the original font — prevents empty boxes	Добавить турецкие буквы (ğ, ı, ş) в оригинальный шрифт — без квадратиков
+Orijinal geri yükleme hatası:	Error while restoring the original:	Ошибка восстановления оригинала:
+Ormanda iki kırmızı ışık gördüm. Trafik lambası değilmiş.	I saw two red lights in the forest. Turns out they weren't traffic lights.	Видел в лесу два красных огонька. Это был не светофор.
+Orta	Medium	Среднее
+Orta ({0})	Medium ({0})	Среднее ({0})
+Orta altı	Medium-low	Ниже среднего
+Orta arazi ayrıntısı	Medium terrain detail	Средняя детализация ландшафта
+Orta üstü	Medium-high	Выше среднего
+Ortalama FPS	Average FPS	Средний FPS
+Ortalama {0} FPS, en yavaş anlarda {1} FPS.	{0} FPS on average, {1} FPS at the slowest moments.	В среднем {0} FPS, в самые медленные моменты {1} FPS.
+Ortam gölgesi	Ambient occlusion	Затенение окружения
+Otomatik (hepsi çevrilir)	Automatic (everything is translated)	Авто (переводится всё)
+Otomatik (hepsi)	Automatic (all)	Автоматически (все)
+Otomatik Mod (tüm çeviri motorları)	Auto Mode (all translation engines)	Авторежим (все движки перевода)
+Otomatik Mod bütün motorları birlikte kullanır.	Auto Mode uses all engines together.	В авторежиме используются все движки сразу.
+Otomatik bulunamadıysa 'Klasör Seç' butonunu kullanın.	If it wasn't found automatically, use the 'Choose Folder' button.	Если не нашлось автоматически, нажмите «Выбрать папку».
+Otomatik bulunamadıysa 'Klasör Seç' butonuyla oyun klasörünü seçin.	If it wasn't found automatically, pick the game folder with the 'Choose Folder' button.	Если не нашлось автоматически, выберите папку игры кнопкой «Выбрать папку».
+Otomatik mod çevirisi atlandı:	Automatic mod translation skipped:	Автоперевод модов пропущен:
+Otomatik mod çevirisi: {0} çevrildi, {1} zaten yapılmış, {2} hata.	Automatic mod translation: {0} translated, {1} already done, {2} errors.	Автоперевод модов: переведено {0}, уже готово {1}, ошибок {2}.
+Otomatik taramada oyun bulunamadı. 'Klasör Seç' ile oyun klasörünü gösterebilirsiniz.	No game found by the automatic scan. You can point to the game folder with 'Choose Folder'.	Автопоиск не нашёл игру. Укажите папку игры кнопкой «Выбрать папку».
+Otomatik: çevrilebilir tüm modlar. Manuel: yalnızca Mod Kütüphanesi'nde işaretlediğiniz modlar.	Automatic: all translatable mods. Manual: only the mods you tick in the Mod Library.	Авто: все переводимые моды. Вручную: только отмеченные в библиотеке модов.
+Otomatiğe dön	Back to automatic	Вернуть авто
+Oyuk Uçlu	Hollow Point	Экспансивные
+Oyun Bekleniyor	Waiting for Game	Ожидание игры
+Oyun Bulunamadı	Game Not Found	Игра не найдена
+Oyun Hazır	Game Ready	Игра готова
+Oyun Modu'nu açar, arka planda sürekli kaydı kapatır; iki ekran kartlı bilgisayarda oyunları güçlü karta alır.	Turns on Game Mode, turns off background recording; on PCs with two graphics cards, moves games to the powerful one.	Включает игровой режим, отключает фоновую запись; на ПК с двумя видеокартами переводит игры на мощную.
+Oyun Müziği	Game Music	Музыка игры
+Oyun Seçilmedi	No Game Selected	Игра не выбрана
+Oyun Seçimine Dön  [ESC]	Back to Game Selection  [ESC]	К выбору игры  [ESC]
+Oyun Testi	Game Test	Тест игры
+Oyun Yedekleri & Geri Yükleme	Game Backups & Restore	Резервные копии игр и восстановление
+Oyun adına göre alt klasör kullanılır.	A subfolder named after the game is used.	Используется подпапка с названием игры.
+Oyun az önce değiştirildi; dosyalar bu oyun için yeniden taranıyor. Birkaç saniye sonra tekrar başlatın.	The game was just changed; files are being rescanned for this game. Start again in a few seconds.	Игра только что сменилась; файлы сканируются заново. Запустите ещё раз через пару секунд.
+Oyun açık	Game is running	Игра запущена
+Oyun açık olduğu için çeviri başlamadı. Oyunu kapatıp yeniden başlat.	Translation didn't start because the game is running. Close the game and start again.	Перевод не начат: игра запущена. Закройте её и запустите снова.
+Oyun açık. Kapanırken kendi ayarını yazacağı için önce oyunu kapat.	The game is running. It will write its own settings on exit, so close it first.	Игра запущена. При выходе она запишет свои настройки, поэтому сначала закройте её.
+Oyun açık. Oyunu kapatınca modların çevirisi kendiliğinden başlar.	The game is running. Mod translation starts by itself once you close it.	Игра запущена. Перевод модов начнётся сам, когда вы её закроете.
+Oyun açık. Oyunu kapatıp yeniden dene.	The game is running. Close it and try again.	Игра запущена. Закройте её и повторите.
+Oyun açık; kapanınca yama kendiliğinden kurulacak.	The game is running; the patch will install itself once it closes.	Игра запущена; патч установится сам после её закрытия.
+Oyun açık; mod dosyaları oyun kapanınca kendiliğinden yazılacak.	The game is running; mod files will be written automatically when it closes.	Игра запущена; файлы модов запишутся сами после её закрытия.
+Oyun açıkken destek	Boost while the game runs	Ускорение во время игры
+Oyun açıkken ekranda gerçekten görünen kareleri 20 saniye sayar; izin istemez.	Counts the frames actually shown on screen for 20 seconds while the game runs; no permission needed.	20 секунд считает кадры, реально показанные на экране во время игры; разрешение не нужно.
+Oyun açılınca destek kendiliğinden başlar. Eski ayarlarına istediğin an dönebilirsin.	The boost starts by itself when the game opens. You can return to your old settings any time.	Поддержка включится сама при запуске игры. Старые настройки можно вернуть в любой момент.
+Oyun açılınca kendiliğinden başlasın	Start automatically when a game starts	Запускать автоматически при старте игры
+Oyun başlatılamadı:	The game could not be started:	Не удалось запустить игру:
+Oyun başlatıldı: {0}.	Game started: {0}.	Игра запущена: {0}.
+Oyun bulunamadı.	Game not found.	Игра не найдена.
+Oyun bulundu: {0} ({1}) -> {2}	Game found: {0} ({1}) -> {2}	Игра найдена: {0} ({1}) -> {2}
+Oyun değiştirmek bu çeviriyi durdurmaz ve bozmaz; kendi oyunu için devam eder.	Switching games doesn't stop or break this translation; it carries on for its own game.	Смена игры не остановит и не сломает этот перевод: он продолжится для своей игры.
+Oyun dosyaları denetleniyor…	Checking game files…	Проверка файлов игры…
+Oyun dosyaları salt okunur denetleniyor…	Checking game files (read-only)…	Проверка файлов игры (только чтение)…
+Oyun dosyalarına kur (yedekli, onaylı)	Install into game files (with backup and confirmation)	Установить в файлы игры (с копией и подтверждением)
+Oyun dosyalarını denetle	Check game files	Проверить файлы игры
+Oyun dosyası	Game file	Файл игры
+Oyun doğrulanamadı	Game not verified	Игра не подтверждена
+Oyun güncellenmiş; ana oyun çevirisi yenilenmeli.	The game was updated; the base game translation needs to be redone.	Игра обновилась; перевод основной игры нужно обновить.
+Oyun henüz seçilmedi	No game selected yet	Игра ещё не выбрана
+Oyun her kapandığında eklenti listesi, oyun ayarları ve son üç kayıt kendiliğinden yedeklenir.	Every time the game closes, the plugin list, game settings and last three saves are backed up automatically.	Каждый раз после закрытия игры список плагинов, настройки и три последних сохранения копируются в резерв.
+Oyun içi gösterge	In-game overlay	Индикатор в игре
+Oyun klasörü okunamadı:	Could not read the game folder:	Не удалось прочитать папку игры:
+Oyun klasörünü seçin (örn: Skyrim Special Edition, Skyrim, Fallout 4 veya Data klasörü)	Choose the game folder (e.g. Skyrim Special Edition, Skyrim, Fallout 4 or the Data folder)	Выберите папку игры (напр. Skyrim Special Edition, Skyrim, Fallout 4 или папку Data)
+Oyun metinlerinde eksik yok.	No game text is missing.	Все тексты игры на месте.
+Oyun metinlerini denetle	Check game texts	Проверить тексты игры
+Oyun müzik çalarını aç	Open the game music player	Открыть музыкальный плеер
+Oyun müziği	Game music	Музыка игры
+Oyun sağlık analizi başarısız:	Game health check failed:	Проверка состояния игры не удалась:
+Oyun seslerini değiştirir	Changes game sounds	Меняет звуки игры
+Oyun seçkisi veya kendi MP3 listen	Game selection or your own MP3 list	Подборка из игры или ваш список MP3
+Oyun temasına göre	Match game theme	По теме игры
+Oyun ve mod dosyaları taranıyor…	Scanning game and mod files…	Сканирование файлов игры и модов…
+Oyun ve mod metinleri bu dile çevrilir.	Game and mod texts are translated into this language.	На этот язык переводятся тексты игр и модов.
+Oyun zaten açık.	The game is already running.	Игра уже запущена.
+Oyun zaten bu ayarda.	The game already uses this setting.	В игре уже такая настройка.
+Oyun çevirisi bitince mod çevirisi otomatik başlar.	Mod translation starts automatically after the game translation.	Перевод модов начнётся сам после перевода игры.
+Oyun çevirisi bitti; modların çevirisi otomatik başlatılıyor.	Game translation finished; starting mod translation automatically.	Перевод игры готов; запускается перевод модов.
+Oyun öne gelmedi; ölçüm yapılmadı.	The game never came to the front; nothing was measured.	Игра не вышла на передний план; замер не сделан.
+Oyun şu an açık. Oyunu kapatınca modların çevirisi ve sesleri kendiliğinden başlar.	The game is running. Mod translation and voices start by themselves once you close it.	Игра запущена. Перевод и озвучка модов начнутся сами после её закрытия.
+Oyuna Kuruldu (Doğrulanmış yedek: {0} | Geri alma: uygulama içinden)	Installed to Game (Verified backup: {0} | Undo: from within the app)	Установлено в игру (проверенная копия: {0} | отмена: в приложении)
+Oyuna dön ve dolaş. Oyun öne gelince 20 saniye ölçülür.	Go back to the game and walk around. 20 seconds are measured once it is in front.	Вернитесь в игру и походите. Замер 20 секунд начнётся, когда игра выйдет вперёд.
+Oyuna kuruldu: {0} dosya. Yedek: {1}	Installed into the game: {0} files. Backup: {1}	Установлено в игру файлов: {0}. Копия: {1}
+Oyuna yeni büyü ekler	Adds new spells to the game	Добавляет новые заклинания
+Oyuna yeni görev ekler	Adds new quests to the game	Добавляет новые задания
+Oyuna yeni zırh veya kıyafet ekler	Adds new armor or clothing to the game	Добавляет новую броню или одежду
+Oyuncunun görmediği iç adlar	Internal names players never see	Внутренние имена, не видимые игроку
+Oyunda LOOKUP FAILED diye görünen eksik satırları oyunun kendi metniyle doldurur. Modlara ve ayarlara dokunmaz.	Fills missing lines shown as LOOKUP FAILED with the game's own text. Doesn't touch mods or settings.	Заполняет пропуски LOOKUP FAILED родным текстом игры. Моды и настройки не трогает.
+Oyunda görünmesi için Quick Configuration'da "Deploy" düğmesine bas.	Press "Deploy" in Quick Configuration so it shows up in the game.	Чтобы это появилось в игре, нажмите «Deploy» в Quick Configuration.
+Oyundaki nesnelerin görünümünü değiştirir	Changes how objects look in the game	Меняет внешний вид предметов
+Oyundan çok mod kurdun. Doğru mu?	You've installed more mods than you've played hours. Right?	Модов у вас больше, чем часов в игре. Верно?
+Oyunların optimize edildi	Your games are optimized	Ваши игры оптимизированы
+Oyunu Bul	Find Game	Найти игру
+Oyunu Kurtar	Rescue Game	Восстановить игру
+Oyunu başlat	Start game	Запустить игру
+Oyunu bir kez aç	Run the game once	Запустите игру один раз
+Oyunu ve Vortex'i kapatıp yeniden dene.	Close the game and Vortex, then try again.	Закройте игру и Vortex и повторите.
+Oyunu Çevir'e basınca modları da çevir (ikisi bir arada)	Translate Game also translates mods	Переводить и моды при нажатии «Перевести игру»
+Oyunun aslına sadık (önerilen)	True to the original game (recommended)	Верно оригиналу (рекомендуется)
+Oyunun ayar dosyası henüz yok; oyunu bir kez açıp kapat.	The game has no settings file yet; run the game once and close it.	Файла настроек ещё нет; запустите игру один раз и закройте.
+Oyunun ayarı	Game's setting	Настройка игры
+Oyunun açılmasını engelleyen bir sorun yok. Aşağıdaki uyarılara ve aynı şeyi değiştiren modlara göz at.	Nothing is stopping the game from starting. Check the warnings below and the mods that change the same thing.	Ничто не мешает запуску игры. Посмотрите предупреждения ниже и моды, меняющие одно и то же.
+Oyunun denge değerlerini değiştirir	Changes game balance values	Меняет баланс игры
+Oyunun grafik ayarı	Game graphics settings	Графические настройки игры
+Oyunun istediği: en az {0}	Game requires: at least {0}	Игре нужно: минимум {0}
+Oyunun kendi metin tablosunu değiştirir; Türkçesi oyun çevirisine aittir.	Replaces the game's own text table; its Turkish belongs to the game translation.	Заменяет таблицу текстов самой игры; её турецкий входит в перевод игры.
+Oyunun mağazasındaki dosya doğrulamayı kullanın. Türkçe yamayı geri alabilir; önce yedek alın.	Use the file verification in your game's store. It may undo the Turkish patch; back up first.	Проверьте файлы через магазин игры. Это может убрать турецкий патч; сначала сделайте копию.
+Oyunun ve modların bütün metinleri okunuyor…	Reading all texts of the game and mods…	Чтение всех текстов игры и модов…
+Oyunun ve modların bütün metinlerini okur, Türkçe olmayanları listeler. Hiçbir dosyayı değiştirmez.	Reads all texts of the game and mods and lists those not in Turkish. Changes no files.	Читает все тексты игры и модов и показывает непереведённые на турецкий. Файлы не меняет.
+Oğlunu arayacaktın, üç saattir duvar düzeltiyorsun. Duvar da güzel oldu ama.	You were going to look for your son, and you've spent three hours straightening a wall. Nice wall, though.	Собирались искать сына, а три часа ровняете стену. Стена, правда, вышла отличная.
+Paket ve oyun denetimi tamamlandı.	Package and game check completed.	Проверка пакета и игры завершена.
+Paketi teslim ederken arkana bak. Bu çölde posta işi tehlikeli.	Watch your back while delivering the package. Mail is a risky job in this desert.	Доставляя посылку, оглядывайтесь. Почта в этой пустыне — дело опасное.
+Palatino Linotype, Segoe UI	Palatino Linotype, Segoe UI	Palatino Linotype, Segoe UI
+Parlak Nişangah	Glow Sights	Светящийся прицел
+Parmak uçların hâlâ yeşil.	Your fingertips are still green.	Кончики пальцев у вас всё ещё зелёные.
+Parçacık sayısı	Particle count	Число частиц
+Parçada ileri / geri sar	Seek within the track	Перемотка трека
+Parçaya tıkla ve çal	Click a track to play	Нажмите на трек, чтобы включить
+Paslı	Rusty	Ржавый
+Paslı Muşta	Rusty Knuckles	Ржавый кастет
+Peki… O kapüşon sende neden bu kadar iyi duruyor?	So… why does that hood look so good on you?	Так… почему вам так идёт этот капюшон?
+Pelerinim yanmaz kumaştan. En azından satıcı öyle söyledi.	My cape is fireproof. Or so the merchant said.	Мой плащ не горит. Так сказал торговец.
+Pençe sesini duydun mu? Ben duydum. Koşalım mı?	Did you hear claws? I did. Shall we run?	Слышали когти? Я слышал. Побежали?
+Perde seçerken üç saat geçti, onu da biliyorum.	I also know you spent three hours choosing curtains.	Я ещё знаю, что шторы вы выбирали три часа.
+Performans	Performance	Производительность
+Performans desteği bu turda çalışamadı:	Performance boost couldn't run this time:	Поддержка производительности в этот раз не сработала:
+Pes! Elin hızlıymış, not ettim.	I give up! You're quick, noted.	Сдаюсь! Быстрые руки, запомню.
+Peynir kırıntılarını kim döktü öyleyse?	Then who scattered the cheese crumbs?	А кто тогда раскидал крошки сыра?
+Pilde çalışıyor	Running on battery	От батареи
+Pompalı Tüfek	Pump Shotgun	Помповый дробовик
+Prize takılıyken güç planını yükseltir, oyuna öncelik verir, tarayıcı gibi arka plan programlarını geri plana alır. Hiçbir programı kapatmaz; oyun kapanınca hepsi eski hâline döner.	When plugged in, raises the power plan, prioritizes the game and pushes background apps like browsers back. Closes nothing; everything reverts when the game closes.	От сети повышает план питания, даёт приоритет игре и отодвигает фоновые программы вроде браузера. Ничего не закрывает; после игры всё возвращается.
+Profesyonel	Professional	Профессиональный
+Program dilini değiştir	Change program language	Сменить язык программы
+Program menülerinin dili.	Language of the program menus.	Язык меню программы.
+Quick Configuration	Quick Configuration	Quick Configuration
+Quick Configuration (kapalı)	Quick Configuration (off)	Quick Configuration (выкл.)
+Quick Configuration ya da Vortex ile kurulu mod bulunamadı.	No mods installed via Quick Configuration or Vortex were found.	Моды, установленные через Quick Configuration или Vortex, не найдены.
+RTX 3060 12 GB / 3080 / 4070 / 5070 ve üstü, RX 6700 XT / 7800 XT / 9070 ve üstü, Arc B580	RTX 3060 12 GB / 3080 / 4070 / 5070 and up, RX 6700 XT / 7800 XT / 9070 and up, Arc B580	RTX 3060 12 GB / 3080 / 4070 / 5070 и выше, RX 6700 XT / 7800 XT / 9070 и выше, Arc B580
+Radyoyu aç, yol uzun. Başkent seni bekler.	Turn on the radio, it's a long road. The capital awaits.	Включайте радио, дорога длинная. Столица ждёт.
+Rastgele çal	Shuffle	Случайный порядок
+Rastgele çalma	Shuffle	Случайный порядок
+Rastgele çalma açık — kapat	Shuffle is on — turn off	Вперемешку: вкл. — выключить
+Rastgele çalma kapalı — aç	Shuffle is off — turn on	Вперемешку: выкл. — включить
+Rastgele çalma modunu aç / kapat	Toggle shuffle	Вкл./выкл. случайный порядок
+Remastered mı seçtin? Ben de yenilendim: aynı kar, daha çok ışık!	Picked Remastered? I got a refresh too: same snow, more shine!	Выбрали Remastered? Я тоже обновился: снег тот же, блеска больше!
+Remastered · 2025	Remastered · 2025	Remastered · 2025
+Renkler	Colors	Цвета
+Resim ekle...	Add images...	Добавить картинки...
+Resim tıklayana kadar bulanık.	The image stays blurred until clicked.	Картинка размыта, пока не нажмёте.
+Resmî / askerî	Formal / military	Официальный / военный
+Rusça hedefte yalnız modların menü yazıları hazır: Mod Kütüphanesi'ndeki "Rusça mod çevirisi" düğmesini kullan.\n\nOyunun kendi Rusçası için Steam'de oyunun Özellikler > Dil bölümünden Rusça seç.\n\nTürkçe çeviri için Ayarlar > Genel > Çeviri hedef dili: Türkçe.	For a Russian target only the mods' menu texts are ready: use the "Russian mod translation" button in the Mod Library.\n\nFor the game's own Russian, pick Russian in Steam under the game's Properties > Language.\n\nFor Turkish translation: Settings > General > Target language: Turkish.	Для русского пока готовы только тексты меню модов: нажмите «Русский перевод модов» в библиотеке модов.\n\nРусский язык самой игры выбирается в Steam: Свойства > Язык.\n\nДля турецкого перевода: Настройки > Общие > Язык перевода: турецкий.
+Rusça mod çevirisi	Russian mod translation	Перевод модов на русский
+SE / AE	SE / AE	SE / AE
+Saat su gibi akıyor. Sana kısa gelmiş.	Time flies. Felt short to you.	Время утекает. Вам показалось — мало.
+Saat {0}… ‘Son bir görev’ dedin, değil mi?	It's {0} o'clock… You said 'one last quest', right?	Уже {0} часов… Вы же говорили «последний квест», да?
+Saatler yalan söyler, kar söylemez.	Clocks lie, snow doesn't.	Часы врут, снег — нет.
+Sadece Eksik Satırları Tekrar Dene	Retry Missing Lines Only	Повторить только пропуски
+Sadece Eksik Satırları Tekrar Dene ({0})	Retry Missing Lines Only ({0})	Повторить только пропуски ({0})
+Sadece Eksik Satırları Tekrar Dene ({0}; diyalog {1})	Retry Missing Lines Only ({0}; dialogue {1})	Повторить только пропуски ({0}; диалоги {1})
+Sadece modların eklenti/betik/MCM metinlerini çevirir; oyun çevirisinden ayrıdır.	Translates only mods' plugin/script/MCM texts; separate from the game translation.	Переводит только тексты плагинов, скриптов и MCM модов; отдельно от перевода игры.
+Salt okunur tespit/sağlık profili; resmî mod desteği yok, yama dışa aktarma/kurma kapalı	Read-only detection/health profile; no official mod support, patch export/install disabled	Только чтение: определение и проверка; официальной поддержки модов нет, экспорт и установка патча отключены
+Satır düzelt	Fix a line	Исправить строку
+Satır düzelt ·	Fix line ·	Исправить строку ·
+Satır satır çeviriyorum. Dallarım yoruldu ama moralim yerinde!	Translating line by line. My branches are tired but I'm in good spirits!	Перевожу строчку за строчкой. Ветки устали, но настрой бодрый!
+Savaşın ortasında oyunu durdurup yemek yiyorsun, değil mi?	You pause the game mid-battle to eat, don't you?	Ставите бой на паузу, чтобы поесть, да?
+Save Analizi	Save Analysis	Анализ сохранений
+Save Güvenliği	Save Safety	Защита сохранений
+Save Yedeği	Save Backup	Копия сохранений
+Save Yedeği Oluştur	Back Up Saves	Сделать копию сохранений
+Save analizi tamamlanamadı:	Save analysis could not be completed:	Не удалось завершить анализ сохранений:
+Save klasörü: {0}\nOnarım yolu: {1}	Save folder: {0}\nRepair path: {1}	Папка сохранений: {0}\nПуть восстановления: {1}
+Save klasörü: {0}\n{1}	Save folder: {0}\n{1}	Папка сохранений: {0}\n{1}
+Save yedekleri	Save backups	Копии сохранений
+Save yedeği durduruldu:	Save backup stopped:	Копирование сохранений остановлено:
+Save yedeği hash ile doğrulandı: {0} ({1} dosya). Orijinaller değişmedi.	Save backup verified by hash: {0} ({1} files). Originals unchanged.	Копия сохранений проверена по хешу: {0} (файлов: {1}). Оригиналы не изменены.
+Saydam yüzey yumuşatma	Transparency anti-aliasing	Сглаживание прозрачности
+Sayıyorum… {0:N0} kişi yoluna çıktı, hiçbiri kalkmadı. Doğru mu?	Counting… {0:N0} people got in your way, none got up. Right?	Считаю… {0:N0} человек встали у вас на пути, никто не поднялся. Так?
+Sağ alt	Bottom right	Внизу справа
+Sağ üst	Top right	Вверху справа
+Sağdaki 'Klasör Seç' butonundan oyunun klasörünü seçebilirsiniz.	You can pick the game folder with the 'Choose Folder' button on the right.	Папку игры можно выбрать кнопкой «Выбрать папку» справа.
+Segoe UI	Segoe UI	Segoe UI
+Segoe UI Symbol	Segoe UI Symbol	Segoe UI Symbol
+Selam! Oyunu sen seç, çeviriyi bana bırak. Ben zaten hep soğukkanlıyım.	Hi! You pick the game, leave the translating to me. I always keep a cool head.	Привет! Вы выбирайте игру, перевод — за мной. Хладнокровия мне не занимать.
+Seri Atış	Rapid Fire	Скорострельный
+Ses dosyaları|*.mp3;*.wav;*.wma;*.m4a	Audio files|*.mp3;*.wav;*.wma;*.m4a	Аудиофайлы|*.mp3;*.wav;*.wma;*.m4a
+Ses −	Volume −	Громкость −
+Sesi azalt	Volume down	Тише
+Sesi kapat / aç	Mute / unmute	Выкл./вкл. звук
+Sesler şu an hazırlanıyor; bitince kaldırabilirsin.	Voices are being prepared; you can remove them once done.	Озвучка ещё готовится; удалить можно после завершения.
+Sessiz konuşmalara {0} ses dosyası eklendi.	{0} audio files added to silent dialogue.	В немые диалоги добавлено аудиофайлов: {0}.
+Seçilen klasör bulunamadı.	The selected folder was not found.	Выбранная папка не найдена.
+Seçilen klasörde Skyrim veya Fallout kurulumu (Data klasörü ve oyun .exe / ana .esm) bulunamadı.	No Skyrim or Fallout installation (Data folder and game .exe / main .esm) found in the selected folder.	В выбранной папке нет установки Skyrim или Fallout (папки Data и .exe / главного .esm).
+Seçilen oyun parçası çevrimiçi oynatılır.	The selected game track plays online.	Выбранный трек из игры играет онлайн.
+Seçili Yedeği Geri Yükle	Restore Selected Backup	Восстановить выбранную копию
+Seçili oyun otomatik tespit edilemedi	The selected game could not be detected automatically	Не удалось автоматически найти выбранную игру
+Seçili oyunda yerel MP3 listesi çalar.	Plays the local MP3 list for the selected game.	Играет локальный список MP3 выбранной игры.
+Seçili oyunun müzik listesinde geçerlidir.	Applies to the selected game's music list.	Действует для списка музыки выбранной игры.
+Seçili oyunun müziğini çal / duraklat	Play / pause the selected game's music	Играть / пауза: музыка выбранной игры
+Seçili oyunun çevrilecek metinlerini dosyaya yazar; dosyayı istediğin yapay zekâya çevirtirsin.	Writes the selected game's translatable texts to a file for any AI you like to translate.	Выгружает тексты выбранной игры в файл, чтобы их перевёл любой ИИ на ваш выбор.
+Seçim Yok	Nothing Selected	Ничего не выбрано
+Seçimi Temizle	Clear Selection	Снять выбор
+Seçimini de biliyorum. Yüzüne vurmayacağım.	I know your choice too. I won't rub it in.	Ваш выбор я тоже знаю. Не буду напоминать.
+Seçtiğin parça hemen çalar.	The track you pick plays right away.	Выбранный трек играет сразу.
+Seçtiğin renk düğmenin üstünde görünür.	The chosen color is shown on the button.	Выбранный цвет виден на кнопке.
+Sil	Delete	Удалить
+Silahlara yeni parça ekler	Adds new parts to weapons	Добавляет детали для оружия
+Silinebilecek eski sürücü bulunamadı.	No old driver that can be removed was found.	Старых драйверов для удаления не найдено.
+Silinemedi:	Could not delete:	Не удалось удалить:
+Sistem	System	Система
+Sistem donanımı: {0} mantıksal çekirdek • Hibrit Turbo Motor (Clients5 + 12 Bing LLM + Google-AT + DeepL) 3 aşamalı boru hattı hazır.	System hardware: {0} logical cores • Hybrid Turbo Engine (Clients5 + 12 Bing LLM + Google-AT + DeepL) 3-stage pipeline ready.	Оборудование: логических ядер {0} • гибридный турбодвижок (Clients5 + 12 Bing LLM + Google-AT + DeepL), 3-этапный конвейер готов.
+Skyrim	Skyrim	Skyrim
+Skyrim SE / AE / LE / VR • Türkçe yama çalışma alanı	Skyrim SE / AE / LE / VR • Turkish patch workspace	Skyrim SE / AE / LE / VR • работа над турецким патчем
+Skyrim Special / Anniversary Edition	Skyrim Special / Anniversary Edition	Skyrim Special / Anniversary Edition
+Skyrim Special Edition	Skyrim Special Edition	Skyrim Special Edition
+Skyrim VR	Skyrim VR	Skyrim VR
+Skyrim açık. Oyunu kapatıp yeniden dene.	Skyrim is running. Close the game and try again.	Skyrim запущен. Закройте игру и повторите.
+Skyrim bulunamadı ya da oyunlar hâlâ aranıyor; birazdan yeniden dene.	Skyrim not found, or games are still being searched for; try again shortly.	Skyrim не найден или поиск игр ещё идёт; повторите чуть позже.
+Skyrim ek hikâyesi	Skyrim extra story	Дополнительная история Skyrim
+Skyrim ha! Tam benim havam. Ejderha görürsen söyle, ateşle aram yok.	Skyrim, ha! My kind of weather. Tell me if you see a dragon, fire and I don't get along.	Skyrim! Моя погодка. Увидите дракона — скажите, с огнём я не дружу.
+Skyrim modlarında kaydı olmayan konuşmaları İngilizce seslendirir. Piper ve LibriTTS-R sesi, yapımcılarının GitHub ve Hugging Face sayfalarından indirilir.	Voices unvoiced dialogue in Skyrim mods in English. Piper and the LibriTTS-R voice are downloaded from their makers' GitHub and Hugging Face pages.	Озвучивает по-английски немые диалоги в модах Skyrim. Piper и голос LibriTTS-R скачиваются со страниц авторов на GitHub и Hugging Face.
+Skyrim • Dragonborn	Skyrim • Dragonborn	Skyrim • Dragonborn
+Skyrim: ek hikâyeyi kaldır	Skyrim: remove the extra story	Skyrim: удалить доп. историю
+Skyrim: ek hikâyeyi kur	Skyrim: install extra story	Skyrim: установить дополнительную историю
+Skyrim: özgün Dovahzul'u koru; normal diyalogları çevir	Skyrim: keep original Dovahzul; translate normal dialogue	Skyrim: сохранить довазул, переводить обычные диалоги
+Sol alt	Bottom left	Внизу слева
+Sol üst	Top left	Вверху слева
+Sola kaydırınca küçülür, sağa kaydırınca büyür.	Drag left for smaller, right for larger.	Влево — меньше, вправо — больше.
+Son 60 saniye	Last 60 seconds	Последние 60 секунд
+Son mod yedeği (	Last mod backup (	Последняя копия модов (
+Son oturumlar	Recent sessions	Последние сеансы
+Son çalışmada {0} eksik/şüpheli satır kaldı. Tekrar tarama önbelleği kullanır; doğrulanmış çevirileri yeniden motora göndermez. Devam edilsin mi?	{0} missing/doubtful lines were left from the last run. Rescanning uses the cache; verified translations aren't sent to the engine again. Continue?	С прошлого раза осталось пропущенных/сомнительных строк: {0}. Повтор использует кэш; проверенные переводы повторно не отправляются. Продолжить?
+Son ölçüm: {0} FPS, en düşük {1}	Last measured: {0} FPS, lowest {1}	Последний замер: {0} FPS, минимум {1}
+Sonra	After	После
+Sonraki parça	Next track	Следующий трек
+Sonraki taramalarda yalnızca değişiklik tespiti için kullanılır; onarım kaynağı olarak kullanılmaz.	Used only to detect changes in later scans; not used as a repair source.	Нужно только для поиска изменений при следующих проверках; для восстановления не используется.
+Sorun bulunmadı.	No problems found.	Проблем не найдено.
+Steam > Özellikler > Yüklü Dosyalar > "Dosya bütünlüğünü doğrula". Türkçe yamayı geri alabilir; önce yedek alın.	Steam > Properties > Installed Files > "Verify integrity". It may undo the Turkish patch; back up first.	Steam > Свойства > Установленные файлы > «Проверить целостность». Может убрать турецкий патч; сначала сделайте копию.
+Steam açılıyor…	Opening Steam…	Открывается Steam…
+Steam bulunamadı; oyun başlatılmadı.	Steam not found; the game was not started.	Steam не найден; игра не запущена.
+Steam oturumu açılmadı. Steam'e girip yeniden dene.	No Steam session. Sign in to Steam and try again.	Вход в Steam не выполнен. Войдите и повторите.
+Steam, Xbox ya da Epic uygulamasındaki dosya doğrulamayı kullanın. Türkçe yamayı ve modları etkileyebilir; önce yedek alın.	Use file verification in the Steam, Xbox or Epic app. It can affect the Turkish patch and mods; back up first.	Проверьте файлы в приложении Steam, Xbox или Epic. Это может затронуть турецкий патч и моды; сначала сделайте копию.
+Stratejik geri çekilme bu, kaçmıyorum!	It's a tactical retreat, I'm not running away!	Это тактическое отступление, я не убегаю!
+Strings	Strings	Strings
+Su arıyorsan söyle, ben biraz eririm. Hem de radyasyonsuz!	If you need water, just ask, I'll melt a bit. Radiation-free!	Нужна вода — скажите, подтаю немного. Без радиации!
+Su yansıması	Water reflection	Отражения в воде
+Suda ağaç yansıması	Tree reflections in water	Отражения деревьев в воде
+Suda nesne yansıması	Object reflections in water	Отражения объектов в воде
+Sustun. Demek ki doğru bildim.	You went quiet. So I was right.	Молчите. Значит, угадал.
+SÖZLÜK & YEDEK	DICTIONARY & BACKUP	СЛОВАРЬ И КОПИИ
+SÜRÜM NOTLARI	RELEASE NOTES	ЧТО НОВОГО
+Sözlük & Yedek…	Dictionary & Backup…	Словарь и копии…
+Sözlük hazır; dahili: {0}, özel/dış sözlük dosyası: {1}.	Dictionary ready; built-in: {0}, custom/external dictionary files: {1}.	Словарь готов; встроенных: {0}, файлов своих/внешних словарей: {1}.
+Sözlük ve yedekler	Dictionary and backups	Словарь и резервные копии
+Sözlük ve çeviri belleği açılıyor…	Opening dictionary and translation memory…	Открываются словарь и память переводов…
+Sözlük yükleniyor…	Loading dictionary…	Загрузка словаря…
+Sözlük: 0 terim	Dictionary: 0 terms	Словарь: 0 терминов
+Sözlük: {0} terim	Dictionary: {0} terms	Словарь: терминов {0}
+Sözlüğe eklendi: {0} -> {1}	Added to dictionary: {0} -> {1}	Добавлено в словарь: {0} -> {1}
+Süper Balyoz	Super Sledge	Суперкувалда
+Sürekli tam güç	Constant full power	Всегда на полную
+Sürücüler okunamadı:	Could not read drivers:	Не удалось прочитать драйверы:
+Sürüm: {0}	Version: {0}	Версия: {0}
+Sıcak çikolata mı? Teşekkürler, ben buzlu alayım.	Hot chocolate? Thanks, I'll take mine iced.	Горячий шоколад? Спасибо, мне со льдом.
+Sırada	Queued	В очереди
+Sırada en fazla 3 oyun olabilir. Biri bitince yeni oyun ekleyebilirsin.	Up to 3 games can be queued. You can add another once one finishes.	В очереди может быть до 3 игр. Добавить новую можно, когда одна закончится.
+Sıraya alındı; önceki oyunun çevirisi bitince kendiliğinden başlayacak.	Queued; it will start by itself when the previous game's translation finishes.	В очереди; начнётся само, когда закончится перевод предыдущей игры.
+Sığınak rahattı ama gökyüzü yoktu. Gökyüzü de biraz yeşil çıktı.	The vault was cozy but had no sky. The sky turned out a bit green, too.	В убежище было уютно, но без неба. Да и небо оказалось зеленоватым.
+Sığınak sakini	Vault dweller	Житель убежища
+Sığınağın kapısı ağır, dışarısı tozlu. Gözlüğümü boşuna takmadım.	The vault door is heavy, outside is dusty. I didn't wear these goggles for nothing.	Дверь убежища тяжёлая, снаружи пыль. Не зря я надел очки.
+TARANAN DOSYA	FILES SCANNED	ПРОВЕРЕНО ФАЙЛОВ
+TEK TIKLA ÇEVİR	ONE-CLICK TRANSLATE	ПЕРЕВОД В ОДИН КЛИК
+Tabelaları okuyan nadir insanlardansın.	You're one of the rare people who read signs.	Вы из тех редких людей, что читают вывески.
+Tahmin etmiştim. Son düşman bana seni sordu, evde yok dedim.	I figured. The last enemy asked for you, I said you weren't home.	Так и думал. Последний враг спрашивал вас — я сказал, вас нет дома.
+Tam	Full	Полный
+Tam Ekran / Boyut	Fullscreen / Size	Полный экран / размер
+Tam Metal Gömlekli	Full Metal Jacket	Цельнометаллическая оболочка
+Tam bırakılmayacak yerde bıraktın, onu da biliyorum.	You stopped right at the worst spot, I know that too.	Бросили на самом интересном месте, это я тоже знаю.
+Tam destek	Full support	Полная поддержка
+Tam listeyi aç	Open the full list	Открыть весь список
+Tamam	OK	ОК
+Tamam, yakaladın! Bunu bir tek ben tahmin edememiştim.	OK, you got me! I'm the only one who didn't see that coming.	Ладно, поймали! Только я этого и не предвидел.
+Tamamlanamadı	Not completed	Не завершено
+Tamamlanamadı:	Could not complete:	Не удалось завершить:
+Tamamlandı	Completed	Готово
+Tamamlanmadı: {0} eksik/şüpheli satır	Not completed: {0} missing/doubtful lines	Не завершено: пропущенных/сомнительных строк {0}
+Tarama bitti	Scan finished	Сканирование завершено
+Tarama salt okunurdur. Onarım/indirme otomatik başlatılmaz; Save kopyaları ayrı klasöre çıkarılır.	The scan is read-only. No repair or download starts automatically; Save copies go to a separate folder.	Проверка только читает. Восстановление и загрузка сами не запускаются; копии сохранений кладутся в отдельную папку.
+Tarama ve çeviri —	Scan and translate —	Сканирование и перевод —
+Tarama yapılamadı:	Scan failed:	Сканирование не удалось:
+Taramayı Durdur	Stop Scan	Остановить
+Taranıyor	Scanning	Сканирование
+Taranıyor…	Scanning…	Сканирование…
+Tarayıcıda aç	Open in browser	Открыть в браузере
+Tarihsel / destansı	Historical / epic	Исторический / эпичный
+Tavşanlar aralarında başka türlü konuşuyor.	The rabbits tell it differently among themselves.	Кролики между собой говорят другое.
+Taç güzel ama rüzgârda uçuyor. Ejderha rüzgârında daha çok uçuyor.	Nice crown, but it flies off in the wind. Even more in dragon wind.	Корона красивая, но улетает на ветру. А на драконьем — тем более.
+Taş kırığı efekti	Rock debris effect	Эффект каменной крошки
+Tek Kurşun	Single Shot	Одиночный выстрел
+Tek motor hata verirse öteki ücretsiz motorları kullanır.	If one engine fails, the other free engines are used.	Если движок выдаёт ошибку, используются другие бесплатные движки.
+Tek tıkla düzelt	Fix with one click	Исправить в один клик
+Ten ışığı	Skin lighting	Свет на коже
+Toplam	Total	Всего
+Toplantı yapıyorlar. Konu sensin.	They're holding a meeting. The topic is you.	У них собрание. Тема — вы.
+Tornavida cebinden görünüyor.	Your screwdriver is sticking out of your pocket.	Из кармана у вас торчит отвёртка.
+TÜRKÇE YAMA ÖN KONTROLÜ	PATCH PRE-CHECK	ПРОВЕРКА ПЕРЕД УСТАНОВКОЙ
+TÜRKÇE ÇEVİRİSİ YAPILDI	TURKISH TRANSLATION DONE	ПЕРЕВЕДЕНО НА ТУРЕЦКИЙ
+Tüm günlüğü kopyala	Copy entire log	Копировать весь журнал
+Tüm kategoriler	All categories	Все категории
+Tümünü Seç	Select All	Выбрать все
+Türkçe	Turkish	Турецкий
+Türkçe (tahmini): %{0}	Turkish (estimate): {0}%	Турецкий (оценка): {0}%
+Türkçe Yamayı Kaldır	Remove Turkish Patch	Удалить турецкий патч
+Türkçe oranı: ölçülmedi	Turkish share: not measured	Доля турецкого: не измерена
+Türkçe sözlük dosyalarının (.json, .csv, .txt, xTranslator .xml, _English/_Turkish.STRINGS) klasörünü seçin	Choose the folder with Turkish dictionary files (.json, .csv, .txt, xTranslator .xml, _English/_Turkish.STRINGS)	Выберите папку с файлами турецкого словаря (.json, .csv, .txt, xTranslator .xml, _English/_Turkish.STRINGS)
+Türkçe sözlük hazır: {0} terim (Dahili: {1}, Dış dosya: {2}).	Turkish dictionary ready: {0} terms (Built-in: {1}, External files: {2}).	Турецкий словарь готов: терминов {0} (встроенных: {1}, из файлов: {2}).
+Türkçe yama hazır	Turkish patch ready	Турецкий патч готов
+Türkçe yama hazır. İĞÜŞÖÇ ığüşöç	Turkish patch ready. İĞÜŞÖÇ ığüşöç	Турецкий патч готов. İĞÜŞÖÇ ığüşöç
+Türkçe yama korundu: {0} dosya yeniden Türkçeleştirildi ({1}{2}).	Turkish patch preserved: {0} files turned Turkish again ({1}{2}).	Турецкий патч сохранён: снова переведено файлов: {0} ({1}{2}).
+Türkçe yama oyuna kurulmadı	Turkish patch was not installed into the game	Турецкий патч не установлен в игру
+Türkçe yama tamamlanmadı	Turkish patch not completed	Турецкий патч не завершён
+Türkçe yaman hazır! Hadi oyuna gir, bir dene. Beğenmediğin yer olursa GitHub'dan yaz.	Your Turkish patch is ready! Jump in and try it. If something's off, write to us on GitHub.	Ваш турецкий патч готов! Заходите в игру и проверьте. Что-то не так — пишите на GitHub.
+Türkçe yüzdesini ölç	Measure Turkish share	Измерить долю турецкого
+Türkçe çevir	Translate to Turkish	Перевести на турецкий
+Tıklayacağını biliyordum!	I knew you'd click!	Я знал, что вы нажмёте!
+Tıklayınca devre dışı kalır	Click to disable	Нажмите, чтобы отключить
+Tıklayınca etkinleşir	Click to enable	Нажмите, чтобы включить
+UYARI: {0} açılamadı ({1}); oyunun başlatıcısındaki Data Files / Veri Dosyaları bölümünden işaretleyin.	WARNING: {0} could not be enabled ({1}); tick it under Data Files in the game's launcher.	ВНИМАНИЕ: {0} не удалось включить ({1}); отметьте его в Data Files в лаунчере игры.
+UYARI: Şu DLC/eklentiler oyunda kapalı, Türkçesi görünmez — Vortex/MO2'den etkinleştirin: {0}	WARNING: These DLCs/plugins are disabled in the game, so their Turkish won't show — enable them in Vortex/MO2: {0}	ВНИМАНИЕ: эти DLC/плагины выключены, их перевод не будет виден — включите в Vortex/MO2: {0}
+Ultimate · 2010	Ultimate · 2010	Ultimate · 2010
+Ultra ({0})	Ultra ({0})	Ультра ({0})
+Ultra Kalite	Ultra Quality	Ультракачество
+Unbound (video parçası)	Unbound (video track)	Unbound (трек из видео)
+Uyarı	Warning	Внимание
+Uyarı:	Warning:	Внимание:
+Uygula	Apply	Применить
+Uygulama dili	Program language	Язык программы
+Uygulamanın kendi yazı tipi; oyunları etkilemez.	The app's own font; games are not affected.	Шрифт самого приложения; на игры не влияет.
+Uygulamaya kaydet modu: "Manuel İndir" kullanın.	Save-to-app mode: use "Manual Download".	Режим «сохранять в приложение»: используйте «Manual Download».
+Uzak arazi ayrıntısı	Distant terrain detail	Детализация дальнего ландшафта
+Uzaklardaydın… {0} gündür uğramadın, değil mi?	You've been away… {0} days without dropping by, right?	Давно не виделись… {0} дней не заходили, да?
+VR	VR	VR
+Varsayılan görünüm	Default look	Вид по умолчанию
+Varsayılana dön	Reset to default	Сбросить
+Vazgeç	Cancel	Отмена
+Vortex	Vortex	Vortex
+Vortex (oyuna dağıtılmamış / kapalı)	Vortex (not deployed to the game / disabled)	Vortex (не развёрнут в игру / выключен)
+Vortex (oyunda etkin)	Vortex (active in game)	Vortex (включён в игре)
+Vortex / MO2 ile kurulu modları görselleriyle, sürüm ve güncelleme durumuyla göster. Mod klasörü eklemek de buradan.	Show mods installed with Vortex / MO2 with images, version and update status. Add mod folders here too.	Моды из Vortex / MO2 с картинками, версиями и обновлениями. Здесь же добавляются папки модов.
+Vortex açılıyor. Bu ilk seferde bir dakika sürebilir.	Opening Vortex. This may take a minute the first time.	Открывается Vortex. В первый раз это может занять минуту.
+Vortex bağlantısı kuruldu. Vortex'i bir kez kapatıp aç, sonra yeniden dene.	Vortex link set up. Close and reopen Vortex once, then try again.	Связь с Vortex настроена. Перезапустите Vortex один раз и повторите.
+Vortex hazırlama (staging) klasörünü veya mod klasörlerinin bulunduğu klasörü seçin	Choose the Vortex staging folder or the folder that holds your mod folders	Выберите папку staging Vortex или папку с папками модов
+Vortex indirip kuracak.	Vortex will download and install it.	Vortex скачает и установит.
+Vortex isteği yapamadı:	Vortex couldn't handle the request:	Vortex не смог выполнить запрос:
+Vortex modlarıyla	With Vortex mods	С модами Vortex
+Vortex modlarıyla ({0})	With Vortex mods ({0})	С модами Vortex ({0})
+Vortex modu: "Mod Yöneticisi ile İndir" düğmesini kullanın (ya da ayarı "Uygulamaya kaydet" yapın).	Vortex mode: use the "Mod Manager Download" button (or set the option to "Save to app").	Режим Vortex: нажмите «Mod Manager Download» (или выберите «Сохранять в приложение»).
+Vortex çalışıyor: {0}	Vortex is working: {0}	Vortex работает: {0}
+Vurgu	Accent	Акцент
+WebView2 başlatılamadı: {0}	WebView2 failed to start: {0}	Не удалось запустить WebView2: {0}
+Windows izin penceresi bekleniyor. İzin vermezsen oyun yine açılır, yalnız FPS ölçülmez.	Waiting for the Windows permission prompt. If you decline, the game still opens, only FPS isn't measured.	Ждём запрос разрешения Windows. Если откажете, игра всё равно запустится, только без замера FPS.
+Windows kare kaydını açmadı (kod {0}).	Windows didn't start frame recording (code {0}).	Windows не запустила запись кадров (код {0}).
+Windows oyun ayarları	Windows game settings	Игровые настройки Windows
+Windows'un sakladığı eski, kullanılmayan sürücüleri gösterir.	Shows old, unused drivers kept by Windows.	Показывает старые неиспользуемые драйверы, которые хранит Windows.
+Yakala bakalım!	Catch me if you can!	Попробуйте поймать!
+Yakalandım. Atkıma dikkat et, yenidir.	You caught me. Careful with my scarf, it's new.	Попался. Осторожно с шарфом, он новый.
+Yakın arazi ayrıntısı	Close terrain detail	Детализация ближнего ландшафта
+Yalan söyleyince havucum uzuyor. Benimki. Garip.	When I lie, my carrot grows. Mine. Weird.	Когда вру, у меня растёт морковка. У меня. Странно.
+Yalnız FPS	FPS only	Только FPS
+Yalnız gezgin	Lone wanderer	Одинокий странник
+Yalnız ölçümü başlat	Start measuring only	Только измерить
+Yalnızca manifestte doğrulanmış Translator değişikliklerini geri alır	Undoes only Translator changes verified in the manifest	Отменяет только изменения Translator, подтверждённые манифестом
+Yama Güvenlik Kapısı	Patch Safety Gate	Контроль безопасности патча
+Yama Hazırlığını Kontrol Et	Check Patch Readiness	Проверить готовность к переводу
+Yama hazır, ben de hazırım. Sen oyna, ben burada kapıyı beklerim. Soğuğa alışığım!	The patch is ready and so am I. You play, I'll guard the door. I'm used to the cold!	Патч готов, и я готов. Вы играйте, а я постерегу дверь. Холод мне не страшен!
+Yama koruması bu turda çalışamadı:	Patch protection couldn't run this time:	Защита патча в этот раз не сработала:
+Yama sonrası salt okunur sağlık kontrolü: {0} bulgu; {1}	Read-only health check after patching: {0} findings; {1}	Проверка после патча (только чтение): замечаний {0}; {1}
+Yama tamamlandı sayılmadı: kritik sağlık bulgusu oluştu	Patch not counted as complete: a critical health issue appeared	Патч не засчитан: появилась критическая проблема
+Yama öncesi sağlık kontrolü kritik sorun buldu; çeviri/kurulum başlatılmadı.\n\n{0}\n\nRapor: {1}	The pre-patch health check found a critical problem; translation/installation was not started.\n\n{0}\n\nReport: {1}	Проверка перед патчем нашла критическую проблему; перевод и установка не начаты.\n\n{0}\n\nОтчёт: {1}
+Yapay ses	Synthetic voice	Синтезированный голос
+Yapay ses kaldırıldı; modlara eklenen {0} ses dosyası silindi.	AI voices removed; {0} audio files added to mods were deleted.	ИИ-озвучка удалена; удалено добавленных в моды аудиофайлов: {0}.
+Yapay sesi kaldır	Remove AI voices	Удалить ИИ-озвучку
+Yapay sesi kur (100 MB)	Install synthetic voice (100 MB)	Установить синтезированный голос (100 МБ)
+Yapay zekadan gelen çeviri dosyasını seçin	Choose the translation file from the AI	Выберите файл перевода от ИИ
+Yapay zekâ	AI	ИИ
+Yapay zekâ köprüsü (Claude / ChatGPT / Antigravity)	AI bridge (Claude / ChatGPT / Antigravity)	Мост к ИИ (Claude / ChatGPT / Antigravity)
+Yapay zekânın çevirdiği dosyayı denetleyip çeviri belleğine ekler.	Checks the AI-translated file and adds it to the translation memory.	Проверяет файл с переводом ИИ и добавляет его в память переводов.
+Yapılamadı:	Could not be done:	Не удалось выполнить:
+Yapılanları geri al	Undo changes	Отменить изменения
+Yaratıklar seni görünce artık iki kere düşünüyor.	Creatures now think twice when they see you.	Твари теперь дважды думают, увидев вас.
+Yardımcı işlem yanıt vermedi; ölçüm başlamadı.	The helper process didn't respond; measuring didn't start.	Вспомогательный процесс не ответил; замер не начался.
+Yardımcı mod; {0} İngilizce satırı Türkçeye çevrilir.	Helper mod; {0} English lines are translated into Turkish.	Вспомогательный мод; английских строк для перевода на турецкий: {0}.
+Yazı boyutu	Font size	Размер шрифта
+Yazı tipi	Font	Шрифт
+Yazı tipini, boyutu ve renkleri ilk hâline döndürür.	Resets font, size and colors to default.	Возвращает исходные шрифт, размер и цвета.
+Yazılamadı	Could not write	Не записано
+Yazılamayan satırlar var	Some lines could not be written	Часть строк не записана
+Yazılar çevrilemedi. İnternet bağlantısını denetleyip yeniden dene.	Texts could not be translated. Check your internet connection and try again.	Не удалось перевести тексты. Проверьте интернет и повторите.
+Yazıları zaten Türkçe ({0} satır).	Its texts are already Turkish ({0} lines).	Тексты уже на турецком (строк: {0}).
+Yazısı olan yardımcı modlar MODLARI ÇEVİR düğmesiyle Türkçe olur. Önce yedek alınır.	Helper mods with text become Turkish via the TRANSLATE MODS button. A backup is made first.	Вспомогательные моды с текстом переводятся кнопкой ПЕРЕВЕСТИ МОДЫ. Сначала делается копия.
+Yazısı olan yardımcı modları çevirir. Hile modları atlanır.	Translates helper mods that have text. Cheat mods are skipped.	Переводит вспомогательные моды с текстом. Чит-моды пропускаются.
+Yedek Motorlar (MyMemory + Google-AT)	Backup Engines (MyMemory + Google-AT)	Резервные движки (MyMemory + Google-AT)
+Yedek alındı: {0}	Backup made: {0}	Копия создана: {0}
+Yedek bu oyun kurulumuyla eşleşmiyor; hiçbir dosya değiştirilmedi.	The backup doesn't match this game installation; no files were changed.	Копия не подходит к этой установке игры; файлы не изменены.
+Yedek geri yüklendi ({0}): {1} doğrulanmış dosya geri alındı.	Backup restored ({0}): {1} verified files brought back.	Копия восстановлена ({0}): возвращено проверенных файлов: {1}.
+Yedek manifesti okunamadı.	Could not read the backup manifest.	Не удалось прочитать манифест копии.
+Yedek motorlar	Backup engines	Резервные движки
+Yedek motorlara geç	Switch to backup engines	Переходить на резервные движки
+Yedekle ve sil	Back up and delete	Копия и удаление
+Yedekleniyor…	Backing up…	Создаётся копия…
+Yedeği Ayrı Klasöre Çıkar	Extract Backup to Separate Folder	Извлечь копию в отдельную папку
+Yedeği Geri Yükle	Restore Backup	Восстановить копию
+Yeni Dil Ekle (_Turkish + sLanguage=TURKISH)	Add New Language (_Turkish + sLanguage=TURKISH)	Добавить новый язык (_Turkish + sLanguage=TURKISH)
+Yeni grafikler harika. Kapılardan gelen sıcaklık bile daha gerçekçi, ben kaçtım.	The new graphics are great. Even the warmth from doorways is more realistic, so I ran.	Новая графика прекрасна. Даже тепло из дверей такое настоящее, что я сбежал.
+Yeni ve güncellenen modlar açılışta ve arka planda çevrilir; oyun güncellenince yeniden denetlenir.	New and updated mods are translated at startup and in the background; rechecked after game updates.	Новые и обновлённые моды переводятся при запуске и в фоне; после обновления игры проверяются снова.
+Yeni yılın kutlu olsun!	Happy New Year!	С Новым годом!
+Yeni yılın kutlu olsun! Oyunların bol, hataların az olsun.	Happy New Year! Lots of games and few bugs to you.	С Новым годом! Побольше игр и поменьше багов.
+Yeniden Tara	Rescan	Сканировать снова
+Yenile	Refresh	Обновить
+Yerel parça yok	No local track	Нет локальных треков
+Yerel parçalar: {0}	Local tracks: {0}	Локальные треки: {0}
+Yerler %{0}	Places {0}%	Места {0}%
+Yeşil harfler görüyorum… {0:N0} bilgisayar kırdın, doğru mu?	I see green letters… you've hacked {0:N0} computers, right?	Вижу зелёные буквы… вы взломали {0:N0} компьютеров, верно?
+Yine de açmak için düğmeye bir kez daha bas.	Press the button once more to open it anyway.	Чтобы всё равно открыть, нажмите кнопку ещё раз.
+Yok, söylemeyeceğim. Afiyet olsun.	No, I won't tell. Enjoy your meal.	Нет, не скажу. Приятного аппетита.
+Yolda bir yerleşim daha yardım istedi, biliyorum.	Another settlement on the road asked for help, I know.	Ещё одно поселение по пути просит помощи, знаю.
+Yükleme sırası	Load order	Порядок загрузки
+Yüksek	High	Высокое
+Yüksek ({0})	High ({0})	Высокое ({0})
+Yüksek kalite daha uzun sürer.	Higher quality takes longer.	Чем выше качество, тем дольше.
+Yüksek renk derinliği	High color depth	Высокая глубина цвета
+Yüzler artık patates değil, fırında patates. Kalite artmış!	Faces aren't potatoes anymore, they're baked potatoes. Quality's up!	Лица уже не картошка, а печёная картошка. Качество растёт!
+Yüzler biraz patates gibi, kabul. Ben de kar topuyum, birbirimizi yargılamayalım.	Faces are a bit potato-like, I admit. I'm a snowball, let's not judge each other.	Лица немного картофельные, да. Я и сам снежный ком, не будем судить друг друга.
+Yılan Saçması	Snake Shot	Змеиная дробь
+Yılbaşı	New Year	Новый год
+Yılbaşı ve Cadılar Bayramı süsleri kendi günlerinde ana ekranda ve oyun kutularında çıkar.	Christmas and Halloween decorations appear on the home screen and game boxes on their days.	Новогодние и хэллоуинские украшения появляются на главном экране и коробках игр в свои дни.
+ZATEN TÜRKÇE	ALREADY TURKISH	УЖЕ НА ТУРЕЦКОМ
+Zaten o noktayla aynı.	Already the same as that point.	Уже совпадает с этой точкой.
+Zaten uygun	Already fine	Уже подходит
+Zayıf işlemci, az RAM ya da 4K ekran bir alt ayarı getirebilir.	A weak CPU, low RAM or a 4K screen may lower it one preset.	Слабый процессор, мало ОЗУ или 4K-экран могут опустить на ступень.
+[1] Sistem 1: Hızlı Tarama & Çeviri	[1] System 1: Quick Scan & Translation	[1] Система 1: быстрое сканирование и перевод
+[2] Sistem 2: Tek Kontrol & Final	[2] System 2: Single Check & Final	[2] Система 2: проверка и финал
+[3] Sistem 3: Paketleme & Dosya Doğrulama	[3] System 3: Packaging & File Verification	[3] Система 3: упаковка и проверка файлов
+[E] Çevir • [ESC] Portal	[E] Translate • [ESC] Home	[E] Перевести • [ESC] Главная
+[Yavaş tıklama] {0}: {1} ms	[Slow click] {0}: {1} ms	[Медленный клик] {0}: {1} мс
+atlandı:	skipped:	пропущено:
+açılmadı	did not open	не открылось
+aıoueiöüâîû	aıoueiöüâîû	aıoueiöüâîû
+başlangıç	start	начало
+büyü	spells	заклинания
+büyü etkisi	spell effects	эффекты заклинаний
+cephane	ammo	боеприпасы
+davranış	behaviors	поведение
+denetimden geçmedi, yazılmadı:	failed the check, not written:	не прошло проверку, не записано:
+dipçik	stock	приклад
+ekran kartı gücü en çok {0} W	graphics power up to {0} W	мощность видеокарты до {0} Вт
+en üst	top	топовый
+fişe takılı olduğun için normal ayar geri yazıldı	normal setting restored because you're plugged in	вернулась обычная настройка: питание от сети
+ganimet listesi	loot lists	списки добычи
+gereken {0} yok.	required {0} is missing.	нет нужного {0}.
+giriş	entry	начальный
+grafik ayarı seçtiğin ayara göre yenilendi (NVIDIA App ya da program güncellemesi değiştirmiş olabilir)	graphics setting refreshed to your choice (NVIDIA App or a program update may have changed it)	графика обновлена по вашему выбору (её мог изменить NVIDIA App или обновление программы)
+görev	quests	задания
+görünüm	appearance	внешний вид
+hayır	no	нет
+iksir / yiyecek	potions / food	зелья / еда
+karakter	characters	персонажи
+karakter listesi	character lists	списки персонажей
+kare hızı en çok {0} FPS'e sabitlendi	frame rate capped at {0} FPS	частота кадров ограничена {0} FPS
+klasörüne kaydedilir.	is saved to its folder.	сохраняется в папку.
+konuşma satırı	dialogue lines	реплики
+kullanımda	in use	используется
+mekân	locations	локации
+mod dosyası orijinal haline döndürüldü.	mod files restored to original.	файлов модов возвращено в оригинал.
+modlar Türkçe	mods are Turkish	модов на турецком
+müsün?	, right?	, да?
+mısın?	, right?	, да?
+nxm bağlantısını açacak bir mod yöneticisi (Vortex/MO2) kayıtlı değil.	No mod manager (Vortex/MO2) is registered to open nxm links.	Для ссылок nxm не зарегистрирован менеджер модов (Vortex/MO2).
+orta	mid-range	средний
+orta altı	lower mid-range	ниже среднего
+orta üstü	upper mid-range	выше среднего
+oyun ayarı	game settings	настройки игры
+oyunun eklenti sınırı dolu.	the game's plugin limit is full.	достигнут лимит плагинов игры.
+pilde olduğun için hafif ayar yazıldı	light setting written because you're on battery	записана лёгкая настройка: работа от батареи
+salt okunur başlık/master denetimi	read-only header/master check	проверка заголовков и мастер-файлов (только чтение)
+sandık	containers	контейнеры
+sayı	count	число
+senin kartın	your card	ваша карта
+sentetik düşman	synthetic enemy	враг-синт
+silah	weapons	оружие
+silah parçası	weapon part	деталь оружия
+tek seferde	all at once	все сразу
+tek tuşla tara ve ayarla	scan and tune with one button	скан и настройка одной кнопкой
+teknik atlanan {0}, Nida/yabancı {1}, etiket hatası {2}, hata {3}); {4}	technical skipped {0}, Shout/foreign {1}, tag errors {2}, errors {3}); {4}	технических пропущено {0}, крики/иноязычные {1}, ошибки тегов {2}, ошибки {3}); {4}
+topluluk	factions	фракции
+tıklanan: {0}, yanı: {1}	clicked: {0}, next to it: {1}	нажато: {0}, рядом: {1}
+var (yükleme sırası denetlenmez)	present (load order is not checked)	есть (порядок загрузки не проверяется)
+ve {0} oyun ayarı daha	and {0} more game settings	и ещё настроек игры: {0}
+ya da çıktı klasörünü MO2/Vortex ile kurun.	or install the output folder with MO2/Vortex.	или установите выходную папку через MO2/Vortex.
+yazı	text	текст
+yeni büyü	new spell	новое заклинание
+yeni görev	new quest	новое задание
+yeni zırh/kıyafet	new armor/clothing	новая броня/одежда
+yeniden dene	try again	повторить
+yetenek	perks	способности
+yok ya da kapalı	missing or disabled	нет или выключено
+zaten en uygun ayarda	already at the best setting	уже оптимально
+zırh	armor	броня
+{0:N0} eşya sahibinden habersiz yer değiştirdi. Elin uzun, değil mi?	{0:N0} items changed places without their owners knowing. Sticky fingers, huh?	{0:N0} вещей сменили место без ведома хозяев. Руки-то длинные, да?
+{0:N0} eşyayı söküp hurdaya çevirdin, değil mi?	You've scrapped {0:N0} items into junk, right?	Вы разобрали на хлам {0:N0} вещей, да?
+{0:N0} kitap açtın. Ama çoğunu okumadın, değil mi?	You opened {0:N0} books. Didn't read most of them, though, right?	Вы открыли {0:N0} книг. Но большинство не прочли, да?
+{0:N0} yaratık indirdin, değil mi?	You've taken down {0:N0} creatures, right?	Вы уложили {0:N0} тварей, да?
+{0:N0} yer gezdin ama birini hâlâ aramadın. Oğlunu, değil mi?	You visited {0:N0} places but still haven't looked for someone. Your son, right?	Обошли {0:N0} мест, а кое-кого так и не искали. Сына, да?
+{0:N0} ölüyü bir kez daha öldürdün. Doğru mu?	You killed {0:N0} dead things all over again. Right?	Вы ещё раз убили {0:N0} мертвецов. Верно?
+{0}  {1} ms  adım={2} -> {3}  gc2=+{4}{5}	{0}  {1} ms  step={2} -> {3}  gc2=+{4}{5}	{0}  {1} мс  шаг={2} -> {3}  gc2=+{4}{5}
+{0} ({1} çekirdek, {2} iş parçacığı)	{0} ({1} cores, {2} threads)	{0} (ядер: {1}, потоков: {2})
+{0} / {1} paket silindi.	{0} / {1} packages deleted.	Удалено пакетов: {0} / {1}.
+{0} Creation dosyası algılandı ({1})	{0} Creation files detected ({1})	Обнаружено файлов Creation: {0} ({1})
+{0} FPS, en yavaş {1}	{0} FPS, slowest {1}	{0} FPS, минимум {1}
+{0} GB ekran belleği{1}{2}  •  oyun gücü {3}/6 ({4})	{0} GB video memory{1}{2}  •  gaming power {3}/6 ({4})	{0} ГБ видеопамяти{1}{2}  •  игровая мощь {3}/6 ({4})
+{0} GB ve altı	{0} GB or less	{0} ГБ и меньше
+{0} GB ve üstü	{0} GB and up	{0} ГБ и больше
+{0} GB, {1} sınıf	{0} GB, {1} class	{0} ГБ, класс: {1}
+{0} Güncel ({1})	{0} Current ({1})	{0}, актуальная ({1})
+{0} Hz kare kilidi açılıp {1} FPS'e sabitlenir.	Unlocks the {0} Hz frame lock and caps at {1} FPS.	Снимает лимит {0} Гц и фиксирует {1} FPS.
+{0} Steam kütüphanesinde bulundu.	{0} was found in the Steam library.	{0}: найдено в библиотеке Steam.
+{0} Türkçe satırın içinde İngilizce sözcük olabilir	{0} Turkish lines may contain English words	Турецких строк с возможными английскими словами: {0}
+{0} Windows ayarı eski hâline döndü.	{0} Windows settings restored.	Настроек Windows восстановлено: {0}.
+{0} akıcılık testi: {1}	{0} smoothness test: {1}	{0}, тест плавности: {1}
+{0} analiz tamamlandı: {1} bulgu. Kayıt: {2}	{0} analysis done: {1} findings. Record: {2}	Анализ {0} завершён: замечаний {1}. Запись: {2}
+{0} ayar bulundu	{0} settings found	Найдено настроек: {0}
+{0} ayar değişecek:	{0} settings will change:	Изменится настроек: {0}:
+{0} ayar eski hâline döndü.	{0} settings restored.	Настроек восстановлено: {0}.
+{0} ayar geri alındı	{0} settings undone	Отменено настроек: {0}
+{0} ayar senin eski değerine döndü.	{0} settings returned to your old values.	Настроек возвращено к вашим значениям: {0}.
+{0} ayar uygulandı. Eski ayarın yedeği saklandı.	{0} settings applied. Your old settings were backed up.	Применено настроек: {0}. Старые сохранены в копии.
+{0} ayar yapıldı	{0} settings done	Сделано настроек: {0}
+{0} ayarı bu bilgisayar için ağır; oyun takılabilir. Önerilen: {1}.	The {0} setting is heavy for this PC; the game may stutter. Recommended: {1}.	Настройка {0} тяжела для этого ПК; игра может тормозить. Рекомендуется: {1}.
+{0} ayarı yapılacak. {1}	The {0} setting will be applied. {1}	Будет применена настройка {0}. {1}
+{0} aynı dosya ({1}): {2}{3}. Oyunda geçerli olan: {4}.	{0} same file ({1}): {2}{3}. Used in game: {4}.	{0} одинаковый файл ({1}): {2}{3}. В игре действует: {4}.
+{0} açık; kapatınca yeniden dene	{0} is open; close it and try again	{0} открыт; закройте и повторите
+{0} açık; mod çevirisi ve ses tamamlama oyun kapanınca kendiliğinden başlayacak.	{0} is running; mod translation and voice filling will start by themselves when the game closes.	{0} запущен; перевод модов и дозаполнение озвучки начнутся сами после закрытия игры.
+{0} açıldı; geçici destek: {1}. Oyun kapanınca eski hâline döner.	{0} opened; temporary boost: {1}. Reverts when the game closes.	{0} открыт; временная поддержка: {1}. После закрытия игры всё вернётся.
+{0} başlatıldı: {1}.	{0} started: {1}.	{0} запущен: {1}.
+{0} bulunamadı	{0} not found	{0}: не найдено
+{0} dakika	{0} min	{0} мин
+{0} dosya (+{1} terim)	{0} files (+{1} terms)	Файлов: {0} (+{1} терминов)
+{0} dosya geri kondu.	{0} files restored.	Возвращено файлов: {0}.
+{0} dosya {1} altındaki yeni klasöre kopyalanacak. Oyun Save klasörüne yazılmayacak. Devam edilsin mi?	{0} files will be copied to a new folder under {1}. Nothing is written to the game's Save folder. Continue?	Файлов: {0}. Они будут скопированы в новую папку в {1}. В папку Save игры ничего не пишется. Продолжить?
+{0} dosya, {1} satır çevrildi. Klasörü mod yöneticisine mod olarak ekle: {2}	{0} files, {1} lines translated. Add the folder to your mod manager as a mod: {2}	Переведено файлов: {0}, строк: {1}. Добавьте папку в менеджер модов как мод: {2}
+{0} dosyada {1} satır Türkçe oldu.	{1} lines in {0} files are now Turkish.	Переведено на турецкий строк: {1} в файлах: {0}.
+{0} doğrulandı.	{0} verified.	{0}: проверено.
+{0} doğrulanmış dosya geri alındı.	{0} verified files brought back.	Возвращено проверенных файлов: {0}.
+{0} eklenti listesi ve oyun ayarları {1} tarihindeki hâline dönecek. Şimdiki hâli de yeni bir güvenli nokta olarak saklanır. Kayıtlarının üstüne yazılmaz.	{0} plugin list and game settings will return to their state of {1}. The current state is also kept as a new restore point. Your saves aren't overwritten.	{0}: список плагинов и настройки игры вернутся к состоянию на {1}. Текущее тоже сохранится как новая точка восстановления. Сохранения не перезаписываются.
+{0} eksik satır eklendi; eski dosya yedeklendi. Oyun güncellenince yeni satırlar kendiliğinden eklenir.	{0} missing lines added; the old file was backed up. New lines are added automatically when the game updates.	Добавлено пропущенных строк: {0}; старый файл сохранён. При обновлении игры новые строки добавятся сами.
+{0} eksik ses eklendi.	{0} missing voice lines added.	Добавлено озвучки: {0}.
+{0} eski sürücü, toplam {1} MB. Gri olanlar (ekran, ses, ağ, yonga, disk) korunur.	{0} old drivers, {1} MB in total. Grey ones (display, audio, network, chipset, disk) are kept.	Старых драйверов: {0}, всего {1} МБ. Серые (экран, звук, сеть, чипсет, диск) сохраняются.
+{0} etkin mod: {1} çevrilecek, {2} hile modu atlanır, {3} modda çevrilecek yazı yok.	{0} active mods: {1} to translate, {2} cheat mods skipped, {3} with no text to translate.	Активных модов: {0}; перевести: {1}, чит-модов пропущено: {2}, без текста: {3}.
+{0} güncellenmiş; yamayı yeniden kurmanız önerilir.	{0} was updated; reinstalling the patch is recommended.	{0} обновился; рекомендуется переустановить патч.
+{0} güçlü ekran kartına alındı	{0} moved to the powerful graphics card	{0}: переведено на мощную видеокарту
+{0} ile kurulu modları görselleriyle, sürüm ve güncelleme durumuyla göster. Mod klasörü eklemek de buradan.	Show mods installed with {0} with images, version and update status. Add mod folders here too.	Моды из {0} с картинками, версиями и обновлениями. Здесь же добавляются папки модов.
+{0} için ayrı çalışma alanı açıldı.	A separate workspace was opened for {0}.	Открыто отдельное рабочее пространство для {0}.
+{0} için hazır	Ready for {0}	Готово для {0}
+{0} için manifestte kayıtlı Türkçe yama dosyaları geri alınsın mı? INI ve mod yöneticisi dosyaları korunur.	Undo the Turkish patch files recorded in the manifest for {0}? INI and mod manager files are kept.	Отменить файлы турецкого патча из манифеста для {0}? INI и файлы менеджера модов сохранятся.
+{0} kayıt/yardımcı dosya incelendi. {1}	{0} save/helper files examined. {1}	Проверено файлов сохранений и служебных: {0}. {1}
+{0} metin dosyası onarımdan önceki hâline döndü.	{0} text files returned to their pre-repair state.	Текстовых файлов возвращено к состоянию до исправления: {0}.
+{0} mod dosyası orijinalinden yeniden çevriliyor.	{0} mod files are being retranslated from the originals.	Файлов модов переводится заново из оригиналов: {0}.
+{0} mod dosyası {1} olmadan çalışmaz.	{0} mod files won't work without {1}.	Файлов модов, не работающих без {1}: {0}.
+{0} mod eklentisi bulundu (MO2: {1}, Vortex: {2}).	{0} mod plugins found (MO2: {1}, Vortex: {2}).	Найдено плагинов модов: {0} (MO2: {1}, Vortex: {2}).
+{0} mod çevriliyor…	Translating {0} mods…	Перевод модов: {0}…
+{0} modun güncellemesi var (güncellemeyi MO2/Vortex içinden yapın; sonra çeviri otomatik yenilenir).	{0} mods have updates (update them in MO2/Vortex; translation then refreshes automatically).	Модов с обновлениями: {0} (обновите в MO2/Vortex; перевод обновится сам).
+{0} ortak kayıt ({1}). Oyunda geçerli olan: {2}.	{0} shared records ({1}). Used in game: {2}.	Общих записей: {0} ({1}). В игре действует: {2}.
+{0} oyun/DLC dosyası bulundu ({1}).	{0} game/DLC files found ({1}).	Найдено файлов игры/DLC: {0} ({1}).
+{0} oyun/DLC/Creation Club dosyası bulundu.	{0} game/DLC/Creation Club files found.	Найдено файлов игры/DLC/Creation Club: {0}.
+{0} parça müzik klasörüne eklendi: {1}	{0} tracks added to the music folder: {1}	Добавлено треков в папку музыки: {0}: {1}
+{0} resim seçili: sırayla, hareketli gösterilir. (Hiç seçim yoksa hepsi kullanılır.)	{0} images selected: shown in turn, animated. (If none are selected, all are used.)	Выбрано картинок: {0}; показываются по очереди, с анимацией. (Если ничего не выбрано — все.)
+{0} satır Türkçeye çevrilemedi ya da hatalı çıktı. "Eksik satırları tekrar dene" ile sürdürebilirsin.	{0} lines couldn't be translated to Turkish or came out wrong. Continue with "Retry missing lines".	Не переведено или переведено с ошибкой строк: {0}. Продолжить можно через «Повторить пропуски».
+{0} satır düzeltildi, eski dosyalar yedeklendi.	{0} lines fixed, old files backed up.	Исправлено строк: {0}, старые файлы сохранены.
+{0} satır çıkarıldı ({1} zaten hazır). Dosya: {2} — yapay zekaya çevirtip 'İçe Aktar' deyin.	{0} lines extracted ({1} already done). File: {2} — have an AI translate it and click 'Import'.	Выгружено строк: {0} (уже готово: {1}). Файл: {2} — переведите в ИИ и нажмите «Импорт».
+{0} satır İngilizce kalmış.	{0} lines are still in English.	Строк на английском: {0}.
+{0} satır.	{0} lines.	Строк: {0}.
+{0} satırın doğrusu biliniyor.	The correct text of {0} lines is known.	Правильный вариант известен для строк: {0}.
+{0} sürücü paketi önce şuraya yedeklenecek, sonra silinecek:\n{1}\n\nWindows yönetici onayı isteyecek. Sürdürülsün mü?	{0} driver packages will first be backed up here, then deleted:\n{1}\n\nWindows will ask for administrator approval. Continue?	Пакетов драйверов: {0}. Сначала копия сюда, затем удаление:\n{1}\n\nWindows запросит права администратора. Продолжить?
+{0} tarihli	dated {0}	от {0}
+{0} tarihli yedek oyunun Data klasörüne geri yüklenecek. Devam edilsin mi?	The backup from {0} will be restored to the game's Data folder. Continue?	Копия от {0} будет восстановлена в папку Data игры. Продолжить?
+{0} çekirdek, {1} iş parçacığı  •  {2}	{0} cores, {1} threads  •  {2}	ядер: {0}, потоков: {1}  •  {2}
+{0} çeviri önbelleğe eklendi. Reddedilen (bozuk etiket/boş): {1}, dokunulmayan (doğru kabul edilen): {2}. Şimdi 'Oyunu Çevir' / 'Modları Çevir' ile uygulanır.	{0} translations added to cache. Rejected (broken tag/empty): {1}, untouched (accepted as correct): {2}. Now apply with 'Translate Game' / 'Translate Mods'.	Переводов добавлено в кэш: {0}. Отклонено (сломан тег/пусто): {1}, без изменений (признаны верными): {2}. Теперь примените кнопками «Перевести игру» / «Перевести моды».
+{0} çeviri önbelleğe kaydedildi.	{0} translations saved to cache.	Переводов сохранено в кэш: {0}.
+{0} çevrilemedi: {1}	{0} couldn't be translated: {1}	{0}: не удалось перевести: {1}
+{0} çevrilmiş satır doğrulama dosyasına yazıldı ({1}; büyükse 1500 satırlık parçalara bölünür). Yapay zekanın düzeltmelerini 'İçe Aktar' ile alın.	{0} translated lines written to the check file ({1}; split into 1500-line parts if large). Bring the AI's corrections back with 'Import'.	Переведённых строк записано в файл проверки: {0} ({1}; большой делится по 1500 строк). Правки ИИ загрузите через «Импорт».
+{0} önemli sorun bulundu; önce bunları düzelt.	{0} important problems found; fix these first.	Найдено важных проблем: {0}; сначала исправьте их.
+{0} — Klasör Seçin	{0} — Choose Folder	{0} — выберите папку
+{0} • Bu oyun için bağlantı bekleniyor	{0} • Waiting for a connection for this game	{0} • Ожидание связи для этой игры
+{0}, sürücü {1}	{0}, driver {1}	{0}, драйвер {1}
+{0}/{1} oyun	{0}/{1} games	{0}/{1} игр
+{0}: %{1} Türkçe ({2} metin, {3} İngilizce)	{0}: {1}% Turkish ({2} texts, {3} English)	{0}: турецкий {1}% (текстов: {2}, на английском: {3})
+{0}: ayar dosyası yazılamadı	{0}: the settings file couldn't be written	{0}: не удалось записать файл настроек
+{0}: ayar dosyası yok, oyunu bir kez açıp kapat	{0}: no settings file, run the game once and close it	{0}: нет файла настроек, запустите игру и закройте
+{0}: dosya değişmiş (mod güncellenmiş), yeniden çevrilecek.	{0}: file changed (mod updated), will be retranslated.	{0}: файл изменён (мод обновлён), будет переведён заново.
+{0}: dosya sonradan değişmiş, silinmedi	{0}: file changed afterwards, not deleted	{0}: файл позже изменён, не удалён
+{0}: eklenti listesi denetlenemedi: {1}	{0}: plugin list could not be checked: {1}	{0}: не удалось проверить список плагинов: {1}
+{0}: eklenti listesi, ayarlar ve son kayıtlar yedeklendi (güvenli nokta).	{0}: plugin list, settings and latest saves backed up (restore point).	{0}: список плагинов, настройки и последние сохранения скопированы (точка восстановления).
+{0}: ekran kartına göre ayar	{0}: setting based on graphics card	{0}: настройка под видеокарту
+{0}: eksik mod var. {1}. Gereken modu kur ya da bu eklentiyi kapat.	{0}: a mod is missing. {1}. Install the required mod or disable this plugin.	{0}: не хватает мода. {1}. Установите нужный мод или отключите этот плагин.
+{0}: eksik sesler tamamlanamadı: {1}	{0}: missing voices couldn't be filled: {1}	{0}: не удалось дозаполнить озвучку: {1}
+{0}: en düşük %1'lik {1} FPS, kare süresi {2} ms	{0}: 1% low {1} FPS, frame time {2} ms	{0}: 1% low {1} FPS, время кадра {2} мс
+{0}: kapalı {1} eklenti etkinleştirildi ({2}{3}).	{0}: {1} disabled plugins enabled ({2}{3}).	{0}: включено отключённых плагинов: {1} ({2}{3}).
+{0}: kayıt yedeği alınamadı. {1}	{0}: couldn't back up saves. {1}	{0}: не удалось сделать копию сохранений. {1}
+{0}: kurulu metinler düzeltilemedi: {1}	{0}: installed texts couldn't be fixed: {1}	{0}: не удалось исправить установленные тексты: {1}
+{0}: kurulu oyun metinlerinde {1} satır düzeltildi ({2} dosya).	{0}: {1} lines fixed in the installed game texts ({2} files).	{0}: в установленных текстах игры исправлено строк: {1} (файлов: {2}).
+{0}: mod güncellenmiş, geri yükleme atlandı	{0}: mod updated, restore skipped	{0}: мод обновлён, восстановление пропущено
+{0}: modların sessiz konuşmalarına {1} ses eklendi.	{0}: {1} voices added to silent mod dialogue.	{0}: в немые диалоги модов добавлено озвучек: {1}.
+{0}: oturum kaydedildi{1}. Game Optimizer > Önce / sonra bölümünde görünür.	{0}: session saved{1}. Shown under Game Optimizer > Before / after.	{0}: сеанс сохранён{1}. Виден в Game Optimizer > До / после.
+{0}: oyundan önce kayıtların yedeklendi ({1} dosya).	{0}: saves backed up before the game ({1} files).	{0}: перед игрой сделана копия сохранений (файлов: {1}).
+{0}: oyunun sürümüne uymuyor	{0}: doesn't match the game version	{0}: не подходит к версии игры
+{0}: yarım kalmış {1} satır tamamlandı ({2} dosya, yedekli).	{0}: {1} unfinished lines completed ({2} files, backed up).	{0}: дописано недопереведённых строк: {1} (файлов: {2}, с копией).
+{0}: yarım satırlar tamamlanamadı: {1}	{0}: unfinished lines couldn't be completed: {1}	{0}: не удалось дописать строки: {1}
+{0}: yedek bozuk, geri yükleme atlandı	{0}: backup corrupt, restore skipped	{0}: копия повреждена, восстановление пропущено
+{0}: {1} açılmadı,	{0}: {1} did not open,	{0}: {1} не открылось,
+{0}: {1} menü/resim dosyası Türkçeleştirildi.	{0}: {1} menu/image files turned Turkish.	{0}: переведено файлов меню/картинок: {1}.
+{0}: {1} mod otomatik Türkçeleştirildi.	{0}: {1} mods translated automatically.	{0}: автоматически переведено модов: {1}.
+{0}: {1} modunun kendi menüsü ve raporu Türkçe yapıldı.	{0}: the menu and report of the {1} mod are now in Turkish.	{0}: меню и отчёт мода {1} переведены на турецкий.
+{0}: {1} satır Türkçeleştirildi.	{0}: {1} lines turned Turkish.	{0}: переведено на турецкий строк: {1}.
+{0}: {1} satır eksik	{0}: {1} lines missing	{0}: не хватает строк: {1}
+{0}: {1} satır İngilizce (%{2} Türkçe)	{0}: {1} lines English ({2}% Turkish)	{0}: на английском строк: {1} (турецкий {2}%)
+ÇEVRİLECEK	TO TRANSLATE	ПЕРЕВЕСТИ
+ÇEVRİLMEZ	NOT TRANSLATED	НЕ ПЕРЕВОДИТСЯ
+ÇEVİRİLER SÜRÜYOR	TRANSLATIONS IN PROGRESS	ИДЁТ ПЕРЕВОД
+Çakışmaları tara	Scan conflicts	Найти конфликты
+Çalma listesi	Playlist	Плейлист
+Çalışması için gereken modlar:	Required mods:	Нужные моды:
+Çantan dolu ama hiçbir şeyi atamıyorsun, değil mi?	Your bag is full but you can't throw anything away, right?	Сумка забита, а выбросить ничего не можете, да?
+Çantanı açtırma bana.	Don't make me open your bag.	Не заставляйте меня открывать вашу сумку.
+Çelik Kardeşliği	Brotherhood of Steel	Братство Стали
+Çelik kılıcım bilendi. Ejderha da bilenmiş, orası ayrı.	My steel sword is sharpened. So is the dragon, but that's another matter.	Мой стальной меч наточен. Дракон тоже, но это другое дело.
+Çerçeveli Gövde	Framed Receiver	Каркасная коробка
+Çevir	Translate	Перевести
+Çeviri	Translation	Перевод
+Çeviri Güvenlik Kapısı	Translation Safety Gate	Контроль безопасности перевода
+Çeviri arka planda devam ediyor	Translation continues in the background	Перевод продолжается в фоне
+Çeviri başlıyor	Translation is starting	Перевод начинается
+Çeviri bitince haber veririm. Sen çayını al gel.	I'll tell you when the translation is done. Go get your tea.	Скажу, когда перевод будет готов. Идите пока за чаем.
+Çeviri denetimi tamamlandı; doğrulama uyarısı var	Translation check done; there is a verification warning	Проверка перевода завершена; есть предупреждение
+Çeviri durduruldu. {0} çeviri önbelleğe kaydedildi; tekrar Başlat dediğinizde kaldığı yerden devam eder.	Translation stopped. {0} translations saved to cache; press Start again to resume.	Перевод остановлен. Переводов в кэше: {0}; нажмите «Старт», чтобы продолжить.
+Çeviri hazırlanıyor…	Preparing translation…	Подготовка перевода…
+Çeviri hedef dili	Target language	Язык перевода
+Çeviri hizmetine ulaşılamadı.	Could not reach the translation service.	Служба перевода недоступна.
+Çeviri kaynağı orijinal İngilizce dosyalara döndürüldü ({0} dosya, yedek: {1}).	Translation source reverted to the original English files ({0} files, backup: {1}).	Источник перевода возвращён к английским оригиналам (файлов: {0}, копия: {1}).
+Çeviri motoru	Translation engine	Движок перевода
+Çeviri motoru bağlantısı denetleniyor…	Checking translation engine connection…	Проверка связи с движком перевода…
+Çeviri sonunda oyun Data dosyalarına yedekli kurulum yapılır.	After translating, the game's Data files get a backed-up installation.	После перевода установка в Data игры с резервной копией.
+Çeviri sürerken oyun açıldı; hiçbir dosya değiştirilmedi.	The game was opened during translation; no files were changed.	Во время перевода запустили игру; файлы не изменены.
+Çeviri sürerken oyunu açmasan iyi olur. Ben de o sırada kar taneleriyle sohbet ederim.	Better not open the game while translating. I'll chat with the snowflakes meanwhile.	Лучше не открывайте игру, пока идёт перевод. А я поболтаю со снежинками.
+Çeviri tamam. Oyunu aç, biriyle konuş, bir kitap oku. Tuhaf bir cümle görürsen bana haber uçur.	Translation done. Open the game, talk to someone, read a book. If you spot an odd sentence, send word.	Перевод готов. Запустите игру, поговорите с кем-нибудь, почитайте книгу. Увидите странную фразу — дайте знать.
+Çeviri tamamlandı.	Translation completed.	Перевод завершён.
+Çeviri yapılamadı:	Translation failed:	Перевод не удался:
+Çeviriler doğrulanıp önbelleğe yazılıyor…	Verifying translations and writing them to cache…	Переводы проверяются и пишутся в кэш…
+Çevrilecek	To translate	К переводу
+Çevrilecek en az bir oyun eklentisi seçin.	Select at least one game plugin to translate.	Выберите хотя бы один плагин игры для перевода.
+Çevrilecek metinler çıkarılıyor…	Extracting texts to translate…	Извлечение текстов для перевода…
+Çevrilecek seçili mod eklentisi yok. Mod Kütüphanesi'nden mod klasörü ekleyin.	No selected mod plugins to translate. Add a mod folder from the Mod Library.	Нет выбранных плагинов модов. Добавьте папку модов в библиотеке модов.
+Çevrilecek yardımcı modlar:	Helper mods to translate:	Вспомогательные моды к переводу:
+Çevrilecek yeni metin yok (önbellek/sözlükte {0} satır zaten var).	No new text to translate ({0} lines already in cache/dictionary).	Нового текста нет (строк уже в кэше/словаре: {0}).
+Çevrilecek İngilizce mod yazısı bulunmadı.	No English mod text to translate was found.	Английского текста модов для перевода не найдено.
+Çevriliyor	Translating	Переводится
+Çevriliyor…	Translating…	Перевод…
+Çevrilmiş satırlar doğrulama için hazırlanıyor…	Preparing translated lines for verification…	Подготовка переведённых строк к проверке…
+Çevrimiçi	Online	Онлайн
+Çevrimiçi oyun • Creation Kit / Creation Club yok	Online game • no Creation Kit / Creation Club	Онлайн-игра • без Creation Kit / Creation Club
+Çevrimiçi oyun • Vortex / Quick Configuration	Online game • Vortex / Quick Configuration	Онлайн-игра • Vortex / Quick Configuration
+Çimen seyrekliği	Grass density	Густота травы
+Çimen uzaklığı	Grass distance	Дальность травы
+Çimenler yeni, gölgeler yeni, tuhaf sohbetler aynı. Doğrusu da buydu.	New grass, new shadows, same weird conversations. As it should be.	Трава новая, тени новые, а странные разговоры те же. Так и надо.
+Çorak Topraklar başka türlü anlatıyor.	The Wasteland tells it differently.	Пустошь рассказывает другое.
+Çorak Topraklar'a hoş geldin! Yardım isteyen bir yerleşim daha varmış, şaşırdık mı?	Welcome to the Wasteland! Another settlement needs help, are we surprised?	Добро пожаловать на Пустоши! Ещё одному поселению нужна помощь — кто бы сомневался?
+Çorak topraklar kalabalık ama seni kalabalıkta da tanırım.	The wasteland is crowded, but I'd know you in any crowd.	На пустошах людно, но вас я узнаю в любой толпе.
+Çölde kardan adam… Bahsi kaybedince buraya geldim.	A snowman in the desert… I lost a bet and ended up here.	Снеговик в пустыне… Проиграл спор — и вот я здесь.
+Çölhisar Silahları	Hammerfell Weapons	Оружие Хаммерфелла
+Çıktı biçimini seçin.	Choose the output format.	Выберите формат вывода.
+Çıkış	Exit	Выход
+Çıkış hep girdiğin yerdeydi.	The exit was always where you came in.	Выход всегда был там, где вы вошли.
+ÖN KONTROL: UYGUN — {0} için yama üretim profili açık ve kritik kurulum engeli bulunmadı. {1}	PRE-CHECK: OK — patch production profile is on for {0} and no critical install blocker was found. {1}	ПРЕДПРОВЕРКА: ОК — для {0} включён профиль создания патча, критических препятствий установке нет. {1}
+Ölçülemedi:	Couldn't measure:	Не удалось замерить:
+Ölçülüyor...	Measuring...	Замер...
+Ölçülüyor…	Measuring…	Замер…
+Ölçüm açık.	Measuring is on.	Замер включён.
+Ölçüm açık. Oyunu başlatınca FPS burada görünür.	Measuring is on. FPS shows here once you start the game.	Замер включён. FPS появится здесь после запуска игры.
+Ölçüm durduruldu.	Measuring stopped.	Замер остановлен.
+Ölçüm kapalı. Windows, kare ölçümü için bir kez yönetici izni sorar; oyuna dokunulmaz.	Measuring is off. Windows asks once for admin permission to measure frames; the game isn't touched.	Замер выключен. Для замера кадров Windows один раз спросит права администратора; игру не трогаем.
+Ölçüm kesildi:	Measuring interrupted:	Замер прерван:
+Ölçümü durdur	Stop measuring	Остановить замер
+Ön Kabza	Foregrip	Передняя рукоять
+Ön kontrol	Pre-check	Предпроверка
+Ön sağlık kontrolü	Pre-flight health check	Предварительная проверка состояния
+Önce	Before	До
+Önce 'Dışa Aktar' ile kaynak dosyası oluşturun.	First create the source file with 'Export'.	Сначала создайте исходный файл через «Экспорт».
+Önce / sonra	Before / after	До / после
+Önce Azure Translator anahtarını girin.	Enter the Azure Translator key first.	Сначала введите ключ Azure Translator.
+Önce DeepL Free veya Pro API anahtarını girin.	Enter the DeepL Free or Pro API key first.	Сначала введите ключ API DeepL Free или Pro.
+Önce FPS ölçümü açılır (Windows izin sorar), sonra oyun başlar.	FPS measuring opens first (Windows asks permission), then the game starts.	Сначала включится замер FPS (Windows спросит разрешение), затем запустится игра.
+Önce Google Cloud API anahtarını girin.	Enter the Google Cloud API key first.	Сначала введите ключ API Google Cloud.
+Önce bir oyun seçin ve bulun.	Select and locate a game first.	Сначала выберите и найдите игру.
+Önce desteklenen bir oyun kurulumunu seçin.	Select a supported game installation first.	Сначала выберите поддерживаемую установку игры.
+Önce hızlı/derin analiz çalıştırın.	Run a quick/deep analysis first.	Сначала запустите быстрый/глубокий анализ.
+Önce oyunu aç, sonra bu düğmeye bas.	Open the game first, then press this button.	Сначала запустите игру, затем нажмите эту кнопку.
+Önce oyunu tespit edin veya 'Klasör Seç' ile oyun klasörünü seçin.	First detect the game, or pick its folder with 'Choose Folder'.	Сначала найдите игру или укажите папку кнопкой «Выбрать папку».
+Önce oyunu tespit edin veya oyun klasörünü seçin.	First detect the game or choose the game folder.	Сначала найдите игру или выберите её папку.
+Önce portaldan kurulu bir oyun seçin.	First choose an installed game from the portal.	Сначала выберите установленную игру на портале.
+Önce yedek alınır, yalnız bu modların yazıları değişir. Fallout 76 çevrim içi bir oyundur ve Bethesda mod desteği vermez; risk düşük görünür ama sıfır değildir.\n\nDevam edilsin mi?	A backup is made first; only these mods' texts change. Fallout 76 is an online game and Bethesda doesn't support mods; the risk seems low but isn't zero.\n\nContinue?	Сначала делается копия, меняются только тексты этих модов. Fallout 76 — онлайн-игра, Bethesda моды не поддерживает; риск выглядит низким, но не нулевой.\n\nПродолжить?
+Önce şu mağara, sonra ana görev. Söz. Belki.	This cave first, then the main quest. Promise. Maybe.	Сначала эта пещера, потом основной квест. Обещаю. Может быть.
+Önceki istek sürüyor. Bitince yeniden dene.	The previous request is still running. Try again when it finishes.	Прошлый запрос ещё выполняется. Повторите после него.
+Önceki oyun bitince kendiliğinden başlar.	Starts by itself when the previous game finishes.	Начнётся само после предыдущей игры.
+Önceki oyunlar	Previous games	Предыдущие игры
+Önceki parça	Previous track	Предыдущий трек
+Önem	Severity	Важность
+Önemli	Important	Важно
+Önemli bir eksik bulunmadı.	Nothing important is missing.	Существенных пропусков не найдено.
+Önemli bulgu var. Oyun kapalıyken Steam'de "Oyun dosyalarının bütünlüğünü doğrula" eksikleri tamamlar.	There is an important finding. With the game closed, Steam's "Verify integrity of game files" restores what's missing.	Есть важное замечание. Закройте игру и запустите в Steam «Проверить целостность файлов игры» — недостающее восстановится.
+Önerilen resmi onarım yolu:\n{0}\n\nSon görülen bulgular:\n{1}\n\nBu uygulama doğrulama/indirmeyi başlatmadı. Platform doğrulaması modları, Creation içeriklerini veya yerel ayarları etkileyebilir; uygulamadan önce kapsamını kontrol edin.	Recommended official repair path:\n{0}\n\nLatest findings:\n{1}\n\nThis app didn't start verification or downloads. Platform verification can affect mods, Creation content or local settings; check its scope before running it.	Рекомендуемый официальный путь восстановления:\n{0}\n\nПоследние замечания:\n{1}\n\nПриложение не запускало проверку и загрузку. Проверка платформы может затронуть моды, контент Creation и настройки; сначала уточните, что она меняет.
+Önerilen: {0}	Recommended: {0}	Рекомендуется: {0}
+Örnek 18+	Sample 18+	Пример 18+
+Örnek 18+ mod	Sample 18+ mod	Пример мода 18+
+Örnek kart.	Sample card.	Пример карточки.
+Örs başka birini anlatıyor demek.	So the anvil is talking about someone else.	Значит, наковальня говорит о ком-то другом.
+Öyle olsun. Ben yine de şüpheliyim.	If you say so. I'm still suspicious.	Ну пусть так. Но я всё равно сомневаюсь.
+Öyleyse dün gece karakterin tek başına gezmiş.	Then your character wandered alone last night.	Значит, ваш персонаж ночью гулял сам.
+Özel gün süsleri	Holiday decorations	Праздничные украшения
+Özel sözlüğü düzenle, eski yedekleri geri yükle.	Edit the custom dictionary, restore old backups.	Правка своего словаря, восстановление старых копий.
+Üreticinin sürücü sayfası	Manufacturer's driver page	Страница драйверов производителя
+Üst	Top	Верх
+Üstteki kutuya anahtarı, alttakine bölgeyi yaz (örnek: westeurope; global kaynakta boş kalır). Sınama kotayı kullanabilir.	Put the key in the top box and the region below (e.g. westeurope; leave empty for a global resource). Testing may use quota.	Вверху введите ключ, ниже регион (напр. westeurope; для global оставьте пустым). Проверка может расходовать квоту.
+Üç Oyun Sınırı	Three-Game Limit	Лимит: три игры
+çevriliyor…	translating…	перевод…
+çğışÇĞİŞ	çğışÇĞİŞ	çğışÇĞİŞ
+üretim tarifi	crafting recipes	рецепты
+üst	high-end	высокий
+üst düzey	high-end	высокий класс
+ğşıİĞŞçÇöÖüÜ	ğşıİĞŞçÇöÖüÜ	ğşıİĞŞçÇöÖüÜ
+İki yüz yıl buzda uyumuşsun. Meslektaş sayılırız!	You slept in ice for two hundred years. That makes us colleagues!	Двести лет проспали во льду. Да мы коллеги!
+İlk yerel hash envanteri oluşturuldu; bu resmi/orijinal referans değildir.	The first local hash inventory was created; this is not an official/original reference.	Создана первая локальная опись хешей; это не официальный эталон.
+İlk ölçüm kaydedildi. Ayarı değiştirip aynı yerde yeniden oynayınca fark yan yana görünür.	First measurement saved. Change the setting and replay the same spot to see the difference side by side.	Первый замер сохранён. Измените настройку, сыграйте там же — разница будет видна рядом.
+İndirilenler	Downloads	Загрузки
+İndiriliyor →	Downloading →	Загрузка →
+İndirme Vortex/Mod Yöneticisi'ne gönderildi.	Download sent to Vortex/Mod Manager.	Загрузка передана в Vortex/менеджер модов.
+İndirme: Uygulamaya kaydet	Download: Save to app	Загрузка: в приложение
+İndirme: Vortex ile kur	Download: Install with Vortex	Загрузка: через Vortex
+İngiliz Milletler Topluluğu	Commonwealth	Содружество
+İngilizce	English	Английский
+İngilizce Durum Doğrulanmadı	English State Not Verified	Английские файлы не подтверждены
+İngilizce durum doğrulanamadı. Korunmuş/şüpheli yollar:	The English state couldn't be verified. Preserved/suspicious paths:	Не удалось подтвердить английские файлы. Сохранённые/подозрительные пути:
+İngilizce kalan satır bulunmadı.	No lines left in English were found.	Строк на английском не осталось.
+İngilizce kalanları bul	Find untranslated lines	Найти непереведённое
+İngilizce ya da Türkçe bir parça yazıp Bul'a bas. Düzeltme, yama yeniden kurulunca oyuna girer.	Type a piece of English or Turkish text and press Find. The fix reaches the game when the patch is reinstalled.	Введите фрагмент на английском или турецком и нажмите «Найти». Правка попадёт в игру после переустановки патча.
+İngilizceyi Türkçe Yap (_English.STRINGS)	Replace English with Turkish (_English.STRINGS)	Заменить английский турецким (_English.STRINGS)
+İnkâr etme, ayak seslerinden belli.	Don't deny it, I can tell by your footsteps.	Не отпирайтесь, по шагам слышно.
+İnternet Gerekli	Internet Required	Нужен интернет
+İnternet bağlantısı bulunamadı! Bu program internetsiz çeviri yapmaz. Lütfen internet bağlantınızı kontrol edin.	No internet connection! This program doesn't translate offline. Please check your connection.	Нет подключения к интернету! Без него программа не переводит. Проверьте соединение.
+İptal	Cancel	Отмена
+İsimsiz Mağara Müziği	Nameless Cave Music	Музыка безымянной пещеры
+İyi ki pantolonum yok.	Good thing I don't wear pants.	Хорошо, что я без штанов.
+İz ve leke sayısı	Decal count	Число следов и пятен
+İzin verilmedi; ölçüm başlamadı.	Permission denied; measuring didn't start.	Разрешение не дано; замер не начался.
+İç mekân gölge uzaklığı	Interior shadow distance	Дальность теней в помещениях
+İçe aktar	Import	Импорт
+İçe aktarma başarısız:	Import failed:	Импорт не удался:
+İçeride gölgeli karakter	Shadowed character indoors	Персонаж в тени внутри
+İçinde bir kalabalık var… {0:N0} ejderha ruhu. Doğru mu?	There's a crowd inside you… {0:N0} dragon souls. Right?	Внутри вас целая толпа… {0:N0} драконьих душ. Верно?
+İĞÜŞÖÇ ığüşöç örnek açıklama.	İĞÜŞÖÇ ığüşöç sample description.	Пример описания İĞÜŞÖÇ ığüşöç.
+İşlem Hatası	Operation Error	Ошибка операции
+İşlem kullanıcı tarafından durduruldu. Önbellekte kayıtlı çeviri: {0}	Stopped by the user. Translations saved in cache: {0}	Остановлено пользователем. Переводов в кэше: {0}
+İşlemci	Processor	Процессор
+İşlemciye bağlı ekran birimi	Display output connected to the CPU	Видеовыход от процессора
+ırk	races	расы
+Şans sende. Zarları bana uzatma, donar.	Luck's with you. Don't hand me the dice, they'll freeze.	Удача с вами. Кости мне не давайте, замёрзнут.
+Şapkam sayılı, ona göre.	My hats are counted, just so you know.	Шляпы у меня посчитаны, учтите.
+Şapkasız dolaşma, Mojave güneşi başına geçer. Bana geçerse zaten biterim.	Don't go hatless, the Mojave sun will fry you. If it gets me, I'm done anyway.	Не ходите без шляпы, солнце Мохаве напечёт. А мне и подавно конец.
+Şarjör	Magazine	Магазин
+Şarjör Beslemeli Kit	Magazine-Fed Kit	Магазинный комплект
+Şarjörü	Magazine	магазин
+Şimdiki ({0})	Current ({0})	Текущее ({0})
+Şimdiki ayar	Current setting	Текущая настройка
+Şu an %{0} {1}	Currently {0}% {1}	Сейчас {0}% {1}
+Şu an arka planda ölçülüyor; birazdan yeniden dene.	Being measured in the background; try again shortly.	Идёт замер в фоне; повторите чуть позже.
+Şu iri yeşil arkadaş selam mı veriyor, sopa mı sallıyor?	Is that big green fellow waving hello or swinging a club?	Тот здоровый зелёный машет мне или дубиной?
+Şıngırtıdan yerini herkes biliyordur.	With all that clinking, everyone knows where you are.	По звону все знают, где вы.
+Şşş… Kıpırdama. Seni görüyorum.	Shh… Don't move. I see you.	Тсс… Не двигайтесь. Я вас вижу.
+— Mod Çevirisi	— Mod Translation	— Перевод модов
+— mod sesleri	— mod voices	— озвучка модов
+— tamamlandı	— done	— готово
+— çeviri başlamadı	— translation not started	— перевод не начат
+— çeviri durdu	— translation stopped	— перевод остановлен
+•  dizüstü sürümü	•  laptop version	•  мобильная версия
+•  kart en çok {0} W	•  card max {0} W	•  карта до {0} Вт
+•  senin kartın	•  your card	•  ваша карта
+• Geçen {0}	• Elapsed {0}	• Прошло {0}
+• Geçen {0} • Kalan ≈ {1}	• Elapsed {0} • Left ≈ {1}	• Прошло {0} • Осталось ≈ {1}
+• Geçen {0} • süre hesaplanıyor	• Elapsed {0} • estimating time	• Прошло {0} • расчёт времени
+• Güncel sürüm {0}	• Latest version {0}	• Новая версия {0}
+• {0} güncelleme	• {0} updates	• обновлений: {0}
+• {0} saat	• {0} h	• {0} ч
+• {0} satır Türkçe görünmüyor	• {0} lines don't look Turkish	• не похожи на турецкий: {0}
+• {0} çevrilecek	• {0} to translate	• к переводу: {0}
+… ve {0} mod daha	… and {0} more mods	… и ещё модов: {0}
+−5 sn	−5 s	−5 с
+● Ekran kartı	● Graphics card	● Видеокарта
+● İşlemci	● Processor	● Процессор
+⚠ YAMA SONRASI KRİTİK SAĞLIK BULGUSU — TAMAMLANDI SAYILMADI	⚠ CRITICAL HEALTH FINDING AFTER PATCH — NOT COUNTED AS COMPLETE	⚠ КРИТИЧЕСКАЯ ПРОБЛЕМА ПОСЛЕ ПАТЧА — НЕ ЗАСЧИТАНО
+⚠ YAMA TAMAMLANMADI ({0} eksik/şüpheli satır)	⚠ PATCH NOT COMPLETED ({0} missing/doubtful lines)	⚠ ПАТЧ НЕ ЗАВЕРШЁН (пропущенных/сомнительных строк: {0})
+⚠ ÇEVİRİLER DENETİMDEN GEÇTİ; UYARI VAR	⚠ TRANSLATIONS PASSED THE CHECK; THERE IS A WARNING	⚠ ПЕРЕВОДЫ ПРОШЛИ ПРОВЕРКУ; ЕСТЬ ПРЕДУПРЕЖДЕНИЕ
+✓ Zaten uygun	✓ Already fine	✓ Уже подходит
+✓ {0} ayar yapıldı	✓ {0} settings done	✓ Сделано настроек: {0}
+✔ Kurulu	✔ Installed	✔ Установлено
+✔ Kurulu: {0}	✔ Installed: {0}	✔ Установлено: {0}
+✔ Kurulu: {0} • Yama kapalı	✔ Installed: {0} • Patch off	✔ Установлено: {0} • Патч выкл.
+✔ MODLAR TÜRKÇELEŞTİRİLDİ — {0} dosya oyundaki modlara yazıldı.	✔ MODS TURNED TURKISH — {0} files written to the game's mods.	✔ МОДЫ ПЕРЕВЕДЕНЫ — файлов записано в моды игры: {0}.
+✔ MODLAR ZATEN TÜRKÇE — değişen dosya yok.	✔ MODS ALREADY TURKISH — no files changed.	✔ МОДЫ УЖЕ НА ТУРЕЦКОМ — файлы не изменены.
+✔ OYUNA KURULDU — {0} dosya Data klasörüne yazıldı; orijinaller yedekte: {1}	✔ INSTALLED TO GAME — {0} files written to Data; originals backed up: {1}	✔ УСТАНОВЛЕНО В ИГРУ — файлов записано в Data: {0}; оригиналы в копии: {1}
+✔ YAMA TÜRKÇELEŞTİRİLDİ (%100)	✔ PATCH TURNED TURKISH (100%)	✔ ПАТЧ ПЕРЕВЕДЁН (100%)
+✔ YAMA TÜRKÇELEŞTİRİLDİ ({0} satır orijinal bırakıldı, ayrıntı günlükte)	✔ PATCH TURNED TURKISH ({0} lines left original, details in log)	✔ ПАТЧ ПЕРЕВЕДЁН (строк оставлено в оригинале: {0}, подробности в журнале)
+✔ Çeviri denetimi ve paket dosyası doğrulaması tamamlandı; oyun başlatılmadı	✔ Translation check and package file verification done; the game was not started	✔ Проверка перевода и файла пакета завершена; игра не запускалась
+❗ OYUNA KURULAMADI: {0} Oyun hâlâ İngilizce.	❗ COULD NOT INSTALL TO GAME: {0} The game is still in English.	❗ НЕ УДАЛОСЬ УСТАНОВИТЬ В ИГРУ: {0} Игра всё ещё на английском.
+❗ OYUNA KURULMADI — oyun bu dosyaları görmez. Oyunda görmek için Kurulum yönetiminden	❗ NOT INSTALLED TO GAME — the game doesn't see these files. To see them in game, from Install management	❗ НЕ УСТАНОВЛЕНО В ИГРУ — игра не видит эти файлы. Чтобы увидеть их в игре, в управлении установкой
+🌐 Dil / Language	🌐 Dil / Language	🌐 Язык / Language

@@ -37,7 +37,31 @@ namespace BethesdaTrTranslator.Core.Automation
             var m = Installed(profile, installPath);
             if (m == null) return false;
             string marker = MarkerPath(profile.GameType, appDataRoot);
-            return Pending(File.Exists(marker) ? File.ReadAllText(marker) : null, Signature(m));
+            return Pending(File.Exists(marker) ? File.ReadAllText(marker) : null, Signature(m)) || NewCreationTables(profile, installPath, m).Count > 0;
+        }
+
+        /// <summary>
+        /// Yamadan sonra inen Creation Club içeriğinin henüz hiç yazılmamış metin tabloları. Oyun açılmadan, yalnız
+        /// dosyalara bakarak bulunur. Adı kurulu tablonun dil ekinden alınır (…_english.strings gibi).
+        /// </summary>
+        internal static List<string> NewCreationTables(GameProfile profile, string installPath, BackupManifest manifest)
+        {
+            var found = new List<string>();
+            string data = Path.Combine(installPath, "Data");
+            if (!profile.SupportsCreationClub || !Directory.Exists(data)) return found;
+            string? known = manifest.Files.Select(f => Path.GetFileNameWithoutExtension(f.RelativeDataPath))
+                .FirstOrDefault(n => n.Contains('_'));
+            if (known == null) return found;
+            string language = known[(known.LastIndexOf('_') + 1)..];
+            var wanted = Directory.GetFiles(data, "cc*.es?")
+                .Select(p => Path.GetFileNameWithoutExtension(p))
+                .Select(n => new[] { "strings", "dlstrings", "ilstrings" }.Select(ext => $@"Strings\{n}_{language}.{ext}").ToArray())
+                .Where(set => !set.Any(rel => File.Exists(Path.Combine(data, rel))))
+                .SelectMany(set => set).ToList();
+            if (wanted.Count == 0) return found;
+            var archived = ReadArchived(data, wanted);
+            found.AddRange(wanted.Where(rel => archived.ContainsKey(EnglishName(rel))));
+            return found;
         }
 
         // İnternet yokken İngilizce kalan satırlar için sonraki açılışlarda yeniden denenir: "imza#1" ... "imza#4".
@@ -82,7 +106,10 @@ namespace BethesdaTrTranslator.Core.Automation
                 byte[] bytes = File.ReadAllBytes(path);
                 if (string.Equals(BackupManager.ComputeSha256(bytes), f.InstalledSha256, StringComparison.OrdinalIgnoreCase)) ours.Add((f.RelativeDataPath, path, bytes));
             }
-            var english = ReadArchived(data, ours.Select(o => o.Rel));
+            var creations = NewCreationTables(profile, installPath, manifest);
+            var english = ReadArchived(data, ours.Select(o => o.Rel).Concat(creations));
+            // Yeni içeriğin tablosu İngilizcesinden başlar; tek satırı bile çevrilemezse yazılmaz, sonra yeniden denenir.
+            foreach (string rel in creations) ours.Add((rel, Path.Combine(data, rel), english[EnglishName(rel)]));
 
             var tables = new List<(string Rel, string Path, StringsFileKind Kind, List<StringsEntry> Entries, bool[] Touched)>();
             var pending = new Dictionary<string, List<(StringsEntry Item, int Table)>>(StringComparer.Ordinal);
@@ -160,6 +187,14 @@ namespace BethesdaTrTranslator.Core.Automation
                 foreach (var (rel, bytes) in changed)
                 {
                     string target = Path.Combine(data, rel), copy = Path.Combine(backup, rel);
+                    if (creations.Contains(rel))
+                    {
+                        // Yeni dosya: kayda "önceden yoktu" diye girer, yamayı kaldırınca silinir.
+                        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                        manifest.Files.Add(new BackupFileRecord { RelativeDataPath = rel, ExistedOriginally = false });
+                        File.WriteAllBytes(target, bytes);
+                        continue;
+                    }
                     Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
                     if (!File.Exists(copy)) File.Copy(target, copy);
                     string old = BackupManager.ComputeSha256(File.ReadAllBytes(target));

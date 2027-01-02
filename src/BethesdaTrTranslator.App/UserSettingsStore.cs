@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -20,8 +21,8 @@ namespace BethesdaTrTranslator.App
         public string TextColorHex { get; init; } = string.Empty;
         public string UiFontFamily { get; init; } = "Theme";
         public double UiFontScale { get; init; } = 1.0;
-        public string ApplicationLanguageCode { get; init; } = "tr-TR";
-        public string TargetLanguageCode { get; init; } = "tr-TR";
+        public string ApplicationLanguageCode { get; init; } = "auto";
+        public string TargetLanguageCode { get; init; } = "auto";
         public bool MusicEnabled { get; init; } = true;
         public double MusicVolume { get; init; } = 0.35;
         public string MusicFolderPath { get; init; } = string.Empty;
@@ -266,7 +267,27 @@ namespace BethesdaTrTranslator.App
         }
 
         private static string NormalizeFont(string? value) => value is "Theme" or "Segoe UI" ? value : "Theme";
-        private static string NormalizeLanguageCode(string? value) => string.Equals(value, "tr-TR", StringComparison.OrdinalIgnoreCase) ? "tr-TR" : "tr-TR";
+        // Eski kayıtta dil yoksa Türkçe kalır; "auto" Windows dilini izler.
+        private static string NormalizeLanguageCode(string? value)
+        {
+            string code = (value ?? "").Split('-')[0].ToLowerInvariant();
+            return code == "auto" || code != "tr" && BethesdaTrTranslator.Core.Translation.UiTexts.Default.Languages.Contains(code) ? code : "tr-TR";
+        }
+
+        /// <summary>Yalnız dil seçimini yazar; diğer ayarlara dokunmaz.</summary>
+        public UserSettings SaveLanguages(string application, string target)
+        {
+            StoredSettings stored;
+            try { stored = JsonSerializer.Deserialize<StoredSettings>(File.ReadAllText(_path)) ?? new StoredSettings(); }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { stored = new StoredSettings(); }
+            stored.ApplicationLanguageCode = NormalizeLanguageCode(application);
+            stored.TargetLanguageCode = NormalizeLanguageCode(target);
+            string? directory = Path.GetDirectoryName(_path);
+            if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+            File.WriteAllText(_path + ".tmp", JsonSerializer.Serialize(stored));
+            File.Move(_path + ".tmp", _path, overwrite: true);
+            return Load();
+        }
 
         private static string Protect(string value)
         {

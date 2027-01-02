@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -65,6 +65,12 @@ public sealed partial class ModLibraryWindow : Window
         buttons.Children.Add(MakeButton("Mod klasörü ekle...", (_, _) => { _addFolder(); _ = RefreshAsync(); }));
         if (gameType is { } scanGame && BethesdaTrTranslator.Core.Performance.ConflictScanner.Supports(scanGame))
             buttons.Children.Add(MakeButton("Çakışmaları tara", (sender, e) => _ = ShowConflictsAsync((Button)sender)));
+        if (gameType is { } textGame && textGame is not (BethesdaTrTranslator.Core.Models.GameType.Fallout76 or BethesdaTrTranslator.Core.Models.GameType.OblivionRemastered))
+        {
+            buttons.Children.Add(MakeButton("İngilizce kalanları bul", (sender, e) => _ = FindEnglishAsync((Button)sender)));
+            buttons.Children.Add(MakeButton("LOOT ile sırala", (_, _) => RunLoot()));
+        buttons.Children.Add(MakeButton("Rusça mod çevirisi", (sender, e) => _ = TranslateModsAsync((Button)sender, BethesdaTrTranslator.Core.Translation.ModLanguagePack.Russian)));
+        }
         AddCategoryControls(buttons);
         bar.Children.Add(buttons);
         bar.Children.Add(_summary);
