@@ -1130,3 +1130,4 @@ F=	Visor	Vizör
 F=	Bolts	Cıvatalar
 F=	Humor	Mizah
 F=	Crops	Ekinler
+F~	Geceyarısı	Gece Yarısı

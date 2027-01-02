@@ -156,10 +156,103 @@ namespace BethesdaTrTranslator.Core.Formats
             int headerSize = GetRecordHeaderSize(gameType);
             RewriteNodes(raw, ref pos, raw.Length, pluginFileName, translationsByUniqueKey, encoding, output, headerSize);
             byte[] resultBytes = output.ToArray();
+            RepairWorldOffsets(resultBytes, gameType);
             VerifyPluginBinaryIntegrity(resultBytes, gameType);
             if (!GetTes4HeaderRecord(raw, headerSize).AsSpan().SequenceEqual(GetTes4HeaderRecord(resultBytes, headerSize)))
                 throw new InvalidDataException("Eklenti doğrulama hatası: TES4 başlığı veya master bağımlılıkları değişti.");
             return resultBytes;
+        }
+
+        /// <summary>
+        /// Dünya kaydındaki OFST tablosu her dış hücrenin dosyadaki yerini (dünya kaydının başına göre) tutar; oyun zemini ve
+        /// nesneleri buradan bulur. Metinler uzayıp kısalınca hücreler kayar ve tablo eskir: harita gri ve boş görünür
+        /// ("CELLS: Failed to load temporary data"). Dolu girişler hücrelerin gerçek yerine göre yeniden yazılır; boy değişmez.
+        /// </summary>
+        /// <returns>Düzeltilen giriş sayısı.</returns>
+        public static int RepairWorldOffsets(byte[] raw, GameType? gameType = null)
+        {
+            int headerSize = GetRecordHeaderSize(gameType), changed = 0;
+            for (int top = 0; top + headerSize <= raw.Length;)
+            {
+                long size = BitConverter.ToUInt32(raw, top + 4);
+                bool group = IsType(raw, top, "GRUP");
+                if (!group) size += headerSize;
+                if (size < headerSize || top + size > raw.Length) return changed;
+                if (group && IsType(raw, top + 8, "WRLD") && BitConverter.ToInt32(raw, top + 12) == 0)
+                    for (int at = top + headerSize, end = top + (int)size; at + headerSize <= end;)
+                    {
+                        int length = (int)BitConverter.ToUInt32(raw, at + 4);
+                        if (IsType(raw, at, "GRUP")) { at += Math.Max(length, headerSize); continue; }
+                        int next = at + headerSize + length;
+                        // Dünyanın hücreleri hemen ardındaki "dünya çocukları" grubundadır (tür 1).
+                        if (IsType(raw, at, "WRLD") && next + headerSize <= end && IsType(raw, next, "GRUP") && BitConverter.ToInt32(raw, next + 12) == 1)
+                            changed += RepairWorld(raw, at, length, next, headerSize);
+                        at = next;
+                    }
+                top += (int)size;
+            }
+            return changed;
+        }
+
+        private static bool IsType(byte[] raw, int at, string type) => raw[at] == type[0] && raw[at + 1] == type[1] && raw[at + 2] == type[2] && raw[at + 3] == type[3];
+
+        private static int RepairWorld(byte[] raw, int world, int length, int children, int headerSize)
+        {
+            if ((BitConverter.ToUInt32(raw, world + 8) & FlagCompressed) != 0) return 0;
+            int table = -1, tableSize = 0, min = -1, max = -1;
+            long extended = -1;
+            for (int at = world + headerSize, end = at + length; at + 6 <= end;)
+            {
+                string type = Encoding.ASCII.GetString(raw, at, 4);
+                long size = extended >= 0 ? extended : BitConverter.ToUInt16(raw, at + 4);
+                extended = -1;
+                at += 6;
+                if (at + size > end) return 0;
+                if (type == "XXXX" && size == 4) extended = BitConverter.ToUInt32(raw, at);
+                else if (type == "OFST") { table = at; tableSize = (int)size; }
+                else if (type == "NAM0" && size == 8) min = at;
+                else if (type == "NAM9" && size == 8) max = at;
+                at += (int)size;
+            }
+            if (table < 0 || min < 0 || max < 0) return 0;
+            int Grid(int at) => (int)Math.Floor(BitConverter.ToSingle(raw, at) / 4096f);
+            int minX = Grid(min), minY = Grid(min + 4), width = Grid(max) - minX + 1, height = Grid(max + 4) - minY + 1;
+            if (width <= 0 || height <= 0 || (long)width * height * 4 != tableSize) return 0;
+
+            int changed = 0;
+            void Walk(int at, int end, bool exterior)
+            {
+                while (at + headerSize <= end)
+                {
+                    int size = (int)BitConverter.ToUInt32(raw, at + 4);
+                    if (IsType(raw, at, "GRUP"))
+                    {
+                        if (size < headerSize || at + size > end) return;
+                        int kind = BitConverter.ToInt32(raw, at + 12); // 4: dış hücre bloğu, 5: alt bloğu
+                        if (kind is 1 or 4 or 5) Walk(at + headerSize, at + size, kind == 5);
+                        at += size;
+                        continue;
+                    }
+                    if (exterior && IsType(raw, at, "CELL"))
+                    {
+                        byte[] payload = ExtractPayload(raw, at + headerSize, size, (BitConverter.ToUInt32(raw, at + 8) & FlagCompressed) != 0);
+                        byte[]? place = ParseSubrecords(payload).FirstOrDefault(s => s.Type == "XCLC").Data;
+                        if (place is { Length: >= 8 })
+                        {
+                            long x = (long)BitConverter.ToInt32(place, 0) - minX, y = (long)BitConverter.ToInt32(place, 4) - minY;
+                            if (x >= 0 && x < width && y >= 0 && y < height)
+                            {
+                                int entry = table + (int)(y * width + x) * 4;
+                                uint offset = (uint)(at - world), now = BitConverter.ToUInt32(raw, entry);
+                                if (now != 0 && now != offset) { BitConverter.TryWriteBytes(raw.AsSpan(entry, 4), offset); changed++; }
+                            }
+                        }
+                    }
+                    at += headerSize + size;
+                }
+            }
+            Walk(children, children + (int)BitConverter.ToUInt32(raw, children + 4), false);
+            return changed;
         }
 
         private static byte[] GetTes4HeaderRecord(byte[] raw, int headerSize)

@@ -39,7 +39,7 @@ namespace BethesdaTrTranslator.Core.Deployment
         public static PluginEnableReport Run(GameProfile profile, string installPath, string appDataRoot, bool write = true, string? localAppDataOverride = null)
         {
             var report = new PluginEnableReport();
-            if (Rule(profile.GameType) is not { } rule || ModAutoTranslator.IsGameRunning(profile)) return report;
+            if (Rule(profile.GameType) is not { } rule || localAppDataOverride == null && ModAutoTranslator.IsGameRunning(profile)) return report; // deneme klasöründe gerçek oyuna bakılmaz
             string data = Path.Combine(installPath, "Data");
             string list = Path.Combine(localAppDataOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), rule.Folder, "plugins.txt");
             if (!Directory.Exists(data) || !File.Exists(list)) return report;

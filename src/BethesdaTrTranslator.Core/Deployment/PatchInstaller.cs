@@ -249,6 +249,7 @@ namespace BethesdaTrTranslator.Core.Deployment
                     if (GamebryoUiText.TryGetCurated(e.EditorId, e.OriginalText, out string curated))
                     {
                         if (curated != e.OriginalText) settings[e.EditorId] = curated;
+                        else settings.Remove(e.EditorId); // bilerek özgün kalan yazı (S.P.E.C.I.A.L. gibi) eski eklentiden geri gelmesin
                         continue;
                     }
                     if (!e.QualityValidated || string.IsNullOrWhiteSpace(e.TranslatedText) || e.TranslatedText == e.OriginalText) continue;

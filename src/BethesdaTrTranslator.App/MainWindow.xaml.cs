@@ -1626,7 +1626,9 @@ namespace BethesdaTrTranslator.App
                 try
                 {
                     if (preferences.AddToManager is bool addToManager) ChkAddToManager.IsChecked = addToManager;
+                    _onlyMo2 = preferences.ManagerKindIndex == null && ModManagerLocator.OnlyMo2(result.Profile, result.InstallPath, _extraModFolders);
                     if (preferences.ManagerKindIndex is int managerKind) CmbManagerKind.SelectedIndex = managerKind;
+                    else if (_onlyMo2) CmbManagerKind.SelectedIndex = 0;
                 }
                 finally { _loadingManagerPref = false; }
                 QualityProfileCombo.SelectedIndex = preferences.QualityProfileSelectionIndex;
@@ -4036,6 +4038,7 @@ namespace BethesdaTrTranslator.App
         private string ManagerPrefPath => Path.Combine(_appDataRoot, "manager_pref.txt");
         private bool _loadingManagerPref;
         private bool _workspaceOwnsModPrefs;
+        private bool _onlyMo2; // oyunun kayıtlı seçimi yok ve modları yalnız MO2'de: genel tercih Vortex olsa da MO2 seçilir
 
         private void LoadManagerPref()
         {
@@ -4045,7 +4048,7 @@ namespace BethesdaTrTranslator.App
                 var parts = File.ReadAllText(ManagerPrefPath).Trim().Split('|');
                 _loadingManagerPref = true;
                 ChkAddToManager.IsChecked = parts[0] == "1";
-                CmbManagerKind.SelectedIndex = parts.Length > 1 && parts[1] == "0" ? 0 : 1;
+                CmbManagerKind.SelectedIndex = _onlyMo2 || parts.Length > 1 && parts[1] == "0" ? 0 : 1;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             finally { _loadingManagerPref = false; }

@@ -135,7 +135,10 @@ Gereksinimler: Windows 10 (1607 ve sonrası) ya da Windows 11, 64 bit; internet 
 - Rusça çeviri hedefi (şimdilik yalnız modların menü yazıları)
 - Marka ve dükkân adlarının tamamının özgün İngilizce kalması (Mass Fusion, Vault-Tec, Red Rocket gibi)
 - Eski çevirilerde kalan ad biçimlerinin düzeltilmesi
-- Son uygulama değişiklikleri henüz ana dalda değil
+- Fallout 3, New Vegas ve Oblivion'da gri/boş harita düzeltmesinin oyunda doğrulanması (önceki çeviriler yeni sürümle bir kez yeniden kurulmalı)
+- Vortex açıkken yazılan mod çevirilerinin Deploy sonrasında denenmesi
+- Yalnız büyük harfli başlıklarda noktalı İ (BILIM, FILMI)
+- Mod sağlık kontrolü: eksik ve eski modlar, sürüm notları
 
 ## Kaynaktan derleme
 

@@ -284,6 +284,11 @@ namespace BethesdaTrTranslator.Core.Games
             return found;
         }
 
+        /// <summary>Oyun MO2'de kurulu ve Vortex bu oyuna mod yerleştirmemiş.</summary>
+        public static bool OnlyMo2(GameProfile profile, string installPath, IEnumerable<string>? extraFolders = null, string? localAppData = null) =>
+            ReadVortexDeployment(installPath) is var vortex && !(vortex.Found && vortex.DeployedMods.Count > 0)
+            && Mo2Instances(profile, installPath, extraFolders, localAppData).Count > 0;
+
         /// <summary>Switches a mod on/off in the MO2 profile modlist.txt ("+Name" / "-Name"). Returns false if not possible.</summary>
         public static bool SetMo2ModEnabled(ManagedMod mod, bool enable)
         {

@@ -59,6 +59,23 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void OnlyMo2IsTrueUntilVortexDeploysModsToTheGame()
+        {
+            string game = Path.Combine(_root, "Oblivion"), local = Path.Combine(_root, "local");
+            string data = Path.Combine(game, "Data"), instance = Path.Combine(local, "ModOrganizer", "Oblivion");
+            Directory.CreateDirectory(data);
+            var profile = GameCatalog.GetByType(GameType.OblivionClassic);
+            Assert.False(ModManagerLocator.OnlyMo2(profile, game, null, local));
+
+            Directory.CreateDirectory(instance);
+            File.WriteAllText(Path.Combine(instance, "ModOrganizer.ini"), "[General]\ngameName=Oblivion\ngamePath=@ByteArray(" + game.Replace("\\", "\\\\") + ")\n");
+            Assert.True(ModManagerLocator.OnlyMo2(profile, game, null, local));
+
+            File.WriteAllText(Path.Combine(data, "vortex.deployment.json"), "{\"stagingPath\":\"" + _root.Replace("\\", "\\\\") + "\",\"files\":[{\"relPath\":\"a.esp\",\"source\":\"Deployed\"}]}");
+            Assert.False(ModManagerLocator.OnlyMo2(profile, game, null, local));
+        }
+
+        [Fact]
         public void VortexDeploymentManifestDecidesWhichModsAreActive()
         {
             string game = Path.Combine(_root, "game");

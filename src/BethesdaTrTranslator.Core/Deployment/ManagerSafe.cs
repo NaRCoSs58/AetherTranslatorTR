@@ -15,7 +15,7 @@ namespace BethesdaTrTranslator.Core.Deployment
         /// </summary>
         public static void Write(string target, byte[] bytes)
         {
-            if (IsHardLinked(target)) { File.WriteAllBytes(target, bytes); return; }
+            if (IsHardLinked(target)) { ModInPlaceWriter.WriteInPlace(target, bytes); return; } // tarih de korunur: Vortex Deploy'da "dışarıdan değişti" demez
             string temp = target + ".aether_yeni";
             File.WriteAllBytes(temp, bytes);
             File.Move(temp, target, overwrite: true);
