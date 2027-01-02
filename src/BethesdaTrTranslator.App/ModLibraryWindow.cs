@@ -84,8 +84,9 @@ public sealed partial class ModLibraryWindow : Window
             Content = _cards
         });
         Content = root;
-        Loaded += async (_, _) => { PageTransition.SlideIn(root); await RefreshAsync(); };
-        Closed += (_, _) => { _generation++; NexusImageCache.Shutdown(); };
+        Loaded += async (_, _) => { PageTransition.SlideIn(root); _live.Start(); await RefreshAsync(); };
+        Closed += (_, _) => { _live.Stop(); _generation++; NexusImageCache.Shutdown(); };
+        _live.Tick += async (_, _) => await FollowManagersAsync();
     }
 
     /// <summary>Kartları ve resimleri pencere açılmadan arkada hazırlar; eksik resim ve özetleri de indirir.</summary>
@@ -107,15 +108,12 @@ public sealed partial class ModLibraryWindow : Window
                  && !Path.GetFileName(m.PluginPath).StartsWith("DLCUltraHighResolution", StringComparison.OrdinalIgnoreCase))
         .AsParallel().WithDegreeOfParallelism(Math.Max(2, Environment.ProcessorCount - 1))
         .Select(m => { var (mod, meta, size, decision) = ComputeItem(m, gameType); return Complete(gameName, new Card(mod, meta, size, decision, "", "", "", null)); })
-        .ToList() is var installed ? installed.Concat(RemovedModStore.For(gameName)
-            .Where(r => !installed.Any(c => c.Mod.Directory.Equals(r.Directory, StringComparison.OrdinalIgnoreCase)))
-            .Select(r => Complete(gameName, new Card(new ManagedMod { Manager = r.Manager, Name = r.Name, Directory = r.Directory, ModListPath = r.ModListPath, Enabled = false },
-                new ModMetadata { Name = r.Title, NexusId = r.NexusId }, 0, new ModTranslationDecision { Verdict = "KALDIRILDI", Reason = "Mod kaldırılmış." }, "", "", "", null, r))))
-        .OrderBy(c => c.Gone != null)
-        .ThenByDescending(c => c.Mod.HasUpdate)
+        // Kaldırılan mod listede hiç görünmez; yalnız yöneticide şimdi kurulu olanlar (Umut 02.01).
+        .ToList()
+        .OrderByDescending(c => c.Mod.HasUpdate)
         .ThenByDescending(c => c.Decision.ShouldTranslate)
         .ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase)
-        .ToList() : new();
+        .ToList();
 
     /// <summary>Diskte hazır olan ad, özet ve resmi karta koyar (ağ kullanmaz).</summary>
     private static Card Complete(string gameName, Card c)
@@ -164,6 +162,27 @@ public sealed partial class ModLibraryWindow : Window
         return changed;
     }
 
+    // Vortex ve Mod Organizer'daki değişiklik (kuruldu, kapandı, kaldırıldı) pencere açıkken kendiliğinden yansır.
+    private readonly System.Windows.Threading.DispatcherTimer _live = new() { Interval = TimeSpan.FromSeconds(5) };
+    private bool _following;
+    private string _managers = string.Empty;
+
+    private static string ManagerState(IEnumerable<ManagedMod> mods) =>
+        string.Join("\n", mods.Select(m => $"{m.Manager}|{m.Directory}|{m.Enabled}|{m.Version}").OrderBy(x => x, StringComparer.OrdinalIgnoreCase));
+
+    private async Task FollowManagersAsync()
+    {
+        if (_following || _managers.Length == 0 || WindowState == WindowState.Minimized) return;
+        _following = true;
+        try
+        {
+            string now = await Task.Run(() => ManagerState(_loader()));
+            if (now != _managers && _live.IsEnabled) _ = RefreshAsync();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException) { } // yönetici yazıyor; sonraki turda okunur
+        finally { _following = false; }
+    }
+
     private async Task RefreshAsync()
     {
         int gen = ++_generation;
@@ -173,7 +192,12 @@ public sealed partial class ModLibraryWindow : Window
         if (_shown.Count == 0 && Ready.TryGetValue(_gameName, out var ready)) await ShowAsync(ready, gen);
         else if (_shown.Count == 0) _summary.Text = "Modlar taranıyor...";
         List<Card> cards;
-        try { cards = await Task.Run(() => Load(_gameName, _loader, gameType)); }
+        try
+        {
+            var found = await Task.Run(_loader);
+            _managers = ManagerState(found) is { Length: > 0 } state ? state : "-";
+            cards = await Task.Run(() => Load(_gameName, () => found, gameType));
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException)
         {
             _summary.Text = "Modlar okunamadı: " + ex.Message;
@@ -419,11 +443,12 @@ public sealed partial class ModLibraryWindow : Window
 
     private static UIElement BuildImage(string title, BitmapImage? picture, string gameName, bool hide = false)
     {
+        if (picture == null) return new Border { Visibility = Visibility.Collapsed }; // resmi olmayan modun yerine başka resim konmaz
         var frame = new Border { CornerRadius = new CornerRadius(0), ClipToBounds = true, Background = Brush("#1C1E26"), VerticalAlignment = VerticalAlignment.Top };
         // Her kartta 16:9 sabit oran: resim tam sığar, hepsi eşit boyda.
         frame.SizeChanged += (_, e) => { if (e.WidthChanged) frame.Height = e.NewSize.Width * 9.0 / 16.0; };
-        frame.Child = picture != null ? new Image { Stretch = Stretch.UniformToFill, Source = picture } : PlaceholderArt(title, gameName);
-        if (hide && picture != null && frame.Child is Image image)
+        frame.Child = new Image { Stretch = Stretch.UniformToFill, Source = picture };
+        if (hide && frame.Child is Image image)
         {
             // Bir tık resmi açar; kart yeniden çizilince yine bulanıktır.
             image.Effect = new System.Windows.Media.Effects.BlurEffect { Radius = 40 };
@@ -466,23 +491,6 @@ public sealed partial class ModLibraryWindow : Window
                                       or ArgumentException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { return null; }
     }
 
-    /// <summary>Nexus'ta da resmi olmayan mod için kapak: oyunun görseli, moda özgü renk ve modun adı (her kart farklı).</summary>
-    private static UIElement PlaceholderArt(string name, string gameName)
-    {
-        int h = 0; foreach (char c in name) h = unchecked(h * 31 + c);
-        double hue = (uint)h % 360;
-        var g = new Grid { Background = Brushes.Black };
-        if (FallbackArt(gameName) is { } art) g.Children.Add(new Image { Source = art, Stretch = Stretch.UniformToFill, Opacity = 0.75 });
-        Color a = FromHsl(hue, 0.55, 0.22), b = FromHsl((hue + 40) % 360, 0.55, 0.08);
-        a.A = 150; b.A = 215;
-        g.Children.Add(new Border { Background = new LinearGradientBrush(a, b, 60) });
-        g.Children.Add(new TextBlock
-        {
-            Text = name, FontSize = 24, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
-            TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 104, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 8, 20, 8)
-        });
-        return g;
-    }
     private static Color FromHsl(double h, double s, double l)
     {
         double c = (1 - Math.Abs(2 * l - 1)) * s, x = c * (1 - Math.Abs(h / 60 % 2 - 1)), m = l - c / 2;

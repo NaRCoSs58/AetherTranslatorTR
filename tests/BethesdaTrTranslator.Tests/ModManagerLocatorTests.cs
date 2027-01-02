@@ -76,6 +76,23 @@ namespace BethesdaTrTranslator.Tests
         }
 
         [Fact]
+        public void LibraryShowsOnlyModsVortexStillHasWithTheirCurrentState()
+        {
+            string game = Path.Combine(_root, "game"), data = Path.Combine(game, "Data"), staging = Path.Combine(_root, "staging"), old = Path.Combine(_root, "eski");
+            Directory.CreateDirectory(data);
+            foreach (string n in new[] { "Acik", "Kapatildi", "Silindi" }) MakeMod(staging, n);
+            MakeMod(old, "EskiKlasorde");
+            string Json(params string[] on) => "{\"stagingPath\":\"" + staging.Replace("\\", "\\\\") + "\",\"files\":[" + string.Join(",", on.Select(n => "{\"relPath\":\"" + n + ".esp\",\"source\":\"" + n + "\"}")) + "]}";
+            File.WriteAllText(Path.Combine(data, "vortex.deployment.json"), Json("Acik", "Kapatildi"));
+            var vortex = new System.Collections.Generic.Dictionary<string, VortexModInfo>(StringComparer.OrdinalIgnoreCase)
+                { ["Acik"] = new VortexModInfo { Enabled = true }, ["Kapatildi"] = new VortexModInfo { Enabled = false } };
+
+            var found = ModManagerLocator.Installed(Skyrim(), game, null, vortex).Where(m => m.Directory.StartsWith(_root)).OrderBy(m => m.Name).Select(m => (m.Name, m.Enabled));
+
+            Assert.Equal(new[] { ("Acik", true), ("Kapatildi", false) }, found);
+        }
+
+        [Fact]
         public void VortexDeploymentManifestDecidesWhichModsAreActive()
         {
             string game = Path.Combine(_root, "game");

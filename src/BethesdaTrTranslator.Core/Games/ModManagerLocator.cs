@@ -84,6 +84,28 @@ namespace BethesdaTrTranslator.Core.Games
         }
 
         /// <summary>
+        /// Mod Kütüphanesi için yöneticide ŞİMDİ kurulu olanlar. Vortex taşınınca eski hazırlama klasöründe kalan ya da Vortex'in
+        /// listesinden silinmiş modlar görünmez; açık/kapalı bilgisi dağıtımı beklemeden Vortex'in kendi kaydından gelir.
+        /// </summary>
+        public static List<ManagedMod> Installed(GameProfile profile, string installPath, IEnumerable<string>? extraFolders = null, IReadOnlyDictionary<string, VortexModInfo>? vortexMods = null)
+        {
+            var extras = (extraFolders ?? Array.Empty<string>()).Where(f => !string.IsNullOrWhiteSpace(f)).Select(Normalize).ToList();
+            var staging = ReadVortexDeployment(installPath).StagingPaths.Select(Normalize).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var known = vortexMods ?? VortexStateReader.ReadMods(GameDetector.GetVortexGameDomain(profile.GameType));
+            var result = new List<ManagedMod>();
+            foreach (var mod in Discover(profile, installPath, extras, includeDisabled: true))
+            {
+                string folder = Normalize(Path.GetDirectoryName(mod.Directory) ?? string.Empty);
+                if (mod.Manager != "Vortex" || extras.Contains(folder, StringComparer.OrdinalIgnoreCase)) { result.Add(mod); continue; }
+                if (staging.Count > 0 && !staging.Contains(folder)) continue;
+                if (known.Count > 0 && !known.ContainsKey(mod.Name)) continue;
+                bool on = known.TryGetValue(mod.Name, out var info) && info.Enabled is { } state ? state : mod.Enabled;
+                result.Add(on == mod.Enabled ? mod : new ManagedMod { Manager = mod.Manager, Name = mod.Name, Directory = mod.Directory, Version = mod.Version, LatestVersion = mod.LatestVersion, ModListPath = mod.ModListPath, Enabled = on });
+            }
+            return result;
+        }
+
+        /// <summary>
         /// Copies a finished mod folder into the matching MO2 instance (mods folder + top of the active profile's modlist, disabled-safe: never overwrites).
         /// Returns the new mod folder path, or null when no MO2 instance for this game exists or the name is taken.
         /// </summary>

@@ -67,5 +67,14 @@ namespace BethesdaTrTranslator.Tests
             File.Delete(Path.Combine(data, "Yama.esp"));
             Assert.Null(ModRemovalCheck.Warning(GameType.SkyrimSE, Path.Combine(_dir, "oyun"), mod, _dir));
         }
+
+        [Fact]
+        public void CrashModuleComesFromWindowsAndTheGameIsNeverDebugged()
+        {
+            string Event(string pid) => "<Event xmlns='x'><EventData><Data>Fallout4.exe</Data><Data>1.11.240.0</Data><Data>6a727fcc</Data><Data>Kotu.dll</Data><Data>1.0</Data><Data>0</Data><Data>c0000005</Data><Data>0000000000025369</Data><Data>" + pid + "</Data><Data>x</Data></EventData></Event>";
+            Assert.Equal(("Kotu.dll", 0xC0000005u), CrashCatcher.ModuleOf(Event("0x10") + Event("538c"), 0x538c));
+            Assert.Null(CrashCatcher.ModuleOf(Event("538c"), 7));
+            Assert.DoesNotContain(typeof(CrashCatcher).GetMethods(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static), m => m.Name.StartsWith("DebugActive"));
+        }
     }
 }

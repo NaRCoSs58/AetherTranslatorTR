@@ -4129,7 +4129,7 @@ namespace BethesdaTrTranslator.App
         private Func<List<ManagedMod>> LibraryMods(GameProfile profile, string installPath)
         {
             var extra = _extraModFolders.ToList();
-            return () => ModManagerLocator.Discover(profile, installPath, extra, includeDisabled: true)
+            return () => ModManagerLocator.Installed(profile, installPath, extra)
                 .Concat(ModManagerLocator.DiscoverDataMods(profile, installPath)).ToList();
         }
 
